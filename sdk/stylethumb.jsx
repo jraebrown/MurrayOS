@@ -3,7 +3,7 @@
 // has a menu bar and a Dock, Classic a centered taskbar; any other theme is drawn from its theme.json "sketch"
 // (sdk/thememeta.js: a rail at the start, a row of pills on top, a framed group of two windows; or a menu bar, a dock or
 // a taskbar). Moved here from apps/settings in 0.8.9.
-import { View } from '@lordos/runtime';
+import { View } from '@murrayos/runtime';
 
 // The bundled themes drawn by their id.
 export const knownStyleTheme = (id) => id === 'default' || id === 'classic';

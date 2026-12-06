@@ -1,19 +1,19 @@
-// studiomodel.js — LordOS Studio's plain logic (sdk/studio.jsx; server/tests/studio_model_test.mjs; docs/CAMERA-STUDIO-PLAN.md 9.3).
+// studiomodel.js — MurrayOS Studio's plain logic (sdk/studio.jsx; server/tests/studio_model_test.mjs; docs/CAMERA-STUDIO-PLAN.md 9.3).
 //
 // settings.studio = { on, camera, mode, blur, mirror, background, video, green, greenKey, similarity, smoothness, spill,
 //                     match, stage, stageAmount, light, lightAmount, filter, filterStrength, retouch, retouchAmount,
 //                     mic, micSource, bgFiles }
-//   on          LordOS Studio's camera for every app (phase 2): the "LordOS Studio" V4L2 device that Linux apps (browsers,
-//               OBS) see when the lordos-studio-camera package is installed; off, apps reading it get the "camera off"
+//   on          MurrayOS Studio's camera for every app (phase 2): the "MurrayOS Studio" V4L2 device that Linux apps (browsers,
+//               OBS) see when the murrayos-studio-camera package is installed; off, apps reading it get the "camera off"
 //               card and the real camera stays closed
-//   camera      the real camera LordOS Studio uses, by its USB bus id (stable across reboots, unlike /dev/videoN); '' = the
+//   camera      the real camera MurrayOS Studio uses, by its USB bus id (stable across reboots, unlike /dev/videoN); '' = the
 //               first camera there is
 //   mode        'none' | 'blur' (Portrait) | 'picture' | 'video' (Background: a picture, or a short loop)
 //   blur        0..100, the Portrait's strength
 //   mirror      the video itself mirrored left to right (the preview is always shown mirrored, like a mirror)
-//   background  the picture: 'asset:wallpapers/…' (one of LordOS's wallpapers), 'asset:studio/backgrounds/…' (one of the
-//               catalog's built in), '/var/lib/lordos/studio/<sha256>.jpg' (downloaded), or a picture's absolute path
-//   video       the loop: '/var/lib/lordos/studio/<sha256>.mp4' (downloaded) or a video's absolute path
+//   background  the picture: 'asset:wallpapers/…' (one of MurrayOS's wallpapers), 'asset:studio/backgrounds/…' (one of the
+//               catalog's built in), '/var/lib/murrayos/studio/<sha256>.jpg' (downloaded), or a picture's absolute path
+//   video       the loop: '/var/lib/murrayos/studio/<sha256>.mp4' (downloaded) or a video's absolute path
 //   green       a real green (or blue: greenKey) screen behind the person, with a picture or a video; similarity,
 //               smoothness and spill are its sliders, 0..100
 //   match       colour match of the person to the picture or video, 0..60 %
@@ -38,7 +38,7 @@ export const STUDIO_DEFAULTS = Object.freeze({
   retouch: false, retouchAmount: 50, mic: 'standard', micSource: '', bgFiles: {},
 });
 export const STUDIO_DEVICE = 'studio';
-export const STUDIO_STORE = '/var/lib/lordos/studio';
+export const STUDIO_STORE = '/var/lib/murrayos/studio';
 
 const SAFE = /^[^\u0000-\u001f\u007f]+$/;
 const PICTURE_RE = /^(asset:wallpapers\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)?|asset:studio\/backgrounds\/[A-Za-z0-9._-]+|\/[^\u0000-\u001f]+)\.(jpe?g|png|webp)$/i;
@@ -89,7 +89,7 @@ export function normalizeStudio(s) {
   };
 }
 
-// The cameras LordOS Studio can use: lord.media.cameras() without its own entry
+// The cameras MurrayOS Studio can use: lord.media.cameras() without its own entry
 export const realCameras = (list) => (Array.isArray(list) ? list.filter((c) => c && c.device !== STUDIO_DEVICE && !c.studio) : []);
 export const hasStudioCamera = (list) => Array.isArray(list) && list.some((c) => c && c.device === STUDIO_DEVICE);
 
@@ -167,7 +167,7 @@ export const filterOf = (cfg) => { const c = normalizeStudio(cfg); return c.filt
 
 // ---- the background catalog (assets/studio/backgrounds.json; docs/CAMERA-STUDIO-PLAN.md 6.2) ----
 // The catalog's pictures ship as thumbnails (and one picture per category in full); the rest are downloaded on demand by
-// the closed admin action studio-bg-get "<id> <variant>" into /var/lib/lordos/studio/<sha256>.jpg or .mp4.
+// the closed admin action studio-bg-get "<id> <variant>" into /var/lib/murrayos/studio/<sha256>.jpg or .mp4.
 export const BG_CATEGORIES = Object.freeze(['office', 'home', 'studio', 'nature', 'city', 'abstract', 'space']);
 export const bgItems = (catalog, kind) => (catalog && Array.isArray(catalog.items) ? catalog.items.filter((it) => it && it.kind === kind) : []);
 export const bgThumb = (it) => `asset:studio/backgrounds/${it.id}.thumb.jpg`;
@@ -223,19 +223,19 @@ export function bgItemOf(catalog, path) {
   const m = /^asset:studio\/backgrounds\/([a-z0-9-]+)\.jpg$/.exec(path) || null;
   const items = catalog && Array.isArray(catalog.items) ? catalog.items : [];
   if (m) return items.find((it) => it.id === m[1]) || null;
-  const h = /^\/var\/lib\/lordos\/studio\/([0-9a-f]{64})\.(jpg|mp4)$/.exec(path);
+  const h = /^\/var\/lib\/murrayos\/studio\/([0-9a-f]{64})\.(jpg|mp4)$/.exec(path);
   if (!h) return null;
   return items.find((it) => (it.variants || []).some((v) => v.sha256 === h[1])) || null;
 }
 
-// ---- Mic Mode (docs/CAMERA-STUDIO-PLAN.md 7; the drop-in tools/iso/rootfs/usr/share/pipewire/pipewire.conf.d/lordos-voice.conf)
-// "LordOS Noise Reduction" is one more microphone that PipeWire's echo-cancel module makes; choosing a mode only sets the
+// ---- Mic Mode (docs/CAMERA-STUDIO-PLAN.md 7; the drop-in tools/iso/rootfs/usr/share/pipewire/pipewire.conf.d/murrayos-voice.conf)
+// "MurrayOS Noise Reduction" is one more microphone that PipeWire's echo-cancel module makes; choosing a mode only sets the
 // default microphone and points the filter at the real one, through lord.sound (the PulseAudio client). Standard and
 // Full Range both use the microphone as it is (no processing at all); Noise Reduction is the filtered one.
-export const VOICE_SOURCE = 'lordos_voice_isolation';
-export const VOICE_CAPTURE = 'lordos_voice_capture';
-export const VOICE_INTERNAL_SINKS = Object.freeze(['lordos_voice_reference']);
-export const VOICE_INTERNAL_STREAMS = Object.freeze(['lordos_voice_capture', 'lordos_voice_playback']);
+export const VOICE_SOURCE = 'murrayos_voice_isolation';
+export const VOICE_CAPTURE = 'murrayos_voice_capture';
+export const VOICE_INTERNAL_SINKS = Object.freeze(['murrayos_voice_reference']);
+export const VOICE_INTERNAL_STREAMS = Object.freeze(['murrayos_voice_capture', 'murrayos_voice_playback']);
 
 const list = (x) => (Array.isArray(x) ? x : []);
 // the state the sound UI shows: without the filter's own echo reference and its two streams (they are no app's)
@@ -280,8 +280,8 @@ export function previewSize({ arch = '', gpu = true } = {}) {
   return /^(aarch64|arm)/.test(arch) && !gpu ? { width: 640, height: 360 } : { width: 1280, height: 720 };
 }
 
-// "In use" for the popover: the apps reading LordOS Studio now, by name, without the popover's own preview: LordOS's
-// own (status.sources) and the Linux apps reading its camera device (status.apps, '' one LordOS can't name)
+// "In use" for the popover: the apps reading MurrayOS Studio now, by name, without the popover's own preview: MurrayOS's
+// own (status.sources) and the Linux apps reading its camera device (status.apps, '' one MurrayOS can't name)
 export function usersOf(status, nameOf = (a) => a, unknown = '') {
   const list = status && Array.isArray(status.sources) ? status.sources : [];
   const names = [];
@@ -297,7 +297,7 @@ export function usersOf(status, nameOf = (a) => a, unknown = '') {
   return names;
 }
 
-// The "LordOS Studio" camera for every app (phase 2), as the popover's row says it:
+// The "MurrayOS Studio" camera for every app (phase 2), as the popover's row says it:
 //   'missing'  the device isn't there: the Store's item isn't installed, or its module needs a restart (Secure Boot)
 //   'off'      installed, and the person turned it off
 //   'stopped'  lord-studio for it kept stopping (3 times in a minute): off until the setting changes
@@ -309,7 +309,7 @@ export function loopbackState(status, cfg) {
   return 'ready';
 }
 
-// The "studio-use" event of lord-server (media/mstudio.c): the Linux apps reading the "LordOS Studio" device, the real
+// The "studio-use" event of lord-server (media/mstudio.c): the Linux apps reading the "MurrayOS Studio" device, the real
 // camera behind it and whether effects are on → { apps: [id], camera, effects }
 export function studioUseOf(data) {
   const d = data && typeof data === 'object' ? data : {};
@@ -317,7 +317,7 @@ export function studioUseOf(data) {
   return { apps: [...new Set(apps)], camera: typeof d.camera === 'string' ? d.camera.slice(0, 80) : '', effects: d.effects === true };
 }
 
-// The capture indicator's line for an app reading LordOS Studio's camera: "Camera via LordOS Studio (Logitech C930e) ·
+// The capture indicator's line for an app reading MurrayOS Studio's camera: "Camera via MurrayOS Studio (Logitech C930e) ·
 // effects on" → the locale keys (shell.capture.what.*) and their values
 export function studioWhat(via) {
   if (!via) return [];
@@ -328,7 +328,7 @@ export function studioWhat(via) {
   ];
 }
 
-// A native LordOS app's LordOS Studio source the popover can preview instead of opening the camera a second time
+// A native MurrayOS app's MurrayOS Studio source the popover can preview instead of opening the camera a second time
 export function previewSource(status) {
   const list = status && Array.isArray(status.sources) ? status.sources : [];
   const own = list.find((s) => s && s.app && s.app !== 'studio' && !s.isolated && Number.isInteger(s.id));

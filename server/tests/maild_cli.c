@@ -3,7 +3,7 @@
  *
  *   build/maild-cli '{"op":"status"}' '{"op":"list","acct":"ana","folder":"INBOX"}' --wait 5
  * Each request waits for its answer; events are printed as they come. The accounts come from
- * ~/.config/lordos/mail/accounts.json; a password can be given with {"op":"auth",…}. */
+ * ~/.config/murrayos/mail/accounts.json; a password can be given with {"op":"auth",…}. */
 #include "mail/mailc.h"
 
 #include <stdio.h>

@@ -1,6 +1,6 @@
 /* fpak_cli.c — one command of the Flathub management list through the real runner (src/fpakrun.c), for tests on a VM:
  *   build/fpak-cli <remoteAdd|appstream|info|install|update|uninstall|uninstallUnused|list|remoteDelete> [ref]
- * In a LordOS session lord-sessiond places only LordOS's own binaries, so on the VM it runs from LordOS's bin folder. */
+ * In a MurrayOS session lord-sessiond places only MurrayOS's own binaries, so on the VM it runs from MurrayOS's bin folder. */
 #include "fpak.h"
 #include "fpakrun.h"
 

@@ -1,8 +1,8 @@
-/* clipfiles_client.c — files on the clipboard (docs/WAYLAND.md, "Clipboard"): run inside a LordOS session, it
+/* clipfiles_client.c — files on the clipboard (docs/WAYLAND.md, "Clipboard"): run inside a MurrayOS session, it
  * copies files the way a Linux file manager does and checks what the compositor kept and offers back.
  *
  *   1. text and a text/uri-list with this machine's files beside others' (another host, a NUL, https):
- *      once the app lets go of its selection, LordOS offers text/uri-list and gnome-copied-files with only
+ *      once the app lets go of its selection, MurrayOS offers text/uri-list and gnome-copied-files with only
  *      this machine's files, re-encoded
  *   2. only a gnome-copied-files "cut": the text becomes the paths and the cut comes back as a copy (another
  *      app's cut never moves anything in Files)
@@ -10,7 +10,7 @@
  *   4. a list whose text names other things (another text, one path more, another order): text only, so a
  *      paste in Files never copies files the person didn't see on the clipboard
  *   5. a text of file:// URIs that name the same files: the list is kept
- * (A Flatpak app's or an isolated LordOS app's list is never kept either; this client can't be one, so that
+ * (A Flatpak app's or an isolated MurrayOS app's list is never kept either; this client can't be one, so that
  * decision is tested in tests/urilist_test.c, uril_accept.)
  *
  *   WAYLAND_DISPLAY=wayland-0 build/clipfiles-client      (prints ok/FAIL per check, exit 1 on a failure)
@@ -119,7 +119,7 @@ static void src_dnd(void *d, struct wl_data_source *s) { (void)d; (void)s; }
 static void src_action(void *d, struct wl_data_source *s, uint32_t a) { (void)d; (void)s; (void)a; }
 static const struct wl_data_source_listener src_l = { src_target, src_send, src_cancelled, src_dnd, src_dnd, src_action };
 
-/* what LordOS offers back */
+/* what MurrayOS offers back */
 typedef struct { struct wl_data_offer *offer; char mimes[16][128]; int n; } Seen;
 static void ofr_offer(void *d, struct wl_data_offer *o, const char *mime) {
     Seen *s = d;
@@ -166,7 +166,7 @@ static const char *receive(Seen *s, const char *mime) {
     return buf;
 }
 
-/* copies as an app, lets go of it, and looks at what LordOS offers in its place */
+/* copies as an app, lets go of it, and looks at what MurrayOS offers in its place */
 static void copy_and_look(Copy *c, Seen *seen) {
     struct wl_data_device *dev = wl_data_device_manager_get_data_device(ddm, seat);
     Seen own = { 0 };
@@ -175,7 +175,7 @@ static void copy_and_look(Copy *c, Seen *seen) {
     wl_data_source_add_listener(src, &src_l, c);
     for (int i = 0; i < c->n; i++) wl_data_source_offer(src, c->mime[i]);
     wl_data_device_set_selection(dev, src, enter_serial);
-    for (int i = 0; i < 8; i++) { wl_display_roundtrip(dpy); sleep_ms(50); }    /* LordOS reads each format */
+    for (int i = 0; i < 8; i++) { wl_display_roundtrip(dpy); sleep_ms(50); }    /* MurrayOS reads each format */
     wl_data_source_destroy(src);
     wl_data_device_release(dev);
     wl_display_roundtrip(dpy);

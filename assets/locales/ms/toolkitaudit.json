@@ -1,6 +1,6 @@
 {
   "title": "Kit alat Linux di desktop ini",
-  "usage": "Penggunaan: lordos-testbench --toolkits [--show] [--json] [--wait] [--only COMBINATION,...]",
+  "usage": "Penggunaan: murrayos-testbench --toolkits [--show] [--json] [--wait] [--only COMBINATION,...]",
   "badOnly": "Gabungan tidak dikenali: {id}. Yang dikenali: {list}",
   "running": "Menguji {combo}...",
   "col.combo": "Gabungan",
@@ -10,7 +10,7 @@
   "none": "tiada",
   "status.notInstalled": "tidak dipasang",
   "status.noDisplay": "tiada paparan untuk diuji",
-  "status.noHarness": "program ujian tiada: pasang semula pakej lordos",
+  "status.noHarness": "program ujian tiada: pasang semula pakej murrayos",
   "status.notRun": "tidak dijalankan",
   "fatal.timeout": "tidak selesai dalam 8 saat",
   "fatal.crash": "ranap (isyarat {signal})",
@@ -25,8 +25,8 @@
   "noneRan": "Tiada gabungan yang dapat dijalankan. Kit alat hanya diuji jika ikatan Python-nya sudah dipasang (python3-gi, python3-pyqt5, python3-pyqt6).",
   "recommend": "Aplikasi {toolkit} berfungsi lebih baik pada X11 di sini ({wayland} % pada Wayland, {x11} % pada X11): mulakannya dengan {env}.",
   "matrix": "Global Wayland yang diikat oleh setiap kit alat (versi; ! ralat protokol; - tidak diikat):",
-  "saved": "Disimpan untuk lordos-issue: {path}",
-  "notSaved": "Keputusan tidak dapat disimpan dalam ~/.cache/lordos.",
-  "root": "Audit toolkit tidak berjalan sebagai root: jalankan lordos-testbench --toolkits sebagai diri anda, dalam Terminal LordOS.",
+  "saved": "Disimpan untuk murrayos-issue: {path}",
+  "notSaved": "Keputusan tidak dapat disimpan dalam ~/.cache/murrayos.",
+  "root": "Audit toolkit tidak berjalan sebagai root: jalankan murrayos-testbench --toolkits sebagai diri anda, dalam Terminal MurrayOS.",
   "pressEnter": "Tekan Enter untuk menutup."
 }

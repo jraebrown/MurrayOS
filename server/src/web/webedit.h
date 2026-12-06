@@ -2,10 +2,10 @@
  * "Editing"), both pure (tests/webapp_test.c):
  *
  *   - the commands of the shell's Edit menu, which lord-server asks of the lord-web it started:
- *       org.lordos.WebApp1.Edit(s command)   on lord-web, only from lord-server's own process (pid checked)
+ *       org.murrayos.WebApp1.Edit(s command)   on lord-web, only from lord-server's own process (pid checked)
  *     undo, redo, cut, copy, paste, selectAll → WebKit's editing commands Undo, Redo, Cut, Copy, Paste, SelectAll;
  *   - the items of a page's context menu, which lord-web asks lord-server to show at the pointer:
- *       org.lordos.WebApps1.Menu(s app, s profile, as items, u checked, s text) → s item   on lord-server, only from
+ *       org.murrayos.WebApps1.Menu(s app, s profile, as items, u checked, s text) → s item   on lord-server, only from
  *       that lord-web (the older Menu(s, s, as) is still taken: no check marks, no text)
  *     The items are names from this list, never text from the page; checked is a mask of the items' positions that
  *     show a check mark; text is the selection's few words for "Search the web for “…”" (websearch.h, cleaned on both
@@ -22,9 +22,9 @@ int         webedit_command(const char *name);      /* the command named so, or 
 const char *webedit_name(int cmd);                  /* its name, or NULL */
 const char *webedit_webkit(int cmd);                /* WebKit's editing command for it ("SelectAll"), or NULL */
 
-/* The context menu's items, a closed list. Its words are LordOS's: the one piece of the page a menu shows is the few
+/* The context menu's items, a closed list. Its words are MurrayOS's: the one piece of the page a menu shows is the few
  * cleaned words of the selection in "Search the web for “…”" (websearch.h). Items the shell runs itself, never sent
- * back to lord-web: emoji (LordOS's emoji picker), speech (LordOS's Speech submenu, which reads the selection lord-web
+ * back to lord-web: emoji (MurrayOS's emoji picker), speech (MurrayOS's Speech submenu, which reads the selection lord-web
  * made the session's primary selection) and inspect (developer tools, only while developer mode is on). */
 enum {
     WEBMENU_SPELL_1, WEBMENU_SPELL_2, WEBMENU_SPELL_3, WEBMENU_SPELL_4, WEBMENU_SPELL_5, WEBMENU_IGNORE_SPELLING, WEBMENU_LEARN_SPELLING,

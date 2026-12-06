@@ -263,7 +263,7 @@ int main(void) {
     check(call(0, "open", "att/../secret.txt\0x", 19, NULL, 0) == BST_DENIED && !shell_kind[0], "…never a path outside the cache");
 
     /* opening another system app */
-    check(sysopen(3, "mail", 1, "{\"compose\":{\"to\":[{\"email\":\"dana@lordos.test\"}]}}") == BST_OK && !strcmp(shell_kind, "launch") && strstr(shell_json, "\"new\":true"),
+    check(sysopen(3, "mail", 1, "{\"compose\":{\"to\":[{\"email\":\"dana@murrayos.test\"}]}}") == BST_OK && !strcmp(shell_kind, "launch") && strstr(shell_json, "\"new\":true"),
           "Contacts → Mail: a new message (session event)");
     check(sysopen(0, "calendar", 0, "{\"at\":1,\"uid\":\"x\"}") == BST_OK, "Mail → Calendar: an invitation");
     check(sysopen(0, "files", 0, "{}") == BST_DENIED && !shell_kind[0], "not to an app outside the four");

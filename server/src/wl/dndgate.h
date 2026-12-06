@@ -1,4 +1,4 @@
-/* dndgate.h — who may drop files on LordOS (wl.c, the dnd_* code; see dndgate.c). */
+/* dndgate.h — who may drop files on MurrayOS (wl.c, the dnd_* code; see dndgate.c). */
 #ifndef LORD_DNDGATE_H
 #define LORD_DNDGATE_H
 
@@ -11,7 +11,7 @@ int dndg_root_sandboxed(int rootfd);
 
 /* 0 only on positive evidence that the process is not sandboxed: its /proc/<pid>/root has no .flatpak-info
  * and is our own "/", and its mount, pid and user namespaces are ours. 1 for anything else, and if it can't be
- * looked at (pid <= 0, gone, not ours). Its drags and clipboard file lists never hand files to LordOS. */
+ * looked at (pid <= 0, gone, not ours). Its drags and clipboard file lists never hand files to MurrayOS. */
 int dndg_pid_sandboxed(int pid);
 /* The same, for a process's /proc/<pid> directory already open (procfd): what it says is that process's,
  * even if its pid is someone else's by then. 1 if procfd < 0. */
@@ -22,10 +22,10 @@ int dndg_proc_sandboxed(int procfd);
  * page the files of a drop). */
 int dndg_file_mime(const char *mime);
 
-/* A Linux app's drop on LordOS, and who may take it: only what runs while the UI handles the release that
+/* A Linux app's drop on MurrayOS, and who may take it: only what runs while the UI handles the release that
  * made the drop. pending: a drop is waiting; claimable: that release is being handled; claimed: someone took it. */
 typedef struct { int pending, claimable, claimed; } DropGate;
-void dndg_drop(DropGate *g);            /* the release dropped on LordOS: claimable until dndg_release_done */
+void dndg_drop(DropGate *g);            /* the release dropped on MurrayOS: claimable until dndg_release_done */
 int  dndg_claim(DropGate *g);           /* 1 once, and only while claimable */
 int  dndg_release_done(DropGate *g);    /* the release went to the UI: 1 if its drop was not claimed (cancel it) */
 void dndg_reset(DropGate *g);           /* the drop ended (read, cancelled, or its source gone) */

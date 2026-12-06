@@ -10,7 +10,7 @@ let cached = null;
 export function runningTheme() {
   if (cached) return cached;
   // windowMenu (sdk/windowmenumodel.js themeWindowMenu): whether the theme opens the SDK's window menu, from where, and
-  // whether a Linux app keeps LordOS's menu row; unknown: LordOS's row stays, as before 0.8.9.6.3
+  // whether a Linux app keeps MurrayOS's menu row; unknown: MurrayOS's row stays, as before 0.8.9.6.3
   const none = { id: '', buttonsDefault: '', followsSide: true, windowMenu: themeWindowMenu(null) };
   try {
     const t = typeof lord !== 'undefined' && lord.themes && typeof lord.themes.list === 'function' ? lord.themes.list().find((x) => x.current) : null;

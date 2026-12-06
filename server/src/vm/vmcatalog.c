@@ -13,7 +13,7 @@
 #include <strings.h>
 
 #define MAX_IMAGE_MB (64ull * 1024)          /* 64 GiB: far above any installer */
-/* the only place a list may be mirrored ("list"): LordOS's own site, for LordOS's own signed releases */
+/* the only place a list may be mirrored ("list"): MurrayOS's own site, for MurrayOS's own signed releases */
 #define LIST_MIRROR "https://lordos.org/releases/"
 
 static const JVal *get(const JVal *o, const char *k) {
@@ -206,13 +206,13 @@ int vmcat_find(const char *json, size_t n, const char *id, const char *arch, VmC
         if (kd && !strcmp(kd, "group") && parse_group(s, e)) break;
         if (e->group && (e->hash != VMCAT_SHA512 || !sre)) break;   /* a group's archive: a SHA-512 list found by its pattern */
         if (!!sums == !!sre || (sums && (!vmcat_name_ok(sums) || strlen(sums) >= sizeof e->sums)) || (sre && !re_ok(sre))) break;
-        /* the list's signature: every entry has one, with its key file and at least one pinned fingerprint; LordOS's own
-         * releases are signed with the LordOS release key, compiled into LordOS, so that entry names no key file */
+        /* the list's signature: every entry has one, with its key file and at least one pinned fingerprint; MurrayOS's own
+         * releases are signed with the MurrayOS release key, compiled into MurrayOS, so that entry names no key file */
         const JVal *sg = get(s, "signature"), *fl = get(s, "fingerprints");
         const char *st = str(sg, "type"), *sn = str(sg, "name"), *kf = str(s, "keys");
-        if (st && !strcmp(st, "lordos-release")) {
+        if (st && !strcmp(st, "murrayos-release")) {
             if (get(s, "keys") || fl || !sn || !vmcat_name_ok(sn) || strlen(sn) >= sizeof e->sig_name) break;
-            e->sig_type = VMCAT_SIG_LORDOS;
+            e->sig_type = VMCAT_SIG_MURRAYOS;
             snprintf(e->sig_name, sizeof e->sig_name, "%s", sn);
         } else if (!st || !kf || !vmcat_name_ok(kf) || strlen(kf) >= sizeof e->keys || !fl || fl->type != J_ARR) break;
         else if (!strcmp(st, "detached")) {
@@ -227,7 +227,7 @@ int vmcat_find(const char *json, size_t n, const char *id, const char *arch, VmC
         } else if (!strcmp(st, "clearsigned") && !sn) e->sig_type = VMCAT_SIG_CLEAR;
         else break;
         int bad = 0;
-        for (const JVal *f = e->sig_type == VMCAT_SIG_LORDOS ? NULL : fl->kid; f && !bad; f = f->next) {
+        for (const JVal *f = e->sig_type == VMCAT_SIG_MURRAYOS ? NULL : fl->kid; f && !bad; f = f->next) {
             if (f->type != J_STR || strlen(f->str) != 40 || e->nfprs == VMCAT_FPRS) { bad = 1; break; }
             for (int i = 0; i < 40; i++) {
                 if (!isxdigit((unsigned char)f->str[i])) { bad = 1; break; }
@@ -235,13 +235,13 @@ int vmcat_find(const char *json, size_t n, const char *id, const char *arch, VmC
             }
             e->fprs[e->nfprs++][40] = 0;
         }
-        if (bad || (!e->nfprs && e->sig_type != VMCAT_SIG_LORDOS)) break;
-        /* the list mirrored on lordos.org (vmcatalog.h): only for a LordOS release with a fixed list name, only under
+        if (bad || (!e->nfprs && e->sig_type != VMCAT_SIG_MURRAYOS)) break;
+        /* the list mirrored on lordos.org (vmcatalog.h): only for a MurrayOS release with a fixed list name, only under
          * LIST_MIRROR, and with all three names */
         const JVal *lm = get(a, "list");
         if (lm) {
             const char *ld = str(lm, "dir"), *ls = str(lm, "sums"), *lg = str(lm, "signature");
-            if (lm->type != J_OBJ || e->sig_type != VMCAT_SIG_LORDOS || !sums || !dir_ok(ld) || strncmp(ld, LIST_MIRROR, strlen(LIST_MIRROR)) ||
+            if (lm->type != J_OBJ || e->sig_type != VMCAT_SIG_MURRAYOS || !sums || !dir_ok(ld) || strncmp(ld, LIST_MIRROR, strlen(LIST_MIRROR)) ||
                 strlen(ld) <= strlen(LIST_MIRROR) || !ls || !vmcat_name_ok(ls) || strlen(ls) >= sizeof e->list_sums ||
                 !lg || !vmcat_name_ok(lg) || strlen(lg) >= sizeof e->list_sig) break;
             snprintf(e->list_dir, sizeof e->list_dir, "%s", ld);
@@ -274,7 +274,7 @@ int vmcat_list_source(const VmCatEntry *e, const char *name, int i, char *list, 
     if (i != mirror || !e->dir[0]) return -1;
     if (snprintf(list, n, "%s%s", e->dir, name) >= (int)n) return -1;
     if (e->sig_suffix[0]) { if (snprintf(sig, n, "%s%s%s", e->dir, name, e->sig_suffix) >= (int)n) return -1; }
-    else if ((e->sig_type == VMCAT_SIG_DETACHED || e->sig_type == VMCAT_SIG_LORDOS) && snprintf(sig, n, "%s%s", e->dir, e->sig_name) >= (int)n) return -1;
+    else if ((e->sig_type == VMCAT_SIG_DETACHED || e->sig_type == VMCAT_SIG_MURRAYOS) && snprintf(sig, n, "%s%s", e->dir, e->sig_name) >= (int)n) return -1;
     return 0;
 }
 
@@ -314,9 +314,9 @@ int vmcat_verify_list(const VmCatEntry *e, const char *keys, size_t keys_len, co
     *body = NULL;
     *body_len = 0;
     err[0] = 0;
-    if (e && e->sig_type == VMCAT_SIG_LORDOS) {
-        /* LordOS's own release: SHA256SUMS.sig, base64 of the Ed25519 signature over the list's exact bytes, checked by
-         * the code that checks the LordOS Imager's official images (imgverify.c) with the key the helper passes: the
+    if (e && e->sig_type == VMCAT_SIG_MURRAYOS) {
+        /* MurrayOS's own release: SHA256SUMS.sig, base64 of the Ed25519 signature over the list's exact bytes, checked by
+         * the code that checks the MurrayOS Imager's official images (imgverify.c) with the key the helper passes: the
          * compiled-in release key (codesig_release_key) */
         if (!keys || keys_len != 32 || !list) { lerr_set(err, errlen, "imager.badSignature", NULL); return -1; }
         if (!sig) return 0;

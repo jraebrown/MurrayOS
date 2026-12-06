@@ -53,7 +53,7 @@ static char home[PATH_MAX], media1[PATH_MAX], media2[PATH_MAX], remote_root[PATH
 
 void fsops_init(const char *h, const char *user) {
     pathf(home, sizeof home, "%s", h);
-    pathf(remote_root, sizeof remote_root, "%s/.local/share/lordos/remote", home);
+    pathf(remote_root, sizeof remote_root, "%s/.local/share/murrayos/remote", home);
     pathf(media1, sizeof media1, "/media/%s", user && *user ? user : "-");
     pathf(media2, sizeof media2, "/run/media/%s", user && *user ? user : "-");
 }
@@ -87,30 +87,30 @@ int fsops_readable(const char *real) {
 }
 
 static const char *const protect[] = { "/.local/share/applications", "/.config/autostart",
-                                           "/.local/share/lordos/apps", "/.config/lordos/settings.json",
-                                           "/.config/lordos/permisos.json",
-                                           "/.config/lordos/firewall.json", /* network permissions: an app does not write its own rules */
-                                           "/.config/lordos/fwlists.json",  /* (0.8.5) subscribed blocklists: only lord.fw */
-                                           "/.config/lordos/fwlists.txt",   /* their compiled entries, read by lord-netperm */
-                                           "/.cache/lordos/fwlists",        /* their downloads: only lord-server writes them */
-                                           "/.cache/lordos/web",            /* Web apps' own icons, shown as that app in the Dock: only lord.webapps (docs/WEBAPPS.md) */
-                                           "/.config/lordos/backup.json",   /* Backups: decides where the data goes */
-                                           "/.config/lordos/mail",          /* Mail accounts and trusted certificates: only lord.mail.saveConfig (docs/MAIL.md) */
-                                           "/.local/share/lordos/mail",     /* Mail cache: only lord-maild writes it */
-                                           "/.local/share/lordos/vault",    /* Passwords vaults: only lord-vault writes them (docs/PASSWORDS.md) */
-                                           "/.config/lordos/databases",     /* Databases favorites (hosts, trusted certificates): only lord.sql.saveFavorites (docs/DATABASES.md) */
-                                           "/.config/lordos/global-shortcuts.json",     /* the keys each Linux app may have: only the person, through the portal's sheet or Settings (docs/SHORTCUTS.md) */
-                                           "/.config/lordos/global-shortcuts.json.tmp", /* and the file it is written to first */
-                                           "/.config/lordos/web",           /* Web apps' registry (what lord-web starts, its permissions, the icons): only lord.webapps (docs/WEBAPPS.md) */
-                                           "/.local/share/lordos/web",      /* Web apps' data, cookies and caches, per profile: only lord-web */
+                                           "/.local/share/murrayos/apps", "/.config/murrayos/settings.json",
+                                           "/.config/murrayos/permisos.json",
+                                           "/.config/murrayos/firewall.json", /* network permissions: an app does not write its own rules */
+                                           "/.config/murrayos/fwlists.json",  /* (0.8.5) subscribed blocklists: only lord.fw */
+                                           "/.config/murrayos/fwlists.txt",   /* their compiled entries, read by lord-netperm */
+                                           "/.cache/murrayos/fwlists",        /* their downloads: only lord-server writes them */
+                                           "/.cache/murrayos/web",            /* Web apps' own icons, shown as that app in the Dock: only lord.webapps (docs/WEBAPPS.md) */
+                                           "/.config/murrayos/backup.json",   /* Backups: decides where the data goes */
+                                           "/.config/murrayos/mail",          /* Mail accounts and trusted certificates: only lord.mail.saveConfig (docs/MAIL.md) */
+                                           "/.local/share/murrayos/mail",     /* Mail cache: only lord-maild writes it */
+                                           "/.local/share/murrayos/vault",    /* Passwords vaults: only lord-vault writes them (docs/PASSWORDS.md) */
+                                           "/.config/murrayos/databases",     /* Databases favorites (hosts, trusted certificates): only lord.sql.saveFavorites (docs/DATABASES.md) */
+                                           "/.config/murrayos/global-shortcuts.json",     /* the keys each Linux app may have: only the person, through the portal's sheet or Settings (docs/SHORTCUTS.md) */
+                                           "/.config/murrayos/global-shortcuts.json.tmp", /* and the file it is written to first */
+                                           "/.config/murrayos/web",           /* Web apps' registry (what lord-web starts, its permissions, the icons): only lord.webapps (docs/WEBAPPS.md) */
+                                           "/.local/share/murrayos/web",      /* Web apps' data, cookies and caches, per profile: only lord-web */
                                            "/.local/share/flatpak",         /* Flatpak installations, the trusted keys, overrides and exports: only `flatpak` run by the Store (docs/FLATPAK.md, E6) */
-                                           "/.config/lordos/wl-sessions",   /* Linux apps' window sessions (xdg-session-management): only lord-server (src/wl/xsstore.h) */
-                                           "/.config/lordos/sentinela",     /* (0.8.9.6) Sentinela's blocklist (programs ended whenever they start): only lord.sentinela.block/unblock (src/llm/blockwatch.h) */
-                                           "/.local/share/lordos/themes",   /* (0.8.9.6.2) community themes: the code LordOS built and the person's confirmation, only lord-server (ui/themestore.c) */
-                                           "/.local/share/lordos/lent",     /* (0.8.9.6.3) where a Flatpak app's lent copy is put back: only lord-server (src/fplent.c) */
-                                           "/.local/share/lordos/themes-catalog", /* (0.8.9.6.3) the verified styles catalog, its rollback state and screenshots: only lord-server (fetch/tcsvc.c) */
-                                           "/.config/lordos/flatpak-folders.json",     /* (0.8.9.6.3) the folders each Flatpak app may change: only the person, through lord.flatpak.allowFolder (src/fpfolders.c) */
-                                           "/.config/lordos/flatpak-folders.json.tmp", /* and the file it is written to first */
+                                           "/.config/murrayos/wl-sessions",   /* Linux apps' window sessions (xdg-session-management): only lord-server (src/wl/xsstore.h) */
+                                           "/.config/murrayos/sentinela",     /* (0.8.9.6) Sentinela's blocklist (programs ended whenever they start): only lord.sentinela.block/unblock (src/llm/blockwatch.h) */
+                                           "/.local/share/murrayos/themes",   /* (0.8.9.6.2) community themes: the code MurrayOS built and the person's confirmation, only lord-server (ui/themestore.c) */
+                                           "/.local/share/murrayos/lent",     /* (0.8.9.6.3) where a Flatpak app's lent copy is put back: only lord-server (src/fplent.c) */
+                                           "/.local/share/murrayos/themes-catalog", /* (0.8.9.6.3) the verified styles catalog, its rollback state and screenshots: only lord-server (fetch/tcsvc.c) */
+                                           "/.config/murrayos/flatpak-folders.json",     /* (0.8.9.6.3) the folders each Flatpak app may change: only the person, through lord.flatpak.allowFolder (src/fpfolders.c) */
+                                           "/.config/murrayos/flatpak-folders.json.tmp", /* and the file it is written to first */
                                            NULL };
 
 void fsops_protect_file(int slot, const char *real) {
@@ -1255,7 +1255,7 @@ int fsops_list(const char *dir, int max, FsListFn fn, void *ud) {
 }
 
 /* the marks a file from a Machines guest carries (vm/vmrecv.c): kept when Files copies it, so a copy is still one */
-static const char *const MARKS[] = { "user.lordos.quarantine", "user.lordos.from", "user.lordos.machine", "user.xdg.origin.url" };
+static const char *const MARKS[] = { "user.murrayos.quarantine", "user.murrayos.from", "user.murrayos.machine", "user.xdg.origin.url" };
 int fsops_copy_marks(int in, int out) {
     char v[256];
     ssize_t n = fgetxattr(in, MARKS[0], v, sizeof v);
@@ -1324,10 +1324,10 @@ int fsops_stat(const char *target, int writable_root, FsStat *o) {
     o->size = (double)sx.stx_size;
     if (!o->link && !o->dir) {
         char q[8];
-        ssize_t qn = lgetxattr(target, "user.lordos.quarantine", q, sizeof q);
+        ssize_t qn = lgetxattr(target, "user.murrayos.quarantine", q, sizeof q);
         o->quarantine = qn > 0;
         if (o->quarantine) {
-            ssize_t fn = lgetxattr(target, "user.lordos.from", o->from, sizeof o->from - 1);
+            ssize_t fn = lgetxattr(target, "user.murrayos.from", o->from, sizeof o->from - 1);
             o->from[fn > 0 ? fn : 0] = 0;
             if (fn > 0 && !mark_plain(o->from, (size_t)fn)) o->from[0] = 0;
         }

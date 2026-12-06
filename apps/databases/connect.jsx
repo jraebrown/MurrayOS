@@ -4,7 +4,7 @@
 // doesn't keep it or the server refuses it; a certificate that doesn't check asks to be trusted by its sha256. The first
 // run (and File > Import Connections) offers Sequel Ace's and Sequel Pro's favorites.
 import { View, Text, ScrollView, TextInput, FilePicker, ConfirmDialog, AutofillButton, ContextMenu, useStore, sqlAvailable, sqlPasswords, t as tr,
-  useSidebar, SidebarToggle, SidebarOverlay } from '@lordos/sdk';
+  useSidebar, SidebarToggle, SidebarOverlay } from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePal, Icons, Dot, Btn, IconBtn, Check, Popup, Field, Box, Note, Sheet, MONO, MenuGlyph } from './ui.jsx';
 import { store, favRev, readFavorites, writeFavorites, openSession, testFavorite, prefs, setPrefs } from './conn.js';

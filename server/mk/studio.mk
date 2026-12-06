@@ -1,4 +1,4 @@
-# LordOS Studio (docs/CAMERA-STUDIO-PLAN.md; phases 0 and 1): our own inference (src/media/studio/nn.c) for MediaPipe's
+# MurrayOS Studio (docs/CAMERA-STUDIO-PLAN.md; phases 0 and 1): our own inference (src/media/studio/nn.c) for MediaPipe's
 # Selfie Segmenter and BlazeFace, and lord-studio, lord-media's camera built with LM_STUDIO: capture, segmentation,
 # guided filter, blur and picture backgrounds, mirror, on the GPU (GBM + surfaceless EGL + GLES 2, as lord-bench) or
 # on the CPU. It links what lord-media links plus Mesa's GBM, EGL and GLES when GPU=1, and nothing else (AGENTS.md,
@@ -65,7 +65,7 @@ build/studio-helper-test: tests/studio_helper_test.c src/media/proto.c src/media
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ tests/studio_helper_test.c src/media/proto.c
 
-# phase 2, LordOS Studio's camera for every app: what the loopback shows, its readers named for the indicator, the idle
+# phase 2, MurrayOS Studio's camera for every app: what the loopback shows, its readers named for the indicator, the idle
 # and off cards and the YUYV conversion (no v4l2loopback needed; tests/run_suites.sh runs it)
 test: build/studio-hub-test
 build/studio-hub-test: tests/studio_hub_test.c src/media/mstudiohub.c src/media/mstudiohub.h src/media/studio/stout.c src/media/studio/stout.h

@@ -6,7 +6,7 @@
 struct wl_display;
 
 void wl_warp_globals(struct wl_display *dpy);
-/* main.c's: put the pointer at (x, y), logical px on screen, and send the app its motion; 0 if it can't now (LordOS's
+/* main.c's: put the pointer at (x, y), logical px on screen, and send the app its motion; 0 if it can't now (MurrayOS's
  * own pointer lock, a window move). */
 void wl_warp_set_host(int (*move)(float x, float y));
 

@@ -1,11 +1,11 @@
 // ui.jsx — small widgets shared by Calendar, Contacts and Reminders (each app keeps its own copy,
-// since apps only import from '@lordos/sdk'): sheets, drop-down choices, a multi-line field, date
+// since apps only import from '@murrayos/sdk'): sheets, drop-down choices, a multi-line field, date
 // and time fields with a month picker, and color swatches. Reminders' popovers are the SDK's (0.8.8.8).
 import {
   View, Text, useTheme, direction, ScrollView, Button, Hairline, takeTextFocus, releaseTextFocus, Popover,
   weekdayName, formatTime, formatDate, t,
   useWindowHeight,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 
 export const RED = '#ff3b30';

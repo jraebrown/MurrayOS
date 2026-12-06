@@ -1,9 +1,9 @@
-// Terminal — LordOS's native terminal.
+// Terminal — MurrayOS's native terminal.
 //
 // La emulación (xterm-256color, color directo, mouse, imágenes en línea, marcas del shell)
 // y el dibujo están en C (server/src/term); esta app arma pestañas, paneles divididos,
 // perfiles, buscador, barra de herramientas, atajos y la ventana desplegable.
-import { View, Text, useAppWindow, useKeyboard, useStore, useTheme, wm, pointerWorkArea, term, clipboard, addShortcuts, registerDockMenu, speechMenu, registerSelection, ContextMenu, t as tr, SkinRegion, useSkinned } from '@lordos/sdk';
+import { View, Text, useAppWindow, useKeyboard, useStore, useTheme, wm, pointerWorkArea, term, clipboard, addShortcuts, registerDockMenu, speechMenu, registerSelection, ContextMenu, t as tr, SkinRegion, useSkinned } from '@murrayos/sdk';
 import { terminalViewModel, skinCommand } from './skinmodel.js';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -421,7 +421,7 @@ function TerminalWindow() {
     if (action) { run(wid, action); return; }
     if (MODIFIER_CODES.has(e.code) || e.meta || s == null) return;
     // Ctrl+V in Claude Code with an image on the clipboard: its path goes in. Claude Code looks for the image
-    // with xclip or wl-paste, which don't reach LordOS's clipboard; it attaches a pasted image path the same way.
+    // with xclip or wl-paste, which don't reach MurrayOS's clipboard; it attaches a pasted image path the same way.
     if (e.ctrl && !e.alt && !e.shift && e.code === 47 && isClaude(term.info(s)?.process)) {
       const img = clipboardImage(lord.clipboard.state());
       if (img) { sendTo(cur, (x) => term.paste(x, pathsText([img]))); return; }

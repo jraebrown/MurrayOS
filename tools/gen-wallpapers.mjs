@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-// Builds the LordOS wallpaper collection (assets/wallpapers/) from the original PNGs.
+// Builds the MurrayOS wallpaper collection (assets/wallpapers/) from the original PNGs.
 //
 // Usage: node tools/gen-wallpapers.mjs <source dir>
-//   <source dir>/<category>/lordos-<name>.png              (category: signature, lumo, cosmos, cyberpunk; .jpg too)
-//   <source dir>/<category>/lordos-<name>@<W>x<H>.png      optional higher-resolution variant
+//   <source dir>/<category>/murrayos-<name>.png              (category: signature, lumo, cosmos, cyberpunk; .jpg too)
+//   <source dir>/<category>/murrayos-<name>@<W>x<H>.png      optional higher-resolution variant
 // Categories missing from <source dir> keep their entries in index.json (one category can be added on its own).
 //
 // For each original it writes, with ffmpeg (decode, Lanczos scaling) and cjpeg (libjpeg-turbo):
-//   assets/wallpapers/<category>/lordos-<name>.jpg            same size and name as the original
-//   assets/wallpapers/<category>/lordos-<name>@<W>x<H>.jpg    each variant, at its own size
-//   assets/wallpapers/thumbs/<category>/lordos-<name>.jpg     320×180 (cover crop) for Settings
+//   assets/wallpapers/<category>/murrayos-<name>.jpg            same size and name as the original
+//   assets/wallpapers/<category>/murrayos-<name>@<W>x<H>.jpg    each variant, at its own size
+//   assets/wallpapers/thumbs/<category>/murrayos-<name>.jpg     320×180 (cover crop) for Settings
 // and assets/wallpapers/index.json, which the SDK bundles (sdk/wallpapers.js) to pick, for each
 // screen, the smallest variant that covers it (or the largest one). To add a 4K version later,
-// drop lordos-<name>@3840x2160.png next to the original and run this again.
+// drop murrayos-<name>@3840x2160.png next to the original and run this again.
 //
 // JPEG at quality 90 with 4:4:4 chroma (the art has fine violet and gold detail that 4:2:0 blurs),
 // baseline + optimized Huffman tables. stb_image (lord-server) decodes it; WebP isn't supported.
@@ -25,7 +25,7 @@
 // originals with Real-ESRGAN by tools/upscale/upscale-wallpapers.py) bundles only the 1920×1080 base, so the package
 // stays small; the 4K file is the catalog twin of the same id (sdk/wallpapergallery.js "twins", downloaded from
 // Settings → Wallpaper when wanted). With CATALOG_OUT=<folder> the catalog's files are written there too, in the
-// LordOS-wallpapers layout: stills/<category>/<id>/{thumb,1080,2160}.jpg (quality 90, 4:4:4; the thumbnail 85).
+// MurrayOS-wallpapers layout: stills/<category>/<id>/{thumb,1080,2160}.jpg (quality 90, 4:4:4; the thumbnail 85).
 //
 // A category with ENCODE.fill set brings a smaller original (Cyberpunk City HD's 1672×941 scenes) up to 1920×1080 with
 // Lanczos here, once, so the screen never stretches it with the renderer's bilinear filter; no larger variant is made,
@@ -57,7 +57,7 @@ const ENCODE = {
 };
 const catalogOut = process.env.CATALOG_OUT ? path.resolve(process.env.CATALOG_OUT) : null;
 const out = path.join(root, 'assets', 'wallpapers');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lordos-wp-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'murrayos-wp-'));
 
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
 function size(file) {
@@ -82,12 +82,12 @@ for (const cat of CATEGORIES) {
   const enc = ENCODE[cat] || ENCODE.default;
   const orderFile = path.join(dir, 'order.txt');
   const order = fs.existsSync(orderFile) ? fs.readFileSync(orderFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean) : [];
-  const rank = (n) => { const i = order.indexOf(n.replace(IMG, '').replace(/@.*$/, '').replace(/^lordos-/, '')); return i < 0 ? order.length : i; };
+  const rank = (n) => { const i = order.indexOf(n.replace(IMG, '').replace(/@.*$/, '').replace(/^murrayos-/, '')); return i < 0 ? order.length : i; };
   const pngs = fs.readdirSync(dir).filter((n) => IMG.test(n)).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0));
   for (const name of pngs.filter((n) => !n.includes('@'))) {
     const base = name.replace(IMG, '');
-    if (!/^lordos-[a-z0-9-]+$/.test(base)) throw new Error(`bad wallpaper name: ${name}`);
-    const id = base.replace(/^lordos-/, '');
+    if (!/^murrayos-[a-z0-9-]+$/.test(base)) throw new Error(`bad wallpaper name: ${name}`);
+    const id = base.replace(/^murrayos-/, '');
     const entry = { id, category: cat, thumb: `thumbs/${cat}/${base}.jpg`, variants: [] };
     const variants = [name, ...pngs.filter((n) => n.startsWith(`${base}@`) && /@\d+x\d+\.(png|jpe?g)$/.test(n))];
     const add = (input, file, vf, w, h, [q, sample]) => {

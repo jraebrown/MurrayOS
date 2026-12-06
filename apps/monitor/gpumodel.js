@@ -239,9 +239,9 @@ export function apiTags(libs, driver = '') {
   return out;
 }
 
-// ---- LordOS's AI engines ----
+// ---- MurrayOS's AI engines ----
 
-// The helpers LordOS starts for AI work. gpu: whether the engine can use the GPU at all.
+// The helpers MurrayOS starts for AI work. gpu: whether the engine can use the GPU at all.
 export const AI_ENGINES = [
   { id: 'voice', bins: ['lord-tts'], front: 'lord-say', gpu: true },
   { id: 'ocr', bins: ['lord-ocr'], gpu: false },
@@ -353,7 +353,7 @@ export function pcieGen(gts) {
   return g || null;
 }
 
-const appKeyOf = (p) => (p.self ? 'app:lordos' : p.app ? `app:${p.app}` : `name:${p.name || p.pid}`);
+const appKeyOf = (p) => (p.self ? 'app:murrayos' : p.app ? `app:${p.app}` : `name:${p.name || p.pid}`);
 
 export function gpuStep(state, raw) {
   if (!raw || !Array.isArray(raw.cards)) return null;

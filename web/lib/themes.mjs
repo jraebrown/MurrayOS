@@ -30,12 +30,12 @@ export function loadCatalog(contentDir, repo) {
   if (!fs.existsSync(f)) return null;
   const bytes = fs.readFileSync(f);
   const cat = JSON.parse(bytes);
-  if (cat.format !== 1 || cat.kind !== 'lordos-themes-catalog' || !Array.isArray(cat.themes)) throw new Error('themes/catalog.json: not a format-1 catalog');
+  if (cat.format !== 1 || cat.kind !== 'murrayos-themes-catalog' || !Array.isArray(cat.themes)) throw new Error('themes/catalog.json: not a format-1 catalog');
   let signed = false;
   if (fs.existsSync(f + '.sig')) {
-    const key = createPublicKey(fs.readFileSync(path.join(repo, 'tools/release/lordos-release.pub.pem')));
+    const key = createPublicKey(fs.readFileSync(path.join(repo, 'tools/release/murrayos-release.pub.pem')));
     const sig = Buffer.from(fs.readFileSync(f + '.sig', 'utf8').trim(), 'base64');
-    if (!verify(null, bytes, key, sig)) throw new Error('themes/catalog.json.sig does not verify with tools/release/lordos-release.pub.pem');
+    if (!verify(null, bytes, key, sig)) throw new Error('themes/catalog.json.sig does not verify with tools/release/murrayos-release.pub.pem');
     signed = true;
   }
   return { cat, bytes, sig: signed ? fs.readFileSync(f + '.sig') : null };
@@ -145,7 +145,7 @@ ${lists}
   const details = themes.map((th, i) => {
     const wp = th.wallpaper ? wallName(th.wallpaper, l) : '';
     const rows = [
-      [T.version, th.version], ...(th.official ? [] : [[T.license, th.license]]), ['LordOS', fill(T.needs, { v: th.minLordOS })], ...(wp ? [[T.wallpaper, wp]] : []),
+      [T.version, th.version], ...(th.official ? [] : [[T.license, th.license]]), ['MurrayOS', fill(T.needs, { v: th.minMurrayOS })], ...(wp ? [[T.wallpaper, wp]] : []),
     ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
     const acts = th.official
       ? `<span class="tcomes">${esc(T.comes)}</span>`

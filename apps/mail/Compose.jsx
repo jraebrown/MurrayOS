@@ -1,7 +1,7 @@
 // Compose.jsx — the compose window: From, To/Cc/Bcc with autocomplete (Contacts and people you
 // wrote to), subject, a body in rich text (formatting buttons, drawn in place in one area), markdown (with a side preview) or
 // plain text, attachments, signature, drafts saved to the server, send now or later.
-import { View, Text, useTheme, useAppWindow, Button, TextInput, Segmented, ScrollView, Markdown, FilePicker, t, wm, fs, mailRequest, mailAccounts, contacts, useKeyboard, isolatedPim, pickFileFd, closeFileFd, ContextMenu, editorMenuRows, WritingPanel, Dropdown, accountNames } from '@lordos/sdk';
+import { View, Text, useTheme, useAppWindow, Button, TextInput, Segmented, ScrollView, Markdown, FilePicker, t, wm, fs, mailRequest, mailAccounts, contacts, useKeyboard, isolatedPim, pickFileFd, closeFileFd, ContextMenu, editorMenuRows, WritingPanel, Dropdown, accountNames } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { BodyEditor } from './BodyEditor.jsx';
 import { mdToHtml, mdToText } from './md.js';

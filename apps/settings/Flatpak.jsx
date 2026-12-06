@@ -8,7 +8,7 @@ import {
   View, Text, useLocale, useTheme, useStore, Button, Toggle, ConfirmDialog, WindowSheet, formatBytes, errorText, wm,
   spacing, typeScale, flathub as F, admin, useSettings, fs, useLauncherApps, useKeyboard, direction, FilePicker, compareNames,
   flatpakFoldersModel as FM, allowFolderFor,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { Stack, Section, SettingRow, ValueRow, Note, Actions, Message } from './ui.jsx';
 import { subPage } from './subpage.js';
@@ -39,14 +39,14 @@ const installed = (name) => { try { return !!lord.pkg.info(name, {})?.installed;
 
 // The plan that removes flatpak (and the libraries it brought, when nothing else needs them), or null when the package
 // engine would have to remove anything else than those and the packages they pulled in that nothing needs any more
-// (pkg.why.auto): never a package something still uses, never lordos.
+// (pkg.why.auto): never a package something still uses, never murrayos.
 function removalPlan() {
   if (typeof lord === 'undefined' || !lord.pkg) return null;
   const tryPlan = (names) => {
     try {
       const p = lord.pkg.plan({ remove: names });
       const ok = p && p.ok && p.items.every((i) => i.action === 'remove' && (names.includes(i.name) || i.reason === 'pkg.why.auto')) &&
-        !p.items.some((i) => i.name === 'lordos');
+        !p.items.some((i) => i.name === 'murrayos');
       return ok ? { names, items: p.items } : null;
     } catch (e) { return null; }
   };

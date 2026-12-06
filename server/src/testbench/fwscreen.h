@@ -41,7 +41,7 @@ typedef struct {
     int running;                        /* the slot running, -1 */
     double global;                      /* -1: none */
     int ran;
-    int saved;                          /* 1 saved to ~/.cache/lordos/toolkit-audit.json, -1 not, 0 not yet */
+    int saved;                          /* 1 saved to ~/.cache/murrayos/toolkit-audit.json, -1 not, 0 not yet */
     int sel;                            /* the slot in the details box; -1 picks one */
     long events;                        /* how many events arrived (tests) */
 } FwState;

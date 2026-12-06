@@ -6,7 +6,7 @@
 #
 #   <lang>/hd/{model.safetensors,tokenizer.model,embeddings/<voice>.safetensors}  Kyutai's 24-layer models (gated:
 #       accept the conditions at https://huggingface.co/kyutai/pocket-tts and keep a read token in
-#       ~/.cache/huggingface/token; LordOS's users never need one: they download LordOS's packages)
+#       ~/.cache/huggingface/token; MurrayOS's users never need one: they download MurrayOS's packages)
 #   <lang>/standard.gguf, <lang>/embeddings/<voice>.safetensors  audio.cpp's Q8_0 conversions (audio-cpp/audio.cpp-gguf)
 #   <lang>/standard/{model.safetensors,tokenizer.model,embeddings/<voice>.safetensors}  Kyutai's own 6-layer model, for
 #       a language audio.cpp publishes no GGUF of (Dutch: the catalog's standardDir)

@@ -13,7 +13,7 @@
   globalThis.__storeScene = { texts, parent };
   // STORE_SEED_INSTALLED (the "installed" scene, driver installed.js): a few installed apps of each system without
   // installing anything — two Flatpak apps (`flatpak list`'s job answers with them, lord.apps.flatpak exports them)
-  // and two web apps of LordOS's catalog (lord.webapps.list); LordOS's and Debian's are this machine's own.
+  // and two web apps of MurrayOS's catalog (lord.webapps.list); MurrayOS's and Debian's are this machine's own.
   if (globalThis.STORE_SEED_INSTALLED) {
     const FP = [['org.libreoffice.LibreOffice', 'LibreOffice', '25.8.3.2'], ['org.gimp.GIMP', 'GNU Image Manipulation Program', '3.0.6']];
     if (lord.flatpak) {

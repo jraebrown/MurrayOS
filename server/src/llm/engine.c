@@ -263,14 +263,14 @@ char *llm_models_json(void) {
 
 /* ---- the engine's process ---- */
 
-/* $XDG_RUNTIME_DIR/lordos/llm: made 0700, opened without following a link, the user's */
+/* $XDG_RUNTIME_DIR/murrayos/llm: made 0700, opened without following a link, the user's */
 static int runtime_dir(void) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     if (!rt || rt[0] != '/') { errno = ENOENT; return -1; }
     int base = open(rt, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     if (base < 0) return -1;
-    mkdirat(base, "lordos", 0700);
-    int l = openat(base, "lordos", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+    mkdirat(base, "murrayos", 0700);
+    int l = openat(base, "murrayos", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
     close(base);
     if (l < 0) return -1;
     mkdirat(l, "llm", 0700);
@@ -550,7 +550,7 @@ static int spawn_engine(const char *model, int backend, char **err) {
     char parent_env[40];
     snprintf(parent_env, sizeof parent_env, "LORD_LLM_PARENT=%d", (int)getpid());
     envp[ne++] = parent_env;
-    if (getenv("LORDOS_SESSIOND")) envp[ne++] = "LORDOS_SESSIOND=1";      /* cgroup_enter asks lord-sessiond */
+    if (getenv("MURRAYOS_SESSIOND")) envp[ne++] = "MURRAYOS_SESSIOND=1";      /* cgroup_enter asks lord-sessiond */
     static const char *const be_env[3] = { "LORD_LLM_BACKEND=cpu", "LORD_LLM_BACKEND=vulkan", "LORD_LLM_BACKEND=cuda" };
     envp[ne++] = (char *)be_env[backend];
     /* the processor threads, a number lord-llm checks again (1..its online cores) */

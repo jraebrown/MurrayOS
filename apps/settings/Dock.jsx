@@ -13,7 +13,7 @@ import {
   View, Text, Button, useTheme, useLocale, useSettings, Toggle, Slider, Segmented, dockPrefs, dockHideSettings, DOCK_HIDE_MODES, DOCK_SIZE_MIN, DOCK_SIZE_MAX, DOCK_MAGNIFY_MAX, dock, themes,
   spacing, typeScale, menuBarPrefs, menuBarPatch, cleanerItemShown, getApp, menuBarEveryDisplay,
   themeSupports, themeHides,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useState } from 'react';
 import { Stack, Section, SettingRow, Actions, Note } from './ui.jsx';
 import { DesktopsSection } from './Desktops.jsx';

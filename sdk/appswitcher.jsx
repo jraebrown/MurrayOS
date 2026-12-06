@@ -10,7 +10,7 @@
 //   openSwitcher(hold, back)  hold: the modifier's bit in e.mods (8 ❖, 2 ⌥); back: start backwards
 //   cycleAppWindows(back)     the next window of the app in front (❖`)
 import { createElement as h } from 'react';
-import { View, Text, Surface, mainDisplay, displayFor } from '@lordos/runtime';
+import { View, Text, Surface, mainDisplay, displayFor } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { useTheme } from './theme.js';
 import { Layer } from './layers.js';

@@ -105,7 +105,7 @@ void hw_start(const DisplayHost *h, int with_bus) {
     else apps_set_lent_hooks(&lent);
     fpspawn_try();
     pwguard_on_use(hw_emit);                       /* the capture indicator: what Linux apps capture (sdk/capturestatus.jsx) */
-    mstudio_on_use(hw_emit);                       /* the same, for the apps reading LordOS Studio's camera (media/mstudio.c) */
+    mstudio_on_use(hw_emit);                       /* the same, for the apps reading MurrayOS Studio's camera (media/mstudio.c) */
     camuse_start(hw_emit);                         /* and for what opens a camera itself: a web app's web process (camuse.h) */
     if (with_bus && pwguard_start()) fprintf(stderr, "hw: PipeWire not reachable yet (the microphone and camera restrictions of Linux apps apply once it is)\n");
     if (with_bus && sysbus_start() == 0) {
@@ -117,9 +117,9 @@ void hw_start(const DisplayHost *h, int with_bus) {
         /* the lid closed on an external display turns the built-in panel off (#97) */
         lid_start();
         /* a session lord-sessiond shows can be locked: it locks before the computer sleeps (#36) */
-        if (getenv("LORDOS_SESSIOND")) sleeplock_start();
+        if (getenv("MURRAYOS_SESSIOND")) sleeplock_start();
         /* and locks when logind is asked to (loginctl lock-session, lock-sessions) */
-        if (getenv("LORDOS_SESSIOND")) logindlock_start();
+        if (getenv("MURRAYOS_SESSIOND")) logindlock_start();
     }
 }
 

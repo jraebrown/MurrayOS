@@ -4,7 +4,7 @@
 // and the initials over the account's colour when there is no photo (the accent with no colour either). Over the
 // stub `lord` of that test, with lord.users and lord.setProp of its own. Prints "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { StartMenu } from '../../themes/classic/components/StartMenu.jsx';
 import { makeTheme } from '../../themes/classic/tokens.js';
@@ -40,10 +40,10 @@ await flush();
 const reopen = async () => { open = false; rerender(); await flush(); srcs.clear(); open = true; rerender(); await flush(); };
 
 // a photo: drawn, cut round, no initials; another account's photo is never the one shown
-users = [{ name: 'bob', full: 'Bob', self: false, image: '/var/lib/lordos/users/bob.png', color: '#f0915a' },
-  { name: 'ana', full: 'Ana Pérez', self: true, image: '/var/lib/lordos/users/ana.png', color: '#4cc37a' }];
+users = [{ name: 'bob', full: 'Bob', self: false, image: '/var/lib/murrayos/users/bob.png', color: '#f0915a' },
+  { name: 'ana', full: 'Ana Pérez', self: true, image: '/var/lib/murrayos/users/ana.png', color: '#4cc37a' }];
 await reopen();
-check('the photo from Settings → Users is drawn', shownSrc().join(','), '/var/lib/lordos/users/ana.png');
+check('the photo from Settings → Users is drawn', shownSrc().join(','), '/var/lib/murrayos/users/ana.png');
 check('no initials over the photo', initialsShown(), false);
 check('the photo is cut round', avatarBox()?.overflow, 'hidden');
 // no photo: the initials over the account's colour

@@ -1,12 +1,12 @@
 /* boottest.h — LordBench's boot time test (docs/BENCHMARK.md, "Boot"): with an administrator's consent,
  * the computer restarts N times in a row (2 to 10) and lord-sessiond records each boot's time to the first
- * frame, marked as part of the test, in /var/lib/lordos/boot-times.jsonl.
+ * frame, marked as part of the test, in /var/lib/murrayos/boot-times.jsonl.
  *
- * The state is one small root-owned file, /var/lib/lordos/boot-test, written only by the admin helper's
+ * The state is one small root-owned file, /var/lib/murrayos/boot-test, written only by the admin helper's
  * closed actions `boot-test <n>` and `boot-test-cancel` (hw/hw_admin.c) and by lord-sessiond, always in this
  * fixed format, never with user text:
  *
- *   lordos-boot-test 1
+ *   murrayos-boot-test 1
  *   total <n>
  *   left <boots still to measure, this one included>
  *   at <unix time it was written>
@@ -19,7 +19,7 @@
 #ifndef LORD_BENCH_BOOTTEST_H
 #define LORD_BENCH_BOOTTEST_H
 
-#define BT_PATH     "/var/lib/lordos/boot-test"
+#define BT_PATH     "/var/lib/murrayos/boot-test"
 #define BT_MIN      2
 #define BT_MAX      10
 #define BT_SETTLE_S 30                  /* from the first frame to the next restart: time to cancel */

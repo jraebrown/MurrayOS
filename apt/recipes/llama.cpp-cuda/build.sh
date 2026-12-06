@@ -1,5 +1,5 @@
 # apt/recipes/llama.cpp-cuda/build.sh — llama.cpp's CUDA backend module only (libggml-cuda.so), for NVIDIA cards, as
-# its own optional package next to LordOS's llama.cpp (docs/AI.md, "The Brain on the GPU").
+# its own optional package next to MurrayOS's llama.cpp (docs/AI.md, "The Brain on the GPU").
 #
 # The same pinned upstream source as apt/recipes/llama.cpp (the catalog entry must name the same commit), configured
 # the same way (GGML_BACKEND_DL: every backend a module ggml loads at run time from /usr/lib/llama.cpp) with GGML_CUDA
@@ -58,14 +58,14 @@ Section: contrib/science
 Priority: optional
 Homepage: https://github.com/ggml-org/llama.cpp
 Description: llama.cpp's CUDA backend, for NVIDIA cards
- The CUDA module of LordOS's llama.cpp (libggml-cuda.so in /usr/lib/llama.cpp).
+ The CUDA module of MurrayOS's llama.cpp (libggml-cuda.so in /usr/lib/llama.cpp).
  llama.cpp loads it at run time when it is installed and NVIDIA's driver and
  CUDA runtime are there, and then runs models on the NVIDIA card; without it
  llama.cpp uses Vulkan or the processor.
  .
  It needs NVIDIA's own driver and CUDA runtime, from NVIDIA's CUDA repository
- for Debian 13 (Turing and newer cards), which LordOS adds only when the person
- chooses NVIDIA's driver in the Store. Built by LordOS from the upstream release
+ for Debian 13 (Turing and newer cards), which MurrayOS adds only when the person
+ chooses NVIDIA's driver in the Store. Built by MurrayOS from the upstream release
  $(jq -r .source.tag "$app") (commit $(printf %s "$commit" | cut -c1-12)), the same as the llama.cpp package.
 CONTROL
 build_deb "$r"

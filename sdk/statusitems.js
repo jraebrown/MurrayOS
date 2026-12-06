@@ -11,7 +11,7 @@
 // display (Flow's menu bar, a Classic taskbar at the top) and above it when the bar is at the bottom (the Classic
 // taskbar's default), aligned to the button's edge on the side away from the display's nearer edge.
 import { createElement as h } from 'react';
-import { View, displayAt } from '@lordos/runtime';
+import { View, displayAt } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { workAreaOf } from './windows.js';
 import { panelPlacement, panelRoom } from './statusplace.js';

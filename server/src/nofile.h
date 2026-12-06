@@ -4,14 +4,14 @@
  * connection and every helper's socket is an open file of lord-server. The session starts with the usual soft limit
  * of 1024; past it the kernel silently drops the files apps send (SCM_RIGHTS is cut short), so libwayland disconnects
  * the next app that sends one ("file descriptor expected ... import_timeline") and Xwayland can't be started: Brave,
- * Chromium and Vulkan apps closed and would not open again until the next login, while LordOS's own apps went on.
+ * Chromium and Vulkan apps closed and would not open again until the next login, while MurrayOS's own apps went on.
  *
  * As other compositors do, lord-server raises its own soft limit towards the hard one (at most NOFILE_WANT), and the
  * apps, Xwayland and terminal shells it starts get the usual 1024 back (nofile_restore, in the child just before
  * execve), the FD_SETSIZE that select() expects. Not at fork(): the child still holds every one of lord-server's files
  * then, so with more than 1024 open every number under 1024 is taken and the child could not open /dev/null or move a
  * socket (Xwayland's exit 126 again). Only after the child closed lord-server's files (close_range) is there room under
- * 1024. LordOS's own helpers keep the raised one; nothing of theirs uses select(). No privilege: a process may raise
+ * 1024. MurrayOS's own helpers keep the raised one; nothing of theirs uses select(). No privilege: a process may raise
  * its soft limit up to its hard one. */
 #ifndef LORD_NOFILE_H
 #define LORD_NOFILE_H

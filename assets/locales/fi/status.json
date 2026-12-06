@@ -25,7 +25,7 @@
   "imager.verifiedImage": "Levykuva vastaa allekirjoitettua SHA-256-tiivistettään",
   "imager.written": "Kirjoitettu ja tarkistettu",
   "install.chownWarning": "Varoitus: tiedoston omistajaa ei voitu vaihtaa",
-  "install.done": "LordOS asennettiin laitteelle {dev}",
+  "install.done": "MurrayOS asennettiin laitteelle {dev}",
   "install.homedirsWarning": "Varoitus: käyttäjän kansioita ei voitu luoda",
   "install.installingTo": "Asennetaan laitteelle {dev}",
   "install.rebooting": "Käynnistetään uudelleen",
@@ -36,14 +36,14 @@
     "one": "{count} paketti asennettu kielelle ”{lang}”",
     "other": "{count} pakettia asennettu kielelle ”{lang}”"
   },
-  "lang.noDebianPackages": "Kielelle ”{lang}” ei ole Debian-paketteja: vain alue ja LordOS:n tekstit",
+  "lang.noDebianPackages": "Kielelle ”{lang}” ei ole Debian-paketteja: vain alue ja MurrayOS:n tekstit",
   "lang.package": "Paketti: {name}",
   "locale.generated": "Alue {name} asennettu",
   "locale.systemSet": "Järjestelmän alue: {name}",
-  "net.alreadyLordos": "{name} oli jo LordOS:n hallinnassa",
+  "net.alreadyMurrayos": "{name} oli jo MurrayOS:n hallinnassa",
   "net.configured": "{name}: {method}",
   "net.down": "{name} kytketty pois",
-  "net.managed": "{name} on nyt LordOS:n hallinnassa",
+  "net.managed": "{name} on nyt MurrayOS:n hallinnassa",
   "net.otherSession": "Verkkoa hallitsee toinen istunto",
   "net.restoreSystem": "Verkkoa hallitsee järjestelmä",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "VPN tuotu",
   "vpn.saved": "Tallennettu",
   "wg.ignoredLines": {
-    "one": "{count} rivi ohitettu (PostUp, PreDown, Table…): LordOS ei suorita komentoja",
-    "other": "{count} riviä ohitettu (PostUp, PreDown, Table…): LordOS ei suorita komentoja"
+    "one": "{count} rivi ohitettu (PostUp, PreDown, Table…): MurrayOS ei suorita komentoja",
+    "other": "{count} riviä ohitettu (PostUp, PreDown, Table…): MurrayOS ei suorita komentoja"
   },
   "wifi.connecting": "Yhdistetään verkkoon {ssid}…",
   "wifi.disconnected": "Yhteys katkaistu",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "Palautetaan osiotaulua",
   "install.free.rolledBack": "Osiotaulu on ennallaan",
   "install.free.rollbackFailed": "Osiotaulua ei voitu palauttaa: kopio on tiedostossa {path}. Älä käynnistä uudelleen: tallenna se ensin",
-  "install.manual.installing": "Asennetaan LordOS laitteelle {dev} valitsemiisi osioihin",
+  "install.manual.installing": "Asennetaan MurrayOS laitteelle {dev} valitsemiisi osioihin",
   "install.manual.tableKept": "Asennus pysähtyi osioiden poistamisen jälkeen: uusi osiotaulu jää voimaan, koska niiden tilaan on ehkä jo kirjoitettu. Muut osiot ovat koskemattomia",
   "install.creatingAccount": "Luodaan tiliä {user}",
   "install.accountDone": "Tili on valmis",

@@ -5,7 +5,7 @@
 // a search, and the My photos filter. Screenshots of each; run it in Arabic too for right to left. Lines start with
 // "APP-SCENE".
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -93,7 +93,7 @@
       const tx = shownTexts();
       step('a twin collection: Download all · 4K', tx.some((x) => x.startsWith(t('wallpaperGallery.downloadAll', { quality: t('wallpaperGallery.quality4k'), size: '' }).slice(0, 8))));
       await shot('collection-twins');
-      const w = sdk.lordosWallpapers.find((x) => x.id === twin.id);
+      const w = sdk.murrayosWallpapers.find((x) => x.id === twin.id);
       const ti = w ? textId(sdk.tOptional(w.nameKey) || w.name) : null;
       step('one tile for the twin', !!ti && tx.filter((x) => x === (sdk.tOptional(w.nameKey) || w.name)).length === 1);
       if (ti) {

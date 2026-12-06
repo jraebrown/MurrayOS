@@ -38,9 +38,9 @@ const flows = [
   F({ name: 'video.example', addr: '203.0.113.6', port: 443, proto: 'tcp', rx: 50, tx: 50, last: 10 }),
   F({ name: 'ads.example', addr: '198.51.100.1', port: 443, rx: 10, tx: 10, denied: 2, listed: 'ads', last: 40 }),
   F({ addr: '192.0.2.44', port: 8080, rx: 5, tx: 5, cc: 'AR' }),
-  F({ app: 'lordos:mail', appName: 'Mail', name: 'imap.example', addr: '192.0.2.10', port: 993, rx: 700, tx: 300, cc: 'AR', last: 50 }),
-  F({ app: 'lordos:terminal', appName: 'Terminal', name: null, addr: '10.0.0.5', port: 22, dir: 'out', rx: 1, tx: 1, scope: 'lan', cc: '' }),
-  F({ app: 'lordos:terminal', appName: 'Terminal', addr: '192.168.1.20', port: 8000, dir: 'in', rx: 3, tx: 3, scope: 'lan', cc: '' }),
+  F({ app: 'murrayos:mail', appName: 'Mail', name: 'imap.example', addr: '192.0.2.10', port: 993, rx: 700, tx: 300, cc: 'AR', last: 50 }),
+  F({ app: 'murrayos:terminal', appName: 'Terminal', name: null, addr: '10.0.0.5', port: 22, dir: 'out', rx: 1, tx: 1, scope: 'lan', cc: '' }),
+  F({ app: 'murrayos:terminal', appName: 'Terminal', addr: '192.168.1.20', port: 8000, dir: 'in', rx: 3, tx: 3, scope: 'lan', cc: '' }),
 ];
 
 const tree = sortTree(groupFlows(flows, 'app'), 'most');
@@ -68,7 +68,7 @@ eq('sort conns', sortTree(groupFlows(flows, 'app'), 'conns').map((x) => x.label)
 const only = (f, q = {}, ctx = {}) => filterFlows(flows, f, q, ctx).length;
 eq('direction', [only({ dir: 'in' }), only({ dir: 'out' }), only({})], [1, 7, 8]);
 eq('protocol', [only({ proto: 'udp' }), only({ proto: 'tcp' })], [2, 6]);
-eq('status', [only({ status: 'denied' }), only({ status: 'allowed' }), only({ status: 'rules' }, {}, { hasRule: (f) => f.app === 'lordos:mail' })], [1, 7, 1]);
+eq('status', [only({ status: 'denied' }), only({ status: 'allowed' }), only({ status: 'rules' }, {}, { hasRule: (f) => f.app === 'murrayos:mail' })], [1, 7, 1]);
 eq('search: app chip', only({}, parseSearch('app:mail')), 1);
 eq('search: app + domain chips combine', only({}, parseSearch('app:firefox domain:example')), 4);
 eq('search: a parent domain covers its names', only({}, parseSearch('domain:example')), 5);
@@ -87,10 +87,10 @@ eq('view defaults', normView(null), { group: 'app', dir: 'all', proto: 'all', st
 eq('view keeps only known values', normView({ group: 'port', dir: 'sideways', sort: 'least', x: 1 }), { group: 'port', dir: 'all', proto: 'all', status: 'all', sort: 'least' });
 
 // ---- (0.8.8.6) whose connection it is: a running machine's guest is Machines' ----
-const guest = { cgApp: 'lordos:machines', cgSub: 'vm-1', pid: -1, name: '', exe: '', self: false };
-eq('a guest connection is Machines\'', connAppKey(guest), 'lordos:machines');
-eq('the scope wins over the process', connAppKey({ cgApp: 'lordos:mail', self: true, name: 'lord-server' }), 'lordos:mail');
-eq('lord-server itself', connAppKey({ cgApp: '', self: true, name: 'lord-server' }), 'lordos');
+const guest = { cgApp: 'murrayos:machines', cgSub: 'vm-1', pid: -1, name: '', exe: '', self: false };
+eq('a guest connection is Machines\'', connAppKey(guest), 'murrayos:machines');
+eq('the scope wins over the process', connAppKey({ cgApp: 'murrayos:mail', self: true, name: 'lord-server' }), 'murrayos:mail');
+eq('lord-server itself', connAppKey({ cgApp: '', self: true, name: 'lord-server' }), 'murrayos');
 eq('no scope: the executable', connAppKey({ cgApp: '', exe: '/usr/bin/curl', name: 'curl' }), '/usr/bin/curl');
 eq('nothing known', connAppKey({ cgApp: '', pid: -1, name: '', exe: '' }), '?');
 eq('Machines row with the machines by name', machinesLabel('Machines', new Set(['vm-2', 'vm-1', 'vm-1']), { 'vm-1': 'Ubuntu 24.04', 'vm-2': 'Debian 13' }),
@@ -101,15 +101,15 @@ eq('Machines row: two machines with one name', machinesLabel('Machines', ['a', '
 
 // ---- (Machines to 100 %) each machine its own firewall app ----
 const ID = '0f8e2a6c-1b2d-4c3e-9a7b-112233445566';
-eq('a machine app gives its id', vmIdOf(`lordos:vm-${ID}`), ID);
-eq('not a machine app', ['lordos:machines', 'lordos:tor-gateway', 'lordos:vm-', 'lordos:vm-ABC', `lordos:vm-${ID}0`, 'desktop:lordos-vm-aa', 'lordos:vm-aa ', null, 7].map(vmIdOf), [null, null, null, null, null, null, null, null, null]);
-eq('machine id to its app', [vmAppOf(ID), vmAppOf('tor-aa'), vmAppOf(''), vmAppOf(undefined)], [`lordos:vm-${ID}`, null, null, null]);
-eq('a machine is a component under Machines', componentOf(`lordos:vm-${ID}`)?.parent, 'lordos:machines');
-eq('the gateway and Machines keep their entries', [componentOf('lordos:tor-gateway') === COMPONENTS['lordos:tor-gateway'], componentOf('desktop:x')], [true, null]);
+eq('a machine app gives its id', vmIdOf(`murrayos:vm-${ID}`), ID);
+eq('not a machine app', ['murrayos:machines', 'murrayos:tor-gateway', 'murrayos:vm-', 'murrayos:vm-ABC', `murrayos:vm-${ID}0`, 'desktop:murrayos-vm-aa', 'murrayos:vm-aa ', null, 7].map(vmIdOf), [null, null, null, null, null, null, null, null, null]);
+eq('machine id to its app', [vmAppOf(ID), vmAppOf('tor-aa'), vmAppOf(''), vmAppOf(undefined)], [`murrayos:vm-${ID}`, null, null, null]);
+eq('a machine is a component under Machines', componentOf(`murrayos:vm-${ID}`)?.parent, 'murrayos:machines');
+eq('the gateway and Machines keep their entries', [componentOf('murrayos:tor-gateway') === COMPONENTS['murrayos:tor-gateway'], componentOf('desktop:x')], [true, null]);
 const trx = (k, v) => (v ? `${k}:${v.name}` : k);
-eq('a machine row named after it', componentLabel(trx, `lordos:vm-${ID}`, { [ID]: 'Ubuntu 24.04' }), 'monitor.comp.machineNamed:Ubuntu 24.04');
-eq('a machine row before its name is known', componentLabel(trx, `lordos:vm-${ID}`, {}), 'monitor.comp.machine');
-eq('a component label', componentLabel(trx, 'lordos:mail'), 'monitor.comp.mail');
+eq('a machine row named after it', componentLabel(trx, `murrayos:vm-${ID}`, { [ID]: 'Ubuntu 24.04' }), 'monitor.comp.machineNamed:Ubuntu 24.04');
+eq('a machine row before its name is known', componentLabel(trx, `murrayos:vm-${ID}`, {}), 'monitor.comp.machine');
+eq('a component label', componentLabel(trx, 'murrayos:mail'), 'monitor.comp.mail');
 eq('an app is no component', componentLabel(trx, 'desktop:x'), null);
 eq('forwarded ports as incoming lines', forwardedRules([{ proto: 'udp', host: 5353, guest: 53, open: 'lan' }, { proto: 'tcp', host: 2222, guest: 22 }, { host: 0, guest: 1 }, { host: 70000, guest: 1 }, null]),
   [{ proto: 'tcp', port: 2222, guest: 22, open: 'this-computer' }, { proto: 'udp', port: 5353, guest: 53, open: 'lan' }]);

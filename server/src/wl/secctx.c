@@ -4,10 +4,10 @@
  * engine closes close_fd, and every client that connects there carries that metadata (secctx_of).
  *
  * Such a client counts as sandboxed everywhere in wl.c (its drags and clipboard file lists never hand files
- * to LordOS), and the display's global filter hides from it the manager itself (no nesting) and every
+ * to MurrayOS), and the display's global filter hides from it the manager itself (no nesting) and every
  * interface that only makes sense for a trusted client (secctx_hidden). A context created from inside a
  * context is the nested error. The manager is offered only to clients the caller says are unsandboxed
- * (wl.c: not an isolated LordOS app, same root and namespaces as lord-server), so a sandboxed app can't
+ * (wl.c: not an isolated MurrayOS app, same root and namespaces as lord-server), so a sandboxed app can't
  * open connections tagged as another app. Tests: tests/secctx_test.c. */
 #include "secctx.h"
 

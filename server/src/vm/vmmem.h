@@ -7,7 +7,7 @@
  *   - With one (virtiofsd shares the guest's memory over vhost-user): shared memory, memory-backend-ram with share=on,
  *     which QEMU 10.0 and later (every machine type lord-vm pins is 10.0 or later) back with a memfd it maps 2 MB
  *     aligned. Shared memory gets huge pages only with /sys/kernel/mm/transparent_hugepage/shmem_enabled at "advise"
- *     (what the lordos package sets: lordos-thp.conf in tmpfiles.d; the kernel's default is "never") or "always";
+ *     (what the murrayos package sets: murrayos-thp.conf in tmpfiles.d; the kernel's default is "never") or "always";
  *     QEMU's MADV_HUGEPAGE asks for them. Not memory-backend-memfd: QEMU maps that one only 4 KB aligned, so the
  *     kernel never gives it a 2 MB page whatever the setting (measured on QEMU 10.0.13, 3.7.2).
  *   - Either way, when the administrator reserved enough 2 MB hugetlb pages (vm.nr_hugepages) and enough of them are

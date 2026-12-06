@@ -184,7 +184,7 @@ def main():
                 # SHA-256 of a 1 GiB file in memory (tmpfs: no disk, no pipe), and of 4 GiB of zeros through a pipe
                 con.run("mkdir -p /mnt/t && mount -t tmpfs -o size=1200m tmpfs /mnt/t && head -c 1G /dev/urandom > /mnt/t/f", 120)
                 g0 = timed_guest(con, "sha256sum /mnt/t/f")
-                hf = "/dev/shm/lordos-targets-%d" % os.getpid()
+                hf = "/dev/shm/murrayos-targets-%d" % os.getpid()
                 sh("head -c 1G /dev/urandom > %s" % hf)
                 h0 = timed_host("sha256sum %s" % hf)
                 os.unlink(hf)

@@ -17,7 +17,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define FIDO_RP_ID "contrasenas.lordos"      /* rp.id of the vault credentials */
+#define FIDO_RP_ID "contrasenas.murrayos"      /* rp.id of the vault credentials */
 #define FIDO_CRED_MAX 255
 
 enum {

@@ -280,7 +280,7 @@ int main(int argc, char **argv) {
     send_json(g, RP_GREETER_IN, mode);
     say("the login screen has the monitor, in lock mode: %s", mode);
     if (read_until(g, 8000, RP_GREETER, "\"hello\"", NULL, 0) == RP_GREETER) {
-        send_json(g, RP_GREETER_IN, "{\"t\":\"hello\",\"mode\":\"lock\",\"user\":\"lord\",\"last\":\"lord\",\"host\":\"lordos\",\"layouts\":\"us\","
+        send_json(g, RP_GREETER_IN, "{\"t\":\"hello\",\"mode\":\"lock\",\"user\":\"lord\",\"last\":\"lord\",\"host\":\"murrayos\",\"layouts\":\"us\","
                                     "\"variants\":\"\",\"lang\":\"en_US.UTF-8\",\"users\":[{\"name\":\"lord\",\"full\":\"Lord\",\"color\":\"#0a84ff\","
                                     "\"image\":\"\",\"admin\":true,\"open\":true}]}");
         say("answered the login screen's hello");

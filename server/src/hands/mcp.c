@@ -1,4 +1,4 @@
-/* mcp.c — lordos-mcp's pure parts (see mcp.h) */
+/* mcp.c — murrayos-mcp's pure parts (see mcp.h) */
 #include "mcp.h"
 #include "hands.h"
 #include "../sec/json.h"
@@ -13,11 +13,11 @@
 
 static const char TOOLS[] =
 "{\"tools\":["
-"{\"name\":\"windows_context\",\"description\":\"List the open windows of the LordOS desktop: id, app, title, display, focused, minimized, kind (native, linux, package) and frame. Start here, as tabs_context in a browser.\","
+"{\"name\":\"windows_context\",\"description\":\"List the open windows of the MurrayOS desktop: id, app, title, display, focused, minimized, kind (native, linux, package) and frame. Start here, as tabs_context in a browser.\","
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{}}},"
 "{\"name\":\"open_app\",\"description\":\"Open an app by its id or its name (\\\"notes\\\", \\\"Files\\\"). Returns the new window's id.\","
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"app\":{\"type\":\"string\"}},\"required\":[\"app\"]}},"
-"{\"name\":\"open_path\",\"description\":\"Open a file or folder of the home folder or a disk in its default app, through LordOS's own safe open path (a file that would run code is only shown in Files).\","
+"{\"name\":\"open_path\",\"description\":\"Open a file or folder of the home folder or a disk in its default app, through MurrayOS's own safe open path (a file that would run code is only shown in Files).\","
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"absolute path\"}},\"required\":[\"path\"]}},"
 "{\"name\":\"close_window\",\"description\":\"Close a window (the app may ask about unsaved changes).\","
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"window_id\":{\"type\":\"string\"}},\"required\":[\"window_id\"]}},"
@@ -25,7 +25,7 @@ static const char TOOLS[] =
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"window_id\":{\"type\":\"string\"},\"filter\":{\"type\":\"string\",\"enum\":[\"all\",\"interactive\"]},\"depth\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":60}}}},"
 "{\"name\":\"find\",\"description\":\"Find UI elements by words (\\\"save button\\\", \\\"search field\\\", \\\"Import\\\") in a window or the desktop; returns matching lines with their refs.\","
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"window_id\":{\"type\":\"string\"},\"query\":{\"type\":\"string\"}},\"required\":[\"query\"]}},"
-"{\"name\":\"computer\",\"description\":\"Use the mouse and keyboard and see the screen, through LordOS's own input path. Actions: screenshot (target \\\"display\\\", \\\"display:<id>\\\" or \\\"window:<id>\\\"), left_click, right_click, middle_click, double_click, triple_click, hover (at ref or coordinate), left_click_drag (start_coordinate to coordinate), type (text), key (text: chords such as \\\"ctrl+s\\\", \\\"Return\\\", \\\"ctrl+a Delete\\\"; repeat), scroll (ref or coordinate, scroll_direction, scroll_amount), zoom (region [x0, y0, x1, y1]: a closer screenshot; screenshot and zoom take save, a file name, to also write the capture at its full resolution, with the same black areas, as ~/Pictures/LordOS QA/<save>.png for the person), wait (duration seconds, at most 10). Coordinates are pixels of the last screenshot (desktop points before any). Password fields, permission and password prompts and the lock screen are never reachable; the person's own input pauses you for a few seconds. The person sees your own violet cursor: in human mode (the live desktop's default) it glides to each target, hovers, then acts, and types at a person's pace; in machine mode every action is at once and the cursor only flashes where it lands. mode sets it for this call; hands_mode for the session. Your cursor is never in your screenshots.\","
+"{\"name\":\"computer\",\"description\":\"Use the mouse and keyboard and see the screen, through MurrayOS's own input path. Actions: screenshot (target \\\"display\\\", \\\"display:<id>\\\" or \\\"window:<id>\\\"), left_click, right_click, middle_click, double_click, triple_click, hover (at ref or coordinate), left_click_drag (start_coordinate to coordinate), type (text), key (text: chords such as \\\"ctrl+s\\\", \\\"Return\\\", \\\"ctrl+a Delete\\\"; repeat), scroll (ref or coordinate, scroll_direction, scroll_amount), zoom (region [x0, y0, x1, y1]: a closer screenshot; screenshot and zoom take save, a file name, to also write the capture at its full resolution, with the same black areas, as ~/Pictures/MurrayOS QA/<save>.png for the person), wait (duration seconds, at most 10). Coordinates are pixels of the last screenshot (desktop points before any). Password fields, permission and password prompts and the lock screen are never reachable; the person's own input pauses you for a few seconds. The person sees your own violet cursor: in human mode (the live desktop's default) it glides to each target, hovers, then acts, and types at a person's pace; in machine mode every action is at once and the cursor only flashes where it lands. mode sets it for this call; hands_mode for the session. Your cursor is never in your screenshots.\","
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{"
 "\"action\":{\"type\":\"string\",\"enum\":[\"screenshot\",\"left_click\",\"right_click\",\"middle_click\",\"double_click\",\"triple_click\",\"hover\",\"left_click_drag\",\"type\",\"key\",\"scroll\",\"zoom\",\"wait\"]},"
 "\"ref\":{\"type\":\"string\"},\"coordinate\":{\"type\":\"array\",\"items\":{\"type\":\"number\"},\"minItems\":2,\"maxItems\":2},"
@@ -34,7 +34,7 @@ static const char TOOLS[] =
 "\"scroll_direction\":{\"type\":\"string\",\"enum\":[\"up\",\"down\",\"left\",\"right\"]},\"scroll_amount\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":30},"
 "\"region\":{\"type\":\"array\",\"items\":{\"type\":\"number\"},\"minItems\":4,\"maxItems\":4},"
 "\"duration\":{\"type\":\"number\",\"minimum\":0,\"maximum\":10},\"target\":{\"type\":\"string\"},"
-"\"save\":{\"type\":\"string\",\"description\":\"screenshot and zoom: also save the capture at full resolution (the same black areas) as ~/Pictures/LordOS QA/<save>.png; a bare file name (letters, digits, spaces, . _ -), never a path; an existing file is never replaced\"},"
+"\"save\":{\"type\":\"string\",\"description\":\"screenshot and zoom: also save the capture at full resolution (the same black areas) as ~/Pictures/MurrayOS QA/<save>.png; a bare file name (letters, digits, spaces, . _ -), never a path; an existing file is never replaced\"},"
 "\"mode\":{\"type\":\"string\",\"enum\":[\"human\",\"machine\"],\"description\":\"how this action moves: human (a visible glide, a hover, a person's typing pace) or machine (at once)\"}},\"required\":[\"action\"]}},"
 "{\"name\":\"set_value\",\"description\":\"Set a control's value directly: a text field or text area (the text), a checkbox or switch (true/false), a pop-up or option list (an option's value or label), a slider (a number). Never a password field.\","
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"ref\":{\"type\":\"string\"},\"value\":{\"type\":[\"string\",\"boolean\",\"number\"]},"
@@ -43,9 +43,9 @@ static const char TOOLS[] =
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"mode\":{\"type\":\"string\",\"enum\":[\"human\",\"machine\",\"default\"]}},\"required\":[\"mode\"]}},"
 "{\"name\":\"read_app_log\",\"description\":\"Read an app's own log lines (its log file, a web app's, or its lines of the shell's log), optionally only those holding a pattern.\","
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"app\":{\"type\":\"string\"},\"pattern\":{\"type\":\"string\"},\"max_lines\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":400}},\"required\":[\"app\"]}},"
-"{\"name\":\"handoff\",\"description\":\"Pass the turn to the person for a step only they may do, then go on by yourself: a sign-in on a web page, typing a password, a person-only page or app (any Refused (hidden-from-agent), Refused (password), Refused (protected-dialog) or Refused (final-action)), a dialog only they may confirm, the final button of a task. Do everything you can first, then call this instead of giving up or asking in the chat. LordOS shows your message in an amber Your turn card on the display of that window (the person can move it), under your name, with Done, continue and Stop, and plays a sound. Write the message as short numbered steps, one per line (at most 6 lines), in the person's language, plain text. point_ref (a ref from read_window or find) or point_coordinate marks the exact control the person must press with a pulsing ring, and the card says to press the marked button: use it for every final button. picture adds a small picture of the window (as you may see it) with that mark on it. grant asks the person to lend you a person-only window (Backups; Settings > Network, Cloud, Web apps, Users, Privacy; Disks): the card shows a Let Claude prepare this window button that only the person can press; if they press it the call returns granted and for up to 15 minutes you may read, see and act in that one window (it ends when the window closes or shows another page, on Stop, or when they take it back). Even then you never reach password fields, prompts or controls marked {final} (Restore, Delete, Connect, Save…), and Enter and shortcuts are refused there: prepare everything, then hand off again with point_ref on the final button. Open the window first (or, with no window_id, ask the person to open it in your steps: the window in front when they press the button is lent). A person-only app or page you can't open yourself (open_app says Refused (hidden-from-agent)): pass app (Backups, Disks, Settings > Network, Cloud, Web apps, Users or Privacy) with grant: true and no window_id: the card's button then says Open <app> and let you prepare it, and when the person presses it LordOS opens it and lends you that window (granted names it). While it is their turn you can't read, click, type or take screenshots. It blocks until the turn ends and says how: done (they pressed Done), granted (they lent you the window), detected (LordOS saw the step end by itself: the window closed, its title changed, or the person-only surface, dialog or prompt in it went away), stopped (they pressed Stop or the panic key: do not go on; ask them in the chat), timeout (no answer in time). After done or detected, look again (read_window or a screenshot) before going on: the step may not be over (a sign-in in two steps); hand the turn over again if it isn't. Never ask the person to tell you or type for you a password, a passphrase or any secret, in the chat or in your message.\","
+"{\"name\":\"handoff\",\"description\":\"Pass the turn to the person for a step only they may do, then go on by yourself: a sign-in on a web page, typing a password, a person-only page or app (any Refused (hidden-from-agent), Refused (password), Refused (protected-dialog) or Refused (final-action)), a dialog only they may confirm, the final button of a task. Do everything you can first, then call this instead of giving up or asking in the chat. MurrayOS shows your message in an amber Your turn card on the display of that window (the person can move it), under your name, with Done, continue and Stop, and plays a sound. Write the message as short numbered steps, one per line (at most 6 lines), in the person's language, plain text. point_ref (a ref from read_window or find) or point_coordinate marks the exact control the person must press with a pulsing ring, and the card says to press the marked button: use it for every final button. picture adds a small picture of the window (as you may see it) with that mark on it. grant asks the person to lend you a person-only window (Backups; Settings > Network, Cloud, Web apps, Users, Privacy; Disks): the card shows a Let Claude prepare this window button that only the person can press; if they press it the call returns granted and for up to 15 minutes you may read, see and act in that one window (it ends when the window closes or shows another page, on Stop, or when they take it back). Even then you never reach password fields, prompts or controls marked {final} (Restore, Delete, Connect, Save…), and Enter and shortcuts are refused there: prepare everything, then hand off again with point_ref on the final button. Open the window first (or, with no window_id, ask the person to open it in your steps: the window in front when they press the button is lent). A person-only app or page you can't open yourself (open_app says Refused (hidden-from-agent)): pass app (Backups, Disks, Settings > Network, Cloud, Web apps, Users or Privacy) with grant: true and no window_id: the card's button then says Open <app> and let you prepare it, and when the person presses it MurrayOS opens it and lends you that window (granted names it). While it is their turn you can't read, click, type or take screenshots. It blocks until the turn ends and says how: done (they pressed Done), granted (they lent you the window), detected (MurrayOS saw the step end by itself: the window closed, its title changed, or the person-only surface, dialog or prompt in it went away), stopped (they pressed Stop or the panic key: do not go on; ask them in the chat), timeout (no answer in time). After done or detected, look again (read_window or a screenshot) before going on: the step may not be over (a sign-in in two steps); hand the turn over again if it isn't. Never ask the person to tell you or type for you a password, a passphrase or any secret, in the chat or in your message.\","
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{"
-"\"message\":{\"type\":\"string\",\"description\":\"what the person should do, as short steps one per line (at most 6 lines of 160 bytes), plain text, in the person's language (e.g. Open Backups\\nPress the marked Restore button). Shown numbered as your words, never as LordOS's\"},"
+"\"message\":{\"type\":\"string\",\"description\":\"what the person should do, as short steps one per line (at most 6 lines of 160 bytes), plain text, in the person's language (e.g. Open Backups\\nPress the marked Restore button). Shown numbered as your words, never as MurrayOS's\"},"
 "\"window_id\":{\"type\":\"string\",\"description\":\"the window the step is in (windows_context's id); default the window in front\"},"
 "\"detect\":{\"type\":\"string\",\"enum\":[\"auto\",\"closed\",\"title\",\"surface\",\"none\"],\"description\":\"what else ends the turn besides the Done button: auto (default: the window closing, its title changing, or a person-only surface, dialog or prompt going away), closed (only the window closing), title (its title changing, e.g. a web page after a sign-in), surface (a person-only page, dialog or prompt going away), none (only Done)\"},"
 "\"timeout\":{\"type\":\"integer\",\"minimum\":10,\"maximum\":3600,\"description\":\"seconds before it ends as timeout (default 600)\"},"
@@ -53,8 +53,8 @@ static const char TOOLS[] =
 "\"point_coordinate\":{\"type\":\"array\",\"items\":{\"type\":\"number\"},\"minItems\":2,\"maxItems\":2,\"description\":\"or a point of the last screenshot to mark\"},"
 "\"picture\":{\"type\":\"boolean\",\"description\":\"show a small picture of the window, as you may see it, with the mark on it\"},"
 "\"grant\":{\"type\":\"boolean\",\"description\":\"ask the person to lend you this person-only window to prepare it (they press the button, never you)\"},"
-"\"app\":{\"type\":\"string\",\"description\":\"with grant: true and no window_id: the person-only app or Settings page LordOS opens and lends you when the person presses the card's button (backup, disks, settings:network, settings:cloud, settings:webapps, settings:users, settings:privacy, or its name)\"}},\"required\":[\"message\"]}},"
-"{\"name\":\"record\",\"description\":\"Record what you do as an animated GIF for a QA report: start, then every action adds a frame; stop; export returns the GIF, or with name (a bare file name ending in .gif, no folders) saves it as a new file in ~/Pictures/LordOS QA, the only place lordos-mcp writes.\","
+"\"app\":{\"type\":\"string\",\"description\":\"with grant: true and no window_id: the person-only app or Settings page MurrayOS opens and lends you when the person presses the card's button (backup, disks, settings:network, settings:cloud, settings:webapps, settings:users, settings:privacy, or its name)\"}},\"required\":[\"message\"]}},"
+"{\"name\":\"record\",\"description\":\"Record what you do as an animated GIF for a QA report: start, then every action adds a frame; stop; export returns the GIF, or with name (a bare file name ending in .gif, no folders) saves it as a new file in ~/Pictures/MurrayOS QA, the only place murrayos-mcp writes.\","
 "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"action\":{\"type\":\"string\",\"enum\":[\"start\",\"stop\",\"export\"]},\"name\":{\"type\":\"string\"}},\"required\":[\"action\"]}}"
 "]}";
 
@@ -64,7 +64,7 @@ const char *mcp_error_text(const char *error, const char *word, char *buf, size_
     const char *e = error ? error : "";
     const char *w = word && hands_id_ok(word) ? word : "";
     if (!strcmp(e, HANDS_ERR_OFF)) snprintf(buf, n, "Hands is off. Ask the person to turn on Settings > AI > Hands for this session, then try again.");
-    else if (!strcmp(e, HANDS_ERR_ASKING)) snprintf(buf, n, "Waiting for the person to answer LordOS's prompt (This session / Deny) on their screen. Try again in a moment.");
+    else if (!strcmp(e, HANDS_ERR_ASKING)) snprintf(buf, n, "Waiting for the person to answer MurrayOS's prompt (This session / Deny) on their screen. Try again in a moment.");
     else if (!strcmp(e, HANDS_ERR_DENIED)) snprintf(buf, n, "The person denied access to this computer. Do not retry; ask them.");
     else if (!strcmp(e, HANDS_ERR_STOPPED)) snprintf(buf, n, "The person stopped the agent (Stop or Ctrl+Alt+Esc). Do not retry; ask them what to do.");
     else if (!strcmp(e, HANDS_ERR_ACTIVE)) snprintf(buf, n, "user is active: the person is using the computer right now. Wait a few seconds and try again.");
@@ -82,16 +82,16 @@ const char *mcp_error_text(const char *error, const char *word, char *buf, size_
         snprintf(buf, n, "Refused (app-settling): the app hasn't finished taking your last action yet. Take a screenshot and try again in a moment.");
     else if (!strcmp(e, HANDS_ERR_REFUSED) && !strcmp(w, "hidden-from-agent"))
         snprintf(buf, n, "Refused (hidden-from-agent): a person-only surface. Call handoff (with grant: true if you need to prepare that window; for a person-only app or Settings page you can't open, with app: and grant: true, so the person's press opens it and lends it to you) instead of giving up.");
-    else if (!strcmp(e, HANDS_ERR_REFUSED)) snprintf(buf, n, "Refused (%s): LordOS never lets an agent reach that place or field.", w[0] ? w : "refused");
+    else if (!strcmp(e, HANDS_ERR_REFUSED)) snprintf(buf, n, "Refused (%s): MurrayOS never lets an agent reach that place or field.", w[0] ? w : "refused");
     else if (!strcmp(e, HANDS_ERR_RATE)) snprintf(buf, n, "Too many actions: slow down and try again in a second.");
     else if (!strcmp(e, HANDS_ERR_NOTFOUND)) snprintf(buf, n, "Not found: the window or ref is gone. Read the window again for fresh refs.");
-    else if (!strcmp(e, HANDS_ERR_ACCESS)) snprintf(buf, n, "Access denied: LordOS serves only programs of the person's own account.");
+    else if (!strcmp(e, HANDS_ERR_ACCESS)) snprintf(buf, n, "Access denied: MurrayOS serves only programs of the person's own account.");
     else if (!strcmp(e, HANDS_ERR_ARGS)) snprintf(buf, n, "Invalid arguments.");
     else if (!strcmp(e, HANDS_ERR_TURN)) snprintf(buf, n, "It is the person's turn (handoff): wait until it ends; nothing can be read or done meanwhile.");
     else if (!strcmp(e, HANDS_ERR_BUSY)) snprintf(buf, n, "Busy: another agent's action is in progress, or too many agents are connected. Try again in a moment.");
     else if (!strcmp(e, "org.freedesktop.DBus.Error.ServiceUnknown") || !strcmp(e, "org.freedesktop.DBus.Error.NameHasNoOwner") ||
              !strcmp(e, "org.freedesktop.DBus.Error.UnknownObject") || !strcmp(e, "org.freedesktop.DBus.Error.UnknownMethod"))
-        snprintf(buf, n, "No LordOS session answers on this bus (is this LordOS, and is the desktop running?).");
+        snprintf(buf, n, "No MurrayOS session answers on this bus (is this MurrayOS, and is the desktop running?).");
     else snprintf(buf, n, "The action failed.");
     return buf;
 }
@@ -121,7 +121,7 @@ static void echo_of(const char *s, char *out, size_t n) {
 const char *mcp_no_app_text(const char *app, char *buf, size_t n) {
     char e[72];
     echo_of(app, e, sizeof e);
-    snprintf(buf, n, "No app named \"%s\". Use its name as the launcher shows it, its .desktop name or id (desktop:<id>), or a LordOS app's id.", e);
+    snprintf(buf, n, "No app named \"%s\". Use its name as the launcher shows it, its .desktop name or id (desktop:<id>), or a MurrayOS app's id.", e);
     return buf;
 }
 
@@ -152,7 +152,7 @@ const char *mcp_handoff_text(const char *json, char *buf, size_t n) {
     else if (!strcmp(res, "done"))
         snprintf(buf, n, "done: the person pressed Done after %.0f s. Look again (read_window or a screenshot) before going on; hand the turn over again if the step isn't over.", secs);
     else if (!strcmp(res, "detected"))
-        snprintf(buf, n, "detected (%s): LordOS saw the step end after %.0f s. The person may still be at the keyboard: look again before going on, and hand the turn over again if the step isn't over.",
+        snprintf(buf, n, "detected (%s): MurrayOS saw the step end after %.0f s. The person may still be at the keyboard: look again before going on, and hand the turn over again if the step isn't over.",
                  why && hands_id_ok(why) ? why : "changed", secs);
     else if (!strcmp(res, "granted") && parsed && json_str(d.root, "window") && hands_id_ok(json_str(d.root, "window")))
         snprintf(buf, n, "granted: the person lent you window %s (grant %.0f) for %.0f minutes. Read it again now: you may read, see and act in that window only. Password fields, prompts and controls marked {final} stay the person's, and Enter and shortcuts are refused there. Prepare everything, then call handoff with point_ref on the final button.",
@@ -253,7 +253,7 @@ int mcp_write_export(const char *home, const char *name, const uint8_t *d, size_
     if (!home || home[0] != '/' || !(file_name_ok(name, ".gif") || file_name_ok(name, ".png"))) { errno = EINVAL; return -1; }
     int h = open(home, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     int pics = h >= 0 ? sub(h, "Pictures") : -1;
-    int qa = pics >= 0 ? sub(pics, "LordOS QA") : -1;
+    int qa = pics >= 0 ? sub(pics, "MurrayOS QA") : -1;
     int e = errno;
     if (h >= 0) close(h);
     if (pics >= 0) close(pics);

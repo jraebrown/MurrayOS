@@ -1,15 +1,15 @@
 #!/bin/sh
 # setup.sh HOME — the demo home of tests/theme_gallery_headless.sh: the usual folders, a few documents and pictures
-# (LordOS's own wallpapers), a text file for the Text Editor and a demo shell prompt. Never the person's own files.
+# (MurrayOS's own wallpapers), a text file for the Text Editor and a demo shell prompt. Never the person's own files.
 H=${1:?usage: setup.sh HOME}
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 mkdir -p "$H/Desktop" "$H/Documents/Projects" "$H/Downloads" "$H/Music" "$H/Pictures/Trips" "$H/Videos" || exit 1
 W="$ROOT/assets/wallpapers"
-for f in lumo/lordos-lumo-aurora cyberpunk/lordos-cyberpunk-neon-cherry-avenue cosmos/lordos-stellar-voyage \
-    cyberpunk/lordos-cyberpunk-sky-terrace cosmos/lordos-infinite-galaxy cyberpunk/lordos-cyberpunk-pier-and-train; do
-  [ -f "$W/$f.jpg" ] && cp "$W/$f.jpg" "$H/Pictures/$(basename "$f" | sed 's/^lordos-//; s/^cyberpunk-//').jpg"
+for f in lumo/murrayos-lumo-aurora cyberpunk/murrayos-cyberpunk-neon-cherry-avenue cosmos/murrayos-stellar-voyage \
+    cyberpunk/murrayos-cyberpunk-sky-terrace cosmos/murrayos-infinite-galaxy cyberpunk/murrayos-cyberpunk-pier-and-train; do
+  [ -f "$W/$f.jpg" ] && cp "$W/$f.jpg" "$H/Pictures/$(basename "$f" | sed 's/^murrayos-//; s/^cyberpunk-//').jpg"
 done
-cp "$W/lumo/lordos-lumo-celestial.jpg" "$H/Pictures/Trips/celestial.jpg" 2>/dev/null
+cp "$W/lumo/murrayos-lumo-celestial.jpg" "$H/Pictures/Trips/celestial.jpg" 2>/dev/null
 # Notes (apps/notes: one folder per note with its nota.md)
 n=0
 for spec in 'Groceries|yellow|Apples, bread, coffee and oat milk.' 'Ideas for the weekend|blue|A walk by the lake, then the new museum.' 'Guitar practice|green|Twenty minutes of chords every evening.'; do

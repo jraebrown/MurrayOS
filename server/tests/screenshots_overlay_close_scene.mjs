@@ -4,8 +4,8 @@
 // shortcuts, and a text field typed in afterwards gets every key ("c t ca to", not "a o"). While the overlays are up
 // those keys are the selection's. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React, { useState } from 'react';
-import * as rt from '@lordos/runtime';
-import '@lordos/sdk';                                  // its stubs first (the shim), then the modules below
+import * as rt from '@murrayos/runtime';
+import '@murrayos/sdk';                                  // its stubs first (the shim), then the modules below
 import { enableShellLayers } from '../../sdk/layers.js';
 import { TextInput } from '../../sdk/components.jsx';
 import { windows, configureWindows, wm } from '../../sdk/windows.js';

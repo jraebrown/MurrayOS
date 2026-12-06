@@ -1,19 +1,19 @@
-// @lordos/sdk — everything a LordOS theme or app needs.
+// @murrayos/sdk — everything a MurrayOS theme or app needs.
 import { createElement, cloneElement, Fragment } from 'react';
-import { render, onScreenChange } from '@lordos/runtime';
+import { render, onScreenChange } from '@murrayos/runtime';
 import { settings } from './settings.js';
 import { createStore, useStore } from './store.js';
 import { locale, tOptional } from './i18n.js';
 import { cleanThemeMeta, themeNamespace, themeText, themeNeedsNewer, themeModePatch, THEME_TEXT_MAX } from './thememeta.js';
-import { lordosVersion as lordosVersionOf } from './system.js';
+import { murrayosVersion as murrayosVersionOf } from './system.js';
 
-export { View, Text, Image, Terminal, Surface, MediaView, screen, addListener, useClock, system, layouts, getLayout, modifiers } from '@lordos/runtime';
-export { displays as screenDisplays, mainDisplay, displayAt, displayFor, mainBox, holdKeyboard } from '@lordos/runtime';
+export { View, Text, Image, Terminal, Surface, MediaView, screen, addListener, useClock, system, layouts, getLayout, modifiers } from '@murrayos/runtime';
+export { displays as screenDisplays, mainDisplay, displayAt, displayFor, mainBox, holdKeyboard } from '@murrayos/runtime';
 export { createStore, useStore } from './store.js';
 export { cleanThemeMeta, themeOptions, themeOptionValue, themeOptionPatch, themeAuthor } from './thememeta.js';   // theme.json's sketch and options (0.8.9)
 export { themeSupports, themeHides, SUPPORTS, UNIVERSAL_SETTINGS } from './thememeta.js';   // (0.8.9.6.3) theme.json "supports"
-// (0.8.9.6.2) a community theme's own texts (theme-<id>) and the release it needs (minLordOS)
-export { themeNamespace, themeText, themeLabel, lordosAtLeast, themeNeedsNewer, THEME_TEXT_MAX } from './thememeta.js';
+// (0.8.9.6.2) a community theme's own texts (theme-<id>) and the release it needs (minMurrayOS)
+export { themeNamespace, themeText, themeLabel, murrayosAtLeast, themeNeedsNewer, THEME_TEXT_MAX } from './thememeta.js';
 export { settings, useSettings, useTrackedSettings } from './settings.js';
 export { t, tOptional, useLocale, locale, languages, preferredLanguages, setPreferredLanguages, CORE_LANGUAGES, appName, formatDate, formatTime, formatNumber, weekdayName, monthName, setLanguage, reloadCatalogs, direction, textDirection } from './i18n.js';
 export { keyboard } from './keyboard.js';
@@ -25,7 +25,7 @@ export { ContextMenu } from './contextmenu.jsx';
 export { spellVersion, spellOn, spellLangs, spellInstalled, spellDefaults, spellRanges, useSpellRanges, spellSuggest, spellAddWord, spellRemoveWord, spellWordsList, spellIgnore } from './spell.js';
 export { SPELL_PACKAGES, spellPackageOk, packageInstalled, toggleLang, spellLanguages, spellWords, badRanges } from './spellmodel.js';
 export { useEditorSpell, EditorSquiggles, squiggleColorFor, spellHitAt, editorMenuRows } from './editorextras.jsx';
-// Hands: an AI agent using the desktop through lordos-mcp (docs/HANDS.md)
+// Hands: an AI agent using the desktop through murrayos-mcp (docs/HANDS.md)
 export { handsStatus, handsStopped, setHandsOn, setHandsAllow, handsAllowSaved, handsMotionSaved, setHandsMotion, stopHands, answerHands, refreshHands } from './hands.jsx';
 import { HandsPrompt, HandsBanner, HandsCursor } from './hands.jsx';
 export { WritingPanel, writingReady, writingOn, writingChoice, setWritingOn, writingMenuFor } from './writing.jsx';
@@ -117,7 +117,7 @@ import { startCloud } from './cloudstatus.jsx';
 export { errorText, statusText, codeError, parseCode } from './errors.js';
 export { logs } from './logs.js';
 export { parseLordLog, sortFiles, fileGroup, fileLabel, isPrevious, isOlder, levelMatch, LEVEL_MAX, cloudAccounts, inRange, rowText, exportLine, SOURCE_GROUPS, toggleGroup } from './logfile.js';
-export { LordOSLogo, LordOSGlyph, LordOSWordmark } from './logo.js';
+export { MurrayOSLogo, MurrayOSGlyph, MurrayOSWordmark } from './logo.js';
 export { Lumo, lumoSource } from './mascot.js';
 export { DesktopWidgets, registerWidgetType, setWidgets, desktopWidgets } from './widgets.js';
 export { BATTERY_DEFAULTS, batteryPrefs, batteryStep } from './batterypolicy.js';
@@ -189,7 +189,7 @@ import { FirstStart, startFirstStart } from './firststart.jsx';
 import { liveStartWindow } from './livestart.js';
 import { getApp as getAppOf, isLiveSystem as isLiveSystemOf, wm as wmOf, windows as windowsStore } from './windows.js';
 export const windowIcon = (w) => windowIconOf(w, getAppOf);
-export { systemInfo, systemReport, lordosVersion, useSystemInfo, selfAccount, useSelfAccount, useServerStats, useCpuUsage, memUsedKB, formatBytes, formatDuration } from './system.js';
+export { systemInfo, systemReport, murrayosVersion, useSystemInfo, selfAccount, useSelfAccount, useServerStats, useCpuUsage, memUsedKB, formatBytes, formatDuration } from './system.js';
 export * as fs from './fs.js';
 export { useDirectory } from './fs.js';
 export { ThemeProvider, useTheme, DEFAULT_TOKENS, solidOver } from './theme.js';
@@ -233,7 +233,7 @@ export { cleaner } from './cleaner.js';   // Cleaner (docs/CLEANER-ARCHITECTURE.
 export { statusWord } from './cleanerstatus.jsx';
 export { cleanerPalette, CLEANER_THEMES } from './cleanertheme.js';
 export { oldKernels, kernelPlanOk } from './oldkernels.js';
-export { lordosUpdate, restartNeeded, updatePrefs, setUpdatePrefs, UPDATE_DEFAULTS } from './updates.js';   // updating LordOS in place (docs/UPDATES.md)
+export { murrayosUpdate, restartNeeded, updatePrefs, setUpdatePrefs, UPDATE_DEFAULTS } from './updates.js';   // updating MurrayOS in place (docs/UPDATES.md)
 // Store → Discover, "Suggested for your computer": packages for the detected hardware (docs/PACKAGES.md)
 export { suggestions, refreshSuggestions, reevaluate as reevaluateSuggestions, dismissSuggestion, markSuggestionsSeen, unseenSuggestions } from './suggestions.js';
 export { vaultAvailable, vaultRequest, onVaultEvent, keyring, autofill, autofillReveal, KeyringPrompt, AutofillButton, askKeyringUnlock, passwordsState, saveLogin, SaveLoginOffer } from './vault.js';   // Passwords and keyring (docs/PASSWORDS.md)
@@ -277,11 +277,11 @@ export { useFan, fanStatus, fanHistory, fanCase, fanControl, refreshFan, cooling
 export { DEFAULT_CATEGORIES, defaultFor, defaultInfo, setDefaultFor, resetDefaultFor, candidatesFor, defaultOpenerId, nativeOf } from './defaults.js';
 export { registerBundle, bundleFor } from './openwith.js';   // folders shown as one item (Machines' .lordvm)
 export { registerOpenProvider, registerOpenProviders, openProvidersFor, openHintsFor, suggestedProviderFor, defaultProviderFor, setDefaultProvider, openExtOf } from './openwith.js';   // "Open with" providers (machines; later LordBridge, Wine)
-// deactivated built-in apps (Store → Installed; docs/PACKAGES.md, "Deactivating LordOS apps")
+// deactivated built-in apps (Store → Installed; docs/PACKAGES.md, "Deactivating MurrayOS apps")
 export { appsOff, isAppOff, useAppsOff } from './appsoff.js';
 export { DEACTIVATABLE, CORE_APPS, canDeactivate, isCoreApp, openersAvailable } from './appsoffmodel.js';
 export { deactivateApp, activateApp, offerActivate } from './appsoffactions.js';
-// optional LordOS apps (Machines, Databases): their programs are packages of their own (docs/PACKAGES.md, "Optional LordOS apps")
+// optional MurrayOS apps (Machines, Databases): their programs are packages of their own (docs/PACKAGES.md, "Optional MurrayOS apps")
 export { appInstalled, whenAppInstalled, refreshOptionalApps, installableApps, offerInstall, openStorePage, optionalPresence } from './optionalapps.js';
 export { optionalOf } from './optionalappsmodel.js';
 import { startAppsOff } from './appsoffactions.js';
@@ -300,7 +300,7 @@ export const themes = {
   list: () => lord.themes.list().map((t) => {
     let meta = {};
     try { meta = t.meta ? JSON.parse(t.meta) : {}; } catch (e) { /* invalid theme.json */ }
-    // translated name and description: LordOS's own (shell.theme.<id>.*), then (0.8.9.6.2) the theme's own namespace
+    // translated name and description: MurrayOS's own (shell.theme.<id>.*), then (0.8.9.6.2) the theme's own namespace
     // (theme-<id>.theme.name/description, a community theme's locales), then theme.json; a theme's texts go through
     // themeText (one line, no control or bidi-override characters, a fixed length)
     // (0.8.9) sketch, options and desktopArrows: what Settings shows for a theme it doesn't know by id (sdk/thememeta.js)
@@ -315,7 +315,7 @@ export const themes = {
       ...(t.user === true ? { user: true, community: true, trusted: t.trusted === true, caps: Array.isArray(t.caps) ? t.caps.map(String) : [],
         author: cleanThemeMeta(meta).author || (typeof t.installedAuthor === 'string' ? t.installedAuthor.slice(0, 80) : ''),
         // (0.8.9.6.3) where it came from (a file or the verified styles catalog), its archive's SHA-256, the version
-        // installed, and whether LordOS withdrew it (the catalog's revoked list: lord-server won't start it)
+        // installed, and whether MurrayOS withdrew it (the catalog's revoked list: lord-server won't start it)
         source: t.source === 'catalog' ? 'catalog' : 'file', zipSha256: /^[0-9a-f]{64}$/.test(t.zipSha256 || '') ? t.zipSha256 : '',
         installedVersion: typeof t.installedVersion === 'string' ? t.installedVersion.slice(0, 40) : '', revoked: t.revoked === true } : null) };
   }).filter((t) => !t.hidden),         // the login screen (themes/greeter) can't be chosen
@@ -357,7 +357,7 @@ export const themes = {
   catalogRefresh: (force = false) => { try { return !!lord.themes.catalogRefresh?.(!!force); } catch (e) { return false; } },
   // a style's screenshot ('dark' | 'light') once it is here and checked against the catalog, else null (fetched now)
   catalogShot: (id, which) => { try { return lord.themes.catalogShot?.(String(id), which === 'light' ? 'light' : 'dark') || null; } catch (e) { return null; } },
-  // the person confirmed "This theme isn't from LordOS…" (only Settings asks; a theme's code can't: js_theme.c)
+  // the person confirmed "This theme isn't from MurrayOS…" (only Settings asks; a theme's code can't: js_theme.c)
   trust: (id) => !!lord.themes.trust?.(id),
   // a community theme the watchdog took off may be tried again, or removed
   retry: (id) => !!lord.themes.retry?.(id),
@@ -367,7 +367,7 @@ export const themes = {
   info: () => { try { return themes.list().find((t) => t.current) || null; } catch (e) { return null; } },
   // Switches theme live, in the same session: lord-server checks the new theme's code first (the verified-code
   // check), then discards this JS context and loads the new one behind a short "Changing the desktop style" overlay
-  // (themeswitch.jsx). The LordOS app windows that are open come back in the new theme (themeReopen, read once by
+  // (themeswitch.jsx). The MurrayOS app windows that are open come back in the new theme (themeReopen, read once by
   // startShell); Linux app windows stay connected and simply get the new theme's frame. false: it can't be switched
   // to (refused or failed before): nothing changed, and a notification says so.
   use(id) {
@@ -380,12 +380,12 @@ export const themes = {
     } catch (e) { reopen = []; }
     let entry = null;
     try { entry = themes.list().find((x) => x.id === id) || null; } catch (e) { entry = null; }
-    // (0.8.9.6.2) a theme whose theme.json asks for a newer LordOS (minLordOS) isn't loaded: nothing changes, and a
+    // (0.8.9.6.2) a theme whose theme.json asks for a newer MurrayOS (minMurrayOS) isn't loaded: nothing changes, and a
     // notification says which release it needs (Settings shows the same instead of Apply)
     let release = '';
-    try { release = lordosVersionOf().version; } catch (e) { release = ''; }
+    try { release = murrayosVersionOf().version; } catch (e) { release = ''; }
     const needs = themeNeedsNewer(entry, release);
-    if (needs) { notifyThemeNotApplied({ ...entry, needsLordOS: needs }); return false; }
+    if (needs) { notifyThemeNotApplied({ ...entry, needsMurrayOS: needs }); return false; }
     markThemeSwitch();
     // (0.8.9.6.3) the mode follows the theme: the one it had there before, else the theme's own (Luna: light)
     let modes = {};
@@ -444,8 +444,8 @@ export function startShell(element) {
     if (fellBack || entry?.failed) settings.set({ theme: current });
     if (entry?.failed) notifyThemeNotApplied(entry);
   }
-  try { lord.input?.pointerAccent?.(null); } catch (e) { /* older server */ }   // LordOS's black arrow; a theme may tint it (setPointerAccent)
-  startStylePack();                     // the theme's pointer colours, sounds and font, or LordOS's own (appskins.jsx)
+  try { lord.input?.pointerAccent?.(null); } catch (e) { /* older server */ }   // MurrayOS's black arrow; a theme may tint it (setPointerAccent)
+  startStylePack();                     // the theme's pointer colours, sounds and font, or MurrayOS's own (appskins.jsx)
   refreshPackages();                    // after the theme's configureWindows
   startAppsOff();                       // deactivated apps open nothing; their background work stays off (appsoffactions.js)
   startGuestWin();                      // inside a Machines guest only: apps mode's endpoint (guestwin.js)
@@ -463,7 +463,7 @@ export function startShell(element) {
   startAlarms();                        // Clock alarms and timer, with the app closed
   startMail();                          // new-mail notifications and passwords on demand (docs/MAIL.md)
   startReminders();                     // calendar and reminder alarms, with the apps closed
-  // (0.8.9) a new account's first session: choose the desktop (firststart.jsx); "Welcome to LordOS" waits for it
+  // (0.8.9) a new account's first session: choose the desktop (firststart.jsx); "Welcome to MurrayOS" waits for it
   if (!startFirstStart({ list: themes.list, current: themes.current, use: (id) => themes.use(id), onDone: maybeStartTour })) maybeStartTour();
   startHardware();                      // Night Light, idle timers, battery in the menu bar (hardware.jsx)
   startAutoMode();                      // (0.8.9.6.3) Appearance → Mode → Automatic: dark from sunset to sunrise (automode.js)
@@ -482,7 +482,7 @@ export function startShell(element) {
   watchPackaged();                      // an app dpkg installed or removed shows without a new session
   startWindowMemory();                  // each app reopens where it was (windowmemory.js, docs/WINDOWS.md)
   startSessionRestore();                // the apps that were open come back (sessionrestore.jsx, docs/SESSIONS.md)
-  setTimeout(reportRefusedCode, 800);   // "This LordOS component was modified and was not loaded" (docs/SIGNING.md)
+  setTimeout(reportRefusedCode, 800);   // "This MurrayOS component was modified and was not loaded" (docs/SIGNING.md)
   setTimeout(noticeMovedTheme, 1500);   // (0.8.9.6.3) "Celeste is now a community style…", once (themesmovedmodel.js)
 }
 
@@ -546,10 +546,10 @@ function LocaleRoot({ children }) {
 export { SlideshowWallpapers, withDownloadedStills, slideSrc, slideshowPrefs, slideshowPatch, slideshowStop, slideshowCategories, SLIDESHOW_EVERY } from './slideshow.jsx';
 export { setLoginStill, setLoginImage, addWallpaperImage, removeWallpaperImage, MotionWallpaper, MOTION_SECTIONS, MOTION_RATES, motionBusy, motionItems, motionThumb, motionPoster, motionDownloads, useCodecs, downloadMotion, removeMotion, fetchCatalogFile, removeCatalogFile, setLoginMotion, variantFor } from './motion.jsx';
 export { userVideoProblem, motionCodecs, MAX_SECONDS } from './motionmodel.js';
-export { lordosWallpapers, userWallpaperName, USER_WALLPAPER_DIR, warmWallpapers, wallpaperSrc, wallpaperThumb, findWallpaper, wallpaperIdFor, themeDefaultWallpaper, themeWallpaperRef, themeWallpaperFor, wallpaperPatch, displayWallpaperKey, displayLabel, DEFAULT_WALLPAPER, GREETER_WALLPAPER, WALLPAPER_CATEGORIES, STILL_STORE, stillItems, twinItems, withTwinFile, stillThumb, stillStore, stillFiles, refreshStillFiles, downloadedStills } from './wallpapers.js';
+export { murrayosWallpapers, userWallpaperName, USER_WALLPAPER_DIR, warmWallpapers, wallpaperSrc, wallpaperThumb, findWallpaper, wallpaperIdFor, themeDefaultWallpaper, themeWallpaperRef, themeWallpaperFor, wallpaperPatch, displayWallpaperKey, displayLabel, DEFAULT_WALLPAPER, GREETER_WALLPAPER, WALLPAPER_CATEGORIES, STILL_STORE, stillItems, twinItems, withTwinFile, stillThumb, stillStore, stillFiles, refreshStillFiles, downloadedStills } from './wallpapers.js';
 export { appGroup, appMenuItems, runningApps, forceQuit, recentItems, storeUpdates, storeUpdatesCount, storeUpdatesChanged, hideApp, hideOthers, toggleShowDesktop, appSettingsItem, webHelpItems, webAppearanceItem, webUserAgentItem } from './appcontrol.js';
 export { windowMenuItems, moveResizeItems, registerWindowMenuItems, alwaysOnTopItem, systemMenuItems, openWindowMenu, openFocusedWindowMenu, startKeyMove } from './windowmenu.js';
-// (0.8.9.6.3) "Linux apps: one menu bar": LordOS's menu row in a Linux app's window, and the rule behind it
+// (0.8.9.6.3) "Linux apps: one menu bar": MurrayOS's menu row in a Linux app's window, and the rule behind it
 export { linuxMenuRowShown, useLinuxMenuRow, offersRowToggle, setLinuxMenuRow, linuxMenuKey } from './linuxmenurow.js';
 export { runningTheme } from './runningtheme.js';
 export { windowMenuModel, themeWindowMenu, cleanWindowMenu, ownMenusWindow, windowMenuAnchor, OPENERS as WINDOW_MENU_OPENERS } from './windowmenumodel.js';
@@ -567,7 +567,7 @@ export { FirstStart, startFirstStart, firstStartState, useFirstStartOpen } from 
 export { DesktopStyleThumb, SketchThumb, knownStyleTheme } from './stylethumb.jsx';   // Add widget, in every theme (0.8.8.10)
 
 // A theme's own pointer (0.8.9, Workspaces): the default arrow as a rounded tip in its accent colour ('#RRGGBB'),
-// or null for LordOS's black arrow. Only the default pointer changes. startShell puts the black one back for every theme.
+// or null for MurrayOS's black arrow. Only the default pointer changes. startShell puts the black one back for every theme.
 // Style packs and app skins (part 4 of the community-themes plan, docs/THEMES-GUIDE.md "Style packs" and "App skins")
 export { registerStylePack, registerAppSkins, useStylePack, useStyleParts, stylePack, PackIcon, usePackHas, useSkin, useSkinned, SkinRegion, SkinHeader, useThemeFont, applyPack } from './appskins.jsx';
 export { APP_REGIONS, STYLE_PARTS, SOUND_EVENTS, TOOLBAR_ICONS, partOn, partPatch, packParts, commandBar, pickCommand, listPane, pickItem } from './appskinmodel.js';

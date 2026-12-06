@@ -34,7 +34,7 @@ typedef struct {
 
 static struct {
     const DisplayHost *host;
-    char path[PATH_MAX];                /* ~/.config/lordos/displays.json */
+    char path[PATH_MAX];                /* ~/.config/murrayos/displays.json */
     Conf saved, live, undo;             /* the file, what is shown now, before the last change */
     int capture_all;
     int dirty, retry, save_pending;
@@ -237,9 +237,9 @@ void display_init(const DisplayHost *h) {
         char dir[PATH_MAX];
         snprintf(dir, sizeof dir, "%s/.config", home);
         mkdir(dir, 0700);
-        snprintf(dir, sizeof dir, "%s/.config/lordos", home);
+        snprintf(dir, sizeof dir, "%s/.config/murrayos", home);
         mkdir(dir, 0700);
-        snprintf(D.path, sizeof D.path, "%s/.config/lordos/displays.json", home);
+        snprintf(D.path, sizeof D.path, "%s/.config/murrayos/displays.json", home);
         load();
     }
     /* lord-server started on its own card as root (development): the picker ran before $HOME was

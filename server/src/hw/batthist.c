@@ -169,12 +169,12 @@ size_t bh_json(const BattHist *h, long long now, char *out, size_t n) {
 static BattHist hist;
 static int loaded;
 static long long saved_at;
-static char session_cg[PATH_MAX];       /* /sys/fs/cgroup/…/lordos-session-<uid>, "" if unknown */
+static char session_cg[PATH_MAX];       /* /sys/fs/cgroup/…/murrayos-session-<uid>, "" if unknown */
 
 static void path_of(char *out, size_t n) {
     const struct passwd *pw = getpwuid(getuid());
     const char *home = pw && pw->pw_dir ? pw->pw_dir : getenv("HOME");
-    snprintf(out, n, "%s/.local/state/lordos/battery-history", home ? home : "/nonexistent");
+    snprintf(out, n, "%s/.local/state/murrayos/battery-history", home ? home : "/nonexistent");
 }
 
 static void load_once(void) {
@@ -193,7 +193,7 @@ static void load_once(void) {
         }
         close(fd);
     }
-    /* lord-server's own cgroup leaf ".../lordos-session-<uid>/server": its parent holds every scope of the session */
+    /* lord-server's own cgroup leaf ".../murrayos-session-<uid>/server": its parent holds every scope of the session */
     char cg[512] = "";
     int cf = open("/proc/self/cgroup", O_RDONLY | O_CLOEXEC);
     if (cf >= 0) {
@@ -204,7 +204,7 @@ static void load_once(void) {
         char *slash = line ? strrchr(line, '/') : NULL;
         char *nl = line ? strchr(line, '\n') : NULL;
         if (nl) *nl = 0;
-        if (line && slash && !strcmp(slash, "/server") && strstr(line, "/lordos-session-")) {
+        if (line && slash && !strcmp(slash, "/server") && strstr(line, "/murrayos-session-")) {
             *slash = 0;
             snprintf(session_cg, sizeof session_cg, "/sys/fs/cgroup%s", line + 3);
         }
@@ -232,7 +232,7 @@ static void save(void) {
     free(buf);
 }
 
-/* the scopes in session_cg + sub ("" or "/lordos-machines.slice", the machines' slice of docs/VIRTUALIZATION.md 3.7) */
+/* the scopes in session_cg + sub ("" or "/murrayos-machines.slice", the machines' slice of docs/VIRTUALIZATION.md 3.7) */
 static int read_scopes_in(const char *sub, BhScope *out, int n, int max) {
     char base[PATH_MAX];
     if ((size_t)snprintf(base, sizeof base, "%s%s", session_cg, sub) >= sizeof base) return n;
@@ -241,7 +241,7 @@ static int read_scopes_in(const char *sub, BhScope *out, int n, int max) {
     struct dirent *e;
     while ((e = readdir(d)) && n < max) {
         if (!bh_scope_ok(e->d_name)) continue;
-        if (sub[0] && strncmp(e->d_name, "app-lordos-lordos-vm-", 21)) continue;
+        if (sub[0] && strncmp(e->d_name, "app-murrayos-murrayos-vm-", 21)) continue;
         char p[PATH_MAX + 96], buf[256];
         size_t nl = strlen(e->d_name);                          /* bh_scope_ok: under 80 */
         if ((size_t)snprintf(p, sizeof p, "%s/", base) + nl + 10 >= sizeof p) continue;
@@ -264,7 +264,7 @@ static int read_scopes_in(const char *sub, BhScope *out, int n, int max) {
 static int read_scopes(BhScope *out, int max) {
     if (!session_cg[0]) return 0;
     int n = read_scopes_in("", out, 0, max);
-    return read_scopes_in("/lordos-machines.slice", out, n, max);
+    return read_scopes_in("/murrayos-machines.slice", out, n, max);
 }
 
 void batthist_tick(const PowerState *ps, int seen) {

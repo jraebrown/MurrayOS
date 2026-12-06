@@ -1,4 +1,4 @@
-/* textinput_test.c — byte offsets and clamps for zwp_text_input_v3 (src/wl/tiutf8.c): what LordOS's
+/* textinput_test.c — byte offsets and clamps for zwp_text_input_v3 (src/wl/tiutf8.c): what MurrayOS's
  * input method sends to a Linux app, and what is kept of the text, offsets and rectangle it sends. */
 #include "../src/wl/tiutf8.h"
 #include <stdio.h>

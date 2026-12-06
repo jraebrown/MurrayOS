@@ -10,7 +10,7 @@
 // that left is unmounted (its pixels go to the image cache's idle budget, which drops them first-in first-out).
 // Nothing changes while nobody sees the screen, on Power Saver or a low battery, or on a display hidden by a window.
 import { useEffect, useMemo, useRef } from 'react';
-import { Image, View } from '@lordos/runtime';
+import { Image, View } from '@murrayos/runtime';
 import { settings, useSettings } from './settings.js';
 import { createStore, useStore } from './store.js';
 import { windows, activeDesktop, overviewShowing } from './windows.js';

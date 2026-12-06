@@ -1,10 +1,10 @@
-# The lordos-backup command (src/cli/lordosbackup.c, docs/SYSTEM.md "Backups from the terminal"; approved by the
+# The murrayos-backup command (src/cli/murrayosbackup.c, docs/SYSTEM.md "Backups from the terminal"; approved by the
 # maintainer 2026-11-29): Backups from the terminal through the session's lord-server (backup/bkclisrv.c, the
-# channel's requests and answers in backup/bkcli.c). libc only. Installed as /usr/lib/lordos/bin/lordos-backup with
-# /usr/bin/lordos-backup a link to it (tools/iso/mkdeb.sh).
-BKCLI_SRC := src/cli/lordosbackup.c src/backup/bkcli.c src/cli/mcli.c src/sec/json.c
-all: build/lordos-backup
-build/lordos-backup: $(BKCLI_SRC) src/backup/bkcli.h src/cli/mcli.h src/sec/json.h src/web/weblangid.h
+# channel's requests and answers in backup/bkcli.c). libc only. Installed as /usr/lib/murrayos/bin/murrayos-backup with
+# /usr/bin/murrayos-backup a link to it (tools/iso/mkdeb.sh).
+BKCLI_SRC := src/cli/murrayosbackup.c src/backup/bkcli.c src/cli/mcli.c src/sec/json.c
+all: build/murrayos-backup
+build/murrayos-backup: $(BKCLI_SRC) src/backup/bkcli.h src/cli/mcli.h src/sec/json.h src/web/weblangid.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=gnu11 -o $@ $(BKCLI_SRC)
 
@@ -22,5 +22,5 @@ build/bkcli-test: tests/bkcli_test.c src/backup/bkcli.c src/backup/bkcli.h src/b
 # folder over the real home, a tmpfs over the runtime folder, a tmpfs disk as the destination), driven only by the
 # command: status, now --wait, list, ls, restore of two paths --wait, restore --replace, delete
 .PHONY: e2e-backup-cli
-e2e-backup-cli: build/lord-server-test build/lordos-backup
+e2e-backup-cli: build/lord-server-test build/murrayos-backup
 	python3 tests/backup_cli_e2e.py

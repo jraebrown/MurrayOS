@@ -46,7 +46,7 @@ int vml_inhibit(const char *what, const char *why, const char *mode) {
     sd_bus_error e = SD_BUS_ERROR_NULL;
     int fd = -1, got = -1;
     if (sd_bus_call_method(bus, "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Inhibit", &e, &rep,
-                           "ssss", what, "LordOS Machines", why, mode) >= 0 && sd_bus_message_read(rep, "h", &got) >= 0)
+                           "ssss", what, "MurrayOS Machines", why, mode) >= 0 && sd_bus_message_read(rep, "h", &got) >= 0)
         fd = fcntl(got, F_DUPFD_CLOEXEC, 3);
     else if (vlog) vlog("logind: no %s inhibitor: %s", what, e.message ? e.message : "?");
     sd_bus_error_free(&e);

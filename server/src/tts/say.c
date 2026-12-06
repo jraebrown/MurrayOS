@@ -1,4 +1,4 @@
-/* say.c — lord-say, LordOS's `say` command (docs/VOICE.md): text to speech.
+/* say.c — lord-say, MurrayOS's `say` command (docs/VOICE.md): text to speech.
  *
  *   say "Hola, ¿cómo estás?"            say -l en -v alba "Hello"          echo texto | say
  *   say -f notas.txt -o notas.wav       say -b gpu "…"                      say --voices
@@ -9,7 +9,7 @@
  * a sentence at a time (saytext.c). Each sentence comes back as a WAV in a sealed memfd and is played with
  * PipeWire's pw-cat (or written with -o) while the next one is synthesized, so speech starts after the first.
  *
- * Models, root being /usr/share/lordos/voice (the lordos-voice-* packages) or ~/.local/share/lordos/voice:
+ * Models, root being /usr/share/murrayos/voice (the murrayos-voice-* packages) or ~/.local/share/murrayos/voice:
  *   standard  <root>/models/<language>/standard.gguf, its voices in <root>/models/<language>/embeddings/<voice>.safetensors
  *   hd        <root>/models/<language>/hd/ (Kyutai's model.safetensors, tokenizer.model and embeddings/<voice>.safetensors)
  *   Dutch's standard model is Kyutai's folder too, <root>/models/nl/standard/ (audio.cpp publishes no Dutch GGUF).
@@ -21,14 +21,14 @@
  * voice.json's "language", then $LANG's, when the text is too short to tell.
  *
  * --preview <language> <voice> plays the voice's recorded sample, <root>/previews/<language>/<voice>.wav (the
- * lordos-voice-previews package), so a voice can be heard before it is downloaded.
+ * murrayos-voice-previews package), so a voice can be heard before it is downloaded.
  *
  * -o - writes the WAV to stdout (its sizes are set at the end, so it must be a file); lord-server saves this way.
  *
  * --levels (lord-server's, speak.c): fd 3 is a pipe to it; for each SAY_LEVEL_MS of audio played, SAY_BANDS bytes, how
  * loud each band is (levels.c), for the wave its player draws. Written without waiting: one it isn't reading is lost.
  *
- * While it speaks or saves, ~/.cache/lordos/say/<pid> says how: "lord-say 1 <vulkan|cpu> <hd|standard> <language>
+ * While it speaks or saves, ~/.cache/murrayos/say/<pid> says how: "lord-say 1 <vulkan|cpu> <hd|standard> <language>
  * <speak|save>" (Monitor → GPU shows it: lord-tts is sandboxed and its /proc isn't readable, src/monitor/gpustat.c). It
  * goes when lord-say ends; a note whose process is gone is removed by the next lord-say. Not lord-tts's folder: the
  * helper can't write it.
@@ -63,7 +63,7 @@ extern char **environ;
 #define PIECE_MAX 300
 #define WAV_PREVIEW_MAX (8u << 20)          /* a recorded sample: about ten seconds */
 
-static const char *const ROOTS_SYS = "/usr/share/lordos/voice";
+static const char *const ROOTS_SYS = "/usr/share/murrayos/voice";
 static int sock = -1;
 static pid_t helper = -1, player = -1;
 static int player_fd = -1;
@@ -101,7 +101,7 @@ static char *read_all(int fd, size_t *len) {
     return b;
 }
 
-/* The languages LordOS has voices for (sdk/voicecatalog.js's VOICE_LANGS): the HD model as audio.cpp names it
+/* The languages MurrayOS has voices for (sdk/voicecatalog.js's VOICE_LANGS): the HD model as audio.cpp names it
  * (h_tts.c's DIR_LANGUAGES), the language's own voice, and, for a standard model kept as Kyutai's folder
  * (<root>/models/<lang>/standard/, as audio.cpp publishes no GGUF of it), its name. */
 #define NLANGS 7
@@ -119,11 +119,11 @@ static int lang_index(const char *l) {
     return -1;
 }
 
-/* ~/.config/lordos/voice.json: the defaults Settings → AI → Voice keeps */
+/* ~/.config/murrayos/voice.json: the defaults Settings → AI → Voice keeps */
 static char conf_lang[8], conf_voice[64], conf_backend[8], conf_quality[12], conf_voices[NLANGS][64];
 static void read_settings(const char *home) {
     char path[PATH_MAX];
-    snprintf(path, sizeof path, "%s/.config/lordos/voice.json", home);
+    snprintf(path, sizeof path, "%s/.config/murrayos/voice.json", home);
     int fd = open(path, O_RDONLY | O_CLOEXEC);
     if (fd < 0) return;
     size_t len;
@@ -186,7 +186,7 @@ static int region_in_file(const char *path, char *out, size_t n) {
 static void user_region(const char *home, char *out, size_t n) {
     char path[PATH_MAX];
     out[0] = 0;
-    snprintf(path, sizeof path, "%s/.config/lordos/settings.json", home);
+    snprintf(path, sizeof path, "%s/.config/murrayos/settings.json", home);
     int fd = open(path, O_RDONLY | O_CLOEXEC);
     if (fd >= 0) {
         size_t len;
@@ -283,16 +283,16 @@ static void start_helper(int models_fd, int cache_fd, int gpu, const char *home)
     posix_spawn_file_actions_t fa;
     posix_spawn_file_actions_init(&fa);
     posix_spawn_file_actions_adddup2(&fa, sv[1], 3);
-    /* its only writable folder, ~/.cache/lordos/voice: audio.cpp unpacks a model's files in tmp/, Mesa keeps compiled
+    /* its only writable folder, ~/.cache/murrayos/voice: audio.cpp unpacks a model's files in tmp/, Mesa keeps compiled
      * shaders in gpu/ */
     char henv[PATH_MAX + 8], tenv[PATH_MAX + 32], cenv[PATH_MAX + 48], *envp[6];
     int ne = 0;
     snprintf(henv, sizeof henv, "HOME=%s", home);
     envp[ne++] = henv;
     envp[ne++] = "LANG=C.UTF-8";
-    snprintf(tenv, sizeof tenv, "TMPDIR=%s/.cache/lordos/voice/tmp", home);
+    snprintf(tenv, sizeof tenv, "TMPDIR=%s/.cache/murrayos/voice/tmp", home);
     envp[ne++] = tenv;
-    if (gpu) { snprintf(cenv, sizeof cenv, "MESA_SHADER_CACHE_DIR=%s/.cache/lordos/voice/gpu", home); envp[ne++] = cenv; }
+    if (gpu) { snprintf(cenv, sizeof cenv, "MESA_SHADER_CACHE_DIR=%s/.cache/murrayos/voice/gpu", home); envp[ne++] = cenv; }
     envp[ne] = NULL;
     char *argv[] = { "lord-tts", NULL };
     int r = posix_spawn(&helper, path, &fa, NULL, argv, envp);
@@ -473,7 +473,7 @@ static void note_remove(void) { if (note_path[0]) unlink(note_path); }
 
 static void note_write(const char *home, int gpu, int hd, const char *lang, int save) {
     char dir[PATH_MAX], tmp[sizeof note_path + 8];
-    snprintf(dir, sizeof dir, "%s/.cache/lordos/say", home);
+    snprintf(dir, sizeof dir, "%s/.cache/murrayos/say", home);
     mkdir(dir, 0700);
     int dfd = open(dir, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     struct stat st;
@@ -542,7 +542,7 @@ int main(int argc, char **argv) {
     const char *home = getenv("HOME");
     if (!home || home[0] != '/' || strlen(home) > 1024) die("HOME isn't set", NULL);
     char user_root[1100];
-    snprintf(user_root, sizeof user_root, "%s/.local/share/lordos/voice", home);
+    snprintf(user_root, sizeof user_root, "%s/.local/share/murrayos/voice", home);
     if (voices) { list_voices(user_root); return 0; }
     if (preview_lang) {
         const char *const proots[2] = { user_root, ROOTS_SYS };
@@ -580,7 +580,7 @@ int main(int argc, char **argv) {
         if (!fallback) { const char *l = getenv("LANG"); if (l && strlen(l) >= 2) { envlang[0] = l[0]; envlang[1] = l[1]; fallback = envlang; } }
         lang = say_language(text, len, fallback);
     }
-    if (lang_index(lang) < 0) lang = "en";                    /* the languages LordOS has voices for */
+    if (lang_index(lang) < 0) lang = "en";                    /* the languages MurrayOS has voices for */
     /* Only the English models read digits and symbols: for the others numbers, times, money… are written out as words
      * (saytext.c), before the text is split so the pieces are measured on what is spoken. English stays as it is. */
     if (strcmp(lang, "en")) {
@@ -658,9 +658,9 @@ int main(int argc, char **argv) {
     signal(SIGTERM, on_signal);
     signal(SIGPIPE, SIG_IGN);
     char c[1200];
-    static const char *const sub[] = { "/.cache", "/.cache/lordos", "/.cache/lordos/voice", "/.cache/lordos/voice/tmp", "/.cache/lordos/voice/gpu" };
+    static const char *const sub[] = { "/.cache", "/.cache/murrayos", "/.cache/murrayos/voice", "/.cache/murrayos/voice/tmp", "/.cache/murrayos/voice/gpu" };
     for (size_t i = 0; i < sizeof sub / sizeof *sub; i++) { snprintf(c, sizeof c, "%s%s", home, sub[i]); mkdir(c, 0700); }
-    snprintf(c, sizeof c, "%s/.cache/lordos/voice", home);
+    snprintf(c, sizeof c, "%s/.cache/murrayos/voice", home);
     int cache_fd = open(c, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     struct stat cst;
     if (cache_fd < 0 || fstat(cache_fd, &cst) || cst.st_uid != getuid()) die("can't use", c);

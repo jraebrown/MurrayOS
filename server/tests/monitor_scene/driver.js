@@ -6,7 +6,7 @@
 // Nodes are found by the text they show (pre.js keeps it), in the scene's language (MONITOR_L: the labels).
 // Lines start with "MONITOR-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__monitorScene;
   const L = globalThis.MONITOR_L || {};
   const log = (s) => lord.log(`MONITOR-SCENE ${s}`);

@@ -144,18 +144,18 @@ int main(int argc, char **argv) {
 
     /* (QA of 0.8.9.6.2, BUG-H) the person's wallpaper a community theme's Image may show: those exact names only */
     {
-        const char *H = "/home/alex", *K = "/var/lib/lordos/wallpapers/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.jpg";
-        CHECK(jst_wallpaper_file("/home/alex/.local/share/lordos/wallpapers/7dddf09ba4cf287f.jpg", H) &&
-              jst_wallpaper_file("/home/alex/.local/share/lordos/wallpapers/7dddf09ba4cf287f.thumb.jpg", H) && jst_wallpaper_file(K, H),
+        const char *H = "/home/alex", *K = "/var/lib/murrayos/wallpapers/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.jpg";
+        CHECK(jst_wallpaper_file("/home/alex/.local/share/murrayos/wallpapers/7dddf09ba4cf287f.jpg", H) &&
+              jst_wallpaper_file("/home/alex/.local/share/murrayos/wallpapers/7dddf09ba4cf287f.thumb.jpg", H) && jst_wallpaper_file(K, H),
               "wallpaper: the person's own picture, its thumbnail and a catalog picture");
-        CHECK(!jst_wallpaper_file("/home/alex/.local/share/lordos/wallpapers/7dddf09ba4cf287f.png", H) &&
-              !jst_wallpaper_file("/home/alex/.local/share/lordos/wallpapers/7DDDF09BA4CF287F.jpg", H) &&
-              !jst_wallpaper_file("/home/alex/.local/share/lordos/wallpapers/7dddf09ba4cf287.jpg", H) &&
-              !jst_wallpaper_file("/home/alex/.local/share/lordos/wallpapers/7dddf09ba4cf287f.jpg/x", H) &&
-              !jst_wallpaper_file("/home/alex/.ssh/id_ed25519", H) && !jst_wallpaper_file("/home/bob/.local/share/lordos/wallpapers/7dddf09ba4cf287f.jpg", H) &&
-              !jst_wallpaper_file("/home/alexx/.local/share/lordos/wallpapers/7dddf09ba4cf287f.jpg", H) &&
-              !jst_wallpaper_file("/home/alex/.local/share/lordos/wallpapers/7dddf09ba4cf287f.jpg", "") &&
-              !jst_wallpaper_file("/var/lib/lordos/wallpapers/0123.jpg", H) && !jst_wallpaper_file("/var/lib/lordos/wallpapers/../x.jpg", H) &&
+        CHECK(!jst_wallpaper_file("/home/alex/.local/share/murrayos/wallpapers/7dddf09ba4cf287f.png", H) &&
+              !jst_wallpaper_file("/home/alex/.local/share/murrayos/wallpapers/7DDDF09BA4CF287F.jpg", H) &&
+              !jst_wallpaper_file("/home/alex/.local/share/murrayos/wallpapers/7dddf09ba4cf287.jpg", H) &&
+              !jst_wallpaper_file("/home/alex/.local/share/murrayos/wallpapers/7dddf09ba4cf287f.jpg/x", H) &&
+              !jst_wallpaper_file("/home/alex/.ssh/id_ed25519", H) && !jst_wallpaper_file("/home/bob/.local/share/murrayos/wallpapers/7dddf09ba4cf287f.jpg", H) &&
+              !jst_wallpaper_file("/home/alexx/.local/share/murrayos/wallpapers/7dddf09ba4cf287f.jpg", H) &&
+              !jst_wallpaper_file("/home/alex/.local/share/murrayos/wallpapers/7dddf09ba4cf287f.jpg", "") &&
+              !jst_wallpaper_file("/var/lib/murrayos/wallpapers/0123.jpg", H) && !jst_wallpaper_file("/var/lib/murrayos/wallpapers/../x.jpg", H) &&
               !jst_wallpaper_file("/etc/passwd", H) && !jst_wallpaper_file(NULL, H),
               "wallpaper: any other name, user, folder or file refused");
     }
@@ -254,7 +254,7 @@ int main(int argc, char **argv) {
     int rfd = open(root, O_RDONLY | O_DIRECTORY);
     TsRecord rec = { 0 };
     snprintf(rec.id, sizeof rec.id, "okmin");
-    snprintf(rec.author, sizeof rec.author, "LordOS tests");
+    snprintf(rec.author, sizeof rec.author, "MurrayOS tests");
     rec.caps = TS_CAP_BATTERY;
     r = parsed ? ts_install(rfd, ans, an, &rec, why, sizeof why) : -1;
     CHECK(!r, "store: installed (%s)", r ? why : "ok");

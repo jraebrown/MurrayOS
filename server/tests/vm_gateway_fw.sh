@@ -2,8 +2,8 @@
 # vm_gateway_fw.sh — the Tor gateway's built-in firewall restriction end to end (docs/FIREWALL.md "The Tor gateway",
 # docs/VIRTUALIZATION.md 19.5.1): a Whonix group, made and started as tests/vm_group_link.sh does (headless lord-server
 # in its own user and mount namespaces, the throwaway disks WHONIX_GW and WHONIX_WS), with every process of the test
-# inside build/np-torgw-test's throwaway cgroup carrying lordos:tor-gateway's policy (lord-netperm's own programs and
-# compiler, private maps; never lordos.service, user@ or the running lord-netperm). Checks:
+# inside build/np-torgw-test's throwaway cgroup carrying murrayos:tor-gateway's policy (lord-netperm's own programs and
+# compiler, private maps; never murrayos.service, user@ or the running lord-netperm). Checks:
 #   - the gateway's passt starts under the policy (it makes TCP sockets only) and Tor works: the workstation's
 #     `curl https://check.torproject.org/api/ip` says IsTor true;
 #   - with the gateway guest's own nftables flushed (its throwaway overlay), so that only the host's rule stands: a DNS
@@ -30,7 +30,7 @@ mkdir -p "$D/home/Machines" "$D/run" "$D/fake"
 chmod 700 "$D/run" "$D/home"
 REALHOME=$(getent passwd "$(id -u)" | cut -d: -f6)
 RT=/run/user/$(id -u)
-E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D/run HOME=$D/home LANG=C.UTF-8"
+E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D/run HOME=$D/home LANG=C.UTF-8"
 G="$D/home/Machines/Whonix.lordgroup"
 R=0
 ok() { echo "ok: $*"; }
@@ -50,7 +50,7 @@ id_of() { sed -n 's/.*"id": "\(.*\)".*/\1/p' "$G/$1.lordvm/machine.json" | head 
 GW=$(id_of Gateway); WS=$(id_of Workstation)
 ns $E LORD_GPU=0 ./build/lord-server --headless 1024x768 --theme "$THEME" --timeout 1500 >"$D/server.log" 2>&1 &
 P=$!
-for i in $(seq 1 100); do [ -S "$D/run/lordos-machines.sock" ] && break; sleep 0.1; done
+for i in $(seq 1 100); do [ -S "$D/run/murrayos-machines.sock" ] && break; sleep 0.1; done
 sleep 2
 out=$(ns $E ./build/machines start Whonix --no-window 2>&1) && ok "machines start Whonix: $out" || bad "start: $out"
 grep -q "passt" "$G/Gateway.lordvm/log/lord-vm.log" && ! grep -qi "passt.*\(failed\|exited\)" "$G/Gateway.lordvm/log/lord-vm.log" && ok "the gateway's passt runs under the policy" || bad "passt: $(grep -i passt "$G/Gateway.lordvm/log/lord-vm.log" | tail -3)"
@@ -86,7 +86,7 @@ for i, cmd in enumerate(cmds):
     c.send(cmd.encode() + b"; echo; echo __E%d__\r" % i)
     o = until(b"\n" + m, tmo).decode(errors="replace").replace("\r", "")
     print(re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", o.split("\n__E%d__" % i)[0]).strip())
-' "$D/run/lordos-vm/$1.sock" "$2" "${@:3}"
+' "$D/run/murrayos-vm/$1.sock" "$2" "${@:3}"
 }
 wait_shell() { for i in $(seq 1 60); do grep -q "root@host" "$G/$1.lordvm/log/serial.log" 2>/dev/null && return 0; sleep 2; done; return 1; }
 wait_shell Gateway && wait_shell Workstation || bad "no serial shell in the guests"

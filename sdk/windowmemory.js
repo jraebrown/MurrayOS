@@ -1,7 +1,7 @@
 // windowmemory.js — each app reopens where it was (docs/WINDOWS.md, "Remembered places"): size, place, maximized and which
 // display, per app, in settings.windowPlaces. Session restore's frames come first; an assignment in the Dock chooses the display.
 // A Linux app's own request doesn't override this, except a dialog or a window of fixed size (sdk/wayland.js).
-import { screen, displayFor, mainDisplay } from '@lordos/runtime';
+import { screen, displayFor, mainDisplay } from '@murrayos/runtime';
 import { settings } from './settings.js';
 import { windows, workAreaOf, getApp, setWindowMemory, assignedDisplayOf, isLiveSystem } from './windows.js';
 import { dockIdOfWindow } from './dock.js';

@@ -1,5 +1,5 @@
 {
-  "about": "За LordOS",
+  "about": "За MurrayOS",
   "appabout": "За приложението",
   "backup": "Резервни копия",
   "calculator": "Калкулатор",
@@ -15,8 +15,8 @@
   "fonts": "Шрифтове",
   "forcequit": "Принудително затваряне",
   "help": "Помощ",
-  "imager": "LordOS Imager",
-  "installer": "Инсталиране на LordOS",
+  "imager": "MurrayOS Imager",
+  "installer": "Инсталиране на MurrayOS",
   "logs": "Журнали",
   "machines": "Машини",
   "mail": "Поща",
@@ -36,5 +36,5 @@
   "sysprobe": "Проверка на пясъчника",
   "terminal": "Терминал",
   "databases": "Бази данни",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

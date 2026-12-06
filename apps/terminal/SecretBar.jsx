@@ -4,7 +4,7 @@
 // this code only ever sees the entries' titles and user names, never a password. "Type It" closes the bar.
 // No text field here: whatever is typed while the bar is open goes to the program, which is asking for
 // a password.
-import { View, Text, useTheme, launchApp, vaultRequest, t as T } from '@lordos/sdk';
+import { View, Text, useTheme, launchApp, vaultRequest, t as T } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { meta, patchMeta, toast } from './state.js';
 import { secretHost, rankEntries } from './secret.js';

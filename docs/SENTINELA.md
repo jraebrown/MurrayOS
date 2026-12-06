@@ -1,11 +1,11 @@
 # Sentinela
 
-Sentinela ("Lumo's sentinel") is LordOS's process guard: it watches the person's own processes, tells them when one
+Sentinela ("Lumo's sentinel") is MurrayOS's process guard: it watches the person's own processes, tells them when one
 looks wrong, and can ask a local language model to explain why in plain words. It is **off by default and optional**
 (Settings → AI → Sentinela). Phase 1 was approved by the maintainer on 2026-11-23 with exactly three new pieces:
 
 1. **llama-server** (llama.cpp) as the local model engine, in its own sandbox: no network, listening only on a private
-   Unix socket only LordOS can use (no TCP port), with CPU and memory limits.
+   Unix socket only MurrayOS can use (no TCP port), with CPU and memory limits.
 2. **Qwen3 models** (1.7B and 4B, GGUF Q4_K_M) downloaded the way the voices are: fetched from Hugging Face and checked
    by SHA-256 on the maintainer's machine, shipped as signed packages.
 3. **The Sentinela service**, which reads the process data the Monitor already measures and gives the model only a
@@ -81,15 +81,15 @@ in `settings.json`, which `lord.fs` can't write) silences a program by its path 
 
 ## The model and its answer
 
-- **Engine:** LordOS's own `llama.cpp` package (0.7.0, upstream commit 620d2225cc43, built in a `debian:trixie`
+- **Engine:** MurrayOS's own `llama.cpp` package (0.7.0, upstream commit 620d2225cc43, built in a `debian:trixie`
   container with no network; Store → Artificial Intelligence). Debian 13 has no llama.cpp package. Settings installs
   it with the first model (`pkg-install`, an administrator, the signed repository). Its `llama-server` accepts a Unix
   socket path ending in `.sock` as `--host`, which is what Sentinela uses: no TCP port is ever opened.
-- **Models** (`sdk/llmcatalog.js`): `lordos-llm-qwen3-1.7b` (1.28 GB, about 2.3 GB of memory while it analyzes,
-  recommended) and `lordos-llm-qwen3-4b` (2.5 GB, about 4.2 GB), each the unchanged `Qwen3-*-Q4_K_M.gguf` of
+- **Models** (`sdk/llmcatalog.js`): `murrayos-llm-qwen3-1.7b` (1.28 GB, about 2.3 GB of memory while it analyzes,
+  recommended) and `murrayos-llm-qwen3-4b` (2.5 GB, about 4.2 GB), each the unchanged `Qwen3-*-Q4_K_M.gguf` of
   `ggml-org/Qwen3-*-GGUF`, Apache-2.0. `tools/llm/fetch-models.sh` downloads them and checks each against the SHA-256
   Hugging Face publishes and the one pinned in the catalog (they must match); `tools/llm/mkdeb-llm.mjs` checks the
-  SHA-256 again and builds the package (`/usr/share/lordos/llm/<id>.gguf`, root, 0644, `Recommends: llama.cpp`) for
+  SHA-256 again and builds the package (`/usr/share/murrayos/llm/<id>.gguf`, root, 0644, `Recommends: llama.cpp`) for
   the signed APT repository. lord-server takes models from that folder only, opened without following a link, owned
   by root (or the user) and writable by no one else.
 - **The request** (`server/src/llm/engine.c`): the system text (`systemPrompt`, at most 4 KB) and the summary (at most
@@ -100,7 +100,7 @@ in `settings.json`, which `lord.fs` can't write) silences a program by its path 
 - **The answer is untrusted text** (`parseVerdict`): exactly those three keys, closed values, a reason cleaned of
   control characters and cut at 400; anything else (prose, an extra key, another action, two objects, code fences
   around something else) is discarded and the alert shows the rule's own words. The model can only *suggest* one
-  action of LordOS's closed list; the notice puts it first.
+  action of MurrayOS's closed list; the notice puts it first.
 - **Actions** (`runSentinelaAction`), each only from the person's click: **End and block its network** (the app's
   firewall restriction `no-network` when it has an enforceable app id, then SIGTERM to that exact process: pid and
   start time, `proc_signal`), **Pause** (SIGSTOP; **Resume** from the alert in Settings), **Limit** (nice 19 and idle
@@ -114,11 +114,11 @@ from the fixed path next to lord-server (owned by root or the user, writable by 
 minimal environment and three descriptors, never a path:
 
 - fd 3: the model, opened read-only by lord-server;
-- fd 4: `$XDG_RUNTIME_DIR/lordos/llm`, made 0700 by lord-server and checked to be the user's;
+- fd 4: `$XDG_RUNTIME_DIR/murrayos/llm`, made 0700 by lord-server and checked to be the user's;
 - fd 5: `/usr/bin/llama-server` opened `O_PATH`, owned by root, not writable by others.
 
 lord-llm checks them, closes everything else, lowers itself (nice 15, `SCHED_BATCH`, idle I/O), enters
-`lordos-sentinela.scope` (cgroup: at most as many cores as the engine's threads, memory at most the model's size plus 1.5 GB; without a delegated
+`murrayos-sentinela.scope` (cgroup: at most as many cores as the engine's threads, memory at most the model's size plus 1.5 GB; without a delegated
 cgroup, an address-space limit of the model's size plus 4 GB), sets `umask 0177`, moves into the runtime folder and
 applies `llmjail_apply` (`server/src/llm/llmjail.c`):
 
@@ -134,7 +134,7 @@ applies `llmjail_apply` (`server/src/llm/llmjail.c`):
    ioctls), `/dev/dri` listed, `/etc/vulkan` and `/sys/dev/char`, `/sys/devices`, `/sys/bus/pci`, `/sys/class/drm`
    read, never `/dev/dri/card*`; CUDA adds `/dev/nvidiactl`, `/dev/nvidia<N>`, `/dev/nvidia-uvm(-tools)`,
    `/proc/driver/nvidia` and the same `/sys`.
-   **Required, fail closed:** Landlock ABI 6 (Linux 6.12, LordOS's kernel) with files, TCP and the scoping, and every
+   **Required, fail closed:** Landlock ABI 6 (Linux 6.12, MurrayOS's kernel) with files, TCP and the scoping, and every
    rule the engine depends on (`/usr`, the loader, the engine, the model, the runtime folder). If any of it can't be
    applied, lord-llm exits with code 3 before running anything: no engine, and Sentinela keeps its rule alerts without
    analysis.
@@ -161,7 +161,7 @@ one HTTP/1.1 request per connection, reads at most 256 KB of answer with a 3-min
 model's text (at most 4 KB).
 
 The same engine serves Writing (✨ AI on selected text, and the `lumo` command through lord-server's
-`org.lordos.Writing1`; [AI.md](AI.md) "Writing"): one queue, one job at a time, its prompts fixed in
+`org.murrayos.Writing1`; [AI.md](AI.md) "Writing"): one queue, one job at a time, its prompts fixed in
 `server/src/llm/writing.c`. Its threads in a cgroup of as many cores, at low priority, keep it in the background
 while the person works; with the old fixed two threads, on a busy 20-thread machine a correction of one sentence took
 5–8 s with the 1.7B model and 15–20 s with the 4B one.
@@ -175,8 +175,8 @@ Approved by the maintainer on 2026-11-23 (layer 9 of the anonymity group's isola
 Sentinela also watches the virtual machines of Machines (`sdk/sentinelavm.js`, pure logic). It is still off by default
 and local only; the machine rules run in the same 10-second tick as the process rules. A machine's QEMU and passt are
 left out of the process rules' CPU and memory checks (the machine rules judge them against the machine's own usual), and
-only when their scope is in the session's root-owned subtree (`lordos.service/lordos-session-<uid>/`, or its
-`lordos-machines.slice`): a scope named `app-lordos-lordos-vm-*` under the person's own systemd (`systemd-run --user`) is
+only when their scope is in the session's root-owned subtree (`murrayos.service/murrayos-session-<uid>/`, or its
+`murrayos-machines.slice`): a scope named `app-murrayos-murrayos-vm-*` under the person's own systemd (`systemd-run --user`) is
 nobody's (`monitor/mon.c` `mon_scope_parse`; in development since the global security pass of 2026-11-24, before which a
 program could escape those checks by naming its scope so).
 
@@ -197,11 +197,11 @@ program could escape those checks by naming its scope so).
   `SO_PEERCRED` pid must be one held for that machine, its pidfd must still name a live process
   (`pidfd_send_signal` 0) with the same start time, before and after QEMU's facts are read. A lord-vm this lord-server
   didn't start (lord-server restarted) is adopted only from the kernel's pidfd of the socket's peer (`SO_PEERPIDFD`) when
-  that process is in the machine's own scope or its `supervisor` leaf, where lord-sessiond places only LordOS's programs
-  from the session's server leaf; outside a LordOS session (no scope) it stays unverified, and so does a lord-vm started
+  that process is in the machine's own scope or its `supervisor` leaf, where lord-sessiond places only MurrayOS's programs
+  from the session's server leaf; outside a MurrayOS session (no scope) it stays unverified, and so does a lord-vm started
   by hand from a terminal. A mismatch is never verified (`vm/vmwatch.h`, `vmwatch-test`). Then:
   `qemuPid`, `sandbox`, `cgMode`, `seccomp` and `noNewPrivs` (the kernel's `/proc/<qemu>/status`), `scope` (`in` only
-  when QEMU's and lord-vm's cgroups are exactly the session's `app-lordos-lordos-vm-<id>.scope`, the sibling of
+  when QEMU's and lord-vm's cgroups are exactly the session's `app-murrayos-murrayos-vm-<id>.scope`, the sibling of
   lord-server's own leaf, or below it, never a path that merely contains that name; `vm/vmwatch.h`), and `passt` (a
   passt of the person's, lord-vm's child or in that scope). When `run.json` says the machine runs and none of that can be
   verified, `verified` is `false`, and twice in a row that is itself a `vmSandbox` alert ("proof that its engine is the
@@ -256,7 +256,7 @@ injection, the action mapping), and the machine parts of `sentinela_notify_scene
 
 ## Investigate (0.8.9.6, in development)
 
-Approved by the maintainer on 2026-11-24. In Monitor → Processes → Get Info, a program LordOS can't describe (see
+Approved by the maintainer on 2026-11-24. In Monitor → Processes → Get Info, a program MurrayOS can't describe (see
 docs/MONITOR.md, "Descriptions") shows **Unknown** and, with Sentinela on and a local model installed, **Investigate with
 Lumo** (otherwise a short note how to turn it on, with a link to Settings → AI → Sentinela). Only the person's own
 processes. Nothing happens until that click.
@@ -294,7 +294,7 @@ processes. Nothing happens until that click.
   imitates a system or kernel process on a program that isn't the system's (`imitates`, the imitation trigger) makes
   the risk at least **high**; a program deleted or replaced while it runs outside the system folders, at least
   **medium**. The finding is the summary's second line ("Sentinela's rule found: …", which the system text says is
-  LordOS's own and must not be contradicted), and `applyRiskFloor` raises a lower answer to it whatever the model says
+  MurrayOS's own and must not be contradicted), and `applyRiskFloor` raises a lower answer to it whatever the model says
   (a raised answer that suggested nothing suggests End). Get Info then shows the rule's own sentence under the answer
   ("Its name is that of a system or kernel process, but its program lives in your home folder.").
 - **Actions** run only on the person's click, under the answer, the suggested one highlighted: **End** (TERM), **Pause**
@@ -305,7 +305,7 @@ processes. Nothing happens until that click.
 **Translate with Lumo**: a description that exists only in English (sdk/describe.js marks it) offers it while Sentinela
 is on: the text is fenced the same way (`translateInput`), the schema is one `text` ≤ 600 (`SCHEMA_TRANSLATE`), the
 answer is read strictly (`parseTranslation`, markers refused), and the result is kept per language and source in
-`~/.cache/lordos/descriptions/<lang>.json` (shown as "Translated by Lumo on this computer").
+`~/.cache/murrayos/descriptions/<lang>.json` (shown as "Translated by Lumo on this computer").
 
 ## Blocklist (0.8.9.6, in development)
 
@@ -313,18 +313,18 @@ Approved by the maintainer on 2026-11-24. **Blocklist** (after an investigation)
 blocklist and ends it now; from then on it is ended whenever it starts in their account, whether Sentinela is on or
 off. Settings → AI → Sentinela lists it (name, path, package if chosen, the hash's start, the date) with **Remove**.
 
-- **The list**: `~/.config/lordos/sentinela/blocked.json` (0600 in a 0700 folder), written only by lord-server
+- **The list**: `~/.config/murrayos/sentinela/blocked.json` (0600 in a 0700 folder), written only by lord-server
   (`server/src/llm/blockwatch.c`, `lord.sentinela.block/unblock/blockTake/blocked/blockEvents`) and in
-  `fsops_protected` (`/.config/lordos/sentinela`): no app and no `lord.fs` call can write it. Each entry: the program's
+  `fsops_protected` (`/.config/murrayos/sentinela`): no app and no `lord.fs` call can write it. Each entry: the program's
   SHA-256 (its id), kind (`binary`, or `script` with its interpreter), the path when it was blocked, its size, its name,
   the date, and optionally its package. Read back only if it is the user's, not writable by others and under 512 KB.
 - **What it matches**: a binary by its file's size and SHA-256 wherever it was copied or renamed; a script by the
   script's own hash (evidence.c's rules), never its interpreter; with the package option, any program that package
-  installed. Refused: LordOS's own programs (`lord-*`, `/usr/lib/lordos`), an interpreter itself (`sh -c …` has no
-  script to block), the system's core packages (lordos*, libc, coreutils, bash, dash, util-linux, systemd, dbus, login,
+  installed. Refused: MurrayOS's own programs (`lord-*`, `/usr/lib/murrayos`), an interpreter itself (`sh -c …` has no
+  script to block), the system's core packages (murrayos*, libc, coreutils, bash, dash, util-linux, systemd, dbus, login,
   passwd, sudo, PipeWire, WirePlumber, Xwayland, procps), lord-server and its parents. A process whose program is a
   copy of one of those core programs is never ended either.
-- **Enforcement**, with what LordOS already has and no new privilege: while the list has entries, a thread of
+- **Enforcement**, with what MurrayOS already has and no new privilege: while the list has entries, a thread of
   lord-server's looks at `/proc` every 500 ms (`BLOCKWATCH_MS`), only at processes of the session's uid it hasn't seen
   (PID and start time; all of them again after the list changes), hashes a program only when its size is an entry's
   (cached by device, inode, size and modification time), and ends a match with SIGKILL through a pidfd checked against
@@ -340,8 +340,8 @@ off. Settings → AI → Sentinela lists it (name, path, package if chosen, the 
 `FAN_OPEN_EXEC_PERM` on the mounts that hold programs (`/`, `/home`, `/tmp`, `/var/tmp`, `/dev/shm`, `/opt`, removable
 media). Each exec of a regular file gives it an fd of the file before it runs; it would answer `FAN_DENY` when the
 file's SHA-256 (cached by device, inode, size and change time) is on any user's list and `FAN_ALLOW` otherwise, within
-a deadline (fail open after 200 ms so a stuck service never stops the system; never deny lordos*, the core packages
-above, or anything under `/usr/lib/lordos`). The lists would come only from each user's lord-server over a new message
+a deadline (fail open after 200 ms so a stuck service never stops the system; never deny murrayos*, the core packages
+above, or anything under `/usr/lib/murrayos`). The lists would come only from each user's lord-server over a new message
 on its socket (`SO_PEERCRED`: a user's entries apply to that user's execs only, by the exec's uid; root's own list
 only from an administrator's Settings through `admin.c`), never from a path the service reads in a home folder. A
 script's exec reaches the interpreter, so scripts would still need the user-side watcher (or `FAN_OPEN_PERM` on the
@@ -406,7 +406,7 @@ fanotify capability (`CAP_SYS_ADMIN`), the per-user list protocol, and the fail-
   the rule's title, words, actions and the note, and the name stayed inside its field in what the model got; on battery
   no analysis; Do Not Disturb keeps it in the history only; "It's mine" silences the program.
 - `tests/sentinela_settings_scene.mjs`: the page off by default; the catalog's models and Download; Download asks
-  `pkg-install` for `llama.cpp lordos-llm-qwen3-1.7b` only, shows progress, chooses the model; the triggers (network
+  `pkg-install` for `llama.cpp murrayos-llm-qwen3-1.7b` only, shows progress, chooses the model; the triggers (network
   "coming soon"); the limits; an alert's facts and every closed action; "It's mine" entries.
 - (0.8.9.6) `build/llm-engine-test` also: a script's text between two markers with the same random nonce (a fake end
   marker inside the script stays inside), code given with `sh -c`, a binary's ELF details and libraries, a script

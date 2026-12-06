@@ -1,9 +1,9 @@
-// controls.jsx — shared building blocks for the layout of LordOS apps: toolbar buttons
+// controls.jsx — shared building blocks for the layout of MurrayOS apps: toolbar buttons
 // with tooltips, toolbars, a "more" menu button, a search field, empty states and grouped
 // ("inset") forms; and (0.8.8.8) the choice controls with their keys built in: Dropdown, Checkbox,
 // RadioGroup, Tabs, Popover, Tooltip and ProgressBar (their rules are in sdk/controlmodel.js; List
 // and Table are in sdk/lists.jsx). The spacing and type scale they follow is in docs/DESIGN.md.
-import { View, Text, addListener, displayAt } from '@lordos/runtime';
+import { View, Text, addListener, displayAt } from '@murrayos/runtime';
 import { useEffect, useRef, useState } from 'react';
 import { useTheme, popupBg, stateBorder, bevelStyle } from './theme.js';
 import { PackIcon } from './appskins.jsx';

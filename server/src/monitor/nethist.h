@@ -4,7 +4,7 @@
  * totals) and for each of the user's apps (lord-netperm's per-app counters), kept 7 days per minute
  * and 30 days per hour in one compact file of the user's:
  *
- *   $XDG_STATE_HOME/lordos/net-history.bin   (default ~/.local/state/lordos/net-history.bin, 0600)
+ *   $XDG_STATE_HOME/murrayos/net-history.bin   (default ~/.local/state/murrayos/net-history.bin, 0600)
  *
  * The apps are the user's own, so the file is the user's (lord-server writes it as the user; no
  * root process writes into a home folder). It holds app ids and byte counts only: never an address,

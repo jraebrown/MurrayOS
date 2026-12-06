@@ -11,7 +11,7 @@
  * lord-web adds to the sandbox, read-only, only the database entries of the video4linux nodes (char major 81) that
  * exist when its web context is made, each one a file: never /run/udev, never another device's entry. The paths are
  * made from the numbers read here, never from a name read from the file system. Which site may use a camera is still
- * the person's decision, asked by LordOS (webengine.c, on_permission). */
+ * the person's decision, asked by MurrayOS (webengine.c, on_permission). */
 #ifndef LORD_WEB_WEBCAM_H
 #define LORD_WEB_WEBCAM_H
 

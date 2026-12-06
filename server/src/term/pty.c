@@ -6,7 +6,7 @@
 #include "term.h"
 #include "../sec/cgroup.h"
 #include "../nofile.h"
-#include "lord_version.h"           /* build/gen: LordOS version (Makefile, from package.json) */
+#include "lord_version.h"           /* build/gen: MurrayOS version (Makefile, from package.json) */
 
 #include <errno.h>
 #include <fcntl.h>
@@ -67,12 +67,12 @@ static void child(int fd, const char *cwd, int id) {
     memset(caps, 0, sizeof caps);
     syscall(SYS_capset, &hdr, caps);
 
-    /* (0.8.5) the shell and every program it runs in lordos-net-terminal.scope: one "Terminal" app
-     * for the firewall and Monitor → Network (lordos:terminal), each connection with its program's
+    /* (0.8.5) the shell and every program it runs in murrayos-net-terminal.scope: one "Terminal" app
+     * for the firewall and Monitor → Network (murrayos:terminal), each connection with its program's
      * name. Best effort: a terminal that can't be placed still opens. */
-    if (getenv("LORDOS_SESSIOND")) {
+    if (getenv("MURRAYOS_SESSIOND")) {
         CgroupLimits lim = { 0, 0, 0 };
-        cgroup_enter("lordos-net-terminal.scope", &lim);
+        cgroup_enter("murrayos-net-terminal.scope", &lim);
     }
 
     struct passwd *pw = getpwuid(getuid());
@@ -103,7 +103,7 @@ static void child(int fd, const char *cwd, int id) {
         const char *rt = getenv("XDG_RUNTIME_DIR");
         char mux[256];
         struct stat ms;
-        if (rt && rt[0] == '/' && (size_t)snprintf(mux, sizeof mux, "%s/lordos-term/ssh", rt) < sizeof mux &&
+        if (rt && rt[0] == '/' && (size_t)snprintf(mux, sizeof mux, "%s/murrayos-term/ssh", rt) < sizeof mux &&
             !lstat(mux, &ms) && S_ISDIR(ms.st_mode) && ms.st_uid == getuid() && !(ms.st_mode & 077)) setenv("LORD_SSH_MUX_DIR", mux, 1);
         else unsetenv("LORD_SSH_MUX_DIR");
     }

@@ -19,7 +19,7 @@
 // Each op gets the allowlist ("allow") from lord-server and applies it. The tree never holds the system band, a
 // handsDeny node or a password's value (handsmodel.js).
 //
-// What the person sees, always drawn by LordOS and never by a theme:
+// What the person sees, always drawn by MurrayOS and never by a theme:
 //   <HandsPrompt />   in the system layer: "A program running on your account asked to control your computer", the name
 //                     and the program path it reports (not verified: same-user programs can't be told apart), This
 //                     session / Deny. One prompt per connection, answered only by the person's real input.
@@ -34,7 +34,7 @@
 // Settings → AI → Hands turns it on for this session (lord.hands.serve; nothing on disk turns it on) and keeps the
 // allowlist the person chose in settings.hands.allow.
 import { createElement as h, Fragment, useEffect, useRef, useState } from 'react';
-import { View, Text, Image, screen, hostRoots, instanceOf, overlayTree, addListener } from '@lordos/runtime';
+import { View, Text, Image, screen, hostRoots, instanceOf, overlayTree, addListener } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t, appName } from './i18n.js';
 import { settings } from './settings.js';
@@ -76,7 +76,7 @@ export function setHandsAllow(list) {
   if (st.on) setHandsOn(true, allow);
 }
 // Settings → AI → Hands → Agent motion: 'human' (the default on the live desktop) or 'machine'; kept with the person's
-// settings (HandsCursor tells lord-server; a client's own choice, lordos-mcp's hands_mode, wins for that client)
+// settings (HandsCursor tells lord-server; a client's own choice, murrayos-mcp's hands_mode, wins for that client)
 export const handsMotionSaved = () => ((settings.get().hands || {}).motion === 'machine' ? 'machine' : 'human');
 export function setHandsMotion(m) {
   const motion = m === 'machine' ? 'machine' : 'human';
@@ -295,7 +295,7 @@ const OPS = {
   },
   open(a) {
     if (!a.app) return { error: 'not-found' };
-    // LordOS's own apps first, then everything the launcher lists (Linux, Flatpak, web and guest apps), found as its
+    // MurrayOS's own apps first, then everything the launcher lists (Linux, Flatpak, web and guest apps), found as its
     // search finds them; a Linux app also by its plain .desktop Name and every Name[xx] it has (ws170 QA BUG-23)
     const own = listApps().map((x) => ({ id: x.id, name: appName(x) || x.name || x.id, plain: !x.package && !x.isolated }));
     const ownIds = new Set(own.map((x) => x.id));
@@ -614,7 +614,7 @@ function GrantLine({ grant, title, client, dark }) {
 
 // Handoff: the person's turn. Amber, not the working pill's violet, so it reads as a different state at a glance. The
 // agent's message is its own words, plain text, as numbered steps, cut, under a line that says whose they are; nothing
-// in it can look like LordOS's own text. "Done, continue" hands the turn back (lord.hands.resume, refused natively to an
+// in it can look like MurrayOS's own text. "Done, continue" hands the turn back (lord.hands.resume, refused natively to an
 // agent's input; the agent can't reach this layer anyway, and it can't click or type at all while the turn is the
 // person's). One card, on the display of the marked control or of the step's window (else the main one), never over the
 // marker; the person can drag it anywhere (kept for the session). The marker: a pulsing amber ring above everything on
@@ -650,7 +650,7 @@ export function lendTargetName(id) {
   const x = getApp(s);
   return x ? appName(x) : s;
 }
-// the person's press on "Open <app> and let <agent> prepare it": LordOS opens it (never the agent), then lends that
+// the person's press on "Open <app> and let <agent> prepare it": MurrayOS opens it (never the agent), then lends that
 // window as soon as it is laid out (lord.hands.grant with its id: lord-server checks it is that app's, or that page's)
 export function openLendTarget(id, done) {
   const s = String(id || '');
@@ -811,12 +811,12 @@ function HandsTurn({ turn, grant, client }) {
         steps.length > 1 ? `${i + 1}. ${l}` : l))),
     pic && ph ? h(Image, { pixels: pic, accessibilityLabel: t('hands.turn.picture'),
       style: { width: pw, height: ph, borderRadius: 6, alignSelf: 'center', border: '1px solid rgba(255,255,255,0.2)' } }) : null,
-    // the agent's request, said as its own (the ring is drawn by LordOS, the ask is the agent's)
+    // the agent's request, said as its own (the ring is drawn by MurrayOS, the ask is the agent's)
     mark ? h(Text, { style: { fontSize: 13, fontWeight: 700, color: AMBER, textAlign: 'start' } },
       pressed ? t('hands.turn.pressed') : t('hands.turn.markedBy', { client: cut(client, 40) })) : null,
     h(Text, { style: { fontSize: 11, color: 'rgba(255,255,255,0.7)', textAlign: 'start', lineHeight: 1.35 } }, t('hands.turn.paused')),
     // lending: a named window by its title; none named, the one the person brings to the front (named only when they
-    // press, never the one in front now: often the agent's own terminal); an app, LordOS opens it at their press
+    // press, never the one in front now: often the agent's own terminal); an app, MurrayOS opens it at their press
     turn.lend ? h(View, { style: { gap: 4, marginTop: 2 } },
       h(Text, { style: { fontSize: 11, color: 'rgba(255,255,255,0.75)', textAlign: 'start', lineHeight: 1.35 } },
         failed ? (appId ? t('hands.turn.openAppFail', { app: appLabel }) : t('hands.turn.grantFail'))

@@ -6,7 +6,7 @@
 //
 // It reads the SDK's window store on each change and writes it only for a window that follows (one windows.set);
 // nothing runs per frame or polls. Its own write is ignored when it comes back, so it can't loop.
-import { windows, activeDesktop, displayFor, workAreaOf, getApp, snapRect, createStore } from '@lordos/sdk';
+import { windows, activeDesktop, displayFor, workAreaOf, getApp, snapRect, createStore } from '@murrayos/sdk';
 import { assistFor, follow, other, SIDES } from './model/magnet.js';
 import { tileable, layoutOf, keyOfDisplay, windowLocked } from './tiler.js';
 

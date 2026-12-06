@@ -12,7 +12,7 @@
 // A dot on the icon means the history is not being saved (Settings → Clipboard → Save history off: memory only), so
 // that state shows at a glance. The clipboard has no pause of its own, so the menu offers no Pause.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, addListener, displayAt } from '@lordos/runtime';
+import { View, Text, addListener, displayAt } from '@murrayos/runtime';
 import { useStore } from './store.js';
 import { settings } from './settings.js';
 import { useTheme } from './theme.js';

@@ -56,15 +56,15 @@ eq('asker: desktop named', castAskerName('desktop:gimp', look), 'GIMP');
 eq('asker: desktop unknown', castAskerName('desktop:foo', look), 'foo');
 eq('asker: lpk', castAskerName('lpk:com.x', look), 'com.x');
 eq('asker: none', castAskerName(undefined, look), '');
-// what lord-server tells from the kernel without a verified scope (2026-11-22): a machine, LordOS's parts
+// what lord-server tells from the kernel without a verified scope (2026-11-22): a machine, MurrayOS's parts
 const more = { ...look, machine: (id) => (id === '1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2' ? 'Machines — Windows 11 Pro (prueba)' : ''),
-  lordos: (id) => ({ lordos: 'LordOS', 'lordos:terminal': 'Terminal' })[id] || '' };
-eq('asker: a machine', castAskerName('desktop:lordos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2', more), 'Machines — Windows 11 Pro (prueba)');
-eq('asker: a machine not known', castAskerName('desktop:lordos-vm-00000000-0000-0000-0000-000000000000', more), 'lordos-vm-00000000-0000-0000-0000-000000000000');
-eq('asker: not a machine id', castAskerName('desktop:lordos-vm-XYZ', more), 'lordos-vm-XYZ');
-eq('asker: the Terminal', castAskerName('lordos:terminal', more), 'Terminal');
-eq('asker: LordOS', castAskerName('lordos', more), 'LordOS');
-eq('asker: a component not known', castAskerName('lordos:nothing', more), 'lordos:nothing');
+  murrayos: (id) => ({ murrayos: 'MurrayOS', 'murrayos:terminal': 'Terminal' })[id] || '' };
+eq('asker: a machine', castAskerName('desktop:murrayos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2', more), 'Machines — Windows 11 Pro (prueba)');
+eq('asker: a machine not known', castAskerName('desktop:murrayos-vm-00000000-0000-0000-0000-000000000000', more), 'murrayos-vm-00000000-0000-0000-0000-000000000000');
+eq('asker: not a machine id', castAskerName('desktop:murrayos-vm-XYZ', more), 'murrayos-vm-XYZ');
+eq('asker: the Terminal', castAskerName('murrayos:terminal', more), 'Terminal');
+eq('asker: MurrayOS', castAskerName('murrayos', more), 'MurrayOS');
+eq('asker: a component not known', castAskerName('murrayos:nothing', more), 'murrayos:nothing');
 // the indicator's name of a share: the verified app, else what lord-server saw, else the executable
 const wn = { app: (id) => castAskerName(id, { linux: (x) => (x === 'google-chrome' ? 'Google Chrome' : '') }), unknown: (exe) => (exe ? `An unknown program (${exe})` : 'An unknown program') };
 eq('share: verified', castWhoName({ who: 'desktop:google-chrome', seen: 'desktop:x' }, wn), 'Google Chrome');

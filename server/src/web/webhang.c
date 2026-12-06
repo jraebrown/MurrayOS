@@ -1,13 +1,13 @@
 /* webhang.c — lord-web keeps watch over its page (docs/WEBAPPS.md, "When a web app stops answering"; the rules are
  * webwatch.h's, WEBWATCH_PAGE).
  *
- * The ping: "0" evaluated in a script world of lord-web's own ("lordos-watch": the page's globals are never touched),
+ * The ping: "0" evaluated in a script world of lord-web's own ("murrayos-watch": the page's globals are never touched),
  * which the web process answers from its main thread. Every 15 s; at once, with a short wait, when the window is shown
  * (web_show: the launcher, the Dock, the tray) and when WebKit itself says the page stopped responding
  * (is-web-process-responsive). A page that doesn't answer has its web process ended (webkit_web_view_terminate_web_process);
  * web-process-terminated then comes with "terminated by the API", which web_hang_take says was ours: the app's page is
  * loaded again in a new web process and a notification says so. lord-web itself, its window, its tray icon and the
- * profile stay; a lord-web that hangs as a whole is lord-server's to restart (ui/webalive.c, org.lordos.WebApp1.Ping).
+ * profile stay; a lord-web that hangs as a whole is lord-server's to restart (ui/webalive.c, org.murrayos.WebApp1.Ping).
  *
  * Log lines, closed words only (each stamped with its time by lord-web's lord-log child, lordlog_stamp_start):
  * "lord-web: the page did not answer for N.N s: its web process restarted" (from the first ping it left unanswered),
@@ -18,7 +18,7 @@
 
 #include <stdio.h>
 
-#define WATCH_WORLD "lordos-watch"
+#define WATCH_WORLD "murrayos-watch"
 
 static WebWatch watch;
 static guint timer;

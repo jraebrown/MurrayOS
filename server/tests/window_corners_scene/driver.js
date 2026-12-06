@@ -6,7 +6,7 @@
 // maximized, flush with the screen's edges or not (2026-11-29: "redondear según el tema"); only fullscreen is square.
 // Lines start with "APP-SCENE" in the shell log; "missing" fails the scene.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const step = (what, ok, extra) => log(`${what} ${ok ? 'done' : 'missing'}${extra ? ` (${extra})` : ''}`);

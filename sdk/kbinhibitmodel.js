@@ -1,11 +1,11 @@
-// kbinhibitmodel.js — where a key goes while a LordOS window holds the desktop's shortcuts (Machines' VM window,
+// kbinhibitmodel.js — where a key goes while a MurrayOS window holds the desktop's shortcuts (Machines' VM window,
 // sdk/kbinhibit.js): the session's side of kbi_route in server/src/wl/kbinhibit.c, with the same keys kept.
 // Pure, tested by server/tests/kbinhibit_model_test.mjs.
 //
 //   routeKey({ code, mods, key }, active) → 'toggle' | 'lord' | 'app'
 //     mods: the dispatcher's bits (Shift 1, Alt 2, Ctrl 4, Meta 8); key: its name (sdk/shortcuts.js keyName).
-//     ❖Esc toggles; the lock (❖L, ❖⌃Q), Ctrl+Alt+F1…F12 and the media and light keys stay LordOS's; off, every
-//     key is LordOS's as usual.
+//     ❖Esc toggles; the lock (❖L, ❖⌃Q), Ctrl+Alt+F1…F12 and the media and light keys stay MurrayOS's; off, every
+//     key is MurrayOS's as usual.
 
 const SHIFT = 1, ALT = 2, CTRL = 4, META = 8;
 const ESC = 1;
@@ -37,7 +37,7 @@ export function keyOutcome(pressed, e, route) {
 }
 
 // Whose a "shortcuts" decision is (server/src/wl/kbinhibit.h kbi_identity): lord-server checks who a Linux app is
-// itself, so its name is "flatpak:<app id>" or "program:<resolved path>"; a LordOS window's is its app's id (no ':').
+// itself, so its name is "flatpak:<app id>" or "program:<resolved path>"; a MurrayOS window's is its app's id (no ':').
 // Names of the first, never released format ("desktop:<app_id>", "exe:<path>") are ignored: they're never looked up.
 //   shortcutsWho(key) → { kind: 'flatpak', id, short } | { kind: 'program', path, short } | { kind: 'lord', id } | null
 //     short: what to call it when no installed app's entry runs it (the app id, or the program's file name).

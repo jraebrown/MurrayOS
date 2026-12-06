@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "about": "Store -> Apps MurrayOS: MurrayOS's own installable apps and components (apps/store/murrayosmodel.js, docs/PACKAGES.md). A new one is an entry here plus its two texts, store.native.<id>.name and store.native.<id>.summary, in every language. kind: deb (a package of MurrayOS's signed repository, installed by the package engine after its plan), catalog (an apt/catalog.json item with its own page, such as Disk Formats with its licenses) or settings (installed from a Settings page; the Store links to it). installed: package (the default: the package is installed), voices (a voice model is there, sdk/voicemanager.js) or upscale (a Real-ESRGAN model lord-upscale finds, sdk/upscale.js). open: what Open does once it is installed: an app ({app, args}) or a Store page ({page}). category: shown in the section's second column once the list has six entries or more (store.native.cat.<category>). icon: a glyph of apps/store/suggested.js, or app:<id> for a MurrayOS app's own icon (the optional apps, Machines and Databases, whose programs are these packages: docs/PACKAGES.md \"Optional MurrayOS apps\").",
+  "apps": [
+    { "id": "machines", "kind": "deb", "package": "murrayos-machines", "icon": "app:machines", "category": "system", "open": { "app": "machines" } },
+    { "id": "databases", "kind": "deb", "package": "murrayos-databases", "icon": "app:databases", "category": "development", "open": { "app": "databases" } },
+    { "id": "studioCamera", "kind": "deb", "package": "murrayos-studio-camera", "icon": "camera", "category": "media", "open": { "app": "studio" } },
+    { "id": "diskFormats", "kind": "catalog", "package": "murrayos-disk-formats", "icon": "disk", "category": "system", "open": { "app": "disks" } },
+    { "id": "webRuntime", "kind": "deb", "package": "murrayos-web", "icon": "web", "category": "system", "open": { "page": "src:web" } },
+    { "id": "voices", "kind": "settings", "installed": "voices", "icon": "voice", "category": "voice", "open": { "app": "settings", "args": { "section": "ai" } } },
+    { "id": "aiImage", "kind": "settings", "installed": "upscale", "icon": "image", "category": "media", "open": { "app": "settings", "args": { "section": "ai", "page": "img" } } }
+  ]
+}

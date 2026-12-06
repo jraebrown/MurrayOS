@@ -187,28 +187,28 @@ static void test_marks(void) {
     snprintf(lnk, sizeof lnk, "%s/out/link", d);
     int fd = open(src, O_CREAT | O_WRONLY, 0600); if (fd >= 0) close(fd);
     fd = open(plain, O_CREAT | O_WRONLY, 0600); if (fd >= 0) close(fd);
-    if (setxattr(src, "user.lordos.quarantine", "1", 1, 0)) { printf("fsops-test: no user xattrs on /tmp: marks skipped\n"); return; }
-    setxattr(src, "user.lordos.from", "Win VM", 6, 0);
+    if (setxattr(src, "user.murrayos.quarantine", "1", 1, 0)) { printf("fsops-test: no user xattrs on /tmp: marks skipped\n"); return; }
+    setxattr(src, "user.murrayos.from", "Win VM", 6, 0);
     FsStat s;
     CHECK(!fsops_stat(src, 1, &s) && s.quarantine && !strcmp(s.from, "Win VM"));
     CHECK(!fsops_stat(plain, 1, &s) && !s.quarantine && !s.from[0]);
-    setxattr(plain, "user.lordos.quarantine", "1", 1, 0);
-    setxattr(plain, "user.lordos.from", "a\nb", 3, 0);
+    setxattr(plain, "user.murrayos.quarantine", "1", 1, 0);
+    setxattr(plain, "user.murrayos.from", "a\nb", 3, 0);
     CHECK(!fsops_stat(plain, 1, &s) && s.quarantine && !s.from[0]);          /* not plain text: not shown */
-    removexattr(plain, "user.lordos.quarantine"); removexattr(plain, "user.lordos.from");
+    removexattr(plain, "user.murrayos.quarantine"); removexattr(plain, "user.murrayos.from");
     mkdir(out, 0755); mkdir(sub, 0755);
     fd = open(f1, O_CREAT | O_WRONLY, 0755); if (fd >= 0) close(fd);
     fd = open(f2, O_CREAT | O_WRONLY, 0644); if (fd >= 0) close(fd);
     CHECK(!symlink("/etc/hostname", lnk));
-    CHECK(fsops_inherit_marks(plain, out) == 0 && getxattr(f1, "user.lordos.quarantine", NULL, 0) < 0);
+    CHECK(fsops_inherit_marks(plain, out) == 0 && getxattr(f1, "user.murrayos.quarantine", NULL, 0) < 0);
     CHECK(fsops_inherit_marks(src, out) == 4);                              /* out, sub, run.sh, setup.deb; never the link */
     char v[32];
-    ssize_t n = getxattr(f2, "user.lordos.from", v, sizeof v);
-    CHECK(n == 6 && !memcmp(v, "Win VM", 6) && getxattr(f1, "user.lordos.quarantine", NULL, 0) == 1 && getxattr(sub, "user.lordos.quarantine", NULL, 0) == 1);
-    CHECK(getxattr("/etc/hostname", "user.lordos.quarantine", NULL, 0) < 0);
+    ssize_t n = getxattr(f2, "user.murrayos.from", v, sizeof v);
+    CHECK(n == 6 && !memcmp(v, "Win VM", 6) && getxattr(f1, "user.murrayos.quarantine", NULL, 0) == 1 && getxattr(sub, "user.murrayos.quarantine", NULL, 0) == 1);
+    CHECK(getxattr("/etc/hostname", "user.murrayos.quarantine", NULL, 0) < 0);
     /* a copy keeps them */
     int in = open(f2, O_RDONLY), o = open(plain, O_WRONLY);
-    CHECK(in >= 0 && o >= 0 && !fsops_copy_marks(in, o) && getxattr(plain, "user.lordos.quarantine", NULL, 0) == 1);
+    CHECK(in >= 0 && o >= 0 && !fsops_copy_marks(in, o) && getxattr(plain, "user.murrayos.quarantine", NULL, 0) == 1);
     if (in >= 0) close(in);
     if (o >= 0) close(o);
     char cmd[128];
@@ -260,17 +260,17 @@ int main(void) {
     }
     path(a, ".local/share/applications/x.desktop");
     CHECK(fsops_protected(a));
-    /* community themes: the code LordOS built and its install record (ui/themestore.c) */
-    path(a, ".local/share/lordos/themes/aurora/theme.js");
+    /* community themes: the code MurrayOS built and its install record (ui/themestore.c) */
+    path(a, ".local/share/murrayos/themes/aurora/theme.js");
     CHECK(fsops_protected(a));
-    path(a, ".local/share/lordos/themes");
+    path(a, ".local/share/murrayos/themes");
     CHECK(fsops_protected(a));
     /* web apps: the registry lord-web starts from, and each profile's data (docs/WEBAPPS.md) */
-    path(a, ".config/lordos/web/apps/chat.json");
+    path(a, ".config/murrayos/web/apps/chat.json");
     CHECK(fsops_protected(a));
-    path(a, ".local/share/lordos/web/chat/personal/cookies.sqlite");
+    path(a, ".local/share/murrayos/web/chat/personal/cookies.sqlite");
     CHECK(fsops_protected(a));
-    path(a, ".config/lordos/webcam.json");
+    path(a, ".config/murrayos/webcam.json");
     CHECK(!fsops_protected(a));
     /* Flatpak: installations, the trusted keys, override files and exports (docs/FLATPAK.md, E6); an app's own data isn't */
     path(a, ".local/share/flatpak/repo/flathub.trustedkeys.gpg");
@@ -282,36 +282,36 @@ int main(void) {
     path(a, ".var/app/org.gnome.Calculator/config/x");
     CHECK(!fsops_protected(a));
     /* Linux apps' window sessions (xdg-session-management, src/wl/xsstore.h): the file and the one written first */
-    path(a, ".config/lordos/wl-sessions/sessions");
+    path(a, ".config/murrayos/wl-sessions/sessions");
     CHECK(fsops_protected(a));
-    path(a, ".config/lordos/wl-sessions/sessions.new");
+    path(a, ".config/murrayos/wl-sessions/sessions.new");
     CHECK(fsops_protected(a));
     path(a, "Documentos/x.txt");
     CHECK(!fsops_protected(a));
-    path(a, ".config/lordos/global-shortcuts.json");     /* the global shortcuts portal's decisions */
+    path(a, ".config/murrayos/global-shortcuts.json");     /* the global shortcuts portal's decisions */
     CHECK(fsops_protected(a));
-    path(a, ".config/lordos/global-shortcuts.json.tmp");
+    path(a, ".config/murrayos/global-shortcuts.json.tmp");
     CHECK(fsops_protected(a));
-    path(a, ".config/lordos/sentinela/blocked.json");    /* (0.8.9.6) Sentinela's blocklist: only lord.sentinela.block/unblock */
+    path(a, ".config/murrayos/sentinela/blocked.json");    /* (0.8.9.6) Sentinela's blocklist: only lord.sentinela.block/unblock */
     CHECK(fsops_protected(a));
-    path(a, ".config/lordos/sentinela/blocked.json.new");
+    path(a, ".config/murrayos/sentinela/blocked.json.new");
     CHECK(fsops_protected(a));
-    path(a, ".config/lordos/flatpak-folders.json");      /* (0.8.9.6.3) the folders each Flatpak app may change: only the person */
+    path(a, ".config/murrayos/flatpak-folders.json");      /* (0.8.9.6.3) the folders each Flatpak app may change: only the person */
     CHECK(fsops_protected(a));
-    path(a, ".config/lordos/flatpak-folders.json.tmp");
+    path(a, ".config/murrayos/flatpak-folders.json.tmp");
     CHECK(fsops_protected(a));
 
     /* a parent of a protected path can't be trashed, renamed, moved or restored over: that would take
      * the protected path with it, or bring a crafted one in */
-    static const char *const dirs[] = { ".config", ".config/lordos", ".config/plain", ".local", ".local/share", ".local/share/lordos",
-                                         ".local/share/lordos/vault", "box", NULL };
+    static const char *const dirs[] = { ".config", ".config/murrayos", ".config/plain", ".local", ".local/share", ".local/share/murrayos",
+                                         ".local/share/murrayos/vault", "box", NULL };
     for (int i = 0; dirs[i]; i++) { path(a, dirs[i]); mkdir(a, 0700); }
-    put(".config/lordos/settings.json", "{}");
-    put(".config/lordos/other.json", "{}");
-    put(".local/share/lordos/vault/v", "x");
+    put(".config/murrayos/settings.json", "{}");
+    put(".config/murrayos/other.json", "{}");
+    put(".local/share/murrayos/vault/v", "x");
     put(".config/plain/a.txt", "a");
     put("box/settings.json", "{\"evil\":1}");
-    static const char *const parents[] = { ".config/lordos", ".config", ".local/share/lordos", ".local/share", ".local", NULL };
+    static const char *const parents[] = { ".config/murrayos", ".config", ".local/share/murrayos", ".local/share", ".local", NULL };
     for (int i = 0; parents[i]; i++) {
         path(a, parents[i]);
         CHECK(fsops_protected_below(a));
@@ -321,10 +321,10 @@ int main(void) {
         CHECK(fsjob_start(a, b, 1, err, sizeof err) == -1 && !strncmp(err, "fs.protected", 12));
         CHECK(exists(parents[i]) && !exists("moved-away"));
     }
-    CHECK(exists(".config/lordos/settings.json"));
+    CHECK(exists(".config/murrayos/settings.json"));
     /* nor can a folder take such a name */
-    path(a, ".config/lordos");
-    path(b, ".config/lordos-old");
+    path(a, ".config/murrayos");
+    path(b, ".config/murrayos-old");
     char c2[512];
     path(c2, "box");
     CHECK(!rename(a, b));
@@ -339,9 +339,9 @@ int main(void) {
     CHECK(!fsops_rename(a, b, err, sizeof err));
     CHECK(exists(".config/plain2/a.txt"));
     CHECK(!fstrash_put(b, err, sizeof err));
-    path(a, ".config/lordos/other.json");
+    path(a, ".config/murrayos/other.json");
     CHECK(!fsops_protected_below(a));
-    path(b, ".config/lordos/renamed.json");
+    path(b, ".config/murrayos/renamed.json");
     CHECK(!fsops_rename(a, b, err, sizeof err));
     path(a, "box");
     path(b, "box2");
@@ -374,11 +374,11 @@ int main(void) {
         path(info, ".local/share/Trash/info/plain3.trashinfo");
         FILE *f = fopen(info, "w");
         if (f) {
-            fprintf(f, "[Trash Info]\nPath=%s/.config/lordos\nDeletionDate=2026-01-01T00:00:00\n", H);
+            fprintf(f, "[Trash Info]\nPath=%s/.config/murrayos\nDeletionDate=2026-01-01T00:00:00\n", H);
             fclose(f);
         }
-        path(a, ".config/lordos");
-        path(b, ".config/lordos-kept");
+        path(a, ".config/murrayos");
+        path(b, ".config/murrayos-kept");
         CHECK(!rename(a, b));
         CHECK(fstrash_restore(t, err, sizeof err) == -1 && !strncmp(err, "fs.protected", 12));
         CHECK(!rename(b, a));
@@ -472,7 +472,7 @@ int main(void) {
     {
         char e[512], l[512], f[600], d[512];
         snprintf(e, sizeof e, "%s/elsewhere", H); mkdir(e, 0755);
-        snprintf(d, sizeof d, "%s/elsewhere/lordos", H); mkdir(d, 0755);
+        snprintf(d, sizeof d, "%s/elsewhere/murrayos", H); mkdir(d, 0755);
         snprintf(f, sizeof f, "%s/settings.json", d);
         FILE *sf = fopen(f, "w"); if (sf) { fputs("{}", sf); fclose(sf); }
         char keep[520];
@@ -486,7 +486,7 @@ int main(void) {
         /* a protected file not written yet, in a folder reached through the link: still seen where it would be */
         fsops_protect_file(FSOPS_PF_TERMINAL, "");
         char tj[600];
-        snprintf(tj, sizeof tj, "%s/.config/lordos/terminal.json", H);
+        snprintf(tj, sizeof tj, "%s/.config/murrayos/terminal.json", H);
         fsops_protect_file(FSOPS_PF_TERMINAL, tj);
         unlink(f);                                      /* settings.json gone too: only the missing file is left */
         CHECK(fsops_protected_resolved(d));

@@ -1,4 +1,4 @@
-/* mstudio.c — LordOS Studio from lord-server (see mstudio.h and docs/CAMERA-STUDIO-PLAN.md). */
+/* mstudio.c — MurrayOS Studio from lord-server (see mstudio.h and docs/CAMERA-STUDIO-PLAN.md). */
 #include "mstudio.h"
 #include "mstudiohub.h"
 #include "media_int.h"
@@ -27,10 +27,10 @@
 
 #define BG_MAX (32 << 20)            /* bytes of a background picture */
 #define BG_VIDEO_MAX (100 << 20)     /* bytes of a background video (the catalog's own limit per file) */
-#define BG_STORE "/var/lib/lordos/studio"   /* the catalog's downloads (studio-bg-get, root's) */
+#define BG_STORE "/var/lib/murrayos/studio"   /* the catalog's downloads (studio-bg-get, root's) */
 
 static struct {
-    int on;                          /* LordOS Studio's camera for every app (the loopback's hub) */
+    int on;                          /* MurrayOS Studio's camera for every app (the loopback's hub) */
     char camera[32];                 /* "/dev/videoN" or "" (the first camera) */
     int mode, blur, mirror;          /* mode 0 none, 1 blur, 2 picture, 3 video (2 and 3: whatever the file is) */
     int key, similarity, smoothness, spill, framing, light, match, filter, filter_amt, retouch;   /* phase 3 (st.h) */
@@ -76,7 +76,7 @@ static int dev_ok(const char *d) {
 
 int mstudio_is_loopback_card(const char *card) { return studio_card_is_ours(card); }
 
-/* a V4L2 device that captures and streams, and isn't LordOS Studio's own loopback; name: its card (or NULL) */
+/* a V4L2 device that captures and streams, and isn't MurrayOS Studio's own loopback; name: its card (or NULL) */
 static int is_camera_named(const char *dev, char *name, size_t n) {
     int fd = open(dev, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
     if (fd < 0) return 0;
@@ -113,7 +113,7 @@ static int open_real_camera(char *name, size_t n, const char **code) {
 }
 
 /* The loopback: /dev/video50, a V4L2 character device (major 81) whose driver is v4l2loopback and whose card is
- * "LordOS Studio" (the package's modprobe.d file). Opened read-write for its one writer or a reader; -1 otherwise. */
+ * "MurrayOS Studio" (the package's modprobe.d file). Opened read-write for its one writer or a reader; -1 otherwise. */
 static int loopback_open(void) {
     int fd = open(STUDIO_LOOPBACK_DEV, O_RDWR | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
     if (fd < 0) return -1;
@@ -180,7 +180,7 @@ void mstudio_camera_entry(char *json, size_t n, int first) {
     if (!n) return;
     json[0] = 0;
     if (!mstudio_available()) return;
-    snprintf(json, n, "%s{\"device\":\"" STUDIO_DEVICE "\",\"name\":\"LordOS Studio\",\"bus\":\"studio\",\"studio\":true}", first ? "" : ",");
+    snprintf(json, n, "%s{\"device\":\"" STUDIO_DEVICE "\",\"name\":\"MurrayOS Studio\",\"bus\":\"studio\",\"studio\":true}", first ? "" : ",");
 }
 
 /* r (a real path) is inside the real directory dir */
@@ -195,9 +195,9 @@ static int is_video_ext(const char *ext) {
 }
 
 /* The background (studio_bg_path_ok in mstudiohub.c says which names are acceptable at all):
- *   "asset:wallpapers/…"            one of LordOS's wallpapers
+ *   "asset:wallpapers/…"            one of MurrayOS's wallpapers
  *   "asset:studio/backgrounds/…"    one of the catalog's pictures shipped in the package
- *   "/var/lib/lordos/studio/<sha256>.jpg|.mp4"   one the catalog downloaded (studio-bg-get), owned by root
+ *   "/var/lib/murrayos/studio/<sha256>.jpg|.mp4"   one the catalog downloaded (studio-bg-get), owned by root
  *   any other absolute path         a picture or a short video inside lord.fs's roots
  * A regular file with a picture's (or a video's) extension. real: the resolved path; *video: 1 for a video. */
 static int check_background(const char *path, char *real, size_t n, int *video) {
@@ -302,7 +302,7 @@ static MediaSrc *hub_src(void) {
     return s;
 }
 
-/* the hub runs, wrote its first card and LordOS Studio is on: apps read the loopback */
+/* the hub runs, wrote its first card and MurrayOS Studio is on: apps read the loopback */
 static int hub_serving(void) {
     MediaSrc *s = hub_src();
     return s && s->sock >= 0 && hub.ready && cfg.on;
@@ -311,7 +311,7 @@ static int hub_serving(void) {
 int mstudio_open(void *src, int w, int h, const char **code) {
     MediaSrc *s = src;
     if (hub_serving()) {
-        /* phase 2: one more reader of the "LordOS Studio" device, through lord-media like any camera */
+        /* phase 2: one more reader of the "MurrayOS Studio" device, through lord-media like any camera */
         int lfd = loopback_open();
         if (lfd >= 0) {
             int render = media_render_fd();
@@ -442,12 +442,12 @@ void mstudio_readers(int src_id, long long readers, long long cam_open, long lon
 }
 
 static MediaSrc *hub_spawn(double t) {
-    /* at most 3 starts a minute; after that LordOS Studio's camera for apps stays off until the settings change */
+    /* at most 3 starts a minute; after that MurrayOS Studio's camera for apps stays off until the settings change */
     if (hub.gave_up) return NULL;
     double oldest = hub.spawns[hub.spawn_i];
     if (oldest > 0 && t - oldest < 60) {
         hub.gave_up = 1;
-        fprintf(stderr, "studio: lord-studio for the loopback stopped 3 times in a minute; LordOS Studio's camera for apps is off\n");
+        fprintf(stderr, "studio: lord-studio for the loopback stopped 3 times in a minute; MurrayOS Studio's camera for apps is off\n");
         return NULL;
     }
     int lfd = loopback_open();
@@ -491,7 +491,7 @@ static void hub_stop(MediaSrc *s) {
 
 /* what the loopback should show now, and the camera for it */
 static void hub_drive(MediaSrc *s, double t) {
-    int preview = hub.preview && !restrict_blocks("lordos", FW_R_NO_CAMERA);
+    int preview = hub.preview && !restrict_blocks("murrayos", FW_R_NO_CAMERA);
     int show = studio_hub_show(cfg.on, hub.readers, hub.scanned, preview);
     /* asked for the camera but the hub couldn't open it (another app holds it): again every 3 s */
     int retry = show == STUDIO_SHOW_CAMERA && hub.sent_show == STUDIO_SHOW_CAMERA && !hub.cam_open && t - hub.sent_at > 3;

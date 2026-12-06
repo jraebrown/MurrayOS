@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the LordOS demo video: records the VM while it runs a script of scenes,
+"""Builds the MurrayOS demo video: records the VM while it runs a script of scenes,
 with an English voice (the host's `say` command) and Spanish subtitles drawn over the video.
 
 Usage (on the development machine, with ffmpeg and Pillow):
@@ -7,8 +7,8 @@ Usage (on the development machine, with ffmpeg and Pillow):
 
 The script is a list of scenes:
   { "chapter": "La Tienda",            # optional: title screen before the scene
-    "en": "LordOS has its own store…",  # what the voice says
-    "es": "LordOS tiene su propia tienda…",   # the subtitle
+    "en": "MurrayOS has its own store…",  # what the voice says
+    "es": "MurrayOS tiene su propia tienda…",   # the subtitle
     "actions": [["key", "{f4}"], ["type", "tienda{ret}"], ["move", 640, 300], ["click", 640, 300],
                 ["rclick", 547, 757], ["wheel", "down", 3], ["wait", 1.5], ["ssh", "command in the VM"]],
     "min": 4 }                          # minimum seconds
@@ -27,10 +27,10 @@ def ssh(host, cmd, check=False):
     return subprocess.run(['ssh', '-o', 'ConnectTimeout=10', '-i', KEY, host, cmd], capture_output=True, text=True, check=check)
 
 
-# Voice: Kokoro-82M (tts_kokoro.py) if LORDOS_TTS_PY (python with kokoro-onnx) and
-# LORDOS_TTS_MODEL (model folder) are set and the voice is a Kokoro one (af_heart…); otherwise the host's `say`.
+# Voice: Kokoro-82M (tts_kokoro.py) if MURRAYOS_TTS_PY (python with kokoro-onnx) and
+# MURRAYOS_TTS_MODEL (model folder) are set and the voice is a Kokoro one (af_heart…); otherwise the host's `say`.
 def voice(text, path, name):
-    py, model = os.environ.get('LORDOS_TTS_PY'), os.environ.get('LORDOS_TTS_MODEL')
+    py, model = os.environ.get('MURRAYOS_TTS_PY'), os.environ.get('MURRAYOS_TTS_MODEL')
     if py and model and '_' in name:
         subprocess.run([py, os.path.join(os.path.dirname(__file__), 'tts_kokoro.py'), model, name, path, text], check=True)
     else:
@@ -117,7 +117,7 @@ def title_card(text, sub, path):
     for i in range(H):                                            # violet gradient
         c = int(30 + 40 * i / H)
         d.line([(0, i), (W, i)], fill=(c, 18, 70 + int(50 * i / H)))
-    crown = os.path.join(os.path.dirname(__file__), '../../assets/icons/lordos-crown.png')
+    crown = os.path.join(os.path.dirname(__file__), '../../assets/icons/murrayos-crown.png')
     if os.path.exists(crown):
         ic = Image.open(crown).convert('RGBA').resize((120, 120))
         img.paste(ic, ((W - 120) // 2, 200), ic)
@@ -135,7 +135,7 @@ def main():
     args = sys.argv[1:]
     script, out = args[0], args[1]
     vmid = args[args.index('--vmid') + 1] if '--vmid' in args else '117'
-    vname = args[args.index('--voice') + 1] if '--voice' in args else ('af_heart' if os.environ.get('LORDOS_TTS_MODEL') else 'Samantha')
+    vname = args[args.index('--voice') + 1] if '--voice' in args else ('af_heart' if os.environ.get('MURRAYOS_TTS_MODEL') else 'Samantha')
     VM_SSH = args[args.index('--vm-ssh') + 1] if '--vm-ssh' in args else None
     scenes = json.load(open(script))
     if '--rehearse' in args:                                      # rehearsal: no voice or recording, one screenshot per scene
@@ -155,16 +155,16 @@ def main():
             subprocess.run(['scp', '-q', '-i', KEY, f'{HOST}:/tmp/reh.png', f'{out}-{i:02d}.png'])
             print(i, s.get('chapter') or s.get('es', '')[:40], flush=True)
         return
-    tmp = tempfile.mkdtemp(prefix='lordos-demo-')
+    tmp = tempfile.mkdtemp(prefix='murrayos-demo-')
     # 1. voices
     for i, s in enumerate(scenes):
         s['voice'] = os.path.join(tmp, f'v{i:03d}.wav')
         s['vdur'] = voice(s['en'], s['voice'], vname) if s.get('en') else 0
     # 2. recording
-    rec = f'/dev/shm/lordos-rec-{vmid}'
+    rec = f'/dev/shm/murrayos-rec-{vmid}'
     ssh(HOST, f'rm -rf {rec}; mkdir -p {rec}')
-    subprocess.run(['scp', '-q', '-i', KEY, os.path.join(os.path.dirname(__file__), 'record.py'), f'{HOST}:/root/lordos-record.py'], check=True)
-    recp = subprocess.Popen(['ssh', '-i', KEY, HOST, f'python3 /root/lordos-record.py {vmid} {rec} 6'])
+    subprocess.run(['scp', '-q', '-i', KEY, os.path.join(os.path.dirname(__file__), 'record.py'), f'{HOST}:/root/murrayos-record.py'], check=True)
+    recp = subprocess.Popen(['ssh', '-i', KEY, HOST, f'python3 /root/murrayos-record.py {vmid} {rec} 6'])
     time.sleep(1.5)
     t0 = time.time()
     timeline = []

@@ -23,7 +23,7 @@ Picture-in-picture is sticky: it shows on every desktop, and it is never the fro
 the keyboard. Back from it, the window stays on the desktop in view. Fullscreen belongs to its desktop.
 
 `useWindows()` gives `windows` (all), `visible` and `focused` (this desktop, and `wm.focused()` agrees), and
-`mounted`, what a theme draws. A LordOS app on a hidden desktop stays mounted with `display: none`, because
+`mounted`, what a theme draws. A MurrayOS app on a hidden desktop stays mounted with `display: none`, because
 its state lives in React: an Editor's text, a Help search and a tour step are still there on the way back. It
 costs no paint or layout. A Linux window has its state in its own process and its node goes away, as when it is
 minimized. Something that animates inside an app asks `useWindowHidden(id)`.
@@ -46,7 +46,7 @@ is typed on another desktop, and an app the user can't see must not be able to b
   its desktop returns. A fullscreen request while parked waits for that. C also slows down a window that is
   minimized, parked or wholly covered (`wl_set_covered`, 0.8.8.8): its frames are paced once a second and it is
   told `suspended` ([WAYLAND.md](WAYLAND.md), "Hidden windows").
-- A text field of a mounted LordOS app loses the focus when its window leaves the desktop in view
+- A text field of a mounted MurrayOS app loses the focus when its window leaves the desktop in view
   (`checkFront` in `sdk/components.jsx`).
 - The Overview is in the `overlay` layer, so with it open the keys are the shell's.
 
@@ -62,7 +62,7 @@ both, and a four-finger swipe up. The windows of the desktop in a grid, drawn sm
 real frame (lord-server paints a raster of it, so no app redraws; on the GPU path a Linux window's quad is drawn
 at the scaled box, with its hole opened there, so it stays live and can't overflow or reach the Dock), with
 minimized ones too: a minimized Linux window that has nothing to draw, such as an iconic X11 window, shows its app
-icon and title (`OverviewPlaceholder`, behind the body, so a last buffer covers it; a LordOS app gets none, its body is translucent). Along the top, a strip with every desktop: a miniature of its windows' frames and icons
+icon and title (`OverviewPlaceholder`, behind the body, so a last buffer covers it; a MurrayOS app gets none, its body is translucent). Along the top, a strip with every desktop: a miniature of its windows' frames and icons
 over the wallpaper, since the other desktops' windows aren't drawn. There is no capture of those.
 
 - Click a window to go to it; Esc, a click on the wallpaper or the same key closes. Tab, the arrows and Enter work.
@@ -137,7 +137,7 @@ alone, `lord-server` used 0 CPU ticks in 10 s with three desktops and windows op
 - Session restore ([SESSIONS.md](SESSIONS.md)): each entry has `desk`, its position in the list, left out for the
   first, and `sessionSaved.active` is the desktop in view. A window that comes back opens directly on its desktop,
   so it takes neither the front nor the keyboard of the desktop in view. Only a sane position is read back.
-  LordOS apps reopen directly; Linux apps (`desktop:`) and web apps (`web:`, since 0.8.8.10: before, they were saved
+  MurrayOS apps reopen directly; Linux apps (`desktop:`) and web apps (`web:`, since 0.8.8.10: before, they were saved
   but never relaunched) are launched as a Dock click, and their window takes its saved frame, desktop and state as it
   arrives (`setLinuxPlacement`).
 - A theme switch keeps the desktops, the desktop in view and each window's place, Linux windows included.

@@ -7,7 +7,7 @@
  * (by desktop id, then mimeinfo.cache order); Hidden, NoDisplay, Terminal, a missing TryExec, an Exec
  * without a file code or with a missing program skipped; the system's mimeapps.list/defaults.list
  * (in the specification's order, an uninstalled entry skipped); the user's choice wins, also as
- * "lordos-<app>.desktop"; [Removed Associations]; going back to automatic; ids and paths outside
+ * "murrayos-<app>.desktop"; [Removed Associations]; going back to automatic; ids and paths outside
  * the launcher's folders ignored. The launched app copies the file it was given to a marker. */
 #include "apps.h"
 #include "fsops.h"
@@ -111,7 +111,7 @@ int main(void) {
     snprintf(userapps, sizeof userapps, "%s/.local/share/applications", home);
     setenv("HOME", home, 1);
     unsetenv("XDG_CONFIG_HOME");
-    unsetenv("LORDOS_SESSIOND");
+    unsetenv("MURRAYOS_SESSIOND");
     defaults_set_root(root);
     char real[512];
     if (!realpath(home, real)) { perror(home); return 1; }
@@ -227,16 +227,16 @@ int main(void) {
     app(0, "mail-only", "x-scheme-handler/mailto;", NULL, NULL);
     sysfile("/etc/xdg/mimeapps.list", "[Default Applications]\ntext/html=mail-only.desktop;\n");
     CHECK("/etc/xdg first; a default need not declare the type", is("text/html", "mail-only.desktop", APPS_DEFAULT_LISTED));
-    sysfile("/etc/xdg/mimeapps.list", "[Default Applications]\ntext/html=lordos-photos.desktop;\n");
-    CHECK("a system lordos- entry is not installed: skipped", is("text/html", "zeta-browser.desktop", APPS_DEFAULT_LISTED));
+    sysfile("/etc/xdg/mimeapps.list", "[Default Applications]\ntext/html=murrayos-photos.desktop;\n");
+    CHECK("a system murrayos- entry is not installed: skipped", is("text/html", "zeta-browser.desktop", APPS_DEFAULT_LISTED));
     sysfile("/etc/xdg/mimeapps.list", NULL);
 
     /* 5. the user's choice wins */
     userlist("[Default Applications]\ntext/html=beta-browser.desktop;\n");
     CHECK("the user's choice", is("text/html", "beta-browser.desktop", APPS_DEFAULT_USER));
     CHECK("lord.mime.get sees it", defaults_lookup("text/html", id, sizeof id) == 0 && !strcmp(id, "beta-browser.desktop"));
-    userlist("[Default Applications]\ntext/html=lordos-editor.desktop;\n");
-    CHECK("the user's lordos- choice", is("text/html", "lordos-editor.desktop", APPS_DEFAULT_USER));
+    userlist("[Default Applications]\ntext/html=murrayos-editor.desktop;\n");
+    CHECK("the user's murrayos- choice", is("text/html", "murrayos-editor.desktop", APPS_DEFAULT_USER));
     CHECK("launchWith('') leaves it to the theme", apps_launch_with("", page) != 0);
     userlist("[Default Applications]\ntext/html=ghost.desktop;\n");
     CHECK("an uninstalled user choice falls through", is("text/html", "zeta-browser.desktop", APPS_DEFAULT_LISTED));

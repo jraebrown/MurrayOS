@@ -338,15 +338,15 @@ void fw_draw(Surf *o, const FwState *s, double now) {
     int bw = o->w - 2 * PAD;
     d_fill(o, PAD, 40, bw, 3, C_CELL);
     if (s->n) d_fill(o, PAD, 40, bw * done / s->n, 3, s->state == FW_DONE ? C_GOOD : C_WARN);
-    d_textl(o, PAD, 52, 1, C_FAINT, "lordos-testbench --toolkits --show");
+    d_textl(o, PAD, 52, 1, C_FAINT, "murrayos-testbench --toolkits --show");
     /* the cells' header: each check's short code */
     int x0 = X_SCORE + SCORE_W;
     for (int i = 0; i < TK_CHECKS; i++) d_text_c(o, x0 + i * cw + cw / 2, ROW_Y0 - 10, 1, C_DIM, CODE[i]);
     for (int i = 0; i < s->n; i++) draw_row(o, s, i, now, cw);
     draw_details(o, s, now);
     /* the footer: where the result went, and the buttons */
-    if (s->saved > 0) d_textl(o, PAD, o->h - 24, 1, C_DIM, "-> ~/.cache/lordos/toolkit-audit.json");
-    else if (s->saved < 0) d_textl(o, PAD, o->h - 24, 1, C_BAD, "~/.cache/lordos: not saved");
+    if (s->saved > 0) d_textl(o, PAD, o->h - 24, 1, C_DIM, "-> ~/.cache/murrayos/toolkit-audit.json");
+    else if (s->saved < 0) d_textl(o, PAD, o->h - 24, 1, C_BAD, "~/.cache/murrayos: not saved");
     else d_textl(o, PAD, o->h - 24, 1, C_FAINT, "UP/DOWN");
     if (s->state == FW_DONE) button(o, btn_again(o->w, o->h), "R: RUN AGAIN", 1);
     button(o, btn_back(o->w, o->h), "ESC: CARD", 0);

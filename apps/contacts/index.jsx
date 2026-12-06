@@ -5,7 +5,7 @@ import {
   View, Text, useTheme, useLocale, useKeyboard, useWindowState, usePim, addressBooks, contacts, contactName,
   Button, TextInput, SearchField, Hairline, EmptyState, ToolbarButton, FilePicker, addListener, direction, formatNumber, t,
   isolatedPim, pickFileFd, closeFileFd, openDavSetup, openMailAccounts, useSidebar, useNarrow, SidebarToggle, SidebarOverlay,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RED, Sheet, Popover, MenuList, Layers, useLoad } from './ui.jsx';
 import { Card, Editor, blankContact } from './card.jsx';

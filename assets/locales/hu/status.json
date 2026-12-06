@@ -25,7 +25,7 @@
   "imager.verifiedImage": "A lemezkép megegyezik az aláírt SHA-256 értékével",
   "imager.written": "Kiírva és ellenőrizve",
   "install.chownWarning": "Figyelem: egy fájl tulajdonosát nem sikerült módosítani",
-  "install.done": "A LordOS telepítve lett ide: {dev}",
+  "install.done": "A MurrayOS telepítve lett ide: {dev}",
   "install.homedirsWarning": "Figyelem: a felhasználó mappáit nem sikerült létrehozni",
   "install.installingTo": "Telepítés ide: {dev}",
   "install.rebooting": "Újraindítás",
@@ -36,14 +36,14 @@
     "one": "{count} csomag telepítve ehhez: „{lang}”",
     "other": "{count} csomag telepítve ehhez: „{lang}”"
   },
-  "lang.noDebianPackages": "Nincs Debian-csomag ehhez: „{lang}”; csak a régió és a LordOS szövegei",
+  "lang.noDebianPackages": "Nincs Debian-csomag ehhez: „{lang}”; csak a régió és a MurrayOS szövegei",
   "lang.package": "Csomag: {name}",
   "locale.generated": "{name} régió telepítve",
   "locale.systemSet": "Rendszerrégió: {name}",
-  "net.alreadyLordos": "{name} már eddig is a LordOS kezelésében volt",
+  "net.alreadyMurrayos": "{name} már eddig is a MurrayOS kezelésében volt",
   "net.configured": "{name}: {method}",
   "net.down": "{name} kikapcsolva",
-  "net.managed": "{name} mostantól a LordOS kezelésében van",
+  "net.managed": "{name} mostantól a MurrayOS kezelésében van",
   "net.otherSession": "A hálózatot egy másik munkamenet kezeli",
   "net.restoreSystem": "A hálózatot a rendszer kezeli",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "VPN importálva",
   "vpn.saved": "Mentve",
   "wg.ignoredLines": {
-    "one": "{count} sor figyelmen kívül hagyva (PostUp, PreDown, Table…): a LordOS nem futtat parancsokat",
-    "other": "{count} sor figyelmen kívül hagyva (PostUp, PreDown, Table…): a LordOS nem futtat parancsokat"
+    "one": "{count} sor figyelmen kívül hagyva (PostUp, PreDown, Table…): a MurrayOS nem futtat parancsokat",
+    "other": "{count} sor figyelmen kívül hagyva (PostUp, PreDown, Table…): a MurrayOS nem futtat parancsokat"
   },
   "wifi.connecting": "Csatlakozás ehhez: {ssid}…",
   "wifi.disconnected": "Kapcsolat bontva",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "A partíciós tábla visszaállítása",
   "install.free.rolledBack": "A partíciós tábla az eredeti állapotában van",
   "install.free.rollbackFailed": "A partíciós táblát nem sikerült visszaállítani: egy másolata itt van: {path}. Ne indítsd újra a gépet: előbb mentsd el",
-  "install.manual.installing": "A LordOS telepítése ide: {dev}, a kiválasztott partíciókkal",
+  "install.manual.installing": "A MurrayOS telepítése ide: {dev}, a kiválasztott partíciókkal",
   "install.manual.tableKept": "A telepítés partíciók törlése után állt le: az új tábla megmarad, mert azok helyére már írhattak adatot. A többi partíció érintetlen",
   "install.creatingAccount": "{user} fiók létrehozása",
   "install.accountDone": "A fiók elkészült",

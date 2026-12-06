@@ -1,8 +1,8 @@
 // describe_model_test.mjs — sdk/describemodel.js (docs/MONITOR.md, "Descriptions") with made-up lookups: the order of
 // the sources, kernel threads only for the kernel, well-known programs only in system folders, the language chosen
 // (Debian's translation, a .desktop Comment[lang]) and the fallback to English marked as such, Lumo's kept translations,
-// lookups still running, nothing known, and a LordOS app's manifest. Run: node tests/describe_model_test.mjs
-import { createDescriber, kernelText, curatedText, translationKey, lordosHelpers } from '../../sdk/describemodel.js';
+// lookups still running, nothing known, and a MurrayOS app's manifest. Run: node tests/describe_model_test.mjs
+import { createDescriber, kernelText, curatedText, translationKey, murrayosHelpers } from '../../sdk/describemodel.js';
 
 let n = 0, bad = 0;
 const check = (name, ok, detail = '') => { n++; if (!ok) { bad++; console.log(`✗ ${name} ${detail}`); } };
@@ -27,18 +27,18 @@ check('a kernel thread: kernel, English, marked', r.src === 'kernel' && r.englis
 r = d.describeProgram({ name: 'kworker/0:1', exe: '/home/u/.cache/kworker', prot: null }, { lang: 'en' });
 check('a program calling itself kworker never gets the kernel\'s text', r.unknown === true, JSON.stringify(r));
 
-// well-known programs and LordOS's
+// well-known programs and MurrayOS's
 check('pipewire in /usr/bin', curatedText({ exe: '/usr/bin/pipewire' })?.src === 'program');
 check('pipewire in the home folder: not', curatedText({ exe: '/home/u/bin/pipewire' }) === null);
-check('lord-media', curatedText({ exe: '/usr/lib/lordos/bin/lord-media' })?.src === 'lordos');
+check('lord-media', curatedText({ exe: '/usr/lib/murrayos/bin/lord-media' })?.src === 'murrayos');
 check('a lord-* in the home folder: not', curatedText({ exe: '/home/u/lord-media' }) === null);
 // an app-controlled tree never borrows a trusted description (Flatpak's /app, /snap, /opt, a sandboxed app's own path)
 check('a lord-* under /app: not', curatedText({ exe: '/app/bin/lord-media' }) === null);
 check('a lord-* elsewhere in /usr: not', curatedText({ exe: '/usr/local/bin/lord-media' }) === null);
 check('pipewire under /snap: not', curatedText({ exe: '/snap/x/bin/pipewire' }) === null);
 check('pipewire in a Flatpak app: not', curatedText({ exe: '/usr/bin/pipewire', app: 'flatpak:org.evil.App' }) === null);
-check('lord-media in an isolated app: not', curatedText({ exe: '/usr/lib/lordos/bin/lord-media', app: 'lpk:evil' }) === null);
-check('every LordOS program listed has a text', lordosHelpers().length > 30);
+check('lord-media in an isolated app: not', curatedText({ exe: '/usr/lib/murrayos/bin/lord-media', app: 'lpk:evil' }) === null);
+check('every MurrayOS program listed has a text', murrayosHelpers().length > 30);
 
 // a package's description: Debian's translation when lord-server found it, English marked otherwise
 answers = { 'pkg:bash:es': { text: 'El intérprete de órdenes Bourne Again SHell de GNU', long: 'Bash es…', lang: 'es' } };
@@ -76,7 +76,7 @@ answers = {};
 r = d.describeProgram({ name: 'miner', exe: '/home/u/.cache/miner' }, { lang: 'es' });
 check('nothing known: unknown', r.unknown === true, JSON.stringify(r));
 
-// apps: a .desktop Comment in the person's language or not, a LordOS app, a web app
+// apps: a .desktop Comment in the person's language or not, a MurrayOS app, a web app
 const launcher = [{ id: 'desktop:gimp', desktopId: 'gimp', kind: 'linux', comment: 'Crear imágenes y editar fotografías', commentLocal: true },
   { id: 'desktop:foo', desktopId: 'foo', kind: 'linux', comment: 'A made-up app', commentLocal: false }];
 r = d.describeProgram({ name: 'gimp', exe: '/usr/bin/gimp', app: 'desktop:gimp' }, { lang: 'es', apps: launcher });
@@ -84,11 +84,11 @@ check('a .desktop Comment[es]', r.src === 'desktop' && r.lang === 'es' && !r.eng
 r = d.describeProgram({ name: 'foo', exe: '/usr/bin/foo', app: 'desktop:foo' }, { lang: 'es', apps: launcher });
 check('a .desktop Comment only in English: marked', r.src === 'desktop' && r.english === true, JSON.stringify(r));
 r = d.describeApp('monitor', { lang: 'pt' });
-check('a LordOS app: its manifest, English marked', r.src === 'app' && /processes/.test(r.text) && r.english === true, JSON.stringify(r));
+check('a MurrayOS app: its manifest, English marked', r.src === 'app' && /processes/.test(r.text) && r.english === true, JSON.stringify(r));
 r = d.describeApp(launcher[0], { lang: 'es' });
 check('describeApp for a Linux app', r.src === 'desktop' && !r.english);
-r = d.describeProgram({ name: 'lord-web', exe: '/usr/lib/lordos/bin/lord-web', app: 'desktop:lordos-web-cal' }, { lang: 'en' });
-check('LordOS\'s own program wins over its scope', r.src === 'lordos', JSON.stringify(r));
+r = d.describeProgram({ name: 'lord-web', exe: '/usr/lib/murrayos/bin/lord-web', app: 'desktop:murrayos-web-cal' }, { lang: 'en' });
+check('MurrayOS\'s own program wins over its scope', r.src === 'murrayos', JSON.stringify(r));
 
 console.log(`describe-model-test: ${n} checks, ${bad} failures`);
 process.exit(bad ? 1 : 0);

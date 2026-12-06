@@ -6,8 +6,8 @@
  *   fd 0  the .zip the person chose (a regular file lord-server opened, at most 32 MB)
  *   fd 1  where the answer goes; fd 2 is /dev/null
  * It applies the helpers' sandbox (no files, no network, no exec, a syscall allowlist, a memory cap) before it reads a
- * byte, reads the archive strictly (zipread.c), checks image signatures and UTF-8, then runs LordOS's theme compiler
- * (tools/themec/themec.js, compiled into this binary) in a QuickJS of its own: the static checks of lordos-theme-kit and
+ * byte, reads the archive strictly (zipread.c), checks image signatures and UTF-8, then runs MurrayOS's theme compiler
+ * (tools/themec/themec.js, compiled into this binary) in a QuickJS of its own: the static checks of murrayos-theme-kit and
  * the build. The answer is the stream themestore.h describes (the report, then on success theme.js and the files to
  * install); lord-server reads it strictly, checks every name again and writes the files itself. */
 #include "zipread.h"
@@ -115,7 +115,7 @@ int main(int argc, char **argv) {
     alarm(30);
     if (argc != 1) return 2;
     SandboxHelperCfg cfg = {
-        .name = "lordos-themec",
+        .name = "murrayos-themec",
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

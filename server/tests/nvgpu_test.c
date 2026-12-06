@@ -380,7 +380,7 @@ static void sandbox_probe(void) {
     waitpid(p, &st, 0);
     CHECK(!strncmp(buf, "socket=0 write=0 read=0 ioctl=0 exec=0\n", 39), "sandbox probe: '%s'", buf);
     CHECK(strstr(buf, "\ntrapped=") && strstr(buf, " socket=1 ioctl=1 exec=1 tcgets=1 eperm=1\n"), "sandbox probe, refusals: '%s'", buf);
-    CHECK(access("/var/tmp/lordos-nvgpu-probe", F_OK), "sandbox probe: the file was written");
+    CHECK(access("/var/tmp/murrayos-nvgpu-probe", F_OK), "sandbox probe: the file was written");
     printf("sandbox: %s", buf);
     close(out[0]);
     close(sv[0]);

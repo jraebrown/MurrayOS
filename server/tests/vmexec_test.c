@@ -161,7 +161,7 @@ static void test_scripts(void) {
     };
     for (size_t i = 0; i < sizeof C / sizeof C[0]; i++) {
         int timeout = i == 2 ? 1 : 10;
-        snprintf(cmd, sizeof cmd, "cd /; printf '%%s' '%s' | env -i %s HOME=%s /bin/sh -c \"$(cat %s/root.sh)\" lordos-exec \"$(cat %s/person.sh)\" %d %s > %s/out 2>%s/err",
+        snprintf(cmd, sizeof cmd, "cd /; printf '%%s' '%s' | env -i %s HOME=%s /bin/sh -c \"$(cat %s/root.sh)\" murrayos-exec \"$(cat %s/person.sh)\" %d %s > %s/out 2>%s/err",
                  C[i].in, path, d, d, d, timeout, C[i].args, d, d);
         snprintf(p, sizeof p, "%s/root.sh", d); f = fopen(p, "w"); fputs(VMX_ROOT_SH, f); fclose(f);
         snprintf(p, sizeof p, "%s/person.sh", d); f = fopen(p, "w"); fputs(VMX_PERSON_SH, f); fclose(f);
@@ -181,7 +181,7 @@ static void test_scripts(void) {
     /* nobody in the guest: exit 3 and its reason, no header */
     snprintf(p, sizeof p, "%s/loginctl", d); f = fopen(p, "w"); fprintf(f, "#!/bin/sh\nexit 0\n"); fclose(f);
     snprintf(p, sizeof p, "%s/getent", d); f = fopen(p, "w"); fprintf(f, "#!/bin/sh\necho 'root:x:0:0::/root:/bin/sh'\n"); fclose(f); chmod(p, 0755);
-    snprintf(cmd, sizeof cmd, "env -i %s /bin/sh -c \"$(cat %s/root.sh)\" lordos-exec \"$(cat %s/person.sh)\" 5 true > %s/out 2>%s/err", path, d, d, d, d);
+    snprintf(cmd, sizeof cmd, "env -i %s /bin/sh -c \"$(cat %s/root.sh)\" murrayos-exec \"$(cat %s/person.sh)\" 5 true > %s/out 2>%s/err", path, d, d, d, d);
     int st = system(cmd);
     CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 3);
     snprintf(cmd, sizeof cmd, "rm -rf -- %s", d);

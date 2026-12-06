@@ -1,5 +1,5 @@
-// react-made.cjs — React as the theme host bundle sees it (tools/build-theme.mjs buildThemeHost; never in LordOS's own
-// themes): every element LordOS's code makes with createElement, cloneElement or the JSX runtime has its props object
+// react-made.cjs — React as the theme host bundle sees it (tools/build-theme.mjs buildThemeHost; never in MurrayOS's own
+// themes): every element MurrayOS's code makes with createElement, cloneElement or the JSX runtime has its props object
 // recorded with its type, and both frozen. React's host guard (sdk/themeapi.js guardHost) then refuses a host node whose props were not recorded: an
 // element a community theme forged (an object with React's $$typeof) can't become a node, wherever it got in.
 const R = require('react-original');

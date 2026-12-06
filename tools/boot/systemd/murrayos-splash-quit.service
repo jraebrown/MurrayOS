@@ -1,0 +1,12 @@
+[Unit]
+Description=MurrayOS: end the boot splash once the login screen is up
+Documentation=file:///usr/share/doc/murrayos/README.md
+# started by murrayos.service (Wants=); plymouth-quit.service is ordered after this one
+# (plymouth-quit.service.d/murrayos.conf), so Plymouth is never ended before MurrayOS has painted
+After=murrayos.service plymouth-start.service
+ConditionPathExists=/usr/bin/plymouth
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/murrayos/murrayos-splash quit
+TimeoutStartSec=60

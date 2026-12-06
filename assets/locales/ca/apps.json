@@ -1,5 +1,5 @@
 {
-  "about": "Quant a LordOS",
+  "about": "Quant a MurrayOS",
   "appabout": "Quant a l’app",
   "backup": "Còpies de seguretat",
   "calculator": "Calculadora",
@@ -15,8 +15,8 @@
   "fonts": "Tipus de lletra",
   "forcequit": "Força la sortida",
   "help": "Ajuda",
-  "imager": "LordOS Imager",
-  "installer": "Instal·la LordOS",
+  "imager": "MurrayOS Imager",
+  "installer": "Instal·la MurrayOS",
   "logs": "Registres",
   "machines": "Màquines",
   "mail": "Correu",
@@ -36,5 +36,5 @@
   "sysprobe": "Prova de l’aïllament",
   "terminal": "Terminal",
   "databases": "Bases de dades",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

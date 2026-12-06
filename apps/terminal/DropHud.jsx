@@ -1,7 +1,7 @@
 // DropHud.jsx — the floating notice of files dropped on the terminal and going up to the server (dropupload.js): each
 // file with its bar in orange (uploads, as in Files mode), Cancel while it runs, and Hide. It goes away a few seconds
 // after the last one ends; the footer keeps the count while it is hidden.
-import { View, Text, useStore, t as tr } from '@lordos/sdk';
+import { View, Text, useStore, t as tr } from '@murrayos/sdk';
 import { useEffect } from 'react';
 import { transfers, cancel, size } from './sftp.js';
 import { drops, hideDrops, clearDrops } from './dropupload.js';

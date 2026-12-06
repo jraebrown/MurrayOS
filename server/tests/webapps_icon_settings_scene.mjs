@@ -5,7 +5,7 @@
 // webapps.noIcon), and each failure is one line in the shell's log with the app's id and a closed code only.
 // Its tests/webapps_icon_settings_scene_sdk.js is the SDK. Prints "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { WebAppsSettings } from '../../apps/settings/WebApps.jsx';
 import { wantSiteIcon } from '../../sdk/webapps.js';
@@ -19,14 +19,14 @@ const check = (name, ok, detail = '') => console.log(ok ? `ok ${name}` : `FAIL $
 const entry = (site) => ({
   id: 'whatsapp', name: 'WhatsApp', origin: 'https://web.whatsapp.com', startUrl: 'https://web.whatsapp.com/', source: 'catalog',
   profiles: [{ id: 'personal', name: 'Personal' }], permissions: {}, background: true,
-  ...(site ? { siteIcon: true, iconPath: '/home/ana/.cache/lordos/web/icons/whatsapp.png' } : {}),
+  ...(site ? { siteIcon: true, iconPath: '/home/ana/.cache/murrayos/web/icons/whatsapp.png' } : {}),
 });
 let kept = false, answer = null, fetches = 0;
 const manualArgs = [];
 lord.webapps = {
   available: () => true,
   list: () => [entry(kept)],
-  icons: () => (kept ? { whatsapp: '/home/ana/.cache/lordos/web/icons/whatsapp.png' } : {}),
+  icons: () => (kept ? { whatsapp: '/home/ana/.cache/murrayos/web/icons/whatsapp.png' } : {}),
   running: () => [], badges: () => [], developerMode: () => false,
   fetchIcon: (app, manual) => { fetches++; manualArgs.push([app, manual]); return app === 'whatsapp' ? 5 : app === 'telegram' ? 6 : 0; },
   // null while the probe runs; then the answer the scene set (the Store's background one never ends here)
@@ -91,7 +91,7 @@ check('an unknown error is a closed code', warned.length === 3 && /webapps\.prob
 // success: the site's icon and "Icon updated"
 answer = null;
 await click(parents.get(textNode('webapps.settings.iconRefresh')));
-answer = { done: true, ok: true, iconPath: '/home/ana/.cache/lordos/web/icons/whatsapp.png' };
+answer = { done: true, ok: true, iconPath: '/home/ana/.cache/murrayos/web/icons/whatsapp.png' };
 kept = true;
 await wait(700);
 await flush();

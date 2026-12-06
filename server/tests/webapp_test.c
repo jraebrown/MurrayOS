@@ -381,7 +381,7 @@ static void test_axis(void) {
     WebAxis a;
     WebAxisOut o[2];
     webaxis_reset(&a);
-    /* a mouse notch down (wl_seat 8: value120), as LordOS's compositor sends it: source, value120, axis, frame */
+    /* a mouse notch down (wl_seat 8: value120), as MurrayOS's compositor sends it: source, value120, axis, frame */
     webaxis_source(&a, WEBAXIS_SRC_WHEEL);
     webaxis_value120(&a, WEBAXIS_V, 120);
     webaxis_value(&a, WEBAXIS_V, 10);
@@ -501,18 +501,18 @@ static void test_scope_limits(void) {
 
 static void test_user_agent(void) {
     char ua[256];
-    /* LordOS (WebKit): the string before 0.8.8.9's Browser identity */
-    CHECK(!webpage_user_agent(WEBREG_UA_LORDOS, "x86_64", "0.8.8.8", ua, sizeof ua) &&
-          !strcmp(ua, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15 LordOS/0.8.8.8"), "%s", ua);
-    CHECK(!webpage_user_agent(WEBREG_UA_LORDOS, "aarch64", "0.9.0~rc1", ua, sizeof ua) && strstr(ua, "(X11; Linux aarch64)") && strstr(ua, " LordOS/0.9.0~rc1"), "%s", ua);
+    /* MurrayOS (WebKit): the string before 0.8.8.9's Browser identity */
+    CHECK(!webpage_user_agent(WEBREG_UA_MURRAYOS, "x86_64", "0.8.8.8", ua, sizeof ua) &&
+          !strcmp(ua, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15 MurrayOS/0.8.8.8"), "%s", ua);
+    CHECK(!webpage_user_agent(WEBREG_UA_MURRAYOS, "aarch64", "0.9.0~rc1", ua, sizeof ua) && strstr(ua, "(X11; Linux aarch64)") && strstr(ua, " MurrayOS/0.9.0~rc1"), "%s", ua);
     CHECK(!strstr(ua, "Macintosh") && strstr(ua, "AppleWebKit/605.1.15") && strstr(ua, "Safari/605.1.15"), "WebKit's tokens, no Mac");
-    CHECK(!webpage_user_agent(WEBREG_UA_LORDOS, "x86 64; evil)", "1.0", ua, sizeof ua) && strstr(ua, "(X11; Linux) "), "a strange machine is left out: %s", ua);
-    CHECK(!webpage_user_agent(WEBREG_UA_LORDOS, "x86_64", "1.0 (evil)", ua, sizeof ua) && !strstr(ua, "LordOS"), "a strange version drops the token: %s", ua);
-    CHECK(!webpage_user_agent(WEBREG_UA_LORDOS, NULL, NULL, ua, sizeof ua) && strstr(ua, "(X11; Linux) ") && !strstr(ua, "LordOS"), "nothing known: %s", ua);
-    CHECK(webpage_user_agent(WEBREG_UA_LORDOS, "x86_64", "1.0", ua, 20) < 0, "too short");
+    CHECK(!webpage_user_agent(WEBREG_UA_MURRAYOS, "x86 64; evil)", "1.0", ua, sizeof ua) && strstr(ua, "(X11; Linux) "), "a strange machine is left out: %s", ua);
+    CHECK(!webpage_user_agent(WEBREG_UA_MURRAYOS, "x86_64", "1.0 (evil)", ua, sizeof ua) && !strstr(ua, "MurrayOS"), "a strange version drops the token: %s", ua);
+    CHECK(!webpage_user_agent(WEBREG_UA_MURRAYOS, NULL, NULL, ua, sizeof ua) && strstr(ua, "(X11; Linux) ") && !strstr(ua, "MurrayOS"), "nothing known: %s", ua);
+    CHECK(webpage_user_agent(WEBREG_UA_MURRAYOS, "x86_64", "1.0", ua, 20) < 0, "too short");
 
     /* Chrome on Linux (the default): exactly desktop Chrome's reduced string, x86_64 on every machine, nothing added
-     * (no LordOS token: a messaging site reads the last token and refused Chrome's string with it) */
+     * (no MurrayOS token: a messaging site reads the last token and refused Chrome's string with it) */
     char want[256];
     snprintf(want, sizeof want, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/%d.0.0.0 Safari/537.36", WEBPAGE_CHROME_MAJOR);
     CHECK(!strcmp(want, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36") || WEBPAGE_CHROME_MAJOR != 158,
@@ -521,13 +521,13 @@ static void test_user_agent(void) {
     const char *versions[] = { "0.8.8.9", "0.9.0~rc1", "1.0 (evil)", NULL };
     for (int i = 0; i < 5; i++)
         for (int v = 0; v < 4; v++)
-            CHECK(!webpage_user_agent(WEBREG_UA_CHROME, machines[i], versions[v], ua, sizeof ua) && !strcmp(ua, want) && !strstr(ua, "LordOS"),
+            CHECK(!webpage_user_agent(WEBREG_UA_CHROME, machines[i], versions[v], ua, sizeof ua) && !strcmp(ua, want) && !strstr(ua, "MurrayOS"),
                   "chrome on %s, %s: %s", machines[i] ? machines[i] : "(null)", versions[v] ? versions[v] : "(null)", ua);
     CHECK(!strcmp(ua + strlen(ua) - strlen(" Safari/537.36"), " Safari/537.36"), "chrome: Safari/537.36 last");
     CHECK(WEBPAGE_CHROME_MAJOR >= 157 && WEBPAGE_CHROME_MAJOR < 1000, "a plausible Chrome major");
     CHECK(webpage_user_agent(WEBREG_UA_CHROME, "x86_64", "1.0", ua, 40) < 0, "chrome: too short");
 
-    /* Edge on Linux: Chrome's reduced string with Edge's token, x86_64 on every machine, no LordOS token */
+    /* Edge on Linux: Chrome's reduced string with Edge's token, x86_64 on every machine, no MurrayOS token */
     snprintf(want, sizeof want, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/%d.0.0.0 Safari/537.36 Edg/%d.0.0.0",
              WEBPAGE_EDGE_MAJOR, WEBPAGE_EDGE_MAJOR);
     for (int i = 0; i < 5; i++)
@@ -540,24 +540,24 @@ static void test_user_agent(void) {
     CHECK(!webpage_user_agent(WEBREG_UA_FIREFOX, "x86_64", "0.8.8.9", ua, sizeof ua) && !strcmp(ua, want), "firefox: %s", ua);
     CHECK(!webpage_user_agent(WEBREG_UA_FIREFOX, "x86 64; evil)", "0.8.8.9", ua, sizeof ua) && !strcmp(ua, want), "firefox, a strange machine is x86_64: %s", ua);
     CHECK(!webpage_user_agent(WEBREG_UA_FIREFOX, NULL, NULL, ua, sizeof ua) && !strcmp(ua, want), "firefox, nothing known: %s", ua);
-    CHECK(!webpage_user_agent(WEBREG_UA_FIREFOX, "aarch64", "0.8.8.9", ua, sizeof ua) && strstr(ua, "(X11; Linux aarch64; rv:") && !strstr(ua, "LordOS"), "firefox on arm: %s", ua);
+    CHECK(!webpage_user_agent(WEBREG_UA_FIREFOX, "aarch64", "0.8.8.9", ua, sizeof ua) && strstr(ua, "(X11; Linux aarch64; rv:") && !strstr(ua, "MurrayOS"), "firefox on arm: %s", ua);
     CHECK(WEBPAGE_FIREFOX_MAJOR >= 160 && WEBPAGE_FIREFOX_MAJOR < 1000, "a plausible Firefox major");
 
     /* only the four: anything else makes nothing */
     CHECK(webpage_user_agent(-1, "x86_64", "1.0", ua, sizeof ua) < 0 && webpage_user_agent(WEBREG_UA_N, "x86_64", "1.0", ua, sizeof ua) < 0, "unknown kinds");
-    CHECK(webreg_ua_value("chrome") == WEBREG_UA_CHROME && webreg_ua_value("firefox") == WEBREG_UA_FIREFOX && webreg_ua_value("lordos") == WEBREG_UA_LORDOS &&
+    CHECK(webreg_ua_value("chrome") == WEBREG_UA_CHROME && webreg_ua_value("firefox") == WEBREG_UA_FIREFOX && webreg_ua_value("murrayos") == WEBREG_UA_MURRAYOS &&
           webreg_ua_value("experimental") < 0 && webreg_ua_value("edge") == WEBREG_UA_EDGE && webreg_ua_value("Edge") < 0 &&
-          webreg_ua_value("edge-windows") < 0 && webreg_ua_value("Experimental") < 0 && webreg_ua_value("lordos-only") < 0 &&
+          webreg_ua_value("edge-windows") < 0 && webreg_ua_value("Experimental") < 0 && webreg_ua_value("murrayos-only") < 0 &&
           webreg_ua_value("Chrome") < 0 && webreg_ua_value("safari") < 0 && webreg_ua_value("") < 0 && webreg_ua_value(NULL) < 0 &&
           webreg_ua_value("Mozilla/5.0 (X11; Linux x86_64)") < 0, "the words");
-    CHECK(!strcmp(webreg_ua_name(WEBREG_UA_LORDOS), "lordos") && !webreg_ua_name(-1) && !webreg_ua_name(WEBREG_UA_N), "the names");
+    CHECK(!strcmp(webreg_ua_name(WEBREG_UA_MURRAYOS), "murrayos") && !webreg_ua_name(-1) && !webreg_ua_name(WEBREG_UA_N), "the names");
     CHECK(WEBREG_UA_N == 4, "four identities (experimental removed)");
 }
 
 static void test_sound(void) {
     double now = 100000;
-    /* auto: LordOS's sound unless the page plays its own */
-    CHECK(!webpage_sound_suppress(WEBREG_SOUND_AUTO, 0, 0, -1, now), "auto, never any audio: LordOS plays");
+    /* auto: MurrayOS's sound unless the page plays its own */
+    CHECK(!webpage_sound_suppress(WEBREG_SOUND_AUTO, 0, 0, -1, now), "auto, never any audio: MurrayOS plays");
     CHECK(webpage_sound_suppress(WEBREG_SOUND_AUTO, 0, 0, now - 400, now), "auto, the page started audio 0.4 s before: quiet");
     CHECK(webpage_sound_suppress(WEBREG_SOUND_AUTO, 0, 0, now - 1500, now), "1.5 s before still counts");
     CHECK(!webpage_sound_suppress(WEBREG_SOUND_AUTO, 0, 0, now - 1501, now), "longer before doesn't");
@@ -573,7 +573,7 @@ static void test_sound(void) {
     /* the registry's override */
     CHECK(webpage_sound_suppress(WEBREG_SOUND_APP, 0, 0, -1, now), "app: always quiet");
     CHECK(webpage_sound_suppress(WEBREG_SOUND_NONE, 0, 0, -1, now), "none: quiet");
-    CHECK(!webpage_sound_suppress(WEBREG_SOUND_SYSTEM, 1, 1, now, now), "system: LordOS's sound, learned or not, silent or not");
+    CHECK(!webpage_sound_suppress(WEBREG_SOUND_SYSTEM, 1, 1, now, now), "system: MurrayOS's sound, learned or not, silent or not");
     for (int m = WEBREG_SOUND_APP; m < WEBREG_SOUND_N; m++) CHECK(!webpage_sound_learns(m, now, now), "only auto learns (%d)", m);
     /* the state file */
     WebPageState s;
@@ -614,7 +614,7 @@ static void test_drop(void) {
     CHECK(webdrop_place_ok("/home/u/Downloads/a.png", "/home/u") && webdrop_place_ok("/home/u/a b/c.txt", "/home/u/"), "home");
     CHECK(webdrop_place_ok("/media/u/USB/a.png", "/home/u") && webdrop_place_ok("/mnt/x/a", "/home/u") &&
           webdrop_place_ok("/run/media/u/d/a", "/home/u") && webdrop_place_ok("/tmp/a.png", "/home/u"), "mounts and /tmp");
-    const char *out_of_place[] = { "/etc/passwd", "/home/u/.ssh/id_ed25519", "/home/u/.config/lordos/settings.json",
+    const char *out_of_place[] = { "/etc/passwd", "/home/u/.ssh/id_ed25519", "/home/u/.config/murrayos/settings.json",
                                    "/home/u/Docs/.secret", "/home/uu/a.png", "/home/u", "/proc/self/environ",
                                    "/run/user/1000/a", "/home/u/a/", "/tmp/.X11-unix/x", "relative/a", NULL };
     for (int i = 0; out_of_place[i]; i++) CHECK(!webdrop_place_ok(out_of_place[i], "/home/u"), "refused place: %s", out_of_place[i]);
@@ -855,7 +855,7 @@ static void test_registry_options(void) {
     CHECK(!webreg_parse(j, strlen(j), &a, NULL, 0) && a.profiles[0].user_agent == WEBREG_UA_CHROME && a.profiles[1].user_agent == WEBREG_UA_CHROME, "userAgent chrome when missing");
     n = webreg_write(&a, out, sizeof out);
     CHECK(n && !strstr(out, "userAgent"), "userAgent chrome isn't written");
-    const char *uas[] = { "chrome", "edge", "firefox", "lordos" };
+    const char *uas[] = { "chrome", "edge", "firefox", "murrayos" };
     for (int i = 0; i < 4; i++) {
         char v[64];
         snprintf(v, sizeof v, ", \"userAgent\": \"%s\"", uas[i]);
@@ -869,7 +869,7 @@ static void test_registry_options(void) {
     CHECK(!webreg_parse(j, strlen(j), &a, NULL, 0) && a.profiles[1].user_agent == WEBREG_UA_FIREFOX && !strcmp(a.profiles[1].color, "blue"), "with a color");
     const char *bad_ua[] = { ", \"userAgent\": \"Chrome\"", ", \"userAgent\": \"safari\"", ", \"userAgent\": \"\"", ", \"userAgent\": 1",
                              ", \"userAgent\": null", ", \"userAgent\": \"Mozilla/5.0 (X11; Linux x86_64) Chrome/157.0.0.0\"",
-                             ", \"userAgent\": \"lordos\", \"userAgent\": \"firefox\"", ", \"userAgent\": \"lordos\", \"color\": \"pink\"",
+                             ", \"userAgent\": \"murrayos\", \"userAgent\": \"firefox\"", ", \"userAgent\": \"murrayos\", \"color\": \"pink\"",
                              ", \"browser\": \"firefox\"", ", \"color\": \"blue\", \"userAgent\": \"firefox\", \"x\": 1",
                              ", \"userAgent\": \"Experimental\"", ", \"userAgent\": \"experimental \"", NULL };
     /* "experimental" (removed): an old file still loads, the profile is the default, and the word isn't written back */
@@ -1003,13 +1003,13 @@ static void test_scheme(void) {
 
     const char *key = "0123456789abcdef0123456789abcdef";
     char *s = webscheme_script("(function (k, d) {})", key, WEBSCHEME_DARK);
-    CHECK(s && !strcmp(s, "(function (k, d) {})(\"__lordosScheme0123456789abcdef0123456789abcdef\", true);\n"), "script dark: %s", s ? s : "NULL");
+    CHECK(s && !strcmp(s, "(function (k, d) {})(\"__murrayosScheme0123456789abcdef0123456789abcdef\", true);\n"), "script dark: %s", s ? s : "NULL");
     free(s);
     s = webscheme_script("(function (k, d) {})", key, WEBSCHEME_LIGHT);
     CHECK(s && strstr(s, "\", false);\n"), "script light");
     free(s);
     s = webscheme_call(key, WEBSCHEME_DARK);
-    CHECK(s && !strcmp(s, "(function () { var f = window.__lordosScheme0123456789abcdef0123456789abcdef; if (typeof f === 'function') f(true); })();"),
+    CHECK(s && !strcmp(s, "(function () { var f = window.__murrayosScheme0123456789abcdef0123456789abcdef; if (typeof f === 'function') f(true); })();"),
           "call dark: %s", s ? s : "NULL");
     free(s);
     s = webscheme_call(key, WEBSCHEME_LIGHT);
@@ -1112,7 +1112,7 @@ static void test_guard(void) {
     memcpy(big + WEBGUARD_HEAD_MAX - 3, "\r\n\r\n", 4);
     CHECK(webguard_head_end(big, sizeof big) == -1, "head: the end past the limit");
 
-    const char *ck = "Cookie: lordos-inspect-40001=" GCOOKIE "\r\n";
+    const char *ck = "Cookie: murrayos-inspect-40001=" GCOOKIE "\r\n";
     char h[2048];
     /* the one-time address: Host checked, the cookie not needed */
     CHECK(gv(&k, "GET /" GSECRET "/ HTTP/1.1\r\nHost: 127.0.0.1:40001\r\n\r\n") == WEBGUARD_OPEN, "open");
@@ -1131,13 +1131,13 @@ static void test_guard(void) {
     /* with the cookie */
     snprintf(h, sizeof h, "GET /Main.html?ws=127.0.0.1:40001/socket/1/1/WebPage HTTP/1.1\r\nHost: 127.0.0.1:40001\r\n%s\r\n", ck);
     CHECK(gv(&k, h) == WEBGUARD_FORWARD, "cookie: forward");
-    snprintf(h, sizeof h, "GET / HTTP/1.1\r\nhost:localhost:40001 \r\nCOOKIE: a=b; lordos-inspect-40002=x;lordos-inspect-40001=" GCOOKIE "; c=d\r\n\r\n");
+    snprintf(h, sizeof h, "GET / HTTP/1.1\r\nhost:localhost:40001 \r\nCOOKIE: a=b; murrayos-inspect-40002=x;murrayos-inspect-40001=" GCOOKIE "; c=d\r\n\r\n");
     CHECK(gv(&k, h) == WEBGUARD_FORWARD, "cookie among others, names in any case");
     CHECK(gv(&k, "GET / HTTP/1.1\r\nHost: 127.0.0.1:40001\r\n\r\n") == WEBGUARD_DENY, "no cookie");
-    CHECK(gv(&k, "GET / HTTP/1.1\r\nHost: 127.0.0.1:40001\r\nCookie: lordos-inspect-40001=" GCOOKIE "x\r\n\r\n") == WEBGUARD_DENY, "cookie: longer");
-    CHECK(gv(&k, "GET / HTTP/1.1\r\nHost: 127.0.0.1:40001\r\nCookie: lordos-inspect-40001=bbcdefghijklmnopqrstuvwxyz0123456789-_ABCDE\r\n\r\n") == WEBGUARD_DENY, "cookie: other value");
-    CHECK(gv(&k, "GET / HTTP/1.1\r\nHost: 127.0.0.1:40001\r\nCookie: lordos-inspect-40002=" GCOOKIE "\r\n\r\n") == WEBGUARD_DENY, "cookie: another window's name");
-    CHECK(gv(&k, "GET / HTTP/1.1\r\nHost: 127.0.0.1:40001\r\nCookie: xlordos-inspect-40001=" GCOOKIE "\r\n\r\n") == WEBGUARD_DENY, "cookie: name with a prefix");
+    CHECK(gv(&k, "GET / HTTP/1.1\r\nHost: 127.0.0.1:40001\r\nCookie: murrayos-inspect-40001=" GCOOKIE "x\r\n\r\n") == WEBGUARD_DENY, "cookie: longer");
+    CHECK(gv(&k, "GET / HTTP/1.1\r\nHost: 127.0.0.1:40001\r\nCookie: murrayos-inspect-40001=bbcdefghijklmnopqrstuvwxyz0123456789-_ABCDE\r\n\r\n") == WEBGUARD_DENY, "cookie: other value");
+    CHECK(gv(&k, "GET / HTTP/1.1\r\nHost: 127.0.0.1:40001\r\nCookie: murrayos-inspect-40002=" GCOOKIE "\r\n\r\n") == WEBGUARD_DENY, "cookie: another window's name");
+    CHECK(gv(&k, "GET / HTTP/1.1\r\nHost: 127.0.0.1:40001\r\nCookie: xmurrayos-inspect-40001=" GCOOKIE "\r\n\r\n") == WEBGUARD_DENY, "cookie: name with a prefix");
     /* Host */
     snprintf(h, sizeof h, "GET / HTTP/1.1\r\nHost: 127.0.0.1:40002\r\n%s\r\n", ck);
     CHECK(gv(&k, h) == WEBGUARD_DENY, "host: other port");
@@ -1231,7 +1231,7 @@ static void test_guard(void) {
     n = webguard_open_reply(&k, out, sizeof out);
     out[n] = 0;
     CHECK(n && strstr(out, "HTTP/1.1 302 ") == out && strstr(out, "\r\nLocation: /\r\n")
-          && strstr(out, "\r\nSet-Cookie: lordos-inspect-40001=" GCOOKIE "; HttpOnly; SameSite=Strict; Path=/\r\n") && strstr(out, "\r\n\r\n") == out + n - 4,
+          && strstr(out, "\r\nSet-Cookie: murrayos-inspect-40001=" GCOOKIE "; HttpOnly; SameSite=Strict; Path=/\r\n") && strstr(out, "\r\n\r\n") == out + n - 4,
           "open reply: %s", out);
     CHECK(!strstr(out, GSECRET), "open reply: no secret");
     n = webguard_deny_reply(out, sizeof out);

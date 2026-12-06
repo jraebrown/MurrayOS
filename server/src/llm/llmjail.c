@@ -363,7 +363,7 @@ int llmjail_apply(const LlmJailCfg *cfg) {
     }
     if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)) return -1;
     mask |= LJ_NOPRIV;
-    /* fail closed: no engine without every Landlock layer (LordOS's kernel, 6.12, has ABI 6) */
+    /* fail closed: no engine without every Landlock layer (MurrayOS's kernel, 6.12, has ABI 6) */
     if (landlock(cfg, &mask)) return -1;
     if (seccomp()) return -1;
     mask |= LJ_SECCOMP;

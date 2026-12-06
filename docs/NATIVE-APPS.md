@@ -1,10 +1,10 @@
 # Installable native apps (.lpk)
 
-Besides the apps bundled with the theme (`apps/`), LordOS installs third-party native apps from
+Besides the apps bundled with the theme (`apps/`), MurrayOS installs third-party native apps from
 **.lpk** packages:
 
-- they install without root, in the home folder (`~/.local/share/lordos/apps/<id>/`);
-- they open like any other LordOS app (app launcher, Dock, start menu);
+- they install without root, in the home folder (`~/.local/share/murrayos/apps/<id>/`);
+- they open like any other MurrayOS app (app launcher, Dock, start menu);
 - they can ship **WebAssembly** modules for code that has to be fast (see `WASM.md`).
 
 They are installed from the Store, or by double-clicking the `.lpk` in Files.
@@ -45,7 +45,7 @@ Manifest rules:
 
 - `id`: 2 to 40 characters, using a-z, 0-9 and `-`. It is also the namespace for the texts:
   `t('fractal.reset')` looks it up in the package's `locales/<lang>.json`.
-- The id cannot be one of LordOS's own (`files`, `terminal`, `shell`, `store`…).
+- The id cannot be one of MurrayOS's own (`files`, `terminal`, `shell`, `store`…).
 - `name` and `description` can be a string or an object keyed by language.
 - `version` starts with a digit.
 - `icon` is required: every app has its own icon. Without it, `tools/lpk.mjs` won't package and
@@ -72,8 +72,8 @@ node tools/lpk.mjs examples/apps/fractal            # → fractal-1.1.0.lpk
 ```
 
 `tools/lpk.mjs` bundles `index.jsx` with esbuild, but **without** React or the SDK. The app uses
-those of the running theme, which the SDK shares in `globalThis.__lordos.require()`:
-`react`, `react/jsx-runtime`, `@lordos/sdk` and `@lordos/runtime`. That keeps the app small
+those of the running theme, which the SDK shares in `globalThis.__murrayos.require()`:
+`react`, `react/jsx-runtime`, `@murrayos/sdk` and `@murrayos/runtime`. That keeps the app small
 (Fractal weighs 5 KB) and lets it share the SDK's state: windows, language, clipboard. `icon.png`,
 `locales/` and `assets/` are added too.
 
@@ -97,23 +97,23 @@ The rest of the SDK is the same as for the bundled apps (see `apps/README.md`).
 
 The apps in `apps/` are **system apps**: they are built into the theme bundles (or, for those that
 run as their own process, `"process": "isolated"`, into `assets/sysapps/<id>/`: Passwords, Mail,
-Calendar, Contacts, Reminders and, in 0.8.5, the hidden Sandbox Probe), which LordOS checks
+Calendar, Contacts, Reminders and, in 0.8.5, the hidden Sandbox Probe), which MurrayOS checks
 against its signed manifest before running them (see [SIGNING.md](SIGNING.md), "Verified system
-code"), and the Store never offers to remove them ("System app — part of LordOS"). Since 0.8.8.8, 21 of them can be **deactivated** in Store → Installed instead: they leave the launcher,
+code"), and the Store never offers to remove them ("System app — part of MurrayOS"). Since 0.8.8.8, 21 of them can be **deactivated** in Store → Installed instead: they leave the launcher,
 the Dock, search and "Open With", can't be started and stop their background work, and come back with
 Activate (`sdk/appsoffmodel.js`; [PACKAGES.md](PACKAGES.md), "Store → Installed"). Machines can't be
 deactivated while a machine is running, paused, starting or stopping (`vmActive`). An installed
 `.lpk` is never a system app, even with the same id: the theme's app wins and the package is not
-listed. `isSystemApp(id)` from `@lordos/sdk` tells them apart.
+listed. `isSystemApp(id)` from `@murrayos/sdk` tells them apart.
 
 **Each system app has its own version (0.8.5).** Every `apps/<id>/manifest.json` carries a `version`
 (all start at `0.8.5`); `tools/build-theme.mjs` refuses an app without a valid semver one
 (`MAJOR.MINOR.PATCH`, optionally `-` or `~` and a suffix). Store → Installed shows it next to the app
-("LordOS app · 0.8.5") and About <app> shows it too, so the apps can later be versioned and released
-apart from LordOS. A system app moves to a new version when it changes: in 0.8.6, System Information and
+("MurrayOS app · 0.8.5") and About <app> shows it too, so the apps can later be versioned and released
+apart from MurrayOS. A system app moves to a new version when it changes: in 0.8.6, System Information and
 Settings. Since 0.8.8.7 a release package refuses an app whose files changed since the previous release tag while
 its version stayed the same (`node tools/app-versions.mjs`, run by `tools/iso/mkdeb.sh` for a release; `--bump`
-raises the patch number), so the versions now move apart from LordOS's: at 0.8.8.8 most apps are at 0.8.5, 0.8.6
+raises the patch number), so the versions now move apart from MurrayOS's: at 0.8.8.8 most apps are at 0.8.5, 0.8.6
 or 0.8.7, Settings at 0.8.8, Cleaner at 0.8.9 and Machines at 0.8.9-alpha.3. Cleaner and Remote Desk started at
 0.8.7, the release they first shipped in; Databases has its own line from 0.1.0 (0.1.1 at 0.8.8.8).
 
@@ -122,9 +122,9 @@ or 0.8.7, Settings at 0.8.8, Cleaner at 0.8.9 and Machines at 0.8.9-alpha.3. Cle
 Since M8 there is **package signing** and a **permissions and isolation** model (see
 [SIGNING.md](SIGNING.md) and [PRIVACY.md](PRIVACY.md)):
 
-- **Signing**: each `.lpk` can be signed with Ed25519; LordOS verifies the hashes and the
+- **Signing**: each `.lpk` can be signed with Ed25519; MurrayOS verifies the hashes and the
   signature in C at install time and detects modifications. The Store and the install dialog show
-  the trust level (LordOS / Verified author / Signed by <name> / Unsigned), a revoked package
+  the trust level (MurrayOS / Verified author / Signed by <name> / Unsigned), a revoked package
   doesn't install, and there are «Modified by you», «Restore original» and «Share my version».
 - **An item by the clock**: `statusItem.set({ icon, title, alert, menu })` with the `status-item` permission; see [PACKAGED-APPS.md](PACKAGED-APPS.md), which also covers what only a packaged app has.
 - **Permissions**: the manifest's `permissions` are declared and shown; the system asks the
@@ -134,7 +134,7 @@ Since M8 there is **package signing** and a **permissions and isolation** model 
   its own sandbox (Landlock + seccomp + cgroup, `server/src/sec`). It is drawn as a Wayland
   client with the theme's frame and talks to `lord-server` only through the broker, which checks
   every permission. The SDK API is the same: the app doesn't change. Its files live in
-  `~/.local/share/lordos/appdata/<id>`.
+  `~/.local/share/murrayos/appdata/<id>`.
 
 What **always** limits any app (installed or not): lord-server runs without root, `lord.fs`
 writes only in the home folder and the user's mounts (since 0.8.5 it reads the whole tree as the
@@ -148,4 +148,4 @@ live theme tokens and language, menus in the menu bar and several windows are do
 
 Pending:
 
-- a LordOS app repository for the Store, with a signed catalog (see `SIGNING.md`).
+- a MurrayOS app repository for the Store, with a signed catalog (see `SIGNING.md`).

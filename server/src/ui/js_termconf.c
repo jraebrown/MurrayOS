@@ -1,7 +1,7 @@
 /* js_termconf.c — lord.termconf: the Terminal's configuration file (../termconf.h, docs/TERMINAL.md,
  * "Configuration file"). Only the shell's JS has it (not the broker: isolated apps never see it).
  *
- *   setPath(path)   the file to use ("" = ~/.config/lordos/terminal.json) → its resolved path; throws a code
+ *   setPath(path)   the file to use ("" = ~/.config/murrayos/terminal.json) → its resolved path; throws a code
  *   where()         { path, cache, custom }
  *   read(which)     'active' | 'cache' → { text, mtime }; throws termconf.missing, termconf.unavailable, …
  *   write(text)     the active file (and the cache with it when it is a chosen one) → its mtime; throws

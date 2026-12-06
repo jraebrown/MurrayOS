@@ -9,8 +9,8 @@ globalThis.setInterval = (fn, ms, ...a) => { const id = realSet(fn, ms, ...a); l
 globalThis.clearInterval = (id) => { live.delete(id); realClear(id); };
 
 const React = (await import('react')).default;
-const rt = await import('@lordos/runtime');
-const sdk = await import('@lordos/sdk');
+const rt = await import('@murrayos/runtime');
+const sdk = await import('@murrayos/sdk');
 const theme = globalThis.__themeUnderTest;
 if (theme === 'default') await import('../../themes/default/index.jsx');
 else if (theme === 'classic') await import('../../themes/classic/index.jsx');
@@ -18,7 +18,7 @@ else await import('../../themes/workspaces/index.jsx');
 const { counts } = globalThis.__lordTest;
 const flush = async () => { for (let i = 0; i < 30; i++) await new Promise((res) => setImmediate(res)); await new Promise((res) => setTimeout(res, 5)); for (let i = 0; i < 10; i++) await new Promise((res) => setImmediate(res)); };
 const out = (name, v) => console.log(`ok cost ${name} ${v}`);
-const D = { id: 1, name: 'LordOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
+const D = { id: 1, name: 'MurrayOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
 lord.screen.displays = [D]; lord.screen.width = 1920; lord.screen.height = 1080; globalThis.__lordScreen();
 sdk.settings.set({ welcomeShown: true });
 const t0 = counts.ops;

@@ -10,7 +10,7 @@ LV=$PWD/build/lord-vm
 [ -r /dev/kvm ] && [ -w /dev/kvm ] && command -v qemu-system-x86_64 >/dev/null && command -v qemu-img >/dev/null && command -v qemu-io >/dev/null &&
     command -v swtpm >/dev/null && command -v python3 >/dev/null && [ -f /usr/share/OVMF/OVMF_CODE_4M.fd ] ||
     { echo "skipped: needs KVM, QEMU (qemu-img, qemu-io), swtpm, OVMF and python3"; exit 77; }
-T=/var/tmp/lordos-vmstorage-test.$$
+T=/var/tmp/murrayos-vmstorage-test.$$
 export HOME=$T/home XDG_RUNTIME_DIR=$T/run
 mkdir -p "$HOME" "$XDG_RUNTIME_DIR" "$T/lib" "$T/out"; chmod 700 "$XDG_RUNTIME_DIR"
 KEY=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')

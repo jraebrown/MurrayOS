@@ -1,14 +1,14 @@
 # Mail roadmap: the desktop mail app with Lumo
 
 Approved by the maintainer on 2026-11-29: the whole plan, including the "later" items, built in stages.
-The design reference is the mockup "LordOS Mail: correo, calendario y contactos con Lumo"
+The design reference is the mockup "MurrayOS Mail: correo, calendario y contactos con Lumo"
 (https://claude.ai/artifact/M1QnRVd4JSN1x5RH4L4PT3, 13 screens; private to the maintainer).
 
 Ground rules for every stage:
 
 - **The layout and the behaviour of a classic desktop client (Outlook for macOS), never its identity.**
-  No Microsoft logos, icons, colors or product names. LordOS's own look, accent and fonts.
-- **Lumo is local.** Every Lumo feature uses LordOS's local model (`server/src/llm/`); mail never leaves the
+  No Microsoft logos, icons, colors or product names. MurrayOS's own look, accent and fonts.
+- **Lumo is local.** Every Lumo feature uses MurrayOS's local model (`server/src/llm/`); mail never leaves the
   computer for it. The fixed rules (signatures, domains, links) work with the model turned off.
 - **Lumo proposes; the person decides.** There are three permission tiers, shown in Settings → Lumo:
   - **On its own:** read, summarize, sort into Focused/Other, flag scams, suggest replies, search, propose rules.
@@ -64,7 +64,7 @@ Ground rules for every stage:
 - **Schedule send:**
   - presets, a date and time, and a time zone;
   - the Scheduled folder, where a message can be edited, sent now or cancelled;
-  - IMAP accounts: LordOS sends it, at the next start if the computer was off;
+  - IMAP accounts: MurrayOS sends it, at the next start if the computer was off;
   - Microsoft accounts: the server sends it (see Stage 5).
 - **Undo send:** a delay of 5–30 s.
 - **Templates.**
@@ -142,7 +142,7 @@ Ground rules for every stage:
 - **Automatic replies for IMAP accounts.**
 - **One-click unsubscribe** (List-Unsubscribe / RFC 8058) from what the person never opens.
 - **Focus mode:** notifications only for Focused, per profile and by schedule.
-- **Voice dictation and read-aloud** with LordOS's speech engines.
+- **Voice dictation and read-aloud** with MurrayOS's speech engines.
 - *Security approvals needed:*
   - unsubscribe POSTs to the sender's host, a new network destination class;
   - the microphone for dictation.
@@ -157,7 +157,7 @@ Approved on 2026-11-29 (RSS feeds were declined):
   needs an answer.
 - **Quick steps:** one button that runs several actions (move to Invoices + mark read + create a task).
 - **Aliases and identities per account,** each with its own signature.
-- **Large attachments through LordOS Cloud:** upload and send a link.
+- **Large attachments through MurrayOS Cloud:** upload and send a link.
 - **Attachments browser:** every PDF, photo and spreadsheet of every account in one searchable place.
 - **Import and export:** Thunderbird and Apple Mail (mbox, maildir), Outlook (.pst) and .eml, in and out.
 - **Command palette (Ctrl+K)** for keyboard-first use.
@@ -165,7 +165,7 @@ Approved on 2026-11-29 (RSS feeds were declined):
 - **A receipts box:** invoices and receipts go to their own place and skip the inbox.
 
 Also approved on 2026-11-29: the items only an operating system can offer.
-- Mail encrypted at rest with a key from LordOS's keyring.
+- Mail encrypted at rest with a key from MurrayOS's keyring.
 - Mail, signatures and rules in Backups.
 - Mail ↔ Notes ↔ Tasks links.
 - Lumo meeting prep across Files, Calendar and Notes.

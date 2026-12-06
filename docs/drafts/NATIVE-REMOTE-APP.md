@@ -1,18 +1,18 @@
-# A native LordOS remote-desktop app on the go-link Desk network (design study)
+# A native MurrayOS remote-desktop app on the go-link Desk network (design study)
 
-**Status: draft, design only.** Nothing here is built. It proposes a new native app, exclusive to LordOS and maintained in this
+**Status: draft, design only.** Nothing here is built. It proposes a new native app, exclusive to MurrayOS and maintained in this
 repository, that speaks the go-link Desk network (signalhub, its TURN relays, the 9-digit codes, links and invitations) so that
 the desk.go-link.org web viewer and the existing go-link Desk apps (macOS, Windows, Linux, iOS, iPadOS, Android) can connect to it
-unchanged, and so that it can connect to them. Everything on the LordOS side is written from scratch in C and JavaScript: no Go
+unchanged, and so that it can connect to them. Everything on the MurrayOS side is written from scratch in C and JavaScript: no Go
 engine, no Pion, no code copied from go-link Desk. The working name in this document is **Lord Beam** (section 8 lists the
 candidates); read it as a placeholder.
 
 How to read it, as in [GO-LINK.md](../GO-LINK.md):
 
 - **Read** means checked in code or documents on 2026-11-25, with the place given. It says what the code says, not that anyone ran it.
-- **Measured** is a number already published in LordOS's documents, on the machine named. **Target** and **estimate** are goals and guesses.
-- Paths without a prefix are LordOS's (`test/integration-08961` at `13ee93136`). `go-link:` is the go-link Desk repository at
-  `feat/lordos-app` `bba160b` (go-link Desk 1.8.1), under `backend-device/` unless it starts with `docs/`, `frontend/` or `protocol/`.
+- **Measured** is a number already published in MurrayOS's documents, on the machine named. **Target** and **estimate** are goals and guesses.
+- Paths without a prefix are MurrayOS's (`test/integration-08961` at `13ee93136`). `go-link:` is the go-link Desk repository at
+  `feat/murrayos-app` `bba160b` (go-link Desk 1.8.1), under `backend-device/` unless it starts with `docs/`, `frontend/` or `protocol/`.
   `signalhub:` is `github.com/lordbasex/signalhub` at `501ed47`. The phone apps are in go-link Desk's `main` (`822cf6f`), `mobile/`.
 
 ## 0. Summary
@@ -23,20 +23,20 @@ How to read it, as in [GO-LINK.md](../GO-LINK.md):
   knock/accept, control messages, input packets, files protocol and ECDSA P-256 link proofs byte for byte. The iOS/iPadOS and
   Android apps connect unchanged if the host also sends `welcome.host.os: "linux"`, cursor PNGs, boolean permissions and
   `accepted` only after a good password; phones can't use invite links or calls, so the 9-digit code stays first-class. Section 1.
-- **Stack: grow LordOS's own WebRTC peer, don't add a library.** LordOS already has a C WebRTC peer for remote desktop 5673
+- **Stack: grow MurrayOS's own WebRTC peer, don't add a library.** MurrayOS already has a C WebRTC peer for remote desktop 5673
   (`server/src/remote/rtc.c`, `rtcwire.c`: ICE-lite, DTLS 1.2 with OpenSSL, SRTP with libsrtp2, SCTP data channels with usrsctp, RTP
   packetizers, a TURN client over UDP/TCP/TLS, 387 unit checks and a fuzzer). It lacks what an outbound, NAT-traversing offerer
   needs: a full ICE agent (server-reflexive candidates, sending checks, nomination, consent freshness), an SDP *offer* writer,
   opening data channels, transport-wide congestion control and receiving RTP (for calls and for the viewer). Recommended: factor it
   into a shared `server/src/rtc/` library used by both the 5673 bridge and one **new sandboxed network helper, `lord-beam-net`**.
   No new library; three existing approved dependencies (OpenSSL, libsrtp2, usrsctp) get one more binary each. Section 2.
-- **Architecture.** The app UI is a LordOS system app in JavaScript. `lord-beam-net` speaks signalhub, WebRTC and the go-link
+- **Architecture.** The app UI is a MurrayOS system app in JavaScript. `lord-beam-net` speaks signalhub, WebRTC and the go-link
   messages in a network-only sandbox with no file access. Picture, sound and input go through the existing **screen-sharing API**
   (`share.c`), so the permission prompt, the indicator, the lock rule, protected windows, the input drop rules and the one-door rule
   with 5673 are all reused as they are. Encoding stays in `lord-media` (VA-API H.264 on the RX 580, x264 elsewhere, VP8, Opus). Files
   are opened by `lord-server` under `lord.fs`'s rules and handed over as descriptors. Section 3.
 - **Targets.** RX 580 PC: 1920×1080 at 60 fps, VA-API, glass-to-glass under 50 ms median on a LAN, under 25 % of one core for
-  everything LordOS adds. Raspberry Pi 5: 1280×720 at 60 or 1920×1080 at 30 with x264, under 80 ms on a LAN. Section 6.
+  everything MurrayOS adds. Raspberry Pi 5: 1280×720 at 60 or 1920×1080 at 30 with x264, under 80 ms on a LAN. Section 6.
 - **Effort.** About 5 to 7 person-months to parity with Desk go-link, of which host-only sharing with the web viewer (the first
   thing that can ship) is about 2.5 to 3. Section 7.
 
@@ -98,7 +98,7 @@ else H.264 Constrained Baseline if it has `h264`, else VP8; no `codecs` field me
 ICE credentials after 3 s `disconnected` or on `failed`, at most 3 in a row, then `session_end {reason: "network"}`. Signals
 must be applied strictly in order.
 
-LordOS 0.8.8's port added `rejected {reason: "in_use"}` (the session is held by 5673 or another app); older viewers show a
+MurrayOS 0.8.8's port added `rejected {reason: "in_use"}` (the session is held by 5673 or another app); older viewers show a
 generic refusal (GO-LINK.md §5). The new app sends it too.
 
 ### 1.3 Unattended access and device keys
@@ -137,7 +137,7 @@ Pion; the new app has to produce an offer the same viewers answer.
 | m-lines, in order | screen video (send, stream `go-link-desk`), screen audio (send, track `audio`, stream `go-link-desk`), call camera (send, track `camera`, stream `go-link-desk-call`), call mic (send, `mic`, `go-link-desk-call`), call video (recv), call audio (recv), then `application` (SCTP) | same order and stream ids. The web viewer tells call tracks apart **only** by `streams[0].id === "go-link-desk-call"` (`stream.ts:405`, `:513`) |
 | Video codecs | Pion's defaults plus H.264 Constrained High `profile-level-id=640c1f` PT 114 with RTX PT 115; Baseline `42e01f`; VP8. Feedback `goog-remb`, `ccm fir`, `nack`, `nack pli` | offer the chosen codec (`640c1f` or `42e01f` with `packetization-mode=1;level-asymmetry-allowed=1`, or VP8) plus its RTX; the same feedback plus `transport-cc` |
 | Header extensions | transport-wide sequence numbers (TWCC); `http://www.webrtc.org/experiments/rtp-hdrext/playout-delay` on video (Chrome honors it) | both. The playout-delay extension is how go-link lowers the browser's jitter buffer (see 3.5) |
-| Audio | Opus 48 kHz **stereo**, 96 kbit/s, 20 ms frames, always in the offer, silent until `permissions.audio` | same. LordOS's `mstream` makes mono 64 kbit/s today: mono in a stereo line plays, but stereo is the target (3.6) |
+| Audio | Opus 48 kHz **stereo**, 96 kbit/s, 20 ms frames, always in the offer, silent until `permissions.audio` | same. MurrayOS's `mstream` makes mono 64 kbit/s today: mono in a stereo line plays, but stereo is the target (3.6) |
 | Call receive line | video recv offers only H.264 packetization mode 1, Constrained Baseline `42e01f` PT 106 (RTX 107) and `42001f` PT 102 (RTX 103) | same; decoded by `lord-media` |
 | Data channels | `control` ordered reliable (text JSON); `pointer` `ordered:false, maxRetransmits:0` (binary); `input` ordered reliable (binary); `files` ordered reliable (text and binary); `terminal` only for go-link-desk-terminal. In-band DCEP (not `negotiated`) | same labels and options, opened by DCEP from the host. As DTLS server the host uses **odd** SCTP stream ids (RFC 8832) |
 | SCTP | Pion: port 5000, `max-message-size` 65536 | same. A message is at most 64 KiB (protocol.md §4) |
@@ -155,7 +155,7 @@ Firefox, Safari and the phones' stacks and records what they answer.
 
 | Message | Dir. | The new host |
 |---|---|---|
-| `welcome {host: {name, os}, source, features?}` | H→V | must send it when `control` opens (not while gated). `os: "linux"` (1.9 explains why not `"lordos"`), `source: "screen"`, `features` omitted (it only announces `terminal-tabs`) |
+| `welcome {host: {name, os}, source, features?}` | H→V | must send it when `control` opens (not while gated). `os: "linux"` (1.9 explains why not `"murrayos"`), `source: "screen"`, `features` omitted (it only announces `terminal-tabs`) |
 | `displays {displays: [{id, name, width, height, points_width, points_height, primary}], current}` | H→V | from `SHARE_DISPLAYS`; also after each `display_select` |
 | `display_select {id}` | V→H | → `SHARE_DISPLAY` (keyframe follows, same track) |
 | `ping {id}` / `pong` | H→V→H | every 2 s |
@@ -172,14 +172,14 @@ Firefox, Safari and the phones' stacks and records what they answer.
 | `call_request`, `call_state`, `call_media`, `call_end` | both | phase 4 |
 | `screenshot {id}`/`{id, ok}`, `recording {id, on}` | both | consent for the viewer's own captures; `ok` only with `record` once the panel shows it |
 | `session_end {reason}` | both | `host`, `viewer`, `network`, `signal`, `idle`, `revoked` |
-| `terminal_*` | — | not offered (no `terminal` channel). A LordOS app never runs a shell for a visitor |
+| `terminal_*` | — | not offered (no `terminal` channel). A MurrayOS app never runs a shell for a visitor |
 | `auth*`, `password*`, `unlink`, `unlinked` | both | 1.3 |
 
 ### 1.6 Input packets
 
 **Read** in `go-link:docs/protocol.md` §5 (documented), with shared vectors in `go-link:protocol/vectors/input.json`. Big endian.
 
-| Packet | Channel | Format | LordOS mapping |
+| Packet | Channel | Format | MurrayOS mapping |
 |---|---|---|---|
 | `0x01` abs | `pointer` | u16 seq, u8 display, u16 x, u16 y (0..65535 over the display) | drop if `seq` is older than the last applied; scale to the shown picture → `RP_PTR` |
 | `0x02` rel | `pointer` | u16 seq, i16 dx, i16 dy (pointer lock) | **new**: `share.c` has only absolute moves; add `SHARE_REL` (or apply to the last position with clamping) |
@@ -221,7 +221,7 @@ These are go-link's *behaviour*, not wire format: a viewer works with a host tha
 
 ### 1.9 The native clients: iOS, iPadOS and Android
 
-The maintainer's requirement: the App Store iOS/iPadOS app and the Android app must connect to the LordOS app **unchanged**.
+The maintainer's requirement: the App Store iOS/iPadOS app and the Android app must connect to the MurrayOS app **unchanged**.
 **Read** in `go-link-desk` branch `main` (`822cf6f`), `mobile/ios/` and `mobile/android/`; the paths below are under `mobile/ios/`
 unless they say Android. (`/mnt/HD08TB/github/go-link-ios` is an old copy whose git directory is missing; not used.) The last iOS archive
 is 1.0.4 (build 10004.2611030905, bundle `org.go-link.desk.ios`, iOS 26 minimum); App Store 1.0.3 is the last one the changelog names
@@ -229,7 +229,7 @@ as published.
 
 **What the phones send and expect**
 
-| Topic | iOS / iPadOS | Android | What the LordOS host must do |
+| Topic | iOS / iPadOS | Android | What the MurrayOS host must do |
 |---|---|---|---|
 | WebRTC stack | Google libwebrtc, `stasel/WebRTC` 153.0.0 (`project.yml:18-20`); unified plan, continual gathering | `stream-webrtc-android` 1.3.10 | a standards-compliant offer; no Pion-specific quirk is relied on |
 | Role | always the answerer; never offers; every later `offer` is answered on the same connection (renegotiation and ICE restart work); up to 50 early candidates buffered (`Session.swift:348-360`) | same | host offers, as in 1.4 |
@@ -241,7 +241,7 @@ as published.
 | `control` | text frames ≤ 64 KiB only; binary or larger dropped (`DeskRtcPeer.swift:312`) | same | keep every control message under 64 KiB, cursor PNGs included |
 | Tracks | tracks on stream `go-link-desk-call` ignored; for the rest the **last video track wins** (`SessionModel.swift:393-398`) | same | exactly one screen video track |
 | Sound | plays only; microphone never opened | same | — |
-| `welcome` | reads `host.name` (64) and `host.os` (16); not required to show the picture | same | **`host.os: "linux"`**: `"darwin"` selects Mac shortcuts, any other value Windows-style shortcuts and, unless `linux`/`windows`, a raw label and generic icon (`Keys.swift:98-125`, `Recents.swift:38-45`). `"lordos"` would need a phone update |
+| `welcome` | reads `host.name` (64) and `host.os` (16); not required to show the picture | same | **`host.os: "linux"`**: `"darwin"` selects Mac shortcuts, any other value Windows-style shortcuts and, unless `linux`/`windows`, a raw label and generic icon (`Keys.swift:98-125`, `Recents.swift:38-45`). `"murrayos"` would need a phone update |
 | `displays` | read (16 at most); the input `display` byte is the **list index**, not the id | same | map index → `SHARE_DISPLAYS` id |
 | `permissions` | values must be JSON `true`/`false` (`Json.swift:238`) | same | booleans only |
 | `cursor` / `cursor_pos` | viewer sends `cursor_mode {in_video:false}` and **draws a pointer only from a `cursor` PNG** (`RemoteScreen.swift:156`); shapes cached by id (64, < 300 KB base64) | same | **mandatory**: send the current shape with its `png` to each viewer once its `control` opens, then by id; otherwise the phone shows no pointer (go-link's own bug, CHANGELOG 1.8.1) |
@@ -257,8 +257,8 @@ as published.
 | Link proofs | Secure Enclave P-256 key behind Face ID; 32-byte base64url nonce; same strings as 1.3 (`LinkAuth.swift:57-79`); password ≤ 512 chars, saved in the keychain and sent once by itself | Android Keystore | as 1.3. **Order:** the phone, after `password_result {ok}`, waits for `accepted` over signalhub, so send `accepted` *after* a good password, never before |
 | Version gating | none: no `features`, `source`, host version or minimum checked | none | nothing to announce |
 
-**Nothing here forces a change on the phones** as long as the host follows the rows above. Things that would, if the LordOS app
-wanted them: invitation links and QR codes on phones (they have no invite door or deep links), a LordOS-specific `os` value (icon,
+**Nothing here forces a change on the phones** as long as the host follows the rows above. Things that would, if the MurrayOS app
+wanted them: invitation links and QR codes on phones (they have no invite door or deep links), a MurrayOS-specific `os` value (icon,
 name, shortcuts), calls with a phone, a terminal channel, and showing `notice` texts. None is needed for parity, and none is planned.
 
 ### 1.10 Versioning and how stable the contract is
@@ -274,8 +274,8 @@ name, shortcuts), calls with a phone, a terminal channel, and showing `notice` t
 | keycodes | index order in `keycodes.json` | high: append-only by nature | data file |
 
 The new app should follow go-link's release notes, run go-link's vectors in its own tests, and run an end-to-end check against
-the public web viewer and a phone on every LordOS release (section 6.4). Because the maintainer owns both projects, a change in
-go-link that would break LordOS can be caught before it ships; that's a process, not a guarantee.
+the public web viewer and a phone on every MurrayOS release (section 6.4). Because the maintainer owns both projects, a change in
+go-link that would break MurrayOS can be caught before it ships; that's a process, not a guarantee.
 
 ## 2. WebRTC stack options
 
@@ -286,7 +286,7 @@ fingerprint checks, SRTP and SRTCP (RFC 5764), SCTP over DTLS with DCEP and part
 `pointer`), an SDP offer writer and answer parser, RTP packetizers and depacketizers for H.264, VP8 and Opus, RTX, NACK, PLI/FIR,
 TWCC (send-side sequence numbers, feedback parsing, an estimator and a pacer) and the playout-delay extension.
 
-### 2.1 What LordOS already has
+### 2.1 What MurrayOS already has
 
 **Read** in `server/src/remote/rtc.h`, `rtc.c:1-24`, `rtcwire.h`, `docs/REMOTE.md` "Video (WebRTC)", `docs/ARCHITECTURE.md:106`.
 
@@ -318,11 +318,11 @@ messages, which every option needs equally (about the same in all).
 | Effort (estimate) | 9–14 months (SCTP alone is months; DTLS another 2) | libjuice: 6–8 weeks to integrate into `rtc.c`'s poll loop and replace ICE-lite. libdatachannel: 8–10 weeks, but its threads and API replace `rtc.c` wholesale | (d) plus 4–6 weeks of IPC; a context switch and a copy per packet | **10–14 weeks** | GStreamer: 6–8 weeks plus a heavy tree; WPE: unknown; Pion: excluded by the brief |
 | Security risk | high: new DTLS and SCTP implementations are where WebRTC stacks have had their worst bugs (usrsctp's CVEs are the precedent) | medium: libjuice is small and fuzzed upstream; libdatachannel adds C++ and its own parsers | medium-low, but the split buys little: SRTP keys still pass through the network process | **low-medium**: no new crypto or SCTP code; new code is the ICE state machine and SDP writer, parsed with `rtcwire.c`'s strict style and fuzzed | GStreamer's plugin surface is large; WPE runs a browser engine with the screen |
 | Browser compatibility burden | highest: every browser quirk is ours, in our DTLS and SCTP | low for libdatachannel (used by OBS's WHIP, many clients); libjuice is RFC-correct | same as (d) | medium: ICE and SDP are ours, but those are the parts that are simple text and state, and 5673 already keeps up with Chrome, Firefox and Safari | low |
-| Dependency policy | fits (no new library) but contradicts the reason OpenSSL is approved | **libjuice and libdatachannel are not in Debian 13** (`rtc.c:4-5`, `docs/ARCHITECTURE.md:106`): vendored, so LordOS owns their security updates. Each is a new library needing approval | fits (OpenSSL already approved) | **fits: OpenSSL, libsrtp2 and usrsctp are approved and packaged; each gets one more binary** | GStreamer/libnice not in the policy; WebKit is forbidden for `lord-server` and in the dependency list |
+| Dependency policy | fits (no new library) but contradicts the reason OpenSSL is approved | **libjuice and libdatachannel are not in Debian 13** (`rtc.c:4-5`, `docs/ARCHITECTURE.md:106`): vendored, so MurrayOS owns their security updates. Each is a new library needing approval | fits (OpenSSL already approved) | **fits: OpenSSL, libsrtp2 and usrsctp are approved and packaged; each gets one more binary** | GStreamer/libnice not in the policy; WebKit is forbidden for `lord-server` and in the dependency list |
 | New helper | `lord-beam-net` | `lord-beam-net` | `lord-beam-net` and `lord-beam-crypto` | `lord-beam-net` | — |
 | AGENTS.md exceptions | network helper | network helper; a new vendored library | two helpers, OpenSSL in one more | network helper; OpenSSL, libsrtp2, usrsctp in one more binary each | — |
 
-**(c), read differently,** is what LordOS does for HTTPS: `lord-tls` relays one TLS stream for a socket someone else connected. For
+**(c), read differently,** is what MurrayOS does for HTTPS: `lord-tls` relays one TLS stream for a socket someone else connected. For
 the **signalhub WebSocket alone** that pattern fits well, and is worth considering as a sub-option of (d): the network helper would then
 need no CA bundle and no TLS client code. But DTLS is per packet and tied to SRTP key export; splitting it out costs latency and
 gains nothing, since a compromised network helper already holds the session.
@@ -333,8 +333,8 @@ vendored dependency; it's not the first choice.
 
 ### 2.3 Recommendation
 
-**(d).** It reuses the code that already carries LordOS's remote desktop to Chrome, Firefox and Safari, adds no library, and puts
-the new work where LordOS's own rules want it: strict parsers, a fuzzer, an attack run. It also improves 5673: full ICE gives the
+**(d).** It reuses the code that already carries MurrayOS's remote desktop to Chrome, Firefox and Safari, adds no library, and puts
+the new work where MurrayOS's own rules want it: strict parsers, a fuzzer, an attack run. It also improves 5673: full ICE gives the
 LAN remote desktop a path through NAT when a relay is configured, and TWCC gives it a better rate controller.
 
 New AGENTS.md entries it needs (all for the maintainer, section 8):
@@ -342,7 +342,7 @@ New AGENTS.md entries it needs (all for the maintainer, section 8):
 1. **`lord-beam-net`**, a new sandboxed network helper (3.9): links OpenSSL (the sixth binary), libsrtp2 and usrsctp (the second
    each); may create `AF_INET`/`AF_INET6` UDP and TCP sockets, `connect`, `bind`; never `listen`, `accept`, `AF_UNIX`, netlink,
    `fork`, `exec`; no file access after start; its own scope and firewall app id.
-2. **`share.c` serves one system helper** tied to the id `lordos:beam`, like a companion's fd 4, without the packaged-app root.
+2. **`share.c` serves one system helper** tied to the id `murrayos:beam`, like a companion's fd 4, without the packaged-app root.
 3. **New screen-sharing API messages** (3.5, 3.7): `SHARE_BEACON`, `SHARE_REL`, extra buttons, `SHARE_CURSOR_IN_VIDEO`, and a size
    for scaling. All general, none go-link-specific.
 4. **The shared `server/src/rtc/` library** replacing `remote/rtc.c` in `lord-sessiond`'s bridge (a refactor of approved code, recorded
@@ -361,7 +361,7 @@ New AGENTS.md entries it needs (all for the maintainer, section 8):
                          │  spawns ▼ fixed path, no args, fd 3 control, fd 4 share link                        │
                          └────────────────┬───────────────────────────────────────────────────────────────────┘
                                           │ SOCK_SEQPACKET, fixed-format messages, SCM_RIGHTS for file fds
-                         ┌────────────────▼───────────────── lord-beam-net (sandboxed, scope lordos-net-beam) ┐
+                         ┌────────────────▼───────────────── lord-beam-net (sandboxed, scope murrayos-net-beam) ┐
                          │ signalhub WSS client · go-link messages · full ICE/TURN · DTLS · SRTP · SCTP        │
                          │ packetize AU → RTP → SRTP → sendmmsg · data channels ↔ fixed messages to lord-server │
                          └──────────────── UDP/TCP to signal.go-link.org, its TURN, and the viewer ────────────┘
@@ -374,7 +374,7 @@ New AGENTS.md entries it needs (all for the maintainer, section 8):
 | **`lord-media`** | encodes the share (H.264/VP8, Opus); in a call, decodes the visitor's camera and mic and encodes this computer's camera; as viewer, decodes the remote picture | network |
 | **`lord-beam-net`** | everything with a network byte in it | files, the screen, input injection, decisions about consent |
 
-Why a helper started by `lord-server` and not a companion: the app is LordOS's own, signed with the release key, so the packaged-app
+Why a helper started by `lord-server` and not a companion: the app is MurrayOS's own, signed with the release key, so the packaged-app
 root, `BOP_COMPANION`, Verified-author checks and the companion's Landlock home rules don't apply and aren't needed. The helper
 follows `lord-stream`'s and `lord-rdesk`'s shape (fixed path next to `lord-server`, no arguments, minimal environment, its own scope,
 sandboxed before it reads a byte from the network), which AGENTS.md already accepts for network helpers.
@@ -482,7 +482,7 @@ New, general additions to the API: relative moves (`0x02`, pointer lock), back a
 covers `0x31`. The helper only validates the packets (fixed sizes, display index, known key index) and forwards fixed-size
 messages; `share.c` validates them again.
 
-### 3.8 Clipboard and files under LordOS's privacy rules
+### 3.8 Clipboard and files under MurrayOS's privacy rules
 
 **Clipboard** (`share.c`'s rule): text only, only with `permissions.clipboard` and the `clipboard` flag, only what is copied after
 the start; **items marked sensitive never go** (Passwords' mark, `term_clipboard_sensitive`). A visitor's `paste` sets the clipboard
@@ -513,13 +513,13 @@ and a screenshot or recording by the viewer contains the fill.
 |---|---|
 | Start | fixed path `<lord-server dir>/lord-beam-net`, no arguments, environment `LANG` only, fd 3 the control link, fd 4 the share link, fds 0–2 `/dev/null`; refuses to run as root |
 | Before the sandbox | loads the CA bundle (for the signalhub WSS and a `turns:` relay); reads nothing else |
-| Identity | no capabilities, `no_new_privs`, scope `lordos-net-beam.scope` (firewall app `lordos:beam`), memory 256 MB, one core weight |
+| Identity | no capabilities, `no_new_privs`, scope `murrayos-net-beam.scope` (firewall app `murrayos:beam`), memory 256 MB, one core weight |
 | Sockets | `socket` only `AF_INET`/`AF_INET6`, `SOCK_DGRAM` and `SOCK_STREAM`; `connect`, `bind` (UDP, for ICE), `sendmmsg`/`recvmmsg`, `setsockopt` for TOS/DSCP and buffers; **never** `listen`, `accept`, `AF_UNIX`, `socketpair`, netlink |
 | Interfaces | no netlink: `lord-server` sends the list of local addresses and a message on each change, which is also what triggers an ICE restart |
 | DNS | Landlock read-only on `/etc/resolv.conf`, `/run/systemd/resolve`, `/etc/hosts`, `/etc/nsswitch.conf` (as `lord-stream`); or names resolved by `lord-server` and passed as addresses (smaller; to decide) |
 | Files | none after start (Landlock with no write rule, no read rule outside the above) |
 | Process | no `fork`, `clone` except threads (none planned: usrsctp runs threadless, `rtc.c`), no `execve`, no `ptrace`, no `memfd_create` |
-| Firewall | the person's firewall rules for `lordos:beam` apply; a "block" on it ends sessions |
+| Firewall | the person's firewall rules for `murrayos:beam` apply; a "block" on it ends sessions |
 
 The helper never sees files, the screen or the keyboard; what it can leak if compromised is what the share grants at that moment
 and the link store's public keys and device key (5.2).
@@ -527,7 +527,7 @@ and the link store's public keys and device key (5.2).
 ### 3.10 Multi-monitor
 
 `SHARE_DISPLAYS` gives the list (connector ids, logical and pixel sizes, main, the "all" picture `0xffffffff`); the helper turns it
-into go-link's `displays` (`points_width`/`points_height` from the logical size). `display_select` → `SHARE_DISPLAY`; LordOS answers
+into go-link's `displays` (`points_width`/`points_height` from the logical size). `display_select` → `SHARE_DISPLAY`; MurrayOS answers
 with the list, which has the last word. Pointer positions are 0..65535 over the shown picture, mapped back by `share.c`. The share
 starts on Settings → Displays → "Screenshots and sharing" (main display by default). As a viewer, the app shows the remote
 `displays` in the toolbar's display menu.
@@ -536,8 +536,8 @@ starts on Settings → Displays → "Screenshots and sharing" (main display by d
 
 Two consents, as in GO-LINK.md §1, kept apart:
 
-1. **The system's** (once per app): `screen-share` and `remote-input`, drawn by LordOS, stored root-owned by `share-grant`. For a
-   LordOS system app the maintainer may decide to skip the first-use prompt (section 8); the indicator stays either way.
+1. **The system's** (once per app): `screen-share` and `remote-input`, drawn by MurrayOS, stored root-owned by `share-grant`. For a
+   MurrayOS system app the maintainer may decide to skip the first-use prompt (section 8); the indicator stays either way.
 2. **The visitor's** (each session): drawn by the app. The request shows the declared name and browser (marked as declared), the
    permissions as boxes, the scam warning the first time a code is shown, 60 s; Settings → "A request starts with: Only the screen"
    as in go-link.
@@ -551,7 +551,7 @@ permissions changeable live, chat, Disconnect) stays on screen and takes no visi
 The app is also a viewer, as every go-link client is. The helper answers instead of offering, sends a knock with `codecs:
 ["h264-high","h264","vp8"]` (everything `lord-media` decodes; VA-API decode on the RX 580), passes the received RTP, reassembled into
 access units, to a `lord-media` live decoder (`media.live`, PACKAGED-APPS.md "Live media"), and the app shows it in a `MediaView`.
-Input goes the other way as go-link's packets, from LordOS key events to the `KeyboardEvent.code` index. As a viewer the remote
+Input goes the other way as go-link's packets, from MurrayOS key events to the `KeyboardEvent.code` index. As a viewer the remote
 picture is untrusted video decoded only in `lord-media`'s sandbox. A host's `cursor` PNG is decoded in `lord-media` too, never
 in `lord-server`.
 
@@ -560,7 +560,7 @@ in `lord-server`.
 Machines' kit (`apps/machines/kit.jsx`, `ui.jsx`): a sidebar of `SideRow`s with `StateDot`s, `PaneHeader`s, grouped `Section` cards,
 `Pill` buttons, `Sheet`s that slide over the window instead of pages, `ToolPill`/`ToolGlyph` toolbars, `usePal()` for light and dark,
 glyphs from `assets/machines/symbols`. Lord Beam uses the same kit (moved to the SDK or copied as its own kit; not imported from
-`apps/machines`, since apps import only `@lordos/sdk`). Text through `t('beam.*')` in en, es and pt; `textAlign: 'start'/'end'`; the
+`apps/machines`, since apps import only `@murrayos/sdk`). Text through `t('beam.*')` in en, es and pt; `textAlign: 'start'/'end'`; the
 code field uses `direction: 'ltr'`.
 
 | Screen | Content |
@@ -575,7 +575,7 @@ code field uses `direction: 'ltr'`.
 | **Session panel** | a small always-on-top window: who, since when, Direct/Relay, permission toggles, chat with typing, files in flight, the call, Disconnect. It ignores visitor input (3.7) |
 | **Viewer** | a window per remote computer like Machines' VM window (`vmwindow.jsx`): the picture in a `MediaView`, a `ToolPill` bar with display menu, preset, fit/1:1, keyboard capture, send Ctrl+Alt+Del, clipboard, files, chat, call, screenshot/record (asks the host), stats (codec, fps, kbps, path, latency from the beacon), Disconnect |
 | **Call** | a floating window: the remote camera, this camera's preview, mute, camera off, hang up |
-| **About** | the app's name and LordOS version; "Uses the go-link Desk network" with the attribution text of section 8; links to go-link Desk's privacy page and to LordOS's |
+| **About** | the app's name and MurrayOS version; "Uses the go-link Desk network" with the attribution text of section 8; links to go-link Desk's privacy page and to MurrayOS's |
 
 Status item by the clock (`statusItem`), red during a session: code, Disconnect, Open, Settings.
 
@@ -590,10 +590,10 @@ Status item by the clock (`statusItem`), red during a session: code, Disconnect,
 | **Hostile TURN** | sees only DTLS/SRTP; credentials are short-lived | size and timing |
 | **Hostile network** | every packet parsed by strict fixed-size parsers (`rtcwire.c` style) and fuzzed; ICE checks need the credentials; media moves to a new path only after an authenticated packet from it (5673's rule); DTLS cipher list limited; fingerprint check | denial of service |
 | **Bug in the helper reached from the network** | the sandbox of 3.9: no files, no exec, no `AF_UNIX`, no screen or keyboard of its own; `lord-server` re-validates every message from it; consent recorded in `lord-server` | while a session runs, what that session grants; the device's private key and link public keys (5.2) |
-| **Local processes** | the share socket is not used (the helper's link is made by `lord-server`); the app's data (device key, links, settings) lives in `~/.local/share/lordos/appdata/beam/`, which goes into `fsops_protected` so `lord.fs` apps can't add a link; isolated apps can't reach the helper | an unsandboxed process of the same user can still edit the user's files, as for every app; the device key could be kept in the keyring instead (section 8) |
+| **Local processes** | the share socket is not used (the helper's link is made by `lord-server`); the app's data (device key, links, settings) lives in `~/.local/share/murrayos/appdata/beam/`, which goes into `fsops_protected` so `lord.fs` apps can't add a link; isolated apps can't reach the helper | an unsandboxed process of the same user can still edit the user's files, as for every app; the device key could be kept in the keyring instead (section 8) |
 | **Visitor's video during a call, or a remote host's picture** | decoded only in `lord-media`'s sandbox; the helper forwards bytes | a decoder bug inside `lord-media`'s sandbox |
 | **Lock and user switch** | `share.c` ends the share synchronously before the next frame | a frame already sent |
-| **Forged app or helper** | both are LordOS's own, in `code-manifest.json`, signed with the release key; the helper at a fixed root-owned path | the release key |
+| **Forged app or helper** | both are MurrayOS's own, in `code-manifest.json`, signed with the release key; the helper at a fixed root-owned path | the release key |
 
 ### 5.2 Unattended access
 
@@ -602,7 +602,7 @@ not in `lord-server`; Monocypher has no P-256). A compromised helper could there
 default, and behind a password kept as an argon2id hash (OpenSSL 3.5's KDF, so no new library). `lord-server` has neither P-256
 nor argon2id today, so both checks run in the helper. **Open point:** either accept that the helper's integrity guards unattended
 access, as in go-link, or move the proof and password checks into a tiny second helper with no network. The device's private key is the
-other asset: in a file 0600 in the app's data folder (as go-link's `device.json`), or in LordOS's keyring so the helper only gets a
+other asset: in a file 0600 in the app's data folder (as go-link's `device.json`), or in MurrayOS's keyring so the helper only gets a
 signing service. Section 8 asks.
 
 ### 5.3 What the helper parses
@@ -628,7 +628,7 @@ Each new parser gets a case in a `beam-sec-test` like `remote-sec-test` and a fu
 | Balanced | 1920×1080, 60 fps, H.264 High, ≤ 10 Mbit/s | 1280×720, 60 fps or 1920×1080, 30 fps, Baseline, ≤ 6 Mbit/s |
 | Quality | 2560×1440 at 60 | not offered above 1080p30 |
 | Glass-to-glass, LAN, median (beacon) | ≤ 50 ms | ≤ 80 ms |
-| CPU, everything LordOS adds, moving picture | ≤ 25 % of one core (≤ 10 % with DMA-BUF import) | `lord-server` ≤ 60 %, `lord-media` ≤ 70 % |
+| CPU, everything MurrayOS adds, moving picture | ≤ 25 % of one core (≤ 10 % with DMA-BUF import) | `lord-server` ≤ 60 %, `lord-media` ≤ 70 % |
 | CPU, still screen | ≤ 2 % | ≤ 5 % |
 | `lord-beam-net` | ≤ 5 % of a core at 10 Mbit/s, ≤ 40 MB RSS | ≤ 10 %, ≤ 40 MB |
 | Time to picture after Accept | ≤ 1.5 s direct, ≤ 3 s relayed | same |
@@ -645,7 +645,7 @@ Each new parser gets a case in a `beam-sec-test` like `remote-sec-test` and a fu
 - **Network conditions**: `tc netem` on the VM's link (delay 20/80 ms, loss 1/5 %, rate 2/5/10 Mbit/s); check the ladder steps
   and recovery, and the relay path with `iceTransportPolicy: "relay"` on the viewer.
 - **Where**: the RX 580 PC (the maintainer's main machine, real monitors, VA-API), the Pi 5 (monitor, GPU composition), VM 127 for
-  end-to-end on an installed LordOS. Every milestone with a real screenshot.
+  end-to-end on an installed MurrayOS. Every milestone with a real screenshot.
 
 ### 6.4 Interoperability checks (each release)
 
@@ -677,35 +677,35 @@ Total about 31–40 weeks for one developer, 5 to 7 months with review and VM ti
 - **Phones' WebRTC stacks** may be stricter than Chrome about the offer (section 1.9).
 - **VA-API rate control** may force encoder reopens; fallback is x264 at a lower size.
 - **Pi 5 read-back** bounds the frame rate before x264 does (measured); only scaling helps there.
-- **Two remote-desktop apps on LordOS** (5673, Lord Beam, and Remote Desk for RDP/VNC) confuse people; naming and the Store text must
+- **Two remote-desktop apps on MurrayOS** (5673, Lord Beam, and Remote Desk for RDP/VNC) confuse people; naming and the Store text must
   say which is which.
 
 ## 8. Decisions for the maintainer
 
 1. **Name** (each with app id, helper and package):
-   - **Lord Beam**: id `beam`, helper `lord-beam-net`, ships in the `lordos` package; if a separate optional package is wanted,
-     `lordos-beam`. Short, says "send your screen", no clash with Remote Desk or 5673. *Recommended.*
-   - **Lord Reach**: id `reach`, `lord-reach-net`, `lordos-reach`. Clear, but "reach" is also a signalhub message, which makes the
+   - **Lord Beam**: id `beam`, helper `lord-beam-net`, ships in the `murrayos` package; if a separate optional package is wanted,
+     `murrayos-beam`. Short, says "send your screen", no clash with Remote Desk or 5673. *Recommended.*
+   - **Lord Reach**: id `reach`, `lord-reach-net`, `murrayos-reach`. Clear, but "reach" is also a signalhub message, which makes the
      code and the docs ambiguous.
-   - **LordOS Assist**: id `assist`, `lord-assist-net`, `lordos-assist`. Says what it's mostly for (helping someone), weaker for
+   - **MurrayOS Assist**: id `assist`, `lord-assist-net`, `murrayos-assist`. Says what it's mostly for (helping someone), weaker for
      reaching one's own computer.
-   - Package: an exclusive system app normally ships inside `lordos` (it's in `code-manifest.json` and signed with the release key).
-     A separate `lordos-beam` package needs the code manifest to accept an optional signed bundle: decide which.
+   - Package: an exclusive system app normally ships inside `murrayos` (it's in `code-manifest.json` and signed with the release key).
+     A separate `murrayos-beam` package needs the code manifest to accept an optional signed bundle: decide which.
 2. **Stack**: option (d), grow `rtc.c` into `server/src/rtc/` with a full ICE agent; libjuice only as an approved fallback if ICE
    slips. And whether the signalhub WSS goes through `lord-tls` (2.2) or the helper's own TLS.
 3. **New helper and exceptions** to record in AGENTS.md: `lord-beam-net` (network sandbox of 3.9), OpenSSL/libsrtp2/usrsctp in it,
-   `share.c` serving it as `lordos:beam`, the new API messages (`SHARE_BEACON`, `SHARE_REL`, buttons 4–5, pointer-in-video, scaled
+   `share.c` serving it as `murrayos:beam`, the new API messages (`SHARE_BEACON`, `SHARE_REL`, buttons 4–5, pointer-in-video, scaled
    size), file descriptors for transfers opened by `lord-server`, the app's data folder added to `fsops_protected`.
-4. **The system prompt** for a LordOS system app: keep the one-time `screen-share`/`remote-input` prompt (consistent with every other
+4. **The system prompt** for a MurrayOS system app: keep the one-time `screen-share`/`remote-input` prompt (consistent with every other
    app) or pre-grant it (the visitor's acceptance and the indicator remain). Recommended: keep it.
 5. **Unattended access**: accept that the helper's integrity guards it (as in go-link), or add a small verifier; device key in a file
    or in the keyring (5.2).
 6. **Branding and attribution** (About, Store, site; en/es/pt): "Lord Beam uses the go-link Desk network: its signaling server and
    relays at go-link.org, and it works with desk.go-link.org and the go-link Desk apps. go-link Desk is a separate project (MIT).
-   Lord Beam is LordOS's own implementation and shares no code with it." Plus a link to go-link Desk's privacy page, since its servers
-   see who connects. Confirm the go-link name may be used this way, and reading go-link's `keycodes.json` and test vectors in LordOS's
+   Lord Beam is MurrayOS's own implementation and shares no code with it." Plus a link to go-link Desk's privacy page, since its servers
+   see who connects. Confirm the go-link name may be used this way, and reading go-link's `keycodes.json` and test vectors in MurrayOS's
    tests (data, not code).
-7. **The existing port** (Desk go-link: the React app plus the sandboxed Go/Pion companion, `go-link-desk-lordos`, Store → Remote
+7. **The existing port** (Desk go-link: the React app plus the sandboxed Go/Pion companion, `go-link-desk-murrayos`, Store → Remote
    access): recommended, keep it as is until Lord Beam reaches phase 3, then stop recommending it in the Store, keep it installable as
    a third-party app, and keep the screen-sharing API and packaged-app/companion support, which are general. Offer an import of its
    `device.json` (device id, secret, device key, links) so linked browsers and phones keep working without relinking.

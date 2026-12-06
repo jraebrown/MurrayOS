@@ -1,6 +1,6 @@
 #!/bin/sh
 # backport.sh <folder of these files> — WebRTC on WebKit's LibWebRTC backend instead of its GStreamer one
-# (WEBRTC_BACKEND=libwebrtc, since 2.54.3-1~lordos13+5; docs/WPEWEBKIT.md "LibWebRTC"). Run by
+# (WEBRTC_BACKEND=libwebrtc, since 2.54.3-1~murrayos13+5; docs/WPEWEBKIT.md "LibWebRTC"). Run by
 # tools/pkg/wpewebkit-chroot.sh in the unpacked source tree, after backport() and with the libwebrtc component already
 # in libwebrtc/. Maintainer's decision of 2026-11-26 ("option B"): WebKit's in-tree libwebrtc, with its bundled
 # BoringSSL, libvpx and libaom, linked only inside libWPEWebKit-2.0.so.1. ICE and every socket of a call stay in WebKit's
@@ -35,7 +35,7 @@ sed -i '/^               librice-dev (>= 0.4.3),$/d; s/^               libssl-de
 grep -q '^Recommends: gstreamer1.0-nice, ' debian/control || die "debian/control: no WebRTC Recommends"
 sed -i 's/^Recommends: gstreamer1.0-nice, /Recommends: /' debian/control
 # 5. two fixes to WebKit's CMake build of libwebrtc on Linux, and VP8 from libwebrtc's own encoder (the patches say why)
-for p in lordos-libwebrtc-vpx-include.patch lordos-libwebrtc-vpx-cpu-flags.patch lordos-libwebrtc-vp8-encoder.patch; do
+for p in murrayos-libwebrtc-vpx-include.patch murrayos-libwebrtc-vpx-cpu-flags.patch murrayos-libwebrtc-vp8-encoder.patch; do
     cp "$H/$p" debian/patches/ && echo "$p" >> debian/patches/series
 done
 # 6. debian/copyright: the component's licences
@@ -56,7 +56,7 @@ awk '
     !done && /^  \* ICE with librice \(USE_LIBRICE\)/ {
         print "  * ICE and every socket of a call in WebKit\047s network process (NetworkRTCProvider), so the web process"
         print "    keeps no network."
-        print "  * lordos-libwebrtc-vpx-include.patch, lordos-libwebrtc-vpx-cpu-flags.patch: libwebrtc builds on Linux,"
+        print "  * murrayos-libwebrtc-vpx-include.patch, murrayos-libwebrtc-vpx-cpu-flags.patch: libwebrtc builds on Linux,"
         print "    and libvpx\047s instruction set flags are per file."
         skip = 1; next
     }

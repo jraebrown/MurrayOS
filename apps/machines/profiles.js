@@ -1,5 +1,5 @@
 // profiles.js — profiles, the starting values of a new machine (Machines settings → Profiles; docs/VIRTUALIZATION.md
-// "Profiles and your own systems"): the five of LordOS and the person's own, the .lordprofile file they are shared
+// "Profiles and your own systems"): the five of MurrayOS and the person's own, the .lordprofile file they are shared
 // as, and what each gives on this computer. Pure functions, tested by server/tests/vm_profiles_test.mjs.
 //
 // A profile is only values, in six parts: identity, system, resources and graphics, network, integration, keyboard and
@@ -9,7 +9,7 @@
 import { NET_MODES, PORTS_MAX, portRule, portProblems, usesPorts, CLOSE_CHOICES, GPU_CHOICES, LIMITS, vcpuDefault } from './model.js';
 import { CARD_COLORS, SYSTEM_KINDS, ID_RE, cleanText, validateSystem, logoOf } from './systems.js';
 
-export const PROFILE_FORMAT = 'lordos-machine-profile/1';
+export const PROFILE_FORMAT = 'murrayos-machine-profile/1';
 export const BUILTIN = ['productivity', 'development', 'games', 'design', 'light'];
 export const DEFAULT_PROFILE = 'productivity';
 export const PROFILE_FILE_MAX = 64 * 1024;
@@ -21,7 +21,7 @@ export const SUGGESTED_MAX = 8;
 export const DESC_MAX = 280;
 const SHARE_MAX = 512;
 
-// LordOS's five (the approved mock "Settings"): what each asks for; 'half' is half of this computer's physical cores, six
+// MurrayOS's five (the approved mock "Settings"): what each asks for; 'half' is half of this computer's physical cores, six
 // at most (model.js vcpuDefault)
 const BUILT = {
   productivity: { color: 'violet', kind: 'linux', cpus: 4, memoryMb: [8192, 1 / 3], diskGb: 64, graphics: '3d', gpu: '', network: 'shared',
@@ -247,7 +247,7 @@ export function readProfile(input, ctx = {}) {
 // a system's signature as a profile carries it: the addresses, the fingerprint and the key; never this computer's pin
 const exportSignature = (g) => ({ url: g.url, sums: g.sums, fingerprint: g.fingerprint, ...(g.key ? { key: g.key } : {}) });
 
-// A profile as its file (.lordprofile, or the person's own under ~/.config/lordos/machines/profiles): values only, and
+// A profile as its file (.lordprofile, or the person's own under ~/.config/murrayos/machines/profiles): values only, and
 // a system it suggests that the person added by an address goes with it (address and SHA-256, never the image)
 export function writeProfile(p, systems = [], { withId = false } = {}) {
   const image = (systems || []).find((s) => s.source === 'url' && p.system?.suggested?.includes(s.id)) || null;
@@ -306,7 +306,7 @@ export function setPatch(v, { bridge = '', shareAbsPath = '' } = {}) {
   return out;
 }
 
-// the profiles shown, in order: LordOS's five, then the person's own by name
+// the profiles shown, in order: MurrayOS's five, then the person's own by name
 export function allProfiles(own, host) {
   return [...BUILTIN.map((id) => builtinProfile(id, host)), ...[...(own || [])].sort((a, b) => a.name.localeCompare(b.name))];
 }

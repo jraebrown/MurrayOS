@@ -116,7 +116,7 @@ void lm_close_input(AVFormatContext **fmt) {
 #ifdef LM_NET
 /* ---- lord-stream: an address instead of a file (0.8.8.10; streamurl.h) ----
  * Only lord-stream is built with LM_NET, and only it may open sockets (its sandbox: internet sockets in the firewall
- * scope lordos-net-streams). The address was checked by lord-server and is checked again here; FFmpeg may use only
+ * scope murrayos-net-streams). The address was checked by lord-server and is checked again here; FFmpeg may use only
  * the network protocols of STREAM_FF_PROTOCOLS, never file: or pipe:. Every wait is bounded: a dead camera or a
  * stalled server fails within seconds (the desktop then shows Reconnecting and starts a new lord-stream). */
 #include "../streamurl.h"
@@ -168,7 +168,7 @@ AVFormatContext *lm_open_url(const char *url, const char *params, char *err, siz
     av_dict_set(&o, "reconnect", "0", 0);                        /* the desktop reconnects (a new helper) */
     av_dict_set(&o, "probesize", cam ? "500000" : "2000000", 0);
     av_dict_set(&o, "analyzeduration", cam ? "1000000" : "3000000", 0);
-    av_dict_set(&o, "user_agent", "LordOS-stream/1", 0);
+    av_dict_set(&o, "user_agent", "MurrayOS-stream/1", 0);
     lm_net_deadline(20000);                                      /* the whole open, DNS and handshake included */
     int r = avformat_open_input(&fmt, url, NULL, &o);
     av_dict_free(&o);
@@ -184,7 +184,7 @@ AVFormatContext *lm_open_url(const char *url, const char *params, char *err, siz
         av_dict_set(&o, "timeout", "8000000", 0);
         av_dict_set(&o, "probesize", "500000", 0);
         av_dict_set(&o, "analyzeduration", "1000000", 0);
-        av_dict_set(&o, "user_agent", "LordOS-stream/1", 0);
+        av_dict_set(&o, "user_agent", "MurrayOS-stream/1", 0);
         lm_net_deadline(20000);
         r = avformat_open_input(&fmt, url, NULL, &o);
         av_dict_free(&o);

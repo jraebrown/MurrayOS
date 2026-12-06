@@ -20,9 +20,9 @@ P=
 trap 'kill $P 2>/dev/null; rm -rf "$D"' EXIT
 chmod 700 "$D"
 node tests/idle_rerender_scene.mjs "$D/themes" >"$D/scene.log" 2>&1 || { cat "$D/scene.log"; echo "needs esbuild (npm install)"; exit 77; }
-mkdir -p "$D/home/.config/lordos"
+mkdir -p "$D/home/.config/murrayos"
 W='"size": "m", "desk": 1, "opts": {"pin": null}'
-cat >"$D/home/.config/lordos/settings.json" <<EOF
+cat >"$D/home/.config/murrayos/settings.json" <<EOF
 {"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en", "theme": "default",
  "deskWidgets": [
   {"id": "clock-t1", "type": "clock", "col": 6, "row": 0, "size": "m", "desk": 1, "opts": {"pin": null, "style": "analog"}},
@@ -31,11 +31,11 @@ cat >"$D/home/.config/lordos/settings.json" <<EOF
   {"id": "weather-t4", "type": "weather", "col": 8, "row": 0, "size": "s", "desk": 1, "opts": {"pin": null, "city": null}},
   {"id": "devices-t5", "type": "devices", "col": 8, "row": 1, "size": "s", "desk": 1, "opts": {"pin": null}}]}
 EOF
-env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 \
     ./build/lord-server --headless 1920x1080 --theme "$D/themes/default/theme.bundle.js" --timeout 240 >"$D/server.log" 2>&1 &
 P=$!
-LOG="$D/home/.cache/lordos/shell.log"
+LOG="$D/home/.cache/murrayos/shell.log"
 i=0
 while [ $i -lt 480 ] && kill -0 $P 2>/dev/null && ! grep -q "PROBE done" "$LOG" 2>/dev/null; do sleep 0.5; i=$((i + 1)); done
 kill $P 2>/dev/null
@@ -58,5 +58,5 @@ first=$(sed -n 1p "$D/steps" | cut -d' ' -f3)
 last=$(sed -n '$p' "$D/steps" | cut -d' ' -f3)
 if [ "$last" -le $(( first * 3 / 2 + 60 )) ]; then echo "ok   Flow after four switches is as quiet as at the start ($first then $last nodes in the quiet phase)"
 else echo "FAIL Flow after four switches changes $last nodes in the quiet phase, $first at the start"; R=1; fi
-if grep -q -e "crashed:" -e "recovery screen" "$LOG" "$D/home/.cache/lordos/compositor.log" "$D/server.log" 2>/dev/null; then echo "FAIL a crash or the recovery screen"; R=1; fi
+if grep -q -e "crashed:" -e "recovery screen" "$LOG" "$D/home/.cache/murrayos/compositor.log" "$D/server.log" 2>/dev/null; then echo "FAIL a crash or the recovery screen"; R=1; fi
 exit $R

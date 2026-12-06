@@ -20,7 +20,7 @@ const char VMX_ROOT_SH[] =
     "p=\"$1\"; t=\"$2\"; shift 2; " PERSON_FIND
     "[ -n \"$u\" ] || { echo 'no account of a person in the guest' >&2; exit 3; }; "
     "command -v runuser >/dev/null 2>&1 || { echo 'the guest has no runuser' >&2; exit 4; }; "
-    "exec runuser -u \"$u\" -- /bin/sh -c \"$p\" lordos-exec \"$t\" \"$@\"";
+    "exec runuser -u \"$u\" -- /bin/sh -c \"$p\" murrayos-exec \"$t\" \"$@\"";
 
 /* as the person, in their home folder: the program under timeout(1), its output kept in a private temporary folder,
  * then the header and at most VMX_OUT_MAX + VMX_ERR_MAX bytes of it */

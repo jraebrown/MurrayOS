@@ -1,4 +1,4 @@
-/* uilangenv.h — the interface language for the Linux apps LordOS launches (GitHub #262).
+/* uilangenv.h — the interface language for the Linux apps MurrayOS launches (GitHub #262).
  *
  * The desktop's language is settings.json's, not the session's LANG: a person who installed with "C.UTF-8" and chose
  * French in Settings saw Brave's dialogs and menus in English. When the SDK sets the interface language
@@ -21,7 +21,7 @@
 #include <stdio.h>
 #include <string.h>
 
-/* LordOS's language id → gettext's name and the region its texts are written for (assets/locales/<id>/meta.json) */
+/* MurrayOS's language id → gettext's name and the region its texts are written for (assets/locales/<id>/meta.json) */
 static const struct { const char *id, *gettext, *region; } uilang_table[] = {
     { "pt", "pt_BR:pt", "pt_BR" }, { "es", "es", "es_AR" }, { "en", "en", "en_US" },
     { "zh-Hans", "zh_CN", "zh_CN" }, { "zh-Hant", "zh_TW", "zh_TW" },

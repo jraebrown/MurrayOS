@@ -3,7 +3,7 @@
 // never on a draw or per frame: one stat, and the file is read and parsed again only when its mtime or size changed.
 // Only { dir, name, color } is kept.
 //
-// launchedProfile(id): the profile LordOS launched a window for. It is filled only by LordOS's own launch of a profile
+// launchedProfile(id): the profile MurrayOS launched a window for. It is filled only by MurrayOS's own launch of a profile
 // (lord.apps.launchProfile, approved by the maintainer 2026-11-24: docs/WORKSPACES.md "Browser profiles"); without it it
 // stays empty and no window shows a profile (the title is never used, browserprofilemodel.js windowProfile).
 import { createStore } from './store.js';
@@ -33,7 +33,7 @@ export function refreshBrowserProfiles(key, now = Date.now()) {
   return list;
 }
 
-// a window LordOS launched for that profile (the launch path's own call; the folder is checked again when read)
+// a window MurrayOS launched for that profile (the launch path's own call; the folder is checked again when read)
 export function noteLaunchedProfile(id, dir) {
   if (typeof id !== 'string' || typeof dir !== 'string') return;
   if (launched.size > 256) launched.delete(launched.keys().next().value);

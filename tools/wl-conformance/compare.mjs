@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// compare.mjs — two reports of tools/wl-conformance.mjs side by side: your run against the one LordOS recorded
+// compare.mjs — two reports of tools/wl-conformance.mjs side by side: your run against the one MurrayOS recorded
 // (docs/wayland-conformance.json, published on lordos.org/wayland-conformance/), check by check.
 //
 //   node tools/wl-conformance/compare.mjs                                   build/wl-conformance.json against docs/wayland-conformance.json

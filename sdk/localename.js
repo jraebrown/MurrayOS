@@ -19,10 +19,10 @@ export function localeOf(region) {
 // The country of a region ("en_AU" → "AU", "ca_ES@valencia" → "ES"), '' when it has none.
 export const regionCountry = (region) => (/^[a-z]{2,3}_([A-Z]{2})(?=[.@]|$)/.exec(String(region || '')) || [])[1] || '';
 
-// The interface language for a glibc locale, among the languages LordOS has (ids): its language part
+// The interface language for a glibc locale, among the languages MurrayOS has (ids): its language part
 // ("pt_BR.UTF-8" → "pt"), or for Chinese the script the country writes ("zh_TW", "zh_HK", "zh_MO" →
 // "zh-Hant"; "zh_CN", "zh_SG" → "zh-Hans"), or the only id of that language with a script or variant
-// ("xx" → "xx-Yyyy"). '' when LordOS has none: the caller uses English.
+// ("xx" → "xx-Yyyy"). '' when MurrayOS has none: the caller uses English.
 const TRADITIONAL = ['TW', 'HK', 'MO'];
 export function languageOfLocale(name, ids) {
   const r = regionOf(name);

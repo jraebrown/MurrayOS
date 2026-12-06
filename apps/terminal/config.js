@@ -8,7 +8,7 @@
 //   saveTermConfig(data)  the whole configuration (in memory only while read-only)
 //   chooseLocation(path, how)  'move' (write the current configuration there) | 'use' (read the one that is there)
 //   retryTermConfig()     read the chosen file again (a disk mounted, a folder put back)
-import { settings, createStore } from '@lordos/sdk';
+import { settings, createStore } from '@murrayos/sdk';
 
 export const SCHEMA = 1;
 

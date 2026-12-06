@@ -7,8 +7,8 @@
 // Gpu.jsx's useGpu (once per second, only while this tab or the Overview is on screen and the window isn't minimized).
 import {
   View, Text, Image, Segmented, Button, useTheme, useLocale, useStore, formatBytes, formatNumber, wm, useFan, VOICE_LANGS,
-  clipboard, toast, systemInfo, lordosVersion,
-} from '@lordos/sdk';
+  clipboard, toast, systemInfo, murrayosVersion,
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCardStyle, AppGlyph } from './index.jsx';
 import { Chart } from './Chart.jsx';
@@ -440,7 +440,7 @@ function nvReport(diag) {
   try { info = systemInfo() || {}; } catch (e) { info = {}; }
   try { home = lord.fs.home() || ''; } catch (e) { home = ''; }
   const user = home.split('/').filter(Boolean).pop() || '';
-  return nvReportText({ diag, version: lordosVersion(info).version, kernel: info.kernel, arch: info.arch }, { home, user, host: info.hostname });
+  return nvReportText({ diag, version: murrayosVersion(info).version, kernel: info.kernel, arch: info.arch }, { home, user, host: info.hostname });
 }
 
 function NvFailCard({ fail, diag }) {

@@ -12,7 +12,7 @@
 //
 // Flow shows it under Window in its menu bar; Classic in each window's Window menu.
 import { windows, wm, getApp, windowTitle, onActiveDesktop } from './windows.js';
-import { screen, displayFor } from '@lordos/runtime';
+import { screen, displayFor } from '@murrayos/runtime';
 import { t } from './i18n.js';
 import { moveToDesktopItems, desktopSuffix } from './desktops.js';
 import { openOverview } from './overview.jsx';
@@ -110,14 +110,14 @@ export function windowMenuItems(id, { close = true } = {}) {
 
 // ---- (0.8.9.6.3) the window menu of one window: "Linux apps: one menu bar" ----
 //
-// A Linux app's window gets no LordOS menu row in a theme that declares "windowMenu" (sdk/linuxmenurow.js): what the
+// A Linux app's window gets no MurrayOS menu row in a theme that declares "windowMenu" (sdk/linuxmenurow.js): what the
 // row offered is here, in one menu every opener shows (the app's icon in the title bar, a right click on it,
 // Alt+Space, a theme's own button, Flow's Window menu, the app's own bar through xdg_toplevel.show_window_menu).
 // The entries and their order are sdk/windowmenumodel.js windowMenuModel; a theme picks the flavor:
 //   'windows'  Restore, Move, Size, Minimize, Maximize │ Snap ›, Move to another display ›, Move to Desktop ›, (extra),
-//              Always on Top │ Speech ›, Show LordOS's menu row in this app │ Close  Alt+F4
+//              Always on Top │ Speech ›, Show MurrayOS's menu row in this app │ Close  Alt+F4
 //   'mac'      Minimize, Zoom, Move, Size │ Tiling ›, Move to <display> (or ›), Move to Desktop ›, (extra), Always on
-//              Top │ Speech ›, Show LordOS's menu row in this app │ Close Window
+//              Top │ Speech ›, Show MurrayOS's menu row in this app │ Close Window
 // opts.extra: the theme's own rows before Always on Top (Workspaces: Move to another activity, Pin to this activity);
 // opts.desktops: false leaves out Move to Desktop (a theme with its own, as Workspaces' activities); opts.close.
 export function systemMenuItems(id, { flavor = 'windows', extra = [], desktops = true, close = true } = {}) {

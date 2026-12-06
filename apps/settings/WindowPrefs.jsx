@@ -1,5 +1,5 @@
 // Settings → Appearance → Window options: three personal choices about every window, in every theme (GitHub #151, #219). Each
-// default is how LordOS always was, so nothing changes for anyone who doesn't choose them; saved in settings.json (new
+// default is how MurrayOS always was, so nothing changes for anyone who doesn't choose them; saved in settings.json (new
 // keys, no migration) and applied live to the open windows.
 //   Window buttons      Normal (the default, each theme's own size) / Large / Extra large: the title bar, its buttons,
 //                       their glyphs and their hit areas (sdk/windowbuttons.js), with a small live preview
@@ -15,7 +15,7 @@ import {
   View, Text, useTheme, useLocale, useSettings, Toggle, Segmented, spacing, direction, themeSupports,
   WINDOW_BUTTON_SIZES, windowButtonSizePref, scaledBar, DRAG_MODIFIERS, dragModifierPref, windowMenuTiling,
   WINDOW_BUTTON_SCREEN_SIDES, windowButtonsFor, windowButtonsShown, windowButtonsSidePatch,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { Section, SettingRow } from './ui.jsx';
 
 // close, minimize, maximize on the left; minimize, maximize, close on the right (sdk/windowbuttons.js buttonOrder)

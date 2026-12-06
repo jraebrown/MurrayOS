@@ -7,11 +7,11 @@
 //   <KeyComboField />          a key field: click, then press the combination (Esc stops, Backspace clears)
 //   globalShortcutList() …     Settings → Keyboard: what each app was given, changed or forgotten there
 //
-// lord-server decides again whatever the shell answers (the keys LordOS keeps, the other apps' bindings).
+// lord-server decides again whatever the shell answers (the keys MurrayOS keeps, the other apps' bindings).
 // While a field records, no app's shortcut fires (lord.portal.pauseShortcuts) and no shell shortcut runs
 // (captureKeys): the keys pressed only name the combination.
 import { createElement as h, useEffect, useState } from 'react';
-import { View, Text, mainBox } from '@lordos/runtime';
+import { View, Text, mainBox } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t } from './i18n.js';
 import { linuxAppFor, shortAppName } from './apps.js';

@@ -1,5 +1,5 @@
 // window_menu_model_test.mjs — (0.8.9.6.3) "Linux apps: one menu bar" (sdk/windowmenumodel.js): which windows lose
-// LordOS's menu row, the per-app "Show LordOS's menu row in this app", the window menu's entries in each flavor, who
+// MurrayOS's menu row, the per-app "Show MurrayOS's menu row in this app", the window menu's entries in each flavor, who
 // draws a menu asked from the keyboard or by an app's own bar (xdg_toplevel.show_window_menu), where Alt+Space opens it,
 // the keyboard Move and Size, theme.json "windowMenu", and what each official theme declares.
 //
@@ -49,16 +49,16 @@ const lpk = { id: 'linux#16', app: 'linux', args: { surface: 16, pkg: true, appI
 const notice = { id: 'linux#17', app: 'linux', args: { surface: 17, notice: true } };
 const notes = { id: 'notes#1', app: 'notes' };
 eq('Linux apps (GTK, Qt, XWayland) have their own menus', [libre, gtk, xw].map(M.ownMenusWindow), [true, true, true]);
-eq('a web app, an isolated LordOS app, a notice, a native app: not', [web, lpk, notice, notes, null].map(M.ownMenusWindow), [false, false, false, false, false]);
+eq('a web app, an isolated MurrayOS app, a notice, a native app: not', [web, lpk, notice, notes, null].map(M.ownMenusWindow), [false, false, false, false, false]);
 
-// ---- LordOS's row ----
+// ---- MurrayOS's row ----
 const flow = M.themeWindowMenu(cleanThemeMeta({ supports: ['windowMenu'], windowMenu: { opener: ['menuBar', 'titlebarRightClick', 'altSpace'] } }));
 const key = 'desktop:libreoffice-writer';
 eq('declaring theme: no row for a Linux app', M.linuxRowShown(libre, key, flow, {}), false);
 eq('…unless the person brought it back for that app', M.linuxRowShown(libre, key, flow, { [key]: true }), true);
 eq('…only for that app', M.linuxRowShown(libre, key, flow, { 'desktop:gimp': true }), false);
 eq('native apps keep their menus', M.linuxRowShown(notes, 'notes', flow, {}), true);
-eq('a web app keeps LordOS\'s Edit menu (its only one)', M.linuxRowShown(web, 'web:whatsapp', flow, {}), true);
+eq('a web app keeps MurrayOS\'s Edit menu (its only one)', M.linuxRowShown(web, 'web:whatsapp', flow, {}), true);
 eq('a theme that says nothing: the row as before', M.linuxRowShown(libre, key, undeclared, {}), true);
 eq('no theme known (a test, the login screen): the row', M.linuxRowShown(libre, key, null, {}), true);
 
@@ -143,7 +143,7 @@ const WANT = {
 for (const [id, want] of Object.entries(WANT)) {
   const meta = cleanThemeMeta(JSON.parse(fs.readFileSync(path.join(root, 'themes', id, 'theme.json'), 'utf8')), id);
   const wmn = M.themeWindowMenu(meta);
-  eq(`${id}: declares windowMenu, no LordOS row for Linux apps`, [wmn.declared, wmn.linuxMenuRow], [true, false]);
+  eq(`${id}: declares windowMenu, no MurrayOS row for Linux apps`, [wmn.declared, wmn.linuxMenuRow], [true, false]);
   eq(`${id}: openers`, wmn.openers, want);
   // its frame draws the window menu (w.windowMenu) from the SDK's items, for its own frame and for an app's own bar
   const src = fs.readFileSync(path.join(root, 'themes', id, 'components', 'Window.jsx'), 'utf8');

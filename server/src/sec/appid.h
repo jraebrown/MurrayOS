@@ -1,6 +1,6 @@
 /* appid.h — which app a process belongs to, by its cgroup (the launcher's root-owned scopes,
- * sec/cgroup.h): ".../lordos-session-<uid>/app-lordos-<id>.scope[/...]" → "desktop:<id>",
- * "app-lordos-lpk-<id>.scope" → "lpk:<id>" (fw_app_canon). Used by the notification server and the
+ * sec/cgroup.h): ".../murrayos-session-<uid>/app-murrayos-<id>.scope[/...]" → "desktop:<id>",
+ * "app-murrayos-lpk-<id>.scope" → "lpk:<id>" (fw_app_canon). Used by the notification server and the
  * PipeWire guard to apply the firewall's restrictions to Linux apps. */
 #ifndef LORD_SEC_APPID_H
 #define LORD_SEC_APPID_H
@@ -26,9 +26,9 @@ int appid_running(int (*match)(const char *app, void *u), void *u);
  * answers only when every such child says the same app. The restrictions, the portals' gates and restore tokens keep
  * using appid_of_pid alone.
  *
- * The session's owner of a cgroup path: 0 an app (as appid_of_cgroup) or a LordOS component in its own scope
- * ("lordos-net-<name>.scope" → "lordos:<name>", fw_component_scope); 2 LordOS itself (lord-server's own cgroup, its
- * helpers' scopes: "lordos"); -1 not this session's (or an app-lordos-* name that is no app). */
+ * The session's owner of a cgroup path: 0 an app (as appid_of_cgroup) or a MurrayOS component in its own scope
+ * ("murrayos-net-<name>.scope" → "murrayos:<name>", fw_component_scope); 2 MurrayOS itself (lord-server's own cgroup, its
+ * helpers' scopes: "murrayos"); -1 not this session's (or an app-murrayos-* name that is no app). */
 int appid_session_owner(const char *cg, char *out, size_t n);
 /* 1: the cgroup path is in this user's own service manager (user@<uid>.service), but not its init.scope. */
 int appid_in_user_manager(const char *cg);
@@ -41,13 +41,13 @@ typedef struct {
     void (*session_procs)(void *u, void (*each)(void *ctx, const char *cg, unsigned pid), void *ctx);
     void *u;
 } AppidView;
-/* 0 and the owner in out (as appid_session_owner; "lordos" only for the process itself); -1 none can be told. */
+/* 0 and the owner in out (as appid_session_owner; "murrayos" only for the process itself); -1 none can be told. */
 int appid_lineage_in(const AppidView *v, unsigned pid, char *out, size_t n);
 int appid_of_lineage(unsigned pid, char *out, size_t n);
 /* Every process of this session's root-owned subtree (folders root owns only, two levels down). */
 void appid_session_procs(void (*each)(void *ctx, const char *cg, unsigned pid), void *ctx);
 /* The program a process runs: the base name of /proc/<pid>/exe (the kernel's, not the comm a process sets itself), only
- * [A-Za-z0-9._+-] kept, at most n - 1 bytes. 0 ok, -1 none. Only to say what is known of a program LordOS can't name. */
+ * [A-Za-z0-9._+-] kept, at most n - 1 bytes. 0 ok, -1 none. Only to say what is known of a program MurrayOS can't name. */
 int appid_exe_name(unsigned pid, char *out, size_t n);
 int appid_exe_base(const char *link, char *out, size_t n);         /* the same from the link's text (tests) */
 

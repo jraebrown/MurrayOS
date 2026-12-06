@@ -117,7 +117,7 @@ static const char *const talk_only[] = { "org.freedesktop.Notifications", "org.f
 static const char *const never_talk[] = { "org.freedesktop.Flatpak", "org.freedesktop.systemd1", "org.freedesktop.secrets", NULL };
 /* folders the system reads to start or install something, or that hold a security decision (fsops_protected): hidden
  * where Flatpak can hide them; the launcher's view also keeps them, and the shell's startup files, read-only */
-static const char *const hidden[] = { ".config/lordos", ".local/share/lordos", ".cache/lordos", ".local/share/applications",
+static const char *const hidden[] = { ".config/murrayos", ".local/share/murrayos", ".cache/murrayos", ".local/share/applications",
                                       ".config/autostart", ".config/systemd", ".config/environment.d", ".local/bin",
                                       ".local/share/flatpak", ".local/share/flatpak/overrides", ".local/share/flatpak/exports",
                                       ".cache/flatpak", NULL };
@@ -244,9 +244,9 @@ static int build_argv(const FpakRun *r, const FpakSpawn *sp, char **argv, int ma
         return -1;
     if (r->opened && (sp || r->opened[0] != '/' || strchr(r->opened, ':') || strchr(r->opened, '\n'))) return -1;
     if (r->lent) {
-        /* only a copy in the app's own lent folder: <home>/.var/app/<id>/lordos-lent/<32 hex>/<name> */
+        /* only a copy in the app's own lent folder: <home>/.var/app/<id>/murrayos-lent/<32 hex>/<name> */
         char pre[PATH_MAX];
-        int pl = snprintf(pre, sizeof pre, "%s/.var/app/%s/lordos-lent/", r->home, r->id);
+        int pl = snprintf(pre, sizeof pre, "%s/.var/app/%s/murrayos-lent/", r->home, r->id);
         const char *t = r->lent + (pl > 0 ? pl : 0), *slash = pl > 0 && (size_t)pl < sizeof pre && !strncmp(r->lent, pre, (size_t)pl) ? strchr(t, '/') : NULL;
         if (sp || r->opened || !slash || slash - t != 32 || strspn(t, "0123456789abcdef") != 32 || !slash[1] || strchr(slash + 1, '/') ||
             !strcmp(slash + 1, ".") || !strcmp(slash + 1, "..") || strchr(r->lent, '\n'))
@@ -274,7 +274,7 @@ static int build_argv(const FpakRun *r, const FpakSpawn *sp, char **argv, int ma
     ARG("run");
     ARG("--arch=%s", r->arch);
     ARG("--branch=%s", r->branch);
-    /* no document portal: LordOS's view of the app has no /run/user/<uid>/doc, and when something on the desktop started
+    /* no document portal: MurrayOS's view of the app has no /run/user/<uid>/doc, and when something on the desktop started
      * xdg-document-portal, flatpak asked bubblewrap for it and the app never started (2026-11-20) */
     ARG("--no-documents-portal");
     if (sp) {
@@ -335,7 +335,7 @@ static int build_argv(const FpakRun *r, const FpakSpawn *sp, char **argv, int ma
     }
     for (int i = 0; talk_only[i]; i++) ARG("--talk-name=%s", talk_only[i]);
     for (int i = 0; hidden[i]; i++) ARG("--nofilesystem=~/%s", hidden[i]);
-    /* LordOS's restrictions, also in Flatpak's own terms (the kernel paths stay the boundary) */
+    /* MurrayOS's restrictions, also in Flatpak's own terms (the kernel paths stay the boundary) */
     uint32_t x = r->restricted;
     if (x & FW_R_NO_NETWORK) ARG("--unshare=network");
     if (x & FW_R_NO_USB) ARG("--nodevice=usb");

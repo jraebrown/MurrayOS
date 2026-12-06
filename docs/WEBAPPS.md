@@ -1,28 +1,28 @@
-# Web apps: the LordOS Web Runtime (`lord-web`)
+# Web apps: the MurrayOS Web Runtime (`lord-web`)
 
-Web apps and PWAs (WhatsApp, Telegram, Outlook, Notion, Spotify…: 37 in the catalog) installed as LordOS apps, each one
+Web apps and PWAs (WhatsApp, Telegram, Outlook, Notion, Spotify…: 37 in the catalog) installed as MurrayOS apps, each one
 in its own process, with as many accounts ("profiles") as the person wants. Approved by the maintainer on 2026-11-10 (AGENTS.md, `lord-web`).
-In LordOS 0.8.8.8 (released 2026-11-12).
+In MurrayOS 0.8.8.8 (released 2026-11-12).
 
-LordOS doesn't change the sites or their PWAs: it runs them as their sites serve them, and the page is the service's
+MurrayOS doesn't change the sites or their PWAs: it runs them as their sites serve them, and the page is the service's
 own web interface (no native client of any service). It adds the window, the desktop integration and the security
 around it. Where WPE WebKit 2.48 lacks something a desktop needs, `lord-web` adds small scripts of its own, each one
 described below: the clipboard's `write`/`writeText` when the page has none and the drop's events (in the page's world,
-talking to a bridge in the isolated world `lordos-web-xfer`), the drag-select and copy helpers (the isolated world
-`lordos-web-select`, which the page can't see or change), and the `matchMedia` answer for light and dark (the page's
+talking to a bridge in the isolated world `murrayos-web-xfer`), the drag-select and copy helpers (the isolated world
+`murrayos-web-select`, which the page can't see or change), and the `matchMedia` answer for light and dark (the page's
 world, with no privileges). None of them changes the site's code or content. The service names in the catalog are trademarks of their owners, used only to
-identify the services; LordOS is not affiliated with, endorsed or sponsored by them.
+identify the services; MurrayOS is not affiliated with, endorsed or sponsored by them.
 
 ## What it is
 
 - **`lord-web`** (`server/src/web/`, C): one process per app and profile. It is the only binary that links WPE WebKit,
   which brings GStreamer and libsoup, through one of two backends ("The view's backend", below): **WPEPlatform** (WPE
-  WebKit 2.54 built with it: LordOS's own backport for Debian 13, [WPEWEBKIT.md](WPEWEBKIT.md), in development) or the **legacy API** (Debian 13's
-  `libwpewebkit-2.0` 2.48, `libwpe` 1.16 and `wpebackend-fdo` 1.16). It ships in the optional package `lordos-web`
+  WebKit 2.54 built with it: MurrayOS's own backport for Debian 13, [WPEWEBKIT.md](WPEWEBKIT.md), in development) or the **legacy API** (Debian 13's
+  `libwpewebkit-2.0` 2.48, `libwpe` 1.16 and `wpebackend-fdo` 1.16). It ships in the optional package `murrayos-web`
   (`tools/iso/mkdeb-web.sh`, which depends on WebKit, GStreamer's good and bad plugins, `bubblewrap` and
   `xdg-dbus-proxy`; built only when `pkg-config` finds WPE, `WEB=0` skips it, and the build says why it skipped it).
-  Without that package the rest of LordOS works unchanged and the web app features say how to get it.
-- **The manager** lives in what LordOS already has:
+  Without that package the rest of MurrayOS works unchanged and the web app features say how to get it.
+- **The manager** lives in what MurrayOS already has:
   - `lord.webapps` in lord-server (`server/src/ui/js_webapps.c`) keeps the registry and starts `lord-web`;
   - the Store has a "Web apps" section;
   - Settings has a "Web Apps" page;
@@ -31,12 +31,12 @@ identify the services; LordOS is not affiliated with, endorsed or sponsored by t
   `xdg-dbus-proxy`, always on.
 
 First check (2026-11-10, VM 127, `cog` 0.18 on the same WPE): WhatsApp Web loaded and showed its QR code in a window of
-LordOS's compositor, with WebKit's sandbox running. For one account it used about 810 MB PSS in total: the UI process
+MurrayOS's compositor, with WebKit's sandbox running. For one account it used about 810 MB PSS in total: the UI process
 61 MB, the network process 67 MB, and two web processes of 542 MB and 138 MB, the second one prewarmed.
 
 ## The registry (written only by `lord.webapps`, read by `lord-web`)
 
-`~/.config/lordos/web/` is in `fsops_protected`. Each app is one file `apps/<app>.json`:
+`~/.config/murrayos/web/` is in `fsops_protected`. Each app is one file `apps/<app>.json`:
 
 ```json
 {
@@ -58,28 +58,28 @@ LordOS's compositor, with WebKit's sandbox running. For one account it used abou
 - `id` and every profile `id` match `^[a-z0-9][a-z0-9-]{0,39}$`.
 - `startUrl` and `scope` are `https:` URLs (an `http:` URL only for `localhost`) whose origin is `origin`. `scope` is
   a prefix of `startUrl`.
-- `icon` is relative to `~/.config/lordos/web/`: a PNG, or an SVG drawn by lord-media.
+- `icon` is relative to `~/.config/murrayos/web/`: a PNG, or an SVG drawn by lord-media.
 - A permission is `"allow"`, `"ask"` or `"deny"`.
 - `source` is `"catalog"` (from the Store's signed list) or `"url"` (added by the person from an address).
 - `background`: closing the window keeps the app running (for notifications), until Quit; the Dock and the launcher
   bring the window back (through `Show`, below).
 - `tray` (optional, `false` when missing, written only when `true`): an app in the background also shows a tray icon
   (StatusNotifierItem) with Open and Quit. Without it the app still runs in the background; it is just not in the tray.
-- `notifySound` (optional, `"auto"` when missing, written only when it isn't): LordOS's sound for the page's
-  notifications. `"auto"`: LordOS plays its sound unless the page plays its own (below); `"app"`: never LordOS's sound;
-  `"system"`: always LordOS's sound; `"none"`: never LordOS's sound, and lord-web doesn't touch the page's audio
+- `notifySound` (optional, `"auto"` when missing, written only when it isn't): MurrayOS's sound for the page's
+  notifications. `"auto"`: MurrayOS plays its sound unless the page plays its own (below); `"app"`: never MurrayOS's sound;
+  `"system"`: always MurrayOS's sound; `"none"`: never MurrayOS's sound, and lord-web doesn't touch the page's audio
   either (a page that plays its own sound still does).
 - `colorScheme` (optional, `"auto"` when missing, written only when it isn't): the app's Appearance, the light or dark
   preference its pages are told. `"auto"` follows the desktop's mode, `"light"` and `"dark"` always say that one
   ("Light and dark", below). Before 0.8.9.6.2 (lord-web on WPEPlatform), `"light"` and `"dark"` were kept but read as
   `"auto"` ("Each app's Appearance", below).
 - A profile's `userAgent` (optional, `"chrome"` when missing, written only when it isn't): its Browser identity, the
-  browser its pages are told it is: `"chrome"`, `"edge"`, `"firefox"` or `"lordos"` ("Browser identity",
+  browser its pages are told it is: `"chrome"`, `"edge"`, `"firefox"` or `"murrayos"` ("Browser identity",
   below). `"experimental"` (removed, 2026-11-15) is still accepted and read as `"chrome"`, so an older file loads; the
   file isn't rewritten for it. Anything else, and the key at the app's level, is refused.
 - Unknown keys are refused. The file is at most 64 KB.
 
-Data, per app and profile, under `~/.local/share/lordos/web/<app>/<profile>/` (also in `fsops_protected`): `data/`,
+Data, per app and profile, under `~/.local/share/murrayos/web/<app>/<profile>/` (also in `fsops_protected`): `data/`,
 `cache/`, `cookies.sqlite` and `state.json`, lord-web's own (what it learned about the page: `{ "ownSound": true }`).
 Nothing of one profile is readable by another.
 
@@ -88,7 +88,7 @@ Nothing of one profile is readable by another.
 WPE WebKit has two ways for an application to show a web view. The legacy one (libwpe and wpebackend-fdo) is
 deprecated upstream and already missing on some distributions; Debian 13 keeps it at 2.48 for its whole life.
 WPEPlatform is its replacement (WPE WebKit 2.50 and later). The maintainer decided on 2026-11-23 that lord-web moves to
-WPEPlatform, with LordOS's own build of wpewebkit 2.54 for Debian 13 that has both APIs on.
+WPEPlatform, with MurrayOS's own build of wpewebkit 2.54 for Debian 13 that has both APIs on.
 
 Everything lord-web does with WebKit's frames and input goes through one small interface, `server/src/web/webback.h`;
 the rest of lord-web (the window, the clipboard, drops, the input method, the page's scripts, the bus) uses WebKit's
@@ -157,9 +157,9 @@ Only lord-server starts `lord-web`:
 - **argv:** exactly `lord-web --app <app> --profile <profile>`, both checked against the registry first, or the same
   followed by `--inspect` for a window with developer tools ("Developer tools", below).
 - **Environment:** only the session's (`WAYLAND_DISPLAY`, `XDG_RUNTIME_DIR`, `DBUS_SESSION_BUS_ADDRESS`, `HOME`,
-  `LANG`) plus `LORDOS_WEB=1`, and `LORDOS_SESSIOND=1` when lord-server runs under lord-sessiond: lord-web then gets
+  `LANG`) plus `MURRAYOS_WEB=1`, and `MURRAYOS_SESSIOND=1` when lord-server runs under lord-sessiond: lord-web then gets
   its scope from lord-sessiond and refuses to start without it or without Landlock (development runs go on). Once the
-  theme has told lord-server the desktop's mode, also `LORDOS_WEB_SCHEME=light` or `dark` ("Light and dark", below).
+  theme has told lord-server the desktop's mode, also `MURRAYOS_WEB_SCHEME=light` or `dark` ("Light and dark", below).
   (For an app whose Appearance is Light or Dark, always that word once per-app light and dark return with
   WPEPlatform; for now every app gets the desktop's.)
 
@@ -169,15 +169,15 @@ xdg-activation token and calls `Show(token)` on that lord-web (below); lord-web 
 again when it was hidden in the background. The shell does not focus it on its own. That launch also pings it: one that
 doesn't answer within 5 s is started again ("When a web app stops answering", below).
 
-The window's `xdg_toplevel` app id is `lordos-web.<app>.<profile>`. lord-server maps that prefix to the registry
+The window's `xdg_toplevel` app id is `murrayos-web.<app>.<profile>`. lord-server maps that prefix to the registry
 entry, so the Dock and the window switcher show the app's name, its icon and the profile name. The title is the page's
-title. The frame is LordOS's (server-side decoration).
+title. The frame is MurrayOS's (server-side decoration).
 
 How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
 
 - **One process per app and profile:** the profile folder holds a `lock` (flock). A second start finds it taken, calls
-  `Show(token)` on `org.lordos.WebApp1` (`/org/lordos/WebApp1`) at the bus name
-  `org.lordos.WebApp.app_<app>.profile_<profile>` (`-` as `_`) with its `XDG_ACTIVATION_TOKEN`, and exits with 0.
+  `Show(token)` on `org.murrayos.WebApp1` (`/org/murrayos/WebApp1`) at the bus name
+  `org.murrayos.WebApp.app_<app>.profile_<profile>` (`-` as `_`) with its `XDG_ACTIVATION_TOKEN`, and exits with 0.
 - **Frames:** WebKit's web process draws through the view's backend (below): into wpebackend-fdo's exportable view
   backend (legacy), or into WPEPlatform buffers handed to lord-web's own `WPEView` (platform). When the compositor offers
   `zwp_linux_dmabuf_v1` and EGL works on its display, a dmabuf frame becomes a `wl_buffer` of the window (no copy); a
@@ -208,7 +208,7 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
     resolved path, a regular file, at most 64 MB each and 20 files). The page gets a `paste` event on its focused
     element whose `DataTransfer` holds them as `File`s, `types` `["Files"]` and no text. When every file is refused, the
     selection's text is pasted as below (the list itself when the selection has no text). Before, the page got the
-    files' paths as text. A copy made by an isolated LordOS app or a sandboxed (Flatpak) client reaches lord-web without
+    files' paths as text. A copy made by an isolated MurrayOS app or a sandboxed (Flatpak) client reaches lord-web without
     its file lists: lord-server leaves `text/uri-list` and the other file-list types (`dndg_file_mime`) out of that
     selection's offer to a lord-web client and refuses them at `receive` (`wl.c`, `OfferRef.nofiles`, as for a drag's
     `DOffer.nofiles`), so it pastes as text only.
@@ -229,7 +229,7 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
     missing. They post to lord-web (a script message handler), which takes text (at most 16 MB) or a PNG or JPEG
     (at most 32 MB, checked by its signature) only while the window shows the app's own page and the person pressed
     a key, clicked or touched it less than 5 s before (what browsers call user activation), and offers it to the
-    session as that one type. The message handler lives in lord-web's isolated world (`lordos-web-xfer`), where only a
+    session as that one type. The message handler lives in lord-web's isolated world (`murrayos-web-xfer`), where only a
     bridge script runs, in the app's top frame and only in documents of its scope (the scripts' allow-list, made from
     the scope by `weburl_scope_pattern`): no script of the page's world, of any frame or site, can see the handler or
     forge its messages. The page's `navigator.clipboard` asks the bridge through events on the document whose detail
@@ -241,12 +241,12 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
     and prevent the default; `document.execCommand('copy')` after a click with such a listener is the same. In
     WebKit 2.48 for WPE that data goes nowhere: WebCore commits it to the platform's `Pasteboard::writeCustomData`,
     which is empty in `PasteboardLibWPE.cpp`, so nothing reached the session (checked on VM 127 with a page that
-    does this: the session's clipboard kept what it had). The isolated script (`lordos-web-select`, every frame)
+    does this: the session's clipboard kept what it had). The isolated script (`murrayos-web-select`, every frame)
     watches trusted `copy` and `cut` events: from the window's capture phase it adds a listener of its own to each
     node on the event's path, in both phases, so it runs after the page's listeners there and still sees the data
     when a listener stops the propagation (not `stopImmediatePropagation`). After the event, when the page prevented
     the default and left `text/plain` (or only `text/html`, whose text is taken), it posts the text and the HTML
-    (message handler `lordosCopy`, that world only). lord-web offers them to the session (`text/plain` and
+    (message handler `murrayosCopy`, that world only). lord-web offers them to the session (`text/plain` and
     `text/html`), at most 16 MB each, only less than 5 s after the person's own key, click or touch in the window,
     and writes the text into WebKit's pasteboard too, so a paste back into the page pastes it.
   - **Ctrl+C with the focus in a message box:** the isolated script decides by where the selection is, not by the
@@ -268,11 +268,11 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
   folder, `/media`, `/mnt`, `/run/media` or `/tmp`, with no hidden folder or file on the way (`~/.ssh`, `~/.config`
   and the like are never sent), and it is opened without following a link put anywhere on that path in between (`webdrop_place_ok`, `webdrop_open`:
   `openat2` with `RESOLVE_NO_SYMLINKS`, else one component at a time with `O_NOFOLLOW`); the page's `File` has the
-  name of the file opened, not the list's. A drag started by an isolated LordOS app or a sandboxed (Flatpak) client
+  name of the file opened, not the list's. A drag started by an isolated MurrayOS app or a sandboxed (Flatpak) client
   offers lord-web no file list at all: lord-server leaves `text/uri-list` and the other file-list types out of that
   offer (`wl.c`, `DOffer.nofiles`, lord-web known by its pid), so the drop arrives as text only, like the drop on
-  LordOS itself that such a drag never makes. lord-web reads the files
-  itself and passes them in 1 MB pieces to a script in an isolated world of its own (`lordos-web-xfer`: the page's
+  MurrayOS itself that such a drag never makes. lord-web reads the files
+  itself and passes them in 1 MB pieces to a script in an isolated world of its own (`murrayos-web-xfer`: the page's
   scripts can't see or change it), which makes `File` objects (name, a type from the name, the modification time) and
   `blob:` addresses. While the drag moves over the window, before any drop, the page's world gets `dragenter` on
   the element that comes under the pointer (then `dragleave` on the one it left), `dragover` on it at each move (one
@@ -301,7 +301,7 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
     also holds the code that extends a selection while the left button is dragged, so dragging across text selected
     nothing. A press still places the caret, a double click selects a word, a triple click the paragraph and
     Shift+click extends (WebKit's own, from the presses' times and places). Dragging is lord-web's: a script in an
-    isolated world (`lordos-web-select`, every frame, the page can't see or change it) takes the caret WebKit placed at
+    isolated world (`murrayos-web-select`, every frame, the page can't see or change it) takes the caret WebKit placed at
     the press as the anchor and extends the page's own selection to the pointer on each move with the button held
     (`document.caretRangeFromPoint` for text and editable content; inside a text field, which that can't reach, the
     character under the pointer measured with the field's font, padding, scroll and wrapping). Not on a link, an image,
@@ -316,7 +316,7 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
     made pasting text copied in another app do nothing or crash lord-web.
   - **The Edit menu:** a web app's window gets Undo, Redo, Cut, Copy, Paste and Select All in the menu bar's Edit
     menu (with Speech). The shell calls `lord.webapps.edit(app, profile, command)`; lord-server sends
-    `org.lordos.WebApp1.Edit(command)` to that lord-web's bus name (no reply). lord-web asks the bus for the caller's
+    `org.murrayos.WebApp1.Edit(command)` to that lord-web's bus name (no reply). lord-web asks the bus for the caller's
     pid (`GetConnectionUnixProcessID`, from the socket's credentials) and runs the command only when it is the
     lord-server that started it (its parent): WebKit's editing command (`Cut`, `Copy`, `Paste`, `SelectAll`), Paste
     of an image going the image way. Undo and Redo go to the page as Ctrl+Z and Ctrl+Shift+Z: WPE 2.48's page client
@@ -331,8 +331,8 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
     (paused, muted, loop, controls, an http(s) source). The script prevents the event's default everywhere except in a
     text field on WPEPlatform (2.54), where WebKit then asks for its own menu ("Spelling", below); on WPE 2.48, which
     never asks and took no more mouse input once asked, it is always prevented. lord-web takes the report only right
-    after a click in the window and asks lord-server for LordOS's own menu:
-    `org.lordos.WebApps1.Menu(app, profile, items, checked, text, guesses) → item` (the older `(app, profile, items)`
+    after a click in the window and asks lord-server for MurrayOS's own menu:
+    `org.murrayos.WebApps1.Menu(app, profile, items, checked, text, guesses) → item` (the older `(app, profile, items)`
     is still taken). The items are names from a closed list (`webedit.c`), never text; `checked` marks Loop and Show
     Controls; `text` is the selection's few words for the search item and `guesses` WebKit's spelling suggestions,
     the only page-derived strings in a menu: lord-web cleans them and lord-server cleans them again
@@ -344,7 +344,7 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
     - **a text field:** WebKit's spelling suggestions, Ignore Spelling and Add to Dictionary (when the word is
       misspelled), Undo (Ctrl+Z), Redo (Ctrl+Shift+Z), Cut (Ctrl+X) and Copy (Ctrl+C) with a selection, Paste
       (Ctrl+V), Paste as Plain Text (Ctrl+Shift+V: the session's text only, never its HTML, files or image), Select
-      All (Ctrl+A) and Emoji (❖., LordOS's emoji picker, which pastes into the field);
+      All (Ctrl+A) and Emoji (❖., MurrayOS's emoji picker, which pastes into the field);
     - **selected text:** Copy (outside a field), Copy Link to Highlight (outside a field, on an http(s) page in the
       top frame: the page's address with a `#:~:text=` fragment, the whole text up to 80 characters, else its first
       and last four words), Search the Web for “…” and Speech ▸;
@@ -360,24 +360,24 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
       ("Developer tools").
     **Search the Web** opens the person's browser through OpenURI at the engine chosen in Settings → Web Apps →
     Search the web (Google by default, as Chrome; DuckDuckGo, Bing or Startpage: a closed list, kept in
-    `~/.config/lordos/web/search.json` as `{"engine":"…"}`, written only by `lord.webapps.setSearchEngine` and read by
+    `~/.config/murrayos/web/search.json` as `{"engine":"…"}`, written only by `lord.webapps.setSearchEngine` and read by
     lord-web when the item is chosen). The address is the engine's fixed search address with the selected text, up
     to 512 bytes, percent-encoded as its one parameter: nothing else of the page goes with it.
-    **Save Image As… and Save Video As…** ask where with LordOS's save dialog (the FileChooser portal's `SaveFile`,
+    **Save Image As… and Save Video As…** ask where with MurrayOS's save dialog (the FileChooser portal's `SaveFile`,
     which asks before replacing a file); the chosen file must be in the home folder, outside hidden folders and not a
     `*.desktop` launcher, also once its folder's links are resolved (`webdl_target_ok`). An http(s) or `data:`
     address then goes through the page's own download path into that file; an image the page made itself (`blob:`)
     is read as for Copy Image and written there. A notification says when it is done, as for any download.
-    **Speech ▸** is LordOS's own (Start Speaking ❖Esc, Stop Speaking, Save as Audio…, `docs/VOICE.md`): lord-web makes
+    **Speech ▸** is MurrayOS's own (Start Speaking ❖Esc, Stop Speaking, Save as Audio…, `docs/VOICE.md`): lord-web makes
     the person's selection the session's **primary selection** once it settles (300 ms after its last change, right
     after a click or key in the window, at most 256 KB, never a password field's; the right-clicked selection too), as
     a browser on Linux does, and lord-server reads that one aloud or saves it, as for any Linux app; JS never sees it.
     The same makes ❖Esc and Edit → Speech read a web app's selection, and a middle click paste it in another app.
     Emoji, Speech and Inspect run in the shell, which answers lord-web "" for them.
     Left out: **Print…** (WPE has no print operation and `webkit_web_view_save` makes only MHTML, so there is no PDF
-    to print: no dead item), **Translate** (LordOS has no translator) and **Cast**.
+    to print: no dead item), **Translate** (MurrayOS has no translator) and **Cast**.
   - **The app menu and Help:** Settings… opens Settings → Web Apps on that app; in Flow, Browser identity (Chrome on
-    Linux, Edge on Linux, Firefox on Linux, LordOS (WebKit)) the window's profile's `userAgent` ("Browser identity", below); Help starts with "<app> on the Web",
+    Linux, Edge on Linux, Firefox on Linux, MurrayOS (WebKit)) the window's profile's `userAgent` ("Browser identity", below); Help starts with "<app> on the Web",
     the app's origin in the browser.
 - **Light and dark** (`webscheme.h`, `webscheme.c`, `webscheme.js`, `webdark.c`; since 0.8.8.8): a web app
   follows the desktop's light or dark mode as far as WPE WebKit 2.48 lets it.
@@ -385,8 +385,8 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
     sees light: `matchMedia('(prefers-color-scheme: dark)').matches` is false and CSS `@media (prefers-color-scheme:
     dark)` rules never apply.
   - **How lord-web learns the mode:** lord-server knows the desktop's mode from the theme (`lord.portal.set`, the same
-    call that feeds the Settings portal to Linux apps). It starts lord-web with `LORDOS_WEB_SCHEME=light` or `dark`
-    (missing or anything else is light) and, when the mode changes, sends `org.lordos.WebApp1.SetColorScheme(s
+    call that feeds the Settings portal to Linux apps). It starts lord-web with `MURRAYOS_WEB_SCHEME=light` or `dark`
+    (missing or anything else is light) and, when the mode changes, sends `org.murrayos.WebApp1.SetColorScheme(s
     scheme)` to each running lord-web's bus name (no reply). The word is `light` or `dark` only, refused otherwise
     (`InvalidArgs`); lord-web asks the bus for the caller's pid and applies it only when it is the lord-server that
     started it, as for `Edit`. A mode change between a lord-web's start and the moment it takes its bus name would
@@ -452,12 +452,12 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
   - **Tests:** `tests/webapp_test.c` (the two words, the environment's value, the script's and the hook's text, bad
     keys refused), `tests/webscheme_test.mjs` (the script against a stand-in `matchMedia`: plain, negated, combined
     and listed queries, `media`, listeners and `onchange`, no event when the answer stays, frames, an engine that
-    already answers dark, `once` and `signal` listeners let go) and `tests/webreg_test.c` (`LORDOS_WEB_SCHEME` absent
+    already answers dark, `once` and `signal` listeners let go) and `tests/webreg_test.c` (`MURRAYOS_WEB_SCHEME` absent
     until the theme tells the mode, `dark` and `light` after it, absent again for any other value).
 - **Browser identity** (`webpage_user_agent`; the registry's per-profile `userAgent`; 0.8.8.9):
   the browser a profile's pages are told it is, one of four, all Linux ones (the maintainer's choice: no other
   system's identity), picked from a closed list in Settings (never typed), in this order. `<version>` is always
-  `LORD_VERSION`, the installed LordOS's, never written by hand.
+  `LORD_VERSION`, the installed MurrayOS's, never written by hand.
   - `chrome`, **Chrome on Linux**, the default (a profile without the key):
     `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36`,
     exactly what desktop Chrome on Linux sends, nothing added. Chrome's reduced user agent says `Linux x86_64` on
@@ -484,27 +484,27 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
       ("Linux x86_64" on a PC, as Chrome; "Linux aarch64" on a Pi). Not in workers: the script reaches frames only.
     The headers come from **`lord-web-ext.so`** (`webext.c`), WebKit's web process extension, because no API of the
     UI process can add a header to every request: WebKit loads it only from `lord-web-ext/` next to lord-web
-    (`/usr/lib/lordos/bin/lord-web-ext/`, a folder lord-web names itself from `/proc/self/exe`), inside the web process's
+    (`/usr/lib/murrayos/bin/lord-web-ext/`, a folder lord-web names itself from `/proc/self/exe`), inside the web process's
     sandbox, and it only adds those headers in `send-request`, from what lord-web tells it (Chrome or not, the machine,
     each site's hint bits, all checked again there). The script is `webua.js`, in the page's world with no privileges
     and no message handler (`webhints.c`); its functions read as native code, as Chrome's do. Other identities get
-    neither (Firefox sends no hints; Edge's own brands and LordOS's are not made up), and switching identity adds or
+    neither (Firefox sends no hints; Edge's own brands and MurrayOS's are not made up), and switching identity adds or
     removes both at once. Checked by `build/webua-test` (the table, GREASE, every header, Accept-CH, the state file)
     and `tests/webcalls_check.py` (the real engine against Chrome 158's captured headers and values).
   - `edge`, **Edge on Linux**: `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko)
-    Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0`, what desktop Edge on Linux sends, without LordOS's token. For the
+    Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0`, what desktop Edge on Linux sends, without MurrayOS's token. For the
     office, mail and team chat sites of Edge's own maker, which expect it.
   - `firefox`, **Firefox on Linux**: `Mozilla/5.0 (X11; Linux <machine>; rv:161.0) Gecko/20100101 Firefox/161.0`.
     Firefox names its processor (`x86_64`, `aarch64`); a machine name that isn't `[A-Za-z0-9_]` becomes `x86_64`.
-  - `lordos`, **LordOS (WebKit)**: the string every app had before, `Mozilla/5.0 (X11; Linux <machine>)
-    AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15 LordOS/<version>`: Linux, WebKit's own
-    (frozen) AppleWebKit and Safari tokens, LordOS's version. For a site that misbehaves with the others.
+  - `murrayos`, **MurrayOS (WebKit)**: the string every app had before, `Mozilla/5.0 (X11; Linux <machine>)
+    AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15 MurrayOS/<version>`: Linux, WebKit's own
+    (frozen) AppleWebKit and Safari tokens, MurrayOS's version. For a site that misbehaves with the others.
 
-  A version that isn't `[A-Za-z0-9.+~-]` drops the LordOS token. The majors are
+  A version that isn't `[A-Za-z0-9.+~-]` drops the MurrayOS token. The majors are
   `WEBPAGE_CHROME_MAJOR`, `WEBPAGE_EDGE_MAJOR` and `WEBPAGE_FIREFOX_MAJOR` (`webpage.h`); docs/RELEASING.md bumps
   them each release. JS and the page never pass a string: `lord.webapps.setUserAgent(app, profile, value)` (desktop
   only, not in the broker) takes one of the four words, writes the registry and, when that profile runs, sends its lord-web
-  `org.lordos.WebApp1.SetUserAgent(word)` (`webask_user_agent`). lord-web accepts it only from the lord-server that
+  `org.murrayos.WebApp1.SetUserAgent(word)` (`webask_user_agent`). lord-web accepts it only from the lord-server that
   started it (the pid check of `Edit` and `SetColorScheme`), maps the word to the string itself, sets WebKit's
   `user-agent` setting and loads the app's page again: a document keeps the `navigator.userAgent` it started with,
   and requests after the change already carry the new one. When the window shows another site (a sign-in half done),
@@ -513,26 +513,26 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
   lord-web reads the key from the registry like the rest; the probe ("Adding an app from an address") always asks as
   Chrome on Linux. Where: Settings → Web Apps, the app's page, a *Browser
   identity* section with one pop-up per profile (with one profile, "Identify as"), a hint for each choice and a
-  footer: LordOS still uses its own engine (WebKit), Chrome, Edge and Firefox are names of their owners, some sites
-  check the browser and refuse it when something doesn't match (then choose another identity, such as LordOS
+  footer: MurrayOS still uses its own engine (WebKit), Chrome, Edge and Firefox are names of their owners, some sites
+  check the browser and refuse it when something doesn't match (then choose another identity, such as MurrayOS
   (WebKit)), and a site that already linked this device keeps the name it saw. The texts
   name no company or service (the brand check): Edge's hint says "Edge's own maker". In Flow, the
   app menu of the web app's window (Browser identity ▸ the four, for that window's profile; Classic flattens
   submenus, so there it is in Settings only).
-  - **Why Chrome by default, and why the old linked name stays** (2026-11-15): a messaging web app listed LordOS on
+  - **Why Chrome by default, and why the old linked name stays** (2026-11-15): a messaging web app listed MurrayOS on
     the phone's "Linked devices" as the other system's own browser. That site names a linked computer after the
     browser and system it sees **when it is linked**, and keeps that name. WebKit 2.48's site-specific quirks
     (`UserAgentQuirks`) hand that site's domain another system's browser string *whatever the user-agent setting*,
     (the domain is in the `libWPEWebKit-2.0` 2.48 binary's list), and lord-web turned quirks off on an app's own
     pages only on 2026-11-11, a day after its first build: a device linked with a build before that was linked with
     the quirk's string, and the phone keeps showing it. With
-    quirks off, the old LordOS string still says "Safari" on Linux, a browser that doesn't exist there, which sites
+    quirks off, the old MurrayOS string still says "Safari" on Linux, a browser that doesn't exist there, which sites
     read in their own ways. Chrome on Linux is what most sites expect from a Linux computer. A device linked before
     the change keeps its old name until it is unlinked on the phone and linked again.
   - **Chrome exactly as Chrome, and no "experimental"** (the maintainer's tests, 2026-11-15, with a messaging web
-    app): LordOS (WebKit), Firefox on Linux and Edge on Linux link and show on the phone as Safari (Linux), Firefox
-    (Linux) and Microsoft Edge (Linux). Chrome's string with LordOS's token after `Safari/537.36` (the first
-    `chrome`) was refused ("works with Google Chrome 100 or later"), and LordOS alone (`experimental`) as an
+    app): MurrayOS (WebKit), Firefox on Linux and Edge on Linux link and show on the phone as Safari (Linux), Firefox
+    (Linux) and Microsoft Edge (Linux). Chrome's string with MurrayOS's token after `Safari/537.36` (the first
+    `chrome`) was refused ("works with Google Chrome 100 or later"), and MurrayOS alone (`experimental`) as an
     unsupported browser. Edge's string is Chrome's plus `Edg/158.0.0.0` and works, so the site reads the last
     token as the browser: `chrome` now sends Chrome's string exactly, nothing added, and `experimental` was removed
     (the UI, both C lists, `lord.webapps.setUserAgent`, the model). A profile that has it is read as `chrome` by
@@ -541,11 +541,11 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
   - **WebKit's site-specific quirks** stay as before: off on the app's own pages (a quirk would replace the string
     the person chose) and on for any other site in the window (a sign-in), where WebKit's fixes for big sites help.
   - **The limit:** a Chrome, Edge or Firefox string doesn't make WebKit one of them. A site that trusts the string may
-    send code only those engines run; such a site is what *LordOS (WebKit)* is for. Checked 2026-11-11 (the LordOS
+    send code only those engines run; such a site is what *MurrayOS (WebKit)* is for. Checked 2026-11-11 (the MurrayOS
     string): the messaging app's sign-in page loads with quirks off, without another system's download offer. The
     other strings are not yet checked on screen on the development VM.
-  - **Tests:** `build/webapp-test` (the four strings exactly, Chrome's exactly Chrome's with no LordOS token for
-    any machine or version and `Safari/537.36` last, Chrome's and Edge's the same on every machine, the LordOS
+  - **Tests:** `build/webapp-test` (the four strings exactly, Chrome's exactly Chrome's with no MurrayOS token for
+    any machine or version and `Safari/537.36` last, Chrome's and Edge's the same on every machine, the MurrayOS
     token from the version given and dropped for a strange one, Firefox's processor and its fallback, unknown kinds
     refused, the words with `experimental` not among them; the per-profile key read, written only when not
     `chrome`, `experimental` read as `chrome` and not written back, twelve bad forms refused, refused at the app's
@@ -554,11 +554,11 @@ How it is built (`server/src/web/webwin.c`, `webengine.c`, `webmain.c`):
     `experimental` shown as `chrome`, `USER_AGENTS`).
 - **Unread count:** a title that starts with `(N) ` (N 1..9999, `(99+)` is 99; `webpage_title_badge`) on the app's
   own pages is the app's unread count; lord-web sends it to lord-server with `SetBadge(app, profile, count)` on
-  `org.lordos.WebApps1` (0: none) when it changes, without waiting for an answer. WPE 2.48 has no Badging API for an
+  `org.murrayos.WebApps1` (0: none) when it changes, without waiting for an answer. WPE 2.48 has no Badging API for an
   embedder (`navigator.setAppBadge` is off and reaches no signal), so the title is the only source.
 - **Navigation:** an address inside `scope` stays; a link clicked to an address outside it, a new window outside it
   and `mailto:` or `tel:` go to OpenURI; a new window inside it loads in the same window. A redirect outside (a sign-in
-  on another site) stays, and the title then starts with that site's host. No WebKit context menu (LordOS's own,
+  on another site) stays, and the title then starts with that site's host. No WebKit context menu (MurrayOS's own,
   above), no developer extras, no windows opened without a click, no page cache, TLS errors fail.
 - **Engine:** the profile's own `WebKitNetworkSession` (`data/`, `cache/`, `cookies.sqlite`, no credential storage of
   WebKit's own), memory pressure settings (the computer's memory up to 3 GB as the base: rebuildable caches dropped
@@ -638,7 +638,7 @@ How the two steps are built (`server/src/web/webprobe.c`, `webmanifest.c`, `weba
 - **Errors** are `{"ok":false,"error":"<code>"}`: `web.probe.request`, `web.probe.load`, `web.probe.tls`,
   `web.probe.notHttps` (the page ended on an address that isn't), `web.probe.page`, `web.probe.timeout` (lord-web
   gives up at 18 s, before lord-server's 20), `web.probe.iconType`, `web.probe.iconTooBig`. Each probe runs in the
-  scope `lordos-webprobe`.
+  scope `murrayos-webprobe`.
 - **Memory** (2026-11-10, the main machine, `tests/web_probe_test.py --pss` on a small local page): 224 MB PSS at the
   peak for lord-web and its WebKit processes together, about 11 s for the test's nine probes.
 
@@ -658,7 +658,7 @@ that was probed.
 
 - **How they got in:** every one passed `lord-web --probe` on 2026-11-11 (it loaded and gave a name). Only WhatsApp is
   `tested` (`verified` 2026-11-11: the maintainer used it with two accounts); the others say "not tested yet" until
-  someone checks them on LordOS. Left out: one video editor that answers "unsupported browser" to WPE WebKit and one
+  someone checks them on MurrayOS. Left out: one video editor that answers "unsupported browser" to WPE WebKit and one
   coffee shop's site that no longer loads.
 - **`startUrl` is the app's own address**, never the marketing page or the sign-in page a signed-out probe lands on
   (`mail.google.com`, `outlook.office.com/mail/`, `to-do.office.com/tasks/`, `app.todoist.com/app/`…). A redirect to
@@ -680,7 +680,7 @@ that was probed.
   the app runs; `theme` where the site's CSS-only dark mode stays light and the site has a theme setting of its own
   (WhatsApp).
   `background` is on for chat, mail, calendar and music (closing the window keeps the music playing).
-- **Icons** are LordOS's own letter tiles, never the service's logo: 128×128 RGBA PNG, a rounded square (radius 24)
+- **Icons** are MurrayOS's own letter tiles, never the service's logo: 128×128 RGBA PNG, a rounded square (radius 24)
   in a color close to the service's, its first letter in white DejaVu Sans Bold with a 50 px cap height from y = 39.
   The letter is the product's own word when the name starts with its company's family name ("Google Drive" → D,
   "Microsoft Teams" → T, "YouTube Music" → M). They are the shipped fallback when an app's own icon isn't fetched.
@@ -689,10 +689,10 @@ that was probed.
 
 - **Where web apps show:** the Web apps section, a banner and a shelf in Discover (the catalog's first apps; "See all"
   opens the section), Discover's search, and their category's page. Every card has a "Web app" tag, so web apps are
-  told apart from LordOS apps and Linux apps (`apps/store/webapps.js`).
+  told apart from MurrayOS apps and Linux apps (`apps/store/webapps.js`).
 - **The section's Settings** (since 0.8.9.6; asked by the maintainer on
   2026-11-23): the second column is Installed, **Settings**, then the categories. Settings has what sat above the shop:
-  what a web app is, whether LordOS's web engine is installed yet (the first Get installs it), and Settings → Web apps
+  what a web app is, whether MurrayOS's web engine is installed yet (the first Get installs it), and Settings → Web apps
   for each app's profiles, permissions and space (`WebSettings` in `apps/store/webapps.js`). The shop opens on "Add from
   an address" (an action, so it stays) and the catalog; the search field says "Search web apps" and searches only the
   catalog. Web apps have nothing to fetch, so the title bar has no update icon.
@@ -703,26 +703,26 @@ that was probed.
   origin); the shop no longer lists them above the catalog (an installed app's card says Open). `WebInstalled` in
   `apps/store/webapps.js`, the column in `apps/store/origincol.js`. The general Store → Installed lists the web apps
   with every other installed app and has a **Web apps** filter (`apps/store/installedmodel.js`).
-- **The first web app installs the engine first.** Without `lordos-web` the list is still shown (only "Add from an
-  address" waits, since the probe is lord-web's). Get / Install says LordOS's web engine is needed once and shows the
-  package plan's download and disk size (`lord.pkg.plan({ install: ['lordos-web'] })`); its Install runs the Store's
-  own package job (`pkg-install lordos-web`: the administrator's password, the progress) and, when the job ends well
+- **The first web app installs the engine first.** Without `murrayos-web` the list is still shown (only "Add from an
+  address" waits, since the probe is lord-web's). Get / Install says MurrayOS's web engine is needed once and shows the
+  package plan's download and disk size (`lord.pkg.plan({ install: ['murrayos-web'] })`); its Install runs the Store's
+  own package job (`pkg-install murrayos-web`: the administrator's password, the progress) and, when the job ends well
   and lord-server finds `lord-web`, installs the app with no other click. From the second app on there is no engine
   step. The steps are `getReducer` in `sdk/webappsmodel.js` (`apps/store/getweb.js`; `tests/webapps_get_scene.mjs`).
 - **An app's page ("See more", `apps/store/webdetail.js`)**, laid out like a package's: Install / Open / Remove and the
-  tag; the facts row (version "always up to date", the day LordOS tested it, its data on disk, its memory); the
-  description; publisher, the verified https origin, where it came from (LordOS's catalog or an address), the test,
-  the engine ("LordOS Web (WPE WebKit <version>)", the installed `libwpewebkit-2.0-1` from the package index, no
+  tag; the facts row (version "always up to date", the day MurrayOS tested it, its data on disk, its memory); the
+  description; publisher, the verified https origin, where it came from (MurrayOS's catalog or an address), the test,
+  the engine ("MurrayOS Web (WPE WebKit <version>)", the installed `libwpewebkit-2.0-1` from the package index, no
   program run), the permissions with their state (a link to Settings → Web Apps), the profiles (each one's data and
   memory, Open, New profile), background mode and the known limitations.
 - **The trademark notice** (0.8.8.9; `apps/store/trademark.js`, `tests/store_trademark_scene.mjs`):
   under the Web apps section's catalog and at the end of every app's page, a dimmed note in the person's language
   (`webapps.store.trademark`): the product names, logos and icons shown are trademarks of their owners, used only to
-  identify the services; LordOS is not affiliated with, endorsed or sponsored by them; and LordOS doesn't change the
+  identify the services; MurrayOS is not affiliated with, endorsed or sponsored by them; and MurrayOS doesn't change the
   sites, it runs them as they serve them. The same notice as lordos.org's.
 - **The catalog's data for that page** (all optional, checked by `tests/webapps_model_test.mjs`): `publisher`;
-  `verified` (`YYYY-MM-DD`, the day LordOS last checked the app on lord-web: left out until it is, and the page says
-  "not tested yet"); `typicalMemoryMB` (one profile's Pss measured on LordOS: WhatsApp's 810 MB from the first check);
+  `verified` (`YYYY-MM-DD`, the day MurrayOS last checked the app on lord-web: left out until it is, and the page says
+  "not tested yet"); `typicalMemoryMB` (one profile's Pss measured on MurrayOS: WhatsApp's 810 MB from the first check);
   `limitations` (keys of `webapps.limit.*`: `drm`, `calls`, `push`, `theme`). lord-server's own copy ignores them.
 - **Memory now:** `lord.webapps.memory(app)` (read-only) sums `Pss` from `/proc/<pid>/smaps_rollup` of each running
   lord-web of the app and of every process under it (WebKit's web and network processes, bubblewrap), by profile:
@@ -736,7 +736,7 @@ The page's requests (notifications, camera, microphone, screen sharing, location
 permission requests. If the registry says `allow` or `deny`, `lord-web` answers on its own. If it says `ask`,
 `lord-web` asks lord-server over the session bus:
 
-- **Call:** `org.lordos.WebApps1.Ask(app, profile, kind) → s` on `/org/lordos/WebApps1`.
+- **Call:** `org.murrayos.WebApps1.Ask(app, profile, kind) → s` on `/org/murrayos/WebApps1`.
 - **Answer:** `"allow"`, `"deny"` or `"once"`. lord-server shows the dialog and stores the answer unless it is `once`.
 
 lord-server checks that the caller's pid is the `lord-web` it started for that app and profile. A page never gets an
@@ -756,12 +756,12 @@ media keys and anything else are denied. Notifications carry the app's name (wit
 one) and icon, and a notification with the same tag replaces the one before it.
 
 Notifications (`webbus.c`): the app's icon file goes as `app_icon` and `image-path`, and `desktop-entry` is
-`lordos-web.<app>.<profile>`. notifyd keeps that entry only when the notification comes from the lord-web lord-server
+`murrayos-web.<app>.<profile>`. notifyd keeps that entry only when the notification comes from the lord-web lord-server
 started for that app and profile (`webmgr_owner` on the sender's PID); the shell then shows it under the web app, with
 its name and icon (before, the banner had no icon). A click on the notification itself is its `default` action: the
 shell sends it (it never shows it as a button), and lord-web calls `webkit_notification_clicked` first, so the page's
 own `onclick` runs (a messaging app opens that chat), and then brings the window forward with the activation token
-LordOS sent. The same click works from the notification centre after the banner has gone (`openNotification`,
+MurrayOS sent. The same click works from the notification centre after the banner has gone (`openNotification`,
 sdk/notify.js; a banner whose time is up never tells lord-web the notification closed). When the page has already
 withdrawn the notification (the chat was read, the call ended), WebKit has nothing to click: lord-web keeps the ids of
 the last 64 withdrawn notifications and only brings the window forward for a click on one of them. WebKit 2.48 gives
@@ -772,15 +772,15 @@ neither a notification's image (the sender's photo) nor its `silent` option.
 from the network, never from a click, and WebKit's default (`WEBKIT_AUTOPLAY_ALLOW_WITHOUT_SOUND`) kept them silent:
 calls rang with no sound and messages arrived quietly. Found by the maintainer on 2026-11-26.
 
-LordOS's sound (`notifySound`, `webpage_sound_suppress`): with `"auto"`, lord-web watches WebKit's
+MurrayOS's sound (`notifySound`, `webpage_sound_suppress`): with `"auto"`, lord-web watches WebKit's
 `is-playing-audio`. A page that starts audio less than 1.5 s before or after one of its notifications plays its own
-sound: that notification (when it came first) and every later one go with the `suppress-sound` hint, so LordOS
+sound: that notification (when it came first) and every later one go with the `suppress-sound` hint, so MurrayOS
 doesn't play a second sound. lord-web remembers it for the profile (`state.json`, `"ownSound": true`), so after the
 first time nothing waits or guesses. notifyd passes `suppress-sound` to the shell, which then shows the banner
 silently.
 
 **The notification log** (`webpage_notify_line`, `webbus.c`): each notification the page hands lord-web writes one
-line to the app's log (`/var/log/lordos/users/<user>/web/<app>-<profile>.log`), in the call log's state budget of 60 lines
+line to the app's log (`/var/log/murrayos/users/<user>/web/<app>-<profile>.log`), in the call log's state budget of 60 lines
 a minute (`webcall_log_as`, shared with `webcall:`'s state lines):
 
     notify: page tag 3 silent unknown renotify unknown shown
@@ -796,10 +796,10 @@ With it, "the sound played but no banner" can be told apart: no `notify:` line m
 **A service worker's notifications** (`registration.showNotification`, a "persistent" notification). WebKit 2.54's
 GLib port doesn't give them to the view: `WebKitNotificationProvider::show` gets no page for them (its "pageless"
 branch, `UIProcess/API/glib/WebKitNotificationProvider.cpp`), and sends them itself to `org.freedesktop.Notifications`
-(`UIProcess/Notifications/glib/NotificationService.cpp`). In LordOS that is notifyd, which still files it under the
+(`UIProcess/Notifications/glib/NotificationService.cpp`). In MurrayOS that is notifyd, which still files it under the
 web app by lord-web's process, with `notifyd_plain` on its text, and WebKit replaces a same-tag one itself. A click
 reaches WebKit (`ActionInvoked`), which fires `notificationclick` in the service worker. What that path lacks: no
-`suppress-sound` (LordOS's sound can double the page's), no `silent`, and the window doesn't come forward, because
+`suppress-sound` (MurrayOS's sound can double the page's), no `silent`, and the window doesn't come forward, because
 GLib's WebKit doesn't implement `clients.focus()` or `clients.openWindow()` from a service worker
 (`focusFromServiceWorker`), and lord-web never sees these notifications, so they get no `notify:` line either.
 lord-web sets GLib's application name to the app's (`g_set_application_name`, webmain.c): before, WebKit sent
@@ -822,10 +822,10 @@ D-Bus. A page-side shim was set aside: it can't fire `notificationclick` and doe
 Voice and video calls in web apps (a messaging web app first, also video meeting sites), for the release after
 0.8.9.6.2. What a call needs, and where each piece is:
 
-- **WebRTC in the engine.** Debian builds WPE WebKit without WebRTC, so `RTCPeerConnection` didn't exist. LordOS's
-  build `2.54.3-1~lordos13+3` turns it on with WebKit's GStreamer backend (GStreamer 1.26's `webrtcbin`; ICE by libnice,
+- **WebRTC in the engine.** Debian builds WPE WebKit without WebRTC, so `RTCPeerConnection` didn't exist. MurrayOS's
+  build `2.54.3-1~murrayos13+3` turns it on with WebKit's GStreamer backend (GStreamer 1.26's `webrtcbin`; ICE by libnice,
   `gstreamer1.0-nice`; DTLS, SRTP and SCTP from plugins-bad; Opus, VP8, H.264 through OpenH264) ([WPEWEBKIT.md](WPEWEBKIT.md)).
-  `lordos-web` depends on `gstreamer1.0-nice`. Checked 2026-11-25 on amd64 (`tests/webcalls_check.py` in the build's test
+  `murrayos-web` depends on `gstreamer1.0-nice`. Checked 2026-11-25 on amd64 (`tests/webcalls_check.py` in the build's test
   chroot, WebKit's sandbox on): `RTCPeerConnection`, `RTCRtpSender.getCapabilities` and `RTCRtpScriptTransform` exist;
   the engine offers audio `opus`, `PCMU`, `PCMA`, `telephone-event` and video `H264`, `VP8`, `VP9` (Chrome 158 also has
   `red`, `G722`, `CN`, `AV1`, `rtx`, `ulpfec`); `createEncodedStreams`, `MediaStreamTrackProcessor`/`Generator`,
@@ -833,21 +833,21 @@ Voice and video calls in web apps (a messaging web app first, also video meeting
 - **SharedArrayBuffer when the site is cross-origin isolated.** A messaging web app checks, before it offers calls,
   `SharedArrayBuffer`, `Atomics` and `RTCPeerConnection` (its own gating code, read 2026-11-25). WPE never had
   SharedArrayBuffer: WebKit gives a cross-origin-isolated page (COOP `same-origin` + COEP `require-corp`) a web process
-  of its own but only its Cocoa ports turned SharedArrayBuffer on there. LordOS's build does the same on Linux
-  (`lordos-sharedarraybuffer-coi.patch`, `+3`), so SharedArrayBuffer exists only in cross-origin-isolated pages, as in
+  of its own but only its Cocoa ports turned SharedArrayBuffer on there. MurrayOS's build does the same on Linux
+  (`murrayos-sharedarraybuffer-coi.patch`, `+3`), so SharedArrayBuffer exists only in cross-origin-isolated pages, as in
   Chrome and Safari (Spectre: never for a page that isn't isolated). lord-web drops `JSC_*` from its environment, so
   nothing turns it on for every page. The messaging app's page, though, is served with COOP `same-origin-allow-popups`,
   COEP `require-corp` and **Document-Isolation-Policy** `isolate-and-require-corp` (captured 2026-11-26): Chrome
   isolates it through DIP, which WebKit doesn't implement, so it stayed not isolated ("Your browser doesn't support
-  calling"). `+4.1`'s `lordos-document-isolation-policy.patch` treats such a document as COOP `same-origin` + COEP,
+  calling"). `+4.1`'s `murrayos-document-isolation-policy.patch` treats such a document as COOP `same-origin` + COEP,
   WebKit's own isolation (WPEWEBKIT.md, "Document-Isolation-Policy"): stricter for popups, unchanged for subresources.
 - **Chrome's identity, all of it** ("Browser identity" above): the site reads the User-Agent string, the Client Hints
   and `navigator.userAgentData`, and treats a WebKit it recognises differently (another code path for calls); with the
   Chrome identity all three say Chrome 158 on Linux, from one table.
 - **Microphone and camera** ("Permissions" above): the page's `getUserMedia` reaches lord-web as WebKit's permission
-  request and is answered from the registry or by LordOS's own prompt (`Ask`, lord-server's dialog), once per app,
+  request and is answered from the registry or by MurrayOS's own prompt (`Ask`, lord-server's dialog), once per app,
   revocable in Settings → Web Apps (Camera, Microphone, Screen). The page lists devices (`enumerateDevices`, with
-  names) only once one of them is allowed, and chooses among them with its own picker; LordOS Studio's virtual camera
+  names) only once one of them is allowed, and chooses among them with its own picker; MurrayOS Studio's virtual camera
   is one of them when it is on. WebKit captures the microphone through PulseAudio (pipewire-pulse) from its sandboxed
   web process, which the capture indicator already shows under the web app (PRIVACY.md); the camera WebKit opens itself
   through V4L2 inside the same sandbox ("Cameras" below), which the indicator shows from the kernel (PRIVACY.md, "A
@@ -858,7 +858,7 @@ Voice and video calls in web apps (a messaging web app first, also video meeting
   chose librice on 2026-11-25: with `-DUSE_LIBRICE=ON` WebCore's ICE agent speaks librice's protocol and every ICE
   socket (UDP, and TCP for ICE-TCP and TURN over TCP/TLS) is opened by WebKit's **network process**, which already has
   the network for every page load and runs in lord-web's firewall scope like the rest of the app; the web process keeps
-  none. LordOS builds librice for Debian 13 ([WPEWEBKIT.md](WPEWEBKIT.md), "librice"). Checked 2026-11-25 on amd64 in
+  none. MurrayOS builds librice for Debian 13 ([WPEWEBKIT.md](WPEWEBKIT.md), "librice"). Checked 2026-11-25 on amd64 in
   the build's test chroot with WebKit's sandbox on (`tests/webcalls_check.py --webrtc`): the two peer connections of
   one page gather host candidates (4 UDP, 8 TCP) and connect in 300 to 400 ms, with Opus and VP8 (215 to 221 audio
   packets, 64 to 67 frames of 320×240 in 4 s), and again with Opus and H.264; the audio comes from WebKit's mock
@@ -886,8 +886,8 @@ Voice and video calls in web apps (a messaging web app first, also video meeting
   call page builds its tiles that way) and nothing resumes it, because MediaStream players skip the viewport checks:
   readyState 0 and no frame at all, 0 of 0 shown in 3 s against 56 to 59 once fixed, for the camera with its
   microphone, the camera alone and the camera an `RTCPeerConnection` sends. WebKit fixed it on 2026-11-17 (327013@main, after the GStreamer WebRTC backend was gone from
-  WebKit's main branch, but the player is shared); LordOS's build `+4.3` takes that fix
-  (`lordos-mediastream-player-suspend.patch`, [WPEWEBKIT.md](WPEWEBKIT.md)). Until every machine has it, lord-web
+  WebKit's main branch, but the player is shared); MurrayOS's build `+4.3` takes that fix
+  (`murrayos-mediastream-player-suspend.patch`, [WPEWEBKIT.md](WPEWEBKIT.md)). Until every machine has it, lord-web
   turns the suspension off with WebKit's own switch for its web processes (`WEBKIT_GST_ALLOW_PLAYBACK_OF_INVISIBLE_VIDEOS=1`,
   `webcalls_engine_env`, set before the first web process starts; a muted video out of view then keeps playing, as one
   in view does), which brings back the camera tiles on `+4.2`; with `+4.3` the engine passes the same checks without it
@@ -902,7 +902,7 @@ Voice and video calls in web apps (a messaging web app first, also video meeting
   after it on the same engine, so it is noise, not a failure.
 - **TURN URLs with `?transport=`.** WebKit 2.54's `RTCPeerConnection` refused every TURN server URL with a query (an
   inverted check), and sites hand out `turn:host:443?transport=tcp` (RFC 7065): a video meeting site's page threw
-  `SyntaxError` when it created its connection. `lordos-turn-transport-query.patch` (`+4`) accepts exactly
+  `SyntaxError` when it created its connection. `murrayos-turn-transport-query.patch` (`+4`) accepts exactly
   `transport=udp` and `transport=tcp`, which the ICE agent reads; `tests/webcalls_check.py` checks both and that another
   query is still refused.
 - **Against Chrome, and where calls stop today** (2026-11-26, amd64, `+4` in the build's test chroot with WebKit's sandbox
@@ -939,7 +939,7 @@ Voice and video calls in web apps (a messaging web app first, also video meeting
     was missing there was the two videos on our screen (above). Still open in WebKit's GStreamer backend, which WebKit
     has since removed (LibWebRTC, `+5`, [WPEWEBKIT.md](WPEWEBKIT.md)).
 - **The call log** (`webcall.h`, `webcall.c`, `webcalls.c`, `webcall.js`): lines starting `webcall: ` in the app's log
-  (`web/<app>-<profile>.log` in the user's log folder, docs/SYSTEM.md "Log files"; the Logs app and `lordos-issue` show
+  (`web/<app>-<profile>.log` in the user's log folder, docs/SYSTEM.md "Log files"; the Logs app and `murrayos-issue` show
   it), always on, at most 60 a minute for the peer connections' states and 60 more for the lines that say whether
   media flows (each direction's codec, size and frame rate, the candidate pair, errors, `getUserMedia`, the capture
   state, the permission answers), so the states of the six or so connections a messaging web app makes at a time can't
@@ -947,7 +947,7 @@ Voice and video calls in web apps (a messaging web app first, also video meeting
   ICE connection, connection and signaling states, once connected (and every 5 minutes) the codec, size and frame rate
   of each direction and the kinds of ICE candidates in use, errors by name and the call that failed, `getUserMedia` and
   `getDisplayMedia` (what, the result, the error's name, each device as a closed word: `built-in`, `usb`,
-  `bluetooth`, `virtual`, `lordos-studio`, `other`), the permission answers, WebKit's capture state, and the Client
+  `bluetooth`, `virtual`, `murrayos-studio`, `other`), the permission answers, WebKit's capture state, and the Client
   Hints the app's own site asked for. Never SDP, ICE candidates, addresses, ports, tokens, ids, phone numbers, device
   labels, other sites' addresses or anything said in the call: the page-side script sends only fixed fields, and
   `webcall_line` checks each against a closed list or pattern again and drops the rest. Example:
@@ -968,7 +968,7 @@ Voice and video calls in web apps (a messaging web app first, also video meeting
   the engine's (a proxy that constructs the same object; `instanceof`, statics and `constructor` unchanged), its
   methods are the engine's called through, every function reads as native code, and nothing is added that the engine
   lacks. It reports through a DOM event with a name random per process to a bridge in lord-web's own isolated world
-  (`lordos-web-call`), the only world with the `lordosCall` message handler: the page never sees a
+  (`murrayos-web-call`), the only world with the `murrayosCall` message handler: the page never sees a
   `webkit.messageHandlers` of lord-web's.
 - **Tests:** `build/webua-test` (the line for each kind of report, what is dropped: an address, SDP, a candidate, an
   unknown kind or word, a label; the device words; the rate; only the app's own site's Client Hints kept),
@@ -978,8 +978,8 @@ Voice and video calls in web apps (a messaging web app first, also video meeting
 
 ### Cameras (in development, awaiting the maintainer's approval)
 
-Found on 2026-11-26 (lordos-web 0.8.9.6.1+ws161, WPE WebKit 2.54.3 `+4.1`): in WhatsApp Web a video call said "no camera
-found" though the computer had a Logitech C930e and LordOS Studio's virtual camera, the person is in the `video` group
+Found on 2026-11-26 (murrayos-web 0.8.9.6.1+ws161, WPE WebKit 2.54.3 `+4.1`): in WhatsApp Web a video call said "no camera
+found" though the computer had a Logitech C930e and MurrayOS Studio's virtual camera, the person is in the `video` group
 and the app's camera permission was "allow". lord-web's log said `Video capture was requested but no device was found
 amongst 0 devices` and `getUserMedia video: failed: OverconstrainedError`; WebKit's mock camera had hidden it in the
 earlier tests (`WEBCALLS_MOCK_CAPTURE`).
@@ -1012,10 +1012,10 @@ many (`cameras: 4 in the web process's sandbox`).
 
 What it gives the web process: a few hundred bytes of udev properties per camera (its vendor, model, serial and USB path,
 which `/sys/devices` in the same sandbox already shows). No device access is new: the nodes were already bound by WebKit.
-Which site may use a camera is still only the person's answer (LordOS's prompt, "Permissions"); the capture indicator
+Which site may use a camera is still only the person's answer (MurrayOS's prompt, "Permissions"); the capture indicator
 shows the camera while the web process holds it (PRIVACY.md, "A camera opened directly").
 
-Why not the Camera portal: WebKit would need a patch to turn its PipeWire path on for WPE, LordOS's portal would need
+Why not the Camera portal: WebKit would need a patch to turn its PipeWire path on for WPE, MurrayOS's portal would need
 `AccessCamera` and an `OpenPipeWireRemote` limited to camera nodes, PipeWire would need the camera nodes and
 `gstreamer1.0-pipewire`, and the web process would still have every `/dev/video*` node (`bindV4l`), so it would give no
 less access, for much more new code in lord-server. Why not all of `/run/udev`: it holds every device's database (disks'
@@ -1024,22 +1024,22 @@ serials and file system UUIDs, input devices, network interfaces).
 Limits:
 
 - A camera plugged in after the app started is listed after the app restarts (Restart in Settings → Web Apps); so is
-  LordOS Studio's camera if its module was loaded after (its node normally exists from boot). The device nodes are
+  MurrayOS Studio's camera if its module was loaded after (its node normally exists from boot). The device nodes are
   WebKit's own choice per web process; the database entries are lord-web's, fixed when it starts.
-- A web process keeps the device list it made first: LordOS Studio's camera, a v4l2loopback device that is a capture
+- A web process keeps the device list it made first: MurrayOS Studio's camera, a v4l2loopback device that is a capture
   device only while something writes to it, is listed if it was on when the page first asked.
 - WebKit's sandbox gives the web process the camera nodes whether or not a page was allowed one (WebKit's choice, for
   decoding): a web process taken over by an exploit could open the camera without asking. That was so before this change;
   the capture indicator shows it if it happens.
 - With ffmpeg writing a test pattern to the loopback, GStreamer's `v4l2src` sometimes stops after a few frames ("Failed
-  to allocate a buffer"); LordOS Studio's own output (lord-studio) is to be checked on the VM.
+  to allocate a buffer"); MurrayOS Studio's own output (lord-studio) is to be checked on the VM.
 
 Tests: `tests/webua_test.c` (which nodes count: the number checks, links and other files refused, sorted, each once),
 `tests/studio_hub_test.c` (`camera_scan_holders`, `camera_use_format`), `server/tests/capture_model_test.mjs` (the
 `camera-use` rows), and `tests/webcam_check.py` (`make -C server test-full`): in the real engine with WebKit's sandbox
 on, every capture device Linux has is listed, each is opened by its `deviceId` for 5 real frames, and
-`build/camuse-check` sees the web process hold a camera and let go; `--loopback` writes a test pattern to LordOS
-Studio's camera and checks it is listed and gives frames. 2026-11-26 on the maintainer's PC (Logitech C930e, LordOS
+`build/camuse-check` sees the web process hold a camera and let go; `--loopback` writes a test pattern to MurrayOS
+Studio's camera and checks it is listed and gives frames. 2026-11-26 on the maintainer's PC (Logitech C930e, MurrayOS
 Studio): passes; before the fix the same page listed no camera.
 
 ## What `lord-web` uses of the session (like any Linux app)
@@ -1052,7 +1052,7 @@ Studio): passes; before the fix the same page listed no camera.
 - **Screen sharing:** the ScreenCast portal (`docs/WAYLAND.md`).
 - **Background:** a StatusNotifierItem tray icon with Open and Quit when `background` and `tray` are on.
 - **The clipboard and the keyboard:** a normal Wayland client; the person's page selection is also the session's
-  primary selection (`zwp_primary_selection_v1`), which LordOS's Speech reads aloud.
+  primary selection (`zwp_primary_selection_v1`), which MurrayOS's Speech reads aloud.
 - **Search the web:** OpenURI with the chosen engine's address (Settings → Web Apps).
 - **Spelling:** WebKit's checker with enchant and the installed hunspell dictionaries (`spellang.h`); Add to
   Dictionary writes the person's enchant word list.
@@ -1062,16 +1062,16 @@ Studio): passes; before the fix the same page listed no camera.
 - **WebKit's sandbox:** the web content and network processes run under bubblewrap and seccomp, and are never turned
   off.
 - **The `lord-web` process:**
-  - its own firewall scope `lordos-web-<app>` (`app-lordos-lordos-web-<app>.scope`, placed by lord-sessiond like any
-    launched app; `lordos-web…` is reserved, so no `.desktop` can take that identity), a row in Monitor with the app's
-    name. Inside a LordOS session it refuses to start when it can't be placed;
+  - its own firewall scope `murrayos-web-<app>` (`app-murrayos-murrayos-web-<app>.scope`, placed by lord-sessiond like any
+    launched app; `murrayos-web…` is reserved, so no `.desktop` can take that identity), a row in Monitor with the app's
+    name. Inside a MurrayOS session it refuses to start when it can't be placed;
   - a cgroup with memory and CPU limits shared by all the app's profiles and their WebKit processes, which are its
     children (`webpage_scope_limits`): memory.max three quarters of the computer's memory (1 to 16 GB), memory.high an
     eighth below it, half the cores (at least two). Until 0.8.8.7 it was 2 GB high, 4 GB max and two cores: two
     profiles of a messaging app (~800 MB each, plus network processes and the page cache of their files, which counts)
     sat at memory.high, the kernel throttled the whole scope (the maintainer's `memory.events`: `high 25107`), and the
     app froze for moments when switching views. One scope per profile would need the firewall's identity
-    (`fw_app_canon`, `desktop:lordos-web-<app>`) to change, so it stays per app;
+    (`fw_app_canon`, `desktop:murrayos-web-<app>`) to change, so it stays per app;
   - a crash of `lord-web` itself (a fatal signal, or a C++ exception nobody caught in WebKit's UI process, which ends in
     `abort`) writes `lord-web: crashed, stack:` and the stack (`backtrace_symbols_fd`, addresses for `addr2line`) to
     `web/<app>-<profile>.log` of the user's log folder (docs/SYSTEM.md, "Log files") before the signal's default. lord-server waits for an ended `lord-web` from its main loop
@@ -1080,7 +1080,7 @@ Studio): passes; before the fix the same page listed no camera.
     refusing to start inside a session when they fail. **Not Landlock's file rules:** a process under them can't mount,
     and bubblewrap mounts for every WebKit process it starts (checked 2026-11-10 on kernel 6.12: with only
     `LANDLOCK_ACCESS_FS_WRITE_FILE` handled, `bwrap` fails with "Failed to make / slave: Operation not permitted"). The
-    files of the web content are kept by WebKit's sandbox instead; `lord-web` itself is LordOS's own code and only
+    files of the web content are kept by WebKit's sandbox instead; `lord-web` itself is MurrayOS's own code and only
     opens its registry file (read-only, no link followed), its profile folder and the Downloads folder;
   - it refuses to start on any mismatch: argv other than its forms (`--inspect` only last, once, with an app), a registry file that is a link, over 64 KB,
     with an unknown key, a wrong type, a bad id or address, a scope that isn't a prefix of `startUrl` or not on
@@ -1100,7 +1100,7 @@ Studio): passes; before the fix the same page listed no camera.
 - **Out of sight, WebKit throttles.** WebKit is told the view is visible only while the window is mapped, configured
   and not `suspended` (`webpage_view_visible`). lord-server sends xdg_toplevel's `suspended` (xdg-shell 6) for a window
   that is minimized, on a hidden desktop, or wholly covered: inside an opaque window above it on the showing desktop (a
-  LordOS window whose app isn't transparent, or another web app's window; any other Linux window may be translucent,
+  MurrayOS window whose app isn't transparent, or another web app's window; any other Linux window may be translucent,
   so it never covers; never in the overview: `sdk/desktopmodel.js` `coveredIds`, `wl_set_covered`). Closed into the
   background it is not visible either. Then the page stops painting and its `requestAnimationFrame`, its CSS
   animations pause (`HiddenPageCSSAnimationSuspension`) and its timers run at most once a second
@@ -1141,18 +1141,18 @@ Studio): passes; before the fix the same page listed no camera.
 - `tray` (boolean, `false` when missing, written only when `true`): the app's tray icon (StatusNotifierItem, Open and
   Quit). Settings → Web Apps → "Show in the menu bar", `lord.webapps.setTray(app, on)`. Background mode
   (`background`, "Keep running when closed") stays its own switch.
-- `notifySound` (`"auto"` when missing, written only when it isn't): `"auto"` LordOS's sound only when the page plays
+- `notifySound` (`"auto"` when missing, written only when it isn't): `"auto"` MurrayOS's sound only when the page plays
   none of its own (lord-web learns it and then sends the `suppress-sound` hint), `"app"` the page's sound only,
-  `"system"` always LordOS's, `"none"` no sound from LordOS. `lord.webapps.setNotifySound(app, value)`; Settings → Web
-  apps → Notification sound, and the same choice in Settings → Notifications (one value for both pages). LordOS
+  `"system"` always MurrayOS's, `"none"` no sound from MurrayOS. `lord.webapps.setNotifySound(app, value)`; Settings → Web
+  apps → Notification sound, and the same choice in Settings → Notifications (one value for both pages). MurrayOS
   controls only its own sound: to silence the page's own sound, use the site's settings.
 - `colorScheme` (`"auto"` when missing, written only when it isn't): `"auto"`, `"light"` or `"dark"`, the app's
   Appearance. `lord.webapps.setColorScheme(app, value)`; Settings → Web Apps → Appearance. Until WPEPlatform only
   Automatic can be chosen there and lord-server reads `"light"` and `"dark"` as `"auto"`.
 - A profile's `userAgent` (`"chrome"` when missing, written only when it isn't): `"chrome"`, `"edge"`,
-  `"firefox"` or `"lordos"` (an old `"experimental"` reads as `"chrome"`), its Browser identity. `lord.webapps.setUserAgent(app, profile, value)`; Settings → Web Apps → Browser
+  `"firefox"` or `"murrayos"` (an old `"experimental"` reads as `"chrome"`), its Browser identity. `lord.webapps.setUserAgent(app, profile, value)`; Settings → Web Apps → Browser
   identity and the app menu.
-- A profile is `{ id, name }` plus optional `color` and `userAgent`, `color` one of LordOS's tag colors (Files' tags, Databases'
+- A profile is `{ id, name }` plus optional `color` and `userAgent`, `color` one of MurrayOS's tag colors (Files' tags, Databases'
   favorites): `red`, `orange`, `yellow`, `green`, `blue`, `purple`, `gray`, or `none`. A new profile gets one by
   itself (`webreg_profile_default_color`: the first none, then orange, purple, blue, green, red, yellow, gray, the
   first not taken); a profile without the key reads the same by its place. `lord.webapps.setProfileColor(app,
@@ -1160,12 +1160,12 @@ Studio): passes; before the fix the same page listed no camera.
 
 ### The site's own icon
 
-The catalog ships only LordOS's letter tiles (`assets/webapps/icons/`): no third-party logo is in the repository. When
-`lordos-web` is installed, `lord.webapps.fetchIcon(app)` runs the probe ("Adding an app from an address") on the
+The catalog ships only MurrayOS's letter tiles (`assets/webapps/icons/`): no third-party logo is in the repository. When
+`murrayos-web` is installed, `lord.webapps.fetchIcon(app)` runs the probe ("Adding an app from an address") on the
 app's own start address (the registry's, or the catalog's for an app not installed yet); `lord.webapps.iconResult(app)`
 then keeps the icon `--probe-icon` fetched, only when the probe ended on the app's own origin and the file is the
-probe's (`$XDG_RUNTIME_DIR/lordos-web-probe/`), checked again as a PNG or an SVG of at most 1 MB, as
-`~/.cache/lordos/web/icons/<app>.png|svg` (`ui/webicon.c`: the name is the app id and the kind, nothing from the site;
+probe's (`$XDG_RUNTIME_DIR/murrayos-web-probe/`), checked again as a PNG or an SVG of at most 1 MB, as
+`~/.cache/murrayos/web/icons/<app>.png|svg` (`ui/webicon.c`: the name is the app id and the kind, nothing from the site;
 the folder is in `fsops_protected`). `list()` and `get()` give it as `iconPath` (with `siteIcon: true`), so the Dock,
 the launcher, the switcher and Settings use it; `icons()` lists the cache for the Store. Errors: `webapps.iconOrigin`,
 `webapps.noIcon` and the probe's: when no icon was usable, lord-server passes on the runtime's code for the last one
@@ -1199,7 +1199,7 @@ tried (`iconError`, a `web.probe.…` code).
 
 ### Unread count on the Dock
 
-`org.lordos.WebApps1.SetBadge(s app, s profile, u count)` on `/org/lordos/WebApps1` (no answer needed; lord-web calls
+`org.murrayos.WebApps1.SetBadge(s app, s profile, u count)` on `/org/murrayos/WebApps1` (no answer needed; lord-web calls
 it without waiting). Only the lord-web lord-server started for that app and profile counts, the same check as `Ask`:
 the bus gives the caller's pid, `webmgr_owner` says whose lord-web it is (`ui/webbadge.c`, `tests/webdock_test.c`). A
 bus name is never reused, so a sender checked once stays that app and profile until it leaves the bus; one that
@@ -1215,17 +1215,17 @@ too; the Dock's window list shows each profile's own count. Settings → Web App
 
 notifyd (`hw/notifyd.c`) asks lord-server whose process sent a Notify (`notifyd_set_web_of_pid` → `webmgr_owner`):
 only for a lord-web it adds `webApp` and `webProfile` to the event, and the `app_icon` it sent as `appIcon`.
-`suppress-sound` is passed on for every app. The shell then files the notification under `lordos-web.<app>` (one row
+`suppress-sound` is passed on for every app. The shell then files the notification under `murrayos-web.<app>` (one row
 in Settings → Notifications for all the app's profiles, whatever desktop-entry was sent), names it "<app>
 (<profile>)" with more than one profile, and draws the app's icon with the profile's colored dot. It shows the file
-named in `appIcon` only when it is exactly one of that app's icons (`~/.config/lordos/web/icons/<app>.png|svg`, the
-cache's, or the profile's icon below; `webIconPathOk`); anything else gets the icon LordOS knows. The same
+named in `appIcon` only when it is exactly one of that app's icons (`~/.config/murrayos/web/icons/<app>.png|svg`, the
+cache's, or the profile's icon below; `webIconPathOk`); anything else gets the icon MurrayOS knows. The same
 desktop-entry from any other process is a plain Linux app's notification.
 
-Settings → Notifications → an app → Sound: Default, None or one of LordOS's sounds (all synthesized by lord-server,
+Settings → Notifications → an app → Sound: Default, None or one of MurrayOS's sounds (all synthesized by lord-server,
 `sound/snd.c`): the default `notify`, `pop`, `chime`, `ping`, `drop` (`sdk/notifytones.js`; the stored value is
 `true`, `false` or the sound's name, so older settings keep their meaning). For a web app the row shows its
-Notification sound and, when LordOS's sound plays, which one.
+Notification sound and, when MurrayOS's sound plays, which one.
 
 ### Profiles told apart
 
@@ -1235,7 +1235,7 @@ Notification sound and, when LordOS's sound plays, which one.
 - **Icons:** the profile's color as a small dot with its initial on the app's icon (windows, notifications, Settings).
 - **For lord-web's tray icon and notifications:** lord-server writes each colored profile's icon, the app's PNG (the
   site's own when cached, else the registry's) at 64 px with the dot and the initial (A–Z, 0–9; another letter gives
-  the dot alone), as `~/.config/lordos/web/icons/<app>.<profile>.png` (`webicon_profile_write`, 0600, written again
+  the dot alone), as `~/.config/murrayos/web/icons/<app>.<profile>.png` (`webicon_profile_write`, 0600, written again
   when the color or the site's icon changes, removed with the profile or for "none"). lord-web uses it when it is
   there, else the app's icon.
 - **One Dock icon per profile** (Settings → Web Apps, off by default, `settings.webAppPrefs[app].dockPerProfile`):
@@ -1247,7 +1247,7 @@ Notification sound and, when LordOS's sound plays, which one.
 
 ## ✨ AI on a page's selection (since 0.8.9.6.2)
 
-With text selected in a page, LordOS's menu also shows **✨ AI ▸** (Correct, Improve, Make it shorter, Translate to)
+With text selected in a page, MurrayOS's menu also shows **✨ AI ▸** (Correct, Improve, Make it shorter, Translate to)
 when Writing is on and a model is installed ([AI.md](AI.md), "Writing"). It is the shell's, never the page's or
 lord-web's: the `Menu` call carries the whole selection as its last argument (`"(ssasusass)"`), only when the page
 didn't cut it, cleaned by `webai_clean` (`server/src/web/webedit.c`: at most 16,384 characters, no control or bidi
@@ -1266,17 +1266,17 @@ Tests: `build/webapp-test` (`webai_clean`, a fuzz), `webapps_model_test.mjs` (th
 
 lord-web turns on WebKit's own spell checker (`webkit_web_context_set_spell_checking_enabled`; WebKit checks with
 enchant and hunspell's dictionaries) in every text field of the page, underlining misspelled words as the person
-types. The languages come from one small model (`server/src/spellang.h`), the one LordOS's own text fields will share:
+types. The languages come from one small model (`server/src/spellang.h`), the one MurrayOS's own text fields will share:
 the interface language's dictionary (the locale's region first, es_AR for es_AR.UTF-8, then the language's usual
 one, es_ES, pt_BR, en_US…, then any installed region) and English's, only dictionaries that are installed
 (`/usr/share/hunspell/<tag>.dic` with its `.aff`). Without one, spelling stays off and lord-web's log says so. The
-`lordos-web` package recommends `hunspell-en-us`, `hunspell-es` and `hunspell-pt-br`.
+`murrayos-web` package recommends `hunspell-en-us`, `hunspell-es` and `hunspell-pt-br`.
 
-WebKit's suggestions reach LordOS's context menu only on WPEPlatform (2.54): there the page script leaves a right
+WebKit's suggestions reach MurrayOS's context menu only on WPEPlatform (2.54): there the page script leaves a right
 click in a text field to WebKit, which asks for its own menu (the view's `context-menu`); lord-web keeps its spelling
 suggestions (at most five), Ignore Spelling and Learn Spelling (shown as Add to Dictionary, the person's enchant word
 list) and shows nothing of WebKit's. The page script's report and WebKit's request come in either order, so a text
-field's report waits for WebKit's at most 300 ms. A suggestion chosen in LordOS's menu runs WebKit's own item, which
+field's report waits for WebKit's at most 300 ms. A suggestion chosen in MurrayOS's menu runs WebKit's own item, which
 replaces the word. `tests/web_menu_check.c` checks this on the real engine, headless: the suggestions, the word
 replaced after the menu, and the view still taking clicks (WPE 2.48 didn't).
 
@@ -1286,7 +1286,7 @@ Approved by the maintainer on 2026-11-15. For web developers: WebKit's Web Inspe
 person's browser.
 
 - **The switch:** Settings → Web Apps → Developer → *Developer mode*, one switch for every web app, off by default.
-  It is kept in `~/.config/lordos/web/developer.json` as `{"developerMode": true}` (0600), written only by
+  It is kept in `~/.config/murrayos/web/developer.json` as `{"developerMode": true}` (0600), written only by
   `lord.webapps.setDeveloperMode` (the folder is in `fsops_protected`); a missing file, or one that isn't exactly a
   JSON object whose `developerMode` is `true`, is off (`webinspect_parse`). Turning it off ends every window that has
   developer tools on.
@@ -1304,7 +1304,7 @@ person's browser.
   `WEBKIT_INSPECTOR_HTTP_SERVER=<ip>:<port>` (an HTTP server that serves the inspector's own pages, from
   `/usr/share/wpe-webkit-2.0/inspector.gresource`, to any browser, with the page over a WebSocket), read when the first
   web context is made. Port 0 is refused ("Failed to start remote inspector server on 127.0.0.1:0: invalid address").
-  LordOS uses the HTTP one.
+  MurrayOS uses the HTTP one.
 - **How:** `lord.webapps.inspect` (desktop only, not in the broker) → `webmgr_inspect`: refused with
   `webapps.developerOff` while the switch is off; the app and profile must be in the registry; when that profile's
   lord-web runs without developer tools it is ended (as when a profile is removed), then started again as
@@ -1346,7 +1346,7 @@ person's browser.
     `fetch` or WebSocket; a WebSocket isn't bound by CORS, so this check is what stops it);
   - `Sec-Fetch-Site`, when present, is `same-origin` or `none`: a page on another port of this computer is the same
     *site* as the gate for cookies, and its frames and `no-cors` requests carry no `Origin`;
-  - and it carries the cookie `lordos-inspect-<gate port>` with this window's value: 32 random bytes (`getrandom`) in
+  - and it carries the cookie `murrayos-inspect-<gate port>` with this window's value: 32 random bytes (`getrandom`) in
     base64url, compared in constant time.
 
   The only way to get the cookie is the one-time address `http://127.0.0.1:<gate port>/<secret>/`, the one OpenURI is
@@ -1417,7 +1417,7 @@ When the app's own page (an address inside its `scope`) can't load for lack of n
 
 ## The app's log (since 0.8.9.6.2)
 
-Each running app writes `web/<app>-<profile>.log` in the user's log folder (`/var/log/lordos/users/<user>/`, docs/SYSTEM.md
+Each running app writes `web/<app>-<profile>.log` in the user's log folder (`/var/log/murrayos/users/<user>/`, docs/SYSTEM.md
 "Log files"; the Store's probe `web/probe.log`): lord-server's `webmgr.c` opens it as lord-web's stderr and writes a stamped
 `webapps: starting lord-web …` line. Since 2026-11-26 every later line has the same stamp as lord-server's own logs:
 
@@ -1433,7 +1433,7 @@ stderr. `lordlog_stamp_start` (`server/src/lordlog.h`) does it first thing in `m
 is that very file (a terminal is left alone): a `lord-log` child reads a pipe that becomes lord-web's stderr (and so every
 process it starts), cuts a line at 8 KB, appends to the file and keeps the 16 MB cap; it ignores SIGTERM and drains the
 pipe until the last writer is gone, so a crash's last lines are kept. The pipe holds 1 MB, so a writer waits only when the
-disk itself stalls. The Logs app and `lordos-issue` read these lines like any other LordOS log (`sdk/logfile.js`
+disk itself stalls. The Logs app and `murrayos-issue` read these lines like any other MurrayOS log (`sdk/logfile.js`
 `parseLordLog`; an older unstamped line is still shown). Tests: `build/lordlog-test` (`test_stamp`) and
 `tests/logfile_test.mjs`.
 
@@ -1448,7 +1448,7 @@ lord-server's table kept a new process from starting. Now both sides keep watch,
 
 | | lord-server watches each `lord-web` (`ui/webalive.c`) | `lord-web` watches its page (`web/webhang.c`) |
 |---|---|---|
-| Ping | `org.lordos.WebApp1.Ping() → s` on the app's bus name, answered from lord-web's main loop (`"ok"`, or `"page"` while a page ping is late) | `"0"` evaluated in a script world of lord-web's own (`lordos-watch`; the page's globals are never touched), answered by the web process's main thread |
+| Ping | `org.murrayos.WebApp1.Ping() → s` on the app's bus name, answered from lord-web's main loop (`"ok"`, or `"page"` while a page ping is late) | `"0"` evaluated in a script world of lord-web's own (`murrayos-watch`; the page's globals are never touched), answered by the web process's main thread |
 | Every | 15 s | 15 s |
 | A miss | no answer in 10 s; two in a row are a hang | no answer in 15 s; two in a row are a hang |
 | At once | when the person asks for the app while it runs (launcher, Dock: `lord.webapps.launch` answering `running`): one ping, 5 s | when the window is shown (`Show`, the tray) and when WebKit says the page stopped responding (`is-web-process-responsive`): one ping, 8 s |

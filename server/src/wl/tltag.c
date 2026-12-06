@@ -1,7 +1,7 @@
 /* tltag.c — xdg-toplevel-tag-v1: an app names each kind of window it opens (docs/WAYLAND.md, "Window tags").
  *
  * set_toplevel_tag gives a window an untranslated tag ("main window", "preferences", "e-mail composer"),
- * set_toplevel_description a translated description of it. LordOS keeps both per window and the shell uses the tag
+ * set_toplevel_description a translated description of it. MurrayOS keeps both per window and the shell uses the tag
  * to key where it remembers that window (sdk/windowmemory.js: an app's windows with different tags each reopen in
  * their own place, instead of every window of the app taking the last one's), and the description as the window's
  * name while it has no title. Both are the app's own words: kept only as text, cut to a whole character

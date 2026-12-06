@@ -4,9 +4,9 @@
  *   assets/fw/blocklists.json        the curated catalog (our own asset: id, topic, url, format,
  *                                    licence, source); every entry's licence was checked before it
  *                                    went in
- *   ~/.config/lordos/fwlists.json    which ones are on, and the custom lists (https URLs)
- *   ~/.cache/lordos/fwlists/<id>.txt the normalized download of each list, and <id>.json its state
- *   ~/.config/lordos/fwlists.txt     every enabled list compiled (fw/fwlists.h); lord-netperm reads it
+ *   ~/.config/murrayos/fwlists.json    which ones are on, and the custom lists (https URLs)
+ *   ~/.cache/murrayos/fwlists/<id>.txt the normalized download of each list, and <id>.json its state
+ *   ~/.config/murrayos/fwlists.txt     every enabled list compiled (fw/fwlists.h); lord-netperm reads it
  *
  * All three user files are written only here (fsops_protected). The work (downloading through
  * lord-fetch and compiling) runs on its own thread: the screen never waits. When it ends,
@@ -24,7 +24,7 @@
 #define FWS_URL_MAX     400
 #define FWS_STALE_S     (20 * 3600)     /* "daily": older than this is downloaded again */
 
-/* home: the user's real home folder; assets: LordOS's assets folder; bindir: where lord-fetch is. */
+/* home: the user's real home folder; assets: MurrayOS's assets folder; bindir: where lord-fetch is. */
 int   fws_init(const char *home, const char *assets, const char *bindir);
 /* {"catalog":[…],"custom":[…],"enabled":[…],"state":{id:{…}},"busy":bool,"domains":N,"nets":N} (malloc'd) */
 char *fws_json(void);

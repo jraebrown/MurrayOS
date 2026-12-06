@@ -6,7 +6,7 @@
 # btrfs-progs and xfsprogs packages: installed, or unpacked with `apt-get download` + `dpkg -x` into MKFS_ROOT together
 # with the libraries they need that aren't installed (libinih1, liburcu8t64): mkfs then runs with MKFS_ROOT's library folders.
 #   bash tools/vm/e2e/machines/storage-fs.sh [btrfs] [btrfs-zstd] [xfs]      (from the repository; ~15 min)
-# The work folder (images, mount points, figures) is a fresh private one (mktemp -d /var/tmp/lordos-m100-fs.XXXXXX), or
+# The work folder (images, mount points, figures) is a fresh private one (mktemp -d /var/tmp/murrayos-m100-fs.XXXXXX), or
 # MH_FS_WORK if that is an existing folder of this user and not a link: never a fixed name in /var/tmp that another user
 # could make first and swap the image root mounts. Mounted nosuid,nodev all the same.
 set -u
@@ -15,7 +15,7 @@ if [ -n "${MH_FS_WORK:-}" ]; then
     [ -d "$MH_FS_WORK" ] && [ -O "$MH_FS_WORK" ] && [ ! -L "$MH_FS_WORK" ] || { echo "FAIL: $MH_FS_WORK must be an existing folder of this user, not a link"; exit 1; }
     W=$MH_FS_WORK
 else
-    W=$(mktemp -d /var/tmp/lordos-m100-fs.XXXXXX) || exit 1
+    W=$(mktemp -d /var/tmp/murrayos-m100-fs.XXXXXX) || exit 1
 fi
 chmod 700 "$W" || exit 1
 X=${MKFS_ROOT:-}

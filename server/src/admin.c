@@ -1,4 +1,4 @@
-/* admin.c — minimal privileged helper of LordOS (like polkit in GNOME, but with a closed
+/* admin.c — minimal privileged helper of MurrayOS (like polkit in GNOME, but with a closed
  * list of actions).
  *
  * lord-server starts as root (to open DRM and evdev) and drops privileges right away.
@@ -513,11 +513,11 @@ static void act_locale_gen(const char *name) {
     if (!mem) { admin_err("sys.outOfMemory", NULL); return; }
     if (!found) fprintf(mem, "%s\n", want);
     fclose(mem);
-    int fd = open("/etc/locale.gen.lordos", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    int fd = open("/etc/locale.gen.murrayos", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
     int ok = fd >= 0 && write(fd, buf, len) == (ssize_t)len;
     if (fd >= 0) ok = close(fd) == 0 && ok;
     free(buf);
-    if (!ok || rename("/etc/locale.gen.lordos", "/etc/locale.gen")) { admin_err("sys.writeFailed", "path", "/etc/locale.gen", NULL); return; }
+    if (!ok || rename("/etc/locale.gen.murrayos", "/etc/locale.gen")) { admin_err("sys.writeFailed", "path", "/etc/locale.gen", NULL); return; }
     const char *const argv[] = { "/usr/sbin/locale-gen", NULL };
     int r = admin_run(argv);
     if (r == 0) admin_ok("locale.generated", "name", name, NULL);
@@ -527,11 +527,11 @@ static void act_locale_gen(const char *name) {
 static void act_system_locale(const char *name) {
     if (!supported_locale(name) && strcmp(name, "C.UTF-8")) { admin_err("locale.unsupported", "name", name, NULL); return; }
     if (!locale_generated(name)) { admin_err("locale.notGenerated", "name", name, NULL); return; }
-    int fd = open("/etc/default/locale.lordos", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    int fd = open("/etc/default/locale.murrayos", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
     if (fd < 0) { admin_err("sys.writeFailed", "path", "/etc/default/locale", NULL); return; }
     dprintf(fd, "LANG=%s\n", name);
     close(fd);
-    if (rename("/etc/default/locale.lordos", "/etc/default/locale")) { admin_err("sys.writeFailed", "path", "/etc/default/locale", NULL); return; }
+    if (rename("/etc/default/locale.murrayos", "/etc/default/locale")) { admin_err("sys.writeFailed", "path", "/etc/default/locale", NULL); return; }
     admin_ok("locale.systemSet", "name", name, NULL);
 }
 
@@ -546,8 +546,8 @@ static void act_timezone(const char *zone) {
     const char *const argv[] = { "/usr/bin/timedatectl", "set-timezone", zone, NULL };
     if (access(argv[0], X_OK) == 0 && admin_run(argv) == 0) { admin_ok("tz.set", "zone", zone, NULL); return; }
     /* without systemd: the /etc/localtime link and /etc/timezone, like dpkg-reconfigure */
-    unlink("/etc/localtime.lordos");
-    if (symlink(path, "/etc/localtime.lordos") || rename("/etc/localtime.lordos", "/etc/localtime")) { admin_err("sys.writeFailed", "path", "/etc/localtime", NULL); return; }
+    unlink("/etc/localtime.murrayos");
+    if (symlink(path, "/etc/localtime.murrayos") || rename("/etc/localtime.murrayos", "/etc/localtime")) { admin_err("sys.writeFailed", "path", "/etc/localtime", NULL); return; }
     FILE *f = fopen("/etc/timezone", "w");
     if (f) { fprintf(f, "%s\n", zone); fclose(f); }
     admin_ok("tz.set", "zone", zone, NULL);
@@ -690,15 +690,15 @@ static size_t find_action(const char *name) {
  *
  * The network doesn't belong to a session: lord-netd brings it up, a small root process that
  * lord-sessiond starts and supervises at boot (before anyone logs in). It serves only the net-*
- * actions of this same table, on /run/lordos/netd.sock (0600, root only: the sessions' helpers).
+ * actions of this same table, on /run/murrayos/netd.sock (0600, root only: the sessions' helpers).
  * Each helper introduces itself with "HELLO <user>" and lord-netd works out again whether that
  * user is an administrator. Replies go to the helper that asked; events (id 0) go to all of them.
  * The resident processes (DHCP, wpa_supplicant, VPN) are lord-netd's children, so they outlive
  * sessions logging in and out. Without lord-netd (a standalone lord-server, in development) the
  * session's helper runs the network itself, as before. */
-#define NETD_SOCK  "/run/lordos/netd.sock"
-#define NETD_MARK  "/run/lordos/netd.enabled"     /* created by lord-sessiond when it starts lord-netd */
-#define NETD_VPNS  "/run/lordos/netd-vpns"        /* VPNs that are up: restored if lord-netd restarts */
+#define NETD_SOCK  "/run/murrayos/netd.sock"
+#define NETD_MARK  "/run/murrayos/netd.enabled"     /* created by lord-sessiond when it starts lord-netd */
+#define NETD_VPNS  "/run/murrayos/netd-vpns"        /* VPNs that are up: restored if lord-netd restarts */
 
 /* session helper side */
 static int netd_fd = -1;
@@ -799,9 +799,9 @@ static void helper(int fd, const char *user) {
     prctl(PR_SET_NAME, "lord-admin");
     prctl(PR_SET_PDEATHSIG, SIGTERM);       /* if lord-server dies, the helper does too */
     signal(SIGPIPE, SIG_IGN);
-    /* its stderr (lord-server's, /dev/null under lord-sessiond) is stamped into /var/log/lordos/admin.log;
+    /* its stderr (lord-server's, /dev/null under lord-sessiond) is stamped into /var/log/murrayos/admin.log;
      * the programs it runs (dpkg, wpa_supplicant, openvpn, pppd, …) inherit it, so their output lands
-     * there too, stamped as "admin" (root's, 0640, and rotated by /etc/logrotate.d/lordos) */
+     * there too, stamped as "admin" (root's, 0640, and rotated by /etc/logrotate.d/murrayos) */
     lordlog_system_start("admin");
     umask(022);
     struct passwd *pw = getpwnam(user);
@@ -827,7 +827,7 @@ static void helper(int fd, const char *user) {
      * it (the socket appears again: inotify, no polling) */
     netd_connect();
     int ino = inotify_init1(IN_CLOEXEC | IN_NONBLOCK);
-    if (ino >= 0 && inotify_add_watch(ino, "/run/lordos", IN_CREATE | IN_MOVED_TO) < 0) { close(ino); ino = -1; }
+    if (ino >= 0 && inotify_add_watch(ino, "/run/murrayos", IN_CREATE | IN_MOVED_TO) < 0) { close(ino); ino = -1; }
 
     for (;;) {
         struct pollfd pfd[MAX_KIDS + 3];
@@ -969,11 +969,11 @@ int admin_netd_serve(void) {
     signal(SIGPIPE, SIG_IGN);
     umask(022);
     prctl(PR_SET_NAME, "lord-netd");
-    mkdir("/run/lordos", 0755);
+    mkdir("/run/murrayos", 0755);
     /* only one: if one is already running (it outlived a lord-sessiond restart), this one exits */
-    int lk = open("/run/lordos/netd.lock", O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+    int lk = open("/run/murrayos/netd.lock", O_RDWR | O_CREAT | O_CLOEXEC, 0600);
     if (lk < 0 || flock(lk, LOCK_EX | LOCK_NB)) { fprintf(stderr, "lord-netd: another instance is already running\n"); return 3; }
-    FILE *pf = fopen("/run/lordos/netd.pid", "w");
+    FILE *pf = fopen("/run/murrayos/netd.pid", "w");
     if (pf) { fprintf(pf, "%d\n", (int)getpid()); fclose(pf); }
     for (int i = 0; i < NETD_MAX_CLIENTS; i++) clients[i].fd = -1;
 

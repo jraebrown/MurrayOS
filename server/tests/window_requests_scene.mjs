@@ -7,8 +7,8 @@
 // chose reaches lord-server; the tiling switch takes the layouts out of the Window menu and the theme's own title bar
 // menu. Prints "ok <name>" or "FAIL <name> <detail>".
 const React = (await import('react')).default;
-const rt = await import('@lordos/runtime');
-const sdk = await import('@lordos/sdk');
+const rt = await import('@murrayos/runtime');
+const sdk = await import('@murrayos/sdk');
 const { startModDrag } = await import('../../sdk/moddrag.js');
 const theme = globalThis.__themeUnderTest;
 if (theme === 'default') await import('../../themes/default/index.jsx');
@@ -32,7 +32,7 @@ lord.wm = {
   dragModifier: (m) => { mods.push(m); return true; },
 };
 
-const D = { id: 1, name: 'LordOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
+const D = { id: 1, name: 'MurrayOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
 lord.screen.displays = [D]; lord.screen.width = 1920; lord.screen.height = 1080; globalThis.__lordScreen();
 sdk.settings.set({ welcomeShown: true });
 rt.render(React.createElement(() => globalThis.__shellElement));

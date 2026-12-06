@@ -71,7 +71,7 @@ typedef struct { int fd, ro; uint8_t *map; CastLayout l; uint32_t w, h; } Ring;
 static int ring_new(Ring *r, uint32_t w, uint32_t h) {
     memset(r, 0, sizeof *r);
     if (cast_layout(w, h, &r->l)) return -1;
-    r->fd = memfd_create("lordos-cast", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    r->fd = memfd_create("murrayos-cast", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (r->fd < 0 || ftruncate(r->fd, (off_t)r->l.total)) return -1;
     fcntl(r->fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL);
     r->map = mmap(NULL, (size_t)r->l.total, PROT_READ | PROT_WRITE, MAP_SHARED, r->fd, 0);
@@ -230,7 +230,7 @@ static void mgr_global(void *data, uint32_t id, uint32_t perms, const char *type
     if (getenv("CAST_DEBUG")) for (uint32_t k = 0; k < props->n_items; k++) printf("  node %u: %s = %s\n", id, props->items[k].key, props->items[k].value);
     const char *mc = spa_dict_lookup(props, PW_KEY_MEDIA_CLASS), *role = spa_dict_lookup(props, PW_KEY_MEDIA_ROLE),
                *name = spa_dict_lookup(props, PW_KEY_NODE_NAME);
-    if (mc && !strcmp(mc, "Video/Source") && role && !strcmp(role, "Screen") && name && !strncmp(name, "lordos-screencast-", 18)) node_is_screen = (int)id;
+    if (mc && !strcmp(mc, "Video/Source") && role && !strcmp(role, "Screen") && name && !strncmp(name, "murrayos-screencast-", 18)) node_is_screen = (int)id;
 }
 static const struct pw_registry_events mgr_reg_events = { PW_VERSION_REGISTRY_EVENTS, .global = mgr_global };
 static void link_nodes(uint32_t out, uint32_t in) {
@@ -357,7 +357,7 @@ int main(int argc, char **argv) {
     CHECK(node_id != 0 && !got_fail);
     printf("  node %u\n", node_id);
     for (int i = 0; i < 20 && node_is_screen != (int)node_id; i++) pw_loop_iterate(lp, 20);
-    CHECK(node_is_screen == (int)node_id);      /* a Video/Source with media.role Screen, named lordos-screencast-0 */
+    CHECK(node_is_screen == (int)node_id);      /* a Video/Source with media.role Screen, named murrayos-screencast-0 */
 
     /* the app's connection, restricted to the stream */
     int cfd = pw_connect();

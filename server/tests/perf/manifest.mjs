@@ -11,4 +11,4 @@ const files = [...codeFiles(root), extra].sort((a, b) => Buffer.compare(Buffer.f
   return `    { "path": ${JSON.stringify(rel)}, "size": ${data.length}, "sha256": "${createHash('sha256').update(data).digest('hex')}" }`;
 });
 fs.writeFileSync(path.join(root, 'code-manifest.json'),
-  `{\n  "format": 1,\n  "kind": "lordos-system-code",\n  "version": ${JSON.stringify(version)},\n  "files": [\n${files.join(',\n')}\n  ]\n}\n`);
+  `{\n  "format": 1,\n  "kind": "murrayos-system-code",\n  "version": ${JSON.stringify(version)},\n  "files": [\n${files.join(',\n')}\n  ]\n}\n`);

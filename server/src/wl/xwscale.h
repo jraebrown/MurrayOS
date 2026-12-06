@@ -1,10 +1,10 @@
 /* xwscale.h — the size of an X pixel, for X11 apps on HiDPI displays (xwscale.c).
  *
- * As in KWin's "apps scale themselves": while Xwayland runs, X's coordinates are LordOS's logical
+ * As in KWin's "apps scale themselves": while Xwayland runs, X's coordinates are MurrayOS's logical
  * pixels times one scale, the largest of the displays when Xwayland started. An X11 window then
  * draws one X pixel per device pixel on that display (sharp), and the apps are told to draw larger
  * through Xft.dpi in the root window's RESOURCE_MANAGER (96 × scale). With the setting "scaled by
- * LordOS" (or every display at 100 %) the scale is 100: an X pixel is a logical pixel and LordOS
+ * MurrayOS" (or every display at 100 %) the scale is 100: an X pixel is a logical pixel and MurrayOS
  * enlarges the window (the right size, blurry). Everything here is pure; wl.c converts what it sends
  * Xwayland and receives from it, xwm.c what goes through the X protocol. docs/WAYLAND.md, "HiDPI". */
 #ifndef LORD_XWSCALE_H

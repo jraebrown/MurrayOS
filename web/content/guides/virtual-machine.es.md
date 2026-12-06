@@ -1,4 +1,4 @@
-LordOS viene como una máquina virtual lista para amd64: `lordos-<versión>-amd64.ova`. Ya está instalada, así que no hay instalador: la abrís en tu hipervisor, la arrancás y creás tu cuenta.
+MurrayOS viene como una máquina virtual lista para amd64: `murrayos-<versión>-amd64.ova`. Ya está instalada, así que no hay instalador: la abrís en tu hipervisor, la arrancás y creás tu cuenta.
 
 ## Qué necesitás
 
@@ -11,7 +11,7 @@ Todos los números de cada imagen están en [Requisitos del sistema](/es/require
 
 ## 1. Descargala y comprobala
 
-Descargá `lordos-<versión>-amd64.ova`, `SHA256SUMS` y `SHA256SUMS.sig` de la [última versión](https://github.com/lordbasex/LordOS/releases). En la carpeta con los archivos:
+Descargá `murrayos-<versión>-amd64.ova`, `SHA256SUMS` y `SHA256SUMS.sig` de la [última versión](https://github.com/jraebrown/MurrayOS/releases). En la carpeta con los archivos:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing
@@ -43,9 +43,9 @@ En **VMware Workstation**: Archivo → Abrir, elegí el `.ova`. Si VMware dice q
 
 ## 3. Creá tu cuenta
 
-Arrancá la máquina. Se abre sola **Configurar LordOS** (en las capturas, en inglés):
+Arrancá la máquina. Se abre sola **Configurar MurrayOS** (en las capturas, en inglés):
 
-![Configurar LordOS en el primer arranque](docs/vm/virtualbox-welcome.png "El primer arranque: se abre sola la configuración")
+![Configurar MurrayOS en el primer arranque](docs/vm/virtualbox-welcome.png "El primer arranque: se abre sola la configuración")
 
 1. **Idioma y región** y **Teclado**.
 2. **Usuario**: tu nombre, el nombre de usuario, la contraseña y el nombre de la computadora.
@@ -78,4 +78,4 @@ Con la máquina apagada, en su configuración:
 - **Pantalla negra o ventana chica:** revisá el controlador de pantalla (arriba) y dale a la máquina al menos 4 GB de memoria.
 - **Va lenta:** fijate que tenga 4 CPU o más y que la virtualización por hardware esté activada en el firmware de la computadora.
 
-Para reportar un error, corré `lordos-issue` en la Terminal de la máquina y adjuntá el archivo que escribe al [issue](https://github.com/lordbasex/LordOS/issues).
+Para reportar un error, corré `murrayos-issue` en la Terminal de la máquina y adjuntá el archivo que escribe al [issue](https://github.com/jraebrown/MurrayOS/issues).

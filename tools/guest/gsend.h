@@ -1,7 +1,7 @@
-/* gsend.h — lordos-guest 10 (docs/VIRTUALIZATION.md 6.21): "Send to LordOS", files from this guest to the host.
+/* gsend.h — murrayos-guest 10 (docs/VIRTUALIZATION.md 6.21): "Send to MurrayOS", files from this guest to the host.
  *
- * A program of the person's (`lordos-guest --send-to-host FILE…`, which the file manager's "Send to LordOS" entry runs)
- * hands the helper a file's absolute path over $XDG_RUNTIME_DIR/lordos-guest.sock (gshell.c: same uid only); the helper
+ * A program of the person's (`murrayos-guest --send-to-host FILE…`, which the file manager's "Send to MurrayOS" entry runs)
+ * hands the helper a file's absolute path over $XDG_RUNTIME_DIR/murrayos-guest.sock (gshell.c: same uid only); the helper
  * queues it (at most GSEND_QUEUE) and sends one file at a time with vmagent.h's AGK_SEND_* frames: an offer with its size,
  * name and a resume key (the SHA-256 of its path, device, inode, size and change time), then, once the host took it, the
  * data from where the host says (a resume: only when this file's first bytes have the SHA-256 the host has), never more
@@ -9,8 +9,8 @@
  * following a link and must be regular files of this person's. The host decides where they go: its quarantine folder for
  * this machine. "Not now" (another file, no window there) and "later" keep a file queued and offer it again every 5 s, for
  * at most 10 minutes; a lost port offers it again at the next hello. */
-#ifndef LORDOS_GUEST_GSEND_H
-#define LORDOS_GUEST_GSEND_H
+#ifndef MURRAYOS_GUEST_GSEND_H
+#define MURRAYOS_GUEST_GSEND_H
 
 #include <stdint.h>
 
@@ -27,7 +27,7 @@ void gsend_host(int port, int takes);
  * frame) */
 int gsend_pump(int port);
 void gsend_port_lost(void);
-/* the command line: lordos-guest --send-to-host FILE…: the exit status (0 queued, 1 not connected, 2 a file refused, 3 this
+/* the command line: murrayos-guest --send-to-host FILE…: the exit status (0 queued, 1 not connected, 2 a file refused, 3 this
  * machine doesn't take files) */
 int gsend_cli(int argc, char **argv);
 

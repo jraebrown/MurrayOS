@@ -1,9 +1,9 @@
 // flathubmodel.js — the Store's Flathub section as plain data (docs/FLATPAK.md, phase 1 step 5): an app's declared
 // permissions from `flatpak remote-info --show-metadata` (lord.flatpak.start('info', ref)) in plain language with what
-// LordOS changes, the catalog
+// MurrayOS changes, the catalog
 // filtered (verified only unless the setting shows the rest), the installed list (`flatpak list`) and the progress of a
 // job. Only for showing: how a Flatpak app is launched never reads its metadata (server/src/fpak.c fpak_argv sets the
-// never-granted options and LordOS's restrictions whatever the app declares).
+// never-granted options and MurrayOS's restrictions whatever the app declares).
 //
 // Tested by server/tests/flathub_model_test.mjs.
 
@@ -16,7 +16,7 @@ export const branchOk = (b) => typeof b === 'string' && /^[A-Za-z0-9._-]{1,64}$/
 export const refOf = (id, branch = 'stable') => (idOk(id) && branchOk(branch) ? `app/${id}/${ARCH}/${branch}` : null);
 
 // The metadata key file (lines as the command printed them) → { runtime, base, context, session, system }; groups and
-// keys LordOS doesn't show are skipped. Lists are split on ';' with the empty ends dropped.
+// keys MurrayOS doesn't show are skipped. Lists are split on ';' with the empty ends dropped.
 export function parseMetadata(lines) {
   const out = { runtime: '', base: '', command: '', context: { shared: [], sockets: [], devices: [], features: [], filesystems: [] }, session: {}, system: {} };
   let group = '';
@@ -41,8 +41,8 @@ export function parseMetadata(lines) {
   return out;
 }
 
-// Session bus names LordOS never lets a Flatpak app reach (fpak.c never_talk) and the ones it always may (talk_only);
-// the rest of the declared names are "other apps". org.freedesktop.portal.Flatpak is LordOS's own Spawn (sub-sandboxes
+// Session bus names MurrayOS never lets a Flatpak app reach (fpak.c never_talk) and the ones it always may (talk_only);
+// the rest of the declared names are "other apps". org.freedesktop.portal.Flatpak is MurrayOS's own Spawn (sub-sandboxes
 // of the same app, E9): a portal like the others, never a way out of the sandbox.
 const NEVER_TALK = {
   'org.freedesktop.Flatpak': 'spawn', 'org.freedesktop.systemd1': 'systemd', 'org.freedesktop.secrets': 'secrets',
@@ -51,8 +51,8 @@ const QUIET_TALK = ['org.freedesktop.Notifications', 'org.kde.StatusNotifierWatc
 const quiet = (name) => QUIET_TALK.includes(name) || name.startsWith('org.freedesktop.portal.');
 
 // What the app declares, row by row: { perm, args, change, level }. perm and change are keys under "flathub.perm." and
-// "flathub.change." (change null when LordOS changes nothing); level 'never' (declared, and LordOS removes it: the app
-// may not work), 'limited' (LordOS narrows it) or 'info'.
+// "flathub.change." (change null when MurrayOS changes nothing); level 'never' (declared, and MurrayOS removes it: the app
+// may not work), 'limited' (MurrayOS narrows it) or 'info'.
 export function permissionRows(meta) {
   if (!meta) return [];
   const rows = [];
@@ -103,9 +103,9 @@ export function permissionRows(meta) {
 
 // How the app shows its windows, from the sockets it declares, by Flatpak's own rule (1.16, Debian 13's:
 // common/flatpak-run-sockets.c, `allow_x11 = !has_wayland` when fallback-x11 is set): 'wayland' (Wayland only),
-// 'waylandFallback' (wayland and fallback-x11: X11 only when it gets no Wayland, and LordOS always gives it, so Wayland;
+// 'waylandFallback' (wayland and fallback-x11: X11 only when it gets no Wayland, and MurrayOS always gives it, so Wayland;
 // a declared x11 is ignored then too), 'both' (wayland and x11: it gets both and its toolkit chooses), 'x11' (X11 only,
-// or fallback-x11 without wayland: through Xwayland in LordOS) or 'none' (neither); null without metadata.
+// or fallback-x11 without wayland: through Xwayland in MurrayOS) or 'none' (neither); null without metadata.
 // The keys are under "flathub.display.".
 export function displayOf(meta) {
   if (!meta || !meta.context) return null;
@@ -133,7 +133,7 @@ export function toolkitOf(meta) {
   return { kind, runtime: id, version: rt[2] || '' };
 }
 
-// The catalog language from LordOS's ('zh-Hant' → AppStream's 'zh_TW'); lord.flatpak.loadCatalog takes [A-Za-z0-9_-].
+// The catalog language from MurrayOS's ('zh-Hant' → AppStream's 'zh_TW'); lord.flatpak.loadCatalog takes [A-Za-z0-9_-].
 export function catalogLang(lang) {
   const l = String(lang || 'en');
   if (l === 'zh-Hant') return 'zh_TW';
@@ -207,7 +207,7 @@ export const appstreamStale = (at, now) => !(at > 0) || now - at > APPSTREAM_EVE
 export const prefsOf = (s) => ({ on: !!(s && s.on), showAll: !!(s && s.showAll), appstreamAt: (s && Number(s.appstreamAt)) || 0,
   rankings: !(s && s.rankings === false) });
 
-// A note on an app's page about how it works in LordOS (the Flathub compatibility run, 2026-11-22): a key under
+// A note on an app's page about how it works in MurrayOS (the Flathub compatibility run, 2026-11-22): a key under
 // "flathub.note.", or null. OBS Studio: the home folder is read-only in a Flatpak app's view (docs/FLATPAK.md, E2), so
 // recordings can only go to the person's folders; OBS's Flatpak asks for Videos, where they go.
 const NOTES = { 'com.obsproject.Studio': 'obsVideos' };

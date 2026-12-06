@@ -94,7 +94,7 @@ static char last_error[1024];
 
 /* (security scan 0.8.9.6.2, F8) In a community session a theme's text reaches the log only cleaned and prefixed:
  * its lord.log and console lines, and an exception's message and stack (whatever realm threw: a theme's Error can
- * travel through LordOS's code), every line on its own with control characters neutralised (logclean.h), so no
+ * travel through MurrayOS's code), every line on its own with control characters neutralised (logclean.h), so no
  * line it writes can pass for another subsystem's. With the theme's code on the stack or in its realm the prefix
  * is "js: theme <id>: ". */
 static char community_id[32];
@@ -193,7 +193,7 @@ void js_stall_note(const char *kind, const char *what, double ms) {
 }
 
 /* QuickJS's interrupt handler: the first time a timed entry passes the limit, the JS stack (its innermost frames,
- * file names cut to their base name). Read straight from QuickJS's frames (JS_GetStackText, a LordOS patch): the
+ * file names cut to their base name). Read straight from QuickJS's frames (JS_GetStackText, a MurrayOS patch): the
  * handler runs at any point of the interpreter (a loop's back edge, the entry of a call, inside a regex), and it
  * used to evaluate "new Error().stack" there, which compiled and ran JavaScript and made objects mid-instruction
  * once a second in a session with slow ticks. */
@@ -541,7 +541,7 @@ static JSValue f_set_prop(JSContext *c, JSValueConst this_val, int argc, JSValue
             int svg = !num && !strncmp(src, "svg:", 4);
             size_t sl = strlen(src);
             if (svg) {
-                /* "svg:<px>:<hex>:asset:<path>": an icon of LordOS's own assets, tinted like a symbolic one (Machines'
+                /* "svg:<px>:<hex>:asset:<path>": an icon of MurrayOS's own assets, tinted like a symbolic one (Machines'
                  * sidebar and toolbar glyphs); never "..", never outside the assets folder */
                 const char *as = strstr(src, ":asset:");
                 char spec[2300];
@@ -901,7 +901,7 @@ static JSValue call_hot(int which, int argc, JSValueConst *argv) {
     return r;
 }
 
-/* Reads a bundle of LordOS's own code through the verified-code check (sec/codesig.c): the bytes
+/* Reads a bundle of MurrayOS's own code through the verified-code check (sec/codesig.c): the bytes
  * returned are exactly the ones that were hashed. NULL (and *refused = 1) if it was refused. */
 static char *load_code(const char *path, size_t *len, int *refused) {
     codesig_init(js_sys_assets());
@@ -986,14 +986,14 @@ static void session_context(void) {
     js_sftp_register(ctx, lord);       /* lord.sftp: the Terminal's Files mode via lord-sftp (docs/TERMINAL.md) */
     js_sql_register(ctx, lord);        /* lord.sql: Databases (MySQL / MariaDB) via lord-sql (docs/DATABASES.md) */
     js_weather_register(ctx, lord);    /* lord.weather: the weather widget's forecasts via lord-fetch (docs/WORKSPACES.md) */
-    js_studio_register(ctx, lord);     /* lord.studio: LordOS Studio's effects (media/mstudio.c, docs/CAMERA-STUDIO-PLAN.md) */
+    js_studio_register(ctx, lord);     /* lord.studio: MurrayOS Studio's effects (media/mstudio.c, docs/CAMERA-STUDIO-PLAN.md) */
     js_webapps_register(ctx, lord);    /* lord.webapps: web apps and their profiles via lord-web (docs/WEBAPPS.md) */
     js_termconf_register(ctx, lord);   /* lord.termconf: the Terminal's configuration file (docs/TERMINAL.md) */
     js_wm_register(ctx, lord);         /* lord.wm: moving and resizing windows in C (grab.c) */
     js_input_register(ctx, lord);      /* lord.input: touchpads and touchscreens (tp/) */
     js_fw_register(ctx, lord);         /* lord.fw: per-app network permissions (lord-netperm, docs/FIREWALL.md) */
     js_disk_register(ctx, lord);       /* lord.disks: disks and partitions (Disks app) */
-    js_imager_register(ctx, lord);     /* lord.imager: LordOS Imager (docs/IMAGER.md) */
+    js_imager_register(ctx, lord);     /* lord.imager: MurrayOS Imager (docs/IMAGER.md) */
     js_backup_register(ctx, lord);     /* lord.backup: Backups (backup/) */
     js_cloud_register(ctx, lord);      /* lord.cloud: Cloud (cloud/, docs/CLOUD.md) */
     js_rdesk_register(ctx, lord);      /* lord.rdesk: the RDP and VNC apps */
@@ -1002,7 +1002,7 @@ static void session_context(void) {
     js_vmcli_register(ctx, lord);      /* lord.vmcli: the machines command's session channel (vm/vmcli.h) */
     js_lan_register(ctx, lord);        /* lord.lan: Files → Network (lan/, docs/FILES.md) */
     js_clean_register(ctx, lord);      /* lord.clean: Cleaner (clean/, docs/CLEANER-ARCHITECTURE.md) */
-    js_logs_register(ctx, lord);       /* lord.logs: journal and LordOS logs (Logs app) */
+    js_logs_register(ctx, lord);       /* lord.logs: journal and MurrayOS logs (Logs app) */
     js_flatpak_register(ctx, lord);    /* lord.flatpak: the Store's Flathub commands (docs/FLATPAK.md, E3) */
     js_help_register(ctx, lord);       /* lord.help (Help) and lord.time.zoneOffset (Clock, tzif.c) */
     js_hw_register(ctx, lord);         /* lord.display/power/bt/mime/timedate (Settings, src/hw) */
@@ -1021,7 +1021,7 @@ static void session_context(void) {
  * package update may have replaced meanwhile (and the manifest that would verify it may not be in use). And the
  * bytes of the theme lord.themes.use asked for, verified when it was asked (js_theme_prepare): a refused theme is
  * known before the running one is discarded, and what runs is what was checked. */
-/* A community theme (js_theme.c): the theme host's bytes (LordOS's own code, through the verified-code check) run in
+/* A community theme (js_theme.c): the theme host's bytes (MurrayOS's own code, through the verified-code check) run in
  * the session's realm, and the theme's own code, read from the per-user folder and checked against the SHA-256 its
  * install record keeps, runs in a second realm with a restricted `lord`. */
 typedef struct { char *code; size_t len; unsigned caps; char id[32]; } Community;
@@ -1031,7 +1031,7 @@ static void community_free(Community *cm) { free(cm->code); memset(cm, 0, sizeof
 
 static void host_path(char *b, size_t n) { snprintf(b, n, "%s/theme-host.bundle.js", js_sys_assets()); }
 
-/* the bytes to run for bundle_path: a bundle of LordOS's own code, or for a community theme the host's (and cm) */
+/* the bytes to run for bundle_path: a bundle of MurrayOS's own code, or for a community theme the host's (and cm) */
 static char *load_theme(const char *bundle_path, size_t *len, int *refused, Community *cm) {
     char id[32], why[256];
     memset(cm, 0, sizeof *cm);
@@ -1092,7 +1092,7 @@ static int start_community(const Community *cm) {
     JS_FreeValue(ctx, glob);
     JS_SetPropertyStr(t, tg, "__lordThemeSdk", JS_GetPropertyStr(ctx, made, "sdk"));
     JS_FreeValue(t, tg);
-    /* from here LordOS's realm is locked down (its built-ins frozen, no code from text): sdk/themeapi.js */
+    /* from here MurrayOS's realm is locked down (its built-ins frozen, no code from text): sdk/themeapi.js */
     JSValue lock = JS_GetPropertyStr(ctx, host, "lockdown");
     JSValue lr = JS_IsFunction(ctx, lock) ? JS_Call(ctx, lock, host, 0, NULL) : js_throw_code(ctx, "theme.noHost", NULL);
     JS_FreeValue(ctx, lock);
@@ -1107,7 +1107,7 @@ static int start_community(const Community *cm) {
     if (r) dump_exception(t);
     JS_FreeValue(t, v);
     drain_jobs();
-    if (!r) {                           /* the shell, started by LordOS's code with the element the theme gave */
+    if (!r) {                           /* the shell, started by MurrayOS's code with the element the theme gave */
         JSValue run = JS_GetPropertyStr(ctx, host, "run");
         JSValue ran = JS_IsFunction(ctx, run) ? JS_Call(ctx, run, host, 0, NULL) : js_throw_code(ctx, "theme.noHost", NULL);
         JS_FreeValue(ctx, run);
@@ -1218,11 +1218,11 @@ static const char recovery_js[] =
     "(function(){\n"
     "const R = globalThis.__lordRecovery || {};\n"
     "const EN = {\n"
-    "  'code.recovery.title': 'This LordOS component was modified and was not loaded',\n"
-    "  'code.recovery.session': 'LordOS checks its own code before running it. A part of the desktop no longer matches the signed copy, so it was not started. Your files were not touched.',\n"
-    "  'code.recovery.greeter': 'LordOS checks its own code before running it. The login screen no longer matches the signed copy, so it was not started. Your files were not touched.',\n"
-    "  'code.recovery.app': 'LordOS checks its own code before running it. This app no longer matches the signed copy, so it was not started.',\n"
-    "  'code.recovery.fix': 'To repair it, reinstall LordOS: sudo apt install --reinstall lordos',\n"
+    "  'code.recovery.title': 'This MurrayOS component was modified and was not loaded',\n"
+    "  'code.recovery.session': 'MurrayOS checks its own code before running it. A part of the desktop no longer matches the signed copy, so it was not started. Your files were not touched.',\n"
+    "  'code.recovery.greeter': 'MurrayOS checks its own code before running it. The login screen no longer matches the signed copy, so it was not started. Your files were not touched.',\n"
+    "  'code.recovery.app': 'MurrayOS checks its own code before running it. This app no longer matches the signed copy, so it was not started.',\n"
+    "  'code.recovery.fix': 'To repair it, reinstall MurrayOS: sudo apt install --reinstall murrayos',\n"
     "  'code.recovery.details': 'Not loaded:',\n"
     "  'code.recovery.logout': 'Log Out',\n"
     "};\n"

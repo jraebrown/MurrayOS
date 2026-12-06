@@ -3,11 +3,11 @@
 // its Stop (docs/PRIVACY.md, "What is captured now"). It replaced the red pill of each screen share and the camera and
 // microphone dots. The logic is sdk/capturemodel.js; what it knows:
 //   - the screen: the screen-sharing API (sdk/share.js), the ScreenCast and Screenshot portals (sdk/screencast.jsx);
-//   - the camera and the microphone LordOS hands out itself: native apps (lord.media) and isolated .lpk apps (the
+//   - the camera and the microphone MurrayOS hands out itself: native apps (lord.media) and isolated .lpk apps (the
 //     broker), brokerDevices in sdk/privacy.js;
 //   - what Linux and Flatpak apps capture through PipeWire, as lord-server's PipeWire guard sees it (linuxCapture);
-//   - the Linux apps reading LordOS Studio's camera device, which lord-server finds itself (studioUse): "Camera via
-//     LordOS Studio (the real camera) · effects on";
+//   - the Linux apps reading MurrayOS Studio's camera device, which lord-server finds itself (studioUse): "Camera via
+//     MurrayOS Studio (the real camera) · effects on";
 //   - what opens a camera itself, which lord-server finds from the kernel (cameraUse): a web app (WebKit's web process
 //     opens the device in its sandbox), a Linux app using V4L2. Shown, with no Turn off.
 //
@@ -17,7 +17,7 @@
 // lord.portal.castShown), and the screen-sharing API's share ends if every indicator leaves. When a window is full screen
 // the bars may be under it, so a small copy of the pill stays in the corner of each display (CaptureCorner).
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, MediaView, screen } from '@lordos/runtime';
+import { View, Text, MediaView, screen } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { useTheme, popupBg } from './theme.js';
 import { t, appName, direction } from './i18n.js';
@@ -38,14 +38,14 @@ import { studioWhat } from './studiomodel.js';
 
 const GREEN = '#30d158';
 
-// lord-server's ids of Linux apps, a running machine ("desktop:lordos-vm-<uuid>"), LordOS's components and LordOS itself
-const isLinuxId = (id) => /^(desktop|flatpak):/.test(id || '') || id === 'lordos' || /^lordos:/.test(id || '');
-const isMachine = (id) => /^desktop:lordos-vm-/.test(id || '');
+// lord-server's ids of Linux apps, a running machine ("desktop:murrayos-vm-<uuid>"), MurrayOS's components and MurrayOS itself
+const isLinuxId = (id) => /^(desktop|flatpak):/.test(id || '') || id === 'murrayos' || /^murrayos:/.test(id || '');
+const isMachine = (id) => /^desktop:murrayos-vm-/.test(id || '');
 const bare = (id) => (String(id || '').startsWith('lpk:') ? String(id).slice(4) : String(id || ''));
-// "studio": LordOS Studio's own preview (sdk/studio.jsx), opened from this panel
+// "studio": MurrayOS Studio's own preview (sdk/studio.jsx), opened from this panel
 const nameOf = (id) => (id === 'studio' ? t('studio.name') : isLinuxId(id) ? castAppName({ who: id }) : appName(getApp(bare(id))) || bare(id));
 // Turn off is a firewall restriction of an app's own: never a machine's scope (Machines' own permission covers its
-// microphone), a LordOS component or LordOS itself
+// microphone), a MurrayOS component or MurrayOS itself
 const restrictable = (id) => /^(desktop|flatpak|lpk):/.test(id || '') && !isMachine(id) && firewall.enforceable(id);
 
 // The rows, live
@@ -172,7 +172,7 @@ function whatText(r) {
 function iconFor(id) {
   if (!id) return null;
   if (isMachine(id)) return getApp('machines')?.Icon || null;
-  if (id === 'lordos' || id.startsWith('lordos:')) { const c = componentOf(id); return c && c.icon ? getApp(c.icon)?.Icon || null : null; }
+  if (id === 'murrayos' || id.startsWith('murrayos:')) { const c = componentOf(id); return c && c.icon ? getApp(c.icon)?.Icon || null : null; }
   if (id.startsWith('desktop:')) return linuxAppFor(id.slice(8))?.Icon || null;
   if (id.startsWith('flatpak:')) { const a = flatpakAppFor(id.slice(8)); return a && a.flatpakId === id.slice(8) ? a.Icon : null; }
   return getApp(bare(id))?.Icon || null;
@@ -185,7 +185,7 @@ function stopScreen(stops) {
   }
 }
 
-// Turn off: the app's own permission for LordOS's camera and microphone (an isolated app loses them at once, a native
+// Turn off: the app's own permission for MurrayOS's camera and microphone (an isolated app loses them at once, a native
 // app's sources close), the firewall's restriction for a Linux app's (lord-server's PipeWire guard closes its streams
 // within a second and keeps them closed)
 function turnOff({ own = '', perms: list = [], app = '', flags = [] }) {
@@ -242,7 +242,7 @@ function Row({ r, th }) {
   );
 }
 
-// a LordOS Studio entry of the panel: its glyph, its name, what it is set to and a "›"
+// a MurrayOS Studio entry of the panel: its glyph, its name, what it is set to and a "›"
 function StudioEntry({ th, glyph, label, detail, onClick }) {
   return (
     <View onClick={onClick} focusable accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 24 }}>
@@ -258,13 +258,13 @@ function MicEntry({ th, onClick }) {
   return <StudioEntry th={th} glyph="mic" label={t('studio.mic')} detail={useMicModeName()} onClick={onClick} />;
 }
 
-// Mic Mode is the default microphone (sdk/studiomodel.js micPlan): it needs LordOS's sound client and a microphone
+// Mic Mode is the default microphone (sdk/studiomodel.js micPlan): it needs MurrayOS's sound client and a microphone
 const hasMic = () => typeof lord !== 'undefined' && !!lord.sound;
 
 function Panel({ rows, th, room, onClose, onStudio, onMic }) {
-  // a program LordOS can't name (the sound system's own processes it can)
+  // a program MurrayOS can't name (the sound system's own processes it can)
   const unknown = rows.some((r) => !r.app && !r.sys && (r.camera || r.mic));
-  // LordOS Studio (docs/CAMERA-STUDIO-PLAN.md 9.1), in this same panel: the camera's effects while an app uses the
+  // MurrayOS Studio (docs/CAMERA-STUDIO-PLAN.md 9.1), in this same panel: the camera's effects while an app uses the
   // camera, Mic Mode while one uses the microphone (both when both)
   const studio = rows.some((r) => r.camera) && studioAvailable();
   const mic = rows.some((r) => r.mic) && hasMic();
@@ -295,7 +295,7 @@ export function PrivacyIndicators({ height = 22 }) {
   const glyph = captureGlyph(rows);
   const btn = useRef(null);
   const open = useStore(openAt) === btn;
-  // the page of the popover: the panel (null), LordOS Studio's 'video' effects or its 'mic' mode
+  // the page of the popover: the panel (null), MurrayOS Studio's 'video' effects or its 'mic' mode
   const [studio, setStudio] = useState(null);
   useEffect(() => { if (!open) setStudio(null); }, [open]);
   const close = () => openAt.set(() => null);
@@ -324,7 +324,7 @@ function Handshake() { useShownHandshake(); return null; }
 
 // Full screen: the bars may be under the window, so the pill stays in the top right corner of each display (no clicks:
 // the window's own). Mounted in the notification layer, above full-screen windows. (0.8.9.6.2) With a community theme
-// it is always there while something captures: LordOS draws it above every layer the theme draws in, whatever the
+// it is always there while something captures: MurrayOS draws it above every layer the theme draws in, whatever the
 // theme shows or hides (sdk/themeapi.js, docs/THEMES-GUIDE.md "Community themes").
 let cornerAlways = false;
 export function captureCornerAlways() { cornerAlways = true; }

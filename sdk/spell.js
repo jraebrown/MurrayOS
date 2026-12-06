@@ -1,4 +1,4 @@
-// spell.js — the spell checker for LordOS's own text fields (docs/SPELLING.md): the languages, the cache of words
+// spell.js — the spell checker for MurrayOS's own text fields (docs/SPELLING.md): the languages, the cache of words
 // already asked about, the person's dictionary and "Ignore", and the batches sent to lord.spell (lord-server, which asks
 // the sandboxed lord-spell helper). The pure part is spellmodel.js.
 //

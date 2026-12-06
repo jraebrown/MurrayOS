@@ -1,7 +1,7 @@
 // Databases — the MySQL and MariaDB client (docs/DATABASES.md). One window holds a tab per open connection and the
 // Connect tab (favorites, Quick Connect, the Sequel Ace / Sequel Pro import); each connection is its own sandboxed
 // lord-sql process. The same app opened with args.console is that connection's Console window.
-import { View, Text, useAppWindow, useStore, wm, sqlPasswords, t as tr, SkinHeader, appName, getApp } from '@lordos/sdk';
+import { View, Text, useAppWindow, useStore, wm, sqlPasswords, t as tr, SkinHeader, appName, getApp } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { usePal, Dot } from './ui.jsx';
 import { store, listen, setActive, closeSession, openSession, sessionOf } from './conn.js';
@@ -14,9 +14,9 @@ import { Workspace, openConsole } from './workspace.jsx';
 import { ConsoleWindow } from './console.jsx';
 import { errText } from './texts.js';
 
-// (0.8.9.6.3) an optional app: lord-sql comes in the lordos-databases package, which a new system doesn't install
-// (docs/PACKAGES.md, "Optional LordOS apps"; manifest "optional"). Without it Databases is out of the launcher and the Dock,
-// search offers its Store page, and opening it shows a notice with Install. The favorites in ~/.config/lordos/databases and
+// (0.8.9.6.3) an optional app: lord-sql comes in the murrayos-databases package, which a new system doesn't install
+// (docs/PACKAGES.md, "Optional MurrayOS apps"; manifest "optional"). Without it Databases is out of the launcher and the Dock,
+// search offers its Store page, and opening it shows a notice with Install. The favorites in ~/.config/murrayos/databases and
 // their passwords in the keyring stay.
 export const available = () => (typeof lord === 'undefined' || !lord.sql || typeof lord.sql.available !== 'function' ? true : !!lord.sql.available());
 

@@ -11,7 +11,7 @@
 //   setCardItems(dk, items) the controls of display dk's empty-activity card (its suggestion, Add window, its quick
 //                           launch), after the bars' own: [] while the card is hidden
 //   cardBarItems()          all of them, display after display
-import { createStore } from '@lordos/sdk';
+import { createStore } from '@murrayos/sdk';
 import { barStep } from './model/activities.js';
 
 export const barFocus = createStore(null);

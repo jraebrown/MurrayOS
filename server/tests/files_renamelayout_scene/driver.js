@@ -4,7 +4,7 @@
 // item itself are, opens the field (F2, and in the icon view the slow second click too) and compares, with screenshots
 // before and while renaming. Lines start with "APP-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

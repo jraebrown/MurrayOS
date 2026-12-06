@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# gen-mascot.py — Lumo, the LordOS mascot: the runtime PNGs the UI draws, made from the 3D masters.
+# gen-mascot.py — Lumo, the MurrayOS mascot: the runtime PNGs the UI draws, made from the 3D masters.
 #
 #   python3 tools/gen-mascot.py                 write assets/mascot/*.png from the 1024 px masters
 #   python3 tools/gen-mascot.py --import DIR    first copy new masters from DIR (lumo-<name>-{512,1024}.png),
@@ -21,7 +21,7 @@
 # and the top of the cape, without the transparent margin, so the face is as big as the box allows.
 #
 # Which file the UI draws for a size and a display scale is decided by sdk/mascot.js (lumoSource); the sizes
-# here are the ones it can choose from. See docs/LORDOS-BRAND.md ("Lumo") and docs/brand/README.md.
+# here are the ones it can choose from. See docs/MURRAYOS-BRAND.md ("Lumo") and docs/brand/README.md.
 # Needs Pillow and NumPy (apt install python3-pil python3-numpy).
 import io, os, sys
 

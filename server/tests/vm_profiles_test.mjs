@@ -53,7 +53,7 @@ eq('default profile id', [P.defaultProfileId(null, []), P.defaultProfileId('game
 
 // ---- reading a profile (the mock "ProfileImport") ----
 const mint = {
-  format: 'lordos-machine-profile/1', name: 'Linux Mint para oficina', author: 'Ana Pérez', color: 'green', script: 'rm -rf ~',
+  format: 'murrayos-machine-profile/1', name: 'Linux Mint para oficina', author: 'Ana Pérez', color: 'green', script: 'rm -rf ~',
   system: { kind: 'linux', suggested: ['mint-22', 'debian', 'nowhere'], image: { id: 'mint-22', name: 'Linux Mint 22.1 Cinnamon', kind: 'linux', install: 'manual',
     url: 'https://mirror.example.org/linuxmint-22.1-cinnamon-64bit.iso', sha256: SHA.toUpperCase(), size: 2900000000, extra: 1,
     signature: { url: 'https://mirror.example.org/sha256sum.txt.gpg', sums: 'https://mirror.example.org/sha256sum.txt', fingerprint: '27DE B156 44C6 B3CF 3BD7  D291 300F 846B A25B AE09' } } },
@@ -79,7 +79,7 @@ const nosha = P.readProfile({ ...mint, system: { kind: 'linux', image: { ...mint
 eq('an image without a SHA-256 is refused', [nosha.image, nosha.imageErrors], [null, ['sha']]);
 const fileImg = P.readProfile({ ...mint, system: { kind: 'linux', image: { ...mint.system.image, source: 'file', path: '/home/ana/x.iso', url: undefined } } }, { host });
 eq('a profile never brings a file of another computer', fileImg.image, null);
-eq('format', P.readProfile({ ...mint, format: 'lordos-machine-profile/2' }).error, 'format');
+eq('format', P.readProfile({ ...mint, format: 'murrayos-machine-profile/2' }).error, 'format');
 eq('not JSON', P.readProfile('{').error, 'json');
 eq('too big', P.readProfile(`{"x":"${'a'.repeat(70000)}"}`).error, 'tooBig');
 eq('no name', P.readProfile({ format: P.PROFILE_FORMAT }).error, 'name');
@@ -90,7 +90,7 @@ eq('gpu dropped where none is set up', [g.profile.resources.gpu, g.adjusted.some
 eq('memory fitted to what machines may use', [g.profile.resources.memoryMb, g.adjusted.some((a) => a.why === 'memory')], [6144, true]);
 eq('disk clamped', g.profile.resources.diskGb, 16384);
 ok('cpus: not a number, the default kept', g.adjusted.some((a) => a.field === 'resources.cpus' && a.why === 'invalid'));
-for (const bad0 of ['/etc', '~/../etc', '~/.config/lordos', '~/a/../../b', '~', '~/', 'Projects', '~/a/.ssh', '~/a\nb']) {
+for (const bad0 of ['/etc', '~/../etc', '~/.config/murrayos', '~/a/../../b', '~', '~/', 'Projects', '~/a/.ssh', '~/a\nb']) {
   const x = P.readProfile({ format: P.PROFILE_FORMAT, name: 'x', integration: { share: { path: bad0, writable: true } } });
   eq(`share ${JSON.stringify(bad0)} refused`, x.profile.integration.share, null);
 }
@@ -268,7 +268,7 @@ const notIhdr = png(10, 10); notIhdr[12] = 0x41;
 eq('IHDR first', S.pngHeader(notIhdr), null);
 const badDepth = png(10, 10); badDepth[24] = 7;
 eq('bit depth', S.pngHeader(badDepth), null);
-eq('logo file', [S.logoFile('/home/ana', SHA), S.logoFile('/home/ana', '../x')], [`/home/ana/.cache/lordos/machines/logos/${SHA}.png`, '']);
+eq('logo file', [S.logoFile('/home/ana', SHA), S.logoFile('/home/ana', '../x')], [`/home/ana/.cache/murrayos/machines/logos/${SHA}.png`, '']);
 eq('Debian has a logo; Ubuntu, Fedora and the other system don\'t', ['debian', 'ubuntu', 'fedora', 'kali', 'windows'].map((id) => !!C.logoEntry(CAT, id, 'amd64')), [true, false, false, false, false]);
 eq('the Debian logo is pinned for both architectures', [C.logoEntry(CAT, 'debian', 'arm64')?.sha, C.logoEntry(CAT, 'debian', 'amd64')?.bytes],
   ['92aad0be9b2be94420cfb6c1daf5985338e402110353b4fa051fb429f4cde2b8', 1444]);

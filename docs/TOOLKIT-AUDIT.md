@@ -1,27 +1,27 @@
-# Toolkit audit (`lordos-testbench --toolkits`)
+# Toolkit audit (`murrayos-testbench --toolkits`)
 
-How well the Linux GUI toolkits work on LordOS's compositor, measured on the person's own machine with a command
-that ships in the `lordos` package. Nobody has to clone the repository: the harnesses are installed in
-`/usr/lib/lordos/toolkit-audit/` and the orchestrator is part of `/usr/bin/lordos-testbench`. The developer-side,
+How well the Linux GUI toolkits work on MurrayOS's compositor, measured on the person's own machine with a command
+that ships in the `murrayos` package. Nobody has to clone the repository: the harnesses are installed in
+`/usr/lib/murrayos/toolkit-audit/` and the orchestrator is part of `/usr/bin/murrayos-testbench`. The developer-side,
 point-by-point protocol scores stay in `tools/wl-conformance.mjs` (docs/WAYLAND.md, "Conformance"); this audit asks
 the other question: what does a real GTK or Qt app see here?
 
 ```sh
-lordos-testbench --toolkits                       # the table, then the matrix of Wayland globals bound
-lordos-testbench --toolkits --json                # the result below, one line
-lordos-testbench --toolkits --only gtk4-wayland,qt6-xcb
-lordos-testbench --toolkits --last                # the saved result, checked and summed up (what lordos-issue adds)
-lordos-testbench --toolkits --show                # slowed down to watch, each check printed as it is decided
-lordos-testbench --toolkits --show --wait         # then "Press Enter to close" (the launcher's Toolkit Audit entry)
-lordos-testbench --frameworks                     # the same, watched in the Test Bench's Frameworks screen
+murrayos-testbench --toolkits                       # the table, then the matrix of Wayland globals bound
+murrayos-testbench --toolkits --json                # the result below, one line
+murrayos-testbench --toolkits --only gtk4-wayland,qt6-xcb
+murrayos-testbench --toolkits --last                # the saved result, checked and summed up (what murrayos-issue adds)
+murrayos-testbench --toolkits --show                # slowed down to watch, each check printed as it is decided
+murrayos-testbench --toolkits --show --wait         # then "Press Enter to close" (the launcher's Toolkit Audit entry)
+murrayos-testbench --frameworks                     # the same, watched in the Test Bench's Frameworks screen
 ```
 
-There is also a launcher entry, **Toolkit Audit** (`lordos-toolkit-audit.desktop`), that runs it in a Terminal
-window, and a desktop action of the Test Bench's entry, **Framework tests** (`lordos-testbench.desktop`, action
+There is also a launcher entry, **Toolkit Audit** (`murrayos-toolkit-audit.desktop`), that runs it in a Terminal
+window, and a desktop action of the Test Bench's entry, **Framework tests** (`murrayos-testbench.desktop`, action
 `frameworks`), that opens the Frameworks screen; System Information opens one or the other for the hardware report
 (below).
 
-Run it inside a LordOS session (it needs the session's Wayland socket and, for the X11 rows, `DISPLAY`). Each
+Run it inside a MurrayOS session (it needs the session's Wayland socket and, for the X11 rows, `DISPLAY`). Each
 harness opens one 600x400 window for a second or two, one after the other, and takes the clipboard for a moment.
 
 ## What it runs
@@ -36,11 +36,11 @@ Nine combinations, in this order:
 | `qt6-wayland`, `qt6-xcb` | `qt6.py` (PyQt6) | `QT_QPA_PLATFORM=wayland` / `xcb` |
 | `x11-xwayland` | `x11.py` (the X11 core protocol by hand, standard library only) | none |
 
-**Shipped with LordOS** (since 0.8.9.6.2, asked for by the maintainer on 2026-11-26). The bindings the
-harnesses need come with LordOS: `python3-gi`, `gir1.2-gtk-3.0`, `gir1.2-gtk-4.0`, `python3-pyqt5`, `python3-pyqt6`,
+**Shipped with MurrayOS** (since 0.8.9.6.2, asked for by the maintainer on 2026-11-26). The bindings the
+harnesses need come with MurrayOS: `python3-gi`, `gir1.2-gtk-3.0`, `gir1.2-gtk-4.0`, `python3-pyqt5`, `python3-pyqt6`,
 `qtwayland5` and `qt6-wayland`, with `qgnomeplatform-qt5` and `qgnomeplatform-qt6` (Qt's platform theme, below). They
 are in the ISO and the Raspberry Pi image (`PKGS_TOOLKITS` in `tools/iso/build.sh` and `tools/rpi/build-img.sh`; every
-one is in trixie for amd64 and arm64) and Recommends of the `lordos` package (`TOOLKITRECS` in `tools/iso/mkdeb.sh`),
+one is in trixie for amd64 and arm64) and Recommends of the `murrayos` package (`TOOLKITRECS` in `tools/iso/mkdeb.sh`),
 so an installed system gets them with the Store's update, which installs the Recommends a new version adds.
 `server/tests/toolkit_pkgs_test.mjs` keeps the three lists in step. The cost, from the trixie index's dependency
 closure without Recommends (how the images install): **+142 MiB installed on the ISO** (51 packages: 126 MiB for the
@@ -49,15 +49,15 @@ on the Raspberry Pi image** (114 packages; it had no GTK 3 or Qt before). The im
 remove a package; a Recommends can be left out): a toolkit whose bindings are missing says **not installed**, and
 nothing is ever installed by the audit. A harness that reports `{"installed": false}` (for example PyQt5 without
 `qtwayland5`'s plugin) is not installed too. `x11.py` needs only Python 3, so it always runs where there is an X
-display. No libX11, python3-xlib or xprop is used: LordOS links no X11 library (docs/ARCHITECTURE.md).
+display. No libX11, python3-xlib or xprop is used: MurrayOS links no X11 library (docs/ARCHITECTURE.md).
 
 **How a harness runs** (`server/src/testbench/tkrun.c`):
 
 - `/usr/bin/python3 -I <harness>` as the person, in its own process group, stdin from `/dev/null`, with no shell.
-  Never as root: `lordos-testbench --toolkits` run with `sudo` or `pkexec` stops with a message.
+  Never as root: `murrayos-testbench --toolkits` run with `sudo` or `pkexec` stops with a message.
 - **Only a harness nobody else could have changed runs.** The folder and the file must not be links and must not
-  be writable by group or others; in `/usr/lib/lordos/toolkit-audit` both must be root's (the package installs the
-  harnesses 0644 in a 0755 folder), and in a development folder (`LORDOS_TOOLKIT_AUDIT_DIR`) root's or the
+  be writable by group or others; in `/usr/lib/murrayos/toolkit-audit` both must be root's (the package installs the
+  harnesses 0644 in a 0755 folder), and in a development folder (`MURRAYOS_TOOLKIT_AUDIT_DIR`) root's or the
   person's. Otherwise the row says the harness is missing.
 - A clean environment: `PATH=/usr/local/bin:/usr/bin:/bin`, `LANG=LC_ALL=C.UTF-8` (so the fatal texts below are
   English), `HOME`, the `XDG_*` folders and session type, `DBUS_SESSION_BUS_ADDRESS` (the theme check reads the
@@ -65,14 +65,14 @@ display. No libX11, python3-xlib or xprop is used: LordOS links no X11 library (
   `WAYLAND_DISPLAY`; without `XAUTHORITY` it uses `$XDG_RUNTIME_DIR/lord-xauth.<n>` when lord-server wrote it), the
   backend variable, `WAYLAND_DEBUG=1`, `GTK_A11Y=none`, `NO_AT_BRIDGE=1` and `PYTHONDONTWRITEBYTECODE=1`, and
   `GSETTINGS_BACKEND=keyfile`, what lord-server gives every app it starts (`ui/portal.c`; the caller's own value only
-  when it is `keyfile`, `dconf` or `memory`). Without it GTK 3 read dconf's defaults instead of LordOS's theme and
+  when it is `keyfile`, `dconf` or `memory`). Without it GTK 3 read dconf's defaults instead of MurrayOS's theme and
   dark mode, and its theme check failed for nothing. Likewise `QT_QPA_PLATFORMTHEME=gnome` (`wl/toolkitenv.h`), or the
   caller's own when it is a plain plugin name (lower-case letters and digits, under 32 bytes). Nothing else from the caller's environment passes (no
   `LD_PRELOAD`, no `PYTHONPATH`, no `GDK_BACKEND` of its own).
 - A harness exits by itself within 5 s (GTK 4's: up to 2.4 s more when its own first frame came later than 1 s, the
   time it spent compiling its shaders on a cold cache). At **8 s** its whole process group is killed. When it exits, whatever it
   left in its group is killed as well. In show mode (below) it exits within 15 s and is killed at **20 s**.
-- `LORDOS_TOOLKIT_AUDIT_DIR` (an absolute folder) replaces `/usr/lib/lordos/toolkit-audit` for development.
+- `MURRAYOS_TOOLKIT_AUDIT_DIR` (an absolute folder) replaces `/usr/lib/murrayos/toolkit-audit` for development.
 
 **No test hooks.** The compositor runs as it always does. The harness checks what it can see from the inside, and
 the orchestrator reads two streams:
@@ -102,7 +102,7 @@ the orchestrator reads two streams:
 Asked for by the maintainer: when the audit runs from the native interface, the person sees the tests happen.
 
 **The harness.** `--show` (the orchestrator passes it as the harness's last argument, a fixed word) or
-`LORDOS_TOOLKIT_AUDIT_SHOW=1` (by hand; the orchestrator's clean environment never passes it) slows every harness
+`MURRAYOS_TOOLKIT_AUDIT_SHOW=1` (by hand; the orchestrator's clean environment never passes it) slows every harness
 down so a person can follow it:
 
 - the menu, the combo list and the tooltip stay open about 0.9 s after they mapped; the clipboard and drag steps
@@ -122,8 +122,8 @@ fast mode** (only the `ms` of the text and fullscreen checks may include the typ
 **Progress lines.** Before its JSON line, a harness in show mode prints on stdout, as it goes:
 
 ```
-#lordos-ta step menu                 the step on screen now
-#lordos-ta check menu pass           a check just decided: pass, fail or skip
+#murrayos-ta step menu                 the step on screen now
+#murrayos-ta check menu pass           a check just decided: pass, fail or skip
 ```
 
 The orchestrator reads them as untrusted input (`tk_progress_parse`, `tk_progress_feed` in
@@ -134,10 +134,10 @@ extra spaces, and any longer line, even one whose end looks valid. Only indexes 
 lines per run. They only animate the screen: the result still comes from the JSON line, read and scored as above,
 and those lines are not results (the parser skips them).
 
-**In a terminal**, `lordos-testbench --toolkits --show` prints each check as ✓, ✗ or - under the "Testing ..." line
+**In a terminal**, `murrayos-testbench --toolkits --show` prints each check as ✓, ✗ or - under the "Testing ..." line
 when stderr is a terminal; the table, the JSON and the saved file are the usual ones.
 
-**The Frameworks screen** (`lordos-testbench --frameworks [--only id,...]`, or **F** and the **F: FRAMEWORKS**
+**The Frameworks screen** (`murrayos-testbench --frameworks [--only id,...]`, or **F** and the **F: FRAMEWORKS**
 button on the test card; `server/src/testbench/fwscreen.c`):
 
 - the nine combinations (or the `--only` ones) as a list: waiting (a ring), running (highlighted, a spinner and its
@@ -153,9 +153,9 @@ button on the test card; `server/src/testbench/fwscreen.c`):
 - **R** (or the button) runs it again, **Esc** goes back to the test card.
 
 The run is the same `tk_audit` as `--toolkits --show`, in a thread of its own: the same folder (and
-`LORDOS_TOOLKIT_AUDIT_DIR`), `/usr/bin/python3 -I`, deadlines, clean environment and process groups. It does not run
+`MURRAYOS_TOOLKIT_AUDIT_DIR`), `/usr/bin/python3 -I`, deadlines, clean environment and process groups. It does not run
 as root (the screen says "not as root"). Closing the window, or a signal, kills the running harness's group. The
-result is saved to `~/.cache/lordos/toolkit-audit.json` (0600) like `--toolkits`. The bench's protocol checklist (its
+result is saved to `~/.cache/murrayos/toolkit-audit.json` (0600) like `--toolkits`. The bench's protocol checklist (its
 test windows) waits until the person goes back to the card, and the bench's own report is not rewritten by a
 Frameworks-only run.
 
@@ -215,13 +215,13 @@ A result carries only toolkit names and versions, the backend, numbers and check
 
 ## The JSON (`--json`, and the saved file)
 
-The last result is saved to `$XDG_CACHE_HOME/lordos/toolkit-audit.json` (or `~/.cache/lordos/toolkit-audit.json`),
-mode 0600 in 0700 folders, written whole and renamed into place, for `lordos-issue` and the hardware report. Keys
+The last result is saved to `$XDG_CACHE_HOME/murrayos/toolkit-audit.json` (or `~/.cache/murrayos/toolkit-audit.json`),
+mode 0600 in 0700 folders, written whole and renamed into place, for `murrayos-issue` and the hardware report. Keys
 are only ever added (`v` changes if one changes meaning).
 
 ```json
 {
-  "tool": "lordos-testbench", "v": 1, "mode": "toolkits", "at": 1764072000000,
+  "tool": "murrayos-testbench", "v": 1, "mode": "toolkits", "at": 1764072000000,
   "source": "docs/wayland-protocols.json", "expected": 48,
   "weights": { "map": 2, "size": 2, "scale": 1, "theme": 1, "backend": 2, "decoration": 2, "first_frame": 2,
                "menu": 3, "combo": 3, "tooltip": 1, "clipboard": 3, "dnd": 3, "text": 1, "fullscreen": 1, "global": 1 },
@@ -253,7 +253,7 @@ are only ever added (`v` changes if one changes meaning).
 | Key | Meaning |
 |---|---|
 | `at` | when it ran, ms since the epoch |
-| `expected` | the globals of LordOS's protocol table (`expected_globals.h`, generated from `docs/wayland-protocols.json`) |
+| `expected` | the globals of MurrayOS's protocol table (`expected_globals.h`, generated from `docs/wayland-protocols.json`) |
 | `score` | the global score, or `null` when nothing ran |
 | `ran` | how many combinations ran (scored or 0 %) |
 | `combos[].status` | `ran`, `fatal` (0 %), `not-installed`, `no-display` or `no-harness` (a broken install) |
@@ -272,24 +272,24 @@ are only ever added (`v` changes if one changes meaning).
 
 ## Where the result goes
 
-The saved file (`~/.cache/lordos/toolkit-audit.json`) is read by three things, and each treats it as the person's own
+The saved file (`~/.cache/murrayos/toolkit-audit.json`) is read by three things, and each treats it as the person's own
 file that may have been edited:
 
 - **The hardware report.** System Information → Report → Share on GitHub → **Include framework compatibility**
   (off by default, never remembered). A result from the last day is used as it is; an older one or none opens the
   Toolkit Audit entry in a Terminal window (System Information runs no command itself) and waits up to three
   minutes for a newer file. Its second box, **Watch the tests** (off by default), runs the audit again, fresh result
-  or not, in the Test Bench's Frameworks screen: `lord.apps.launchAction('lordos-testbench', 'frameworks')`, the
-  launcher's own path for a desktop action the installed entry lists (`Exec=/usr/bin/lordos-testbench
+  or not, in the Test Bench's Frameworks screen: `lord.apps.launchAction('murrayos-testbench', 'frameworks')`, the
+  launcher's own path for a desktop action the installed entry lists (`Exec=/usr/bin/murrayos-testbench
   --frameworks`), and waits up to five minutes for the newer file. `apps/sysinfo/toolkits.js` builds the report's optional `toolkits` section from known
   ids and numbers, and the schema drops anything else: see docs/HARDWARE-REPORT.md, "Toolkits".
-- **`lordos-issue`** runs `lordos-testbench --toolkits --last` as the person. It reads the file without following a
+- **`murrayos-issue`** runs `murrayos-testbench --toolkits --last` as the person. It reads the file without following a
   link (a regular file of theirs, at most 256 KiB), parses it strictly, and prints a few English lines (the age,
   the global score, each combination's score, version and failed check ids, a recommendation) only when every
   value is a known id, status, fatal word, check id, `[0-9A-Za-z.+~-]` version or number. Anything else gives one
   line, "the saved result is unreadable".
-- **`tools/wl-conformance.mjs`** (developers) runs `build/lordos-testbench --toolkits --json` with this tree's
-  harnesses (`LORDOS_TOOLKIT_AUDIT_DIR=tools/toolkit-audit`) against its own headless lord-server, with a private
+- **`tools/wl-conformance.mjs`** (developers) runs `build/murrayos-testbench --toolkits --json` with this tree's
+  harnesses (`MURRAYOS_TOOLKIT_AUDIT_DIR=tools/toolkit-audit`) against its own headless lord-server, with a private
   `XDG_CACHE_HOME`, and adds the result as its `toolkits` section (`--no-toolkits` skips it). It changes none of the
   48 globals' scores.
 
@@ -349,27 +349,27 @@ The harnesses have their own checks (`tools/toolkit-audit/x11_test.py` against X
 On the maintainer's three-display desktop `size` failed every time on `qt6-wayland` and `qt6-xcb` (600x421), on
 `gtk3-x11` (600x406, after 600 ms) and, with `--show`, on `qt5-wayland` and `qt5-xcb`; `x11-xwayland` failed
 `fullscreen` in `--show` mode (BUG-12 and BUG-24 of the QA). Neither the probes' content (Qt 6's minimum is 114x165,
-114x194 with the show label, under Inter 10) nor the GTK theme: **LordOS's window memory** (docs/WINDOWS.md,
+114x194 with the show label, under Inter 10) nor the GTK theme: **MurrayOS's window memory** (docs/WINDOWS.md,
 "Remembered places"). The person's `settings.windowPlaces` held a frame for every harness window (`linux:gtk3.py`
-600x441, `linux:Gtk3.py`, `linux:python3`, `linux:lordos-toolkit-audit-qt6` and `desktop:lordos-toolkit-audit` 602x464),
+600x441, `linux:Gtk3.py`, `linux:python3`, `linux:murrayos-toolkit-audit-qt6` and `desktop:murrayos-toolkit-audit` 602x464),
 saved from earlier runs, and shared between toolkits: the harnesses' ids were `python3` (Qt 5 on Wayland), the script's
-name (GTK) or `lordos-toolkit-audit` (Qt 5 on X11 and the X11 harness, which also matches the menu's
-`lordos-toolkit-audit.desktop`). Every run then opened at the remembered size, and `x11-xwayland` came back from
-fullscreen to it. With those five entries in a headless server's settings, `lordos-testbench --toolkits --show`
+name (GTK) or `murrayos-toolkit-audit` (Qt 5 on X11 and the X11 harness, which also matches the menu's
+`murrayos-toolkit-audit.desktop`). Every run then opened at the remembered size, and `x11-xwayland` came back from
+fullscreen to it. With those five entries in a headless server's settings, `murrayos-testbench --toolkits --show`
 reproduced exactly that row by row (93.8 %).
 
-**Fixed:** the shell neither remembers nor applies a place for `lordos-toolkit-audit*` app ids and X classes, in any case
+**Fixed:** the shell neither remembers nor applies a place for `murrayos-toolkit-audit*` app ids and X classes, in any case
 (`sdk/shellxmodel.js` `remembersPlace`, used by `sdk/windowmemory.js` on save and on restore; `tests/shellx_model_test.mjs`),
-and every harness names its window `lordos-toolkit-audit-<toolkit>` (GTK through `GLib.set_prgname` before the display
+and every harness names its window `murrayos-toolkit-audit-<toolkit>` (GTK through `GLib.set_prgname` before the display
 opens, Qt 5 through `setDesktopFileName`). The check stays what it was: a window that asks for 600x400 must get it from
 the compositor. With the same stale entries, the headless run is at 100 % on all nine rows in `--show` mode, and
 nothing is saved for the harnesses afterwards. The stale entries in a person's settings are left alone and no longer
 read.
 
-**GTK 4 stayed light on a dark desktop, and `theme` passed** (BUG-29 of the same QA). The LordOS portal names the GTK
-theme `LordOS-dark` in dark mode, which had only a `gtk-3.0` folder: GTK 4 found no `gtk-4.0` style there and drew its light
-default. `gtk4.py` passed `theme` on any portal answer and judged GTK 4 "dark" by the theme's name. Now `LordOS` and
-`LordOS-dark` have a `gtk-4.0/gtk.css` that imports GTK 4's own light or dark style (`assets/gtk`, installed by the
+**GTK 4 stayed light on a dark desktop, and `theme` passed** (BUG-29 of the same QA). The MurrayOS portal names the GTK
+theme `MurrayOS-dark` in dark mode, which had only a `gtk-3.0` folder: GTK 4 found no `gtk-4.0` style there and drew its light
+default. `gtk4.py` passed `theme` on any portal answer and judged GTK 4 "dark" by the theme's name. Now `MurrayOS` and
+`MurrayOS-dark` have a `gtk-4.0/gtk.css` that imports GTK 4's own light or dark style (`assets/gtk`, installed by the
 package as before), and the GTK harnesses judge light or dark by the colour the window's text is drawn with (GTK 3's style
 context, GTK 4.10's `gtk_widget_get_color`), failing when it differs from a dark or light desktop. Headless with a dark
 portal: `gtk4-wayland` and `gtk4-x11` fail `theme` with the installed theme (no `gtk-4.0`) and pass with this tree's
@@ -396,7 +396,7 @@ Two runs on the maintainer's live session (three 1080p displays, RX 580 and an I
 - **Needs the hardware:** whether the first `combo` miss on the three-display desktop is the keyboard focus (the
   window launched from a Terminal without an activation token may not get the keyboard at once) or a compositor bug
   with the popup's grab, and whether `qt5-wayland`'s "closed at once" is the same. Run
-  `lordos-testbench --toolkits --only qt6-wayland,qt5-wayland,gtk3-x11` a few times there and read the details.
+  `murrayos-testbench --toolkits --only qt6-wayland,qt5-wayland,gtk3-x11` a few times there and read the details.
 
 ## Measured: every combination at 100 % (in development, 2026-11-26)
 
@@ -417,12 +417,12 @@ runs a few minutes apart:
 The same failures came back on a headless `build/lord-server-test --headless 1280x800 --test-hooks` once it had what a
 session has and a test server lacks: a private session bus (`dbus-daemon --session`, so lord-server serves the portal
 and the theme check compares something), the first start's screens skipped (`welcomeShown`: the Help window opening
-mid-run took the keyboard), and the server's environment cleared (`env -i`: an inherited `LORDOS_SESSIOND` sent its
-Xwayland scope to the live session's lord-sessiond, which refused it). Run as `lordos-testbench --toolkits` with this
+mid-run took the keyboard), and the server's environment cleared (`env -i`: an inherited `MURRAYOS_SESSIOND` sent its
+Xwayland scope to the live session's lord-sessiond, which refused it). Run as `murrayos-testbench --toolkits` with this
 tree's harnesses, ten times on each of three fresh servers: the `theme` failures every time, and about one run in
 five lost a Qt popup, a GTK clipboard check on X11 or GTK 4's budget.
 
-**The causes, all on LordOS's side, and the fixes:**
+**The causes, all on MurrayOS's side, and the fixes:**
 
 - `theme` on `gtk3-x11`: GTK 3 on X11 reads only XSETTINGS, and nobody served them. The X window manager is now the
   XSETTINGS manager (`Net/ThemeName`, `Net/IconThemeName`, `Gtk/DecorationLayout`, `Gtk/FontName`; docs/WAYLAND.md,
@@ -431,22 +431,22 @@ five lost a Qt popup, a GTK clipboard check on X11 or GTK 4's budget.
   read the portal's (checked: with `XDG_CURRENT_DESKTOP=GNOME` Qt 6 never asked the portal). Tried with the trixie
   packages unpacked into a scratch folder: `xdgdesktopportal` and `gtk3` fix Qt 6 only (Qt 5.15's give no palette);
   QGnomePlatform (`gnome`) fixes both, palette and colour scheme. lord-server now gives apps
-  `QT_QPA_PLATFORMTHEME=gnome` and LordOS ships `qgnomeplatform-qt5/-qt6` (above, and docs/WAYLAND.md, "Qt").
+  `QT_QPA_PLATFORMTHEME=gnome` and MurrayOS ships `qgnomeplatform-qt5/-qt6` (above, and docs/WAYLAND.md, "Qt").
 - `combo` on `qt5-wayland`, `combo` and `tooltip` on `qt6-wayland`: the `WAYLAND_DEBUG` log of a failed run shows the
   harness's clipboard window closing, Qt opening the tooltip 120 ms later, and the keyboard coming back to the main
   window 132 ms after the close, at which Qt destroys the popup. The keyboard came back only when the theme decided (its
   `unmap` handling, a frame or more later, slower under load); lord-server now gives it back in the same loop iteration
-  to the window that had it just before (`focus_back`, wl.c; never when it came from LordOS), and a keyboard change no
+  to the window that had it just before (`focus_back`, wl.c; never when it came from MurrayOS), and a keyboard change no
   longer dismisses the newly focused window's own menus.
 - `clipboard` on `gtk3-x11` ("another text came back") and `gtk4-x11` ("no offer", found headless): with
-  `LORD_XWM_DEBUG=1`, the window manager offered LordOS's selection to X again at the same millisecond the app took the
+  `LORD_XWM_DEBUG=1`, the window manager offered MurrayOS's selection to X again at the same millisecond the app took the
   CLIPBOARD (the focus came back after fullscreen), at CurrentTime, so the app's copy was replaced; giving it up at
   CurrentTime could clear it as well. Now at the selection's last-change time from XFixes, which the X server ignores
   when the app took it since. And a Wayland app's selection still being read when a newer copy came landed afterwards
   and overwrote it (the next X focus then gave X that older text); that read is now dropped.
 - `clipboard` and `dnd` timeouts on `gtk4-wayland` on a cold cache: GTK 4 spends 2.5 to 3 s compiling its shaders
   before its first frame on a software renderer (the log: lord-server's configure 5 ms after the commit, the frame
-  callback 21 ms after the first buffer). A harness's budget, not LordOS: GTK 4's deadline now moves by that time.
+  callback 21 ms after the first buffer). A harness's budget, not MurrayOS: GTK 4's deadline now moves by that time.
 
 **After**, headless with the same runner and every fix (`QT_QPA_PLATFORMTHEME=gnome` with QGnomePlatform from the
 unpacked trixie packages): **every combination at 100 % in 30 of 30 runs** (ten on each of three fresh servers), and in
@@ -457,16 +457,16 @@ race had shown. `make -C server wl-conformance` stays at 48 of 48 protocols comp
 QGnomePlatform installed, GTK 3, GTK 4 and the plain X11 window score 100 % and the four Qt rows fail only `theme`, as
 they should there.
 
-Still to see on a real session: the maintainer's desktop once the `lordos` package with these fixes and its new
+Still to see on a real session: the maintainer's desktop once the `murrayos` package with these fixes and its new
 Recommends is installed, the Qt rows with the real `qgnomeplatform` packages (headless they came from a scratch folder),
 and a GPU session's timing (headless ran on the CPU path).
 
 ## Measured (in development, 2026-11-25)
 
-Two real runs of `lordos-testbench --toolkits` from `feat/ta-report`, with this tree's harnesses
-(`LORDOS_TOOLKIT_AUDIT_DIR`). The latest release is 0.8.9.6.1; this is in development.
+Two real runs of `murrayos-testbench --toolkits` from `feat/ta-report`, with this tree's harnesses
+(`MURRAYOS_TOOLKIT_AUDIT_DIR`). The latest release is 0.8.9.6.1; this is in development.
 
-| Combination | Maintainer's PC (headless test server) | VM 127 (installed LordOS, its own session) |
+| Combination | Maintainer's PC (headless test server) | VM 127 (installed MurrayOS, its own session) |
 |---|---|---|
 | `gtk3-wayland` | not installed | 95.2 % (`size`, see below) |
 | `gtk3-x11` | not installed | 95.8 % (`theme`) |
@@ -486,13 +486,13 @@ Two real runs of `lordos-testbench --toolkits` from `feat/ta-report`, with this 
   passes.
 - **VM 127** (0.8.9.6+ws148, Flow, dark mode; GTK 3.24.49, GTK 4.18.6, Qt 5.15.15, Qt 6.8.2, Xwayland 24.1.6),
   three identical runs. No crash, timeout or protocol error, and no protocol error attributed to any of the 28
-  globals the toolkits bound. The failures are what an app of that toolkit really gets on LordOS:
-  - `theme` on `gtk3-x11`: GTK 3 on X11 reads only XSETTINGS, which LordOS didn't serve then (served since
+  globals the toolkits bound. The failures are what an app of that toolkit really gets on MurrayOS:
+  - `theme` on `gtk3-x11`: GTK 3 on X11 reads only XSETTINGS, which MurrayOS didn't serve then (served since
     2026-11-26, above), so it stayed light. GTK 3 on Wayland and GTK 4 on both follow dark mode.
   - `theme` on Qt 5 and Qt 6: neither follows the portal without a platform theme (Qt 5 has no colour scheme at all,
     and Debian's Qt 6 portal theme isn't installed), so their palette stays light. Fixed 2026-11-26 with
     QGnomePlatform (above).
-  - `size` on `gtk3-wayland`: LordOS's window memory. The harness's window (`gtk3.py`) was remembered from earlier
+  - `size` on `gtk3-wayland`: MurrayOS's window memory. The harness's window (`gtk3.py`) was remembered from earlier
     runs made while GTK 3 still had Adwaita's taller title bar, so its frame came back 6 px taller. With a new app
     id it is 600x400. A person whose saved size differs sees the same, by design.
   - Earlier runs also failed `x11-xwayland fullscreen` 2 times in 12 (a compositor bug, below) and `gtk3-x11
@@ -519,7 +519,7 @@ Two real runs of `lordos-testbench --toolkits` from `feat/ta-report`, with this 
   the map event and a `fullscreen` event, also after a theme switch). The same holds for an
   `xdg_toplevel.set_fullscreen` before the first commit. `sdk/wayland.js` sizes a Linux window's frame with the menu
   strip when the theme has one (`chromeInset(chrome, csd, strip)`, `sdk/voice.js` `menusWithSpeech`) on map, on the
-  app's own resize, for a restored window and for a toplevel drag, and Celeste (then one of LordOS's themes; a community theme since 0.8.9.6.3) declared its strip too. With both,
+  app's own resize, for a restored window and for a toplevel drag, and Celeste (then one of MurrayOS's themes; a community theme since 0.8.9.6.3) declared its strip too. With both,
   the X11 harness passes `fullscreen` (on 1280x800, off 600x400) three runs in a row in Flow, Classic,
   Workspaces and Celeste on the headless test server (0.8.9.6.2); Workspaces failed it before. Sizes window memory
   already saved smaller stay as they are (they can't be told from a size the person chose) and no longer shrink.

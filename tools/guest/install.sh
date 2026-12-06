@@ -1,31 +1,31 @@
 #!/bin/sh
-# LordOS Guest Tools: installs Machines' guest agent in a Linux virtual machine (docs/VIRTUALIZATION.md 6.17, "The
-# LordOS Guest Tools disc"). It is on the read-only disc Machines puts in the machine's CD drive when the machine has
+# MurrayOS Guest Tools: installs Machines' guest agent in a Linux virtual machine (docs/VIRTUALIZATION.md 6.17, "The
+# MurrayOS Guest Tools disc"). It is on the read-only disc Machines puts in the machine's CD drive when the machine has
 # no qemu-guest-agent yet; the person runs it in the machine:
 #
-#   sh /media/$USER/LORDOS_TOOLS/install.sh      (or /run/media/$USER/..., or wherever the disc is mounted)
+#   sh /media/$USER/MURRAYOS_TOOLS/install.sh      (or /run/media/$USER/..., or wherever the disc is mounted)
 #
 # It asks for the administrator's password with the machine's own prompt (pkexec when a polkit agent runs in the
 # desktop, else sudo or su in the terminal). The host never sees or types that password. Then, as root:
-#   1. lordos-guest from this disc as /usr/local/bin/lordos-guest (its SHA-256 checked against sha256.txt), the udev
+#   1. murrayos-guest from this disc as /usr/local/bin/murrayos-guest (its SHA-256 checked against sha256.txt), the udev
 #      rule that lets the person at the machine's seat open its port, its user unit (or an XDG autostart entry
-#      without systemd), the shutdown hook and the file managers' "Send to LordOS" entries, as Machines' Install Agent
+#      without systemd), the shutdown hook and the file managers' "Send to MurrayOS" entries, as Machines' Install Agent
 #      writes them; first, because Machines takes
 #      the disc out as soon as qemu-guest-agent answers;
 #   2. qemu-guest-agent from the system's own package manager (apt-get, dnf, yum, zypper, pacman or apk) and its
 #      repositories, started now and at every boot;
-#   3. xclip and wl-clipboard the same way, best effort (the clipboard's tools; not on LordOS, whose lord-server is the
+#   3. xclip and wl-clipboard the same way, best effort (the clipboard's tools; not on MurrayOS, whose lord-server is the
 #      clipboard);
-#   4. lordos-guest started again for the person who ran this.
+#   4. murrayos-guest started again for the person who ran this.
 # It takes no argument from anyone but these two, runs only the fixed commands below, and changes nothing else.
 #
 #   install.sh            install (as above)
 #   install.sh --plan [--sysroot DIR]   print what it would do here, change nothing (tests; DIR is read instead of /
-#                         for /etc/os-release, /run/systemd/system and LordOS's own files)
+#                         for /etc/os-release, /run/systemd/system and MurrayOS's own files)
 set -u
 
-say() { printf '%s\n' "LordOS Guest Tools: $*"; }
-die() { printf '%s\n' "LordOS Guest Tools: $*" >&2; exit 1; }
+say() { printf '%s\n' "MurrayOS Guest Tools: $*"; }
+die() { printf '%s\n' "MurrayOS Guest Tools: $*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 PLAN=0
@@ -54,8 +54,8 @@ case $(uname -m) in
 esac
 disc_arch=$( { tr -cd 'a-z0-9' < "$here/arch.txt"; } 2>/dev/null)
 
-lordos=0
-[ -x "$SYSROOT/usr/bin/lord-server" ] || [ -d "$SYSROOT/usr/lib/lordos" ] && lordos=1
+murrayos=0
+[ -x "$SYSROOT/usr/bin/lord-server" ] || [ -d "$SYSROOT/usr/lib/murrayos" ] && murrayos=1
 
 pm=none
 for p in apt-get dnf yum zypper pacman apk; do
@@ -68,7 +68,7 @@ elif have rc-update && have rc-service; then init=openrc
 fi
 
 clip="xclip wl-clipboard"
-[ "$lordos" = 1 ] && clip=none
+[ "$murrayos" = 1 ] && clip=none
 
 # (ps rather than pgrep: busybox systems may not have pgrep)
 # shellcheck disable=SC2009
@@ -80,8 +80,8 @@ else escalate=su
 fi
 
 if [ "$PLAN" = 1 ]; then
-    printf 'arch=%s\ndisc=%s\npm=%s\npackages=qemu-guest-agent\nclip=%s\ninit=%s\nlordos=%s\nescalate=%s\n' \
-        "$arch" "${disc_arch:-none}" "$pm" "$clip" "$init" "$lordos" "$escalate"
+    printf 'arch=%s\ndisc=%s\npm=%s\npackages=qemu-guest-agent\nclip=%s\ninit=%s\nmurrayos=%s\nescalate=%s\n' \
+        "$arch" "${disc_arch:-none}" "$pm" "$clip" "$init" "$murrayos" "$escalate"
     exit 0
 fi
 
@@ -99,58 +99,58 @@ fi
 # ---- as root ----
 [ "$arch" != unknown ] || die "this machine's processor ($(uname -m)) isn't one Machines has tools for"
 [ "$arch" = "$disc_arch" ] || die "this disc has the tools for ${disc_arch:-another processor}; this machine is $arch"
-[ -f "$here/lguest" ] || die "the disc has no lordos-guest (lguest)"
+[ -f "$here/lguest" ] || die "the disc has no murrayos-guest (lguest)"
 if have sha256sum && [ -f "$here/sha256.txt" ]; then
     want=$(sed -n 's/^\([0-9a-f]\{64\}\)  lguest$/\1/p' "$here/sha256.txt")
     got=$(sha256sum "$here/lguest" | cut -d' ' -f1)
-    if [ -z "$want" ] || [ "$want" != "$got" ]; then die "lordos-guest on the disc doesn't match its checksum: the disc can't be read correctly"; fi
+    if [ -z "$want" ] || [ "$want" != "$got" ]; then die "murrayos-guest on the disc doesn't match its checksum: the disc can't be read correctly"; fi
 fi
 
-# lordos-guest first, as Machines' Install Agent puts it in (lordvm.c INSTALL_SH): everything is read off the disc
+# murrayos-guest first, as Machines' Install Agent puts it in (lordvm.c INSTALL_SH): everything is read off the disc
 # before qemu-guest-agent starts, because Machines takes the disc out as soon as that agent answers
 install -d -m 755 /usr/local/bin
-if ! { cp "$here/lguest" /usr/local/bin/.lordos-guest.new && chmod 755 /usr/local/bin/.lordos-guest.new &&
-        mv -f /usr/local/bin/.lordos-guest.new /usr/local/bin/lordos-guest; }; then
-    die "lordos-guest couldn't be copied to /usr/local/bin"
+if ! { cp "$here/lguest" /usr/local/bin/.murrayos-guest.new && chmod 755 /usr/local/bin/.murrayos-guest.new &&
+        mv -f /usr/local/bin/.murrayos-guest.new /usr/local/bin/murrayos-guest; }; then
+    die "murrayos-guest couldn't be copied to /usr/local/bin"
 fi
-# the seat's person may open the port (logind's uaccess). LordOS's own sessions aren't logind seats: there the port is
+# the seat's person may open the port (logind's uaccess). MurrayOS's own sessions aren't logind seats: there the port is
 # the guest's administrators' (the sudo group), never a group every desktop account is in: its holder gets the host's
-# shell, clipboard and dropped files (security findings F9, F13; packaging/udev/71-lordos-guest.rules)
-rule='SUBSYSTEM=="virtio-ports", ATTR{name}=="org.lordos.agent", TAG+="uaccess"'
-[ "$lordos" = 1 ] && rule="$rule"', GROUP="sudo", MODE="0660"'
+# shell, clipboard and dropped files (security findings F9, F13; packaging/udev/71-murrayos-guest.rules)
+rule='SUBSYSTEM=="virtio-ports", ATTR{name}=="org.murrayos.agent", TAG+="uaccess"'
+[ "$murrayos" = 1 ] && rule="$rule"', GROUP="sudo", MODE="0660"'
 install -d -m 755 /etc/udev/rules.d
-printf '%s\n' "$rule" > /etc/udev/rules.d/71-lordos-guest.rules
+printf '%s\n' "$rule" > /etc/udev/rules.d/71-murrayos-guest.rules
 udevadm control --reload >/dev/null 2>&1 || true
 udevadm trigger --subsystem-match=virtio-ports >/dev/null 2>&1 || true
 want=graphical-session.target
-[ "$lordos" = 1 ] && want=default.target
+[ "$murrayos" = 1 ] && want=default.target
 if [ "$init" = systemd ]; then
     install -d -m 755 /etc/systemd/user
-    printf '%s\n' '[Unit]' 'Description=LordOS Machines clipboard helper' 'ConditionPathExists=/dev/virtio-ports/org.lordos.agent' \
-        '[Service]' 'ExecStart=/usr/local/bin/lordos-guest' 'Restart=on-failure' 'RestartSec=3' '[Install]' "WantedBy=$want" \
-        > /etc/systemd/user/lordos-guest.service
-    systemctl --global enable lordos-guest.service >/dev/null 2>&1 || true
+    printf '%s\n' '[Unit]' 'Description=MurrayOS Machines clipboard helper' 'ConditionPathExists=/dev/virtio-ports/org.murrayos.agent' \
+        '[Service]' 'ExecStart=/usr/local/bin/murrayos-guest' 'Restart=on-failure' 'RestartSec=3' '[Install]' "WantedBy=$want" \
+        > /etc/systemd/user/murrayos-guest.service
+    systemctl --global enable murrayos-guest.service >/dev/null 2>&1 || true
     # (the hook's "$1" is written as it is)
     # shellcheck disable=SC2016
     { install -d -m 755 /usr/lib/systemd/system-shutdown &&
-      printf '%s\n' '#!/bin/sh' 'exec /usr/local/bin/lordos-guest --stopping "$1"' > /usr/lib/systemd/system-shutdown/lordos-guest-local &&
-      chmod 755 /usr/lib/systemd/system-shutdown/lordos-guest-local; } 2>/dev/null || true
+      printf '%s\n' '#!/bin/sh' 'exec /usr/local/bin/murrayos-guest --stopping "$1"' > /usr/lib/systemd/system-shutdown/murrayos-guest-local &&
+      chmod 755 /usr/lib/systemd/system-shutdown/murrayos-guest-local; } 2>/dev/null || true
 else
     install -d -m 755 /etc/xdg/autostart
-    printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=LordOS Machines clipboard helper' 'Exec=/usr/local/bin/lordos-guest' \
-        'NoDisplay=true' > /etc/xdg/autostart/lordos-guest.desktop
+    printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=MurrayOS Machines clipboard helper' 'Exec=/usr/local/bin/murrayos-guest' \
+        'NoDisplay=true' > /etc/xdg/autostart/murrayos-guest.desktop
 fi
-# "Send to LordOS" in the file managers (docs/VIRTUALIZATION.md 6.21; tools/guest/lordos-send-to-host*.desktop): Open With
+# "Send to MurrayOS" in the file managers (docs/VIRTUALIZATION.md 6.21; tools/guest/murrayos-send-to-host*.desktop): Open With
 # for every file, and Dolphin's service menu (executable: Plasma 6 runs only those outside its own folders). Best effort
 { install -d -m 755 /usr/local/share/applications /usr/local/share/kio/servicemenus &&
-  printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Send to LordOS' 'Comment=Copy these files to the LordOS computer this machine runs on' \
-      'Exec=/usr/local/bin/lordos-guest --send-to-host %F' 'Icon=document-send' 'Terminal=false' 'NoDisplay=true' \
-      'MimeType=application/octet-stream;' 'Categories=Utility;' > /usr/local/share/applications/lordos-send-to-host.desktop &&
-  chmod 644 /usr/local/share/applications/lordos-send-to-host.desktop &&
-  printf '%s\n' '[Desktop Entry]' 'Type=Service' 'MimeType=application/octet-stream;' 'Actions=sendToLordOS' 'X-KDE-Priority=TopLevel' '' \
-      '[Desktop Action sendToLordOS]' 'Name=Send to LordOS' 'Icon=document-send' 'Exec=/usr/local/bin/lordos-guest --send-to-host %F' \
-      > /usr/local/share/kio/servicemenus/lordos-send-to-host.desktop &&
-  chmod 755 /usr/local/share/kio/servicemenus/lordos-send-to-host.desktop; } 2>/dev/null || true
+  printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Send to MurrayOS' 'Comment=Copy these files to the MurrayOS computer this machine runs on' \
+      'Exec=/usr/local/bin/murrayos-guest --send-to-host %F' 'Icon=document-send' 'Terminal=false' 'NoDisplay=true' \
+      'MimeType=application/octet-stream;' 'Categories=Utility;' > /usr/local/share/applications/murrayos-send-to-host.desktop &&
+  chmod 644 /usr/local/share/applications/murrayos-send-to-host.desktop &&
+  printf '%s\n' '[Desktop Entry]' 'Type=Service' 'MimeType=application/octet-stream;' 'Actions=sendToMurrayOS' 'X-KDE-Priority=TopLevel' '' \
+      '[Desktop Action sendToMurrayOS]' 'Name=Send to MurrayOS' 'Icon=document-send' 'Exec=/usr/local/bin/murrayos-guest --send-to-host %F' \
+      > /usr/local/share/kio/servicemenus/murrayos-send-to-host.desktop &&
+  chmod 755 /usr/local/share/kio/servicemenus/murrayos-send-to-host.desktop; } 2>/dev/null || true
 
 pm_install() {     # $@: package names (fixed below)
     case $pm in
@@ -199,7 +199,7 @@ started=0
 restart_for() {     # $1: a user name from the system's own database
     [ "$init" = systemd ] || return 0
     systemctl --user -M "$1@" daemon-reload >/dev/null 2>&1 || return 0
-    systemctl --user -M "$1@" restart lordos-guest.service >/dev/null 2>&1 && started=1
+    systemctl --user -M "$1@" restart murrayos-guest.service >/dev/null 2>&1 && started=1
 }
 uid=${PKEXEC_UID:-${SUDO_UID:-${DOAS_UID:-}}}
 case $uid in ''|*[!0-9]*) uid= ;; esac

@@ -6,7 +6,7 @@
 import {
   View, Text, useTheme, useLocale, useSettings, Toggle, Slider, Button, admin, useBattery, useDevices, deviceName, deviceValue,
   deviceVia, deviceFraction, deviceTone, batteryPrefs, formatNumber, formatDate, formatTime, weekdayName, monthName, appName, wm, typeScale,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { GroupBox, SettingRow, PageHeader, Note, Stack, Badge, tint } from './ui.jsx';
 
@@ -14,13 +14,13 @@ const BEH_INHIBIT = 2, BEH_DISCHARGE = 4;
 const systemBat = (b) => (b?.hasBattery ? (b.supplies || []).find((x) => x.battery && !x.device && x.present !== false) || null : null);
 const ymdOf = (d) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 const dateOfYmd = (n) => new Date(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100);
-// a session scope to a name: app-lordos-<app>.scope → the app's name; lord-server's own leaf and LordOS's helpers are "the system"
+// a session scope to a name: app-murrayos-<app>.scope → the app's name; lord-server's own leaf and MurrayOS's helpers are "the system"
 function scopeName(tr, scope) {
-  if (scope === 'server' || /^lordos-/.test(scope)) return tr('prefs.battery.appSystem');
-  const key = scope.replace(/^app-lordos-/, '').replace(/\.scope$/, '').replace(/^lpk-/, '');
+  if (scope === 'server' || /^murrayos-/.test(scope)) return tr('prefs.battery.appSystem');
+  const key = scope.replace(/^app-murrayos-/, '').replace(/\.scope$/, '').replace(/^lpk-/, '');
   const known = appName(key);
   if (known && known !== key) return known;
-  const tail = key.replace(/^lordos-web-/, '').replace(/^lordos-/, '');
+  const tail = key.replace(/^murrayos-web-/, '').replace(/^murrayos-/, '');
   return tail.split(/[-_.]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 }
 
@@ -128,7 +128,7 @@ function Condition({ tr, bat, hist }) {
       <SettingRow label={tr('prefs.battery.capacity')} hint={bat.whFull > 0 && bat.whDesign > 0 ? tr('prefs.battery.capacityHint', { now: formatNumber(bat.whFull, 1), design: formatNumber(bat.whDesign, 1) }) : null}>
         <Text style={{ fontSize: 13, fontWeight: 650 }}>{bat.health >= 0 ? `${bat.health} %` : '—'}</Text>
       </SettingRow>
-      <SettingRow label={tr('prefs.battery.cycles')} hint={bat.cycles > 0 ? tr('prefs.battery.cyclesBattery') : tr('prefs.battery.cyclesLordos', { date: first ? formatDate(first) : '—' })}>
+      <SettingRow label={tr('prefs.battery.cycles')} hint={bat.cycles > 0 ? tr('prefs.battery.cyclesBattery') : tr('prefs.battery.cyclesMurrayos', { date: first ? formatDate(first) : '—' })}>
         <Text style={{ fontSize: 13, fontWeight: 650 }}>{cycles}</Text>
       </SettingRow>
       <SettingRow label={tr('prefs.battery.made')}><Text style={{ fontSize: 13 }}>{month(bat.mfgYear, bat.mfgMonth)}</Text></SettingRow>

@@ -14,22 +14,22 @@
 
 /* the fixed files gpu-role writes (and "unused" removes), and the two a person may have written by hand before
  * (docs/MACHINES-GPU.md's feasibility test): adopted by machines-shared and removed by unused, only when what they
- * say is exactly what LordOS would write */
-#define VMGPU_MODPROBE        "/etc/modprobe.d/lordos-gpu.conf"
-#define VMGPU_MODLOAD         "/etc/modules-load.d/lordos-gpu.conf"
+ * say is exactly what MurrayOS would write */
+#define VMGPU_MODPROBE        "/etc/modprobe.d/murrayos-gpu.conf"
+#define VMGPU_MODLOAD         "/etc/modules-load.d/murrayos-gpu.conf"
 #define VMGPU_LEGACY_MODPROBE "/etc/modprobe.d/i915-gvt.conf"
 #define VMGPU_LEGACY_MODLOAD  "/etc/modules-load.d/kvmgt.conf"
 extern const char VMGPU_MODPROBE_TEXT[], VMGPU_MODLOAD_TEXT[];
 
-/* where root keeps who asked for each vGPU (vm-gvt-create): /run/lordos/vm-gvt/<machine id> holds "<uid>\n"; and the
- * iGPU's minimum frequency before gpu-min-freq first changed it: /run/lordos/vm-gvt/minfreq-<pci address> */
-#define VMGPU_RUN "/run/lordos/vm-gvt"
+/* where root keeps who asked for each vGPU (vm-gvt-create): /run/murrayos/vm-gvt/<machine id> holds "<uid>\n"; and the
+ * iGPU's minimum frequency before gpu-min-freq first changed it: /run/murrayos/vm-gvt/minfreq-<pci address> */
+#define VMGPU_RUN "/run/murrayos/vm-gvt"
 
 /* "Memory machines may lock" (maintainer's decision 2026-11-21): a machine with a vGPU has its memory locked while it runs
  * (VFIO pins its pages), its memory + 512 MB set on its own QEMU by vm-memlock, all of them together never above this cap. gpu-memlock-cap
  * writes it ("cap_mb=<N>\n") or removes it (the default: total - max(4 GB, 25 %), down to a whole GB). Range 2048 MB to
  * total - 2048 MB */
-#define VMGPU_MEMLOCK_CONF "/etc/lordos/gpu-memlock.conf"
+#define VMGPU_MEMLOCK_CONF "/etc/murrayos/gpu-memlock.conf"
 #define VMGPU_MEMLOCK_EXTRA_MB 512
 #define VMGPU_MEMLOCK_MIN_MB 2048
 long vmgpu_total_mb(const char *root);                 /* MemTotal of <root>/proc/meminfo, MB; 0 unknown */
@@ -42,7 +42,7 @@ int vmgpu_memlock_arg(const char *arg, size_t len, long *mb);
 int vmgpu_pid_arg(const char *arg, size_t len, int *pid);
 
 /* our GVT-g GOP option ROM (firmware/gvt-gop), from the signed package */
-#define VMGPU_ROM "/usr/lib/lordos/firmware/lordos-gvt-gop.rom"
+#define VMGPU_ROM "/usr/lib/murrayos/firmware/murrayos-gvt-gop.rom"
 
 typedef struct {
     char name[VMGPU_TYPE_MAX + 1];      /* "i915-GVTg_V5_4" (the folder's name) */
@@ -98,10 +98,10 @@ int vmgpu_remove_arg(const char *arg, size_t len, char id[37]);
 /* gpu-min-freq's, "<pci address> <MHz|default>": *mhz is 0 for default, else 1..10000. 0 ok */
 int vmgpu_freq_arg(const char *arg, size_t len, char addr[16], int *mhz);
 
-/* whether a modprobe.d (which 0) or modules-load.d (which 1) file's text says exactly what LordOS writes for
+/* whether a modprobe.d (which 0) or modules-load.d (which 1) file's text says exactly what MurrayOS writes for
  * machines-shared, comments and blank lines aside, options in any order */
 int vmgpu_conf_ours(const char *text, int which);
-/* the role written on this computer: VMGPU_ROLE_SHARED when both of LordOS's files (or both hand-written ones that
+/* the role written on this computer: VMGPU_ROLE_SHARED when both of MurrayOS's files (or both hand-written ones that
  * say the same) are there, else VMGPU_ROLE_UNUSED */
 int vmgpu_configured(const char *root);
 

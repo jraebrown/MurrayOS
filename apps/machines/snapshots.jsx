@@ -4,7 +4,7 @@
 // operation.json, the entry in snapshots.json written last. Going back to a snapshot with memory on a machine that's
 // off starts it from there. Each snapshot also keeps the machine's settings as they were (lord-vm puts its hardware back
 // when going back to it) and a note of the person's own (snapshots/<tag>.note, lord.vm.snapNote).
-import { View, Text, Image, TextInput, TextArea, ScrollView, Toggle, useAppWindow, useWindowHeight, wm, fs, formatDate, formatTime, t as tr } from '@lordos/sdk';
+import { View, Text, Image, TextInput, TextArea, ScrollView, Toggle, useAppWindow, useWindowHeight, wm, fs, formatDate, formatTime, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { stateView, snapName, snapSize, thumbSrc } from './model.js';
 import { usePal, has, bytes, Btn, Sheet, markColors } from './ui.jsx';

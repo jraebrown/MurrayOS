@@ -4,7 +4,7 @@
 // Review, What's Missing), each as a screenshot in the home folder (shot-1.png …). Texts are found in the scene's
 // language (APP_M: machines.json). Lines start with "APP-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const M = globalThis.APP_M || {};
   const f = (k, v) => Object.entries(v || {}).reduce((s, [a, b]) => s.split(`{${a}}`).join(String(b)), M[k] || k);

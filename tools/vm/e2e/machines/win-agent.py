@@ -1,10 +1,10 @@
-# win-agent.py — the LordOS tools for Windows in a real Windows 11 guest, through lordvm-dev (which plays lord-server's
+# win-agent.py — the MurrayOS tools for Windows in a real Windows 11 guest, through lordvm-dev (which plays lord-server's
 # part; docs/VIRTUALIZATION.md 6.12, 6.18, 6.19, 6.21, 7.1): a machine the `windows` flow installed (Windows 11
-# Enterprise Evaluation, virtio-win), started with this build's lordos-guest-win (LORDVM_WINTOOLS, lord-vm --dev-qmp),
-# its tools updated through the agent (Install LordOS Tools), then:
+# Enterprise Evaluation, virtio-win), started with this build's murrayos-guest-win (LORDVM_WINTOOLS, lord-vm --dev-qmp),
+# its tools updated through the agent (Install MurrayOS Tools), then:
 #   - the agent's shell: PowerShell as the signed-in person, not elevated (6.18);
 #   - a link and a notification from the guest's tools (--open-on-host, --notify-host; 6.12);
-#   - Send to LordOS (--send-to-host): the file in the machine's quarantine folder, whole, marked, 0600 (6.21);
+#   - Send to MurrayOS (--send-to-host): the file in the machine's quarantine folder, whole, marked, 0600 (6.21);
 #   - the System and Application event logs in log/journal.log through qemu-guest-agent (6.19);
 #   - apps mode: the guest lists its windows and its programs (7.2).
 # Run it in the harness's namespaces (your home and session out of reach), the machine off:
@@ -40,7 +40,7 @@ def _log_ino():
 OLD_LOG = _log_ino()        # lord-vm starts a new lord-vm.log at each start (the last one becomes lord-vm.1.log)
 
 
-env = dict(os.environ, LORDVM_WINTOOLS=os.path.join(BUILD, "lordos-guest-win.exe"))
+env = dict(os.environ, LORDVM_WINTOOLS=os.path.join(BUILD, "murrayos-guest-win.exe"))
 dev = subprocess.Popen([os.path.join(BUILD, "lordvm-dev"), "run", D, "--dev-qmp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                        stderr=open(os.path.join(os.environ.get("MH_NS_DIR", "/tmp"), "dev.err"), "w"), env=env, text=True, bufsize=1)
 events = []
@@ -106,7 +106,7 @@ def ps(cmd, mark, sec=60):
 
 try:
     t0 = time.time()
-    hello = re.compile(r"agent: lordos-guest (w\d+) said hello")
+    hello = re.compile(r"agent: murrayos-guest (w\d+) said hello")
     # the tools start in the person's session: the install's automatic sign-in was for its first starts only, so the
     # person signs in at the lock screen (the `windows` flow's account), typed as a person would
     until(lambda: "agent: connected" in vmlog(), 300, 2)
@@ -121,11 +121,11 @@ try:
     first = v.group(1) if v else ""
     if first != "w13":
         say("agent install")
-        w13 = until(lambda: re.search(r"agent: lordos-guest w13 said hello", vmlog()), 300, 2)
-        t("Install LordOS Tools puts this build's w13 in and it says hello", bool(w13), vmlog()[-1200:])
+        w13 = until(lambda: re.search(r"agent: murrayos-guest w13 said hello", vmlog()), 300, 2)
+        t("Install MurrayOS Tools puts this build's w13 in and it says hello", bool(w13), vmlog()[-1200:])
     else:
         t("the guest already has w13", True)
-    caps = re.findall(r"agent: lordos-guest w13 said hello[^\n]*", vmlog())
+    caps = re.findall(r"agent: murrayos-guest w13 said hello[^\n]*", vmlog())
     print("      " + (caps[-1] if caps else ""))
 
     # the agent's shell: PowerShell as the person, never elevated (6.18)
@@ -137,7 +137,7 @@ try:
     t("not elevated (Administrators: False)", out is not None and "False" in out, out)
 
     # a link and a notification from the guest's tools (6.12): lord-vm passes them on (machine.json allows both)
-    exe = '& "$env:ProgramFiles\\LordOS\\lordos-guest-win.exe"'
+    exe = '& "$env:ProgramFiles\\MurrayOS\\murrayos-guest-win.exe"'
     url = "https://lordos.org/mh-win-%s" % os.urandom(3).hex()
     ps("%s --open-on-host %s; 'MH-'+'L'" % (exe, url), "MH-L")
     t("a link from the Windows guest reaches this computer's side", until(lambda: any(e.get("ev") == "note" and e.get("kind") == "link" and url in e.get("text", "") for e in events), 30, 0.5),
@@ -147,7 +147,7 @@ try:
     t("a notification from the Windows guest", until(lambda: any(e.get("ev") == "note" and e.get("kind") == "notify" and title in e.get("title", "") for e in events), 30, 0.5),
       [e for e in events if e.get("ev") == "note"])
 
-    # Send to LordOS (6.21)
+    # Send to MurrayOS (6.21)
     out = ps("$b=New-Object byte[] (6MB); (New-Object Random 7).NextBytes($b); [IO.File]::WriteAllBytes(\"$env:TEMP\\mh-win.bin\",$b); "
              "(Get-FileHash \"$env:TEMP\\mh-win.bin\").Hash; %s --send-to-host \"$env:TEMP\\mh-win.bin\"; 'MH-'+'S'" % exe, "MH-S", 120)
     want = (re.search(r"([0-9A-F]{64})", out or "") or [None, None])[1]
@@ -155,19 +155,19 @@ try:
     lib = os.path.dirname(D)
     dst = os.path.join(lib, "Received", NAME, "mh-win.bin")
     h = hashlib.sha256(open(dst, "rb").read()).hexdigest().upper() if os.path.exists(dst) else None
-    t("Send to LordOS from Windows: the file arrives whole (SHA-256 as in the guest)", got and h and want and h == want, [got, h, want])
+    t("Send to MurrayOS from Windows: the file arrives whole (SHA-256 as in the guest)", got and h and want and h == want, [got, h, want])
     if os.path.exists(dst):
         st = os.stat(dst)
         try:
-            mark = os.getxattr(dst, "user.lordos.quarantine")
+            mark = os.getxattr(dst, "user.murrayos.quarantine")
         except OSError:
             mark = None
         t("in the machine's quarantine folder, 0600 and marked", (st.st_mode & 0o777) == 0o600 and mark == b"1", [oct(st.st_mode), mark])
     say("shell-close")
 
     # the transfer folder in Windows (6.7, 6.7.1): WinFsp from the image store (the pinned installer vm-image-get kept),
-    # checked and installed by lord-vm through the agent, the VirtIO-FS service, a drive labelled LordOS both ways
-    store = "/var/lib/lordos/machines/images"
+    # checked and installed by lord-vm through the agent, the VirtIO-FS service, a drive labelled MurrayOS both ways
+    store = "/var/lib/murrayos/machines/images"
     wf = next((j[:-5] for j in sorted(os.listdir(store)) if j.endswith(".json") and '"winfsp"' in open(os.path.join(store, j)).read()), None) if os.path.isdir(store) else None
     if wf and os.path.exists(os.path.join(store, wf + ".iso")):
         say("transfer %s %s" % (wf, os.path.join(store, wf + ".iso")))

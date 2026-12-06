@@ -1,10 +1,10 @@
-/* stout.h — LordOS Studio's loopback output, the pure parts (docs/CAMERA-STUDIO-PLAN.md 2.2, 8.2; phase 2).
+/* stout.h — MurrayOS Studio's loopback output, the pure parts (docs/CAMERA-STUDIO-PLAN.md 2.2, 8.2; phase 2).
  *
- * lord-studio writes the "LordOS Studio" V4L2 device (/dev/video50, v4l2loopback, an fd lord-server opened) in YUYV
+ * lord-studio writes the "MurrayOS Studio" V4L2 device (/dev/video50, v4l2loopback, an fd lord-server opened) in YUYV
  * at a fixed size. With no reader it writes a still card once a second with the real camera closed, so browsers keep
  * listing the device (v4l2loopback's exclusive_caps announces CAPTURE only while a writer streams). The cards are
  * drawn here from numbers, never from a file or text: the idle card (a camera glyph) and the off card (the same glyph
- * crossed out, when the person turned LordOS Studio off while an app still reads it).
+ * crossed out, when the person turned MurrayOS Studio off while an app still reads it).
  *
  * Nothing here opens anything or talks to the kernel: stcam.c does the device's part. build/studio-test checks it. */
 #ifndef LORD_STUDIO_STOUT_H

@@ -1,5 +1,5 @@
 ## @file
-#  LordOS GVT-g GOP package: a UEFI Graphics Output Protocol option ROM for
+#  MurrayOS GVT-g GOP package: a UEFI Graphics Output Protocol option ROM for
 #  Intel GVT-g virtual GPUs (gen9 display).
 #
 #  Copyright (c) 2026 iPERFEX and the LordOS contributors

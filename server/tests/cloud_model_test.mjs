@@ -40,7 +40,7 @@ eq('labels', M.statusGlyph({ st: 'kept' }).key, 'cloud.status.kept');
   eq('rel path', [M.relPath(`${H}/Cloud/Work/Projects/2026/a.pdf`, accs[0]), M.relPath(`${H}/Cloud/Work`, accs[0])], ['Projects/2026/a.pdf', '']);
   eq('where line', [M.whereLine(`${H}/Cloud/Work/Projects/a.pdf`, accs[0]), M.whereLine(`${H}/Cloud/Work/Projects/2026`, accs[0], '·', false)], ['Work › Projects', 'Work · Projects · 2026']);
   eq('account colors in order, then around', [M.accountColor(accs, '1'), M.accountColor(accs, '2')], ['#0a84ff', '#bf5af2']);
-  eq('cloud volume', [M.isCloudVolume({ fs: 'fuse.rclone', path: `${H}/Cloud/Work` }, H), M.isCloudVolume({ fs: 'fuse.rclone', path: `${H}/.local/share/lordos/remote/x` }, H), M.isCloudVolume({ fs: 'ext4', path: `${H}/Cloud/W` }, H)], [true, false, false]);
+  eq('cloud volume', [M.isCloudVolume({ fs: 'fuse.rclone', path: `${H}/Cloud/Work` }, H), M.isCloudVolume({ fs: 'fuse.rclone', path: `${H}/.local/share/murrayos/remote/x` }, H), M.isCloudVolume({ fs: 'ext4', path: `${H}/Cloud/W` }, H)], [true, false, false]);
 }
 
 // ---- space ----
@@ -393,7 +393,7 @@ eq('labels', M.statusGlyph({ st: 'kept' }).key, 'cloud.status.kept');
     aboutFields: aboutFields({ total: 1, used: 2, email: 'ana@example.test' }), linksSupported: true,
     steps: [...steps, { id: 'secret', result: 'pass', ms: 1, note: 'x' }, { id: 'free', result: 'fail', note: '/home/ana/Cloud/taxes.pdf' }] });
   eq('report: nothing personal', ['Ana', 'Secret', 'ana@', 'example.test', 'abc123', 'XZk4', 'taxes', '/home'].filter((w) => rep.includes(w)), []);
-  eq('report: what it says', ['LordOS: 0.8.8.5 (x86_64)', 'rclone: v1.75.2', 'Provider: pCloud (pcloud)', 'Verified on LordOS: no', 'Own app: yes', 'Space info: total, used', 'Links supported: yes',
+  eq('report: what it says', ['MurrayOS: 0.8.8.5 (x86_64)', 'rclone: v1.75.2', 'Provider: pCloud (pcloud)', 'Verified on MurrayOS: no', 'Own app: yes', 'Space info: total, used', 'Links supported: yes',
     '  link      skipped  70 ms      noLinks', 'Result: 9 passed, 1 failed, 1 skipped'].filter((l) => !rep.includes(l)), []);
   eq('report: only the check\'s steps', rep.includes('secret'), false);
   // #81: a step skipped for a feature the provider lacks says it isn't a failure; a failed step never gets that phrase
@@ -403,9 +403,9 @@ eq('labels', M.statusGlyph({ st: 'kept' }).key, 'cloud.status.kept');
   eq('report: an odd version or label stays plain', buildReport({ version: 'x\nEvil: 1', label: 'A\nB', steps: [] }).split('\n').length, 10);
   eq('works', [checkWorks(steps), checkWorks([{ result: 'fail' }]), checkWorks([{ result: 'fail' }, { result: 'fail' }, { result: 'fail' }])], ['yes', 'partly', 'no']);
   const u = issueUrl({ label: 'pCloud', report: rep, version: '0.8.8.5 · Beta' });
-  eq('issue url', [u.startsWith('https://github.com/lordbasex/LordOS/issues/new?template=cloud-provider.yml&title=Cloud%20provider%3A%20pCloud&provider=pCloud&version=0.8.8.5%20%C2%B7%20Beta&report='),
+  eq('issue url', [u.startsWith('https://github.com/jraebrown/MurrayOS/issues/new?template=cloud-provider.yml&title=Cloud%20provider%3A%20pCloud&provider=pCloud&version=0.8.8.5%20%C2%B7%20Beta&report='),
     decodeURIComponent(u.split('&report=')[1]) === rep], [true, true]);
-  eq('issue url without a report (Add Account\'s line)', issueUrl({ label: 'Box' }), 'https://github.com/lordbasex/LordOS/issues/new?template=cloud-provider.yml&title=Cloud%20provider%3A%20Box&provider=Box');
+  eq('issue url without a report (Add Account\'s line)', issueUrl({ label: 'Box' }), 'https://github.com/jraebrown/MurrayOS/issues/new?template=cloud-provider.yml&title=Cloud%20provider%3A%20Box&provider=Box');
   eq('special characters encoded', issueUrl({ label: 'A&B=C #1' }).includes('provider=A%26B%3DC%20%231'), true);
   const long = Array.from({ length: 900 }, (_, i) => `  line ${i} ä€`).join('\n');
   const lu = issueUrl({ label: 'X', report: long });
@@ -427,7 +427,7 @@ eq('labels', M.statusGlyph({ st: 'kept' }).key, 'cloud.status.kept');
   eq('random bytes: repeatable, not flat', [hashBytes(randomBytes(64, 7)) === hashBytes(randomBytes(64, 7)), hashBytes(randomBytes(64, 7)) === hashBytes(randomBytes(64, 8)), new Set(randomBytes(256, 3)).size > 100], [true, false, true]);
   eq('hash sees one byte', hashBytes(new Uint8Array([1, 2, 3])) === hashBytes(new Uint8Array([1, 2, 4])), false);
   eq('check folder', [checkFolder({ group: 'server', mount: '/m' }, [], 't').path, checkFolder({ group: 'object', mount: '/m' }, [{ name: 'zeta', dir: true }, { name: 'alpha', dir: true }, { name: 'f', dir: false }], 't').path,
-    checkFolder({ group: 'object', mount: '/m' }, [], 't').path], ['/m/.lordos-check-t', '/m/alpha/.lordos-check-t', '/m/lordos-check-t']);
+    checkFolder({ group: 'object', mount: '/m' }, [], 't').path], ['/m/.murrayos-check-t', '/m/alpha/.murrayos-check-t', '/m/murrayos-check-t']);
   // a world: files in a map, a cloud that sends what is written up after two looks, a clock that sleeps instantly
   const world = (opts = {}) => {
     let clock = 1.7e12, frees = 0;
@@ -480,7 +480,7 @@ eq('labels', M.statusGlyph({ st: 'kept' }).key, 'cloud.status.kept');
   let out = await runCheck(w.acc, w.env, () => { seen++; });
   eq('a good account: every step passes', res(out), CHECK_STEPS.map((id) => `${id}:pass`).join(' '));
   eq('steps reported as they go', seen >= CHECK_STEPS.length, true);
-  eq('nothing left: not in the cloud, not in the home, not in the Trash', [[...w.files.keys()].filter((k) => k.includes('lordos-check')), w.trash.length], [[], 0]);
+  eq('nothing left: not in the cloud, not in the home, not in the Trash', [[...w.files.keys()].filter((k) => k.includes('murrayos-check')), w.trash.length], [[], 0]);
   w = world({ noAbout: true });
   out = await runCheck(w.acc, w.env);
   eq('no space info, no links: skipped, not failed', [out[0].result, out[0].note, out.find((x) => x.id === 'link').note], ['skipped', 'noSpaceInfo', 'noLinks']);
@@ -488,7 +488,7 @@ eq('labels', M.statusGlyph({ st: 'kept' }).key, 'cloud.status.kept');
   out = await runCheck(w.acc, w.env);
   eq('an upload that fails: that step fails, the rest is skipped, the folder still goes', res(out).replace(/about:\w+ /, ''),
     'list:pass folder:pass write:pass up:fail(cloud.transferFailed) free:skipped(notReached) read:skipped(notReached) link:skipped(notReached) delete:pass deleteUp:pass');
-  eq('and nothing left', [...w.files.keys()].filter((k) => k.includes('lordos-check')), []);
+  eq('and nothing left', [...w.files.keys()].filter((k) => k.includes('murrayos-check')), []);
   w = world({ corrupt: true });
   out = await runCheck(w.acc, w.env);
   eq('different bytes back: read fails', out.find((x) => x.id === 'read').note, 'cloud.checkMismatch');
@@ -511,10 +511,10 @@ eq('labels', M.statusGlyph({ st: 'kept' }).key, 'cloud.status.kept');
   const later = (fn) => (...a) => Promise.resolve().then(() => Promise.resolve()).then(() => fn(...a));         // answers a few turns later
   for (const k of ['list', 'mkdir', 'stat', 'write', 'read', 'trash']) w.env.fs[k] = later(w.env.fs[k]);
   out = await runCheck(w.acc, w.env);
-  eq('calls that answer later: every step passes, nothing left', [res(out), [...w.files.keys()].filter((k) => k.includes('lordos-check'))],
+  eq('calls that answer later: every step passes, nothing left', [res(out), [...w.files.keys()].filter((k) => k.includes('murrayos-check'))],
     [CHECK_STEPS.map((id) => `${id}:pass`).join(' '), []]);
   // #243: pCloud lists the folder as not empty for a moment after its file went; the removal is tried again
-  const ours = (w) => [...w.files.keys()].filter((k) => k.includes('lordos-check'));
+  const ours = (w) => [...w.files.keys()].filter((k) => k.includes('murrayos-check'));
   for (const times of [1, 2]) {
     w = world({ links: true, notEmpty: times });
     const t1 = w.clock();
@@ -534,19 +534,19 @@ eq('labels', M.statusGlyph({ st: 'kept' }).key, 'cloud.status.kept');
   w.env.fs.move = (a, b) => { const r = realMove(a, b); if (w.moves.length === 1) w.files.set(`${a}/check.bin`, new Uint8Array(4)); return r; };
   out = await runCheck(w.acc, w.env);
   eq('#243 a folder that still lists a file: never moved again', [out.find((x) => x.id === 'delete').result, w.moves.length, ours(w).filter((k) => k.startsWith('/h/Cloud'))],
-    ['fail', 1, ['/h/Cloud/W/.lordos-check-' + w.moves[0].split('-').pop(), `${w.moves[0]}/check.bin`]]);
+    ['fail', 1, ['/h/Cloud/W/.murrayos-check-' + w.moves[0].split('-').pop(), `${w.moves[0]}/check.bin`]]);
   // #243: what an earlier failed check left goes on the next one; only our exact names holding nothing or check.bin
-  const M1 = '/h/Cloud/W/.lordos-check-0123456789', M2 = '/h/Cloud/W/.lordos-check-abcdef0123', M3 = '/h/Cloud/W/.lordos-check-fedcba9876';
-  const keep = ['/h/Cloud/W/.lordos-check-x', '/h/Cloud/W/.lordos-check-ABCDEF0123', '/h/Cloud/W/lordos-check-0123456789', `${M3}/notes.txt`, `${M3}`, '/h/Cloud/W/docs/.lordos-check-1111111111'];
+  const M1 = '/h/Cloud/W/.murrayos-check-0123456789', M2 = '/h/Cloud/W/.murrayos-check-abcdef0123', M3 = '/h/Cloud/W/.murrayos-check-fedcba9876';
+  const keep = ['/h/Cloud/W/.murrayos-check-x', '/h/Cloud/W/.murrayos-check-ABCDEF0123', '/h/Cloud/W/murrayos-check-0123456789', `${M3}/notes.txt`, `${M3}`, '/h/Cloud/W/docs/.murrayos-check-1111111111'];
   w = world({ links: true, files: [[M1, 'dir'], [`${M1}/check.bin`, new Uint8Array(CHECK_SIZE)], [M2, 'dir'], [M3, 'dir'], [`${M3}/notes.txt`, new Uint8Array(3)],
-    ['/h/Cloud/W/.lordos-check-x', 'dir'], ['/h/Cloud/W/.lordos-check-ABCDEF0123', 'dir'], ['/h/Cloud/W/lordos-check-0123456789', 'dir'], ['/h/Cloud/W/docs/.lordos-check-1111111111', 'dir']] });
+    ['/h/Cloud/W/.murrayos-check-x', 'dir'], ['/h/Cloud/W/.murrayos-check-ABCDEF0123', 'dir'], ['/h/Cloud/W/murrayos-check-0123456789', 'dir'], ['/h/Cloud/W/docs/.murrayos-check-1111111111', 'dir']] });
   out = await runCheck(w.acc, w.env);
   eq('#243 leftovers: ours go, anything else stays, the check passes, the home and the Trash are clean', [res(out), ours(w).sort(), w.trash.length],
     [CHECK_STEPS.map((id) => `${id}:pass`).join(' '), keep.sort(), 0]);
   w = world({ files: [[M1, 'dir'], [`${M1}/check.bin`, new Uint8Array(CHECK_SIZE + 1)], [M2, 'dir'], [`${M2}/check.bin`, 'dir']] });
   out = await runCheck(w.acc, w.env);
   eq('#243 leftovers: a larger check.bin, or a folder named check.bin, stays', [out.every((x) => x.result !== 'fail'), ours(w).sort()], [true, [M1, `${M1}/check.bin`, M2, `${M2}/check.bin`].sort()]);
-  w = world({ group: 'object', files: [['/h/Cloud/W/lordos-check-0123456789', 'dir'], ['/h/Cloud/W/docs/.lordos-check-0123456789', 'dir'], ['/h/Cloud/W/docs/.lordos-check-0123456789/check.bin', new Uint8Array(8)]] });
+  w = world({ group: 'object', files: [['/h/Cloud/W/murrayos-check-0123456789', 'dir'], ['/h/Cloud/W/docs/.murrayos-check-0123456789', 'dir'], ['/h/Cloud/W/docs/.murrayos-check-0123456789/check.bin', new Uint8Array(8)]] });
   out = await runCheck(w.acc, w.env);
   eq('#243 leftovers in object storage: the old bucket and the folder in the first bucket go', [out.every((x) => x.result !== 'fail'), ours(w)], [true, []]);
   const cloudSrc = fs.readFileSync(path.join(root, 'apps/settings/Cloud.jsx'), 'utf8');
@@ -798,9 +798,9 @@ eq('known issue: others have none', [M.knownIssue('onedrive'), M.knownIssue(''),
     '2026/11/09 17:01:15 ERROR : rc: "config/update": error: authSRPInit: HTTP error 400 for someone@example.test at /home/ana/Cloud/iCloud',
     '2026/11/09 17:01:16 ERROR : iclouddrive: GET https://p1.icloud.com/ws?dsid=123&token=abc failed, session ' + 'A'.repeat(40),
     '2026/11/09 17:01:17 ERROR : Mi iCloud de Ana: iclouddrive: couldn\'t list'].join('\n');
-  const x = M.rcloneLogExcerpt(log, { kind: 'iclouddrive', header: ['LordOS 0.8.8.7', 'rclone v1.75.2'], own: ['Mi iCloud de Ana', 'ab'], home: '/home/ana' });
+  const x = M.rcloneLogExcerpt(log, { kind: 'iclouddrive', header: ['MurrayOS 0.8.8.7', 'rclone v1.75.2'], own: ['Mi iCloud de Ana', 'ab'], home: '/home/ana' });
   const lines = x.split('\n');
-  eq('rclone log: the header, an empty line, then only its lines', [lines[0], lines[1], lines[2], lines.length], ['LordOS 0.8.8.7', 'rclone v1.75.2', '', 8]);
+  eq('rclone log: the header, an empty line, then only its lines', [lines[0], lines[1], lines[2], lines.length], ['MurrayOS 0.8.8.7', 'rclone v1.75.2', '', 8]);
   eq('rclone log: other providers left out', !!(!x.includes('onedrive')), true);
   eq('rclone log: the sign-in step kept', !!(x.includes('authSRPInit')), true);
   eq('rclone log: no e-mail, home, query or token', !!(!/someone@|\/home\/ana|dsid=|token=abc|AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/.test(x)), true);

@@ -1,5 +1,5 @@
 // webapps.js — web apps in the desktop (docs/WEBAPPS.md): the installed ones (lord.webapps.list), starting one
-// with a profile, the probe of an address, and the permission questions lord-web asks (org.lordos.WebApps1.Ask,
+// with a profile, the probe of an address, and the permission questions lord-web asks (org.murrayos.WebApps1.Ask,
 // shown by <WebAppAskPrompt /> in hardware.jsx). Pure rules live in webappsmodel.js.
 //
 //   webApps (store) · refreshWebApps() · useWebApps() · webAppsAvailable()
@@ -9,14 +9,14 @@
 //                                  setBackground, uninstall: each refreshes the list)
 //   webAppOfWindow(w)              { entry, profile } for a window of a lord-web we started, else null
 //   webAppMemory(app)              lord.webapps.memory: { kb, processes, profiles } while it runs, else null
-//   webEngine()                    { installed, version, webkit }: the lordos-web package and the WebKit it links
+//   webEngine()                    { installed, version, webkit }: the murrayos-web package and the WebKit it links
 //   webAsks (store) · answerWebAsk(ask, allow, remember)
 //   webEditMenu(w)                 the Edit menu's items for a web app's window (lord.webapps.edit), else null
-//   webMenu (store) · webMenuEvent(kind, data) · answerWebMenu(item)   a page's right click (org.lordos.WebApps1.Menu):
-//                                  LordOS's own menu at the pointer, with items from lord-server's closed list
+//   webMenu (store) · webMenuEvent(kind, data) · answerWebMenu(item)   a page's right click (org.murrayos.WebApps1.Menu):
+//                                  MurrayOS's own menu at the pointer, with items from lord-server's closed list
 //   webBadges (store) · webBadgeEvent(data)    the unread counts lord-web set (SetBadge): { [app]: { [profile]: n } }
 //   siteIcons (store) · wantSiteIcon(app) · refreshSiteIcon(app)   the site's own icon, fetched one at a time with the
-//                                  probe (lord.webapps.fetchIcon) and kept in ~/.cache/lordos/web/icons/
+//                                  probe (lord.webapps.fetchIcon) and kept in ~/.cache/murrayos/web/icons/
 //   siteIconStatus (store)         { [app]: { state: 'busy' | 'ok' | 'error', error } }: the last fetch of each app's
 //                                  icon (Settings → Web apps shows it); each failure is one line in the shell's log
 //   webDeveloper (store) · setWebDeveloperMode(on)   Settings → Web Apps → Developer mode (off by default)
@@ -88,7 +88,7 @@ export function launchWebApp(app, profile) {
   // 'running': lord-server has already asked that lord-web to show its window (an activation token over the bus),
   // which also brings it back from behind its tray icon; nothing else to do here
   lord.webapps.launch(app, p);
-  // a catalog app installed before LordOS fetched sites' icons: its own icon, once, without waiting for it
+  // a catalog app installed before MurrayOS fetched sites' icons: its own icon, once, without waiting for it
   if (entry.source === 'catalog' && !entry.siteIcon) wantSiteIcon(app);
   return true;
 }
@@ -143,7 +143,7 @@ export function webAppMemory(app) {
   try { return has() && typeof lord.webapps.memory === 'function' ? lord.webapps.memory(app) : null; } catch (e) { return null; }
 }
 
-// The engine, from the package index (no program is run): lordos-web's version and the WebKit version it links.
+// The engine, from the package index (no program is run): murrayos-web's version and the WebKit version it links.
 export function webEngine() {
   const info = (name) => { try { return typeof lord !== 'undefined' && lord.pkg ? lord.pkg.info(name, {}) : null; } catch (e) { return null; } };
   const own = info(RUNTIME_PACKAGE), wk = info(WEBKIT_PACKAGE);

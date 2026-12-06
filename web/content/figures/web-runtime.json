@@ -1,10 +1,10 @@
 {
   "id": "web-runtime",
-  "note": "The LordOS Web Runtime's layers, drawn as an inline SVG by web/lib/archsvg.mjs ([[figure:web-runtime]] in a page). Checked against server/src/web/webmain.c (the scope and its limits), server/src/web/webmgr.c and server/src/ui/js_webapps.c (only lord-server starts lord-web), docs/WEBAPPS.md.",
+  "note": "The MurrayOS Web Runtime's layers, drawn as an inline SVG by web/lib/archsvg.mjs ([[figure:web-runtime]] in a page). Checked against server/src/web/webmain.c (the scope and its limits), server/src/web/webmgr.c and server/src/ui/js_webapps.c (only lord-server starts lord-web), docs/WEBAPPS.md.",
   "title": {
-    "en": "The LordOS Web Runtime, layer by layer",
-    "es": "El LordOS Web Runtime, capa por capa",
-    "pt": "O LordOS Web Runtime, camada por camada"
+    "en": "The MurrayOS Web Runtime, layer by layer",
+    "es": "El MurrayOS Web Runtime, capa por capa",
+    "pt": "O MurrayOS Web Runtime, camada por camada"
   },
   "server": {
     "label": {
@@ -13,9 +13,9 @@
       "pt": "lord-server"
     },
     "kicker": {
-      "en": "LordOS's display server, in C",
-      "es": "El servidor gráfico de LordOS, en C",
-      "pt": "O servidor gráfico do LordOS, em C"
+      "en": "MurrayOS's display server, in C",
+      "es": "El servidor gráfico de MurrayOS, en C",
+      "pt": "O servidor gráfico do MurrayOS, em C"
     },
     "lines": {
       "en": [
@@ -59,9 +59,9 @@
       "pt": "lord-web"
     },
     "kicker": {
-      "en": "The LordOS Web Runtime, in C (package lordos-web)",
-      "es": "El LordOS Web Runtime, en C (paquete lordos-web)",
-      "pt": "O LordOS Web Runtime, em C (pacote lordos-web)"
+      "en": "The MurrayOS Web Runtime, in C (package murrayos-web)",
+      "es": "El MurrayOS Web Runtime, en C (paquete murrayos-web)",
+      "pt": "O MurrayOS Web Runtime, em C (pacote murrayos-web)"
     },
     "sub": {
       "en": "Its own window · clipboard, drop and menu rules · light and dark · pauses when hidden",
@@ -146,9 +146,9 @@
   ],
   "legend": {
     "ours": {
-      "en": "LordOS's code",
-      "es": "Código de LordOS",
-      "pt": "Código do LordOS"
+      "en": "MurrayOS's code",
+      "es": "Código de MurrayOS",
+      "pt": "Código do MurrayOS"
     },
     "reused": {
       "en": "Reused (Debian)",
@@ -167,13 +167,13 @@
     }
   },
   "caption": {
-    "en": "One lord-web process per app and profile, each with its own WPE WebKit processes and data; one scope per app, so its profiles share a firewall row and limits. LordOS doesn't change the site: the page is the service's own web interface, as the site serves it, and it never gets a LordOS API.",
-    "es": "Un proceso lord-web por app y perfil, cada uno con sus propios procesos de WPE WebKit y sus datos; un scope por app, así sus perfiles comparten una fila del firewall y los límites. LordOS no cambia el sitio: la página es la interfaz web del propio servicio, tal como la sirve el sitio, y nunca recibe una API de LordOS.",
-    "pt": "Um processo lord-web por app e perfil, cada um com seus próprios processos do WPE WebKit e seus dados; um escopo por app, então os perfis compartilham uma linha do firewall e os limites. O LordOS não muda o site: a página é a interface web do próprio serviço, como o site a serve, e nunca recebe uma API do LordOS."
+    "en": "One lord-web process per app and profile, each with its own WPE WebKit processes and data; one scope per app, so its profiles share a firewall row and limits. MurrayOS doesn't change the site: the page is the service's own web interface, as the site serves it, and it never gets a MurrayOS API.",
+    "es": "Un proceso lord-web por app y perfil, cada uno con sus propios procesos de WPE WebKit y sus datos; un scope por app, así sus perfiles comparten una fila del firewall y los límites. MurrayOS no cambia el sitio: la página es la interfaz web del propio servicio, tal como la sirve el sitio, y nunca recibe una API de MurrayOS.",
+    "pt": "Um processo lord-web por app e perfil, cada um com seus próprios processos do WPE WebKit e seus dados; um escopo por app, então os perfis compartilham uma linha do firewall e os limites. O MurrayOS não muda o site: a página é a interface web do próprio serviço, como o site a serve, e nunca recebe uma API do MurrayOS."
   },
   "text": {
     "en": [
-      "lord-server (LordOS's display server, C): the web app registry, permissions asked once per app,",
+      "lord-server (MurrayOS's display server, C): the web app registry, permissions asked once per app,",
       "  the Dock icon and badge, notifications with the app's sound, the menu bar and right-click menu",
       "  │ starts lord-web only from its fixed path, with a checked app and profile",
       "  ▼",
@@ -188,8 +188,8 @@
     ]
   },
   "notice": {
-    "en": "WhatsApp is a trademark of its owner, used here only as an example of a web app; LordOS is not affiliated with, endorsed or sponsored by it.",
-    "es": "WhatsApp es una marca de su titular, usada acá solo como ejemplo de app web; LordOS no está afiliado a ella ni cuenta con su respaldo o patrocinio.",
-    "pt": "WhatsApp é uma marca do seu titular, usada aqui só como exemplo de app web; o LordOS não é afiliado a ela nem tem seu endosso ou patrocínio."
+    "en": "WhatsApp is a trademark of its owner, used here only as an example of a web app; MurrayOS is not affiliated with, endorsed or sponsored by it.",
+    "es": "WhatsApp es una marca de su titular, usada acá solo como ejemplo de app web; MurrayOS no está afiliado a ella ni cuenta con su respaldo o patrocinio.",
+    "pt": "WhatsApp é uma marca do seu titular, usada aqui só como exemplo de app web; o MurrayOS não é afiliado a ela nem tem seu endosso ou patrocínio."
   }
 }

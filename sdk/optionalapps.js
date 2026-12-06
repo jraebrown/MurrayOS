@@ -1,6 +1,6 @@
-// optionalapps.js — optional LordOS apps in the session (0.8.9.6.3; the rules are in optionalappsmodel.js, docs/PACKAGES.md
-// "Optional LordOS apps"). Machines and Databases are part of every desktop's bundle, but their programs come in their own
-// packages (lordos-machines, lordos-databases) that a new system doesn't install.
+// optionalapps.js — optional MurrayOS apps in the session (0.8.9.6.3; the rules are in optionalappsmodel.js, docs/PACKAGES.md
+// "Optional MurrayOS apps"). Machines and Databases are part of every desktop's bundle, but their programs come in their own
+// packages (murrayos-machines, murrayos-databases) that a new system doesn't install.
 //
 //   appInstalled(id)            false for an optional app whose programs aren't here (any other app: whether it exists)
 //   refreshOptionalApps()       probes them again (after the Store installs or removes a package; refreshApps calls it):

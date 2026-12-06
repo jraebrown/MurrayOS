@@ -12,10 +12,10 @@
 #include <unistd.h>
 
 const char VMGPU_MODPROBE_TEXT[] =
-    "# Written by LordOS (Settings, Graphics cards: Machines, shared). Choosing \"Unused\" there removes it.\n"
+    "# Written by MurrayOS (Settings, Graphics cards: Machines, shared). Choosing \"Unused\" there removes it.\n"
     "options i915 enable_gvt=1 enable_guc=0\n";
 const char VMGPU_MODLOAD_TEXT[] =
-    "# Written by LordOS (Settings, Graphics cards: Machines, shared). Choosing \"Unused\" there removes it.\n"
+    "# Written by MurrayOS (Settings, Graphics cards: Machines, shared). Choosing \"Unused\" there removes it.\n"
     "kvmgt\n";
 
 static int read_text(const char *path, char *out, size_t n) {

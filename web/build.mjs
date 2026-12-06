@@ -41,15 +41,15 @@ const CONTENT = process.env.CONTENT_DIR ? path.resolve(process.env.CONTENT_DIR) 
 // headless Chromium for the paper PDFs: a folder whose node_modules has playwright
 const TOOLS = process.env.WEB_TOOLS || process.env.ICON_DEPS || '';
 const FINGERPRINT = 'c7155b8e6bbbb180f907381994d06af76d333016cd6f3facf67cadd053ea108e';
-const GITHUB = 'https://github.com/lordbasex/LordOS';
-// the community forum (r/LordOS): questions, feedback and every release announced
+const GITHUB = 'https://github.com/jraebrown/MurrayOS';
+// the community forum (r/MurrayOS): questions, feedback and every release announced
 const COMMUNITY = 'https://www.reddit.com/r/LordOS/';
 // the GitHub mark for the header's repository link (the menu has no "GitHub" text link since 0.8.8.1)
 const GH_MARK = '<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
-// the LordOS Imager downloads of the current release (package.json's version and channel)
+// the MurrayOS Imager downloads of the current release (package.json's version and channel)
 const PKG = JSON.parse(fs.readFileSync(path.join(REPO, 'package.json'), 'utf8'));
-// a package-only update (0.8.4.1) leaves the live ISO and the Imager on an earlier release: lordos.media
-const CHANNEL = PKG.lordos && PKG.lordos.channel ? '-' + PKG.lordos.channel : '';
+// a package-only update (0.8.4.1) leaves the live ISO and the Imager on an earlier release: murrayos.media
+const CHANNEL = PKG.murrayos && PKG.murrayos.channel ? '-' + PKG.murrayos.channel : '';
 // downloads.json (tools/web/downloads.mjs): for each download, the newest release that carries the file.
 // Refreshed from GitHub on every build (DOWNLOADS_OFFLINE=1 skips that); the committed copy is the fallback.
 const DL_FILE = path.join(REPO, 'web/content/downloads.json');
@@ -59,10 +59,10 @@ if (process.env.DOWNLOADS_OFFLINE !== '1') {
   } catch (e) { console.warn(`[web] downloads.json: GitHub not reachable, using the committed copy (${String(e.stderr || e.message).trim().split('\n').pop()})`); }
 }
 const DL = fs.existsSync(DL_FILE) ? JSON.parse(fs.readFileSync(DL_FILE, 'utf8')).downloads : {};
-const MEDIA_VERSION = (DL['iso-amd64'] && DL['iso-amd64'].version) || (PKG.lordos && PKG.lordos.media) || PKG.version;
+const MEDIA_VERSION = (DL['iso-amd64'] && DL['iso-amd64'].version) || (PKG.murrayos && PKG.murrayos.media) || PKG.version;
 // the Imager is released only when it changes: the newest release that holds its downloads
-const IMAGER_VERSION = (DL['imager-mac'] && DL['imager-mac'].version) || (PKG.lordos && PKG.lordos.imager) || MEDIA_VERSION;
-const IMAGER_DL = `${GITHUB}/releases/download/v${IMAGER_VERSION}${CHANNEL}/lordos_imager_${IMAGER_VERSION}`;
+const IMAGER_VERSION = (DL['imager-mac'] && DL['imager-mac'].version) || (PKG.murrayos && PKG.murrayos.imager) || MEDIA_VERSION;
+const IMAGER_DL = `${GITHUB}/releases/download/v${IMAGER_VERSION}${CHANNEL}/murrayos_imager_${IMAGER_VERSION}`;
 // a direct link to one file (from downloads.json; the release-name pattern if it isn't listed)
 const dlUrl = (kind, fallback) => (DL[kind] && DL[kind].url) || fallback;
 const dlSize = (kind) => { const b = DL[kind] && DL[kind].size; return b ? (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`) : ''; };
@@ -189,7 +189,7 @@ const themeSrc = minJs(src('theme.js'));
 const themeUrl = hashed(Buffer.from(themeSrc), 'theme', 'js');
 
 // ---------- images ----------
-// Lumo, the 3D mascot (docs/LORDOS-BRAND.md "Lumo"): WebP of the OS renders (assets/mascot, 256 and 512, resized
+// Lumo, the 3D mascot (docs/MURRAYOS-BRAND.md "Lumo"): WebP of the OS renders (assets/mascot, 256 and 512, resized
 // with premultiplied alpha by tools/gen-mascot.py) and of the 1024 master, without resizing here. LUMO[pose] is the
 // 512 one (an `src`, and the picture in the /language/ SVG); LUMOSET[pose] the srcset, to go with a `sizes` of the
 // width the page draws it at, so a 64 px tip loads the 256 file and a hero on a 2x screen the 1024 one.
@@ -242,7 +242,7 @@ const shotImgs = shots.map((s) => ({ thumb: webp(s.file, 720), full: webp(s.file
 log(`gallery: ${shots.length} images converted`);
 
 // ---------- apps data ----------
-// thirdparty: suites from other projects that the Store offers (apt/catalog.json, section "suites"); not made by LordOS
+// thirdparty: suites from other projects that the Store offers (apt/catalog.json, section "suites"); not made by MurrayOS
 const APP_CATS = ['productivity', 'media', 'system', 'privacy', 'thirdparty'];
 const appsFile = path.join(WEB, 'i18n/apps.json');
 const apps = fs.existsSync(appsFile)
@@ -259,8 +259,8 @@ for (const a of apps) {
 }
 if (apps.length) log(`apps: ${apps.length} apps`);
 const HAS_APPS = apps.length > 0;
-// web apps: the Store's catalog of the LordOS Web Runtime (assets/webapps/catalog.json), shown as a list with
-// each entry's icon (LordOS's letter tile) and the one-line description the Store shows (assets/locales/<l>/webapps.json)
+// web apps: the Store's catalog of the MurrayOS Web Runtime (assets/webapps/catalog.json), shown as a list with
+// each entry's icon (MurrayOS's letter tile) and the one-line description the Store shows (assets/locales/<l>/webapps.json)
 const webappsFile = r('assets/webapps/catalog.json');
 const webapps = fs.existsSync(webappsFile) ? JSON.parse(fs.readFileSync(webappsFile, 'utf8')).apps.map((w) => ({
   ...w, iconImg: w.icon && fs.existsSync(r('assets/webapps/icons', w.icon)) ? webp(r('assets/webapps/icons', w.icon), 80, 90, `webapp-${w.id}`) : null,
@@ -427,7 +427,7 @@ if (faqJson && !ALLOW_PH) {
   faqJson.categories = (faqJson.categories || []).filter((c) => c.items.length);
 }
 const HAS_FAQ = !!(faqJson && (faqJson.categories || []).length);
-// the LordOS Imager guide (/imager/) and the download section's "How to write LordOS" block
+// the MurrayOS Imager guide (/imager/) and the download section's "How to write MurrayOS" block
 const imagerDir = path.join(CONTENT, 'imager');
 const HAS_GUIDE = LANGS.every((l) => fs.existsSync(path.join(imagerDir, `guide.${l}.json`)));
 const guideText = HAS_GUIDE ? Object.fromEntries(LANGS.map((l) => [l, readJson(path.join(imagerDir, `guide.${l}.json`))])) : {};
@@ -485,7 +485,7 @@ ${alts}
 <link rel="preload" href="${fontMedium}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${cssUrl}">${doc && doc !== 'themes' ? `\n<link rel="stylesheet" href="${doc === 'home' ? homeCssUrl : doc === 'imager' ? imagerCssUrl : docCssUrl}">` : ''}${doc === 'home' || doc === 'themes' ? `\n<link rel="stylesheet" href="${themesCssUrl}">` : ''}${doc === 'wayland' ? `\n<link rel="stylesheet" href="${waylandCssUrl}">` : ''}
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="LordOS">
+<meta property="og:site_name" content="MurrayOS">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
@@ -494,7 +494,7 @@ ${LANGS.filter((l) => l !== t.lang).map((l) => `<meta property="og:locale:altern
 <meta property="og:image" content="${SITE}/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="LordOS">
+<meta property="og:image:alt" content="MurrayOS">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
@@ -562,7 +562,7 @@ function header(t, page) {
   return `<input type="checkbox" id="nav-cb" class="nav-cb" aria-label="${esc(t.pages.menu)}">
 <header class="top">
 <nav class="wrap wide nav" aria-label="${esc(t.navLabel)}">
-<a class="nav-home" href="${home}" aria-label="${esc(t.homeLabel)}"><img class="logo-l" src="${img.logoLight}" alt="LordOS" width="122" height="36"><img class="logo-d" src="${img.logoDark}" alt="LordOS" width="122" height="36"></a>
+<a class="nav-home" href="${home}" aria-label="${esc(t.homeLabel)}"><img class="logo-l" src="${img.logoLight}" alt="MurrayOS" width="122" height="36"><img class="logo-d" src="${img.logoDark}" alt="MurrayOS" width="122" height="36"></a>
 <div class="nav-links">
 ${links}
 </div>
@@ -579,7 +579,7 @@ ${searchDialog(t)}
 <div class="drawer" id="drawer" aria-label="${esc(t.pages.menu)}">
 <label for="nav-cb" class="scrim" aria-hidden="true"></label>
 <div class="dpanel">
-<div class="dhead"><a href="${home}" aria-label="${esc(t.homeLabel)}"><img src="${img.logoDark}" alt="LordOS" width="115" height="34"></a><label for="nav-cb" class="dclose" aria-hidden="true" data-label="${esc(t.pages.closeMenu)}">${X}</label></div>
+<div class="dhead"><a href="${home}" aria-label="${esc(t.homeLabel)}"><img src="${img.logoDark}" alt="MurrayOS" width="115" height="34"></a><label for="nav-cb" class="dclose" aria-hidden="true" data-label="${esc(t.pages.closeMenu)}">${X}</label></div>
 <ul class="dlist">
 ${dl}
 </ul>
@@ -632,11 +632,11 @@ function footer(t, page = 'home') {
   if (!footerJson) {
     return `<footer class="foot">
 <div class="wrap">
-<img src="${img.logoDark}" alt="LordOS" width="108" height="32" loading="lazy">
+<img src="${img.logoDark}" alt="MurrayOS" width="108" height="32" loading="lazy">
 <div class="foot-links">
 <a href="${GITHUB}">GitHub</a>
 <a href="${GITHUB}/blob/main/LICENSE">${esc(t.license)}</a>
-<a href="${GITHUB}/blob/main/docs/LORDOS-BRAND.md">${esc(t.brand)}</a>
+<a href="${GITHUB}/blob/main/docs/MURRAYOS-BRAND.md">${esc(t.brand)}</a>
 <a href="/licenses/PlusJakartaSans-OFL.txt">${esc(t.fontsNote)}</a>
 </div>
 <p>${esc(t.footer)}</p>
@@ -652,7 +652,7 @@ ${(c.links || []).filter((k) => linkBuilt(k.href)).map((k) => `<li><a href="${es
   return `<footer class="foot">
 <div class="wrap fcols">
 <div class="fbrand">
-<img src="${img.logoDark}" alt="LordOS" width="108" height="32" loading="lazy">
+<img src="${img.logoDark}" alt="MurrayOS" width="108" height="32" loading="lazy">
 <p>${esc(loc(footerJson.tagline, l) || t.meta.description)}</p>
 </div>
 ${cols}
@@ -746,8 +746,8 @@ ${featureList[i] ? `<a class="more" href="${pageUrl(l, 'features/' + featureList
     vmGuide: pageUrl(l, 'virtual-machine'), reqUrl: pageUrl(l, 'requirements'),
     // straight to the files (downloads.json): update-only releases carry no media (#35)
     ...(() => { const d = `${GITHUB}/releases/download/v${MEDIA_VERSION}${CHANNEL}/`;
-      return { isoAmd: dlUrl('iso-amd64', d + `lordos-live-${MEDIA_VERSION}-amd64.iso`), isoArm: dlUrl('iso-arm64', d + `lordos-live-${MEDIA_VERSION}-arm64.iso`),
-        ovaUrl: dlUrl('ova-amd64', d + `lordos-${MEDIA_VERSION}-amd64.ova`), piUrl: dlUrl('rpi5', d + `lordos-${MEDIA_VERSION}-rpi5-arm64.img.xz`),
+      return { isoAmd: dlUrl('iso-amd64', d + `murrayos-live-${MEDIA_VERSION}-amd64.iso`), isoArm: dlUrl('iso-arm64', d + `murrayos-live-${MEDIA_VERSION}-arm64.iso`),
+        ovaUrl: dlUrl('ova-amd64', d + `murrayos-${MEDIA_VERSION}-amd64.ova`), piUrl: dlUrl('rpi5', d + `murrayos-${MEDIA_VERSION}-rpi5-arm64.img.xz`),
         isoSize: dlSize('iso-amd64'), ovaSize: dlSize('ova-amd64'), piSize: dlSize('rpi5'),
         mediaRel: (DL['iso-amd64'] && DL['iso-amd64'].page) || `${GITHUB}/releases/tag/v${MEDIA_VERSION}${CHANNEL}`, mediaVer: MEDIA_VERSION }; })(),
     heroImg: (() => {
@@ -913,7 +913,7 @@ ${[...webapps].sort((x, y) => x.name.localeCompare(y.name, l)).map((w) => `<li c
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(t.explore.title)} · LordOS</title>
+<title>${esc(t.explore.title)} · MurrayOS</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="${SITE + pageUrl(l, 'explore')}">
 <meta http-equiv="refresh" content="0; url=${dest}">
@@ -939,7 +939,7 @@ ${[...webapps].sort((x, y) => x.name.localeCompare(y.name, l)).map((w) => `<li c
     const P = t.pi;
     const aria = (svg, label) => svg.replace(/role="img" aria-label="[^"]*"/, `role="img" aria-label="${esc(label)}"`);
     const rows = (list) => `<dl>${list.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
-    const card = (title, ver, list, extra = '') => `<article class="pi-card"><div class="pi-card-h"><h3>${esc(title)}</h3><span class="pi-ver">LordOS ${ver}</span></div>${rows(list)}${extra}</article>`;
+    const card = (title, ver, list, extra = '') => `<article class="pi-card"><div class="pi-card-h"><h3>${esc(title)}</h3><span class="pi-ver">MurrayOS ${ver}</span></div>${rows(list)}${extra}</article>`;
     const cards = card(P.pi5Title, '0.8.8.1', P.pi5Rows) + '\n' + card(P.pi500Title, '0.8.8', P.pi500Rows,
       `<p class="pi-thanks">${esc(P.thanks).replace('{name}', '<strong>Steve Sande</strong>')}</p>`);
     const shotList = Object.keys(P.shots)
@@ -952,14 +952,14 @@ ${shotList.join('\n')}
 </section>` : '';
     const code = (s) => esc(s).replace(/(--share|\breport\b|bench --quick|--full)/g, '<code>$1</code>');
     write(path.join(pageUrl(l, 'raspberry-pi'), 'index.html'), render(tpl.raspberry, { ...common('raspberry-pi', null, 'home'),
-      piUrl: dlUrl('rpi5', `${GITHUB}/releases/download/v${MEDIA_VERSION}${CHANNEL}/lordos-${MEDIA_VERSION}-rpi5-arm64.img.xz`), imagerUrl: HAS_GUIDE ? pageUrl(l, 'imager') : GITHUB + '/blob/main/docs/IMAGER.md',
+      piUrl: dlUrl('rpi5', `${GITHUB}/releases/download/v${MEDIA_VERSION}${CHANNEL}/murrayos-${MEDIA_VERSION}-rpi5-arm64.img.xz`), imagerUrl: HAS_GUIDE ? pageUrl(l, 'imager') : GITHUB + '/blob/main/docs/IMAGER.md',
       fansUrl: GITHUB + '/blob/main/docs/FANS.md#argon-one-v5-case',
       artArgon: aria(PI_ART.argon, P.artArgon), art500: aria(PI_ART.pi500, P.art500), artPi5: aria(PI_ART.pi5, P.artPi5),
-      testedLead: esc(P.testedLead).replace('{cmd}', '<code>lordos-issue</code>'),
+      testedLead: esc(P.testedLead).replace('{cmd}', '<code>murrayos-issue</code>'),
       cards, argonPoints: P.argonPoints.map(([b, x]) => `<li><strong>${esc(b)}</strong> ${esc(x)}</li>`).join('\n'),
       shotsSection,
-      benchSteps: P.benchSteps.map(([h, x], i) => `<li><h3>${esc(h)}</h3><p>${esc(x)}</p>${i === 1 ? '<pre class="pi-pre">lordos-sysreport bench --quick\nlordos-sysreport bench --full --json</pre>' : ''}</li>`).join('\n'),
-      tools: P.tools.map(([c, x]) => `<article class="pi-tool"><h3><code>${esc(c)}</code></h3><p>${c === 'lordos-issue' || c === 'lordos-testbench' ? esc(x) : code(x)}</p></article>`).join('\n'),
+      benchSteps: P.benchSteps.map(([h, x], i) => `<li><h3>${esc(h)}</h3><p>${esc(x)}</p>${i === 1 ? '<pre class="pi-pre">murrayos-sysreport bench --quick\nmurrayos-sysreport bench --full --json</pre>' : ''}</li>`).join('\n'),
+      tools: P.tools.map(([c, x]) => `<article class="pi-tool"><h3><code>${esc(c)}</code></h3><p>${c === 'murrayos-issue' || c === 'murrayos-testbench' ? esc(x) : code(x)}</p></article>`).join('\n'),
       lumo: LUMO.wave, lumoSet: LUMOSET.wave,
       browseLink: HAS_HW ? `<a class="pi-browse" href="${pageUrl(l, 'hardware')}">${esc(P.shareBrowse)}</a>` : '',
     }, t));
@@ -1021,7 +1021,7 @@ ${shotList.join('\n')}
       : '';
     const pose = (m.lumo && m.lumo.pose) || 'front';
     write(path.join(pageUrl(l, page), 'index.html'), render(tpl.feature, {
-      ...common(page, [`${title} · LordOS`, loc(m.tagline, l) || t.meta.description], true),
+      ...common(page, [`${title} · MurrayOS`, loc(m.tagline, l) || t.meta.description], true),
       lumo: LUMO[pose] || LUMO.front, lumoSet: LUMOSET[pose] || LUMOSET.front,
       title: esc(title), tagline: esc(loc(m.tagline, l)), intro: inline(loc(m.lumo && m.lumo.intro, l)),
       body: bodyHtml, shots, sources, prevnext: pn,
@@ -1101,7 +1101,7 @@ ${rels.join('\n')}
     }
     let { html: bodyHtml, headings } = renderMd(body, paperDiagrams.diagrams || [], paperDiagrams.screenshots || meta.screenshots || []);
     if (changelog.length) ({ html: bodyHtml, headings } = addChangelog(bodyHtml, headings));
-    const title = loc(meta.title, l) || fm.title || 'LordOS';
+    const title = loc(meta.title, l) || fm.title || 'MurrayOS';
     const subtitle = loc(meta.subtitle, l) || fm.subtitle || '';
     // two-level table of contents from ## and ###
     let toc = '<ol>', open = false;
@@ -1116,9 +1116,9 @@ ${rels.join('\n')}
       authors ? `<span>${esc(t.pages.paper.authors)}: <strong>${esc(authors)}${meta.org ? ` · ${esc(loc(meta.org, l))}` : ''}</strong></span>` : '',
       meta.date ? `<span>${esc(t.pages.paper.date)}: <strong><time datetime="${esc(meta.date)}">${esc(new Date(meta.date + 'T12:00:00Z').toLocaleDateString(l === 'en' ? 'en-US' : l === 'es' ? 'es-AR' : 'pt-BR', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }))}</time></strong></span>` : '',
     ].filter(Boolean).join('');
-    const pdf = HAS_PDF ? `<a class="btn btn-primary" href="${pageUrl(l, 'paper')}lordos-paper-${l}.pdf" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${esc(t.pages.paper.pdf)}</a>` : '';
+    const pdf = HAS_PDF ? `<a class="btn btn-primary" href="${pageUrl(l, 'paper')}murrayos-paper-${l}.pdf" download><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${esc(t.pages.paper.pdf)}</a>` : '';
     write(path.join(pageUrl(l, 'paper'), 'index.html'), render(tpl.paper, {
-      ...common('paper', [`${title} · LordOS`, t.pages.paper.metaDescription], true),
+      ...common('paper', [`${title} · MurrayOS`, t.pages.paper.metaDescription], true),
       title: esc(title), subtitle: esc(subtitle), meta: metaLine, pdf, toc, body: bodyHtml,
     }, t));
   }
@@ -1136,7 +1136,7 @@ ${rels.join('\n')}
       return ps.length ? `<h2>${esc(t.pages.legal.groups[g])}</h2>\n<ul>\n${ps.map((x) => `<li><a href="${pageUrl(l, 'legal/' + x.slug)}"${x.slug === lp.slug ? ' aria-current="page"' : ''}>${esc(loc(x.title, l) || x.slug)}</a></li>`).join('\n')}\n</ul>` : '';
     }).join('\n');
     write(path.join(pageUrl(l, page), 'index.html'), render(tpl.legal, {
-      ...common(page, [`${title} · LordOS`, loc(lp.description, l) || `${title} — lordos.org`], true),
+      ...common(page, [`${title} · MurrayOS`, loc(lp.description, l) || `${title} — lordos.org`], true),
       title: phOut(esc(phIn(title, 'legal/pages.json'))), updated: esc(fmtDate(updated)), updatedIso: esc(updated), nav, body: bodyHtml, indexUrl: pageUrl(l, 'legal'),
     }, t));
   }
@@ -1148,7 +1148,7 @@ ${rels.join('\n')}
     const title = loc(gp.title, l) || gp.slug;
     const nav = `<ul>\n${guidePages.map((x) => `<li><a href="${pageUrl(l, x.slug)}"${x.slug === gp.slug ? ' aria-current="page"' : ''}>${esc(loc(x.title, l) || x.slug)}</a></li>`).join('\n')}\n</ul>`;
     write(path.join(pageUrl(l, gp.slug), 'index.html'), render(tpl.guide, {
-      ...common(gp.slug, [`${title} · LordOS`, loc(gp.description, l) || `${title} — lordos.org`], true),
+      ...common(gp.slug, [`${title} · MurrayOS`, loc(gp.description, l) || `${title} — lordos.org`], true),
       title: esc(title), lead: esc(loc(gp.description, l) || ''), nav, body: bodyHtml,
     }, t));
   }
@@ -1160,7 +1160,7 @@ ${rels.join('\n')}
       if (!ps.length) return '';
       return `<section aria-labelledby="lg-${g}"><h2 id="lg-${g}">${esc(t.pages.legal.groups[g])}</h2><ul class="lcards">${ps.map((x) => `<li><a href="${pageUrl(l, 'legal/' + x.slug)}"><strong>${esc(loc(x.title, l) || x.slug)}</strong><span>${esc(legalDesc(x, l))}</span></a></li>`).join('')}</ul></section>`;
     }).join('\n');
-    write(path.join(pageUrl(l, 'legal'), 'index.html'), render(tpl.legalIndex, { ...common('legal', [`${t.pages.legal.indexTitle} · LordOS`, t.pages.legal.metaIndex], true), groups }, t));
+    write(path.join(pageUrl(l, 'legal'), 'index.html'), render(tpl.legalIndex, { ...common('legal', [`${t.pages.legal.indexTitle} · MurrayOS`, t.pages.legal.metaIndex], true), groups }, t));
     for (const [from, to] of LEGAL_MOVED) {
       if (legalPages.some((x) => x.slug === from) || !legalPages.some((x) => x.slug === to)) continue;
       const dest = SITE + pageUrl(l, 'legal/' + to);
@@ -1169,7 +1169,7 @@ ${rels.join('\n')}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(loc(legalPages.find((x) => x.slug === to).title, l))} · LordOS</title>
+<title>${esc(loc(legalPages.find((x) => x.slug === to).title, l))} · MurrayOS</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="${dest}">
 <meta http-equiv="refresh" content="0; url=${dest}">
@@ -1199,7 +1199,7 @@ ${(c.items || []).map((it) => {
 </section>`).join('\n');
     const jsonld = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
     write(path.join(pageUrl(l, 'faq'), 'index.html'), render(tpl.faq, {
-      ...common('faq', [`${t.pages.faq.title} · LordOS`, t.pages.faq.lead], true), chips, sections, jsonld,
+      ...common('faq', [`${t.pages.faq.title} · MurrayOS`, t.pages.faq.lead], true), chips, sections, jsonld,
     }, t));
   }
 
@@ -1224,7 +1224,7 @@ ${(c.items || []).map((it) => {
     if (HAS_HW) add('page', t.pages.hardware.title, pageUrl(l, 'hardware'), t.pages.hardware.lead);
     if (HAS_WAYLAND) add('page', t.pages.wayland.title, pageUrl(l, 'wayland-protocols-table'), `Wayland KWin Mutter KDE GNOME ${t.pages.wayland.lead}`);
     if (HAS_WLCONF) add('page', t.pages.wlconf.title, pageUrl(l, 'wayland-conformance'), `Wayland X11 Xwayland conformance wl-conformance ${t.pages.wlconf.lead}`);
-    if (HAS_GUIDE) add('guide', 'LordOS Imager', pageUrl(l, 'imager'), '');
+    if (HAS_GUIDE) add('guide', 'MurrayOS Imager', pageUrl(l, 'imager'), '');
     for (const m of featureList) add('feature', loc(m.title, l), pageUrl(l, 'features/' + m.slug), loc(m.tagline, l));
     for (const g of guidePages) add('guide', loc(g.title, l), pageUrl(l, g.slug), loc(g.description || g.lead, l));
     if (HAS_FAQ) for (const c of faqJson.categories) for (const it of c.items || []) add('faq', loc(it.q, l), pageUrl(l, 'faq') + '#' + it.id, loc(it.a, l));
@@ -1238,13 +1238,13 @@ ${(c.items || []).map((it) => {
     const H = t.pages.hardware;
     const sec = renderSections(hwModel, H, esc, (k) => `${GITHUB}/issues/${k}`);
     write(path.join(pageUrl(l, 'hardware'), 'index.html'), render(tpl.hardware, {
-      ...common('hardware', [`${H.title} · LordOS`, H.lead], true), ...sec,
+      ...common('hardware', [`${H.title} · MurrayOS`, H.lead], true), ...sec,
       status: HW_IN_DEV ? esc(H.statusDev.replace('{release}', `${PKG.version}${CHANNEL}`)) : '',
       newIssue: `${GITHUB}/issues/new?template=hardware-report.yml`,
     }, t));
   }
 
-  // the Wayland protocol table (0.8.9.5): every protocol, LordOS against KWin and Mutter. The data is
+  // the Wayland protocol table (0.8.9.5): every protocol, MurrayOS against KWin and Mutter. The data is
   // web/content/wayland/protocols.json, written by tools/gen-wayland-table.mjs from docs/wayland-protocols.json.
   if (HAS_WAYLAND) {
     const W = t.pages.wayland, D = WAYLAND, c = D.compared, s = D.stats;
@@ -1264,7 +1264,7 @@ ${(c.items || []).map((it) => {
       : `<span class="wp-no">—<span class="vh"> ${esc(W.conf.none)}</span></span>`);
     const verCell = (v, who) => (v == null ? `<span class="wp-no" title="${esc(W.notOffered)}">—<span class="vh"> ${esc(W.notOffered)}</span></span>` : `<span class="wp-yes"><span class="vh">${esc(who)} </span>${esc(W.version)} ${esc(v)}</span>`);
     const rows = D.protocols.map((p) => {
-      const L = p.lordos;
+      const L = p.murrayos;
       const dev = inDev(L.since) || inDev(L.bumped);
       const lc = [pill(L.status)];
       if (L.version != null) lc.push(`<span class="wp-v">${esc(W.version)} ${esc(L.version)}</span>`);
@@ -1275,7 +1275,7 @@ ${(c.items || []).map((it) => {
       return `<tr data-cat="${esc(p.cat)}" data-st="${esc(L.status)}" data-cf="${esc(p.conf ? p.conf.depth : 'none')}" data-l="${L.version != null ? 1 : 0}" data-k="${p.kwin != null ? 1 : 0}" data-m="${p.mutter != null ? 1 : 0}" data-dev="${dev ? 1 : 0}" data-q="${esc(q)}" id="p-${esc(p.id)}">
 <th scope="row" data-label="${esc(W.hProtocol)}"><a href="${esc(p.url)}" rel="noopener">${esc(p.name)}</a>${p.deprecated ? ` <span class="wp-depr">${esc(W.deprecated)}</span>` : ''}<code>${esc(p.id)}</code>${p.summary.toLowerCase() !== p.name.toLowerCase() ? `<span class="wp-sumy">${esc(p.summary)}</span>` : ''}${p.globals.length && !(p.globals.length === 1 && p.globals[0] === p.name) ? `<span class="wp-gl">${p.globals.map((g) => `<code>${esc(g)}</code>`).join(' ')}</span>` : ''}</th>
 <td data-label="${esc(W.hCategory)}"><div><span class="wp-cat">${esc(W.cats[p.cat])}</span></div></td>
-<td data-label="LordOS" class="wp-l"><div>${lc.join(' ')}</div></td>
+<td data-label="MurrayOS" class="wp-l"><div>${lc.join(' ')}</div></td>
 <td data-label="${esc(W.kde)}"${both ? ' class="wp-both"' : ''}><div>${verCell(p.kwin, 'KWin')}</div></td>
 <td data-label="${esc(W.gnome)}"${both ? ' class="wp-both"' : ''}><div>${verCell(p.mutter, 'Mutter')}</div></td>
 <td data-label="${esc(W.conf.hConf)}" class="wp-cf"><div>${confCell(p.conf)}</div></td>
@@ -1284,7 +1284,7 @@ ${(c.items || []).map((it) => {
     }).join('\n');
     const opt = (v, label) => `<option value="${esc(v)}">${esc(label)}</option>`;
     const tile = (n, label) => `<li><strong>${esc(n)}</strong><span>${esc(label)}</span></li>`;
-    const nDev = D.protocols.filter((p) => inDev(p.lordos.since) || inDev(p.lordos.bumped)).length;
+    const nDev = D.protocols.filter((p) => inDev(p.murrayos.since) || inDev(p.murrayos.bumped)).length;
     // the conformance section: the run, the summary, the X11 table, the depths and the screenshots (each one a WebP of docs/wayland-proofs/*.png)
     let confHtml = '';
     if (CF) {
@@ -1335,17 +1335,17 @@ ${HAS_WLCONF ? `<p class="wc-also">${esc(t.pages.wlconf.fromTable)} <a href="${p
     write(path.join(pageUrl(l, 'wayland-protocols-table'), 'index.html'), render(tpl.wayland, {
       ...common('wayland-protocols-table', [W.metaTitle, W.metaDescription], 'wayland'),
       date: esc(c.date), dateText: esc(fmtD(c.date)),
-      lordosVer: esc(fill(W.lordosVer, { release: LATEST_RELEASE })) + (nDev ? ` <span class="wp-dev">${esc(fill(W.devCount, { n: nDev }))}</span>` : ''),
+      murrayosVer: esc(fill(W.murrayosVer, { release: LATEST_RELEASE })) + (nDev ? ` <span class="wp-dev">${esc(fill(W.devCount, { n: nDev }))}</span>` : ''),
       kwinVer: esc(c.kwin.version), mutterVer: esc(c.mutter.version),
       source: `<a href="${esc(c.source)}" rel="noopener">wayland.app</a> ${esc(fill(W.sourceDates, { kwin: fmtD(c.kwin.dataDate), mutter: fmtD(c.mutter.dataDate) }))}`,
-      stats: [tile(`${s.lordosOfBoth} / ${s.both}`, W.tileBoth), tile(s.lordos, W.tileLordos), tile(s.onPurpose, W.tilePurpose), tile(s.total, W.tileTotal)].join('\n'),
-      summary: esc(fill(W.summary, { total: s.total, lordos: s.lordos, kwin: s.kwin, mutter: s.mutter, both: s.both, lordosOfBoth: s.lordosOfBoth, onPurpose: s.onPurpose, missing: s.missing, either: s.either, lordosOfEither: s.lordosOfEither })),
+      stats: [tile(`${s.murrayosOfBoth} / ${s.both}`, W.tileBoth), tile(s.murrayos, W.tileMurrayos), tile(s.onPurpose, W.tilePurpose), tile(s.total, W.tileTotal)].join('\n'),
+      summary: esc(fill(W.summary, { total: s.total, murrayos: s.murrayos, kwin: s.kwin, mutter: s.mutter, both: s.both, murrayosOfBoth: s.murrayosOfBoth, onPurpose: s.onPurpose, missing: s.missing, either: s.either, murrayosOfEither: s.murrayosOfEither })),
       catOptions: opt('all', W.catAll) + CATS.map((k) => opt(k, W.cats[k])).join(''),
       statusOptions: opt('all', W.statusAll) + STS.map((k) => opt(k, W.status[k])).join('') + opt('dev', W.inDev),
       confOptions: opt('all', W.conf.filterAll) + (CF ? DEPTHS.filter((k) => D.protocols.some((p) => p.conf && p.conf.depth === k)).map((k) => opt(k, W.conf.depth[k])).join('') : '') + opt('none', W.conf.none),
       confSection: confHtml, hConf: esc(W.conf.hConf),
       confTiles: CF ? `<li><a href="#conformance"><strong>${esc(CF.summary.mean)} %</strong><span>${esc(fill(W.conf.tileShort, { n: CF.summary.protocols, complete: CF.summary.complete }))}</span></a></li>` : '',
-      compOptions: opt('all', W.compAll) + ['lordos', 'kwin', 'mutter', 'both', 'gap'].map((k) => opt(k, W.comp[k])).join(''),
+      compOptions: opt('all', W.compAll) + ['murrayos', 'kwin', 'mutter', 'both', 'gap'].map((k) => opt(k, W.comp[k])).join(''),
       hKwin: esc(`${W.kde} (KWin ${c.kwin.version})`), hMutter: esc(`${W.gnome} (Mutter ${c.mutter.version})`),
       rows,
       legend: [...STS.map((k) => `<div><dt>${pill(k)}</dt><dd>${esc(W.statusText[k])}</dd></div>`),
@@ -1372,7 +1372,7 @@ ${HAS_WLCONF ? `<p class="wc-also">${esc(t.pages.wlconf.fromTable)} <a href="${p
     }, t));
   }
 
-  // languages (in development for the next pre-release): the UI languages LordOS ships, how new ones are chosen,
+  // languages (in development for the next pre-release): the UI languages MurrayOS ships, how new ones are chosen,
   // asking for one and translating
   {
     const L = t.pages.language;
@@ -1480,7 +1480,7 @@ ${HAS_WLCONF ? `<p class="wc-also">${esc(t.pages.wlconf.fromTable)} <a href="${p
   }
 }
 
-// the LordOS Imager guide, per language
+// the MurrayOS Imager guide, per language
 if (HAS_GUIDE) {
   for (const l of LANGS) {
     const t = dict[l];
@@ -1496,7 +1496,7 @@ write('404.html', render(tpl.notFound, {
   img, js: jsUrl, toTop: toTop(dict.en),
   head: `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found · LordOS</title>
+<title>Page not found · MurrayOS</title>
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <script src="${themeUrl}"></script>
@@ -1511,7 +1511,7 @@ write('favicon-512.png', read(r('docs/brand/favicon/favicon-512.png')));
 write('apple-touch-icon.png', read(r('docs/brand/favicon/apple-touch-icon-180.png')));
 write('social-card.png', read(r('docs/brand/png/social-card-1200x630.png')));
 if (fs.existsSync(DL_FILE)) write('downloads.json', fs.readFileSync(DL_FILE));
-write('lordos-release.pub.pem', read(r('tools/release/lordos-release.pub.pem')));
+write('murrayos-release.pub.pem', read(r('tools/release/murrayos-release.pub.pem')));
 // install.sh is published from the last commit, never from uncommitted edits in the working tree
 let installSh = read(r('tools/install/install.sh'));
 try {
@@ -1591,7 +1591,7 @@ if (HAS_PDF) {
     await page.emulateMedia({ media: 'print', colorScheme: 'light' });
     const title = await page.title();
     await page.pdf({
-      path: path.join(DIST, pageUrl(l, 'paper'), `lordos-paper-${l}.pdf`), format: 'A4', printBackground: true,
+      path: path.join(DIST, pageUrl(l, 'paper'), `murrayos-paper-${l}.pdf`), format: 'A4', printBackground: true,
       margin: { top: '18mm', bottom: '18mm', left: '16mm', right: '16mm' }, displayHeaderFooter: true,
       headerTemplate: '<span></span>',
       footerTemplate: `<div style="width:100%;font:9px sans-serif;color:#777;padding:0 16mm;display:flex;justify-content:space-between"><span>${esc(title)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`,

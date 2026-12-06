@@ -6,11 +6,11 @@
 // Both return { text, long, lang, src, pkg, pkgText, english } | { pending: true } | { unknown: true }:
 //   text     one line; long: a package's longer text (paragraphs), or '';
 //   lang     the language the text is in ('en' when no translation exists for free);
-//   src      where it comes from: 'kernel' | 'lordos' | 'program' (sdk/programdesc.json, English) | 'app' (a LordOS app's
+//   src      where it comes from: 'kernel' | 'murrayos' | 'program' (sdk/programdesc.json, English) | 'app' (a MurrayOS app's
 //            manifest) | 'desktop' (a .desktop Comment, localized) | 'flatpak' (its exported entry's Comment, localized)
 //            | 'web' | 'man' (its manual page's NAME, a translated page first) | 'unit' (a systemd unit's Description=)
 //            | 'pkg' (the installed package's description, Debian's translation when apt has it) | 'lumo' (translated
-//            by Sentinela's local model, kept in ~/.cache/lordos/descriptions/<lang>.json);
+//            by Sentinela's local model, kept in ~/.cache/murrayos/descriptions/<lang>.json);
 //   pkg, pkgText: the package that owns the program and its one line, when the main text is another one's;
 //   english  the text is English while the interface isn't (offer "Translate with Lumo").
 // pending: lord-server's worker thread is still reading (lord.monitor.describe; ask again a moment later). Nothing is
@@ -22,7 +22,7 @@ import * as fs from './fs.js';
 
 export { translationKey, kernelText, curatedText } from './describemodel.js';
 
-const CACHE_DIR = '.cache/lordos/descriptions';
+const CACHE_DIR = '.cache/murrayos/descriptions';
 let cacheDirMade = false;
 const d = createDescriber({
   native: (kind, arg, lang) => {
@@ -35,7 +35,7 @@ const d = createDescriber({
   webAppEntry,
   readCache: (lang) => fs.read(`${CACHE_DIR}/${lang}.json`),
   writeCache: (lang, text) => {
-    if (!cacheDirMade) { for (const dir of ['.cache', '.cache/lordos', CACHE_DIR]) { try { fs.mkdir(dir); } catch (e) { /* there */ } } cacheDirMade = true; }
+    if (!cacheDirMade) { for (const dir of ['.cache', '.cache/murrayos', CACHE_DIR]) { try { fs.mkdir(dir); } catch (e) { /* there */ } } cacheDirMade = true; }
     // on a worker: the memory copy is the one read; a busy disk never holds the interface (QA ws174)
     fs.writeAsync(`${CACHE_DIR}/${lang}.json`, text).catch(() => { /* kept in memory */ });
   },

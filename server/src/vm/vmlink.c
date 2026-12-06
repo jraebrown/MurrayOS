@@ -38,7 +38,7 @@ void vm_link_runtime(char *out, size_t n) {
 
 static int connect_id(const char *rundir, const char *id) {
     char path[sizeof ((struct sockaddr_un *)0)->sun_path];
-    if (!vm_uuid_valid(id) || (size_t)snprintf(path, sizeof path, "%s/lordos-vm/%s.sock", rundir, id) >= sizeof path) return -1;
+    if (!vm_uuid_valid(id) || (size_t)snprintf(path, sizeof path, "%s/murrayos-vm/%s.sock", rundir, id) >= sizeof path) return -1;
     int fd = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
     struct sockaddr_un a = { .sun_family = AF_UNIX };
     memcpy(a.sun_path, path, strlen(path) + 1);

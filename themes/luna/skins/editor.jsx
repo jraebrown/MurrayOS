@@ -2,7 +2,7 @@
 // command buttons (New, Open, Save, Cut, Copy, Paste, Find), property-sheet tabs, a status bar of sunken panels and the
 // era's context menu (docs/THEMES-GUIDE.md, "App skins → Text Editor"). The text stays the Text Editor's; the skin only
 // asks for its commands.
-import { View, Text, useTheme, useThemeFont, PackIcon, t as tr } from '@lordos/sdk';
+import { View, Text, useTheme, useThemeFont, PackIcon, t as tr } from '@murrayos/sdk';
 import { useState } from 'react';
 import { ContextMenu } from './files.jsx';
 import { Folder, Page } from '../glyphs.jsx';

@@ -1,12 +1,12 @@
 // remoteopen.js — Open, Open With… and Edit for a file on the server (Files mode, docs/TERMINAL.md): the file comes down
-// to a folder of its own under ~/.cache/lordos/terminal-remote and opens with the app chosen; with Edit, each save goes
+// to a folder of its own under ~/.cache/murrayos/terminal-remote and opens with the app chosen; with Edit, each save goes
 // back up to the same path on the server. That is the only upload that replaces a file without asking: the person
 // asked to edit that one. Watching ends when Files mode closes or the connection ends.
-import { fs, openFileWithApps, t as T } from '@lordos/sdk';
+import { fs, openFileWithApps, t as T } from '@murrayos/sdk';
 import { mimesOf, appOpens } from '../../sdk/filekinds.js';
 import { transfer, transfers, baseName, joinPath } from './sftp.js';
 
-const CACHE = '.cache/lordos/terminal-remote';
+const CACHE = '.cache/murrayos/terminal-remote';
 
 // a transfer's end: its state once it isn't running ('done', 'error', 'cancelled')
 const settled = (job) => new Promise((ok) => {
@@ -27,7 +27,7 @@ export async function fetchRemote(conn, rpath) {
   return dest;
 }
 
-// who can open it: LordOS's own choice first (as Files' double click), then each Linux app that declares the type
+// who can open it: MurrayOS's own choice first (as Files' double click), then each Linux app that declares the type
 export function openersFor(name, linuxApps) {
   const mimes = mimesOf({ name, dir: false }, typeof lord !== 'undefined' && lord.mime ? lord.mime.guess : null);
   const out = [{ id: '', label: T('terminal.files.openDefault'), run: (path) => openFileWithApps(path, name) }];

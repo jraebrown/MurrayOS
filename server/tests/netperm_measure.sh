@@ -7,11 +7,11 @@ set -u
 cd "$(dirname "$0")/.."
 cc -O2 -o /tmp/netperm-bench tests/netperm_bench.c || exit 1
 U=$(id -u)
-SC=/sys/fs/cgroup/system.slice/lordos.service/lordos-session-$U/app-lordos-npbench.scope
-FW=~/.config/lordos/firewall.json
+SC=/sys/fs/cgroup/system.slice/murrayos.service/murrayos-session-$U/app-murrayos-npbench.scope
+FW=~/.config/murrayos/firewall.json
 BACKUP=$(mktemp); HAD=0
 [ -f "$FW" ] && { cp "$FW" "$BACKUP"; HAD=1; }
-reload() { python3 -c 'import socket,struct,time;s=socket.socket(socket.AF_UNIX);s.connect("/run/lordos/netperm.sock");s.sendall(struct.pack("<IB",1,1));time.sleep(0.5)'; }
+reload() { python3 -c 'import socket,struct,time;s=socket.socket(socket.AF_UNIX);s.connect("/run/murrayos/netperm.sock");s.sendall(struct.pack("<IB",1,1));time.sleep(0.5)'; }
 finish() { if [ $HAD = 1 ]; then cp "$BACKUP" "$FW"; else rm -f "$FW"; fi; sudo systemctl start lord-netperm; sleep 1; reload; sudo rmdir "$SC" 2>/dev/null; rm -f "$BACKUP"; }
 trap finish EXIT
 sudo mkdir -p "$SC"

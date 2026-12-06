@@ -235,7 +235,7 @@ static void test_actions(void) {
 
     /* gpu-role */
     ACT(vm_act_gpu_role, "0000:01:00.0 machines-shared");
-    CHECK(err("gpu.desktop") && !exists("etc/modprobe.d/lordos-gpu.conf"), "desktop refused: %s", last);
+    CHECK(err("gpu.desktop") && !exists("etc/modprobe.d/murrayos-gpu.conf"), "desktop refused: %s", last);
     ACT(vm_act_gpu_role, "0000:00:09.0 machines-shared");
     CHECK(err("gpu.notFound"), "unknown address: %s", last);
     ACT(vm_act_gpu_role, "0000:00:02.0 machines-dedicated");
@@ -248,14 +248,14 @@ static void test_actions(void) {
     put("etc/modprobe.d/other.conf", "options snd_hda_intel power_save=0\n");
     initramfs_runs = 0;
     ACT(vm_act_gpu_role, "0000:00:02.0 machines-shared");
-    get("etc/modprobe.d/lordos-gpu.conf", t, sizeof t);
-    CHECK(ok("gpu.roleSet") && !strcmp(t, VMGPU_MODPROBE_TEXT) && exists("etc/modules-load.d/lordos-gpu.conf") && initramfs_runs == 1, "shared written: %s", last);
+    get("etc/modprobe.d/murrayos-gpu.conf", t, sizeof t);
+    CHECK(ok("gpu.roleSet") && !strcmp(t, VMGPU_MODPROBE_TEXT) && exists("etc/modules-load.d/murrayos-gpu.conf") && initramfs_runs == 1, "shared written: %s", last);
     CHECK(!exists("etc/modprobe.d/i915-gvt.conf") && !exists("etc/modules-load.d/kvmgt.conf") && exists("etc/modprobe.d/other.conf"), "hand-written adopted, others kept");
     CHECK(vmgpu_configured(root) == VMGPU_ROLE_SHARED, "configured");
     ACT(vm_act_gpu_role, "0000:00:02.0 machines-shared");
     CHECK(ok("gpu.roleSet") && initramfs_runs == 1, "again: nothing changed, no initramfs");
     ACT(vm_act_gpu_role, "0000:00:02.0 unused");
-    CHECK(ok("gpu.roleSet") && !exists("etc/modprobe.d/lordos-gpu.conf") && !exists("etc/modules-load.d/lordos-gpu.conf") && initramfs_runs == 2, "unused removes");
+    CHECK(ok("gpu.roleSet") && !exists("etc/modprobe.d/murrayos-gpu.conf") && !exists("etc/modules-load.d/murrayos-gpu.conf") && initramfs_runs == 2, "unused removes");
     CHECK(vmgpu_configured(root) == VMGPU_ROLE_UNUSED && exists("etc/modprobe.d/other.conf"), "unused");
     /* hand-written files that say more than ours are left alone */
     put("etc/modprobe.d/i915-gvt.conf", "options i915 enable_gvt=1 enable_guc=0 enable_fbc=1\n");
@@ -267,7 +267,7 @@ static void test_actions(void) {
     char victim[600], lp[600];
     snprintf(victim, sizeof victim, "%s/victim", root);
     put("victim", "keep\n");
-    snprintf(lp, sizeof lp, "%s/etc/modprobe.d/lordos-gpu.conf", root);
+    snprintf(lp, sizeof lp, "%s/etc/modprobe.d/murrayos-gpu.conf", root);
     if (symlink(victim, lp)) perror("symlink");
     ACT(vm_act_gpu_role, "0000:00:02.0 machines-shared");
     get("victim", t, sizeof t);
@@ -290,7 +290,7 @@ static void test_actions(void) {
     struct stat st;
     snprintf(t, sizeof t, "%s/dev/vfio/16", root);
     CHECK(!stat(t, &st) && (st.st_mode & 0777) == 0600 && st.st_uid == req.uid, "group given 0600");
-    get("run/lordos/vm-gvt/" ID1, t, sizeof t);
+    get("run/murrayos/vm-gvt/" ID1, t, sizeof t);
     CHECK((unsigned)atoi(t) == (unsigned)req.uid, "noted: %s", t);
     ACT(vm_act_gvt_create, ID1 " i915-GVTg_V5_4");
     CHECK(ok("vm.gvtReady"), "same caller again: %s", last);
@@ -317,7 +317,7 @@ static void test_actions(void) {
     get(IGPU "/drm/card0/gt/gt0/rps_min_freq_mhz", t, sizeof t);
     CHECK(ok("gpu.freqSet") && atoi(t) == 800, "set 800: %s %s", last, t);
     ACT(vm_act_gpu_min_freq, "0000:00:02.0 900");
-    get("run/lordos/vm-gvt/minfreq-0000:00:02.0", t, sizeof t);
+    get("run/murrayos/vm-gvt/minfreq-0000:00:02.0", t, sizeof t);
     CHECK(ok("gpu.freqSet") && atoi(t) == 350, "the first value kept: %s", t);
     ACT(vm_act_gpu_min_freq, "0000:00:02.0 default");
     get(IGPU "/drm/card0/gt/gt0/rps_min_freq_mhz", t, sizeof t);
@@ -334,7 +334,7 @@ static void test_actions(void) {
     CHECK(err("vm.gvtBusy"), "another's: %s", last);
     ACT(vm_act_gvt_remove, ID1);
     get("sys/bus/mdev/devices/" ID1 "/remove", t, sizeof t);
-    CHECK(ok("vm.gvtGone") && !strcmp(t, "1") && !exists("run/lordos/vm-gvt/" ID1), "removed: %s", last);
+    CHECK(ok("vm.gvtGone") && !strcmp(t, "1") && !exists("run/murrayos/vm-gvt/" ID1), "removed: %s", last);
     /* the kernel removes the folder */
     snprintf(t, sizeof t, "%s/sys/bus/mdev/devices/" ID1 "/iommu_group", root);
     unlink(t);
@@ -342,7 +342,7 @@ static void test_actions(void) {
     CHECK(ok("vm.gvtGone"), "gone already: %s", last);
     ACT(vm_act_gpu_min_freq, "0000:00:02.0 default");
     get(IGPU "/drm/card0/gt/gt0/rps_min_freq_mhz", t, sizeof t);
-    CHECK(ok("gpu.freqSet") && atoi(t) == 350 && !exists("run/lordos/vm-gvt/minfreq-0000:00:02.0"), "default restores: %s", t);
+    CHECK(ok("gpu.freqSet") && atoi(t) == 350 && !exists("run/murrayos/vm-gvt/minfreq-0000:00:02.0"), "default restores: %s", t);
 
     /* the sweep: a leftover vGPU nobody holds goes, and the frequency comes back */
     snprintf(t, sizeof t, "%s/sys/bus/mdev/devices/" ID1, root);
@@ -356,7 +356,7 @@ static void test_actions(void) {
     ACT(vm_act_gpu_min_freq, "0000:00:02.0 700");
     vm_gvt_sweep(req.uid);
     get("sys/bus/mdev/devices/" ID2 "/remove", t, sizeof t);
-    CHECK(!strcmp(t, "1") && !exists("run/lordos/vm-gvt/" ID2), "swept");
+    CHECK(!strcmp(t, "1") && !exists("run/murrayos/vm-gvt/" ID2), "swept");
     kill(kernel_pid, SIGKILL);
     waitpid(kernel_pid, NULL, 0);
 }
@@ -387,21 +387,21 @@ static void test_memlock(void) {
     ACT(vm_act_gpu_memlock_cap, "31000");
     CHECK(err("gpu.memlockRange"), "above total - 2 GB: %s", last);
     ACT(vm_act_gpu_memlock_cap, "8192");
-    get("etc/lordos/gpu-memlock.conf", t, sizeof t);
+    get("etc/murrayos/gpu-memlock.conf", t, sizeof t);
     CHECK(ok("gpu.memlockSet") && !strcmp(t, "cap_mb=8192\n") && vmgpu_memlock_cap_mb(root, total, &custom) == 8192 && custom, "set 8 GB: %s", t);
     char *j = vmgpu_json_full(root, NULL, 0, VMGPU_ROLE_UNUSED);
     CHECK(j && strstr(j, "\"memlock\":{\"capMb\":8192,") && strstr(j, "\"custom\":true}}") && strstr(j, "\"totalMb\":32000"), "json: %s", j ? j : "");
     free(j);
-    put("etc/lordos/gpu-memlock.conf", "cap_mb=99999\n");
+    put("etc/murrayos/gpu-memlock.conf", "cap_mb=99999\n");
     CHECK(vmgpu_memlock_cap_mb(root, total, &custom) == vmgpu_memlock_default_mb(total) && !custom, "a value out of range counts as the default");
     ACT(vm_act_gpu_memlock_cap, "default");
-    CHECK(ok("gpu.memlockSet") && !exists("etc/lordos/gpu-memlock.conf"), "default removes");
+    CHECK(ok("gpu.memlockSet") && !exists("etc/murrayos/gpu-memlock.conf"), "default removes");
     ACT(vm_act_gpu_memlock_cap, "8192");
     /* vm-memlock: real children stand for QEMUs (their pidfds), their /proc under the fake root */
     char st[256], rel[160];
     snprintf(st, sizeof st, "Name:\tlord-vm\nPPid:\t1\nUid:\t%u\t%u\t%u\t%u\n", (unsigned)req.uid, (unsigned)req.uid, (unsigned)req.uid, (unsigned)req.uid);
     put("proc/5151/status", st);
-    lnk("proc/5151/exe", "/usr/lib/lordos/bin/lord-vm");
+    lnk("proc/5151/exe", "/usr/lib/murrayos/bin/lord-vm");
     mk("sys/kernel/iommu_groups/16");
     mk("sys/kernel/iommu_groups/17");
     mk("sys/bus/mdev/devices/" ID1);
@@ -409,8 +409,8 @@ static void test_memlock(void) {
     mk("sys/bus/mdev/devices/" ID2);
     lnk("sys/bus/mdev/devices/" ID2 "/iommu_group", "../../../../kernel/iommu_groups/17");
     snprintf(st, sizeof st, "%u\n", (unsigned)req.uid);
-    put("run/lordos/vm-gvt/" ID1, st);
-    put("run/lordos/vm-gvt/" ID2, st);
+    put("run/murrayos/vm-gvt/" ID1, st);
+    put("run/murrayos/vm-gvt/" ID2, st);
     pid_t q = fork();
     if (!q) { pause(); _exit(0); }
     pid_t q2 = fork();
@@ -441,9 +441,9 @@ static void test_memlock(void) {
     CHECK(ok("vm.memlockSet") && pl_pid == q && pl_cur == (rlim_t)4608 << 20 && pl_max == pl_cur, "set 4096 + 512 MB: %s", last);
     char t2[128];
     snprintf(t2, sizeof t2, "%u %d 1000 4608", (unsigned)req.uid, (int)q);
-    get("run/lordos/vm-gvt/grant-" ID1, t, sizeof t);
+    get("run/murrayos/vm-gvt/grant-" ID1, t, sizeof t);
     CHECK(!strncmp(t, t2, strlen(t2)), "the grant noted: %s", t);
-    CHECK(exists("run/lordos/vm-gvt/.lock"), "the lock file");
+    CHECK(exists("run/murrayos/vm-gvt/.lock"), "the lock file");
     /* the same process again: nothing new */
     pl_pid = 0;
     ACT(vm_act_memlock, a);
@@ -488,7 +488,7 @@ static void test_memlock(void) {
     lnk("proc/5151/exe", "/usr/bin/bash");
     ACT(vm_act_memlock, a);
     CHECK(err("vm.memlockRefused") && !pl_pid, "parent not lord-vm: %s", last);
-    lnk("proc/5151/exe", "/usr/lib/lordos/bin/lord-vm");
+    lnk("proc/5151/exe", "/usr/lib/murrayos/bin/lord-vm");
     FAKE_QEMU(q, ID1, 4096, -1, 5000);
     ACT(vm_act_memlock, a);
     CHECK(err("vm.memlockRefused") && !pl_pid, "doesn't hold the vGPU's group: %s", last);
@@ -496,11 +496,11 @@ static void test_memlock(void) {
     ACT(vm_act_memlock, a);
     CHECK(err("vm.memlockRefused") && !pl_pid, "holds another group: %s", last);
     FAKE_QEMU(q, ID1, 4096, 16, 5000);
-    put("run/lordos/vm-gvt/" ID1, "99999\n");
+    put("run/murrayos/vm-gvt/" ID1, "99999\n");
     ACT(vm_act_memlock, a);
     CHECK(err("vm.memlockRefused") && !pl_pid, "another's vGPU: %s", last);
     snprintf(st, sizeof st, "%u\n", (unsigned)req.uid);
-    put("run/lordos/vm-gvt/" ID1, st);
+    put("run/murrayos/vm-gvt/" ID1, st);
     ACT(vm_act_memlock, "4242 x");
     CHECK(err("admin.invalidArgument"), "bad arg: %s", last);
     ACT(vm_act_memlock, a);
@@ -510,9 +510,9 @@ static void test_memlock(void) {
     pl_fail = 1;
     ACT(vm_act_memlock, a);
     pl_fail = 0;
-    CHECK(err("vm.memlockRefused") && !exists("run/lordos/vm-gvt/grant-" ID1), "rolled back: %s", last);
+    CHECK(err("vm.memlockRefused") && !exists("run/murrayos/vm-gvt/grant-" ID1), "rolled back: %s", last);
     ACT(vm_act_memlock, a);
-    CHECK(ok("vm.memlockSet") && exists("run/lordos/vm-gvt/grant-" ID1), "granted again: %s", last);
+    CHECK(ok("vm.memlockSet") && exists("run/murrayos/vm-gvt/grant-" ID1), "granted again: %s", last);
     /* the vGPU goes while its QEMU lives (it closed the group): the limit goes back to the default first, then the grant */
     char up[1100];
     snprintf(up, sizeof up, "%s/proc/%d/fd/9", root, (int)q);
@@ -521,31 +521,31 @@ static void test_memlock(void) {
     put("sys/bus/mdev/devices/" ID2 "/remove", "");
     pl_pid = 0; pl_calls = 0;
     ACT(vm_act_gvt_remove, ID1);
-    CHECK(ok("vm.gvtGone") && pl_pid == q && pl_cur == (rlim_t)8 << 20 && pl_max == pl_cur && !exists("run/lordos/vm-gvt/grant-" ID1), "released on removal: %s", last);
+    CHECK(ok("vm.gvtGone") && pl_pid == q && pl_cur == (rlim_t)8 << 20 && pl_max == pl_cur && !exists("run/murrayos/vm-gvt/grant-" ID1), "released on removal: %s", last);
     /* the sweep does the same for a leftover vGPU */
     snprintf(up, sizeof up, "%s/proc/%d/fd/9", root, (int)q2);
     unlink(up);
-    CHECK(exists("run/lordos/vm-gvt/grant-" ID2), "ID2's grant");
+    CHECK(exists("run/murrayos/vm-gvt/grant-" ID2), "ID2's grant");
     pl_pid = 0;
     vm_gvt_sweep(req.uid);
-    CHECK(pl_pid == q2 && pl_cur == (rlim_t)8 << 20 && !exists("run/lordos/vm-gvt/grant-" ID2), "released by the sweep");
+    CHECK(pl_pid == q2 && pl_cur == (rlim_t)8 << 20 && !exists("run/murrayos/vm-gvt/grant-" ID2), "released by the sweep");
     /* a grant whose process ended goes from the count (and its record) without a prlimit */
     snprintf(st, sizeof st, "%u %d 1 9999\n", (unsigned)req.uid, (int)q2);
-    put("run/lordos/vm-gvt/grant-" ID2, st);
+    put("run/murrayos/vm-gvt/grant-" ID2, st);
     FAKE_QEMU(q, ID1, 4096, 16, 7000);
     snprintf(st, sizeof st, "%u\n", (unsigned)req.uid);
-    put("run/lordos/vm-gvt/" ID1, st);
+    put("run/murrayos/vm-gvt/" ID1, st);
     ACT(vm_act_memlock, a);
-    CHECK(ok("vm.memlockSet") && !exists("run/lordos/vm-gvt/grant-" ID2), "a dead grant counts nothing: %s", last);
+    CHECK(ok("vm.memlockSet") && !exists("run/murrayos/vm-gvt/grant-" ID2), "a dead grant counts nothing: %s", last);
     /* the lock: a grant waiting for it while the vGPU's note goes is refused once it gets it (checked again) */
     {
         snprintf(st, sizeof st, "%u\n", (unsigned)req.uid);
         char gp[1100];
-        snprintf(gp, sizeof gp, "%s/run/lordos/vm-gvt/grant-" ID1, root);
+        snprintf(gp, sizeof gp, "%s/run/murrayos/vm-gvt/grant-" ID1, root);
         unlink(gp);
         FAKE_QEMU(q, ID1, 4096, 16, 8000);
         char lp[1100];
-        snprintf(lp, sizeof lp, "%s/run/lordos/vm-gvt/.lock", root);
+        snprintf(lp, sizeof lp, "%s/run/murrayos/vm-gvt/.lock", root);
         int lk = open(lp, O_RDWR | O_CREAT, 0600);
         CHECK(lk >= 0 && !flock(lk, LOCK_EX), "the test holds the lock");
         int pp[2];
@@ -561,15 +561,15 @@ static void test_memlock(void) {
         struct timespec ts = { 0, 200000000 };
         nanosleep(&ts, NULL);
         char nb[1100];
-        snprintf(nb, sizeof nb, "%s/run/lordos/vm-gvt/" ID1, root);
+        snprintf(nb, sizeof nb, "%s/run/murrayos/vm-gvt/" ID1, root);
         unlink(nb);                 /* the vGPU's note goes while the grant waits */
         flock(lk, LOCK_UN);
         close(lk);
         char got[256] = "";
         if (read(pp[0], got, sizeof got - 1) < 0) got[0] = 0;
         waitpid(w, NULL, 0);
-        CHECK(!strncmp(got, "ERR ", 4) && strstr(got, "vm.memlockRefused") && !exists("run/lordos/vm-gvt/grant-" ID1), "waited, then refused: %s", got);
-        put("run/lordos/vm-gvt/" ID1, st);
+        CHECK(!strncmp(got, "ERR ", 4) && strstr(got, "vm.memlockRefused") && !exists("run/murrayos/vm-gvt/grant-" ID1), "waited, then refused: %s", got);
+        put("run/murrayos/vm-gvt/" ID1, st);
         /* and the release waits for a grant in progress the same way: note_drop takes the lock (QEMU closed the group) */
         snprintf(nb, sizeof nb, "%s/proc/%d/fd/9", root, (int)q);
         unlink(nb);
@@ -578,14 +578,14 @@ static void test_memlock(void) {
         pid_t w2 = fork();
         if (!w2) { close(lk); last[0] = 0; vm_act_gvt_remove(&req, ID1, 36); if (write(pp[1], last, strlen(last) + 1) < 0) {} _exit(0); }
         nanosleep(&ts, NULL);
-        CHECK(exists("run/lordos/vm-gvt/" ID1), "the removal waits for the lock");
+        CHECK(exists("run/murrayos/vm-gvt/" ID1), "the removal waits for the lock");
         flock(lk, LOCK_UN);
         close(lk);
         if (read(pp[0], got, sizeof got - 1) < 0) got[0] = 0;
         waitpid(w2, NULL, 0);
-        CHECK(!strncmp(got, "OK ", 3) && !exists("run/lordos/vm-gvt/" ID1), "then removed: %s", got);
+        CHECK(!strncmp(got, "OK ", 3) && !exists("run/murrayos/vm-gvt/" ID1), "then removed: %s", got);
         close(pp[0]); close(pp[1]);
-        put("run/lordos/vm-gvt/" ID1, st);
+        put("run/murrayos/vm-gvt/" ID1, st);
     }
     kill(q, SIGKILL); kill(q2, SIGKILL);
     waitpid(q, NULL, 0); waitpid(q2, NULL, 0);

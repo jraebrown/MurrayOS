@@ -1,6 +1,6 @@
 // util.js — small helpers for Mail: dates in the list, folder names, color categories, opening
 // an attachment the way Files would.
-import { t, formatDate, formatTime, weekdayName, openFileWithApps, revealPath } from '@lordos/sdk';
+import { t, formatDate, formatTime, weekdayName, openFileWithApps, revealPath } from '@murrayos/sdk';
 
 export const CATEGORY_COLORS = ['#ff453a', '#ff9f0a', '#ffd60a', '#30d158', '#0a84ff', '#bf5af2'];
 // labels are built at render time (they follow the language)

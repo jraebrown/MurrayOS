@@ -166,7 +166,7 @@ def main():
             check("%s: a refused --set changes nothing in disks/boot" % fw, r.returncode != 0 and not os.listdir(os.path.join(M, "disks", "boot")),
                   str(os.listdir(os.path.join(M, "disks", "boot"))))
             # 3. the switch, then a cold start from the kernel
-            mark = cmd + " lordos.kboot=1"
+            mark = cmd + " murrayos.kboot=1"
             r = vm("--set", M, "--kernel", k, "--initrd", i, "--cmdline", mark + "\n", "--kernel-boot", "on")
             check("%s: --set takes the kernel, the initrd and the command line" % fw, r.returncode == 0, r.stderr)
             mj = json.load(open(os.path.join(M, "machine.json")))
@@ -184,7 +184,7 @@ def main():
             check("%s: QEMU runs with -kernel, -initrd and -append from disks/boot" % fw, b"-kernel" in qa and any(a.endswith(b"disks/boot/vmlinuz") for a in qa) and b"-initrd" in qa, str(qa[:4]))
             check("%s: the agent connects" % fw, agent_up(M))
             r = run(CLI, "exec", name, "--", "cat", "/proc/cmdline", timeout=60)
-            check("%s: the guest runs with the chosen command line" % fw, "lordos.kboot=1" in r.stdout, r.stdout + r.stderr)
+            check("%s: the guest runs with the chosen command line" % fw, "murrayos.kboot=1" in r.stdout, r.stdout + r.stderr)
             stop(M)
             # 5. a clone keeps disks/boot; off goes back to the disk
             C = os.path.join(H, "Machines", name + "-clone.lordvm")

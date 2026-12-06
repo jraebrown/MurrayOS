@@ -1,6 +1,6 @@
 # Performance of 0.8.9 and 0.8.9.1
 
-How much memory and processor a LordOS desktop session uses at rest, measured on real hardware for the 0.8.9
+How much memory and processor a MurrayOS desktop session uses at rest, measured on real hardware for the 0.8.9
 release and for the 0.8.9.1 memory work (released 2026-11-19). Every number here comes from a CSV in
 [`perf/0.8.9/`](perf/0.8.9/) or [`perf/0.8.9.1/`](perf/0.8.9.1/), so it can be checked and repeated.
 
@@ -28,7 +28,7 @@ rest is still being looked for (roadmap, 0.8.9.1).
 | Name | Hardware | System | Session |
 |---|---|---|---|
 | **PC** (the maintainer's) | Intel Core i9-10900, 128 GB, AMD Radeon RX 580 (Mesa radeonsi, GPU composition), 3 displays at 1920×1080 (DP-2, DP-3, HDMI-A-1) | Debian 13, kernel 6.12.117, transparent huge pages `always` | Workspaces |
-| **Pi** | Raspberry Pi 5, 16 GB | LordOS's kernel 6.18.57-lordos.3-rpi-2712, aarch64 | the autologin session, **headless** (no display connected), Flow |
+| **Pi** | Raspberry Pi 5, 16 GB | MurrayOS's kernel 6.18.57-murrayos.3-rpi-2712, aarch64 | the autologin session, **headless** (no display connected), Flow |
 
 The Pi has no display, so its session paints nothing unless someone watches it through the remote desktop
 (nobody did). Its numbers measure what a session does at rest besides drawing.
@@ -43,7 +43,7 @@ sudo tools/bench/session-sample.sh <user> <minutes> out.csv 10
 
 It waits for that user's `lord-server` session (never the login screen's) and every 10 s writes one row: RSS,
 anonymous and file-backed memory (`/proc/<pid>/status`), the processor time used so far (`utime + stime` from
-`/proc/<pid>/stat`, in clock ticks) and the system's MemAvailable. The header records the LordOS version, the
+`/proc/<pid>/stat`, in clock ticks) and the system's MemAvailable. The header records the MurrayOS version, the
 theme (read from the user's `settings.json`), the connected displays, the kernel, the processor, the session's
 pid and when it started, and `clk_tck`.
 
@@ -62,7 +62,7 @@ sampler started.
 
 ### What spoiled runs, and was left out
 
-- **An old session.** In 0.8.9, `systemctl restart lordos` keeps the sessions alive (`docs/SESSIONS.md`), so a
+- **An old session.** In 0.8.9, `systemctl restart murrayos` keeps the sessions alive (`docs/SESSIONS.md`), so a
   sampler started after it found the session of the build before (`INVALID-old-ws68-session.csv`: a 0.8.8.10 test
   build at 543 MB, not 0.8.9). The sampler now waits for a *new* session's pid; the CSV is not kept.
 - **Opening a window "to check".** Opening About to see which build ran added about 20 MB that stayed. The 0.8.9.1
@@ -184,7 +184,7 @@ What is left at rest after ws08: about 105 MB of heap (QuickJS 34 MB, one scene 
 glibc keeps 15 MB, Mesa 13 MB, wallpapers 8 MB) and 69 MB of file-backed pages (libLLVM 46 MB of them). Why each
 stays: `perf/MEMORY-HEAPTRACK.md`, "What is left, and why it stays" (chart: `web/content/charts/memory-left-0891.json`).
 
-Since 0.8.9.1 every session writes the same report to `/var/log/lordos/users/<user>/compositor.log` 10 minutes
+Since 0.8.9.1 every session writes the same report to `/var/log/murrayos/users/<user>/compositor.log` 10 minutes
 after login and then every 6 hours (`grep memory: …/compositor.log`), so a report on any machine can say where its
 memory goes.
 
@@ -218,7 +218,7 @@ Three runs of 60 minutes, each after a reboot into the autologin session (`pi-*.
 
 Two runs of 60 minutes after a reboot, with `lord-server` 0.8.9.1 (built on the Pi from `main`, stripped) on top of
 the installed 0.8.9 package, so the themes are 0.8.9's (`pi-0.8.9.1-*.csv` in [`perf/0.8.9.1/`](perf/0.8.9.1/); the
-header's `lordos 0.8.9` is the package's version). The theme is now written with the session stopped and checked after
+header's `murrayos 0.8.9` is the package's version). The theme is now written with the session stopped and checked after
 the reboot (`theme workspaces` in the second file's header and in the session's command line).
 
 | | 0.8.9.1, Flow | 0.8.9.1, Workspaces |

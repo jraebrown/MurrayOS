@@ -19,12 +19,12 @@ function eq(name, got, want) {
 
 // the clean copy, as lord-server hands it (tc_clean_json)
 const raw = JSON.parse(readFileSync(new URL('./data/themes-catalog.json', import.meta.url), 'utf8'));
-const clean = (c, { expired = false, lordos = '0.8.9.6.3' } = {}) => ({
+const clean = (c, { expired = false, murrayos = '0.8.9.6.3' } = {}) => ({
   sequence: c.sequence, updated: c.updated, expires: c.expires, expired, categories: c.categories,
   themes: c.themes.map((t) => {
     const { shots, zip, ...rest } = t;
     return { ...rest, shots: { dark: !!shots.dark, light: !!shots.light }, ...(zip ? { zip: { size: zip.size, sha256: zip.sha256 } } : {}),
-      compatible: compareVersions(t.minLordOS, lordos) <= 0 };
+      compatible: compareVersions(t.minMurrayOS, murrayos) <= 0 };
   }),
   revoked: c.revoked || [],
 });
@@ -36,7 +36,7 @@ const official = (id, name, extra = {}) => ({ id, name, description: '', current
   organization: 'IPERFEX', license: 'MIT', version: '0.8.9.6.3', failed: false, options: [], sketch: null, user: false, trusted: true, caps: [], wallpaperId: '', ...extra });
 const installed = [official('default', 'Flow', { current: true, wallpaperId: 'lumo-celestial' }), official('classic', 'Classic'), official('workspaces', 'Workspaces'), official('luna', 'Luna')];
 
-let list = mergeStyles(installed, catalog, { lang: 'es', lordosVersion: '0.8.9.6.3' });
+let list = mergeStyles(installed, catalog, { lang: 'es', murrayosVersion: '0.8.9.6.3' });
 eq('every style once, official first', list.map((e) => e.id), ['default', 'classic', 'luna', 'workspaces', 'celeste', 'meridian']);
 const by = (id, l = list) => l.find((e) => e.id === id);
 eq('Flow: in use, its listing merged', [by('default').action, by('default').categories, by('default').shots, by('default').inCatalog], ['inUse', ['familiar'], { dark: true, light: false }, true]);
@@ -48,15 +48,15 @@ eq('Celeste\'s wallpaper from the catalog', by('celeste').wallpaperId, 'anime-15
 eq('Celeste\'s points in Spanish', localList(raw.themes.find((t) => t.id === 'celeste').points, 'es').length > 0, true);
 eq('a style in several categories', by('luna').categories, ['retro', 'familiar']);
 
-// forward compatibility: a newer catalog's fields this LordOS doesn't know (at the top, in a style, in a category, a
+// forward compatibility: a newer catalog's fields this MurrayOS doesn't know (at the top, in a style, in a category, a
 // language it doesn't have) change nothing and never reach an entry (lord-server leaves them out of the clean copy too)
 {
   const newer = {
     ...catalog, newTop: { x: 1 }, categories: catalog.categories.map((c) => ({ ...c, icon: 'FWDX', name: { ...c.name, xx: 'FWDX' } })),
     themes: catalog.themes.map((t) => ({ ...t, badge: { url: 'FWDX' }, description: { ...t.description, xx: 'FWDX' }, futureFlag: true })),
   };
-  const a = mergeStyles(installed, catalog, { lang: 'es', lordosVersion: '0.8.9.6.3' });
-  const b = mergeStyles(installed, newer, { lang: 'es', lordosVersion: '0.8.9.6.3' });
+  const a = mergeStyles(installed, catalog, { lang: 'es', murrayosVersion: '0.8.9.6.3' });
+  const b = mergeStyles(installed, newer, { lang: 'es', murrayosVersion: '0.8.9.6.3' });
   eq('unknown fields: the same styles and actions', b.map((e) => [e.id, e.action]), a.map((e) => [e.id, e.action]));
   eq('unknown fields: never copied into an entry', JSON.stringify(b).includes('FWDX') || b.some((e) => 'badge' in e || 'futureFlag' in e), false);
   eq('unknown fields: the categories still group', styleCategories(b, newer).map((c) => [c.id, c.count]), styleCategories(a, catalog).map((c) => [c.id, c.count]));
@@ -66,11 +66,11 @@ eq('a style in several categories', by('luna').categories, ['retro', 'familiar']
 // a community style installed from a file at an older version: Update; at the same version: Apply
 const cel = (version, extra = {}) => ({ id: 'celeste', name: 'Celeste', description: '', current: false, community: true, official: false, installed: true,
   author: 'u/ExcuseOutside4981', version, installedVersion: version, user: true, trusted: true, caps: [], source: 'file', zipSha256: '', revoked: false, options: [], ...extra });
-list = mergeStyles([...installed, cel('0.9.0')], catalog, { lordosVersion: '0.8.9.6.3' });
+list = mergeStyles([...installed, cel('0.9.0')], catalog, { murrayosVersion: '0.8.9.6.3' });
 eq('an older copy: Update to the catalog\'s version', [by('celeste', list).action, by('celeste', list).catalogVersion], ['update', '1.0.0']);
-list = mergeStyles([...installed, cel('1.0.0')], catalog, { lordosVersion: '0.8.9.6.3' });
+list = mergeStyles([...installed, cel('1.0.0')], catalog, { murrayosVersion: '0.8.9.6.3' });
 eq('the same version: Apply', by('celeste', list).action, 'apply');
-list = mergeStyles([...installed, cel('1.0.0', { current: true })], catalog, { lordosVersion: '0.8.9.6.3' });
+list = mergeStyles([...installed, cel('1.0.0', { current: true })], catalog, { murrayosVersion: '0.8.9.6.3' });
 eq('a community style in use', by('celeste', list).action, 'inUse');
 
 // revoked: an installed copy by its archive's hash (or by id when none was recorded); a listed one can't be installed
@@ -88,9 +88,9 @@ list = mergeStyles(installed, revListed, {});
 eq('a listed archive that is revoked: blocked', by('meridian', list).action, 'blocked');
 eq('revokedEntry', [!!revokedEntry(rev, 'celeste', '1'.repeat(64)), !!revokedEntry(rev, 'celeste', '3'.repeat(64)), !!revokedEntry(rev, 'meridian', '')], [true, false, false]);
 
-// a style that needs a newer LordOS; an official one this LordOS doesn't have
-list = mergeStyles(installed, clean({ ...raw, themes: raw.themes.map((t) => (t.id === 'meridian' ? { ...t, minLordOS: '0.9.1' } : t)) }), { lordosVersion: '0.8.9.6.3' });
-eq('needs a newer LordOS: blocked', [by('meridian', list).action, by('meridian', list).needsLordOS], ['blocked', '0.9.1']);
+// a style that needs a newer MurrayOS; an official one this MurrayOS doesn't have
+list = mergeStyles(installed, clean({ ...raw, themes: raw.themes.map((t) => (t.id === 'meridian' ? { ...t, minMurrayOS: '0.9.1' } : t)) }), { murrayosVersion: '0.8.9.6.3' });
+eq('needs a newer MurrayOS: blocked', [by('meridian', list).action, by('meridian', list).needsMurrayOS], ['blocked', '0.9.1']);
 list = mergeStyles(installed.filter((e) => e.id !== 'luna'), catalog, {});
 eq('an official style not on this computer', by('luna', list).action, 'unavailable');
 eq('without a catalog: only the installed ones', mergeStyles(installed, null, {}).map((e) => e.id), ['default', 'classic', 'luna', 'workspaces']);
@@ -114,7 +114,7 @@ eq('the counts', styleCounts(list, ''), { all: 6, official: 4, community: 2, ins
 eq('the counts with a search', styleCounts(list, 'clasico menu', catName).all <= 6, true);
 eq('a search without accents', stylesIn(list, null, { query: 'clasico' }).length >= 0, true);
 eq('filters', STYLE_FILTERS, ['all', 'official', 'community', 'installed']);
-eq('category names: LordOS\'s, the catalog\'s, the id', [
+eq('category names: MurrayOS\'s, the catalog\'s, the id', [
   categoryName({ id: 'anime', name: { en: 'Anime' } }, 'es', (k) => (k === 'settings.appearance.category.anime' ? 'Animé' : null)),
   categoryName({ id: 'cozy', name: { en: 'Cozy', es: 'Acogedor' } }, 'es', () => null),
   categoryName({ id: 'cozy', name: { en: 'Cozy' } }, 'ja', () => null),
@@ -143,7 +143,7 @@ eq('install errors', ['network', 'hash', 'size', 'revoked', 'newer', 'unknown', 
 eq('an install that worked', installErrorKey({ ok: true }), null);
 eq('versions', [compareVersions('1.0.0', '0.9.9'), compareVersions('1.0', '1.0.0'), compareVersions('0.8.10', '0.8.9'), compareVersions('1.0.0-beta', '1.0.0')], [1, 0, 1, 0]);
 eq('the repository', [repoName(by('default', list)), repoName(by('celeste', list)), repoName({ official: false, community: true, inCatalog: false })],
-  ['LordOS-themes-official', 'LordOS-themes-community', '']);
+  ['MurrayOS-themes-official', 'MurrayOS-themes-community', '']);
 eq('arrow keys (RTL swaps left and right)', [gridMove(-1, 6, 3, 'ArrowRight'), gridMove(0, 6, 3, 'ArrowRight'), gridMove(0, 6, 3, 'ArrowDown'), gridMove(1, 6, 3, 'ArrowRight', true), gridMove(5, 6, 3, 'ArrowDown'), gridMove(2, 6, 3, 'Home')],
   [0, 1, 3, 0, 5, 0]);
 eq('styleAction order', [styleAction({ current: true, revoked: { reason: '' }, installed: true }), styleAction({ installed: true, revoked: {}, update: true }), styleAction({ installed: false, official: false, compatible: false })],

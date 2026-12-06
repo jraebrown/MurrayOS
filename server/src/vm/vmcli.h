@@ -2,7 +2,7 @@
  * terminal"; approved by the maintainer 2026-11-21). Pure: lord-server (ui/js_vmcli.c) and the command both use it,
  * and tests/vmcli_test.c checks it.
  *
- * The channel: $XDG_RUNTIME_DIR/lordos-machines.sock, an AF_UNIX stream socket of the person's own lord-server, 0600,
+ * The channel: $XDG_RUNTIME_DIR/murrayos-machines.sock, an AF_UNIX stream socket of the person's own lord-server, 0600,
  * and lord-server accepts a peer only when SO_PEERCRED says it runs as its own uid. One request per connection, one
  * line, then one answer line, then lord-server closes it. The requests are a closed set, each naming one machine folder:
  *
@@ -27,7 +27,7 @@
 
 #include <stddef.h>
 
-#define VMCLI_SOCK      "lordos-machines.sock"
+#define VMCLI_SOCK      "murrayos-machines.sock"
 #define VMCLI_DIR_MAX   1024
 #define VMCLI_LINE_MAX  (VMCLI_DIR_MAX + 32)   /* the longest request, newline included */
 #define VMCLI_TEXT_MAX  900
@@ -42,7 +42,7 @@ enum {
     VMCLI_USAGE = 2,        /* wrong command line */
     VMCLI_NOT_RUNNING = 3,  /* the machine isn't running (open, stop...) */
     VMCLI_NO_MACHINE = 4,   /* no machine by that name, or more than one */
-    VMCLI_NO_SESSION = 5,   /* it needs the person's LordOS session, and there's none */
+    VMCLI_NO_SESSION = 5,   /* it needs the person's MurrayOS session, and there's none */
 };
 
 typedef struct {

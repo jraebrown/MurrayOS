@@ -25,7 +25,7 @@
   "imager.verifiedImage": "Obraz zgadza się z podpisaną sumą SHA-256",
   "imager.written": "Zapisano i zweryfikowano",
   "install.chownWarning": "Ostrzeżenie: nie udało się zmienić właściciela pliku",
-  "install.done": "LordOS zainstalowano na {dev}",
+  "install.done": "MurrayOS zainstalowano na {dev}",
   "install.homedirsWarning": "Ostrzeżenie: nie udało się utworzyć folderów użytkownika",
   "install.installingTo": "Instalowanie na {dev}",
   "install.rebooting": "Ponowne uruchamianie",
@@ -37,14 +37,14 @@
     "few": "Zainstalowano {count} pakiety dla „{lang}”",
     "many": "Zainstalowano {count} pakietów dla „{lang}”"
   },
-  "lang.noDebianPackages": "Brak pakietów Debiana dla „{lang}”: tylko region i teksty LordOS",
+  "lang.noDebianPackages": "Brak pakietów Debiana dla „{lang}”: tylko region i teksty MurrayOS",
   "lang.package": "Pakiet: {name}",
   "locale.generated": "Zainstalowano region {name}",
   "locale.systemSet": "Region systemu: {name}",
-  "net.alreadyLordos": "{name} był już zarządzany przez LordOS",
+  "net.alreadyMurrayos": "{name} był już zarządzany przez MurrayOS",
   "net.configured": "{name}: {method}",
   "net.down": "Wyłączono {name}",
-  "net.managed": "{name} jest teraz zarządzany przez LordOS",
+  "net.managed": "{name} jest teraz zarządzany przez MurrayOS",
   "net.otherSession": "Siecią zarządza inna sesja",
   "net.restoreSystem": "Siecią zarządza system",
   "net.restored": {
@@ -147,9 +147,9 @@
   "vpn.imported": "Zaimportowano VPN",
   "vpn.saved": "Zapisano",
   "wg.ignoredLines": {
-    "one": "Zignorowano {count} wiersz (PostUp, PreDown, Table…): LordOS nie uruchamia poleceń",
-    "few": "Zignorowano {count} wiersze (PostUp, PreDown, Table…): LordOS nie uruchamia poleceń",
-    "many": "Zignorowano {count} wierszy (PostUp, PreDown, Table…): LordOS nie uruchamia poleceń"
+    "one": "Zignorowano {count} wiersz (PostUp, PreDown, Table…): MurrayOS nie uruchamia poleceń",
+    "few": "Zignorowano {count} wiersze (PostUp, PreDown, Table…): MurrayOS nie uruchamia poleceń",
+    "many": "Zignorowano {count} wierszy (PostUp, PreDown, Table…): MurrayOS nie uruchamia poleceń"
   },
   "wifi.connecting": "Łączenie z {ssid}…",
   "wifi.disconnected": "Rozłączono",
@@ -159,7 +159,7 @@
   "install.free.rollingBack": "Przywracanie tablicy partycji",
   "install.free.rolledBack": "Tablica partycji jest taka jak wcześniej",
   "install.free.rollbackFailed": "Nie udało się przywrócić tablicy partycji: kopia jest w {path}. Nie uruchamiaj ponownie komputera: najpierw ją zapisz",
-  "install.manual.installing": "Instalowanie LordOS na {dev} na wybranych partycjach",
+  "install.manual.installing": "Instalowanie MurrayOS na {dev} na wybranych partycjach",
   "install.manual.tableKept": "Instalacja zatrzymała się po usunięciu partycji: nowa tablica zostaje, bo ich miejsce mogło już zostać zapisane. Pozostałe partycje są nietknięte",
   "install.creatingAccount": "Tworzenie konta {user}",
   "install.accountDone": "Konto jest gotowe",

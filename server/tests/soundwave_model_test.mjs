@@ -14,10 +14,10 @@ assert.deepEqual(sourceOf({ source: { kind: 'rm -rf' } }), { kind: 'desktop' });
 const st = { inputs: [
   { index: 40, app: 'Chromium', appId: '', binary: 'chromium', corked: true },
   { index: 52, app: 'Chromium', appId: '', binary: 'chromium', corked: false },
-  { index: 47, app: 'Videos', appId: 'org.lordos.Videos', binary: 'lord-media', corked: false },
+  { index: 47, app: 'Videos', appId: 'org.murrayos.Videos', binary: 'lord-media', corked: false },
 ] };
 // one entry per app
-assert.deepEqual(appsPlaying(st), [{ key: 'chromium', label: 'Chromium' }, { key: 'org.lordos.Videos', label: 'Videos' }]);
+assert.deepEqual(appsPlaying(st), [{ key: 'chromium', label: 'Chromium' }, { key: 'org.murrayos.Videos', label: 'Videos' }]);
 assert.deepEqual(appsPlaying(null), []);
 // the desktop and the microphone are the default output and input
 assert.deepEqual(resolve(st, { kind: 'desktop' }), ['sink', -1]);

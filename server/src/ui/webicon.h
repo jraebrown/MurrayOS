@@ -1,9 +1,9 @@
 /* webicon.h — a web app's own icon, cached for the Dock, the launcher, the Store and Settings (docs/WEBAPPS.md,
- * "Icons"). The catalog ships only LordOS's letter tiles; with lord-web installed, lord.webapps.fetchIcon runs the
+ * "Icons"). The catalog ships only MurrayOS's letter tiles; with lord-web installed, lord.webapps.fetchIcon runs the
  * same probe as "Add from an address" on the app's own start address, and the icon it fetched from the site (a PNG or
  * an SVG of at most 1 MB, checked by webreg_icon_kind) is kept here:
  *
- *   ~/.cache/lordos/web/icons/<app>.png  or  <app>.svg        (the folder is in fsops_protected)
+ *   ~/.cache/murrayos/web/icons/<app>.png  or  <app>.svg        (the folder is in fsops_protected)
  *
  * The file name is always the app id (webreg_id_ok) and the kind's extension, nothing taken from the site. Files only;
  * tested by tests/webdock_test.c on a temporary home. */
@@ -12,7 +12,7 @@
 
 #include <stddef.h>
 
-#define WEBICON_DIR ".cache/lordos/web/icons"
+#define WEBICON_DIR ".cache/murrayos/web/icons"
 
 /* "<app>.png" (kind 1) or "<app>.svg" (kind 2). 0, or -1 for a bad id or kind or a short buffer. */
 int webicon_name(const char *app, int kind, char *out, size_t n);
@@ -24,7 +24,7 @@ int webicon_store(const char *home, const char *app, const unsigned char *b, siz
 void webicon_remove(const char *home, const char *app);
 
 /* ---- a profile's icon (its color's dot, with its initial, on the app's icon), for lord-web's tray icon and
- * notifications: <config>/icons/<app>.<profile>.png, config = ~/.config/lordos/web (docs/WEBAPPS.md, "Profiles") ---- */
+ * notifications: <config>/icons/<app>.<profile>.png, config = ~/.config/murrayos/web (docs/WEBAPPS.md, "Profiles") ---- */
 #define WEBICON_SIDE 64
 /* The tag color's 0xRRGGBB (red, orange, yellow, green, blue, purple, gray); -1 for none or anything else. */
 long webicon_color_rgb(const char *color);

@@ -15,7 +15,7 @@
 //   saveLogin(login)                                a sign-in the person typed, as a new Passwords entry (loginmodel.js)
 //   <SaveLoginOffer login onDone />                 "Save the password for … in Passwords?" after a sign-in worked
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, mainBox } from '@lordos/runtime';
+import { View, Text, mainBox } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { useTheme } from './theme.js';
 import { t } from './i18n.js';

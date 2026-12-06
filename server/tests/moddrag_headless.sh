@@ -20,11 +20,11 @@ trap stop EXIT
 # start MODIFIER: a fresh lord-server whose person chose MODIFIER ('' for nothing saved: the default); sets P, D and S
 start() {
     D=$(mktemp -d "${TMPDIR:-/tmp}/lmd.XXXXXX") || exit 1
-    mkdir -p "$D/home/.config/lordos"
+    mkdir -p "$D/home/.config/murrayos"
     chmod 700 "$D"
     mod=''
     [ -n "$1" ] && mod=", \"windowDragModifier\": \"$1\""
-    printf '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true%s}\n' "$mod" >"$D/home/.config/lordos/settings.json"
+    printf '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true%s}\n' "$mod" >"$D/home/.config/murrayos/settings.json"
     cp "$THEME" "$D/theme.js"
     cat >>"$D/theme.js" <<'EOF'
 ;(() => {
@@ -35,7 +35,7 @@ start() {
   };
 })();
 EOF
-    env -u WAYLAND_DISPLAY -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+    env -u WAYLAND_DISPLAY -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
         XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LORD_HEADLESS_DRAW=1 LANG=en_US.UTF-8 \
         ./build/lord-server-test --headless 1280x800 --theme "$D/theme.js" --timeout 120 --user "$(id -un)" --test-hooks >"$D/server.log" 2>&1 &
     P=$!
@@ -51,7 +51,7 @@ EOF
 # alive: lord-server survived (0), else its log and 1
 alive() {
     sleep 0.5
-    [ -n "$MODDRAG_DEBUG" ] && { tail -60 "$D/server.log"; tail -40 "$D/home/.cache/lordos/shell.log" 2>/dev/null; }
+    [ -n "$MODDRAG_DEBUG" ] && { tail -60 "$D/server.log"; tail -40 "$D/home/.cache/murrayos/shell.log" 2>/dev/null; }
     kill -0 $P 2>/dev/null && return 0
     echo "lord-server is gone"; tail -20 "$D/server.log"; return 1
 }
@@ -70,7 +70,7 @@ echo "== ❖ chosen"
 start super
 XDG_RUNTIME_DIR="$D" WAYLAND_DISPLAY="$S" ${MODDRAG_DEBUG:+env WAYLAND_DEBUG=client} ./build/moddrag-client || R=1
 if [ -x build/moddrag-x11 ] && command -v Xwayland >/dev/null 2>&1; then
-    X=$(cat "$D/server.log" "$D/home/.cache/lordos/compositor.log" 2>/dev/null | sed -n 's/.*xwayland: DISPLAY=\(:[0-9]*\).*/\1/p' | head -1)
+    X=$(cat "$D/server.log" "$D/home/.cache/murrayos/compositor.log" 2>/dev/null | sed -n 's/.*xwayland: DISPLAY=\(:[0-9]*\).*/\1/p' | head -1)
     if [ -n "$X" ]; then
         env -u WAYLAND_DISPLAY XDG_RUNTIME_DIR="$D" DISPLAY="$X" XAUTHORITY="$D/lord-xauth.${X#:}" ./build/moddrag-x11 || R=1
     else echo "X11 part skipped: lord-server opened no X socket"; fi

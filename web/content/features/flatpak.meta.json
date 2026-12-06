@@ -7,9 +7,9 @@
     "pt": "Apps do Flathub"
   },
   "tagline": {
-    "en": "Thousands of Linux apps from Flathub, installed from the Store and run under LordOS's own rules: your Firewall, your restrictions, a read-only home. Since 0.8.9.4.",
-    "es": "Miles de apps de Linux de Flathub, instaladas desde la Tienda y corriendo con las reglas propias de LordOS: tu Firewall, tus restricciones, el home de solo lectura. Desde la 0.8.9.4.",
-    "pt": "Milhares de apps Linux do Flathub, instalados pela Loja e rodando com as regras próprias do LordOS: o seu Firewall, as suas restrições, a home somente leitura. Desde a 0.8.9.4."
+    "en": "Thousands of Linux apps from Flathub, installed from the Store and run under MurrayOS's own rules: your Firewall, your restrictions, a read-only home. Since 0.8.9.4.",
+    "es": "Miles de apps de Linux de Flathub, instaladas desde la Tienda y corriendo con las reglas propias de MurrayOS: tu Firewall, tus restricciones, el home de solo lectura. Desde la 0.8.9.4.",
+    "pt": "Milhares de apps Linux do Flathub, instalados pela Loja e rodando com as regras próprias do MurrayOS: o seu Firewall, as suas restrições, a home somente leitura. Desde a 0.8.9.4."
   },
   "lumo": {
     "pose": "shield",
@@ -31,17 +31,17 @@
     {
       "file": "docs/flatpak-store-app.png",
       "caption": {
-        "en": "An app's page before installing: who publishes it, its license, and what it declares, each with what LordOS lets you do about it in the Firewall.",
-        "es": "La página de una app antes de instalarla: quién la publica, su licencia y lo que declara, cada cosa con lo que LordOS te deja hacer al respecto en el Firewall.",
-        "pt": "A página de um app antes de instalar: quem o publica, a licença e o que ele declara, cada item com o que o LordOS deixa você fazer a respeito no Firewall."
+        "en": "An app's page before installing: who publishes it, its license, and what it declares, each with what MurrayOS lets you do about it in the Firewall.",
+        "es": "La página de una app antes de instalarla: quién la publica, su licencia y lo que declara, cada cosa con lo que MurrayOS te deja hacer al respecto en el Firewall.",
+        "pt": "A página de um app antes de instalar: quem o publica, a licença e o que ele declara, cada item com o que o MurrayOS deixa você fazer a respeito no Firewall."
       }
     },
     {
       "file": "docs/flatpak-store-meld.png",
       "caption": {
-        "en": "An app that asks for all your files: LordOS says what it actually gets, a read-only home except your personal folders, with LordOS's settings, rules and launchers hidden.",
-        "es": "Una app que pide todos tus archivos: LordOS dice lo que recibe en realidad, el home de solo lectura salvo tus carpetas personales, con los ajustes, las reglas y los lanzadores de LordOS ocultos.",
-        "pt": "Um app que pede todos os seus arquivos: o LordOS diz o que ele recebe de fato, a home somente leitura, exceto as suas pastas pessoais, com as configurações, regras e lançadores do LordOS ocultos."
+        "en": "An app that asks for all your files: MurrayOS says what it actually gets, a read-only home except your personal folders, with MurrayOS's settings, rules and launchers hidden.",
+        "es": "Una app que pide todos tus archivos: MurrayOS dice lo que recibe en realidad, el home de solo lectura salvo tus carpetas personales, con los ajustes, las reglas y los lanzadores de MurrayOS ocultos.",
+        "pt": "Um app que pede todos os seus arquivos: o MurrayOS diz o que ele recebe de fato, a home somente leitura, exceto as suas pastas pessoais, com as configurações, regras e lançadores do MurrayOS ocultos."
       }
     },
     {
@@ -71,9 +71,9 @@
     {
       "file": "docs/flatpak-dock.png",
       "caption": {
-        "en": "A Flathub app kept in the Dock and opened from there, in its own window with LordOS's frame.",
-        "es": "Una app de Flathub fijada en el Dock y abierta desde ahí, en su propia ventana con el marco de LordOS.",
-        "pt": "Um app do Flathub fixado no Dock e aberto dali, na própria janela com a moldura do LordOS."
+        "en": "A Flathub app kept in the Dock and opened from there, in its own window with MurrayOS's frame.",
+        "es": "Una app de Flathub fijada en el Dock y abierta desde ahí, en su propia ventana con el marco de MurrayOS.",
+        "pt": "Um app do Flathub fixado no Dock e aberto dali, na própria janela com a moldura do MurrayOS."
       }
     },
     {
@@ -87,25 +87,25 @@
     {
       "file": "docs/flatpak-meld.png",
       "caption": {
-        "en": "Meld, a GNOME app whose images load in sub-sandboxes, which LordOS runs inside the app's own sandbox.",
-        "es": "Meld, una app de GNOME que carga sus imágenes en sub-sandboxes, que LordOS corre dentro de la propia caja de arena de la app.",
-        "pt": "Meld, um app do GNOME que carrega as imagens em sub-sandboxes, que o LordOS roda dentro do próprio sandbox do app."
+        "en": "Meld, a GNOME app whose images load in sub-sandboxes, which MurrayOS runs inside the app's own sandbox.",
+        "es": "Meld, una app de GNOME que carga sus imágenes en sub-sandboxes, que MurrayOS corre dentro de la propia caja de arena de la app.",
+        "pt": "Meld, um app do GNOME que carrega as imagens em sub-sandboxes, que o MurrayOS roda dentro do próprio sandbox do app."
       }
     },
     {
       "file": "docs/flatpak-emacs-x11.png",
       "caption": {
-        "en": "GNU Emacs, an X11-only app, through Xwayland with LordOS's frame.",
-        "es": "GNU Emacs, una app solo de X11, a través de Xwayland con el marco de LordOS.",
-        "pt": "GNU Emacs, um app só de X11, por meio do Xwayland com a moldura do LordOS."
+        "en": "GNU Emacs, an X11-only app, through Xwayland with MurrayOS's frame.",
+        "es": "GNU Emacs, una app solo de X11, a través de Xwayland con el marco de MurrayOS.",
+        "pt": "GNU Emacs, um app só de X11, por meio do Xwayland com a moldura do MurrayOS."
       }
     },
     {
       "file": "docs/flatpak-kcalc.png",
       "caption": {
-        "en": "KCalc, a KDE app (Qt 6), with LordOS's frame.",
-        "es": "KCalc, una app de KDE (Qt 6), con el marco de LordOS.",
-        "pt": "KCalc, um app do KDE (Qt 6), com a moldura do LordOS."
+        "en": "KCalc, a KDE app (Qt 6), with MurrayOS's frame.",
+        "es": "KCalc, una app de KDE (Qt 6), con el marco de MurrayOS.",
+        "pt": "KCalc, um app do KDE (Qt 6), com a moldura do MurrayOS."
       }
     },
     {
@@ -161,9 +161,9 @@
     {
       "path": "server/src/fpspawn.c",
       "what": {
-        "en": "LordOS's own sub-sandbox service",
-        "es": "El servicio de sub-sandbox propio de LordOS",
-        "pt": "O serviço de sub-sandbox próprio do LordOS"
+        "en": "MurrayOS's own sub-sandbox service",
+        "es": "El servicio de sub-sandbox propio de MurrayOS",
+        "pt": "O serviço de sub-sandbox próprio do MurrayOS"
       }
     },
     {

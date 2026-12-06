@@ -239,7 +239,7 @@ static void test_helper(const char *bin) {
 
 int main(int argc, char **argv) {
     signal(SIGPIPE, SIG_IGN);
-    unsetenv("LORDOS_SESSIOND");
+    unsetenv("MURRAYOS_SESSIOND");
     test_exchange();
     test_helper(argc > 1 ? argv[1] : "build/lord-fetch");
     printf("flathub-fetch-test: %d/%d ok\n", checks - fails, checks);

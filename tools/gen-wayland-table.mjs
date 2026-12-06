@@ -5,13 +5,13 @@
 //   (a) the generated sections of docs/WAYLAND.md, between the BEGIN/END marker comments (the protocol table, and
 //       the per-item conformance table in "Conformance");
 //   (b) web/content/wayland/protocols.json, the data of lordos.org/wayland-protocols-table/ (web/build.mjs);
-//   (c) server/src/testbench/expected_globals.h, the globals lordos-testbench expects (its --globals and --auto
+//   (c) server/src/testbench/expected_globals.h, the globals murrayos-testbench expects (its --globals and --auto
 //       reports compare what a compositor advertises against it).
 //
 //   node tools/gen-wayland-table.mjs            # write both
 //   node tools/gen-wayland-table.mjs --check    # exit 1 if either is stale or the JSON is invalid (the drift test)
 //
-// When lord-server gains, loses or bumps a global: edit that protocol's `lordos` entry in the JSON (status,
+// When lord-server gains, loses or bumps a global: edit that protocol's `murrayos` entry in the JSON (status,
 // globals with their versions, since/bumped, note, checked, checkedDate) and run this. KWin's and Mutter's
 // columns come from wayland.app: tools/wayland-app-import.mjs. server/tests/wayland_table_test.mjs checks the
 // JSON against the wl_global_create calls in server/src/wl and runs --check.
@@ -42,7 +42,7 @@ export const DEPTHS = ['complete', 'partial', 'general', 'code'];
 // X11 proof screenshots are docs/wayland-proofs/x11-<item id>.png; the ones named otherwise say here which item they prove
 export const X11_PROOF_ITEM = { 'x11-always-on-top.png': 'ewmh.wm_state' };
 export const STATUSES = ['supported', 'partial', 'on-purpose', 'missing'];
-// lordos.offered: a global lord-server offers only to some clients or on some machines (absent: to every client)
+// murrayos.offered: a global lord-server offers only to some clients or on some machines (absent: to every client)
 //   xwayland:    only to Xwayland's own connection (xwshell.c)
 //   headset:     only while a non-desktop connector (a VR headset) is plugged in, to unsandboxed clients (drmlease.c)
 //   render-node: only with a render node that has timeline syncobjs (syncobj.c)
@@ -75,7 +75,7 @@ export const STABILITIES = ['stable', 'staging', 'unstable', 'experimental'];
 export const RE_ID = /^[a-z][a-z0-9_-]*$/;          // protocol ids: xdg-shell, wayland-wl_seat
 export const RE_GLOBAL = /^[a-z][a-z0-9_]*$/;        // interface names: xdg_wm_base
 export const RE_URL = /^https:\/\/wayland\.app\/protocols\/[a-z0-9_#-]*$/;
-export const RE_VER = /^\d+(\.\d+){1,3}$/;          // a LordOS version: 0.8.9.5
+export const RE_VER = /^\d+(\.\d+){1,3}$/;          // a MurrayOS version: 0.8.9.5
 export const RE_DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const RE_CVER = /^[0-9][0-9.]{0,15}$/;        // a compositor's version: 6.7, 51
 export const isVersion = (v) => Number.isInteger(v) && v > 0 && v < 1000;
@@ -111,19 +111,19 @@ export function validate(d) {
     if (!Array.isArray(p.globals) || !p.globals.every((g) => typeof g === 'string' && RE_GLOBAL.test(g))) { errs.push(`${at} globals must be a list of interface names`); continue; }
     versionMap(p.kwin, `${at} kwin`, errs);
     versionMap(p.mutter, `${at} mutter`, errs);
-    const L = p.lordos;
-    if (!L || !STATUSES.includes(L.status)) { errs.push(`${at} lordos.status must be one of ${STATUSES.join(', ')}`); continue; }
-    versionMap(L.globals || {}, `${at} lordos.globals`, errs);
+    const L = p.murrayos;
+    if (!L || !STATUSES.includes(L.status)) { errs.push(`${at} murrayos.status must be one of ${STATUSES.join(', ')}`); continue; }
+    versionMap(L.globals || {}, `${at} murrayos.globals`, errs);
     const lg = Object.keys(L.globals || {});
-    if ((L.status === 'supported' || L.status === 'partial') !== lg.length > 0) errs.push(`${at} a ${L.status} protocol ${lg.length ? 'lists' : 'needs'} lordos.globals`);
-    for (const g of lg) if (!p.globals.includes(g)) errs.push(`${at} lordos global ${g} is not one of the row's globals`);
+    if ((L.status === 'supported' || L.status === 'partial') !== lg.length > 0) errs.push(`${at} a ${L.status} protocol ${lg.length ? 'lists' : 'needs'} murrayos.globals`);
+    for (const g of lg) if (!p.globals.includes(g)) errs.push(`${at} murrayos global ${g} is not one of the row's globals`);
     if ((L.status === 'on-purpose' || L.status === 'partial') && !L.note) errs.push(`${at} ${L.status} needs a note saying why`);
-    if (L.note != null && !isText(L.note)) errs.push(`${at} lordos.note must be plain text`);
-    if (!isText(L.checked, 200) || !L.checked || !RE_DATE.test(L.checkedDate || '')) errs.push(`${at} lordos needs checked (plain text) and checkedDate (YYYY-MM-DD)`);
-    if (L.since != null && !RE_VER.test(L.since)) errs.push(`${at} lordos.since must be a version like 0.8.9.5`);
-    if (L.libwayland != null && typeof L.libwayland !== 'boolean') errs.push(`${at} lordos.libwayland must be true or false`);
-    if (L.offered != null && (!OFFERED.includes(L.offered) || !lg.length)) errs.push(`${at} lordos.offered must be one of ${OFFERED.join(', ')}, on an offered protocol`);
-    for (const [g, b] of Object.entries(L.bumped || {})) if (!lg.includes(g) || !b || !RE_VER.test(b.in || '') || !isVersion(b.from)) errs.push(`${at} bumped.${g} needs from (a version number), in (a LordOS version) and a current global`);
+    if (L.note != null && !isText(L.note)) errs.push(`${at} murrayos.note must be plain text`);
+    if (!isText(L.checked, 200) || !L.checked || !RE_DATE.test(L.checkedDate || '')) errs.push(`${at} murrayos needs checked (plain text) and checkedDate (YYYY-MM-DD)`);
+    if (L.since != null && !RE_VER.test(L.since)) errs.push(`${at} murrayos.since must be a version like 0.8.9.5`);
+    if (L.libwayland != null && typeof L.libwayland !== 'boolean') errs.push(`${at} murrayos.libwayland must be true or false`);
+    if (L.offered != null && (!OFFERED.includes(L.offered) || !lg.length)) errs.push(`${at} murrayos.offered must be one of ${OFFERED.join(', ')}, on an offered protocol`);
+    for (const [g, b] of Object.entries(L.bumped || {})) if (!lg.includes(g) || !b || !RE_VER.test(b.in || '') || !isVersion(b.from)) errs.push(`${at} bumped.${g} needs from (a version number), in (a MurrayOS version) and a current global`);
   }
   return errs;
 }
@@ -191,9 +191,9 @@ export function validateWeb(w) {
     if (!isText(p.name, 120) || !isText(p.summary, 300)) errs.push(`${at} bad name or summary`);
     if (!Array.isArray(p.globals) || !p.globals.every((g) => typeof g === 'string' && RE_GLOBAL.test(g))) errs.push(`${at} bad globals`);
     if (!ver(p.kwin) || !ver(p.mutter)) errs.push(`${at} bad KWin or Mutter version`);
-    const L = p.lordos || {};
+    const L = p.murrayos || {};
     if (!STATUSES.includes(L.status)) errs.push(`${at} bad status ${JSON.stringify(L.status)}`);
-    if (!ver(L.version)) errs.push(`${at} bad LordOS version`);
+    if (!ver(L.version)) errs.push(`${at} bad MurrayOS version`);
     for (const k of ['since', 'bumped']) if (L[k] !== null && !RE_VER.test(L[k] || '')) errs.push(`${at} bad ${k}`);
     if (!isText(L.note) || !isText(L.checked, 200) || !RE_DATE.test(L.checkedDate || '')) errs.push(`${at} bad note, checked or checkedDate`);
     const F = p.conf === undefined ? null : p.conf;
@@ -232,7 +232,7 @@ export function confProofs(C) {
 const proofsOf = (proofs, global) => proofs.filter((p) => p.kind === 'wayland' && p.id.split('-').includes(global)).map((p) => p.id);
 export function confRows(d, C) {
   const rowOf = new Map();
-  for (const p of d.protocols) for (const g of Object.keys(p.lordos.globals || {})) if (!rowOf.has(g)) rowOf.set(g, p.id);
+  for (const p of d.protocols) for (const g of Object.keys(p.murrayos.globals || {})) if (!rowOf.has(g)) rowOf.set(g, p.id);
   const proofs = confProofs(C);
   return C.protocols.map((g) => ({ global: g.global, row: rowOf.get(g.global) || null, version: g.version ?? null, advertised: g.advertised !== false,
     score: round1(g.score), points: g.points, total: g.total, skipped: g.skipped, depth: confDepth(g), proofs: proofsOf(proofs, g.global) }))
@@ -265,20 +265,20 @@ function rowConf(p, globals) {
 
 export function stats(d) {
   const P = d.protocols;
-  const on = (p) => p.lordos.status === 'supported' || p.lordos.status === 'partial';
+  const on = (p) => p.murrayos.status === 'supported' || p.murrayos.status === 'partial';
   const both = P.filter((p) => has(p.kwin) && has(p.mutter));
   const either = P.filter((p) => has(p.kwin) || has(p.mutter));
   return {
     total: P.length,
-    lordos: P.filter(on).length,
+    murrayos: P.filter(on).length,
     kwin: P.filter((p) => has(p.kwin)).length,
     mutter: P.filter((p) => has(p.mutter)).length,
-    both: both.length, lordosOfBoth: both.filter(on).length,
-    either: either.length, lordosOfEither: either.filter(on).length,
-    onPurpose: P.filter((p) => p.lordos.status === 'on-purpose').length,
-    missing: P.filter((p) => p.lordos.status === 'missing').length,
-    // what both desktops offer and LordOS doesn't, nor leaves out on purpose
-    gaps: both.filter((p) => p.lordos.status === 'missing').map((p) => p.id),
+    both: both.length, murrayosOfBoth: both.filter(on).length,
+    either: either.length, murrayosOfEither: either.filter(on).length,
+    onPurpose: P.filter((p) => p.murrayos.status === 'on-purpose').length,
+    missing: P.filter((p) => p.murrayos.status === 'missing').length,
+    // what both desktops offer and MurrayOS doesn't, nor leaves out on purpose
+    gaps: both.filter((p) => p.murrayos.status === 'missing').map((p) => p.id),
   };
 }
 
@@ -369,8 +369,8 @@ export function webData(d, C = null) {
       id: p.id, name: p.name, cat: category(p), deprecated: !!p.deprecated, summary: p.summary, url: p.url,
       globals: p.globals,
       kwin: ver(p, p.kwin), mutter: ver(p, p.mutter),
-      lordos: { status: p.lordos.status, version: ver(p, p.lordos.globals), since: p.lordos.since || null,
-        bumped: Object.values(p.lordos.bumped || {}).map((b) => b.in).sort().pop() || null, note: p.lordos.note || '', checked: p.lordos.checked, checkedDate: p.lordos.checkedDate },
+      murrayos: { status: p.murrayos.status, version: ver(p, p.murrayos.globals), since: p.murrayos.since || null,
+        bumped: Object.values(p.murrayos.bumped || {}).map((b) => b.in).sort().pop() || null, note: p.murrayos.note || '', checked: p.murrayos.checked, checkedDate: p.murrayos.checkedDate },
       conf: conformance ? rowConf(p, conformance.globals) : null,
     })),
   };
@@ -381,27 +381,27 @@ const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 export function markdown(d) {
   const c = d.compared, s = stats(d);
   const K = `KWin ${c.kwin.version}`, M = `Mutter ${c.mutter.version}`;
-  const lordosCell = (p) => {
-    const L = p.lordos, v = ver(p, L.globals);
+  const murrayosCell = (p) => {
+    const L = p.murrayos, v = ver(p, L.globals);
     if (L.status === 'on-purpose') return 'no, on purpose';
     if (L.status === 'missing') return '—';
     const bump = Object.values(L.bumped || {})[0];
     return `${L.status === 'partial' ? 'partly, ' : ''}${v}${L.since ? ` (since ${L.since})` : ''}${bump ? ` (${bump.from} before ${bump.in})` : ''}`;
   };
-  const rows = d.protocols.map((p) => `| [${cell(p.id)}](${p.url})${p.deprecated ? ' (deprecated)' : ''} | ${category(p)} | ${lordosCell(p)} | ${ver(p, p.kwin) ?? '—'} | ${ver(p, p.mutter) ?? '—'} | ${cell(p.lordos.note || '')} |`);
+  const rows = d.protocols.map((p) => `| [${cell(p.id)}](${p.url})${p.deprecated ? ' (deprecated)' : ''} | ${category(p)} | ${murrayosCell(p)} | ${ver(p, p.kwin) ?? '—'} | ${ver(p, p.mutter) ?? '—'} | ${cell(p.murrayos.note || '')} |`);
   return [
     BEGIN,
     '',
-    `Compared on ${c.date}: LordOS's own globals (\`server/src/wl/*.c\`) against ${c.kwin.desktop}'s ${K} and ${c.mutter.desktop}'s ${M} as [wayland.app](${c.source}) lists them`,
+    `Compared on ${c.date}: MurrayOS's own globals (\`server/src/wl/*.c\`) against ${c.kwin.desktop}'s ${K} and ${c.mutter.desktop}'s ${M} as [wayland.app](${c.source}) lists them`,
     `(its data from ${c.kwin.dataDate} and ${c.mutter.dataDate}: the globals each advertised to an ordinary client, so protocols a compositor keeps for its own`,
     'trusted programs show as not offered). The number is the version of the protocol\'s first global; "—" is not advertised. Published as',
     '[lordos.org/wayland-protocols-table](https://lordos.org/wayland-protocols-table/). To change a row, edit `docs/wayland-protocols.json` and run',
     '`node tools/gen-wayland-table.mjs`; `server/tests/wayland_table_test.mjs` fails when the JSON and `server/src/wl` disagree.',
     '',
-    `${s.total} protocols. LordOS offers ${s.lordos}; ${K} ${s.kwin}; ${M} ${s.mutter}. Of the ${s.both} that both KWin and Mutter offer, LordOS offers ${s.lordosOfBoth};`,
-    `${s.onPurpose} are left out on purpose and ${s.missing} are not offered (yet).${s.gaps.length ? ` Offered by both and not by LordOS: ${s.gaps.map((g) => '`' + g + '`').join(', ')}.` : ''}`,
+    `${s.total} protocols. MurrayOS offers ${s.murrayos}; ${K} ${s.kwin}; ${M} ${s.mutter}. Of the ${s.both} that both KWin and Mutter offer, MurrayOS offers ${s.murrayosOfBoth};`,
+    `${s.onPurpose} are left out on purpose and ${s.missing} are not offered (yet).${s.gaps.length ? ` Offered by both and not by MurrayOS: ${s.gaps.map((g) => '`' + g + '`').join(', ')}.` : ''}`,
     '',
-    `| Protocol | Category | LordOS | ${K} | ${M} | Note |`,
+    `| Protocol | Category | MurrayOS | ${K} | ${M} | Note |`,
     '|---|---|---|---|---|---|',
     ...rows,
     '',
@@ -462,17 +462,17 @@ export function withSection(md, section) {
   return at >= 0 ? md.slice(0, at) + block + md.slice(at) : md + block;
 }
 
-// (c) lordos-testbench's expected globals: every LordOS global of the table, its version, row and who gets it
+// (c) murrayos-testbench's expected globals: every MurrayOS global of the table, its version, row and who gets it
 export function expectedHeader(d) {
   const rows = [];
   for (const p of d.protocols) {
-    const L = p.lordos;
+    const L = p.murrayos;
     if (L.status !== 'supported' && L.status !== 'partial') continue;
     for (const [g, v] of Object.entries(L.globals)) rows.push(`    { "${g}", ${v}, "${p.id}", ${L.status === 'partial' ? 1 : 0}, "${L.offered || ''}" },`);
   }
   return [
     '/* expected_globals.h: GENERATED by tools/gen-wayland-table.mjs from docs/wayland-protocols.json; edit the JSON, not this.',
-    ' * Every global lord-server offers, at its version: lordos-testbench compares a compositor\'s registry against it',
+    ' * Every global lord-server offers, at its version: murrayos-testbench compares a compositor\'s registry against it',
     ' * (globtable.c). Fields: interface, version, the table\'s row, partial (1: the row says "partly"), offered ("" to every',
     ' * client; otherwise only to some, see OFFERED in the generator). server/tests/wayland_table_test.mjs fails when it is stale. */',
     '#ifndef LORD_TESTBENCH_EXPECTED_GLOBALS_H',
@@ -521,7 +521,7 @@ function main() {
   if (haveConf !== wantConf) { if (wantConf) fs.writeFileSync(WEBCONF, wantConf); else fs.rmSync(WEBCONF, { force: true }); }
   if (haveHdr !== wantHdr) fs.writeFileSync(TBHDR, wantHdr);
   const s = stats(d);
-  console.log(`wayland table: ${s.total} protocols; LordOS ${s.lordos}, KWin ${s.kwin}, Mutter ${s.mutter}; LordOS ${s.lordosOfBoth} of the ${s.both} both offer; ${s.onPurpose} on purpose, ${s.missing} missing`);
+  console.log(`wayland table: ${s.total} protocols; MurrayOS ${s.murrayos}, KWin ${s.kwin}, Mutter ${s.mutter}; MurrayOS ${s.murrayosOfBoth} of the ${s.both} both offer; ${s.onPurpose} on purpose, ${s.missing} missing`);
   if (web.conformance) { const S = web.conformance.summary; console.log(`conformance (${web.conformance.date}): ${S.protocols} globals, mean ${S.mean} %, ${S.complete} complete; X11 ${S.x11Items} items, mean ${S.x11Mean} %; ${web.conformance.proofs.length} screenshots`); }
 }
 

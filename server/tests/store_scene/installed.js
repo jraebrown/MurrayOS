@@ -6,7 +6,7 @@
 // Nodes are found by the text they show (pre.js keeps it), in the scene's language. Lines start with "STORE-SCENE".
 // The columns are found by their x, left to right: run it in a left-to-right language (a right-to-left one only shoots).
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__storeScene;
   const F = sdk.flathub;
   const t = sdk.t;
@@ -89,7 +89,7 @@
     await shot('debian-installed');
     side(t('store.page.installed'));
     await sleep(1500);
-    seen('general installed filters', [t('store.off.filterAll'), t('store.page.lordos'), t('store.page.flathub'), t('store.page.webapps'), t('store.off.filterOff')], SIDE_END);
+    seen('general installed filters', [t('store.off.filterAll'), t('store.page.murrayos'), t('store.page.flathub'), t('store.page.webapps'), t('store.off.filterOff')], SIDE_END);
     seen('general installed rows', ['LibreOffice', 'Telegram', t('store.kind.flatpak'), t('store.kind.web')], SIDE_END);
     await shot('installed-all');
     click(byText(t('store.page.flathub'), SIDE_END));

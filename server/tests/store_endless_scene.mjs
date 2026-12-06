@@ -4,7 +4,7 @@
 // changes, as long as it was when it is shown again (back from an app's page), and the light "Show more" with what is
 // left. Prints "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { EndsContext, MoreButton, PAGE, makeEnds, usePaged } from '../../apps/store/endless.js';
 
 const { texts, parents, removed } = globalThis.__lordTest;

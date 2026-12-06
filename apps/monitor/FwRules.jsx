@@ -13,31 +13,31 @@
 import {
   View, Text, Button, Segmented, ScrollView, GroupBox, useTheme, useLocale, useStore, useLauncherApps, firewall, firewallState, fwRule,
   spacing, typeScale, formatDate, formatTime, netModel, DisclosureGlyph, monitor,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { RuleSheet, destKind, RED, GREEN } from './RuleSheet.jsx';
 import { compareNames } from '../../sdk/collate.js';
 
 const { sortByPrecedence, isDefaultRule } = fwRule;
 
-// Firewall id of a launcher app: the built-in ones run inside LordOS; isolated ones have a scope.
-const fwId = (a) => (a.kind === 'linux' || a.kind === 'flatpak' ? a.id : a.kind === 'package' || a.isolated ? `lpk:${a.id}` : 'lordos');
+// Firewall id of a launcher app: the built-in ones run inside MurrayOS; isolated ones have a scope.
+const fwId = (a) => (a.kind === 'linux' || a.kind === 'flatpak' ? a.id : a.kind === 'package' || a.isolated ? `lpk:${a.id}` : 'murrayos');
 
 function useAppIndex() {
   const list = useLauncherApps();
   const byId = new Map();
   for (const a of list) {
     const id = fwId(a);
-    if (id !== 'lordos' && !byId.has(id)) byId.set(id, a);
+    if (id !== 'murrayos' && !byId.has(id)) byId.set(id, a);
   }
   return byId;
 }
 
-// (0.8.5) LordOS's own components with their own scope take rules too (Mail, Store, Printers, Terminal, Blocklists)
+// (0.8.5) MurrayOS's own components with their own scope take rules too (Mail, Store, Printers, Terminal, Blocklists)
 const { COMPONENTS } = netModel;
-const COMPONENT_IDS = Object.keys(COMPONENTS).filter((id) => id.startsWith('lordos:') && !COMPONENTS[id].system);
-// (Machines to 100 %) each machine is its own app, "lordos:vm-<id>", named after the machine
-export const appLabelOf = (tr, apps, id) => (id === 'lordos' ? tr('monitor.lordos')
+const COMPONENT_IDS = Object.keys(COMPONENTS).filter((id) => id.startsWith('murrayos:') && !COMPONENTS[id].system);
+// (Machines to 100 %) each machine is its own app, "murrayos:vm-<id>", named after the machine
+export const appLabelOf = (tr, apps, id) => (id === 'murrayos' ? tr('monitor.murrayos')
   : netModel.vmIdOf(id) ? netModel.componentLabel(tr, id, monitor.machineNames([netModel.vmIdOf(id)]))
     : COMPONENTS[id] ? tr(COMPONENTS[id].label) : apps.get(id)?.name || id.replace(/^(desktop|lpk|flatpak):/, ''));
 const machineIds = () => monitor.machineList().map((m) => netModel.vmAppOf(m.id)).filter(Boolean);
@@ -158,7 +158,7 @@ function AddApp({ apps, exclude, onPick }) {
   const t = useTheme();
   const { t: tr } = useLocale();
   const [open, setOpen] = useState(false);
-  const choices = ['lordos', ...COMPONENT_IDS, ...machineIds(), ...apps.keys()].filter((id) => !exclude.has(id));
+  const choices = ['murrayos', ...COMPONENT_IDS, ...machineIds(), ...apps.keys()].filter((id) => !exclude.has(id));
   return (
     <View style={{ gap: spacing.s, paddingVertical: spacing.s }}>
       <View style={{ flexDirection: 'row' }}>

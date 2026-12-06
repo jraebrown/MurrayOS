@@ -1,11 +1,11 @@
 // RemoteDesktop.jsx — the remote desktop as one more app in Monitor → Network (0.8.3, docs/MONITOR.md,
 // "Remote desktop"). lord-sessiond serves it as root, outside the session's apps, so its connections
 // never show up among them: this file builds its row from lord-sessiond's own state, read-only
-// (/run/lordos/status.json through remote.status(): clients with their traffic, blocks and lists),
+// (/run/murrayos/status.json through remote.status(): clients with their traffic, blocks and lists),
 // and, for administrators, the recent failed sign-ins through the fixed admin action
 // remote-failures (an address, the cleaned name that was typed, a count; never a password). Block and
 // Unblock use the same validated admin actions as Settings → Sharing (remoteAccess).
-import { View, Text, Button, TextInput, useTheme, useLocale, useStore, shareHolder, remote, remoteAccess, remoteCidr, remoteMinutesLeft, admin, formatBytes, formatNumber, useSystemInfo } from '@lordos/sdk';
+import { View, Text, Button, TextInput, useTheme, useLocale, useStore, shareHolder, remote, remoteAccess, remoteCidr, remoteMinutesLeft, admin, formatBytes, formatNumber, useSystemInfo } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 
 export const REMOTE_KEY = 'remote-desktop';

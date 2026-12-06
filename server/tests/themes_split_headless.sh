@@ -1,19 +1,19 @@
 #!/bin/sh
-# themes_split_headless.sh — lordos-themes, the package that carries Classic, Workspaces and Luna apart from lordos
+# themes_split_headless.sh — murrayos-themes, the package that carries Classic, Workspaces and Luna apart from murrayos
 # (0.8.9.6.3; docs/SIGNING.md "Package manifests"), against a headless lord-server on the CPU path: whatever happens to
-# that package, a session starts in Flow (themes/default, in lordos itself) and goes on. Run from server/
+# that package, a session starts in Flow (themes/default, in murrayos itself) and goes on. Run from server/
 # (tests/run_suites.sh does). Exit 77 when build/lord-server is missing, 1 on a failure.
 #
-# Each case is a LordOS folder with Flow, one theme of the package (P), an unsigned code-manifest.json listing Flow (a
-# development tree: the hashes are still checked) and, depending on the case, code-manifest.d/lordos-themes.json:
+# Each case is a MurrayOS folder with Flow, one theme of the package (P), an unsigned code-manifest.json listing Flow (a
+# development tree: the hashes are still checked) and, depending on the case, code-manifest.d/murrayos-themes.json:
 #   1. installed: P is listed by the package's manifest: lord.themes.use(P) switches to it
 #   2. the package's manifest is missing but P's files are there: P refused (REFUSED themes/P), the session stays in Flow
-#   3. the package's manifest claims a core path: refused whole at login (REFUSED code-manifest.d/lordos-themes.json),
+#   3. the package's manifest claims a core path: refused whole at login (REFUSED code-manifest.d/murrayos-themes.json),
 #      P refused, the session stays in Flow
 #   4. the package isn't installed (no themes/P): P is not in lord.themes.list, use(P) answers false, nothing refused
 #   5. a session asked to start in P while the package's manifest is refused: start_theme falls back to Flow, never
 #      the recovery screen
-#   6. built for another lordos: P refused while that code-manifest.json is in use
+#   6. built for another murrayos: P refused while that code-manifest.json is in use
 # lord-server reads the person's own settings.json for the theme chosen (main.c chosen_theme, by the account's home,
 # not $HOME): P is never the theme chosen there, so each case starts where it is asked to.
 cd "$(dirname "$0")/.." || exit 1
@@ -24,7 +24,7 @@ trap 'kill $P_PID 2>/dev/null; rm -rf "$D"' EXIT
 R=0
 
 home=$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)
-chosen=$(sed -n 's/.*"theme" *: *"\([A-Za-z0-9_-]*\)".*/\1/p' "${home:-/nonexistent}/.config/lordos/settings.json" 2>/dev/null | head -1)
+chosen=$(sed -n 's/.*"theme" *: *"\([A-Za-z0-9_-]*\)".*/\1/p' "${home:-/nonexistent}/.config/murrayos/settings.json" 2>/dev/null | head -1)
 P=classic
 for t in classic luna workspaces; do [ "$t" != "$chosen" ] && { P=$t; break; }; done
 
@@ -54,14 +54,14 @@ EOF
 
 entry() { printf '    { "path": "%s", "size": %s, "sha256": "%s" }' "$2" "$(wc -c < "$1/$2" | tr -d ' ')" "$(sha256sum "$1/$2" | cut -c1-64)"; }
 core_manifest() {   # $1: folder, $2: version
-    { printf '{\n  "format": 1,\n  "kind": "lordos-system-code",\n  "version": "%s",\n  "files": [\n' "$2"
+    { printf '{\n  "format": 1,\n  "kind": "murrayos-system-code",\n  "version": "%s",\n  "files": [\n' "$2"
       entry "$1" themes/default/theme.bundle.js; printf '\n  ]\n}\n'; } > "$1/code-manifest.json"
 }
-pkg_manifest() {    # $1: folder, $2: lordos version, $3: extra path to list (a core path) or ""
+pkg_manifest() {    # $1: folder, $2: murrayos version, $3: extra path to list (a core path) or ""
     mkdir -p "$1/code-manifest.d"
-    { printf '{\n  "format": 1,\n  "kind": "lordos-system-code",\n  "package": "lordos-themes",\n  "version": "%s",\n  "lordos": "%s",\n  "files": [\n' "$2" "$2"
+    { printf '{\n  "format": 1,\n  "kind": "murrayos-system-code",\n  "package": "murrayos-themes",\n  "version": "%s",\n  "murrayos": "%s",\n  "files": [\n' "$2" "$2"
       [ -n "$3" ] && { entry "$1" "$3"; printf ',\n'; }
-      entry "$1" "themes/$P/theme.bundle.js"; printf '\n  ]\n}\n'; } > "$1/code-manifest.d/lordos-themes.json"
+      entry "$1" "themes/$P/theme.bundle.js"; printf '\n  ]\n}\n'; } > "$1/code-manifest.d/murrayos-themes.json"
 }
 
 setup() {   # $1: folder; $2: 1 to install P's files
@@ -75,12 +75,12 @@ setup() {   # $1: folder; $2: 1 to install P's files
 }
 
 run_server() {   # $1: the folder; $2: the theme bundle; $3: seconds
-    env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+    env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
         XDG_RUNTIME_DIR="$1" HOME="$1/home" LORD_GPU=0 LANG=en_US.UTF-8 \
         ./build/lord-server --headless 640x480 --theme "$2" --timeout "$3" --fonts "$1/assets/fonts" >"$1/server.log" 2>&1 &
     P_PID=$!
 }
-logs() { cat "$1/home/.cache/lordos/compositor.log" "$1/home/.cache/lordos/shell.log" "$1/server.log" 2>/dev/null; }
+logs() { cat "$1/home/.cache/murrayos/compositor.log" "$1/home/.cache/murrayos/shell.log" "$1/server.log" 2>/dev/null; }
 has() { printf '%s\n' "$L" | grep -q -- "$1"; }
 wait_log() { n=0; while [ $n -lt "$3" ] && ! logs "$1" | grep -q -- "$2"; do sleep 0.1; n=$((n + 1)); done; }
 check() {   # $1: what; then a condition (a command)
@@ -107,7 +107,7 @@ echo "the package's theme in this run: $P"
 # ---- 1. installed ----
 S=$D/one; setup "$S" 1; pkg_manifest "$S" 0.8.9.6.3 ""
 case_run "$S" "$S/themes/default/theme.bundle.js"
-check "1: the package's manifest is in use" has "code: package lordos-themes 0.8.9.6.3 (unsigned"
+check "1: the package's manifest is in use" has "code: package murrayos-themes 0.8.9.6.3 (unsigned"
 check "1: $P is listed" has "THEME flow list=.*$P"
 check "1: use($P) switches" has "THEME flow asks for $P: true"
 wait_log "$S" "THEME $P running" 50; L=$(logs "$S")
@@ -126,7 +126,7 @@ finish
 # ---- 3. the manifest claims a core path ----
 S=$D/three; setup "$S" 1; pkg_manifest "$S" 0.8.9.6.3 themes/default/theme.bundle.js
 case_run "$S" "$S/themes/default/theme.bundle.js"
-check "3: the package's manifest refused whole at login" has "REFUSED code-manifest.d/lordos-themes.json: manifest: claims a core path"
+check "3: the package's manifest refused whole at login" has "REFUSED code-manifest.d/murrayos-themes.json: manifest: claims a core path"
 check "3: Flow (listed by code-manifest.json) still runs" has "hash ok themes/default/theme.bundle.js"
 check "3: use($P) answers false" has "THEME flow asks for $P: false"
 finish
@@ -151,10 +151,10 @@ else check "5: $P refused at the start" has "REFUSED themes/$P/theme.bundle.js";
 check "5: the session fell back to Flow" has "THEME flow list="
 finish
 
-# ---- 6. built for another lordos ----
+# ---- 6. built for another murrayos ----
 S=$D/six; setup "$S" 1; pkg_manifest "$S" 0.8.9.6.2 ""
 case_run "$S" "$S/themes/default/theme.bundle.js"
-check "6: $P refused: built for another LordOS" has "REFUSED themes/$P/theme.bundle.js: lordos-themes 0.8.9.6.2 was built for LordOS 0.8.9.6.2, not 0.8.9.6.3"
+check "6: $P refused: built for another MurrayOS" has "REFUSED themes/$P/theme.bundle.js: murrayos-themes 0.8.9.6.2 was built for MurrayOS 0.8.9.6.2, not 0.8.9.6.3"
 check "6: use($P) answers false" has "THEME flow asks for $P: false"
 finish
 

@@ -1,7 +1,7 @@
 // keyboard_default_test.mjs — (0.8.8.6, #55) the keyboard of a user who never chose one: the computer's
 // (/etc/default/keyboard through lord.keyboard.system(), US without it), never Latin American because a
 // default said so; and settings migration 4, which drops the saved 'latam' default. Bundles the real
-// sdk/keyboard.js and sdk/settings.js with esbuild over a stub '@lordos/runtime'. Needs node_modules (esbuild).
+// sdk/keyboard.js and sdk/settings.js with esbuild over a stub '@murrayos/runtime'. Needs node_modules (esbuild).
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,7 @@ globalThis.__out = { keyboard, systemKeyboards, settings, migrateSettings };`;
 const stub = {
   name: 'runtime-stub',
   setup(b) {
-    b.onResolve({ filter: /^@lordos\/runtime$/ }, () => ({ path: 'runtime', namespace: 'stub' }));
+    b.onResolve({ filter: /^@murrayos\/runtime$/ }, () => ({ path: 'runtime', namespace: 'stub' }));
     b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const setLayout = (l) => { globalThis.__fallback = l; };', loader: 'js' }));
   },
 };
@@ -98,7 +98,7 @@ eq('a user who turned them on after the update keeps them', s.settings.get().des
 s = await session(JSON.stringify({ schema: 6 }), { layouts: 'us', variants: '' });
 eq('a file without the key gets the new default', s.settings.get().desktopArrows, false);
 
-// migration 10 (0.8.9.6.3): Celeste left LordOS (a community theme now): its users get Flow, with every other setting
+// migration 10 (0.8.9.6.3): Celeste left MurrayOS (a community theme now): its users get Flow, with every other setting
 eq('migration 10: Celeste becomes Flow', migrateSettings({ schema: 9, theme: 'celeste', wallpaper: 'image:0123456789abcdef', accent: 'rosa', themeOptions: { celeste: { scheme: 'mint' } } }),
   { schema: 10, theme: 'default', wallpaper: 'image:0123456789abcdef', accent: 'rosa', themeOptions: { celeste: { scheme: 'mint' } }, themeMoved: 'celeste' });
 eq('migration 10: another theme stays', migrateSettings({ schema: 9, theme: 'luna' }), { schema: 10, theme: 'luna' });

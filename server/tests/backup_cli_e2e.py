@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# backup_cli_e2e.py — the lordos-backup command end to end (docs/SYSTEM.md "Backups from the terminal"): the real
-# build/lordos-backup against a real headless build/lord-server-test, nothing else driving it.
+# backup_cli_e2e.py — the murrayos-backup command end to end (docs/SYSTEM.md "Backups from the terminal"): the real
+# build/murrayos-backup against a real headless build/lord-server-test, nothing else driving it.
 #
 # Everything runs in a private user and mount namespace: an empty folder over the person's real home folder, a tmpfs
 # over the real runtime folder, and a tmpfs as the backup disk (a mount of its own inside the test's home, so it is a
 # destination the session takes). The session has its own HOME and XDG_RUNTIME_DIR in a fresh folder; it never sees
-# the person's files, their backups or their ~/.config/lordos/backup.json. Run from server/:
+# the person's files, their backups or their ~/.config/murrayos/backup.json. Run from server/:
 #   python3 tests/backup_cli_e2e.py            (make e2e-backup-cli)
 # Exit 0 all passed, 1 a check failed, 77 skipped (no unprivileged user namespaces, nothing built).
 import json
@@ -21,7 +21,7 @@ import time
 SERVER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(SERVER, "build")
 LSRV = os.path.join(BUILD, "lord-server-test")
-CLI = os.path.join(BUILD, "lordos-backup")
+CLI = os.path.join(BUILD, "murrayos-backup")
 UID, GID = os.getuid(), os.getgid()
 USER = pwd.getpwuid(UID).pw_name
 REALHOME = os.path.realpath(pwd.getpwuid(UID).pw_dir)
@@ -62,12 +62,12 @@ RUN = os.path.join(D, "run")
 FAKE = os.path.join(D, "fake")
 DISK = os.path.join(HOME, "BackupDisk")
 DISK2 = os.path.join(HOME, "SecretDisk")       # for the encrypted backups
-for d in (HOME, RUN, FAKE, DISK, DISK2, os.path.join(HOME, ".config/lordos"), os.path.join(HOME, "Documents"),
+for d in (HOME, RUN, FAKE, DISK, DISK2, os.path.join(HOME, ".config/murrayos"), os.path.join(HOME, "Documents"),
           os.path.join(HOME, "Pictures"), os.path.join(HOME, ".cache")):
     os.makedirs(d, exist_ok=True)
 os.chmod(RUN, 0o700)
 os.chmod(HOME, 0o700)
-with open(os.path.join(HOME, ".config/lordos/settings.json"), "w") as f:
+with open(os.path.join(HOME, ".config/murrayos/settings.json"), "w") as f:
     json.dump({"language": "en", "languages": ["en"], "welcomeShown": True, "firstStartDone": True, "schema": 1}, f)
 THEME = os.path.join(D, "theme.js")
 with open(THEME, "w") as f:
@@ -124,7 +124,7 @@ def start_server():
     server = subprocess.Popen(NS + ["env", "-i"] + ["%s=%s" % kv for kv in ENV.items()] +
                               [LSRV, "--headless", "800x600", "--theme", THEME, "--fonts", "../assets/fonts", "--shell", "../assets/shell",
                                "--user", USER], cwd=SERVER, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
-    sock = os.path.join(RUN, "lordos-backup.sock")
+    sock = os.path.join(RUN, "murrayos-backup.sock")
     end = time.time() + 30
     while time.time() < end and not os.path.exists(sock):
         if server.poll() is not None:
@@ -147,7 +147,7 @@ def cli(*args, stdin=None, show=True):
     r = subprocess.run(NS + ["env", "-i"] + ["%s=%s" % kv for kv in ENV.items()] + [CLI] + list(args), capture_output=True, text=True,
                        input=stdin, timeout=180)
     if show:
-        print("$ lordos-backup " + " ".join(args) + "   (exit %d)" % r.returncode)
+        print("$ murrayos-backup " + " ".join(args) + "   (exit %d)" % r.returncode)
         for line in (r.stdout + r.stderr).rstrip("\n").split("\n"):
             if line:
                 print("    " + line)
@@ -163,7 +163,7 @@ def cj(*args):
 
 
 def unlock_tty(passphrase):
-    """lordos-backup unlock on a terminal of its own (its controlling tty): the prompt, then the passphrase typed"""
+    """murrayos-backup unlock on a terminal of its own (its controlling tty): the prompt, then the passphrase typed"""
     import pty
     pid, fd = pty.fork()
     if pid == 0:
@@ -198,14 +198,14 @@ def raw(line):
     code = ("import socket,sys\ns=socket.socket(socket.AF_UNIX)\ns.connect(sys.argv[1])\n"
             "try:\n s.sendall(bytes.fromhex(sys.stdin.read()))\nexcept OSError:\n pass\n"
             "b=b''\nwhile True:\n try:\n  c=s.recv(65536)\n except OSError:\n  break\n if not c: break\n b+=c\nsys.stdout.write(b.hex())\n")
-    r = subprocess.run(NS + ["python3", "-I", "-c", code, os.path.join(RUN, "lordos-backup.sock")], input=line.hex(), capture_output=True,
+    r = subprocess.run(NS + ["python3", "-I", "-c", code, os.path.join(RUN, "murrayos-backup.sock")], input=line.hex(), capture_output=True,
                        text=True, timeout=30)
     return bytes.fromhex(r.stdout.strip() or "")
 
 
 try:
-    check(start_server(), "the session's lord-server is up and its lordos-backup channel listens")
-    st = os.lstat(os.path.join(RUN, "lordos-backup.sock"))
+    check(start_server(), "the session's lord-server is up and its murrayos-backup channel listens")
+    st = os.lstat(os.path.join(RUN, "murrayos-backup.sock"))
     check((st.st_mode & 0o777) == 0o600 and st.st_uid == UID, "the socket is 0600 and ours")
 
     print("\n-- status before a destination")
@@ -302,7 +302,7 @@ try:
     try:
         c = socket.socket(socket.AF_UNIX)
         c.settimeout(5)
-        c.connect(os.path.join(RUN, "lordos-backup.sock"))
+        c.connect(os.path.join(RUN, "murrayos-backup.sock"))
         c.sendall(b"status\n")
         got = c.recv(100)
         check(got == b"", "a peer in another user namespace is refused (closed at once)")
@@ -377,7 +377,7 @@ try:
     rc, top = cj("ls", "latest", "Documents")
     check(rc == 0 and sorted(e["name"] for e in top or []) == ["a.txt", "b.txt", "c.txt"], "ls reads the destination")
     r = cli("now")
-    check(r.returncode == 5 and "No LordOS session" in r.stderr, "now: no session (exit 5)")
+    check(r.returncode == 5 and "No MurrayOS session" in r.stderr, "now: no session (exit 5)")
     r = cli("restore", "latest", "Documents")
     check(r.returncode == 5, "restore: no session (exit 5)")
     r = cli("delete", "latest", "--yes")

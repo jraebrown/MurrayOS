@@ -1,13 +1,13 @@
 /* xdgact.c — xdg-activation tokens: who may bring a window to the front.
  *
- * A window comes forward only when the person asked for it: LordOS launched the app (launcher, Open
+ * A window comes forward only when the person asked for it: MurrayOS launched the app (launcher, Open
  * with, a link, a notification's button: apps.c and notifyd.c put a token in what they start or tell),
  * or an app that had the keyboard or a recent click or key asked for one to hand to another app (a
  * link opened in the browser already running). Any other token, a stale one or one used twice only
  * marks the window as wanting attention (wl.c). The rules are KWin's and Mutter's: tokens are random,
  * short-lived and work once, and one an app asked for remembers that app and stops granting as soon as
  * the keyboard leaves it, so an app cannot ask while in front and use it later to steal the front. One more reason
- * LordOS knows of: the person launched an app and the copy already running took the launch over (xact_take_launch),
+ * MurrayOS knows of: the person launched an app and the copy already running took the launch over (xact_take_launch),
  * so that copy's own request, which names no input, grants once in place of the launch's unused token. No Wayland
  * types here, so the launcher and its tests link it alone. */
 #include "xdgact.h"
@@ -24,7 +24,7 @@ typedef struct {
     char token[XACT_TOKEN_LEN + 1];     /* "" = free slot */
     double expires, issued;
     int granted;
-    const void *owner;                  /* the app that asked; NULL = issued by LordOS */
+    const void *owner;                  /* the app that asked; NULL = issued by MurrayOS */
     char app_id[128];
 } Tok;
 static Tok toks[XACT_MAX];

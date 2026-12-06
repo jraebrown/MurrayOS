@@ -37,7 +37,7 @@ int main(int argc, char **argv) {
     char p[512];
     snprintf(p, sizeof p, "%s/.config", home);
     mkdir(p, 0700);
-    snprintf(p, sizeof p, "%s/.config/lordos", home);
+    snprintf(p, sizeof p, "%s/.config/murrayos", home);
     mkdir(p, 0700);
     perm_init(home);
 
@@ -54,7 +54,7 @@ int main(int argc, char **argv) {
     check(perm_get("screenshots", PERM_SCREEN) == PERM_ASK, "perm_get (the broker's) never sees the default");
     check(perm_get_builtin("photos", PERM_SCREEN) == PERM_ASK, "another app still asks");
 
-    snprintf(p, sizeof p, "%s/.config/lordos/permisos.json", home);
+    snprintf(p, sizeof p, "%s/.config/murrayos/permisos.json", home);
     check(access(p, F_OK) != 0, "the default writes nothing");
 
     /* revoked in Settings → Privacy: Don't Allow */
@@ -74,7 +74,7 @@ int main(int argc, char **argv) {
           "no decision: the default again");
 
     unlink(p);
-    snprintf(p, sizeof p, "%s/.config/lordos", home);
+    snprintf(p, sizeof p, "%s/.config/murrayos", home);
     rmdir(p);
     snprintf(p, sizeof p, "%s/.config", home);
     rmdir(p);

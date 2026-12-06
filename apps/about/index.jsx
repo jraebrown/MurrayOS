@@ -1,10 +1,10 @@
-// About LordOS: real system data (/proc) and display server stats.
+// About MurrayOS: real system data (/proc) and display server stats.
 import { version as reactVersion } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Button, ScrollView, wm, LordOSLogo, LordOSWordmark, Lumo, screen, lordosVersion, useTheme, useSystemInfo, useServerStats, memUsedKB, formatBytes, formatDuration, formatNumber, typeScale, codeStatus, isSystemApp, t as tr, SkinRegion, useSkinned } from '@lordos/sdk';
+import { View, Text, Button, ScrollView, wm, MurrayOSLogo, MurrayOSWordmark, Lumo, screen, murrayosVersion, useTheme, useSystemInfo, useServerStats, memUsedKB, formatBytes, formatDuration, formatNumber, typeScale, codeStatus, isSystemApp, t as tr, SkinRegion, useSkinned } from '@murrayos/sdk';
 
 export function Icon({ size }) {
-  return <LordOSLogo size={size} />;
+  return <MurrayOSLogo size={size} />;
 }
 
 // One line of the spec list, as in a classic "About" window: the label in a trailing-aligned column
@@ -44,7 +44,7 @@ function Badge({ color, label }) {
   );
 }
 
-// The state of LordOS's own code, as lord-server checked it (docs/SIGNING.md, "Verified system code").
+// The state of MurrayOS's own code, as lord-server checked it (docs/SIGNING.md, "Verified system code").
 const CODE = {
   verified: { color: '#30d158', key: 'about.codeVerified' },
   development: { color: '#ff9f0a', key: 'about.codeDevelopment' },
@@ -71,7 +71,7 @@ export default function About() {
   const info = useSystemInfo(5000);
   const st = useServerStats(2000);
   const cpu = info.cpu.replace(/\(R\)|\(TM\)|CPU|Processor/g, '').replace(/ Rev [\d.]+$/, '').replace(/\s+/g, ' ').trim();
-  const ver = lordosVersion(info);
+  const ver = murrayosVersion(info);
   const code = useMemo(() => codeStatus(), []);
   const caseId = useMemo(() => { try { return lord.fan.caseConfig(); } catch (e) { return null; } }, []);
   const cs = CODE[code.refused?.length ? 'invalid' : code.state] || CODE.development;
@@ -102,7 +102,7 @@ export default function About() {
     <View style={{ minHeight: boxH, alignItems: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 16 }}>
       <SkinRegion app="about" region="banner" model={vm}>
       <Icon size={64} />
-      <View style={{ marginTop: 12 }}><LordOSWordmark size={typeScale.largeTitle} crown={false} /></View>
+      <View style={{ marginTop: 12 }}><MurrayOSWordmark size={typeScale.largeTitle} crown={false} /></View>
       <Text style={{ fontSize: typeScale.callout, color: t.textDim, marginTop: 2 }}>{ver.channel ? tr('about.versionChannel', { v: ver.version, channel: ver.channel }) : tr('about.version', { v: ver.version })}</Text>
       {ver.build ? <Text style={{ fontSize: typeScale.caption, color: t.textDim, marginTop: 1 }}>{tr('about.build', { b: ver.build })}</Text> : null}
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>

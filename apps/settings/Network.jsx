@@ -4,7 +4,7 @@ import {
   View, Text, useTheme, useLocale, Button, Toggle, Segmented, TextInput,
   admin, fs, formatBytes, keyring, AutofillButton, spacing, typeScale, errorText, statusText,
   ToolbarButton, MenuButton, openUrl, FilePicker, WindowSheet, SignalGlyph, wifiBars,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { Stack, Section, SettingRow, ValueRow, FieldRow, Badge, Note, Message, Actions, StatusDot, tint } from './ui.jsx';
 import { pemBlock, PEM_CERT, PEM_KEY, formFromConfig, configLines, fingerprint } from './vpnform.js';
@@ -152,7 +152,7 @@ function InterfacePage({ name, net }) {
             {f.method === 'static' && <FieldRow label="DNS"><TextInput spellCheck={false} value={f.dns} onChange={(dns) => setForm({ ...f, dns })} placeholder="1.1.1.1 9.9.9.9" style={field} /></FieldRow>}
           </Section>
           <Actions>
-            {i.managed === 'lordos' && isAdmin && saved && <Button final label={tr('network.unmanage')} onClick={() => run(setMsg, 'net-unmanage', name)} />}
+            {i.managed === 'murrayos' && isAdmin && saved && <Button final label={tr('network.unmanage')} onClick={() => run(setMsg, 'net-unmanage', name)} />}
             <Button primary label={tr('network.apply')} disabled={!isAdmin} onClick={() => isAdmin && apply()} />
           </Actions>
         </View>
@@ -162,7 +162,7 @@ function InterfacePage({ name, net }) {
 }
 
 // ---- Wi-Fi ----
-// GitHub #167: the network LordOS is connected to comes first in "Available Wi-Fi networks" (net-wifi-scan marks it
+// GitHub #167: the network MurrayOS is connected to comes first in "Available Wi-Fi networks" (net-wifi-scan marks it
 // "current" from wpa_supplicant's STATUS), named "Connected" and with its own Disconnect button; the signal is the
 // Control Center's bars (SignalGlyph, wifiBars). Saved networks say which is connected or in range, join one in range
 // and forget any. The order is wifimodel.js's.

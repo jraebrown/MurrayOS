@@ -11,7 +11,7 @@
   // About shows the computer's and the person's names: the screenshots go in the brand kit, so neutral ones
   if (lord.system && lord.system.info) {
     const info = lord.system.info.bind(lord.system);
-    lord.system.info = (...a) => { const r = info(...a); return r && typeof r === 'object' ? { ...r, hostname: 'lordos', user: 'lumo' } : r; };
+    lord.system.info = (...a) => { const r = info(...a); return r && typeof r === 'object' ? { ...r, hostname: 'murrayos', user: 'lumo' } : r; };
   }
   globalThis.__appScene = { texts, parent, images };
 })();

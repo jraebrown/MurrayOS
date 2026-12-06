@@ -4,7 +4,7 @@
 // by itself near the edge. Every count is read from the status bar ("N of M selected"); screenshots are taken with the
 // rectangle on the screen. Lines start with "APP-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const F = globalThis.L_files || {};
   const log = (s) => lord.log(`APP-SCENE ${s}`);

@@ -1,7 +1,7 @@
-# lordos 0.8.9
+# murrayos 0.8.9
 # theme default
 # displays none
-# kernel 6.18.57-lordos.3-rpi-2712 aarch64
+# kernel 6.18.57-murrayos.3-rpi-2712 aarch64
 # cpu Raspberry Pi 5 Model B Rev 1.1
 # memory_total_kb 16601920
 # session_pid 562 started jue nov 19 12:41:06 2026

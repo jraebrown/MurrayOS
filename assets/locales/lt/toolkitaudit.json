@@ -1,6 +1,6 @@
 {
   "title": "Linux įrankių rinkiniai šiame darbalaukyje",
-  "usage": "Naudojimas: lordos-testbench --toolkits [--show] [--json] [--wait] [--only COMBINATION,...]",
+  "usage": "Naudojimas: murrayos-testbench --toolkits [--show] [--json] [--wait] [--only COMBINATION,...]",
   "badOnly": "Nežinomas derinys: {id}. Žinomi: {list}",
   "running": "Tikrinama {combo}...",
   "col.combo": "Derinys",
@@ -10,7 +10,7 @@
   "none": "nėra",
   "status.notInstalled": "neįdiegta",
   "status.noDisplay": "nėra ekrano bandymui",
-  "status.noHarness": "trūksta bandymo programos: iš naujo įdiekite paketą lordos",
+  "status.noHarness": "trūksta bandymo programos: iš naujo įdiekite paketą murrayos",
   "status.notRun": "nepaleista",
   "fatal.timeout": "nebaigė per 8 s",
   "fatal.crash": "nulūžo (signalas {signal})",
@@ -25,8 +25,8 @@
   "noneRan": "Nė vienas derinys negalėjo veikti. Įrankių rinkinys tikrinamas tik tada, kai jo Python sąsajos jau įdiegtos (python3-gi, python3-pyqt5, python3-pyqt6).",
   "recommend": "{toolkit} programos čia geriau veikia su X11 ({wayland} % su Wayland, {x11} % su X11): paleiskite jas su {env}.",
   "matrix": "Wayland globalūs objektai, kuriuos susiejo kiekvienas rinkinys (versija; ! protokolo klaida; - nesusieta):",
-  "saved": "Išsaugota lordos-issue: {path}",
-  "notSaved": "Rezultato nepavyko išsaugoti ~/.cache/lordos.",
-  "root": "Įrankių rinkinių patikra neveikia kaip root: paleiskite lordos-testbench --toolkits savo naudotoju LordOS terminale.",
+  "saved": "Išsaugota murrayos-issue: {path}",
+  "notSaved": "Rezultato nepavyko išsaugoti ~/.cache/murrayos.",
+  "root": "Įrankių rinkinių patikra neveikia kaip root: paleiskite murrayos-testbench --toolkits savo naudotoju MurrayOS terminale.",
   "pressEnter": "Paspauskite Enter, kad uždarytumėte."
 }

@@ -378,7 +378,7 @@ static void par_prim(struct wl_client *c, struct wl_resource *r, int32_t rx, int
     p->prim_set = 1;
 }
 static void par_unsupported(struct wl_resource *r) {
-    wl_resource_post_error(r, WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_ERROR_UNSUPPORTED_FEATURE, "LordOS has no HDR output: luminances and mastering metadata are not supported");
+    wl_resource_post_error(r, WP_IMAGE_DESCRIPTION_CREATOR_PARAMS_V1_ERROR_UNSUPPORTED_FEATURE, "MurrayOS has no HDR output: luminances and mastering metadata are not supported");
 }
 static void par_lum(struct wl_client *c, struct wl_resource *r, uint32_t a, uint32_t b, uint32_t d) { (void)c; (void)a; (void)b; (void)d; par_unsupported(r); }
 static void par_mprim(struct wl_client *c, struct wl_resource *r, int32_t a, int32_t b, int32_t d, int32_t e, int32_t f, int32_t g, int32_t h, int32_t i) {

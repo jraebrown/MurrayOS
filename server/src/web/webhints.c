@@ -55,7 +55,7 @@ static void on_init_extensions(WebKitWebContext *c, gpointer d) {
 /* running web processes learn it at once */
 static void tell_extensions(Web *w) {
     if (!w->context) return;
-    webkit_web_context_send_message_to_all_extensions(w->context, webkit_user_message_new("lordos-ua", ext_data(w)));
+    webkit_web_context_send_message_to_all_extensions(w->context, webkit_user_message_new("murrayos-ua", ext_data(w)));
 }
 
 /* the extension's folder: next to lord-web, never from the environment; a folder that isn't a real directory, or whose

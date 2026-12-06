@@ -1,8 +1,8 @@
 // kit.jsx — Machines' own controls in the look of a native virtualization app on a Mac desktop (2026-11-20, the
 // maintainer: sheets over the window instead of pages in it, glyphs beside the sections, pill buttons, grouped cards;
 // the look of hypervisaur's screenshots, BSD-2-Clause, github.com/Zesty0wl/hypervisaur, reimplemented here: nothing of
-// its code or images is used). The glyphs are LordOS's own (assets/machines/symbols).
-import { View, Text, Image, addListener } from '@lordos/sdk';
+// its code or images is used). The glyphs are MurrayOS's own (assets/machines/symbols).
+import { View, Text, Image, addListener } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { usePal, hexOf } from './ui.jsx';
 

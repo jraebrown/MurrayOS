@@ -1,4 +1,4 @@
-/* mcpimg.c — a screenshot's PNG back to RGB for lordos-mcp's recordings (record → GIF), with vendored stb_image (PNG
+/* mcpimg.c — a screenshot's PNG back to RGB for murrayos-mcp's recordings (record → GIF), with vendored stb_image (PNG
  * only). The PNG is lord-server's own (Hands1's Screenshot). */
 #include "mcpimg.h"
 

@@ -102,7 +102,7 @@ static void test_sockets(int via_process) {
     if (fd >= 0) close(fd);
     errno = 0;
     CHECK(netconn_socket(NC_COUNT, AF_INET, SOCK_STREAM, NULL, 0) == -1 && errno == EINVAL);
-    printf("netconn-test: sockets %s: ok\n", via_process ? "from the connector processes" : "made in place (no LordOS session)");
+    printf("netconn-test: sockets %s: ok\n", via_process ? "from the connector processes" : "made in place (no MurrayOS session)");
 }
 
 /* the connector's own checks: only a known component, only with a SEQPACKET channel on fd 3 */
@@ -131,7 +131,7 @@ static void test_connector_start(void) {
     CHECK(WIFEXITED(st) && WEXITSTATUS(st) == 2);                   /* fd 3 isn't a channel */
 }
 
-/* QA 0.8.9.6.2: flatpak (fpakrun.c) shares lordos-net-flathub.scope; 64 MB OOM-killed a runtime pull */
+/* QA 0.8.9.6.2: flatpak (fpakrun.c) shares murrayos-net-flathub.scope; 64 MB OOM-killed a runtime pull */
 static void test_scope_limits(void) {
     CHECK(netconn_scope_mem_max_mb("flathub") == NC_FLATHUB_MEM_MAX_MB);
     CHECK(NC_FLATHUB_MEM_MAX_MB >= 2048 && NC_FLATHUB_MEM_MAX_MB <= 65536);     /* bounded, and within lord-sessiond's range */
@@ -146,12 +146,12 @@ int main(int argc, char **argv) {
     test_requests();
     test_scope_limits();
     test_connector_start();
-    unsetenv("LORDOS_SESSIOND");
+    unsetenv("MURRAYOS_SESSIOND");
     test_sockets(0);
     /* in a "session" the sockets come from real connector processes (this binary re-executed);
      * they can't be placed in a scope from here (no lord-sessiond for this process): with
      * LORD_NETCONN_TEST_PLACED unset the test checks that the request fails closed */
-    setenv("LORDOS_SESSIOND", "1", 1);
+    setenv("MURRAYOS_SESSIOND", "1", 1);
     struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons(9) };
     inet_pton(AF_INET, "127.0.0.1", &a.sin_addr);
     int fd = netconn_socket(NC_MAIL, AF_INET, SOCK_STREAM, (struct sockaddr *)&a, sizeof a);

@@ -1,5 +1,5 @@
 #!/bin/sh
-# apt/build.sh — the curated app catalog (apt/catalog.json) of the LordOS APT repository
+# apt/build.sh — the curated app catalog (apt/catalog.json) of the MurrayOS APT repository
 # (apt/README.md, docs/UPDATES.md "Mirrored apps (catalog)").
 #
 #   apt/build.sh check [id…]    validate the catalog; for every "apt" entry verify the vendor's
@@ -10,7 +10,7 @@
 #
 # Only stdout of "fetch" is the list of .debs (tools/release/apt-repo.sh build --catalog reads it);
 # everything else goes to stderr. Files are kept in $WORKDIR/catalog-cache (WORKDIR as apt-repo.sh:
-# $LORDOS_APT_DIR or ~/.local/share/lordos-apt): a verified download or a built package is reused,
+# $MURRAYOS_APT_DIR or ~/.local/share/murrayos-apt): a verified download or a built package is reused,
 # never rebuilt for the same version, so a version that vanished upstream can still be republished
 # and the append-only pool never sees two different files with the same name.
 #
@@ -28,11 +28,11 @@
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-CAT=${LORDOS_CATALOG:-$ROOT/apt/catalog.json}
-WORKDIR=${LORDOS_APT_DIR:-$HOME/.local/share/lordos-apt}
+CAT=${MURRAYOS_CATALOG:-$ROOT/apt/catalog.json}
+WORKDIR=${MURRAYOS_APT_DIR:-$HOME/.local/share/murrayos-apt}
 CACHE=$WORKDIR/catalog-cache
-TOOLS_IMAGE=lordos-apt-tools:trixie                 # the same image as tools/release/apt-repo.sh
-BUILD_IMAGE=lordos-catalog-build:trixie-v2          # + "-<arch>"; bump the tag when the packages below change
+TOOLS_IMAGE=murrayos-apt-tools:trixie                 # the same image as tools/release/apt-repo.sh
+BUILD_IMAGE=murrayos-catalog-build:trixie-v2          # + "-<arch>"; bump the tag when the packages below change
 COSIGN_IMAGE=gcr.io/projectsigstore/cosign:v2.4.1@sha256:b03690aa52bfe94054187142fba24dc54137650682810633901767d8a3e15b31
 export LC_ALL=C
 
@@ -117,10 +117,10 @@ validate() {
             v=$(jf "$id" ".$f // empty")
             [ -n "$v" ] || die "$id: missing $f"
         done
-        # LordOS's own packages (Disk Formats) have no source: they are built in this repository and added to the
-        # pool as .debs with the release (tools/release/apt-repo.sh build … lordos-disk-formats_*.deb).
+        # MurrayOS's own packages (Disk Formats) have no source: they are built in this repository and added to the
+        # pool as .debs with the release (tools/release/apt-repo.sh build … murrayos-disk-formats_*.deb).
         own=; [ -n "$(jf "$id" '.source // empty')" ] || own=1
-        [ -z "$own" ] || [ "$(jf "$id" .vendor)" = LordOS ] || die "$id: missing source.type"
+        [ -z "$own" ] || [ "$(jf "$id" .vendor)" = MurrayOS ] || die "$id: missing source.type"
         is_name "$(jf "$id" .package)" || die "$id: bad package name"
         for p in $(jf "$id" '(.extra_packages // [])[]'); do is_name "$p" || die "$id: bad extra package $p"; done
         is_https "$(jf "$id" .homepage)" || die "$id: homepage must be https"
@@ -175,7 +175,7 @@ validate() {
                     is_name "$(jf "$id" .source.files.ownedBy)" || die "$id: bad files.ownedBy"
                     printf %s "$(jf "$id" .source.files.list)" | grep -Eq '^[a-z][a-z0-9._-]*\.list$' || die "$id: bad files.list"
                     printf %s "$(jf "$id" .source.files.keyring)" | grep -Eq '^[a-z0-9][a-z0-9._-]*\.(gpg|asc)$' || die "$id: bad files.keyring"
-                    case "$(jf "$id" .source.files.list)$(jf "$id" .source.files.keyring)" in lordos*) die "$id: files must not be named lordos*" ;; esac
+                    case "$(jf "$id" .source.files.list)$(jf "$id" .source.files.keyring)" in murrayos*) die "$id: files must not be named murrayos*" ;; esac
                 fi
                 [ "$(jf "$id" .source.package)" = "$(jf "$id" .package)" ] || die "$id: source.package differs from package"
                 ;;
@@ -276,14 +276,14 @@ apt_index() {
 # (0.8.8.9) Debian's own archive, for the "with" packages a vendor's repository doesn't serve (Steam's
 # mesa-vulkan-drivers:i386 and libasound2-plugins:i386, which Valve's steam-libs-i386 only recommends): trixie's
 # InRelease must carry a good signature by a key of Debian's archive keyring (this machine's
-# /usr/share/keyrings/debian-archive-keyring.gpg, $LORDOS_DEBIAN_KEYRING, or the tools container's), as on a
-# LordOS system; then the index is checked against it like a vendor's.
+# /usr/share/keyrings/debian-archive-keyring.gpg, $MURRAYOS_DEBIAN_KEYRING, or the tools container's), as on a
+# MurrayOS system; then the index is checked against it like a vendor's.
 DEBIAN_URL=https://deb.debian.org/debian
 DEBIAN_SUITE=trixie
 debian_release() {
     dr_t=$1
     [ -f "$dr_t/Release" ] && return 0
-    kr=${LORDOS_DEBIAN_KEYRING:-/usr/share/keyrings/debian-archive-keyring.gpg}
+    kr=${MURRAYOS_DEBIAN_KEYRING:-/usr/share/keyrings/debian-archive-keyring.gpg}
     if [ -f "$kr" ]; then cp "$kr" "$dr_t/debian.gpg"
     else
         command -v docker >/dev/null 2>&1 || die "needs $kr (debian-archive-keyring) or docker"
@@ -417,7 +417,7 @@ do_deb() {
 }
 
 # ---------------------------------------------------------------------------------------------------
-# packages LordOS builds (apt/recipes/<recipe>/build.sh)
+# packages MurrayOS builds (apt/recipes/<recipe>/build.sh)
 
 build_image() {
     a=$1; img=$BUILD_IMAGE-$a
@@ -434,7 +434,7 @@ build_image() {
 # (0.8.9.6.2) the image of a recipe with "image": "nvidia-cuda" (llama.cpp's CUDA backend): the build image plus NVIDIA's
 # CUDA repository for Debian 13, its key pinned by fingerprint (apt/keys/nvidia-cuda.asc, checked here before Docker
 # sees it), and CUDA's compiler and development files. amd64 only. Sets img.
-CUDA_IMAGE=lordos-catalog-build:trixie-cuda13-5-v1
+CUDA_IMAGE=murrayos-catalog-build:trixie-cuda13-5-v1
 CUDA_FPR=02182E60104FCDC26EAE1B8597A5D4CB8793F200
 cuda_image() {
     a=$1; base=$img; img=$CUDA_IMAGE-$a
@@ -456,7 +456,7 @@ cuda_image() {
 cosign_verify() {
     id=$1; bundle=$2; blob=$3
     ident=$(jf "$id" .source.sigstore.identity); issuer=$(jf "$id" .source.sigstore.issuer)
-    if [ -n "${LORDOS_CATALOG_NO_COSIGN:-}" ]; then say "  WARNING: sigstore check of $(basename "$blob") skipped (LORDOS_CATALOG_NO_COSIGN)"; return 0; fi
+    if [ -n "${MURRAYOS_CATALOG_NO_COSIGN:-}" ]; then say "  WARNING: sigstore check of $(basename "$blob") skipped (MURRAYOS_CATALOG_NO_COSIGN)"; return 0; fi
     if command -v cosign >/dev/null 2>&1; then
         cosign verify-blob --bundle "$bundle" --certificate-identity "$ident" --certificate-oidc-issuer "$issuer" "$blob" >/dev/null 2>&1 \
             || die "$id: sigstore bundle does not verify $(basename "$blob")"
@@ -519,10 +519,10 @@ do_recipe() {
         build_image "$a" "$(jf "$id" '.source.image // empty')"
         # parallel jobs: all CPUs for the native architecture; 3 under emulation, where the compilers
         # use several times the memory (16 jobs ran an 8 GB Docker VM out of memory on llama.cpp's
-        # Vulkan shaders). LORDOS_CATALOG_JOBS overrides.
+        # Vulkan shaders). MURRAYOS_CATALOG_JOBS overrides.
         case "$(uname -m)" in x86_64|amd64) native=amd64 ;; arm64|aarch64) native=arm64 ;; *) native="" ;; esac
         if [ "$a" = "$native" ]; then jobs=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4); else jobs=3; fi
-        jobs=${LORDOS_CATALOG_JOBS:-$jobs}
+        jobs=${MURRAYOS_CATALOG_JOBS:-$jobs}
         say "  building $pkg $ver for $a (apt/recipes/$recipe; this can take a long time under emulation)"
         docker run --rm --platform "linux/$a" --network none -u "$(id -u):$(id -g)" \
             -e HOME=/tmp -e PKG="$pkg" -e VERSION="$ver" -e UPSTREAM_VERSION="$up" -e ARCH="$a" \

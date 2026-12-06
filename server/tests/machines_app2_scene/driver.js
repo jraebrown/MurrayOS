@@ -6,7 +6,7 @@
 // Address) and Sharing (printers). Nodes are found by the text they show (pre.js keeps it), in the scene's language (APP_M:
 // machines.json, APP_S: shell.json). Lines start with "APP-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const M = globalThis.APP_M || {}, SH = globalThis.APP_S || {};
   const f = (k, v) => Object.entries(v || {}).reduce((s, [a, b]) => s.split(`{${a}}`).join(String(b)), M[k] || k);

@@ -1,7 +1,7 @@
 // claudewidgetmodel.js — the Claude Code widget's plain logic (0.8.8.10; server/tests/claude_widget_model_test.mjs).
 // Sessions come from each Claude Code configuration folder in the home: ~/.claude and any ~/.claude-* (another account
 // through CLAUDE_CONFIG_DIR, e.g. ~/.claude-cuenta2), each with its sessions/<pid>.json; the context and the plan's
-// limits from the status line JSON lord-claude-status keeps (~/.cache/lordos/claude/<session>.json, apps/terminal/
+// limits from the status line JSON lord-claude-status keeps (~/.cache/murrayos/claude/<session>.json, apps/terminal/
 // claude.js parseStatus); the account from that folder's .claude.json (oauthAccount: name, e-mail, plan) — only the
 // name, the e-mail and the plan are kept, nothing else of that file.
 //

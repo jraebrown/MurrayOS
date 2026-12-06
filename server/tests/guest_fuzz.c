@@ -1,8 +1,8 @@
-/* guest_fuzz.c — lordos-guest against hostile peers (docs/VIRTUALIZATION.md 7.1, 8).
+/* guest_fuzz.c — murrayos-guest against hostile peers (docs/VIRTUALIZATION.md 7.1, 8).
  *
- *   build/guest-fuzz build/lordos-guest-asan [seed] [seconds per run]
+ *   build/guest-fuzz build/murrayos-guest-asan [seed] [seconds per run]
  *
- * lordos-guest reads from five sides: the host (the agent's port: lord-vm's frames), the guest's own lord-server (apps
+ * murrayos-guest reads from five sides: the host (the agent's port: lord-vm's frames), the guest's own lord-server (apps
  * mode's window endpoint), the X display (x11clip.c speaks X11 itself), the system and session buses (dbusmin.c: the
  * performance profile's replies, the notifications it monitors) and local programs (the link and notification socket).
  * This test plays all five at once with seeded random input: well-formed frames of every kind built with vmagent.c's
@@ -134,7 +134,7 @@ static const char *const WORDS[] = { "clipboard", "clipx", "clipreq", "links", "
                                      "windows", "stopping", "extra", "gvt", "pointer", "noclip" };
 static void host_hello(void) {
     char h[256];
-    int n = snprintf(h, sizeof h, "lordos-vm 12");
+    int n = snprintf(h, sizeof h, "murrayos-vm 12");
     for (int i = 0; i < 17; i++) if (chance(60)) n += snprintf(h + n, sizeof h - (size_t)n, " %s", WORDS[i]);
     uint8_t b[400];
     memcpy(b, h, (size_t)n);
@@ -578,11 +578,11 @@ static int run(const char *helper, int idx, int seconds, int windows_first) {
     snprintf(sendfile_path, sizeof sendfile_path, "%s/tosend.txt", dir);
     write_file(sendfile_path, "a file the guest sends to the host\n", 0644);
     snprintf(portp, sizeof portp, "%s/port.sock", run_dir);
-    snprintf(winp, sizeof winp, "%s/lordos-guestwin.sock", run_dir);
+    snprintf(winp, sizeof winp, "%s/murrayos-guestwin.sock", run_dir);
     snprintf(xp, sizeof xp, "%s/X99", run_dir);
     snprintf(sysp, sizeof sysp, "%s/system_bus", run_dir);
     snprintf(sesp, sizeof sesp, "%s/bus", run_dir);
-    snprintf(lsock, sizeof lsock, "%s/lordos-guest.sock", run_dir);
+    snprintf(lsock, sizeof lsock, "%s/murrayos-guest.sock", run_dir);
     snprintf(errpath, sizeof errpath, "build/guest-fuzz-%d.err", idx);
     port_l = listen_at(portp);
     x_l = listen_at(xp);
@@ -648,7 +648,7 @@ static int run(const char *helper, int idx, int seconds, int windows_first) {
     if (!died && waitpid(pid, NULL, WNOHANG) == pid) died = 1;
     check(!died, "it lived through %d frames from the host (%d connections), %d X connections, %d window endpoint connections, %d bus connections, %d local programs",
           sent, conns, xconns, wconns, bconns, locals);
-    check(conns > 0 && (xconns > 0 || windows_first) && wconns > 0 && bconns > 0, "every side was reached%s", windows_first ? " (no X display on a LordOS desktop)" : "");
+    check(conns > 0 && (xconns > 0 || windows_first) && wconns > 0 && bconns > 0, "every side was reached%s", windows_first ? " (no X display on a MurrayOS desktop)" : "");
     check(!bad_out, "all %d frames it sent the host are ones the host's parsers take%s%s", frames_out, bad_out ? ": not " : "", bad_out ? bad_what : "");
     int st = 0;
     if (!died) {
@@ -682,7 +682,7 @@ static int run(const char *helper, int idx, int seconds, int windows_first) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: guest-fuzz build/lordos-guest-asan [seed] [seconds per run]\n"); return 2; }
+    if (argc < 2) { fprintf(stderr, "usage: guest-fuzz build/murrayos-guest-asan [seed] [seconds per run]\n"); return 2; }
     signal(SIGPIPE, SIG_IGN);
     uint64_t seed = argc > 2 ? strtoull(argv[2], NULL, 0) : 0x9e57f022;
     int secs = argc > 3 ? atoi(argv[3]) : 8;
@@ -690,10 +690,10 @@ int main(int argc, char **argv) {
     char cwd[200];
     if (!getcwd(cwd, sizeof cwd)) return 1;
     /* short socket paths: a Unix socket's path has 108 bytes */
-    snprintf(dir, sizeof dir, "/tmp/lordos-guest-fuzz-%d", (int)getpid());
+    snprintf(dir, sizeof dir, "/tmp/murrayos-guest-fuzz-%d", (int)getpid());
     if (mkdir(dir, 0700)) { perror(dir); return 1; }
     use_ns = system("unshare -Ur true >/dev/null 2>&1") == 0;
-    printf("lordos-guest against hostile peers (seed 0x%" PRIx64 "):\n", seed);
+    printf("murrayos-guest against hostile peers (seed 0x%" PRIx64 "):\n", seed);
     run(argv[1], 0, secs, 0);
     run(argv[1], 1, secs, 1);
     run(argv[1], 2, secs, 0);

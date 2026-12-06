@@ -2,7 +2,7 @@
 // FIDO2 security key, password + key file, recovery key) and showing the recovery key to print
 // or save. A centered column (360 px; 440 px for the forms with more choices), the padlock, a
 // 22 px title, a neutral method switch and one primary button (docs/DESIGN.md).
-import { View, Text, useTheme, useStore, Button, TextInput, Segmented, requestPermission, print, fs, t } from '@lordos/sdk';
+import { View, Text, useTheme, useStore, Button, TextInput, Segmented, requestPermission, print, fs, t } from '@murrayos/sdk';
 import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { app, req, refreshStatus, errorText, APP_ID, toast, appMode } from './api.js';

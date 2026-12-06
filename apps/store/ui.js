@@ -2,14 +2,14 @@
 // pill, the featured banner, the facts row of an app page and the sidebar glyphs. Data comes from the
 // pages (debian.js, ai.js, index.jsx); these pieces only draw.
 import { createElement as h, useEffect, useState } from 'react';
-import { View, Text, Image, useTheme, useStore, settings, typeScale, spacing, openUrl } from '@lordos/sdk';
+import { View, Text, Image, useTheme, useStore, settings, typeScale, spacing, openUrl } from '@murrayos/sdk';
 
 export const CARD_BASIS = 250;
 const CARD_HEIGHT = 148;     // two lines of summary and the foot, so the action keeps the card's padding
 
 // Sidebar glyphs: monochrome symbols drawn in the accent color (docs/DESIGN.md, "Icons").
 export const GLYPH = {
-  discover: '✦', suggested: '◫', installed: '▣', updates: '↻', lordos: '◆', ai: '✧', commercial: '★', remote: '⇄', suites: '❖', webapps: '◎', flathub: '⬡', debian: '◉', wine: '◇', android: '▢', settings: '⚙',
+  discover: '✦', suggested: '◫', installed: '▣', updates: '↻', murrayos: '◆', ai: '✧', commercial: '★', remote: '⇄', suites: '❖', webapps: '◎', flathub: '⬡', debian: '◉', wine: '◇', android: '▢', settings: '⚙',
   AudioVideo: '♪', Development: '⌘', Education: 'ⓘ', Game: '♟', Graphics: '◐', Network: '⇄', Office: '▤',
   Science: '⚛', System: '⚙', Utility: '⚒',
 };
@@ -99,7 +99,7 @@ export function nameColor(name, l = 0.55) {
 // The featured banner: a dark gradient with two soft lights in the app's color behind (its glow;
 // the engine has no blur filter, so a wide shadow does it), then the icon, a kicker, the name, the
 // summary and the action.
-// With `image` (the banner published in LordOS's repository) the picture fills it, under a shade
+// With `image` (the banner published in MurrayOS's repository) the picture fills it, under a shade
 // that keeps the text readable; `colors` replaces the default gradient.
 export function Featured({ icon, glow, image, colors, kicker, title, text, action, onClick }) {
   const light = (size, right, top, alpha) => h(View, { style: { position: 'absolute', right, top, width: size, height: size, borderRadius: size / 2, pointerEvents: 'none',

@@ -2,7 +2,7 @@
  *
  * So a failed voice or video call can be told apart (no WebRTC, no microphone, ICE that never connects, a codec), lord-web
  * writes short lines starting with "webcall: " to its own log (web/<app>-<profile>.log in the user's log folder, which
- * the Logs app and lordos-issue show). Always on, at a low volume: what happened, never what was said or who to.
+ * the Logs app and murrayos-issue show). Always on, at a low volume: what happened, never what was said or who to.
  *
  * What is logged: whether the page has what calls need (crossOriginIsolated, SharedArrayBuffer, Atomics,
  * RTCPeerConnection: a messaging web app checks exactly these), each RTCPeerConnection the page creates and closes,
@@ -37,7 +37,7 @@ size_t webcall_line(const char *json, size_t len, char *out, size_t n);
 const char *webcall_dip_word(const char *header);
 void webcall_set_dip(const char *header);
 
-/* the kind of device a captured track comes from, in closed words, never its label: "lordos-studio" (LordOS Studio's
+/* the kind of device a captured track comes from, in closed words, never its label: "murrayos-studio" (MurrayOS Studio's
  * virtual camera), "virtual", "bluetooth", "usb", "built-in", "other", "unnamed" (no label), and "screen" for
  * getDisplayMedia. The label (a device's name, which can be a person's name or a serial number) is only read here. */
 const char *webcall_device_class(const char *op, const char *label);

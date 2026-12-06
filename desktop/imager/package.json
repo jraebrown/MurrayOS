@@ -1,8 +1,8 @@
 {
-  "name": "lordos-imager-desktop",
+  "name": "murrayos-imager-desktop",
   "private": true,
   "version": "0.8.86",
-  "description": "LordOS Imager for the desktop (Tauri). The UI is apps/imager, shared with LordOS.",
+  "description": "MurrayOS Imager for the desktop (Tauri). The UI is apps/imager, shared with MurrayOS.",
   "scripts": {
     "web": "node build-web.mjs",
     "tauri": "tauri",

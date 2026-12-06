@@ -1,11 +1,11 @@
 // wayland_table_test.mjs — the Wayland protocol table (docs/wayland-protocols.json) against what lord-server really
-// advertises: every wl_global_create(..., &X_interface, VERSION, ...) in server/src must be a LordOS global of the
-// table with the same version, and every LordOS global of the table must be created somewhere. Then the generated
+// advertises: every wl_global_create(..., &X_interface, VERSION, ...) in server/src must be a MurrayOS global of the
+// table with the same version, and every MurrayOS global of the table must be created somewhere. Then the generated
 // outputs (docs/WAYLAND.md's section and web/content/wayland/protocols.json) must be up to date.
 //
 //   node tests/wayland_table_test.mjs        (from server/; tests/run_suites.sh runs it)
 //
-// When it fails after adding or bumping a global: edit that protocol's `lordos` entry in docs/wayland-protocols.json
+// When it fails after adding or bumping a global: edit that protocol's `murrayos` entry in docs/wayland-protocols.json
 // and run `node tools/gen-wayland-table.mjs`.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,12 +56,12 @@ for (const e of validate(d)) bad('docs/wayland-protocols.json: ' + e);
 
 const code = codeGlobals(files.map((f) => [f, fs.readFileSync(f, 'utf8')]), headers.map((f) => fs.readFileSync(f, 'utf8')));
 const table = new Map();
-for (const p of d.protocols) for (const [g, v] of Object.entries(p.lordos.globals || {})) table.set(g, { version: v, id: p.id, libwayland: !!p.lordos.libwayland });
+for (const p of d.protocols) for (const [g, v] of Object.entries(p.murrayos.globals || {})) table.set(g, { version: v, id: p.id, libwayland: !!p.murrayos.libwayland });
 
 for (const [g, c] of code) {
   const t = table.get(g);
-  if (!t) { bad(`${c.where} creates ${g}, but no protocol of docs/wayland-protocols.json lists it in lordos.globals`); continue; }
-  if (c.version == null) { if (!t.libwayland) bad(`${g} comes from libwayland; mark ${t.id}'s lordos with "libwayland": true`); continue; }
+  if (!t) { bad(`${c.where} creates ${g}, but no protocol of docs/wayland-protocols.json lists it in murrayos.globals`); continue; }
+  if (c.version == null) { if (!t.libwayland) bad(`${g} comes from libwayland; mark ${t.id}'s murrayos with "libwayland": true`); continue; }
   if (c.version !== t.version) bad(`${g}: ${c.where} creates version ${c.version}, docs/wayland-protocols.json (${t.id}) says ${t.version}`);
 }
 for (const [g, t] of table) if (!code.has(g)) bad(`docs/wayland-protocols.json (${t.id}) says lord-server offers ${g}, but nothing in server/src creates it`);
@@ -87,26 +87,26 @@ if (web !== JSON.stringify(webData(d, C), null, 1) + '\n') bad('web/content/wayl
 // every check, for lordos.org/wayland-conformance/
 const confWeb = fs.existsSync(WEBCONF) ? fs.readFileSync(WEBCONF, 'utf8') : '';
 if (confWeb !== (C ? JSON.stringify(confDetail(C)) + '\n' : '')) bad('web/content/wayland/conformance.json is stale: run node tools/gen-wayland-table.mjs');
-// lordos-testbench's expected globals (its --globals report) come from the same table
+// murrayos-testbench's expected globals (its --globals report) come from the same table
 const hdr = fs.existsSync(TBHDR) ? fs.readFileSync(TBHDR, 'utf8') : '';
 if (hdr !== expectedHeader(d)) bad('server/src/testbench/expected_globals.h is stale: run node tools/gen-wayland-table.mjs');
 {
   const n = +(hdr.match(/#define TB_EXPECTED_N (\d+)/) || [, -1])[1];
   if (n !== table.size) bad(`server/src/testbench/expected_globals.h expects ${n} globals, the table offers ${table.size}`);
 }
-// a global offered only to some clients says so (lordos.offered), so the testbench doesn't call it missing
+// a global offered only to some clients says so (murrayos.offered), so the testbench doesn't call it missing
 for (const [g, want] of [['xwayland_shell_v1', 'xwayland'], ['wp_drm_lease_device_v1', 'headset'], ['wp_linux_drm_syncobj_manager_v1', 'render-node']]) {
-  const p = d.protocols.find((x) => x.lordos.globals && x.lordos.globals[g]);
-  if (p && p.lordos.offered !== want) bad(`${p.id}: lordos.offered should be "${want}" (lord-server offers ${g} only then)`);
+  const p = d.protocols.find((x) => x.murrayos.globals && x.murrayos.globals[g]);
+  if (p && p.murrayos.offered !== want) bad(`${p.id}: murrayos.offered should be "${want}" (lord-server offers ${g} only then)`);
 }
-if (!validate({ ...d, protocols: [{ ...d.protocols.find((p) => p.id === 'xdg-shell'), lordos: { ...d.protocols.find((p) => p.id === 'xdg-shell').lordos, offered: '"><x' } }] }).length) bad('validate() accepted a hostile lordos.offered');
+if (!validate({ ...d, protocols: [{ ...d.protocols.find((p) => p.id === 'xdg-shell'), murrayos: { ...d.protocols.find((p) => p.id === 'xdg-shell').murrayos, offered: '"><x' } }] }).length) bad('validate() accepted a hostile murrayos.offered');
 if (OFFERED.some((o) => !/^[a-z-]+$/.test(o))) bad('OFFERED values must be plain words (they go into a C header)');
 
 // the conformance run (docs/wayland-conformance.json) against the table, docs/WAYLAND.md's own words and the screenshots
 if (!C) bad('docs/wayland-conformance.json is missing: record a run (make -C server wl-conformance WLCONF_ARGS=--record)');
 else {
   const W = webData(d, C).conformance;
-  // every scored global is a LordOS global of the table at the same version, and every LordOS global was scored
+  // every scored global is a MurrayOS global of the table at the same version, and every MurrayOS global was scored
   const scored = new Map(W.globals.map((g) => [g.global, g]));
   for (const g of W.globals) {
     const t = table.get(g.global);
@@ -155,10 +155,10 @@ else {
     ['kwin version string', (p) => { p.kwin = { xdg_wm_base: '6"><script>' }; }],
     ['mutter version 0', (p) => { p.mutter = { xdg_wm_base: 0 }; }],
     ['kwin interface', (p) => { p.kwin = { [XSS]: 1 }; }],
-    ['lordos status', (p) => { p.lordos.status = XSS; }],
-    ['lordos version', (p) => { p.lordos.globals = { xdg_wm_base: 7.5 }; }],
-    ['lordos note', (p) => { p.lordos.note = XSS; }],
-    ['lordos since', (p) => { p.lordos.since = XSS; }],
+    ['murrayos status', (p) => { p.murrayos.status = XSS; }],
+    ['murrayos version', (p) => { p.murrayos.globals = { xdg_wm_base: 7.5 }; }],
+    ['murrayos note', (p) => { p.murrayos.note = XSS; }],
+    ['murrayos since', (p) => { p.murrayos.since = XSS; }],
   ];
   for (const [what, spoil] of cases) {
     const p = JSON.parse(JSON.stringify(good));
@@ -167,11 +167,11 @@ else {
   }
   const webCases = [
     ['category', (p) => { p.cat = XSS; }],
-    ['status', (p) => { p.lordos.status = XSS; }],
+    ['status', (p) => { p.murrayos.status = XSS; }],
     ['kwin', (p) => { p.kwin = XSS; }],
-    ['lordos version', (p) => { p.lordos.version = '7<b>'; }],
+    ['murrayos version', (p) => { p.murrayos.version = '7<b>'; }],
     ['url', (p) => { p.url = 'javascript:alert(1)'; }],
-    ['bumped', (p) => { p.lordos.bumped = XSS; }],
+    ['bumped', (p) => { p.murrayos.bumped = XSS; }],
   ];
   for (const [what, spoil] of webCases) {
     const p = JSON.parse(JSON.stringify(goodWeb));

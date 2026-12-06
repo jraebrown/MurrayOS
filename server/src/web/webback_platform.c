@@ -1,5 +1,5 @@
 /* webback_platform.c — webback.h on WPEPlatform, WPE WebKit's new API (2.50 and later built with ENABLE_WPE_PLATFORM;
- * LordOS's own 2.54 backport for Debian 13 has it next to the legacy API).
+ * MurrayOS's own 2.54 backport for Debian 13 has it next to the legacy API).
  *
  * lord-web brings its own platform instead of WPEPlatform's Wayland one: wpe-platform-wayland would open a window of
  * its own on lord-server, and lord-web must keep its window (webwin.c: xdg-shell, the frame callbacks, the clipboard,

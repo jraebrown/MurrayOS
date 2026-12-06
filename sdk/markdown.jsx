@@ -1,4 +1,4 @@
-// markdown.jsx — our own <Markdown source />: renders markdown with LordOS nodes.
+// markdown.jsx — our own <Markdown source />: renders markdown with MurrayOS nodes.
 //
 //   <Markdown source={text} base="/home/lord/Notes/x" width={420}
 //     onToggleTask={(line) => …} onLink={(url) => …} onHeadingRef={(id, node) => …} />
@@ -20,7 +20,7 @@
 // The engine has no runs with different styles inside a single <Text>: a paragraph is a
 // row with flexWrap and one <Text> per word (the space sticks to the word), so it breaks lines
 // between words and each word carries its own style.
-import { View, Text, Image } from '@lordos/runtime';
+import { View, Text, Image } from '@murrayos/runtime';
 import { useTheme } from './theme.js';
 
 // ---- blocks ----

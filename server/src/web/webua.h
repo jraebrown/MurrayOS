@@ -5,7 +5,7 @@
  * headers and navigator.userAgentData. A site that reads the second or third and finds nothing (WebKit has neither)
  * sees "not Chrome", whatever the string says. Everything here comes from one table, the Chrome version in webpage.h
  * (WEBPAGE_CHROME_MAJOR, WEBPAGE_CHROME_FULL) and the machine, so the string, the headers and the script never
- * disagree. Other identities get none of it (Firefox sends no hints; Edge's and LordOS's are left as they were).
+ * disagree. Other identities get none of it (Firefox sends no hints; Edge's and MurrayOS's are left as they were).
  *
  *   - the brand list, in Chromium's own order and with its "GREASE" brand, both worked out from the major version
  *     exactly as Chromium does (GetGreasedUserAgentBrandVersion): for 158, "Chromium" 158, "Not.A/Brand" 24,

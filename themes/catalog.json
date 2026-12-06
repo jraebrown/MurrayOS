@@ -12,7 +12,7 @@
    "organization": "IPERFEX",
    "license": "MIT",
    "version": "0.8.9.6.3",
-   "minLordOS": "0.8.9.6.2",
+   "minMurrayOS": "0.8.9.6.2",
    "verified": true,
    "official": true,
    "files": [
@@ -227,7 +227,7 @@
    "organization": "IPERFEX",
    "license": "MIT",
    "version": "0.8.9.6.3",
-   "minLordOS": "0.8.9.6.3",
+   "minMurrayOS": "0.8.9.6.3",
    "verified": true,
    "official": true,
    "files": [
@@ -407,7 +407,7 @@
    "organization": "IPERFEX",
    "license": "MIT",
    "version": "0.8.9.6.3",
-   "minLordOS": "0.8.9.6.2",
+   "minMurrayOS": "0.8.9.6.2",
    "verified": true,
    "official": true,
    "files": [
@@ -667,7 +667,7 @@
    "organization": "IPERFEX",
    "license": "MIT",
    "version": "0.8.9.6.3",
-   "minLordOS": "0.8.9.6.2",
+   "minMurrayOS": "0.8.9.6.2",
    "verified": true,
    "official": true,
    "files": [

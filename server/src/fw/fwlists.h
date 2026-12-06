@@ -14,11 +14,11 @@
  *      64-bit hashes (seeded per process) in sorted arrays: about 10 bytes a name. Name lookups walk
  *      the labels right to left; address lookups try each prefix length present (binary search).
  *
- *   3. The compiled file, ~/.config/lordos/fwlists.txt: written by lord-server (js_fw.c, after
+ *   3. The compiled file, ~/.config/murrayos/fwlists.txt: written by lord-server (js_fw.c, after
  *      validating every line again) and read by lord-netperm (root) through the same fixed-path,
  *      no-links reader as firewall.json, with fwl_load_text:
  *
- *        lordos-fwlists 1
+ *        murrayos-fwlists 1
  *        d tracker.example        an exact name
  *        s ads.example            the name and every name below it
  *        n 192.0.2.0/24           an address or a network (bits outside the prefix are 0)
@@ -39,7 +39,7 @@
 #define FWL_MAX_DOMAINS  600000         /* in the compiled set, every list together */
 #define FWL_MAX_NETS     150000
 #define FWL_FILE_MAX     (32u << 20)    /* the compiled file */
-#define FWL_HEADER       "lordos-fwlists 1"
+#define FWL_HEADER       "murrayos-fwlists 1"
 
 typedef enum { FWL_FMT_HOSTS = 1, FWL_FMT_DOMAINS = 2, FWL_FMT_IPS = 3 } FwlFormat;
 

@@ -8,7 +8,7 @@
 #
 #   sh tests/cloud_providers_check.sh <build dir> <rclone binary> [webdav] [sftp] [s3]
 #
-# Each kind: add the account, wait for its mount, then the check: about, list the root, make a .lordos-check-<random>
+# Each kind: add the account, wait for its mount, then the check: about, list the root, make a .murrayos-check-<random>
 # folder (inside the first bucket for object storage), write 1 MiB of random bytes, wait until it went up (going up →
 # on this computer, 2 min at most) and is on the server, Free Up Space, read it back with the same hash, a link if the
 # provider has them, delete the file and the folder and wait until the server has neither. Then remove the account
@@ -34,7 +34,7 @@ cleanup() {
     [ -n "${HP:-}" ] && kill "$HP" 2>/dev/null
     [ -n "${SRV:-}" ] && kill "$SRV" 2>/dev/null
     for m in "$T"/home/Cloud/*; do [ -d "$m" ] && fusermount3 -u -z "$m" 2>/dev/null; done
-    pkill -f "$T/run/lordos/cloud/rc.sock" 2>/dev/null
+    pkill -f "$T/run/murrayos/cloud/rc.sock" 2>/dev/null
     [ -n "$SUSER" ] && { sudo -n pkill -u "$SUSER"; sleep 1; sudo -n userdel -r "$SUSER" 2>/dev/null; }
     sleep 0.5
     rm -rf "$T"
@@ -44,7 +44,7 @@ trap cleanup EXIT INT TERM
 H=$T/home R=$T/run
 mkdir -p "$H" "$R" && chmod 700 "$R"
 mkfifo "$T/in" "$T/out"
-env -i HOME="$H" XDG_RUNTIME_DIR="$R" PATH=/usr/bin:/bin LORDOS_CLOUD_RCLONE="$RC" "$B/cloud-harness" <"$T/in" >"$T/out" 2>"$T/harness.log" &
+env -i HOME="$H" XDG_RUNTIME_DIR="$R" PATH=/usr/bin:/bin MURRAYOS_CLOUD_RCLONE="$RC" "$B/cloud-harness" <"$T/in" >"$T/out" 2>"$T/harness.log" &
 HP=$!
 exec 3>"$T/in" 4<"$T/out"
 cmd() { printf "%s\n" "$*" >&3; while IFS= read -r L <&4; do case $L in '{"opened"'*) continue ;; esac; break; done; printf '%s' "$L"; }
@@ -72,7 +72,7 @@ check_account() {         # KIND NAME FIELDS SERVERDIR (where the cloud keeps th
     base=$M sbase=$srv
     if [ "$kind" = s3 ]; then b=$(ls "$M" | head -1); base=$M/$b sbase=$srv/$b; fi
     rnd=$(head -c 6 /dev/urandom | od -An -tx1 | tr -d ' \n')
-    D=$base/.lordos-check-$rnd SD=$sbase/.lordos-check-$rnd
+    D=$base/.murrayos-check-$rnd SD=$sbase/.murrayos-check-$rnd
     step "$kind: make the check folder" mkdir "$D"
     head -c 1048576 /dev/urandom >"$T/check.bin"
     want=$(sha256sum <"$T/check.bin" | cut -c1-64)
@@ -88,8 +88,8 @@ check_account() {         # KIND NAME FIELDS SERVERDIR (where the cloud keeps th
         r=$(cmd link "$D/check.bin" 1d)
         if has "$r" '"url"'; then ok "$kind: make a link"; cmd unlink "$D/check.bin" >/dev/null
         # rclone serve s3 answers with an http:// link, and lord-server keeps only https links (cloud_url_ok)
-        elif [ "$kind" = s3 ] && has "$r" 'cloud.linkFailed'; then ok "$kind: links" "skipped (the stand-in's links are http://, LordOS keeps https only)"
-        else bad "$kind: make a link" "$r"; grep -i link "$H/.cache/lordos/cloud.log" 2>/dev/null | tail -2 | cut -c1-300; fi
+        elif [ "$kind" = s3 ] && has "$r" 'cloud.linkFailed'; then ok "$kind: links" "skipped (the stand-in's links are http://, MurrayOS keeps https only)"
+        else bad "$kind: make a link" "$r"; grep -i link "$H/.cache/murrayos/cloud.log" 2>/dev/null | tail -2 | cut -c1-300; fi
     else ok "$kind: links" "skipped (the provider has none)"; fi
     step "$kind: delete the file and the folder" sh -c "rm '$D/check.bin' && rmdir '$D'"
     gone() { [ ! -e "$SD" ]; }

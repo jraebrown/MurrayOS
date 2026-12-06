@@ -3,7 +3,7 @@
 // layout and paint, and the longest single run) and, per scenario, the JS heap after a full collection (lord.stats(2)).
 // Lines start with "PERF " in the server log; perf_headless.sh prints them as a table.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__perf;
   const STEP = globalThis.PERF_STEP || 1500;
   const log = (o) => lord.log('PERF ' + JSON.stringify(o));
@@ -184,7 +184,7 @@
       end();
     },
     // each native app opened alone (PERF_APPS, or the list below), then two quiet steps: the worst run on opening it and
-    // in the 3 s after; with PERF_MARK=1 and PERF_OUT the stall lines fall under each step. Not Camera and LordOS Studio:
+    // in the 3 s after; with PERF_MARK=1 and PERF_OUT the stall lines fall under each step. Not Camera and MurrayOS Studio:
     // they would turn a real webcam on (cameraNatives times their list instead)
     appsOpen() {
       const apps = globalThis.PERF_APPS || ['files', 'store', 'mail', 'photos', 'player', 'notes', 'terminal', 'machines', 'monitor',

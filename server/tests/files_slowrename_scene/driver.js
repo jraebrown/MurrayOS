@@ -5,7 +5,7 @@
 // brought the window forward. "Is the rename field open" is sdk.hasTextFocus() (the field takes the keys). Lines start
 // with "APP-SCENE" in the shell log. Run with SCENE_TIMEOUT=300 (it takes longer than the default 170 s).
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

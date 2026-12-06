@@ -1,5 +1,5 @@
 {
-  "about": "Kuhusu LordOS",
+  "about": "Kuhusu MurrayOS",
   "appabout": "Kuhusu Programu",
   "backup": "Hifadhi Rudufu",
   "calculator": "Kikokotoo",
@@ -15,8 +15,8 @@
   "fonts": "Fonti",
   "forcequit": "Lazimisha Kufunga",
   "help": "Usaidizi",
-  "imager": "LordOS Imager",
-  "installer": "Sakinisha LordOS",
+  "imager": "MurrayOS Imager",
+  "installer": "Sakinisha MurrayOS",
   "logs": "Kumbukumbu",
   "machines": "Mashine",
   "mail": "Barua",
@@ -36,5 +36,5 @@
   "sysprobe": "Jaribio la Sandbox",
   "terminal": "Terminal",
   "databases": "Hifadhidata",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

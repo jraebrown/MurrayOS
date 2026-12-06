@@ -2,7 +2,7 @@
 // does one bounded pass while this page is open; a share is mounted by the closed share-mount
 // action and then browsed like any disk. See docs/FILES.md, "Network".
 import { View, FormFields, Text, Button, ScrollView, TextInput, Toggle, useTheme, lan, settings, spacing, typeScale, t as tr, CloudGlyph,
-  AutofillButton, SaveLoginOffer, loginHosts, shareHosts, typedSecret } from '@lordos/sdk';
+  AutofillButton, SaveLoginOffer, loginHosts, shareHosts, typedSecret } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { FolderGlyph, DriveGlyph } from './glyphs.jsx';
 import { WAY_ORDER as ORDER, isShareFs, foundHosts, shareKind, withHostName, shareParts } from './netplaces.js';

@@ -1,4 +1,4 @@
-module lordos.test/probe
+module murrayos.test/probe
 
 go 1.22
 

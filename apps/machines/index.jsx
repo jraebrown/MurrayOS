@@ -4,7 +4,7 @@
 // opened with args.machine is a machine's window, args.configure its Configure window, args.logs its logs, args.guestWin
 // one window of a guest in apps mode (appsmode.jsx), args.settings Machines settings (settingswin.jsx).
 import { useEffect } from 'react';
-import { useAppWindow, addListener, wm, t as tr, registerDockActions, registerDockActivate, registerWindowMenuItems, registerOpenProviders, registerBundle, SkinHeader, appName, getApp, appInstalled, whenAppInstalled } from '@lordos/sdk';
+import { useAppWindow, addListener, wm, t as tr, registerDockActions, registerDockActivate, registerWindowMenuItems, registerOpenProviders, registerBundle, SkinHeader, appName, getApp, appInstalled, whenAppInstalled } from '@murrayos/sdk';
 import { Library, AppMark, openInMachine, openMachine } from './library.jsx';
 import { startGuestLauncher } from './guestlaunch.js';
 import { openMachines, windowsNeedsTools } from './openwith.js';
@@ -27,8 +27,8 @@ import { RecoveryKeyWindow } from './vmkey.jsx';
 
 export function Icon({ size }) { return <AppMark size={size} />; }
 
-// (0.8.9.6.3) an optional app: lord-vm and lord-vmdisplay come in the lordos-machines package, which a new system doesn't
-// install (docs/PACKAGES.md, "Optional LordOS apps"; manifest "optional"). Without them Machines is out of the launcher and
+// (0.8.9.6.3) an optional app: lord-vm and lord-vmdisplay come in the murrayos-machines package, which a new system doesn't
+// install (docs/PACKAGES.md, "Optional MurrayOS apps"; manifest "optional"). Without them Machines is out of the launcher and
 // the Dock, search offers its Store page, and opening it (a .lordvm folder in Files, Monitor's "Show in Machines") shows
 // a notice with Install. The machines in ~/Machines are the person's and stay where they are.
 export const available = () => (typeof lord === 'undefined' || !lord.vm || typeof lord.vm.available !== 'function' ? true : !!lord.vm.available());
@@ -74,7 +74,7 @@ registerBundle({ id: 'machines', suffix: '.lordvm', kind: () => tr('machines.bun
 registerBundle({ id: 'machines', suffix: '.lordgroup', kind: () => tr('machines.bundle.group'), open: () => openLibrary() });
 
 // the `machines` command's start and open go through this session (cli.js); a moment after the desktop is up. Each one
-// only once lordos-machines is installed: at login, or when the Store installs it during the session
+// only once murrayos-machines is installed: at login, or when the Store installs it during the session
 setTimeout(() => whenAppInstalled('machines', startMachinesCli), 1000);
 // Search, start with the session, the battery notice and "Pause while I'm away" (ties.js)
 setTimeout(() => whenAppInstalled('machines', startMachinesTies), 1500);

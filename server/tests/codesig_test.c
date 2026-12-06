@@ -2,9 +2,9 @@
  * the manifest parser, the signature, the per-file check, reading under the root, the development
  * and release policies, a new manifest under a running session (codesig_reload), the packages' own manifests
  * (code-manifest.d, 0.8.9.6.3: every refusal, the development and release policies, their reload), and that the
- * compiled-in key is tools/release/lordos-release.pub.pem.
+ * compiled-in key is tools/release/murrayos-release.pub.pem.
  *
- *   build/codesig-test [path to lordos-release.pub.pem]      (make test passes it) */
+ *   build/codesig-test [path to murrayos-release.pub.pem]      (make test passes it) */
 #include "sec/codesig.h"
 #include "pkg/crypto.h"
 
@@ -121,23 +121,23 @@ static void test_parser(void) {
 
     /* strict structure (unsigned, to reach the parser) */
     const char *bad_manifests[] = {
-        "{\"format\":2,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"files\":[]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":{}}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"../etc/passwd\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"/abs.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a/./b.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a//b.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a b.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a.js\",\"size\":-1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a.js\",\"size\":1.5,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a.js\",\"size\":1,\"sha256\":\"00000000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a.js\",\"size\":1,\"sha256\":\"ABCDEF0000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"b.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},"
+        "{\"format\":2,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"files\":[]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":{}}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"../etc/passwd\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"/abs.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a/./b.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a//b.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a b.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a.js\",\"size\":-1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a.js\",\"size\":1.5,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a.js\",\"size\":1,\"sha256\":\"00000000000000000000000000000000000000000000000000000000000000\"}]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a.js\",\"size\":1,\"sha256\":\"ABCDEF0000000000000000000000000000000000000000000000000000000000\"}]}",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"b.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},"
             "{\"path\":\"a.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},"
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[{\"path\":\"a.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},"
             "{\"path\":\"a.js\",\"size\":1,\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}]}",
-        "{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[]} trailing",
+        "{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[]} trailing",
         "not json",
     };
     for (size_t i = 0; i < sizeof bad_manifests / sizeof bad_manifests[0]; i++) {
@@ -145,7 +145,7 @@ static void test_parser(void) {
         snprintf(name, sizeof name, "strict manifest #%zu refused", i);
         CHECK(parse(bad_manifests[i], NULL, &m) != 0, name);
     }
-    CHECK(parse("{\"format\":1,\"kind\":\"lordos-system-code\",\"version\":\"1\",\"files\":[]}", NULL, &m) == 0 && m.nfiles == 0, "empty list is fine");
+    CHECK(parse("{\"format\":1,\"kind\":\"murrayos-system-code\",\"version\":\"1\",\"files\":[]}", NULL, &m) == 0 && m.nfiles == 0, "empty list is fine");
     codesig_free(&m);
 }
 
@@ -448,7 +448,7 @@ static void test_reload(void) {
 
 /* ---- package manifests (code-manifest.d/<package>.json + .sig, 0.8.9.6.3) ---- */
 
-/* the theme bundles of the test: classic and luna belong to lordos-themes */
+/* the theme bundles of the test: classic and luna belong to murrayos-themes */
 static const char C[] = "globalThis.classic = 1;\n", L[] = "globalThis.luna = 1;\n";
 
 /* {path, content} entries, in order, as tools/code-manifest.mjs writes them */
@@ -463,9 +463,9 @@ static void build(char *out, size_t n, const char *head, const Ent *e, int ne) {
     }
     if (o < n) snprintf(out + o, n - o, "  ]\n}\n");
 }
-static void pkg_manifest(char *out, size_t n, const char *version, const char *lordos, const Ent *e, int ne) {
+static void pkg_manifest(char *out, size_t n, const char *version, const char *murrayos, const Ent *e, int ne) {
     char head[256];
-    snprintf(head, sizeof head, "  \"package\": \"lordos-themes\",\n  \"version\": \"%s\",\n  \"lordos\": \"%s\",\n", version, lordos);
+    snprintf(head, sizeof head, "  \"package\": \"murrayos-themes\",\n  \"version\": \"%s\",\n  \"murrayos\": \"%s\",\n", version, murrayos);
     build(out, n, head, e, ne);
 }
 static void core_manifest(char *out, size_t n, const char *version, const Ent *e, int ne) {
@@ -482,9 +482,9 @@ static int parse_pkg(const char *json, const char *sig, CodeManifest *m, char *e
 }
 
 static void test_pkg_parser(void) {
-    pkg_i = codesig_pkg_find("lordos-themes");
-    CHECK(codesig_pkg_count() >= 1 && pkg_i >= 0 && !strcmp(codesig_pkg_name(pkg_i), "lordos-themes") && codesig_pkg_find("lordos") < 0,
-          "pkg: the table has lordos-themes and nothing called lordos");
+    pkg_i = codesig_pkg_find("murrayos-themes");
+    CHECK(codesig_pkg_count() >= 1 && pkg_i >= 0 && !strcmp(codesig_pkg_name(pkg_i), "murrayos-themes") && codesig_pkg_find("murrayos") < 0,
+          "pkg: the table has murrayos-themes and nothing called murrayos");
     /* the territory: only themes/<classic|luna|workspaces>/..., never Flow or the login screen */
     CHECK(codesig_pkg_owner("themes/classic/theme.bundle.js") == pkg_i && codesig_pkg_owner("themes/luna/theme.bundle.js") == pkg_i &&
           codesig_pkg_owner("themes/workspaces/theme.bundle.js") == pkg_i && codesig_pkg_owner("themes/classic/assets/x.png") == pkg_i,
@@ -500,8 +500,8 @@ static void test_pkg_parser(void) {
     CodeManifest m;
     pkg_manifest(j, sizeof j, "0.8.2+t1", "0.8.2", THEMES, 2);
     sign_text(j, sig);
-    CHECK(parse_pkg(j, sig, &m, err, sizeof err) == 0 && m.signed_ok && m.nfiles == 2 && !strcmp(m.package, "lordos-themes") &&
-          !strcmp(m.lordos, "0.8.2") && !strcmp(m.version, "0.8.2+t1"), "pkg: a signed package manifest parses");
+    CHECK(parse_pkg(j, sig, &m, err, sizeof err) == 0 && m.signed_ok && m.nfiles == 2 && !strcmp(m.package, "murrayos-themes") &&
+          !strcmp(m.murrayos, "0.8.2") && !strcmp(m.version, "0.8.2+t1"), "pkg: a signed package manifest parses");
     codesig_free(&m);
     CHECK(parse_pkg(j, NULL, &m, err, sizeof err) == 0 && !m.signed_ok, "pkg: unsigned parses (the policy decides later)");
     codesig_free(&m);
@@ -539,26 +539,26 @@ static void test_pkg_parser(void) {
         err[0] = 0;
         CHECK(parse_pkg(j, sig, &m, err, sizeof err) != 0 && strstr(err, outside[i].want), outside[i].name);
     }
-    /* the header: package, version, lordos */
+    /* the header: package, version, murrayos */
     char h[4096];
     struct { const char *head; const char *name; } heads[] = {
-        { "  \"version\": \"0.8.2\",\n  \"lordos\": \"0.8.2\",\n", "pkg: no package refused" },
-        { "  \"package\": \"lordos\",\n  \"version\": \"0.8.2\",\n  \"lordos\": \"0.8.2\",\n", "pkg: another package's name refused" },
-        { "  \"package\": 7,\n  \"version\": \"0.8.2\",\n  \"lordos\": \"0.8.2\",\n", "pkg: a package that isn't text refused" },
-        { "  \"package\": \"lordos-themes\",\n  \"version\": \"0.8.2\",\n", "pkg: no lordos version refused" },
-        { "  \"package\": \"lordos-themes\",\n  \"version\": \"0.8.2\",\n  \"lordos\": \"\",\n", "pkg: empty lordos refused" },
-        { "  \"package\": \"lordos-themes\",\n  \"version\": \"0.8.2\",\n  \"lordos\": \"x0.8\",\n", "pkg: lordos not a version refused" },
-        { "  \"package\": \"lordos-themes\",\n  \"version\": \"0.8.2\",\n  \"lordos\": \"0.8.2 \",\n", "pkg: lordos with a space refused" },
-        { "  \"package\": \"lordos-themes\",\n  \"version\": \"v1\",\n  \"lordos\": \"0.8.2\",\n", "pkg: version not a version refused" },
-        { "  \"package\": \"lordos-themes\",\n  \"lordos\": \"0.8.2\",\n", "pkg: no version refused" },
-        { "  \"package\": \"lordos-themes\",\n  \"version\": \"0.8.2\",\n  \"lordos\": \"0123456789012345678901234567890123\",\n", "pkg: lordos too long refused" },
+        { "  \"version\": \"0.8.2\",\n  \"murrayos\": \"0.8.2\",\n", "pkg: no package refused" },
+        { "  \"package\": \"murrayos\",\n  \"version\": \"0.8.2\",\n  \"murrayos\": \"0.8.2\",\n", "pkg: another package's name refused" },
+        { "  \"package\": 7,\n  \"version\": \"0.8.2\",\n  \"murrayos\": \"0.8.2\",\n", "pkg: a package that isn't text refused" },
+        { "  \"package\": \"murrayos-themes\",\n  \"version\": \"0.8.2\",\n", "pkg: no murrayos version refused" },
+        { "  \"package\": \"murrayos-themes\",\n  \"version\": \"0.8.2\",\n  \"murrayos\": \"\",\n", "pkg: empty murrayos refused" },
+        { "  \"package\": \"murrayos-themes\",\n  \"version\": \"0.8.2\",\n  \"murrayos\": \"x0.8\",\n", "pkg: murrayos not a version refused" },
+        { "  \"package\": \"murrayos-themes\",\n  \"version\": \"0.8.2\",\n  \"murrayos\": \"0.8.2 \",\n", "pkg: murrayos with a space refused" },
+        { "  \"package\": \"murrayos-themes\",\n  \"version\": \"v1\",\n  \"murrayos\": \"0.8.2\",\n", "pkg: version not a version refused" },
+        { "  \"package\": \"murrayos-themes\",\n  \"murrayos\": \"0.8.2\",\n", "pkg: no version refused" },
+        { "  \"package\": \"murrayos-themes\",\n  \"version\": \"0.8.2\",\n  \"murrayos\": \"0123456789012345678901234567890123\",\n", "pkg: murrayos too long refused" },
     };
     for (size_t i = 0; i < sizeof heads / sizeof heads[0]; i++) {
         build(h, sizeof h, heads[i].head, THEMES, 2);
         sign_text(h, sig);
         CHECK(parse_pkg(h, sig, &m, err, sizeof err) != 0, heads[i].name);
     }
-    build(h, sizeof h, "  \"package\": \"lordos-themes\",\n  \"version\": \"0.8.2\",\n  \"lordos\": \"0.8.2\",\n", THEMES, 0);
+    build(h, sizeof h, "  \"package\": \"murrayos-themes\",\n  \"version\": \"0.8.2\",\n  \"murrayos\": \"0.8.2\",\n", THEMES, 0);
     CHECK(parse_pkg(h, NULL, &m, err, sizeof err) == 0 && m.nfiles == 0, "pkg: an empty list is fine");
     codesig_free(&m);
 }
@@ -573,8 +573,8 @@ static void rm_rel(const char *rel) {
     snprintf(p, sizeof p, "%s/%s", root, rel);
     unlink(p);
 }
-#define PKG_JSON CODE_PKG_DIR "/lordos-themes.json"
-#define PKG_SIG  CODE_PKG_DIR "/lordos-themes.sig"
+#define PKG_JSON CODE_PKG_DIR "/murrayos-themes.json"
+#define PKG_SIG  CODE_PKG_DIR "/murrayos-themes.sig"
 static int pkg_refusal(void) {
     for (int i = 0; i < codesig_refused_count(); i++) if (!strcmp(codesig_refused(i)->path, PKG_JSON)) return 1;
     return 0;
@@ -707,12 +707,12 @@ static void test_pkg_root(void) {
     new_pair(pj, psig);
     CHECK(codesig_init_root(root, pub, 1) == CODE_INVALID, "pkg root: a package manifest as code-manifest.json is invalid");
     new_pair(cj, csig);
-    /* built with another lordos: its files are refused while that core manifest is in use */
+    /* built with another murrayos: its files are refused while that core manifest is in use */
     pkg_manifest(t, sizeof t, "0.8.1", "0.8.1", THEMES, 2);
     sign_text(t, tsig);
     put_pkg(t, tsig);
-    CHECK(codesig_init_root(root, pub, 1) == CODE_VERIFIED && codesig_pkg_manifest(pkg_i) && refused_why("themes/classic/theme.bundle.js", "built for LordOS 0.8.1"),
-          "pkg root: built for another lordos: its themes refused");
+    CHECK(codesig_init_root(root, pub, 1) == CODE_VERIFIED && codesig_pkg_manifest(pkg_i) && refused_why("themes/classic/theme.bundle.js", "built for MurrayOS 0.8.1"),
+          "pkg root: built for another murrayos: its themes refused");
     /* links: the folder, the manifest */
     put_pkg(pj, psig);
     {
@@ -740,9 +740,9 @@ static void test_pkg_root(void) {
     }
     /* a manifest of a package the table doesn't have is never read */
     put_pkg(pj, psig);
-    replace(CODE_PKG_DIR "/lordos-evil.json", pj, 0644);
+    replace(CODE_PKG_DIR "/murrayos-evil.json", pj, 0644);
     CHECK(codesig_init_root(root, pub, 1) == CODE_VERIFIED && codesig_refused_count() == 0 && codesig_pkg_manifest(pkg_i), "pkg root: unknown packages ignored");
-    rm_rel(CODE_PKG_DIR "/lordos-evil.json");
+    rm_rel(CODE_PKG_DIR "/murrayos-evil.json");
     /* a manifest that is too big, or not a regular file */
     {
         size_t big = CODE_MANIFEST_MAX + 10;
@@ -840,11 +840,11 @@ static void test_pkg_reload(void) {
         sign_text(c3, c3s);
         new_pair(c3, c3s);
         CHECK(codesig_reload() == 1 && !strcmp(codesig_manifest()->version, "0.8.3"), "pkg reload: the core updated");
-        CHECK(refused_why("themes/classic/theme.bundle.js", "built for LordOS 0.8.2"), "pkg reload: built for the old lordos: refused");
+        CHECK(refused_why("themes/classic/theme.bundle.js", "built for MurrayOS 0.8.2"), "pkg reload: built for the old murrayos: refused");
         pkg_manifest(p3, sizeof p3, "0.8.3", "0.8.3", e2, 2);
         sign_text(p3, p3s);
         put_pkg(p3, p3s);
-        CHECK(loads("themes/classic/theme.bundle.js", C2) && !strcmp(codesig_pkg_manifest(pkg_i)->lordos, "0.8.3"), "pkg reload: then the package: its themes load again");
+        CHECK(loads("themes/classic/theme.bundle.js", C2) && !strcmp(codesig_pkg_manifest(pkg_i)->murrayos, "0.8.3"), "pkg reload: then the package: its themes load again");
         /* removed under the session: the manifest in use stays, its files are gone */
         put_pkg(NULL, NULL);
         CHECK(codesig_reload() == 0 && codesig_pkg_manifest(pkg_i), "pkg reload: removed: nothing to read");
@@ -895,7 +895,7 @@ static void test_release_key(const char *pem) {
         bits += 6;
         if (bits >= 8 && o < sizeof der) { bits -= 8; der[o++] = (uint8_t)(acc >> bits); }
     }
-    CHECK(o == 44 && !memcmp(der + 12, codesig_release_key, 32), "compiled-in key matches lordos-release.pub.pem");
+    CHECK(o == 44 && !memcmp(der + 12, codesig_release_key, 32), "compiled-in key matches murrayos-release.pub.pem");
 }
 
 /* SHA-256: NIST vectors and the CPU's instructions (aarch64) against the C code, every length. */

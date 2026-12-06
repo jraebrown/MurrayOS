@@ -7,9 +7,9 @@ export { sameValue };
 
 export const systemInfo = () => lord.system.info();
 
-// LordOS's own version, from the build (package.json "version" and "lordos": {"channel"}, see
+// MurrayOS's own version, from the build (package.json "version" and "murrayos": {"channel"}, see
 // server/Makefile): { version: '0.8.4', channel: 'Beta' (empty for a stable release), build }.
-export function lordosVersion(info) {
+export function murrayosVersion(info) {
   const i = info || systemInfo();
   const id = String(i.channel || '');
   const channel = id === 'beta' ? t('about.channelBeta') : id === 'alpha' ? t('about.channelAlpha')
@@ -28,7 +28,7 @@ function usePoll(read, intervalMs) {
 
 export const useSystemInfo = (intervalMs = 5000) => usePoll(systemInfo, intervalMs);
 // The person's own account as Settings → Users shows it (lord.users.list's entry with self): { name, full, uid, admin,
-// color ('#rrggbb' or ''), image (the photo's path, /var/lib/lordos/users/<name>.png, or null) }, or null without the
+// color ('#rrggbb' or ''), image (the photo's path, /var/lib/murrayos/users/<name>.png, or null) }, or null without the
 // API. A desktop's account button draws image when there is one, as Settings does, else its initials.
 export function selfAccount() {
   try { return (typeof lord !== 'undefined' && lord.users ? lord.users.list().users || [] : []).find((u) => u.self) || null; } catch (e) { return null; }

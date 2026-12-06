@@ -2,10 +2,10 @@
  * (docs/WAYLAND.md, "Session management").
  *
  * An app asks for a session (get_session), new or by the id it was given last time, names its windows in it
- * (add_toplevel) and, when it starts again, asks for each by name before its first commit (restore_toplevel). LordOS
+ * (add_toplevel) and, when it starts again, asks for each by name before its first commit (restore_toplevel). MurrayOS
  * keeps, per window of a session, its place on screen (its geometry) and whether it was maximized, updated while it
  * is open (every XS_TICK_MS, and when it closes); a restored window opens there (the shell asks, xsession_frame, and
- * fits it on today's displays with sdk/sessionmodel.js fitFrame). This works together with LordOS's own session
+ * fits it on today's displays with sdk/sessionmodel.js fitFrame). This works together with MurrayOS's own session
  * restore: that one reopens the apps after login, the app then restores its windows one by one through this, and a
  * window restored this way keeps its own place over the remembered one (sdk/wayland.js).
  *
@@ -64,7 +64,7 @@ static long long now_s(void) { return (long long)time(NULL); }
 
 static void load(void) {
     const char *home = getenv("HOME");
-    if (!home || !home[0] || snprintf(dir, sizeof dir, "%s/.config/lordos/wl-sessions", home) >= (int)sizeof dir ||
+    if (!home || !home[0] || snprintf(dir, sizeof dir, "%s/.config/murrayos/wl-sessions", home) >= (int)sizeof dir ||
         snprintf(path, sizeof path, "%s/sessions", dir) >= (int)sizeof path) { path[0] = 0; return; }
     int fd = open(path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
     if (fd < 0) return;

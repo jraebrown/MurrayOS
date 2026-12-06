@@ -8,7 +8,7 @@
 //      installed it, where it lives, who started it);
 //   2. with a model chosen and installed, the engine installed and the computer not on battery, the local model reads a
 //      data-only summary (buildSummary) and its answer is checked (parseVerdict): a verdict, a short reason, and one
-//      action of LordOS's closed list as a suggestion;
+//      action of MurrayOS's closed list as a suggestion;
 //   3. a desktop notification (sdk/notify.js: banner, sound, Do Not Disturb and the history like any other) with that
 //      explanation, the facts and up to three of the closed actions; clicking it opens the alert in Settings.
 // The virtual machines of Machines are watched too (sdk/sentinelavm.js, docs/SENTINELA.md "Machines"): every 10 s
@@ -16,7 +16,7 @@
 // out of its machine's scope, a sandbox missing a part or a Workstation with another way out is always shown, with no
 // model; the other machine rules may ask the model like the process rules. Machine actions: open it, show it in Monitor,
 // pause, resume, shut down, each from the person's click.
-// Nothing runs without the person's click. The alerts are kept in ~/.local/share/lordos/sentinela/alerts.json (the last
+// Nothing runs without the person's click. The alerts are kept in ~/.local/share/murrayos/sentinela/alerts.json (the last
 // 50), "It's mine" in settings.sentinela.ignore (settings.json, which no app can write).
 //
 //   sentinelaAlerts (store)        the alerts, newest first
@@ -48,7 +48,7 @@ import {
 
 const TICK_MS = 10 * 1000, AUTOSTART_MS = 5 * 60 * 1000, ANSWER_WAIT_MS = 25 * 1000, ANSWER_MAX_MS = 200 * 1000;
 const HISTORY = 50;
-const ALERTS = '.local/share/lordos/sentinela/alerts.json';
+const ALERTS = '.local/share/murrayos/sentinela/alerts.json';
 
 export const sentinelaAlerts = createStore([]);
 export const sentinelaEngine = createStore({ available: false, models: [], state: null });
@@ -151,7 +151,7 @@ function loadAlerts() {
 let alertsDirMade = false;
 function saveAlerts() {
   try {
-    if (!alertsDirMade) { for (const d of ['.local', '.local/share', '.local/share/lordos', '.local/share/lordos/sentinela']) { try { fs.mkdir(d); } catch (e) { /* there */ } } alertsDirMade = true; }
+    if (!alertsDirMade) { for (const d of ['.local', '.local/share', '.local/share/murrayos', '.local/share/murrayos/sentinela']) { try { fs.mkdir(d); } catch (e) { /* there */ } } alertsDirMade = true; }
     // on a worker (the store is what's read; a busy disk never holds the interface, QA ws174)
     fs.writeAsync(ALERTS, `${JSON.stringify(sentinelaAlerts.get().slice(0, HISTORY))}\n`).catch(() => { /* a full disk: the alerts stay in memory */ });
   } catch (e) { /* a full disk: the alerts stay in memory */ }

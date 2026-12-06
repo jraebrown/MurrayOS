@@ -207,7 +207,7 @@ int webreg_scheme_value(const char *name) {
     return -1;
 }
 
-static const char *const ua_names[WEBREG_UA_N] = { "chrome", "edge", "firefox", "lordos" };
+static const char *const ua_names[WEBREG_UA_N] = { "chrome", "edge", "firefox", "murrayos" };
 const char *webreg_ua_name(int v) { return v >= 0 && v < WEBREG_UA_N ? ua_names[v] : NULL; }
 int webreg_ua_value(const char *name) {
     for (int i = 0; name && i < WEBREG_UA_N; i++) if (!strcmp(name, ua_names[i])) return i;
@@ -256,7 +256,7 @@ int webreg_check(const WebApp *a, char *why, size_t wn) {
     for (int i = 0; i < a->nprofiles; i++) {
         if (!webreg_id_ok(a->profiles[i].id) || !webreg_name_ok(a->profiles[i].name)) return bad(why, wn, "profiles: bad id or name");
         if (a->profiles[i].color[0] && !webreg_color_ok(a->profiles[i].color)) return bad(why, wn, "profiles: a bad color");
-        if (a->profiles[i].user_agent < WEBREG_UA_CHROME || a->profiles[i].user_agent >= WEBREG_UA_N) return bad(why, wn, "profiles: userAgent is not chrome, edge, firefox or lordos");
+        if (a->profiles[i].user_agent < WEBREG_UA_CHROME || a->profiles[i].user_agent >= WEBREG_UA_N) return bad(why, wn, "profiles: userAgent is not chrome, edge, firefox or murrayos");
         for (int j = 0; j < i; j++) if (!strcmp(a->profiles[i].id, a->profiles[j].id)) return bad(why, wn, "profiles: %s twice", a->profiles[i].id);
     }
     for (int i = 0; i < WEBREG_PERM_N; i++) if (a->perms[i] < WEBREG_ALLOW || a->perms[i] > WEBREG_DENY) return bad(why, wn, "permissions: a bad value");
@@ -287,7 +287,7 @@ static int parse_profiles(const JVal *arr, WebApp *a, char *why, size_t wn) {
         /* "experimental" (removed) is still accepted and read as the default, so an old file still loads */
         if (ua && ua->type == J_STR && !strcmp(ua->str, "experimental")) w->user_agent = WEBREG_UA_CHROME;
         else if (ua && (ua->type != J_STR || (w->user_agent = webreg_ua_value(ua->str)) < 0))
-            return bad(why, wn, "profiles: userAgent is not chrome, edge, firefox or lordos");
+            return bad(why, wn, "profiles: userAgent is not chrome, edge, firefox or murrayos");
     }
     return 0;
 }
@@ -708,7 +708,7 @@ const WebProfile *webreg_profile(const WebApp *a, const char *id) {
 
 int webreg_bus_name(const char *app, const char *profile, char *out, size_t n) {
     if (!webreg_id_ok(app) || !webreg_id_ok(profile)) return -1;
-    int w = snprintf(out, n, "org.lordos.WebApp.app_%s.profile_%s", app, profile);
+    int w = snprintf(out, n, "org.murrayos.WebApp.app_%s.profile_%s", app, profile);
     if (w < 0 || (size_t)w >= n) return -1;
     for (char *p = out; *p; p++) if (*p == '-') *p = '_';
     return 0;
@@ -725,7 +725,7 @@ int webreg_check_launch(const WebApp *a, const char *app, const char *profile, c
 int webreg_load(const char *home, const char *app, WebApp *a, char *why, size_t wn) {
     if (!home || home[0] != '/' || !webreg_id_ok(app)) return bad(why, wn, "bad home or app id");
     char path[4096];
-    if (snprintf(path, sizeof path, "%s/.config/lordos/web/apps/%s.json", home, app) >= (int)sizeof path) return bad(why, wn, "path too long");
+    if (snprintf(path, sizeof path, "%s/.config/murrayos/web/apps/%s.json", home, app) >= (int)sizeof path) return bad(why, wn, "path too long");
     int fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NOCTTY | O_NONBLOCK);
     if (fd < 0) return bad(why, wn, "%s: %s", path, strerror(errno));
     struct stat st;

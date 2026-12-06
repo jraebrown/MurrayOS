@@ -16,7 +16,7 @@ int deb_valid_name(const char *s, size_t n);
 int deb_valid_version(const char *s, size_t n);
 
 /* (0.8.8.9, multiarch) A package as a request names it: a Debian name, or a name of the one foreign
- * architecture LordOS supports, "name:i386" (docs/PACKAGES.md, "Multiarch"). */
+ * architecture MurrayOS supports, "name:i386" (docs/PACKAGES.md, "Multiarch"). */
 #define DEB_FOREIGN_ARCH "i386"
 int deb_valid_pkgarg(const char *s, size_t n);
 /* Length of the name without its ":arch" (the whole length when there is none). */

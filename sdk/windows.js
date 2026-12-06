@@ -1,11 +1,11 @@
-// windows.js — window manager for LordOS apps (independent of the theme).
+// windows.js — window manager for MurrayOS apps (independent of the theme).
 // The theme decides how they look; the SDK decides which windows exist, their order and geometry.
 //
 // Each window has its own `id` and the `app` that shows it. An app can have several
 // windows (wm.open('terminal', { new: true }) → id 'terminal#2'), a dynamic title
 // (wm.setTitle), confirmation on close (wm.setCloseGuard) and its own menus (wm.setMenus)
 // that the theme shows in its menu bar.
-import { screen, onScreenChange, addListener, mainDisplay, displayAt, displayFor, shellHasKeyboard } from '@lordos/runtime';
+import { screen, onScreenChange, addListener, mainDisplay, displayAt, displayFor, shellHasKeyboard } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { appName, t } from './i18n.js';
 import { webAppOfWindow } from './webapps.js';
@@ -217,7 +217,7 @@ export const windowChrome = () => (typeof chrome === 'function' ? chrome() : chr
 export const registeredApps = () => [...registry.values()];
 export const appIdOf = (id) => String(id ?? '').split('#')[0];
 export const getApp = (id) => registry.get(appIdOf(id));
-// A system app: built into LordOS (apps/), verified with it and not removable (docs/SIGNING.md,
+// A system app: built into MurrayOS (apps/), verified with it and not removable (docs/SIGNING.md,
 // "Verified system code"). Packages (.lpk) and Linux apps never are.
 export const isSystemApp = (id) => { const a = getApp(id); return !!(a && a.system && !a.package); };
 // Live system (ISO) or the OVA's first boot: apps with "live": true in their manifest (the installer) only exist there.
@@ -227,7 +227,7 @@ export const isLiveSystem = () => {
   if (live === null) { try { const i = lord.system.info(); live = !!(i.live || i.firstAccount); } catch (e) { live = false; } }
   return live;
 };
-// An app may export available() (apps/studio: LordOS Studio installed; an optional app such as Machines: its package
+// An app may export available() (apps/studio: MurrayOS Studio installed; an optional app such as Machines: its package
 // installed, sdk/optionalappsmodel.js): false keeps it out of the launcher and the Dock on this computer.
 const availableHere = (a) => { if (typeof a.available !== 'function') return true; try { return !!a.available(); } catch (e) { return false; } };
 export const listApps = () => [...registry.values()].filter((a) => !a.builtin && !a.hidden && (!a.live || isLiveSystem()) && availableHere(a));
@@ -549,7 +549,7 @@ export const wm = {
   focused: () => focusedOn(windows.get(), activeDesktop.get())?.id ?? null,
   // Whether the keys typed now are window `id`'s: it is in front of the showing desktop and no shell surface (search,
   // the launcher, a sheet, a system prompt) has the keyboard (desktopmodel.js keyboardWindow). A key listener is the
-  // whole session's, so whatever sends keys out of LordOS (Machines' guest) asks this at each key.
+  // whole session's, so whatever sends keys out of MurrayOS (Machines' guest) asks this at each key.
   hasKeyboard: (id) => id != null && keyboardWindow(windows.get(), activeDesktop.get(), typeof shellHasKeyboard === 'function' && shellHasKeyboard()) === id,
   // Protected window (capture protection, docs/PRIVACY.md "Protected windows"): it looks normal on the screen, and is an
   // opaque neutral fill with a lock in every capture: screenshots, recordings, the remote desktop, screen sharing,
@@ -568,7 +568,7 @@ export const wm = {
   // w.windowMenu; null closes it. keys: opened from the keyboard, its first row highlighted.
   showWindowMenu: (id, x, y, keys = false) => patch(id, { windowMenu: { x: Math.round(x), y: Math.round(y), ...(keys ? { keys: true } : null) } }),
   closeWindowMenu: (id) => patch(id, { windowMenu: null }),
-  // Fullscreen for a LordOS app (Player, Photos): the SDK draws it above everything,
+  // Fullscreen for a MurrayOS app (Player, Photos): the SDK draws it above everything,
   // without the theme's frame. Esc or wm.setFullscreen(id, false) goes back.
   // { capture: true }: Screenshots' area selection, a still of the screen. It goes in the capture layer,
   // above every other one (sheets, menus, prompts, Live Speech), and Esc is the selection's own.
@@ -647,7 +647,7 @@ export const wm = {
 };
 
 // windows: all of them, every desktop. visible: what shows on this desktop. focused: its front window.
-// mounted: what the theme draws, in stacking order: visible, plus the LordOS apps of hidden desktops
+// mounted: what the theme draws, in stacking order: visible, plus the MurrayOS apps of hidden desktops
 // (WindowShell keeps those display: none so they keep their state) and, in the overview, the minimized.
 export function useWindows() {
   const list = useStore(windows);
@@ -665,7 +665,7 @@ export function useWindowHidden(id) {
 }
 
 // None of these windows is on screen (desktopmodel.js outOfSight): minimized, on a hidden desktop or wholly under an
-// opaque window. Opaque as for the Linux windows' pacing (wayland.js): a web app's window, or a LordOS window whose app
+// opaque window. Opaque as for the Linux windows' pacing (wayland.js): a web app's window, or a MurrayOS window whose app
 // isn't transparent.
 const opaqueWindow = (w) => !!w.args?.web || (!w.args?.surface && !getApp(w.id)?.transparent);
 // What a memoized window frame (the themes' Window) must draw again for besides its own props: a maximized window's

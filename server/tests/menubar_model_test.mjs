@@ -174,7 +174,7 @@ eq('no reading: all bars', [undefined, null, NaN, '-50'].map(wifiBars), [4, 4, 4
 const v4 = [{ family: 4, scope: 'global', address: '192.168.1.20' }];
 const eth = { name: 'enp3s0', type: 'ethernet', up: true, addresses: v4 };
 eq('no radio: no tile', [wifiTile([]), wifiTile([eth]), wifiTile(null), wifiTile(undefined)], [null, null, null, null]);
-eq('connected', wifiTile([eth, { name: 'wlan0', type: 'wifi', up: true, managed: 'lordos', addresses: v4, signal: -60, ssid: 'Casa' }]),
+eq('connected', wifiTile([eth, { name: 'wlan0', type: 'wifi', up: true, managed: 'murrayos', addresses: v4, signal: -60, ssid: 'Casa' }]),
   { name: 'wlan0', on: true, connected: true, ssid: 'Casa', bars: 3, canSwitch: true });
 eq('on, not connected', wifiTile([{ name: 'wlan0', type: 'wifi', up: true, addresses: [{ family: 6, scope: 'link' }], signal: -40, ssid: 'Old' }]),
   { name: 'wlan0', on: true, connected: false, ssid: null, bars: 0, canSwitch: true });

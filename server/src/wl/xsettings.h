@@ -1,8 +1,8 @@
-/* xsettings.h — the _XSETTINGS_SETTINGS property LordOS's X window manager serves (xwm.c), so GTK 3 running on X11
- * (Xwayland) follows LordOS's light or dark mode, title bar buttons, font and icons as it does on Wayland.
+/* xsettings.h — the _XSETTINGS_SETTINGS property MurrayOS's X window manager serves (xwm.c), so GTK 3 running on X11
+ * (Xwayland) follows MurrayOS's light or dark mode, title bar buttons, font and icons as it does on Wayland.
  *
  * GTK 3 on X11 reads none of the portal or GSettings: only XSETTINGS (the freedesktop.org XSETTINGS specification,
- * 0.5). Without an owner of _XSETTINGS_S0 it kept its built-in Adwaita (light), whatever LordOS's mode was, and the
+ * 0.5). Without an owner of _XSETTINGS_S0 it kept its built-in Adwaita (light), whatever MurrayOS's mode was, and the
  * toolkit audit's gtk3-x11 theme check failed (docs/TOOLKIT-AUDIT.md). The values are the ones ui/portal.c gives
  * GTK through the portal and the GSettings keyfile (portal_gtk_values).
  *

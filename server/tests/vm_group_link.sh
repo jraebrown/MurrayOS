@@ -29,7 +29,7 @@ mkdir -p "$D/home/Machines" "$D/run" "$D/fake"
 chmod 700 "$D/run" "$D/home"
 REALHOME=$(getent passwd "$(id -u)" | cut -d: -f6)
 RT=/run/user/$(id -u)
-E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D/run HOME=$D/home LANG=C.UTF-8"
+E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D/run HOME=$D/home LANG=C.UTF-8"
 G="$D/home/Machines/Whonix.lordgroup"
 R=0
 ok() { echo "ok: $*"; }
@@ -53,7 +53,7 @@ GW=$(id_of Gateway); WS=$(id_of Workstation)
 # the session
 ns $E LORD_GPU=0 ./build/lord-server --headless 1024x768 --theme "$THEME" --timeout 4000 >"$D/server.log" 2>&1 &
 P=$!
-for i in $(seq 1 100); do [ -S "$D/run/lordos-machines.sock" ] && break; sleep 0.1; done
+for i in $(seq 1 100); do [ -S "$D/run/murrayos-machines.sock" ] && break; sleep 0.1; done
 sleep 2
 out=$(ns $E ./build/machines start Whonix --no-window 2>&1); rc=$?
 [ $rc = 0 ] && ok "machines start Whonix --no-window: $out" || bad "start: $rc $out"
@@ -97,7 +97,7 @@ for i, cmd in enumerate(cmds):
     c.send(cmd.encode() + b"; echo; echo __E%d__\r" % i)
     o = until(b"\n" + m, tmo).decode(errors="replace").replace("\r", "")
     print(re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", o.split("\n__E%d__" % i)[0]).strip())
-' "$D/run/lordos-vm/$1.sock" "$2" "${@:3}"
+' "$D/run/murrayos-vm/$1.sock" "$2" "${@:3}"
 }
 wait_shell() { for i in $(seq 1 60); do grep -q "root@host" "$G/$1.lordvm/log/serial.log" 2>/dev/null && return 0; sleep 2; done; return 1; }
 wait_shell Gateway && wait_shell Workstation || bad "no serial shell in the guests"
@@ -164,7 +164,7 @@ before=$(sha256sum "$ws_disk" | cut -c1-64); bm=$(stat -c %Y "$ws_disk")
 ls -la "$G/Workstation.lordvm/disks" > "$D/disks.before"
 ns $E ./build/lord-vm --group-set "$G" --disposable on >/dev/null && ok "disposable on" || bad "lord-vm --group-set --disposable on"
 # a marker the guest writes 600 MB of: afterwards it must be in no file of this computer (only in memory)
-M="LORDOS-SESSION-MARK-$RANDOM$RANDOM$(date +%N)"
+M="MURRAYOS-SESSION-MARK-$RANDOM$RANDOM$(date +%N)"
 st=$(ns $E ./build/machines start Whonix --no-window 2>&1) || bad "start in a disposable session: $st"
 wait_shell Workstation; sleep 20
 grep -q "disposable session: the workstation's changes stay in memory" "$G/Workstation.lordvm/log/lord-vm.log" && ok "the workstation started in a disposable session" || bad "no disposable session in the log"

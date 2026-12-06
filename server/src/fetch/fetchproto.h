@@ -4,15 +4,15 @@
  *
  *   FQ_GET   {"host":"example.org","path":"/list.txt","format":"hosts|domains|ips","sub":0|1}
  *            + 1 fd: a TCP socket lord-server already connected (the blocklists' connector, in
- *            lordos-net-lists.scope) to host:443
+ *            murrayos-net-lists.scope) to host:443
  *   FQ_WEATHER {"lat":-34.6,"lon":-58.45} + 1 fd: a TCP socket lord-server already connected (the
- *            weather connector, lordos-net-weather.scope) to api.open-meteo.com:443 (0.8.8.10, the
+ *            weather connector, murrayos-net-weather.scope) to api.open-meteo.com:443 (0.8.8.10, the
  *            weather widget; fetch/weather.h). The helper builds the path from the two numbers itself.
  *   FQ_FLATHUB {"list":N} + 1 fd: a TCP socket lord-server already connected (the flathub connector,
- *            lordos-net-flathub.scope) to flathub.org:443 (E10, the Store's rankings; fetch/flathub.h). N picks one
+ *            murrayos-net-flathub.scope) to flathub.org:443 (E10, the Store's rankings; fetch/flathub.h). N picks one
  *            of a closed list of paths; the helper builds the path (and the picks' date, from its clock) itself.
  *   FQ_THEMES {"what":0|1} or {"what":2,"host":…,"path":…,"max":N} + 1 fd: a TCP socket lord-server already connected (the
- *            Store's connector, lordos-net-store.scope) to lordos.org:443 or the theme repositories' GitHub host (0.8.9.6.3,
+ *            Store's connector, murrayos-net-store.scope) to lordos.org:443 or the theme repositories' GitHub host (0.8.9.6.3,
  *            the desktop styles catalog; fetch/themesget.h). The helper checks the host and the path itself.
  *   FQ_END   {}: the helper exits
  *

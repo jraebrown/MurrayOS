@@ -1,6 +1,6 @@
 # Signing `.lpk` packages (M8)
 
-Every LordOS app package (`.lpk`) can be **signed**. LordOS verifies the signature in C, at
+Every MurrayOS app package (`.lpk`) can be **signed**. MurrayOS verifies the signature in C, at
 install time and at load time, to detect modifications and to show where the app comes from. See
 also [NATIVE-APPS.md](NATIVE-APPS.md) and [PRIVACY.md](PRIVACY.md).
 
@@ -15,7 +15,7 @@ Besides its files (`manifest.json`, `app.js`, `icon.png`…), a signed `.lpk` ca
     "format": 1,
     "id": "fractal",
     "version": "1.0.0",
-    "signer": { "name": "LordOS (desarrollo)", "key": "3deb6836…" },
+    "signer": { "name": "MurrayOS (desarrollo)", "key": "3deb6836…" },
     "files": [
       { "path": "manifest.json", "size": 321, "sha256": "…" },
       { "path": "app.js",        "size": 2411, "sha256": "…" }
@@ -60,7 +60,7 @@ They are shown in the Store and in the install dialog:
 
 | Level | When | Text |
 |---|---|---|
-| **LordOS** | signed with the official key (`server/src/sec/keys.h`) | "LordOS" (green) |
+| **MurrayOS** | signed with the official key (`server/src/sec/keys.h`) | "MurrayOS" (green) |
 | **Verified author** | key listed in the signed catalog | "Verified author: <name>" (blue) |
 | **Signed by <name>** | signed with an unknown key | "Signed by <name>" (gray) |
 | **Unsigned** | has no `firma.json` | "Unsigned — only install from people you trust" (orange, warning) |
@@ -70,27 +70,27 @@ They are shown in the Store and in the install dialog:
 | ![unsigned](signing-unsigned.png) | ![revoked](signing-revoked.png) |
 | An unsigned package warns before installing | A revoked package is not installed, with a clear message |
 
-A **packaged app** in `/usr/lib/lordos-apps/<id>/` must be a Verified author's: a key the catalog lists, not revoked, checked at every load over every file
+A **packaged app** in `/usr/lib/murrayos-apps/<id>/` must be a Verified author's: a key the catalog lists, not revoked, checked at every load over every file
 ([PACKAGED-APPS.md](PACKAGED-APPS.md)). Signed by any other key, or by the official one, or with no catalog, it doesn't load.
 
 ## Rules
 
 - **Updates**: a new version must be signed with the **same key** as the installed one (like
   Android). An update with a different key is rejected (`pkg_check_update`).
-- **Signed catalog** (`catalog.json` + `catalog.sig`): signed by the LordOS key, it carries the
+- **Signed catalog** (`catalog.json` + `catalog.sig`): signed by the MurrayOS key, it carries the
   versions, sizes, hashes, the keys of verified authors and a **revocation list** of keys and
   packages. A revoked package is disabled with a clear message (`catalog_revoked`). The catalog in
-  force is the valid one with the highest `serial` between `/usr/share/lordos/catalog.json` and
-  `~/.local/share/lordos/catalog/catalog.json`.
+  force is the valid one with the highest `serial` between `/usr/share/murrayos/catalog.json` and
+  `~/.local/share/murrayos/catalog/catalog.json`.
 
 ## Modify, restore and share (the "business" idea)
 
-- At install time, the **original `.lpk` is kept** in `~/.local/share/lordos/apps/.orig/<id>.lpk`.
-- If the user **edits** the installed app, LordOS detects it through the hashes and marks it
+- At install time, the **original `.lpk` is kept** in `~/.local/share/murrayos/apps/.orig/<id>.lpk`.
+- If the user **edits** the installed app, MurrayOS detects it through the hashes and marks it
   "**Modified by you**", showing which files changed (`pkg_status`).
 - "**Restore original**" puts it back exactly as it was (`pkg_restore`).
 - "**Share my version**" builds a new `.lpk` signed with the **user's own key** (generated the
-  first time in `~/.local/share/lordos/keys/user.json`, permissions 600), with
+  first time in `~/.local/share/murrayos/keys/user.json`, permissions 600), with
   `basedOn: <id>@<version> by <author>` in the manifest, so credit is preserved (`pkg_share`).
 
 | | |
@@ -109,51 +109,51 @@ node tools/lpk.mjs catalog <fuente.json> --key oficial.json [carpeta]   # signed
 ```
 
 `lpk.mjs` signs while packaging if given `--key`, `$LPK_KEY`, or if
-`~/.config/lordos/lpk-key.json` exists. With `--unsigned` the result is "Unsigned" (still with
+`~/.config/murrayos/lpk-key.json` exists. With `--unsigned` the result is "Unsigned" (still with
 hashes).
 
-### The LordOS key
+### The MurrayOS key
 
-Official packages (bundled apps, catalog) are signed with the **LordOS key**. Today there is only
+Official packages (bundled apps, catalog) are signed with the **MurrayOS key**. Today there is only
 one, the **development** key:
 
-- its **public key** is in the repository: `packaging/keys/lordos-dev.pub`, and compiled into the
+- its **public key** is in the repository: `packaging/keys/murrayos-dev.pub`, and compiled into the
   binary in `server/src/sec/keys.h` (on purpose: no file in the home folder can add an official
   key);
 - its **private key is NOT in the repository**: it lives on the development machine, in
-  `~/.config/lordos-dev/lordos-dev.key` (permissions 600). **Do not commit private keys.**
+  `~/.config/murrayos-dev/murrayos-dev.key` (permissions 600). **Do not commit private keys.**
 
 For a public release, the final key is added to `keys.h` and the development one is removed.
 
 ### Release files
 
 Every GitHub release file (the `.deb`, the ISO, the Raspberry Pi image) is listed with its SHA-256
-in `SHA256SUMS`, and `SHA256SUMS` is signed with the LordOS release key:
+in `SHA256SUMS`, and `SHA256SUMS` is signed with the MurrayOS release key:
 
 - `SHA256SUMS.sig` = base64 of the 64-byte Ed25519 signature over the exact bytes of `SHA256SUMS`.
-- Public key: `tools/release/lordos-release.pub.pem`, also embedded as `RELEASE_PUBKEY_PEM` in
+- Public key: `tools/release/murrayos-release.pub.pem`, also embedded as `RELEASE_PUBKEY_PEM` in
   `tools/install/install.sh`.
 - Fingerprint (SHA-256 of the DER public key):
   `c7155b8e6bbbb180f907381994d06af76d333016cd6f3facf67cadd053ea108e`
 - Signing: `tools/release/sign-release.sh <release-dir>` writes `SHA256SUMS` and `SHA256SUMS.sig`
   and checks the result against the public key. The private key lives only on the maintainer's
-  machine (`~/.config/lordos-release/release-ed25519.key.pem`, mode 0600), never in the repository
+  machine (`~/.config/murrayos-release/release-ed25519.key.pem`, mode 0600), never in the repository
   or on a build VM. Keep an offline backup of it.
 - The Debian installer refuses to install when the signature is missing or invalid, before the
   `.deb` is downloaded.
 - Installed systems update from the signed APT repository on lordos.org (0.8.1), which has its own
-  OpenPGP key (`packaging/keys/lordos-archive-keyring.gpg`), because APT needs OpenPGP; see
+  OpenPGP key (`packaging/keys/murrayos-archive-keyring.gpg`), because APT needs OpenPGP; see
   [UPDATES.md](UPDATES.md).
 
 Checking a download by hand (OpenSSL 3):
 
 ```sh
 base64 -d SHA256SUMS.sig > SHA256SUMS.sig.bin
-openssl pkeyutl -verify -pubin -inkey lordos-release.pub.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
+openssl pkeyutl -verify -pubin -inkey murrayos-release.pub.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
 sha256sum -c --ignore-missing SHA256SUMS
 ```
 
-Each release also carries an SPDX SBOM (`lordos_<version>_<arch>.spdx.json`, from
+Each release also carries an SPDX SBOM (`murrayos_<version>_<arch>.spdx.json`, from
 `tools/release/make-sbom.sh`). It goes into the release folder before signing, so `SHA256SUMS` and
 its signature cover it too. See [COMPLIANCE.md](COMPLIANCE.md).
 
@@ -162,26 +162,26 @@ The whole release process (changelog, tag, build, SBOM, signing and `gh release 
 
 ## Verified system code (0.8.2)
 
-The `.lpk` signing above covers apps installed by the user. LordOS's **own** code — the desktop,
+The `.lpk` signing above covers apps installed by the user. MurrayOS's **own** code — the desktop,
 the login screen and every native app — is checked too: lord-server refuses to run a bundle that no
 longer matches the signed copy. This is phase 1 of 3 of "System apps immutable" (phase 3 brings
 fs-verity and A/B system images).
 
 ### What is signed
 
-`code-manifest.json`, at the root of the LordOS folder (`/usr/lib/lordos`; the repository root in a
-development tree), lists the size and SHA-256 of every file LordOS runs as JavaScript:
+`code-manifest.json`, at the root of the MurrayOS folder (`/usr/lib/murrayos`; the repository root in a
+development tree), lists the size and SHA-256 of every file MurrayOS runs as JavaScript:
 
 | File | What it is |
 |---|---|
-| `themes/<theme>/theme.bundle.js` | the shell, the SDK, the React runtime and **every native app** (they are bundled into each theme), for `default` (Flow) and `greeter` (the login screen); since 0.8.9.6.3 Classic, Workspaces and Luna are listed by the `lordos-themes` package's own manifest instead (below, "Package manifests") |
+| `themes/<theme>/theme.bundle.js` | the shell, the SDK, the React runtime and **every native app** (they are bundled into each theme), for `default` (Flow) and `greeter` (the login screen); since 0.8.9.6.3 Classic, Workspaces and Luna are listed by the `murrayos-themes` package's own manifest instead (below, "Package manifests") |
 | `assets/app-host.bundle.js` | React + SDK of isolated app processes (`lord-server --app <id>`) |
 | `assets/sysapps/<id>/app.js` | system apps that run as their own sandboxed process (Passwords; Mail, Calendar, Contacts and Reminders since 0.8.2; System Information's Sandbox Probe `sysprobe` in 0.8.5) |
 
 ```json
 {
   "format": 1,
-  "kind": "lordos-system-code",
+  "kind": "murrayos-system-code",
   "version": "0.8.2",
   "files": [
     { "path": "assets/app-host.bundle.js", "size": 433360, "sha256": "25d0b1ae…" },
@@ -191,9 +191,9 @@ development tree), lists the size and SHA-256 of every file LordOS runs as JavaS
 ```
 
 `code-manifest.sig` is the base64 of the Ed25519 signature over the exact bytes of the manifest,
-made with the **LordOS release key** (the same key as `SHA256SUMS.sig`, see "Release files" below).
+made with the **MurrayOS release key** (the same key as `SHA256SUMS.sig`, see "Release files" below).
 The public key is compiled into lord-server (`codesig_release_key` in `server/src/sec/codesig.c`;
-`build/codesig-test` checks it against `tools/release/lordos-release.pub.pem`), so no file on disk
+`build/codesig-test` checks it against `tools/release/murrayos-release.pub.pem`), so no file on disk
 can add a trusted key. The `kind` field keeps a signature made for another purpose from passing as
 this one.
 
@@ -208,24 +208,24 @@ but cannot run anything; phase 3 (fs-verity over the whole system image) covers 
 ### Package manifests (0.8.9.6.3)
 
 Approved by the maintainer on 2026-11-28 as a security exception (AGENTS.md, "Package manifests"). Classic,
-Workspaces and Luna ship in their own Debian package, **`lordos-themes`** (`tools/iso/mkdeb-themes.sh`), so a newer
-style can reach installed systems between LordOS releases, like `lordos-hwdata`. Its code is listed by its own
+Workspaces and Luna ship in their own Debian package, **`murrayos-themes`** (`tools/iso/mkdeb-themes.sh`), so a newer
+style can reach installed systems between MurrayOS releases, like `murrayos-hwdata`. Its code is listed by its own
 manifest, signed with **the same release key**:
 
 ```
-/usr/lib/lordos/code-manifest.json              lordos: Flow, the login screen, the app hosts, the system apps
-/usr/lib/lordos/code-manifest.sig
-/usr/lib/lordos/code-manifest.d/lordos-themes.json   lordos-themes: themes/{classic,luna,workspaces}/theme.bundle.js
-/usr/lib/lordos/code-manifest.d/lordos-themes.sig
+/usr/lib/murrayos/code-manifest.json              murrayos: Flow, the login screen, the app hosts, the system apps
+/usr/lib/murrayos/code-manifest.sig
+/usr/lib/murrayos/code-manifest.d/murrayos-themes.json   murrayos-themes: themes/{classic,luna,workspaces}/theme.bundle.js
+/usr/lib/murrayos/code-manifest.d/murrayos-themes.sig
 ```
 
 ```json
 {
   "format": 1,
-  "kind": "lordos-system-code",
-  "package": "lordos-themes",
+  "kind": "murrayos-system-code",
+  "package": "murrayos-themes",
   "version": "0.8.9.6.3+t1",
-  "lordos": "0.8.9.6.3",
+  "murrayos": "0.8.9.6.3",
   "files": [
     { "path": "themes/classic/theme.bundle.js", "size": 4763211, "sha256": "a30f1fae…" }
   ]
@@ -235,30 +235,30 @@ manifest, signed with **the same release key**:
 The rules (`server/src/sec/codesig.c`, `pkgs`, `codesig_parse_pkg`, `pkg_login`, `pkg_reload_locked`, `check_rel`):
 
 - **A fixed table compiled into lord-server** says which packages exist and where each may list code:
-  `lordos-themes` → `themes/<id>/…` for `classic`, `luna` and `workspaces` only. Nothing in a file can add a package,
+  `murrayos-themes` → `themes/<id>/…` for `classic`, `luna` and `workspaces` only. Nothing in a file can add a package,
   an id or a path. Only `<root>/code-manifest.d/<package>.json` and `.sig` of a package in the table are read; any
-  other file there is ignored. `tools/code-manifest.mjs` (`PACKAGES`) and `tools/iso/lordos-themes.ids` hold the same
+  other file there is ignored. `tools/code-manifest.mjs` (`PACKAGES`) and `tools/iso/murrayos-themes.ids` hold the same
   list, and `server/tests/codesig_pkgs_test.mjs` fails when they differ.
 - **One path, one manifest.** A path in a package's territory is checked only against that package's manifest; every
   other path only against `code-manifest.json`. An entry of `code-manifest.json` inside a package's territory decides
   nothing (logged; `--check-code` fails on it).
-- **Refused whole**, recorded as a modified component (`code: REFUSED code-manifest.d/lordos-themes.json: …`, the
+- **Refused whole**, recorded as a modified component (`code: REFUSED code-manifest.d/murrayos-themes.json: …`, the
   notification and About name it) and none of its files load, when a package manifest: lists a path outside its
   territory ("claims a core path", or one of another package's); has no `package` or another package's name; has no
-  `lordos` version or a malformed `version`; has a bad signature, one by another key, or broken base64; is unsigned
+  `murrayos` version or a malformed `version`; has a bad signature, one by another key, or broken base64; is unsigned
   in a release build, or unsigned next to a signed `code-manifest.json`; is a link, not a regular file, over 1 MB, or
   its folder `code-manifest.d` is a link or not a folder. **The core state does not change**: Flow, the login screen
   and the apps keep loading.
-- `code-manifest.json` may never carry `package` or `lordos`: a package's manifest, even well signed, never passes as
+- `code-manifest.json` may never carry `package` or `murrayos`: a package's manifest, even well signed, never passes as
   the system's own (the whole system code is then invalid), and the system's never passes as a package's.
 - **Coupling.** Each theme bundle embeds the SDK, the runtime and the native apps of the tree it was built from. A
-  package's files are checked only while its `lordos` equals the `version` of the `code-manifest.json` in use;
-  otherwise they are refused ("lordos-themes 0.8.9.6.3 was built for LordOS 0.8.9.6.3, not 0.8.9.6.4"). The packages
-  say the same: `lordos-themes` Depends on `lordos (= <version>)` and Replaces/Breaks `lordos (<< <version>)`;
-  `lordos` Recommends `lordos-themes` and Breaks `lordos-themes (<< <version>)`.
-- **Why Flow stays in lordos.** With Flow and the login screen in `lordos` (which is `Protected: yes`), a desktop
-  always starts: without `lordos-themes` (Recommends are optional, it can be removed), with it refused or built for
-  another lordos, or halfway through an upgrade. Moving all four would leave a `lordos` without its recommends with
+  package's files are checked only while its `murrayos` equals the `version` of the `code-manifest.json` in use;
+  otherwise they are refused ("murrayos-themes 0.8.9.6.3 was built for MurrayOS 0.8.9.6.3, not 0.8.9.6.4"). The packages
+  say the same: `murrayos-themes` Depends on `murrayos (= <version>)` and Replaces/Breaks `murrayos (<< <version>)`;
+  `murrayos` Recommends `murrayos-themes` and Breaks `murrayos-themes (<< <version>)`.
+- **Why Flow stays in murrayos.** With Flow and the login screen in `murrayos` (which is `Protected: yes`), a desktop
+  always starts: without `murrayos-themes` (Recommends are optional, it can be removed), with it refused or built for
+  another murrayos, or halfway through an upgrade. Moving all four would leave a `murrayos` without its recommends with
   nothing but the recovery screen. The session's fallback already goes to Flow, `Ctrl+Alt+Shift+Backspace`, the
   community themes' watchdog and the "theme moved" migration all go back to Flow, and lord-sessiond always asks for
   `themes/default`. A theme chosen in settings that is missing is simply not offered (`lord.themes.list` lists only
@@ -269,9 +269,9 @@ The rules (`server/src/sec/codesig.c`, `pkgs`, `codesig_parse_pkg`, `pkg_login`,
 
 | `lord-server` build | `code-manifest.json` | Package manifest | Its themes |
 |---|---|---|---|
-| Release | signed, good | signed, good, built for this lordos | load (hashes checked) |
+| Release | signed, good | signed, good, built for this murrayos | load (hashes checked) |
 | Release | signed, good | missing (not installed) | not offered; refused if a bundle is there ("not installed"), Flow runs |
-| Release | signed, good | unsigned, bad signature, outside its territory, not this lordos | refused whole, recorded; Flow runs |
+| Release | signed, good | unsigned, bad signature, outside its territory, not this murrayos | refused whole, recorded; Flow runs |
 | Release | missing, unsigned or bad | anything | nothing loads (state "invalid"), as before |
 | Development | signed | unsigned | refused (a verified session never mixes in unsigned code) |
 | Development | unsigned (`npm run build`) | unsigned | hashes checked, load |
@@ -286,23 +286,23 @@ The rules (`server/src/sec/codesig.c`, `pkgs`, `codesig_parse_pkg`, `pkg_login`,
   installed after login is accepted the same way; one removed leaves its manifest in use (its files are gone).
   When the core moves to a new version first (dpkg's order), the package's themes wait, refused, until its own new
   manifest is read.
-- **Version**: the package's (`<lordos version>`, or `<lordos version>+t<N>` for a rebuild of the same tree with newer
+- **Version**: the package's (`<murrayos version>`, or `<murrayos version>+t<N>` for a rebuild of the same tree with newer
   themes between releases, `THEMES_SERIAL=N`).
 
 `lord-server --check-code [<folder>]` checks the core pair and every package pair it finds (a refused one fails);
-`--check-code <folder> --package lordos-themes [--require-signed]` checks only that package next to the core
+`--check-code <folder> --package murrayos-themes [--require-signed]` checks only that package next to the core
 manifest of the same tree (`mkdeb-themes.sh` does it). `lord.code.status()` gives `files` (every file in use) and
 `packages: [{ name, version, signed, files, refused, reason }]`.
 
 **Signing** is the same step as for the core manifest: `tools/release/sign-code.sh` writes and signs both, with the
 same key. Between releases, `THEMES_SERIAL=<N> tools/release/sign-themes.sh` writes and signs only
-`code-manifest.d/lordos-themes.json` as `+t<N>` and stops if `code-manifest.json` would change (then it is a release).
-See [RELEASING.md](RELEASING.md), "lordos-themes".
+`code-manifest.d/murrayos-themes.json` as `+t<N>` and stops if `code-manifest.json` would change (then it is a release).
+See [RELEASING.md](RELEASING.md), "murrayos-themes".
 
 ### How lord-server checks it (`server/src/sec/codesig.c`)
 
 - **Once per process**, before the first bundle: read `code-manifest.json` and `.sig` from the
-  LordOS folder, verify the signature with the compiled-in key, then parse the manifest with the
+  MurrayOS folder, verify the signature with the compiled-in key, then parse the manifest with the
   strict JSON reader (format 1, the right kind, relative paths without `.`/`..`, sorted and unique,
   64 lowercase hex digits, at most 4096 files and 1 MB). An isolated app's process does this before
   its sandbox is applied. Both files are read directly in that folder, never through a link
@@ -317,7 +317,7 @@ See [RELEASING.md](RELEASING.md), "lordos-themes".
   least a second apart, and at most 32 manifests replace the login one in a session. Otherwise the
   manifest read before stays and the refusal says why. The bundle is checked once more with the bytes
   already read. A development session (unsigned manifest) never reads a changed one: log in again.
-- **Per bundle, lazily, when it is loaded:** the file is opened under the LordOS folder with
+- **Per bundle, lazily, when it is loaded:** the file is opened under the MurrayOS folder with
   `openat2(RESOLVE_BENEATH)` (no `..`, no link out of it), read whole from that one descriptor, and
   the SHA-256 of **exactly those bytes** is compared with the manifest; the same buffer is what
   QuickJS evaluates. Nothing is read twice, so there is no window to swap the file between the check
@@ -332,8 +332,8 @@ See [RELEASING.md](RELEASING.md), "lordos-themes".
 
 | State | When | About shows |
 |---|---|---|
-| **Verified** | signed manifest, good signature, every loaded bundle matches | "Verified" (green) and "Signed by LordOS · N components" |
-| **Development build** | no `.sig` (a development tree, `npm run build`), or no manifest at all, in a development build of lord-server | "Development build" (orange) and "Development build: the system code is not signed by LordOS." |
+| **Verified** | signed manifest, good signature, every loaded bundle matches | "Verified" (green) and "Signed by MurrayOS · N components" |
+| **Development build** | no `.sig` (a development tree, `npm run build`), or no manifest at all, in a development build of lord-server | "Development build" (orange) and "Development build: the system code is not signed by MurrayOS." |
 | **Modified** | a bundle does not match, or the manifest or its signature is bad | "Modified — not loaded" (red) |
 
 In a development build with an unsigned manifest the hashes are still checked, so a modified bundle
@@ -343,24 +343,24 @@ development state: without a valid signature nothing is loaded.
 ### When something does not match
 
 - The bundle is **not run**. The refusal is logged (`code: REFUSED themes/default/theme.bundle.js:
-  SHA-256 differs from the manifest — this LordOS component was modified and was not loaded` in the
+  SHA-256 differs from the manifest — this MurrayOS component was modified and was not loaded` in the
   session log or the journal) and remembered for the session.
 - **A theme:** at session start lord-server falls back to Flow (`default`), then Classic
   (`classic`); on a theme switch it keeps the last theme that loaded (since 0.8.5, so two refused
   switches in a row no longer leave the session without a theme). The desktop
-  shows a notification: **"This LordOS component was modified and was not loaded"**, naming the file,
+  shows a notification: **"This MurrayOS component was modified and was not loaded"**, naming the file,
   with a Details button (About). The broken theme is not offered again in this session, unless a
   newer signed manifest is put in use (a package update, above).
 - **Nothing left to load** (every theme, the login screen, or a bad manifest/signature): the built-in
   **recovery screen** — compiled into lord-server, so it is as trusted as lord-server itself — says
-  what happened, lists the files and how to repair it (`sudo apt install --reinstall lordos`); in a
+  what happened, lists the files and how to repair it (`sudo apt install --reinstall murrayos`); in a
   session it has a Log Out button. Never a blank screen.
 - **An isolated system app** (Passwords, Mail, Calendar, Contacts, Reminders): its window shows the same recovery screen instead of the app.
 
 `lord.code.status()` (`ui/js_sec.c`) gives the SDK the state and the refusals; `sdk/codesig.js`
 shows the notification. `lord-server --check-code [<folder>] [--require-signed]` checks a whole tree
 the way a session would and exits 1 if anything is off (used by `tools/iso/mkdeb.sh`, and for
-troubleshooting: `sudo /usr/lib/lordos/bin/lord-server --check-code`).
+troubleshooting: `sudo /usr/lib/murrayos/bin/lord-server --check-code`).
 
 | | |
 |---|---|
@@ -375,9 +375,9 @@ troubleshooting: `sudo /usr/lib/lordos/bin/lord-server --check-code`).
 
 Every app in `apps/` is a **system app** (`system: true`, set by `tools/build-theme.mjs`; a
 package can never claim it, `sdk/windows.js` `isSystemApp`). Store → Installed shows "System app —
-part of LordOS" where a Linux app has Remove, and About shows a "System app" badge (since 0.8.8.8,
-the ones LordOS can do without have Deactivate instead: they stay installed and verified,
-see [PACKAGES.md](PACKAGES.md), "Store → Installed"). The `lordos`
+part of MurrayOS" where a Linux app has Remove, and About shows a "System app" badge (since 0.8.8.8,
+the ones MurrayOS can do without have Deactivate instead: they stay installed and verified,
+see [PACKAGES.md](PACKAGES.md), "Store → Installed"). The `murrayos`
 Debian package is marked `Protected: yes` (Debian's field for packages the system needs), so the
 Store's package engine refuses to remove it (`pkg.removeEssential`, the same rule as essential
 packages) and dpkg wants `--force-remove-protected`. This part was checked in the code
@@ -392,7 +392,7 @@ packages) and dpkg wants `--force-remove-protected`. This part was checked in th
 ### Threat model
 
 - **Protects against** a process running as the user (or as any non-root account) changing
-  LordOS's code: it can't write `/usr/lib/lordos` anyway, and a copy elsewhere is never loaded
+  MurrayOS's code: it can't write `/usr/lib/murrayos` anyway, and a copy elsewhere is never loaded
   (lord-server only runs files under its own folder, checked against the signed list). It also
   catches **offline modification** of the bundles or the manifest — a disk edited from another
   system, a corrupted or tampered image — and plain corruption, and it tells the user instead of
@@ -421,27 +421,27 @@ noise of the build without the check (727–870 ms against 745–855 ms).
 ### The release flow
 
 1. On the maintainer's machine: `npm run build`, then `tools/release/sign-code.sh` (regenerates
-   `code-manifest.json`, signs it with `~/.config/lordos-release/release-ed25519.key.pem` into
-   `code-manifest.sig` and verifies it against `lordos-release.pub.pem`; since 0.8.9.6.3 the same for
-   `code-manifest.d/lordos-themes.json` into `.sig`). The bundles don't depend on
+   `code-manifest.json`, signs it with `~/.config/murrayos-release/release-ed25519.key.pem` into
+   `code-manifest.sig` and verifies it against `murrayos-release.pub.pem`; since 0.8.9.6.3 the same for
+   `code-manifest.d/murrayos-themes.json` into `.sig`). The bundles don't depend on
    the architecture, so one signature serves amd64 and arm64.
    (0.8.7) Then `tools/release/sign-hwsnapshot.sh`: it rebuilds
    `assets/hwreport/snapshot.json` (the tested-hardware catalogue's snapshot, `tools/hwreport/catalog.mjs`) and
    signs it the same way into `assets/hwreport/snapshot.json.sig`. lord-server verifies it in C
    (`sysreport/hwsnap.c`) before System Information shows any of it ([BENCHMARK.md](BENCHMARK.md), "0.8.7").
-   It ships in its own package, `lordos-hwdata` (`tools/iso/mkdeb-hwdata.sh`; `REQUIRE_SIGNED_CODE=1` refuses a
-   missing signature and checks it with `openssl` against `lordos-release.pub.pem`), which `lordos` depends on;
+   It ships in its own package, `murrayos-hwdata` (`tools/iso/mkdeb-hwdata.sh`; `REQUIRE_SIGNED_CODE=1` refuses a
+   missing signature and checks it with `openssl` against `murrayos-release.pub.pem`), which `murrayos` depends on;
    `tools/release/apt-repo.sh` checks the signature again before adding that package to the repository, and a
    newer one can be published alone between releases ([RELEASING.md](RELEASING.md), "A newer hardware snapshot
    between releases").
 2. The tree (with both files) goes to the build VMs; `make -C server RELEASE=1`.
-3. `REQUIRE_SIGNED_CODE=1 tools/iso/mkdeb.sh` installs both files into `/usr/lib/lordos/` and runs
+3. `REQUIRE_SIGNED_CODE=1 tools/iso/mkdeb.sh` installs both files into `/usr/lib/murrayos/` and runs
    `lord-server --check-code` on the staged tree: the `.deb` is not built if a bundle doesn't match
    or (release build) the signature is missing. (0.8.9.6.3) `REQUIRE_SIGNED_CODE=1 tools/iso/mkdeb-themes.sh <folder>`
-   does the same for `lordos-themes` (`--check-code --package lordos-themes --require-signed`, next to the tree's
-   signed `code-manifest.json`), and the ISO and the Raspberry Pi image install it with `lordos`. The ISO and the Raspberry Pi image install that `.deb`
+   does the same for `murrayos-themes` (`--check-code --package murrayos-themes --require-signed`, next to the tree's
+   signed `code-manifest.json`), and the ISO and the Raspberry Pi image install it with `murrayos`. The ISO and the Raspberry Pi image install that `.deb`
    (`tools/rpi/build-img.sh` passes `RELEASE` and `REQUIRE_SIGNED_CODE` to its arm64 chroot), together with
-   `lordos-hwdata` from `REQUIRE_SIGNED_CODE=1 tools/iso/mkdeb-hwdata.sh`. An x86-64
+   `murrayos-hwdata` from `REQUIRE_SIGNED_CODE=1 tools/iso/mkdeb-hwdata.sh`. An x86-64
    host packaging an `server/build` already compiled for aarch64 can't run that `lord-server`, so it
    sets `CODE_CHECK_SERVER` to a `lord-server` built for the host from the same tree: the check reads
    only the bundles and the signature, which are the same on both architectures.
@@ -456,7 +456,7 @@ See [RELEASING.md](RELEASING.md), step 3.
   every refusal of a package manifest (each listed above), its policies and its reload; `build/codesig-fuzz` (ASan,
   UBSan) mutates core and package manifests and checks nothing outside the rules is ever accepted;
   `tests/codesig_pkgs_test.mjs` (the three tables agree, no overlap), `tests/themes_split_headless.sh` (a headless
-  session with `lordos-themes` installed, missing, refused, not installed and built for another lordos: Flow always
+  session with `murrayos-themes` installed, missing, refused, not installed and built for another murrayos: Flow always
   runs), `tests/mkdeb_themes_test.sh` (both `.deb`s from the tree, no file in both, the control fields, dpkg's upgrade
   in a scratch root) and `tests/sign_code_test.sh` (both signing scripts with a throwaway key).
 - A **test build** can trust a throwaway key instead of the release key:
@@ -476,11 +476,11 @@ See [RELEASING.md](RELEASING.md), step 3.
 | `server/src/ui/js_sec.c` | `lord.sign` for the SDK (status, restore, share, userKey) |
 | `server/src/sec/pkgapp.c` | the third app root: the same check on a folder, a Verified author's key |
 | `tools/lpk.mjs` | package, sign, verify, keygen, catalog and a signed tree for a packaged app |
-| `packaging/keys/lordos-dev.pub` | development public key |
+| `packaging/keys/murrayos-dev.pub` | development public key |
 | `server/src/sec/codesig.c` | verified system code: the signed manifest and the check of each bundle at load time |
 | `tools/code-manifest.mjs` | writes `code-manifest.json` (run by `npm run build`) |
 | `tools/release/sign-code.sh` | signs it, and the package manifests, with the release key (maintainer's machine only) |
-| `tools/release/sign-themes.sh` | (0.8.9.6.3) signs only `code-manifest.d/lordos-themes.json` as `+t<N>`, between releases |
-| `tools/iso/mkdeb-themes.sh` | (0.8.9.6.3) builds `lordos-themes_<version>_all.deb` and checks it with `lord-server --check-code --package` |
-| `tools/iso/lordos-themes.ids` | (0.8.9.6.3) the theme ids of `lordos-themes`, for the `.deb` builders |
+| `tools/release/sign-themes.sh` | (0.8.9.6.3) signs only `code-manifest.d/murrayos-themes.json` as `+t<N>`, between releases |
+| `tools/iso/mkdeb-themes.sh` | (0.8.9.6.3) builds `murrayos-themes_<version>_all.deb` and checks it with `lord-server --check-code --package` |
+| `tools/iso/murrayos-themes.ids` | (0.8.9.6.3) the theme ids of `murrayos-themes`, for the `.deb` builders |
 | `sdk/codesig.js` | the "component was modified" notification and `codeStatus()` for About |

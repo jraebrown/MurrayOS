@@ -8,7 +8,7 @@
 // within a screen of the end, tells the lists that page. A list that grew checks again once laid out, so a window
 // taller than a page fills itself.
 import { createContext, createElement as h, useContext, useEffect, useRef, useState } from 'react';
-import { View, Button, spacing, t } from '@lordos/sdk';
+import { View, Button, spacing, t } from '@murrayos/sdk';
 
 export const PAGE = 60;
 

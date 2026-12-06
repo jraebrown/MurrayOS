@@ -34,7 +34,7 @@ static void on_crash(WebKitWebView *v, WebKitWebProcessTerminationReason why, gp
     if (hung_at) printf("found %.1f s after the page hung\n", (double)(g_get_monotonic_time() - hung_at) / 1e6);
     fflush(stdout);
     /* lord-web reloads the app's page; here a page that answers, to see the new web process work */
-    webkit_web_view_load_html(v, AFTER_PAGE, "https://lordos.invalid/");
+    webkit_web_view_load_html(v, AFTER_PAGE, "https://murrayos.invalid/");
 }
 
 static void on_title(WebKitWebView *v, GParamSpec *p, gpointer d) {
@@ -87,7 +87,7 @@ int main(int argc, char **argv) {
     g_signal_connect(web.view, "notify::title", G_CALLBACK(on_title), NULL);
     printf("engine: WPE WebKit %u.%u.%u, mode %s\n", webkit_get_major_version(), webkit_get_minor_version(), webkit_get_micro_version(), mode);
     web_hang_start(&web);
-    webkit_web_view_load_html(web.view, fine ? FINE_PAGE : HANG_PAGE, "https://lordos.invalid/");
+    webkit_web_view_load_html(web.view, fine ? FINE_PAGE : HANG_PAGE, "https://murrayos.invalid/");
     loop = g_main_loop_new(NULL, FALSE);
     if (fine) g_timeout_add_seconds(8, fine_done, NULL);
     else g_timeout_add_seconds(mode_urgent ? 12 : 20, on_timeout, NULL);

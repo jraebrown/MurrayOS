@@ -9,8 +9,8 @@
 //   node tools/themes-catalog.mjs check <catalog.json> [--release]
 //
 // build reads the two theme repositories' local clones (only git and the files; nothing is fetched or run from them):
-//   official   LordOS-themes-official: themes.json (id, folder, version, minLordOS, official) and <folder>/theme.json
-//   community  LordOS-themes-community: every top folder whose theme.json says "community": true
+//   official   MurrayOS-themes-official: themes.json (id, folder, version, minMurrayOS, official) and <folder>/theme.json
+//   community  MurrayOS-themes-community: every top folder whose theme.json says "community": true
 //   --extra    a theme folder not in a clone yet (a fixture or a review); its URLs point where it will live
 // and per theme a listing: <folder>/listing.json in the repository, else <listings>/<id>.json (--listings, for a draft
 // under review; every published style carries its own since 2026-11-29): categories, description and points in
@@ -24,14 +24,14 @@
 // not pushed yet): the pin must be an ancestor of HEAD and every pinned picture the same blob at both, so the hash in
 // the catalog is the bytes GitHub serves. --release also refuses a pin that no remote-tracking branch contains (its
 // URLs would not resolve).
-// Community zips are lordos-theme-kit's `package` output, <dist>/<id>-<version>.zip: their size and SHA-256 go in
+// Community zips are murrayos-theme-kit's `package` output, <dist>/<id>-<version>.zip: their size and SHA-256 go in
 // the catalog, after checking that the archive's MANIFEST.json names the same id and version.
 //
 // Deterministic: `updated` is the newest HEAD commit time of the clones (or SOURCE_DATE_EPOCH), `expires` 90 days
 // later, and `sequence` the previous catalog's (--previous) when nothing else changed, one more when something did. The
 // same inputs give the same bytes. --release refuses what a published catalog can't have: a file not committed at
 // HEAD, a missing zip, an --extra folder, or a language other than the 35 missing from a text.
-// It never signs: it prints the command to run on the maintainer's LordOS (tools/release/sign-themes-catalog.sh).
+// It never signs: it prints the command to run on the maintainer's MurrayOS (tools/release/sign-themes-catalog.sh).
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -120,7 +120,7 @@ export function checkCatalog(cat, { release = false, bytes = null } = {}) {
         if (!new RegExp(`/screenshots/${m}-${k + 1}\\.(png|jpg)$`).test(g.url)) bad.push(`${at}: ${m} gallery picture ${k + 1} must be screenshots/${m}-${k + 1}.png or .jpg`);
       });
     }
-    if (t.official && t.zip) bad.push(`${at}: an official theme comes with LordOS and has no zip`);
+    if (t.official && t.zip) bad.push(`${at}: an official theme comes with MurrayOS and has no zip`);
     if (!t.official && !t.zip) bad.push(`${at}: a community theme needs its zip`);
     if (t.zip && !t.zip.url.endsWith(`/${t.id}-${t.version}/${t.id}-${t.version}.zip`)) bad.push(`${at}: zip URL must be …/${t.id}-${t.version}/${t.id}-${t.version}.zip`);
     const n = t.points.en.length;
@@ -143,7 +143,7 @@ export function checkCatalog(cat, { release = false, bytes = null } = {}) {
 // The bytes: two-space JSON with a final newline, keys in the order built (the order is fixed by buildCatalog).
 export const serialize = (cat) => `${JSON.stringify(cat, null, 2)}\n`;
 
-// ---------- reading a theme zip's MANIFEST.json (lordos-theme-kit's package output) ----------
+// ---------- reading a theme zip's MANIFEST.json (murrayos-theme-kit's package output) ----------
 export function zipEntries(buf) {
   let eocd = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 65535); i--) if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
@@ -176,7 +176,7 @@ export function zipManifest(buf) {
   if (tops.size !== 1) throw new Error('the archive must hold one folder');
   const [top] = tops;
   const m = ents.find((e) => e.name === `${top}/MANIFEST.json`);
-  if (!m) throw new Error('no MANIFEST.json (make it with lordos-theme-kit: /lordos-theme package)');
+  if (!m) throw new Error('no MANIFEST.json (make it with murrayos-theme-kit: /murrayos-theme package)');
   return { folder: top, manifest: JSON.parse(zipRead(buf, m).toString('utf8')) };
 }
 
@@ -260,9 +260,9 @@ function themeEntry(src, { listingsDir, dist, release, warn }) {
   const sk = meta.sketch && typeof meta.sketch === 'object' ? Object.keys(meta.sketch).filter((k) => meta.sketch[k] === true) : null;
   const version = String(src.version || meta.version || '');
   const e = {
-    id, name: meta.name, official: src.official, author: meta.author || 'LordOS',
+    id, name: meta.name, official: src.official, author: meta.author || 'MurrayOS',
     ...(meta.organization ? { organization: meta.organization } : {}),
-    license: meta.license || 'MIT', version, minLordOS: String(src.minLordOS || meta.minLordOS || ''),
+    license: meta.license || 'MIT', version, minMurrayOS: String(src.minMurrayOS || meta.minMurrayOS || ''),
     categories: L.categories, description: L.description, points: L.points,
     ...(wp || L.wallpaper ? { wallpaper: wp || L.wallpaper } : {}),
     ...((sk && sk.length) || L.sketch ? { sketch: sk && sk.length ? sk : L.sketch } : {}),
@@ -301,7 +301,7 @@ export function buildCatalog({ official, community, extra = [], listingsDir = pa
     const idx = readJson(path.join(official, 'themes.json'));
     for (const t of idx.themes) {
       if (t.official !== true) { warn(`${t.id}: not official in ${OFFICIAL_REPO}/themes.json, left out`); continue; }
-      srcs.push({ id: t.id, dir: path.join(official, t.folder), rel: t.folder, repo: OFFICIAL_REPO, info, official: true, version: t.version, minLordOS: t.minLordOS });
+      srcs.push({ id: t.id, dir: path.join(official, t.folder), rel: t.folder, repo: OFFICIAL_REPO, info, official: true, version: t.version, minMurrayOS: t.minMurrayOS });
     }
   }
   const comm = [];
@@ -329,8 +329,8 @@ export function buildCatalog({ official, community, extra = [], listingsDir = pa
   // the same content keeps the previous sequence and dates; anything else is one more
   const same = previous && JSON.stringify({ categories: previous.categories, themes: previous.themes, ...(previous.revoked ? { revoked: previous.revoked } : {}) }) === JSON.stringify(body);
   const catalog = same
-    ? { format: 1, kind: 'lordos-themes-catalog', sequence: previous.sequence, updated: previous.updated, expires: previous.expires, ...body }
-    : { format: 1, kind: 'lordos-themes-catalog', sequence: previous ? previous.sequence + 1 : 1, updated: iso(epoch), expires: iso(epoch + 90 * DAY), ...body };
+    ? { format: 1, kind: 'murrayos-themes-catalog', sequence: previous.sequence, updated: previous.updated, expires: previous.expires, ...body }
+    : { format: 1, kind: 'murrayos-themes-catalog', sequence: previous ? previous.sequence + 1 : 1, updated: iso(epoch), expires: iso(epoch + 90 * DAY), ...body };
   if (previous && !same && Date.parse(catalog.updated) < Date.parse(previous.updated)) throw new Error(`the clones are older than the previous catalog (${previous.updated}): pull them first`);
   const bytes = serialize(catalog);
   const bad = checkCatalog(catalog, { release, bytes: Buffer.byteLength(bytes) });
@@ -368,9 +368,9 @@ function main(argv) {
     return 0;
   }
   if (cmd !== 'build') { console.error('usage: themes-catalog.mjs build|check … (see the head of this file)'); return 2; }
-  const official = o.official || process.env.THEMES_OFFICIAL || sibling('LordOS-themes-official', 'LordOS-themes');
-  const community = o.community || process.env.THEMES_COMMUNITY || sibling('LordOS-themes-community');
-  if (!official) { console.error('themes-catalog: no clone of LordOS-themes-official (--official <dir>)'); return 2; }
+  const official = o.official || process.env.THEMES_OFFICIAL || sibling('MurrayOS-themes-official', 'MurrayOS-themes');
+  const community = o.community || process.env.THEMES_COMMUNITY || sibling('MurrayOS-themes-community');
+  if (!official) { console.error('themes-catalog: no clone of MurrayOS-themes-official (--official <dir>)'); return 2; }
   const out = path.resolve(o.out || path.join(ROOT, 'web/content/themes/catalog.json'));
   const prevFile = o.previous || (exists(out) ? out : null);
   const previous = prevFile ? readJson(prevFile) : null;
@@ -389,8 +389,8 @@ function main(argv) {
   }
   const c = r.catalog;
   console.log(`themes-catalog: ${path.relative(process.cwd(), out)}${changed ? '' : ' (unchanged)'}: sequence ${c.sequence}, ${c.themes.length} themes (${c.themes.filter((t) => t.official).length} official), ${Buffer.byteLength(r.bytes)} bytes, sha256 ${sha(r.bytes)}`);
-  console.log(`  to sign, on the maintainer's LordOS (release key): tools/release/sign-themes-catalog.sh ${path.relative(ROOT, out)}`);
-  console.log(`  it writes ${path.basename(out)}.sig (base64 Ed25519 over these exact bytes) and checks it with tools/release/lordos-release.pub.pem`);
+  console.log(`  to sign, on the maintainer's MurrayOS (release key): tools/release/sign-themes-catalog.sh ${path.relative(ROOT, out)}`);
+  console.log(`  it writes ${path.basename(out)}.sig (base64 Ed25519 over these exact bytes) and checks it with tools/release/murrayos-release.pub.pem`);
   return 0;
 }
 

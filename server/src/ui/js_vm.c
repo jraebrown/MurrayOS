@@ -5,7 +5,7 @@
  * and forwards input. Nothing here blocks: each poll takes at most VD_POLL_MAX messages per channel.
  *
  *   available() → whether Machines' own programs are installed: lord-vm and lord-vmdisplay next to lord-server (the
- *             lordos-machines package since 0.8.9.6.3; docs/PACKAGES.md "Optional LordOS apps")
+ *             murrayos-machines package since 0.8.9.6.3; docs/PACKAGES.md "Optional MurrayOS apps")
  *   host() → { arch, cpus, cores (physical), ramMb, kvmDevice, kvm, vcpusRecommended, memMaxMb, missing: { amd64, arm64 }, ready,
  *             cards: [{ name, kind: 'wired'|'wifi', up }] }   (cards: what a bridged machine may join, 6.5)
  *   list() → [{ dir, folder, name, id, arch, accel, vcpus, memoryMb, diskGb, firmware, tpm, secureBoot, network, iso, state, reason,
@@ -194,7 +194,7 @@ static int ival(JSContext *c, JSValueConst v) { int i = 0; JS_ToInt32(c, &i, v);
 
 /* ---- host ---- */
 
-/* Machines is an optional app (lordos-machines): its window, its search and its background work start only where its
+/* Machines is an optional app (murrayos-machines): its window, its search and its background work start only where its
  * supervisor and display helper are installed, with the same checks bin_path makes before running either */
 static JSValue f_available(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t; (void)argc; (void)argv;
@@ -252,17 +252,17 @@ static JSValue f_host(JSContext *c, JSValueConst t, int argc, JSValueConst *argv
 #endif
         set_int(c, o, "landlock", abi > 0 ? abi : 0);
     }
-    /* the LordOS guest tools this computer can hand a machine (lord-vm's fixed paths, 7.1): the Linux helper for this
+    /* the MurrayOS guest tools this computer can hand a machine (lord-vm's fixed paths, 7.1): the Linux helper for this
      * architecture's guests and the tools for virtio-win guests, for the Requirements page of a chosen system (5.2) */
     {
         JSValue gt = JS_NewObject(c);
 #if defined(__aarch64__)
-        const char *lx = "/usr/lib/lordos/guest/lordos-guest-arm64";
+        const char *lx = "/usr/lib/murrayos/guest/murrayos-guest-arm64";
 #else
-        const char *lx = "/usr/lib/lordos/guest/lordos-guest-amd64";
+        const char *lx = "/usr/lib/murrayos/guest/murrayos-guest-amd64";
 #endif
         JS_SetPropertyStr(c, gt, "linux", JS_NewBool(c, !access(lx, R_OK)));
-        JS_SetPropertyStr(c, gt, "windows", JS_NewBool(c, !access("/usr/lib/lordos/guest/windows/lordos-guest-win.exe", R_OK)));
+        JS_SetPropertyStr(c, gt, "windows", JS_NewBool(c, !access("/usr/lib/murrayos/guest/windows/murrayos-guest-win.exe", R_OK)));
         JS_SetPropertyStr(c, o, "guestTools", gt);
     }
     /* where machines live: free space and what kind of disk (a microSD card is slow for machines) */
@@ -548,7 +548,7 @@ static JSValue list_one(JSContext *c, const char *dir, const char *folder, const
         set_str(c, o, "base", m.base);
         JS_SetPropertyStr(c, o, "agent", JS_NewBool(c, m.agent));
         JS_SetPropertyStr(c, o, "clipboardAsk", JS_NewBool(c, m.clipboard_ask));
-        set_str(c, o, "pointer", m.pointer_guest ? "guest" : "lordos");   /* who draws a Windows guest's pointer (7.1.2) */
+        set_str(c, o, "pointer", m.pointer_guest ? "guest" : "murrayos");   /* who draws a Windows guest's pointer (7.1.2) */
         JS_SetPropertyStr(c, o, "captureFullscreen", JS_NewBool(c, m.capture_fullscreen));   /* "Capture mouse" (6.25) */
         JS_SetPropertyStr(c, o, "perfProfile", JS_NewBool(c, m.perf_profile));   /* the guest's performance profile (7.1.4) */
         JS_SetPropertyStr(c, o, "cpuModel", JS_NewString(c, VM_CPU_NAMES[m.cpu_model == VM_CPU_COMPAT]));   /* 5.5, schema 18 */
@@ -807,7 +807,7 @@ static JSValue f_groups(JSContext *c, JSValueConst t, int argc, JSValueConst *ar
             /* the roles whose base is missing (a damaged group, 19.9: Repair makes it again from the archive) */
             JS_SetPropertyStr(c, o, "basesMissing", miss);
             char ap[PATH_MAX];
-            snprintf(ap, sizeof ap, "/var/lib/lordos/machines/images/%s.tar.xz", g.archive_sha512);
+            snprintf(ap, sizeof ap, "/var/lib/murrayos/machines/images/%s.tar.xz", g.archive_sha512);
             JS_SetPropertyStr(c, o, "archiveThere", JS_NewBool(c, g.archive_sha512[0] && !lstat(ap, &bs) && S_ISREG(bs.st_mode)));
             JSValue ms = JS_NewArray(c);
             for (int i = 0; i < g.n; i++) {
@@ -1067,8 +1067,8 @@ static int unattended_spec(JSContext *c, JSValueConst o, const char *arch, char 
     if (!ok || n >= sizeof buf) return -1;
     const char *rt = getenv("XDG_RUNTIME_DIR");
     static unsigned k;
-    if (rt && rt[0] == '/' && strlen(rt) < 200) snprintf(path, pn, "%s/.lordos-vm-unattended-%d-%u", rt, (int)getpid(), ++k);
-    else snprintf(path, pn, "/run/user/%u/.lordos-vm-unattended-%d-%u", (unsigned)getuid(), (int)getpid(), ++k);
+    if (rt && rt[0] == '/' && strlen(rt) < 200) snprintf(path, pn, "%s/.murrayos-vm-unattended-%d-%u", rt, (int)getpid(), ++k);
+    else snprintf(path, pn, "/run/user/%u/.murrayos-vm-unattended-%d-%u", (unsigned)getuid(), (int)getpid(), ++k);
     int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
     int good = fd >= 0 && write(fd, buf, n) == (ssize_t)n;
     if (fd >= 0) close(fd);
@@ -1347,7 +1347,7 @@ static JSValue f_group_create(JSContext *c, JSValueConst t, int argc, JSValueCon
     for (const char *p = sha; *p; p++) if (!((*p >= '0' && *p <= '9') || (*p >= 'a' && *p <= 'f'))) return JS_NewInt32(c, 0);
     /* the verified download: <image store>/<sha512>.tar.xz and nothing else */
     char want[PATH_MAX];
-    snprintf(want, sizeof want, "/var/lib/lordos/machines/images/%s.tar.xz", sha);
+    snprintf(want, sizeof want, "/var/lib/murrayos/machines/images/%s.tar.xz", sha);
     if (strcmp(arch, want)) return JS_NewInt32(c, 0);
     struct stat st;
     if (snprintf(gdir, sizeof gdir, "%s/%s%s", lib, name, VMG_SUFFIX) >= (int)sizeof gdir || !vm_group_dir_ok(gdir) || !lstat(gdir, &st)) return JS_NewInt32(c, 0);
@@ -1580,7 +1580,7 @@ static JSValue f_budget(JSContext *c, JSValueConst t, int argc, JSValueConst *ar
 }
 
 /* set(dir, { name, vcpus, memoryMb, diskGb, network, bridge, ports: [{ proto, host, guest, open }], iso,
- *            shares: [{ tag, path, writable }], bootOrder: "auto"|"network,disk"…, bootMenu, pointer: "lordos"|"guest", captureFullscreen, perfProfile,
+ *            shares: [{ tag, path, writable }], bootOrder: "auto"|"network,disk"…, bootMenu, pointer: "murrayos"|"guest", captureFullscreen, perfProfile,
  *            cpuPin: "off"|"auto", automation, kernelBoot, kernel, initrd: path|"none", cmdline }) → job id: lord-vm --set on a
  * machine that is off (Configure). shares replaces the list ([] empties it); lord-vm decides which folders may be shared */
 static JSValue f_set(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
@@ -1797,7 +1797,7 @@ static JSValue f_set(JSContext *c, JSValueConst t, int argc, JSValueConst *argv)
     v = JS_GetPropertyStr(c, argv[1], "pointer");
     if (JS_IsString(v)) {
         const char *s = JS_ToCString(c, v);
-        if (s && (!strcmp(s, "lordos") || !strcmp(s, "guest"))) { args[n++] = "--pointer"; args[n++] = !strcmp(s, "guest") ? "guest" : "lordos"; } else ok = 0;
+        if (s && (!strcmp(s, "murrayos") || !strcmp(s, "guest"))) { args[n++] = "--pointer"; args[n++] = !strcmp(s, "guest") ? "guest" : "murrayos"; } else ok = 0;
         if (s) JS_FreeCString(c, s);
     } else if (!JS_IsUndefined(v)) ok = 0;
     JS_FreeValue(c, v);
@@ -1883,7 +1883,7 @@ static JSValue f_set(JSContext *c, JSValueConst t, int argc, JSValueConst *argv)
  * run.json (the person's file, a hint only): verified (false: run.json says it runs but its lord-vm didn't answer as the
  * installed lord-vm, of this user, with that QEMU as its child), and when true qemuPid, sandbox and cgMode (the VMS_*
  * bits and VMC_* mode the machine's lord-vm reports over its socket, as `lord-vm --status`), seccomp and noNewPrivs (the
- * kernel's /proc/<qemu>/status), scope ("in": QEMU and lord-vm exactly in the session's app-lordos-lordos-vm-<id>.scope
+ * kernel's /proc/<qemu>/status), scope ("in": QEMU and lord-vm exactly in the session's app-murrayos-murrayos-vm-<id>.scope
  * or below it, "out" otherwise), passt (its passt process alive) */
 static long long cg_num(const char *cg, const char *file, const char *key) {
     char p[PATH_MAX + 64], buf[4096];
@@ -1939,7 +1939,7 @@ static long proc_uid(long pid) {
 }
 
 /* where lord-sessiond puts a machine's scope: in the session's machines' slice (3.7), the exact cgroup path; "" outside a
- * LordOS session. old: where a machine started before the slice existed is, beside lord-server's own leaf */
+ * MurrayOS session. old: where a machine started before the slice existed is, beside lord-server's own leaf */
 static void vm_scope_path(const char *id, int tor, char *out, size_t n, char *old, size_t on) {
     vmwatch_scope_path(cgroup_self(), id, tor, 1, out, n);
     vmwatch_scope_path(cgroup_self(), id, tor, 0, old, on);
@@ -1978,7 +1978,7 @@ static int vm_lordvm_cgroup(long pid, const char *scope) {
 /* The peer of the machine's socket is a lord-vm this lord-server vouches for (vm/vmwatch.h): one it started, held by a
  * pidfd under this machine's id; or, after this lord-server restarted, one it adopts now: the kernel's pidfd of the peer
  * (lv->pidfd, SO_PEERPIDFD), the person's, in the machine's own scope or its supervisor leaf (where lord-sessiond places
- * only LordOS's programs from the session's server leaf), alive after that was read. Never from /proc/<pid>/exe: lord-vm
+ * only MurrayOS's programs from the session's server leaf), alive after that was read. Never from /proc/<pid>/exe: lord-vm
  * is non-dumpable. */
 static int vm_vouched(const char *id, const VmLive *lv, const char *scope, const char *old) {
     for (int i = 0; i < MAX_JOBS; i++) if (jobs[i].used) job_take_pidfd(&jobs[i]);   /* a detached start nobody polled yet */
@@ -1999,7 +1999,7 @@ static int vm_live(const char *id, VmLive *lv) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     char base[256], path[sizeof ((struct sockaddr_un *)0)->sun_path];
     if (rt && rt[0] == '/') snprintf(base, sizeof base, "%s", rt); else snprintf(base, sizeof base, "/run/user/%u", (unsigned)getuid());
-    if ((size_t)snprintf(path, sizeof path, "%s/lordos-vm/%s.sock", base, id) >= sizeof path) return -1;
+    if ((size_t)snprintf(path, sizeof path, "%s/murrayos-vm/%s.sock", base, id) >= sizeof path) return -1;
     return vmwatch_live(path, lv, 150);
 }
 static JSValue f_stats(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
@@ -2067,7 +2067,7 @@ static JSValue f_stats(JSContext *c, JSValueConst t, int argc, JSValueConst *arg
                 set_int(c, o, "sandbox", lv.sandbox);
                 set_str(c, o, "cgMode", lv.cg & VMC_NESTED ? "nested" : lv.cg & VMC_SCOPE ? "scope" : "none");
                 /* in its own machine's scope (exactly that cgroup or below it), lord-vm and QEMU both; "" when this
-                 * isn't a LordOS session and the scope's place isn't known */
+                 * isn't a MurrayOS session and the scope's place isn't known */
                 if (scope[0]) set_str(c, o, "scope", vm_in_scope(lv.qemu, scope, scope_old) && vm_in_scope(lv.pid, scope, scope_old) ? "in" : "out");
                 /* its passt (Shared network): a passt of the person's, lord-vm's child or in the machine's scope */
                 long pt = hint_passt, ppp = -1;
@@ -2105,7 +2105,7 @@ static JSValue f_stats(JSContext *c, JSValueConst t, int argc, JSValueConst *arg
             char *nl = strchr(buf, '\n');
             if (nl) *nl = 0;
             /* QEMU's own leaf, or the machine's scope when lord-vm couldn't divide it; never an unrelated cgroup */
-            if (strstr(buf + 3, "lordos-vm-") && strlen(buf + 3) < sizeof cg) snprintf(cg, sizeof cg, "%s", buf + 3);
+            if (strstr(buf + 3, "murrayos-vm-") && strlen(buf + 3) < sizeof cg) snprintf(cg, sizeof cg, "%s", buf + 3);
             /* with the scope's place known: its counters only when QEMU is really under it */
             if (scope[0] && !vm_in_scope(qpid, scope, scope_old)) cg[0] = 0;
         }
@@ -2164,7 +2164,7 @@ static JSValue f_isoinfo(JSContext *c, JSValueConst t, int argc, JSValueConst *a
 
 /* ---- a person's system: its OpenPGP signature (lord-pgpv; docs/VIRTUALIZATION.md 5.6.1, AGENTS.md "lord-pgpv") ---- */
 
-#define VM_USER_LISTS "/var/lib/lordos/machines/lists/"
+#define VM_USER_LISTS "/var/lib/murrayos/machines/lists/"
 
 /* a root-owned regular file of the image store, read whole (at most max bytes) */
 static char *store_file(const char *path, size_t max, size_t *len) {
@@ -2225,7 +2225,7 @@ static JSValue f_sig_check(JSContext *c, JSValueConst t, int argc, JSValueConst 
         s[i] = ch;
     }
     for (int i = 0; ok && i < 40; i++) f[i] = (char)(fpr[i] >= 'a' && fpr[i] <= 'f' ? fpr[i] - 32 : fpr[i]);
-    int kfd = ok ? sealed_fd("lordos-pgpv-key", key, kl) : -1;
+    int kfd = ok ? sealed_fd("murrayos-pgpv-key", key, kl) : -1;
     if (sha) JS_FreeCString(c, sha);
     if (fpr) JS_FreeCString(c, fpr);
     if (key) JS_FreeCString(c, key);
@@ -2236,7 +2236,7 @@ static JSValue f_sig_check(JSContext *c, JSValueConst t, int argc, JSValueConst 
     char *sums = store_file(p, VMSIG_SUMS_MAX, &sl);
     snprintf(p, sizeof p, VM_USER_LISTS "u-%s.sig", s);
     char *sig = store_file(p, VMSIG_SIG_MAX, &gl);
-    int sfd = sums ? sealed_fd("lordos-pgpv-sums", sums, sl) : -1, gfd = sig ? sealed_fd("lordos-pgpv-sig", sig, gl) : -1;
+    int sfd = sums ? sealed_fd("murrayos-pgpv-sums", sums, sl) : -1, gfd = sig ? sealed_fd("murrayos-pgpv-sig", sig, gl) : -1;
     int have_files = sums && sig;
     free(sig);
     int in[2] = { -1, -1 }, out[2] = { -1, -1 };
@@ -2410,7 +2410,7 @@ typedef struct {
     int xf_result;
     char xf_msg[VM_TEXT_MAX];
     int ag_result;
-    uint32_t disc_seq;                  /* the LordOS Guest Tools disc's request (VAG_DISC), and why lord-vm refused it */
+    uint32_t disc_seq;                  /* the MurrayOS Guest Tools disc's request (VAG_DISC), and why lord-vm refused it */
     char disc_msg[VM_TEXT_MAX];
     char ag_msg[VM_TEXT_MAX];
     char *clip_in;                      /* the guest's clipboard text (VM_CLIP_DATA), and a counter of them */
@@ -2494,7 +2494,7 @@ typedef struct {
     char snd_out[VM_SOUND_DEV_MAX + 1], snd_in[VM_SOUND_DEV_MAX + 1];   /* the output and input chosen ("" the default) */
     int guest_out, guest_in;
     int spk_sent, mic_sent;             /* the current helper has the speakers' / microphone's ring */
-    int mic_wait;                       /* the guest records and the machine allows it, LordOS's permission not (yet) */
+    int mic_wait;                       /* the guest records and the machine allows it, MurrayOS's permission not (yet) */
     int spk_vol, spk_play;              /* what the speakers' stream was last given */
     long long snd_retry_at;             /* a stream without PipeWire (not there yet, or gone) tries again then */
     char name[VM_NAME_MAX + 1];
@@ -2723,10 +2723,10 @@ static void init_sess(Sess *s, const char *dir) {
 /* ---- sound (6.9) ----
  * The guest's sound plays from lord-server's own PipeWire stream (media/maudio.c), fed from a ring lord-vmdisplay writes;
  * the guest's microphone reads a ring lord-server fills from the person's microphone. lord-vmdisplay never gets the
- * PipeWire socket. The microphone opens only while all three hold: the machine's "microphone" is on, LordOS's
+ * PipeWire socket. The microphone opens only while all three hold: the machine's "microphone" is on, MurrayOS's
  * microphone permission allows Machines (asked with the system prompt, revocable in Settings → Privacy; checked here,
  * not only in the app), and the guest records now. Otherwise the guest reads silence (lord-vmdisplay). */
-#define BUILTIN_FWID "lordos"           /* built-in apps' firewall id (docs/FIREWALL.md), as js_media.c */
+#define BUILTIN_FWID "murrayos"           /* built-in apps' firewall id (docs/FIREWALL.md), as js_media.c */
 static int mic_permitted(void) {
     uint32_t rf = restrict_flag_of(PERM_MICROPHONE);
     if (rf && restrict_blocks(BUILTIN_FWID, rf)) return 0;
@@ -2774,7 +2774,7 @@ static const char *snd_target(int kind, const char *chosen) {
 /* ---- host USB devices (6.6) ----
  * Listing is lord-server's (sysfs, readable by the person); opening is root's: the admin helper's vm-usb-allow checks the
  * device again, opens /dev/bus/usb/BBB/DDD and answers with the descriptor (admin_ok_fd), which goes on to the machine's
- * lord-vm (VM_USB) and is closed here. A device goes to one machine at a time; a camera needs LordOS's camera permission
+ * lord-vm (VM_USB) and is closed here. A device goes to one machine at a time; a camera needs MurrayOS's camera permission
  * for Machines and a device with sound (a webcam's microphone, a headset) the microphone's, checked here (asked by the app
  * with the system prompt; taken away, the device leaves the machine). Never for a machine locked for anonymity. While the
  * machine runs, unplugged devices leave it and machine.json's usb_auto rules bring matching ones in (never asking). */
@@ -3096,7 +3096,7 @@ static int write_creds(char *path, size_t n, const char *dir) {
     char base[256];
     if (rt && rt[0] == '/' && strlen(rt) < 200) snprintf(base, sizeof base, "%s", rt); else snprintf(base, sizeof base, "/run/user/%u", (unsigned)getuid());
     static unsigned k;
-    snprintf(path, n, "%s/.lordos-vm-firstboot-%d-%u", base, (int)getpid(), ++k);
+    snprintf(path, n, "%s/.murrayos-vm-firstboot-%d-%u", base, (int)getpid(), ++k);
     int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
     if (fd < 0) { path[0] = 0; return -1; }
     char lang[80] = "C.UTF-8", tz[96] = "UTC", km[64], buf[512], lt[256];
@@ -3220,7 +3220,7 @@ static JSValue f_start(JSContext *c, JSValueConst t, int argc, JSValueConst *arg
     return JS_NewInt32(c, slot + 1);
 }
 
-/* a machine already running: its runtime socket ($XDG_RUNTIME_DIR/lordos-vm/<id>.sock). attach(dir, { head }) with head
+/* a machine already running: its runtime socket ($XDG_RUNTIME_DIR/murrayos-vm/<id>.sock). attach(dir, { head }) with head
  * 1..heads-1 (All Displays, 5.4): a session that shows that output of the machine's display; it is protected when another
  * session of the machine is (lord.vm.protect) */
 static JSValue f_attach(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
@@ -3240,7 +3240,7 @@ static JSValue f_attach(JSContext *c, JSValueConst t, int argc, JSValueConst *ar
     const char *rt = getenv("XDG_RUNTIME_DIR");
     char base[256], path[sizeof ((struct sockaddr_un *)0)->sun_path];
     if (rt && rt[0] == '/') snprintf(base, sizeof base, "%s", rt); else snprintf(base, sizeof base, "/run/user/%u", (unsigned)getuid());
-    if ((size_t)snprintf(path, sizeof path, "%s/lordos-vm/%s.sock", base, m.id) >= sizeof path) return JS_NewInt32(c, 0);
+    if ((size_t)snprintf(path, sizeof path, "%s/murrayos-vm/%s.sock", base, m.id) >= sizeof path) return JS_NewInt32(c, 0);
     int fd = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
     struct sockaddr_un a = { .sun_family = AF_UNIX };
     memcpy(a.sun_path, path, strlen(path) + 1);
@@ -3680,7 +3680,7 @@ static int clip_give(Sess *s, uint32_t gen, int form) {
     int ok = 0;
     if (buf) {
         ag_clipx_write(&one, buf);
-        int fd = memfd_create("lordos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+        int fd = memfd_create("murrayos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING);
         if (fd >= 0 && write(fd, buf, n) == (ssize_t)n && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL)) {
             VmMsg m = vm_msg(VM_CLIP, ++s->seq, (int)n, VCF_CLIPX, (int)gen, form, NULL);
             ok = !vm_send(s->vm, &m, fd);
@@ -3911,7 +3911,7 @@ static void set_picture(Sess *s, int w, int h) {
     m->cpu_stale = 0;
     if (!s->media && s->cur) media_src_cursor(m->id, s->cur, s->cur_w, s->cur_h, s->cur_hx, s->cur_hy);
     /* Windows' display driver draws its pointer into the picture unless it was told to hand it over (HWCursor 1,
-     * 7.1.2): until a shape comes (VD_CURSOR), LordOS's arrow over it would be a second one (2026-11-20) */
+     * 7.1.2): until a shape comes (VD_CURSOR), MurrayOS's arrow over it would be a second one (2026-11-20) */
     if (!s->media && s->windows && !s->vgpu && !s->cur) media_src_cursor_guest_draws(m->id, 1);
     s->media = m->id; s->w = w; s->h = h;
     s->ack_pending = 0;
@@ -3946,7 +3946,7 @@ static void guest_cursor(Sess *s, int fd, int w, int h, int hx, int hy) {
     free(s->cur);
     s->cur = copy; s->cur_w = w; s->cur_h = h; s->cur_hx = hx; s->cur_hy = hy;
     if (s->media) media_src_cursor(s->media, copy, w, h, hx, hy);
-    /* the guest hands its pointer over (a Windows guest with viogpudo's HWCursor 1): LordOS draws it from now on,
+    /* the guest hands its pointer over (a Windows guest with viogpudo's HWCursor 1): MurrayOS draws it from now on,
      * where the host's pointer is, with no round trip through the guest */
     if (s->media) media_src_cursor_guest_draws(s->media, 0);
 }
@@ -4423,7 +4423,7 @@ static JSValue f_poll(JSContext *c, JSValueConst t, int argc, JSValueConst *argv
         char ver[64] = "";
         snprintf(ver, sizeof ver, "%.*s", tab ? (int)(tab - s->ag_text) : 0, s->ag_text);
         set_str(c, ag, "version", ver);
-        /* "version\tsystem\ttools" (vmproto.h): the tools' version is the LordOS tools' hello, "" before it */
+        /* "version\tsystem\ttools" (vmproto.h): the tools' version is the MurrayOS tools' hello, "" before it */
         const char *tab2 = tab ? strchr(tab + 1, '\t') : NULL;
         char sys[VM_TEXT_MAX] = "";
         if (tab) snprintf(sys, sizeof sys, "%.*s", tab2 ? (int)(tab2 - tab - 1) : (int)strlen(tab + 1), tab + 1);
@@ -4464,7 +4464,7 @@ static JSValue f_poll(JSContext *c, JSValueConst t, int argc, JSValueConst *argv
     set_str(c, o, "noticeText", s->notice_text);
     {
         /* sound (6.9): mic "off" (not allowed, or the guest doesn't record), "wait" (the guest records and the machine
-         * allows it: the app asks for LordOS's permission), "live" (the guest hears the microphone) */
+         * allows it: the app asks for MurrayOS's permission), "live" (the guest hears the microphone) */
         JSValue so = JS_NewObject(c);
         JS_SetPropertyStr(c, so, "on", JS_NewBool(c, s->snd_on));
         set_int(c, so, "volume", s->snd_vol);
@@ -4591,7 +4591,7 @@ static JSValue f_files(JSContext *c, JSValueConst t, int argc, JSValueConst *arg
 }
 
 /* received(session) → [{ id, name, size, got, state: 'receiving'|'paused'|'done'|'failed', code, path, folder, exec,
- * marked }]: files the guest sends (6.21, "Send to LordOS"), each into the machine's quarantine folder; path once kept.
+ * marked }]: files the guest sends (6.21, "Send to MurrayOS"), each into the machine's quarantine folder; path once kept.
  * Finished ones are listed once (poll's receivedSeq counts changes); receiveCancel(session, id) stops one, its part goes.
  * fileCancel(session, id) cancels a drop on its way into the guest (files()'s id). */
 static JSValue f_received(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
@@ -5049,7 +5049,7 @@ static JSValue f_sound(JSContext *c, JSValueConst t, int argc, JSValueConst *arg
         const char *rt = getenv("XDG_RUNTIME_DIR");
         char base[256], path[sizeof ((struct sockaddr_un *)0)->sun_path];
         if (rt && rt[0] == '/') snprintf(base, sizeof base, "%s", rt); else snprintf(base, sizeof base, "/run/user/%u", (unsigned)getuid());
-        int fd = (size_t)snprintf(path, sizeof path, "%s/lordos-vm/%s.sock", base, m.id) < sizeof path ? socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0) : -1;
+        int fd = (size_t)snprintf(path, sizeof path, "%s/murrayos-vm/%s.sock", base, m.id) < sizeof path ? socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0) : -1;
         struct sockaddr_un a = { .sun_family = AF_UNIX };
         if (fd >= 0) memcpy(a.sun_path, path, strlen(path) + 1);
         if (fd >= 0 && !connect(fd, (struct sockaddr *)&a, sizeof a)) {
@@ -5267,13 +5267,13 @@ static JSValue f_screenshot(JSContext *c, JSValueConst t, int argc, JSValueConst
 }
 
 /* agent(session, 'install'|'update'|'timesync'|'shutdown') → bool: a guest agent request (poll's agent.install says how
- * Install went). 'update' is Install asked by Machines itself for older LordOS tools: the same install, marked so
- * lord-vm's log says it. 'disc' | 'discOut': the LordOS Guest Tools disc in or out of the machine's CD drive (a Linux
+ * Install went). 'update' is Install asked by Machines itself for older MurrayOS tools: the same install, marked so
+ * lord-vm's log says it. 'disc' | 'discOut': the MurrayOS Guest Tools disc in or out of the machine's CD drive (a Linux
  * guest without qemu-guest-agent; agent.caps has VAC_TOOLS_DISC while it's in, agent.discMessage says a refusal) */
 /* WinFsp's installer for agent(id, 'transfer', path): only a file the admin helper keeps in the machines' image store,
  * root's, named by its SHA-256 (images/<sha256>.iso), whose record there says it's the catalog's "winfsp" entry. The
  * descriptor, and the hash as text, go to lord-vm, which hashes the file again; the guest checks its signature too */
-#define VM_IMAGE_STORE "/var/lib/lordos/machines/images/"
+#define VM_IMAGE_STORE "/var/lib/murrayos/machines/images/"
 static int winfsp_file(JSContext *c, JSValueConst v, char sha[65]) {
     const char *p = JS_IsString(v) ? JS_ToCString(c, v) : NULL;
     size_t sl = strlen(VM_IMAGE_STORE);
@@ -5311,7 +5311,7 @@ static JSValue f_agent(JSContext *c, JSValueConst t, int argc, JSValueConst *arg
     if (w) JS_FreeCString(c, w);
     if (!s || !a || s->vm < 0) return JS_FALSE;
     if (a == VAG_DISC) {
-        /* the LordOS Guest Tools disc in or out (lord-vm uses only its own copy and checks it; agent.discMessage says why
+        /* the MurrayOS Guest Tools disc in or out (lord-vm uses only its own copy and checks it; agent.discMessage says why
          * it was refused) */
         VmMsg m = vm_msg(VM_AGENT, ++s->seq, VAG_DISC, disc_in, 0, 0, NULL);
         if (vm_send(s->vm, &m, -1)) return JS_FALSE;
@@ -5470,7 +5470,7 @@ static JSValue f_clip_send(JSContext *c, JSValueConst t, int argc, JSValueConst 
     const char *txt = s ? JS_ToCStringLen(c, &n, argv[1]) : NULL;
     int ok = 0;
     if (txt && n > 0 && n <= VM_CLIP_MAX && s->vm >= 0) {
-        int fd = memfd_create("lordos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+        int fd = memfd_create("murrayos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING);
         if (fd >= 0 && write(fd, txt, n) == (ssize_t)n && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL)) {
             VmMsg m = vm_msg(VM_CLIP, ++s->seq, (int)n, 0, 0, 0, NULL);
             ok = !vm_send(s->vm, &m, fd);
@@ -5533,9 +5533,9 @@ static JSValue f_clip_apply(JSContext *c, JSValueConst t, int argc, JSValueConst
         const char *rt = getenv("XDG_RUNTIME_DIR");
         char dir[PATH_MAX], dst[PATH_MAX + 64], tmp[PATH_MAX + 64];
         static unsigned seq;
-        int in = memfd_create("lordos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING), o = -1;
+        int in = memfd_create("murrayos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING), o = -1;
         if (rt && in >= 0 && write(in, s->clip_png, s->clip_png_n) == (ssize_t)s->clip_png_n && !fcntl(in, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL)) {
-            snprintf(dir, sizeof dir, "%s/lordos", rt);
+            snprintf(dir, sizeof dir, "%s/murrayos", rt);
             mkdir(dir, 0700);
             snprintf(dst, sizeof dst, "%s/clip-vm%d-%u.png", dir, (int)getpid(), ++seq);
             snprintf(tmp, sizeof tmp, "%s/.vm%d-%u.part", dir, (int)getpid(), seq);
@@ -5605,7 +5605,7 @@ static JSValue f_clip_send_host(JSContext *c, JSValueConst t, int argc, JSValueC
     int ok = 0;
     if (buf) {
         ag_clipx_write(&cx, buf);
-        int fd = memfd_create("lordos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+        int fd = memfd_create("murrayos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING);
         if (fd >= 0 && write(fd, buf, n) == (ssize_t)n && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL)) {
             VmMsg m = vm_msg(VM_CLIP, ++s->seq, (int)n, VCF_CLIPX, 0, 0, NULL);
             ok = !vm_send(s->vm, &m, fd);
@@ -5786,7 +5786,7 @@ static JSValue f_guest_link_answer(JSContext *c, JSValueConst t, int argc, JSVal
 /* the recording's sound ring (aring.h): a sealed memfd, 48 kHz, 16-bit, one channel, about 5 s */
 static int sound_ring(void) {
     uint32_t size = 1u << 19;
-    int fd = memfd_create("lordos-vm-sound", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-vm-sound", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (fd < 0) return -1;
     if (ftruncate(fd, (off_t)ar_bytes(size)) || fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL)) { close(fd); return -1; }
     ARingHdr *h = mmap(NULL, AR_HDR, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
@@ -6666,7 +6666,7 @@ static JSValue f_export(JSContext *c, JSValueConst t, int argc, JSValueConst *ar
     return JS_NewInt32(c, spawn_job(args, dir));
 }
 /* an export's manifest: the person's own file, read through its folder's descriptor (vmx_manifest_read), never with
- * store_file's rule that a file be root's (that is for LordOS's own catalog and images) */
+ * store_file's rule that a file be root's (that is for MurrayOS's own catalog and images) */
 static int export_manifest(const char *dir, VmxManifest *man) {
     int dfd = open(dir, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (dfd < 0) return -1;

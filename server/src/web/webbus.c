@@ -1,23 +1,23 @@
 /* webbus.c — what lord-web asks of the session bus (see web.h), like any Linux app:
  *   - notifications: org.freedesktop.Notifications, with the app's name and icon (app_icon and "image-path": the
- *     registry's icon file) and "desktop-entry" lordos-web.<app>.<profile>, so LordOS shows it under the app; a click
+ *     registry's icon file) and "desktop-entry" murrayos-web.<app>.<profile>, so MurrayOS shows it under the app; a click
  *     tells the page first (WebKit's notification "clicked": the page's own onclick runs, a messaging app opens that
- *     chat), then brings the window forward with the activation token LordOS sent. "suppress-sound" when LordOS
+ *     chat), then brings the window forward with the activation token MurrayOS sent. "suppress-sound" when MurrayOS
  *     shouldn't play its own sound (webpage_sound_suppress: the page plays one, or the registry's "notifySound");
- *   - the page's unread count: org.lordos.WebApps1.SetBadge(app, profile, count) on lord-server, only when it changes
+ *   - the page's unread count: org.murrayos.WebApps1.SetBadge(app, profile, count) on lord-server, only when it changes
  *     (0: none), not waiting for an answer;
  *   - links outside the app's scope: the OpenURI portal, so they open in the person's browser; with --inspect, the
  *     developer tools' one-time address too, and their notification, whose action opens them again (webguard.h: the
  *     address is never shown in the notification, which other programs may read);
  *   - the page's file chooser: the FileChooser portal;
- *   - a permission the registry says to ask about: org.lordos.WebApps1.Ask(app, profile, kind) on lord-server, which
+ *   - a permission the registry says to ask about: org.murrayos.WebApps1.Ask(app, profile, kind) on lord-server, which
  *     shows the dialog and stores the answer. Anything but "allow", "deny" or "once", an error or no lord-server is
  *     "deny";
- *   - the shell's Edit menu: org.lordos.WebApp1.Edit(command) from lord-server (webmain.c serves it), run only when
+ *   - the shell's Edit menu: org.murrayos.WebApp1.Edit(command) from lord-server (webmain.c serves it), run only when
  *     the bus says the caller's pid is the lord-server that started this lord-web; the desktop's light or dark mode,
- *     org.lordos.WebApp1.SetColorScheme("light" | "dark"), with the same check (webscheme.h); the profile's Browser
- *     identity, org.lordos.WebApp1.SetUserAgent("chrome" | "edge" | "firefox" | "lordos"), with the same check (webpage.h);
- *   - (the page's context menu, org.lordos.WebApps1.Menu, and its save dialog are webmenu.c's)
+ *     org.murrayos.WebApp1.SetColorScheme("light" | "dark"), with the same check (webscheme.h); the profile's Browser
+ *     identity, org.murrayos.WebApp1.SetUserAgent("chrome" | "edge" | "firefox" | "murrayos"), with the same check (webpage.h);
+ *   - (the page's context menu, org.murrayos.WebApps1.Menu, and its save dialog are webmenu.c's)
  * Every call is asynchronous: nothing here waits for another program. */
 #include "web.h"
 #include "webwin.h"
@@ -31,8 +31,8 @@
 #define NOTIFY_PATH  "/org/freedesktop/Notifications"
 #define PORTAL_NAME  "org.freedesktop.portal.Desktop"
 #define PORTAL_PATH  "/org/freedesktop/portal/desktop"
-#define ASK_NAME     "org.lordos.WebApps1"
-#define ASK_PATH     "/org/lordos/WebApps1"
+#define ASK_NAME     "org.murrayos.WebApps1"
+#define ASK_PATH     "/org/murrayos/WebApps1"
 #define ASK_TIMEOUT_MS (5 * 60 * 1000)          /* the person may take a while to answer the dialog */
 #define MAX_NOTES 32
 
@@ -47,7 +47,7 @@ static unsigned long long closed_tag;   /* the tag WebKit withdrew last (webpage
 static double closed_ms = -1;
 
 /* Page notifications the page or WebKit already withdrew (the chat was read, the call ended): the person may still click
- * one in LordOS's notification centre, which keeps it. WebKit has no object for it any more, so that click only brings
+ * one in MurrayOS's notification centre, which keeps it. WebKit has no object for it any more, so that click only brings
  * the app's window forward (QA of 0.8.9.6.2: a click on such a WhatsApp notification in the centre did nothing). Ids
  * only, the last GONE_NOTES; the activation token that comes with the click is kept for the one it names. */
 #define GONE_NOTES 64

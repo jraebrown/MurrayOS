@@ -64,7 +64,7 @@ static int th(const char *fmt, ...) {
     va_end(ap);
     const char *rt = getenv("XDG_RUNTIME_DIR");
     struct sockaddr_un a = { .sun_family = AF_UNIX };
-    if (!rt || (size_t)snprintf(a.sun_path, sizeof a.sun_path, "%s/lordos-test-hooks.sock", rt) >= sizeof a.sun_path) return -1;
+    if (!rt || (size_t)snprintf(a.sun_path, sizeof a.sun_path, "%s/murrayos-test-hooks.sock", rt) >= sizeof a.sun_path) return -1;
     int s = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
     if (s < 0) return -1;
     char buf[64];

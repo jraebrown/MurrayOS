@@ -6,7 +6,7 @@
 export const REFERENCES = [
   {
     // VM 116 on Proxmox VE: 8 vCPU (host CPU, Xeon Silver 4108 at 1.8 GHz), 4 GB, virtio disk, no
-    // GPU passthrough (Mesa llvmpipe); LordOS 0.8.6 in development, 2026-10-27, Full with 30 s sustained
+    // GPU passthrough (Mesa llvmpipe); MurrayOS 0.8.6 in development, 2026-10-27, Full with 30 s sustained
     id: 'vm', lordbench: 1, mode: 'full',
     results: {
       'cpu.sha256.1': { value: 165.951 }, 'cpu.sha256.n': { value: 984.265 },
@@ -24,16 +24,16 @@ export const REFERENCES = [
       'video.h264.2160': { value: 75.624 }, 'video.hevc.2160': { value: 102.252 },
       'video.enc.h264': { value: 106.12 }, 'video.enc.vp8': { value: 54.175 },
       // the layout, paint and shaping workloads, from a later Full run of the same machine (2026-10-28, no
-      // sustained or storage part; its other measurements were within 4 % of the ones above). They time LordOS's
-      // engine too, so each carries the LordOS version the run reported and is compared only with results of that
+      // sustained or storage part; its other measurements were within 4 % of the ones above). They time MurrayOS's
+      // engine too, so each carries the MurrayOS version the run reported and is compared only with results of that
       // version (perf.js ENGINE_IDS): measure them again for every release
-      'cpu.ui.1': { value: 36.9702, lordos: '0.8.5-beta' }, 'cpu.ui.n': { value: 39.9302, lordos: '0.8.5-beta' },
-      'cpu.shape.1': { value: 618.791, lordos: '0.8.5-beta' }, 'cpu.shape.n': { value: 3595.11, lordos: '0.8.5-beta' },
+      'cpu.ui.1': { value: 36.9702, murrayos: '0.8.5-beta' }, 'cpu.ui.n': { value: 39.9302, murrayos: '0.8.5-beta' },
+      'cpu.shape.1': { value: 618.791, murrayos: '0.8.5-beta' }, 'cpu.shape.n': { value: 3595.11, murrayos: '0.8.5-beta' },
     },
   },
   {
-    // Raspberry Pi 5 Model B Rev 1.1, 16 GB, a 32 GB SD card, the LordOS kernel 6.18.57-lordos.3, the fan on
-    // its header (lord-fand), GPU V3D 7.1; LordOS 0.8.5 with LordBench 1 from the 0.8.6 tree run from a
+    // Raspberry Pi 5 Model B Rev 1.1, 16 GB, a 32 GB SD card, the MurrayOS kernel 6.18.57-murrayos.3, the fan on
+    // its header (lord-fand), GPU V3D 7.1; MurrayOS 0.8.5 with LordBench 1 from the 0.8.6 tree run from a
     // terminal, 2026-10-27, Full with 180 s sustained (55.6 °C at most, no speed lost)
     id: 'pi5', lordbench: 1, mode: 'full',
     results: {
@@ -54,9 +54,9 @@ export const REFERENCES = [
       // the layout, paint and shaping workloads, from a later Full run of the same board (2026-10-30, the arm64
       // build of main from a terminal, 180 s sustained, ondemand governor, 37.0 -> 49.6 °C, 59 °C at most; a
       // second Full run without the sustained part gave the same within 0.4 %). Compared only with results of the
-      // same LordOS version (perf.js ENGINE_IDS): measure them again for every release
-      'cpu.ui.1': { value: 39.2238, lordos: '0.8.5-beta' }, 'cpu.ui.n': { value: 45.2309, lordos: '0.8.5-beta' },
-      'cpu.shape.1': { value: 628.321, lordos: '0.8.5-beta' }, 'cpu.shape.n': { value: 2514.02, lordos: '0.8.5-beta' },
+      // same MurrayOS version (perf.js ENGINE_IDS): measure them again for every release
+      'cpu.ui.1': { value: 39.2238, murrayos: '0.8.5-beta' }, 'cpu.ui.n': { value: 45.2309, murrayos: '0.8.5-beta' },
+      'cpu.shape.1': { value: 628.321, murrayos: '0.8.5-beta' }, 'cpu.shape.n': { value: 2514.02, murrayos: '0.8.5-beta' },
     },
   },
 ];

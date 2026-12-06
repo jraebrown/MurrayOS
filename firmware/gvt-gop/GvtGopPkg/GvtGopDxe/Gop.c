@@ -1,5 +1,5 @@
 /** @file
-  LordOS GVT-g GOP driver: EFI_GRAPHICS_OUTPUT_PROTOCOL over the linear
+  MurrayOS GVT-g GOP driver: EFI_GRAPHICS_OUTPUT_PROTOCOL over the linear
   framebuffer (UEFI 2.10, section 12.9).
 
   Copyright (c) 2026 iPERFEX and the LordOS contributors

@@ -13,7 +13,7 @@
  * ---- lord-vm ----
  * Started as `lord-vm --control-fd 3 [--paused] <machine dir>` (lord-server keeps the other end), or by the
  * development CLI (`lord-vm --start <dir>`). Each running lord-vm also listens on
- * $XDG_RUNTIME_DIR/lordos-vm/<id>.sock (folder 0700, socket 0600, peer uid checked), with the same messages,
+ * $XDG_RUNTIME_DIR/murrayos-vm/<id>.sock (folder 0700, socket 0600, peer uid checked), with the same messages,
  * so a restarted lord-server or the CLI can reach a machine that is already running. lord-vm exits when QEMU
  * has exited, after the last VM_STATE.
  *
@@ -42,19 +42,19 @@
  *                   comes out of it (the last 8 KB first), what's written to it goes to the guest. One at a time; a
  *                   new one replaces the old. The serial log goes on as before.
  *     VM_AGENT      the guest agent (6.17; machine.json "agent"): a = VAG_SHUTDOWN (guest-shutdown), VAG_TIMESYNC
- *                   (guest-set-time from this computer's clock), VAG_INSTALL (copies lordos-guest, the clipboard helper,
- *                   into a Linux guest through qemu-guest-agent and enables it; into a Windows guest, the LordOS guest
- *                   tools, lordos-guest-win.exe, into %ProgramFiles%\LordOS, started at every sign-in; b = 1 when Machines asks
+ *                   (guest-set-time from this computer's clock), VAG_INSTALL (copies murrayos-guest, the clipboard helper,
+ *                   into a Linux guest through qemu-guest-agent and enables it; into a Windows guest, the MurrayOS guest
+ *                   tools, murrayos-guest-win.exe, into %ProgramFiles%\MurrayOS, started at every sign-in; b = 1 when Machines asks
  *                   by itself because the tools are older than the ones shipped, said in the log), VAG_TRANSFER (the
  *                   transfer folder, 6.7.1: a Linux guest mounts it again; a Windows guest gets WinFsp: one descriptor, its
  *                   installer, which lord-server opened in the machines' image store, text = its SHA-256 (64 hex), checked
  *                   again here and in the guest with its signature, installed by msiexec as SYSTEM from a private folder),
- *                   VAG_DISC (b = 1: the LordOS Guest Tools disc into the CD drive, for a Linux guest without a usable
+ *                   VAG_DISC (b = 1: the MurrayOS Guest Tools disc into the CD drive, for a Linux guest without a usable
  *                   qemu-guest-agent; b = 0: out; see below) → VM_REPLY
  *     VM_CLIP       the host's clipboard for the guest: one descriptor, a memfd of a bytes (at most VM_CLIP_MAX); b =
  *                   VCF_TEXT: UTF-8 text; VCF_CLIPX: text, HTML and/or a PNG in AGK_CLIPX's layout (vmagent.h), checked
  *                   and sanitized again here. Sent on only when machine.json's clipboard allows to-guest and
- *                   lordos-guest said hello (as text only to a helper without "clipx"). c = 0: pushed as it is (a helper
+ *                   murrayos-guest said hello (as text only to a helper without "clipx"). c = 0: pushed as it is (a helper
  *                   without "clipreq", VAC_CLIP_LAZY unset). c = an offer's generation, d = AGF_*: the answer to the
  *                   guest's request (VM_CLIP_REQ) for that form of that offer: sent on as AGK_CLIPDATA, and only when
  *                   that request is waiting
@@ -65,7 +65,7 @@
  *                   clipboard was ignored; c = VCD_* why. lord-vm writes it in the machine's log
  *     VM_DISPLAY_SIZE a, b = the machine window's size (320..8192 × 200..8192), sent by lord-server with each VD_RESIZE.
  *                   lord-vm remembers it and passes it to a guest helper that sets its own display's size (AGK_DISPLAY,
- *                   the LordOS guest tools for Windows; again after each hello); others follow QEMU's ui_info → VM_REPLY
+ *                   the MurrayOS guest tools for Windows; again after each hello); others follow QEMU's ui_info → VM_REPLY
  *     VM_FILE       a file dropped on the machine's window, for the guest: one descriptor, a regular file lord-server
  *                   opened read-only for the person (never a path); text = its name (lord-vm makes it safe for the
  *                   guest's file systems, ag_drop_name). lord-vm copies it through qemu-guest-agent, in pieces, one file
@@ -160,7 +160,7 @@
  *                   (starting, paused); lord-server asks for the display once it has both.
  *     VM_DISPLAY_FD seq of the VM_DISPLAY; the descriptor; a = console width, b = height if known (else 0)
  *     VM_AGENT_STATE a = VAS_* (off, waiting, connected), b = VAC_* and LAG_CAP_WINDOWS (what works now), text = "version\tsystem\ttools" as
- *                   the guest reported them (untrusted, shown as text only; tools: the LordOS tools' version from their
+ *                   the guest reported them (untrusted, shown as text only; tools: the MurrayOS tools' version from their
  *                   hello, letters, digits and . - _ only, empty until they said it). Sent on each change and after VM_STATUS
  *     VM_CLIP_DATA  the guest's clipboard (machine.json allows from-guest): a sealed memfd of a bytes; b = VCF_TEXT
  *                   (UTF-8) or VCF_CLIPX (AGK_CLIPX's layout, every part already checked: UTF-8 text, sanitized HTML,
@@ -274,7 +274,7 @@
  *   it comes, and drops what would put it more than VD_AUDIO_AHEAD_MS ahead of what lord-server read, so a slow reader
  *   never adds delay and the helper never waits. a = 0: the sound is off (muted, or the machine's "sound" is off).
  *   VD_MIC a = 1 with one descriptor: the microphone's ring (aring.h, 48 kHz, 16-bit, one channel) that lord-server
- *   fills from the person's microphone, sent only while the machine's "microphone" is on, LordOS's microphone
+ *   fills from the person's microphone, sent only while the machine's "microphone" is on, MurrayOS's microphone
  *   permission allows Machines and the guest is recording. a = 0: no microphone. Whenever there is none, the guest
  *   reads silence at the real rate, so a guest that records never stalls and never hears this computer.
  *   VD_GUEST_AUDIO (helper → server) a = VDG_OUT or VDG_IN, b = 1 the guest started that stream / 0 stopped it: the
@@ -330,16 +330,16 @@ enum { VJS_RUNNING = 0, VJS_DONE, VJS_FAILED };
 /* VM_AGENT a, VM_AGENT_STATE a and b */
 /* VAG_EXTRA_OFF / VAG_EXTRA_ON: the guest tools turn off (and back on) a display of the guest that isn't on a PCI
  * adapter while the one the picture shows is (AGK_EXTRA; VAC_EXTRA, VAC_EXTRA_OFF say when each is offered) */
-/* VAG_DISC (b = 1 in, 0 out): the LordOS Guest Tools disc (6.17) for a Linux guest without a usable qemu-guest-agent:
- * lord-vm puts its own copy (/usr/lib/lordos/guest/lordos-guest-tools-<arch>.iso, opened at the start, its SHA-256 the
+/* VAG_DISC (b = 1 in, 0 out): the MurrayOS Guest Tools disc (6.17) for a Linux guest without a usable qemu-guest-agent:
+ * lord-vm puts its own copy (/usr/lib/murrayos/guest/murrayos-guest-tools-<arch>.iso, opened at the start, its SHA-256 the
  * one compiled in) in the machine's CD drive in place of what was there, and takes it out once the guest agent answers
- * (qemu-guest-agent connects or lordos-guest says hello) or when asked. Never in a machine locked for anonymity. The
+ * (qemu-guest-agent connects or murrayos-guest says hello) or when asked. Never in a machine locked for anonymity. The
  * person runs its install.sh in the guest, which asks for the password with the guest's own prompt. Refused while the drive
  * holds another disc (a live system runs from it) */
 enum { VAG_SHUTDOWN = 1, VAG_TIMESYNC, VAG_INSTALL, VAG_TRANSFER, VAG_EXTRA_OFF, VAG_EXTRA_ON, VAG_DISC };
 enum { VAS_OFF = 0, VAS_WAITING, VAS_CONNECTED };
 /* 256: LAG_CAP_WINDOWS (vmagent.h), the guest's helper does apps mode.
- * VAC_TRANSFER: the guest has the transfer folder (6.7.1) mounted (Linux: /media/<person>/LordOS; Windows: VirtioFsSvc runs);
+ * VAC_TRANSFER: the guest has the transfer folder (6.7.1) mounted (Linux: /media/<person>/MurrayOS; Windows: VirtioFsSvc runs);
  * VAC_XFER_SETUP: a Windows guest that can have it once WinFsp is installed (VAG_TRANSFER);
  * VAC_CLIP_NOTOOL: the guest's helper is there but its clipboard can't work: the guest has no clipboard tool (the hello
  * said "noclip": a Linux guest without xclip or wl-clipboard). VAC_CLIPBOARD is set only when the hello says "clipboard";
@@ -351,14 +351,14 @@ enum { VAS_OFF = 0, VAS_WAITING, VAS_CONNECTED };
  * VAC_SHELL: the tools said "shell": the agent's shell (VM_SHELL, 6.18); VAC_LINKS, VAC_NOTIFY: they said "links",
  * "notify" and machine.json allows them: links and notifications from the guest (VM_GUEST_NOTE, 6.12);
  * VAC_EVENTLOG: a Windows guest's event logs come through qemu-guest-agent (6.19);
- * VAC_TOOLS_DISC: the LordOS Guest Tools disc is in the machine's drive (VAG_DISC), waiting for the guest agent;
- * VAC_SEND: the tools said "send" and machine.json takes files from the guest: "Send to LordOS" lands in its quarantine
+ * VAC_TOOLS_DISC: the MurrayOS Guest Tools disc is in the machine's drive (VAG_DISC), waiting for the guest agent;
+ * VAC_SEND: the tools said "send" and machine.json takes files from the guest: "Send to MurrayOS" lands in its quarantine
  * folder (VM_RECV_OFFER, 6.21);
- * VAC_OLD_LORDOS: the tools (11) said "oldlordos": the guest runs a LordOS older than apps mode needs (AG_APPS_LORDOS) */
+ * VAC_OLD_MURRAYOS: the tools (11) said "oldmurrayos": the guest runs a MurrayOS older than apps mode needs (AG_APPS_MURRAYOS) */
 enum { VAC_SHUTDOWN = 1, VAC_TIME = 2, VAC_EXEC = 4, VAC_FILES = 8, VAC_JOURNAL = 16, VAC_CLIPBOARD = 32, VAC_AWAKE = 64, VAC_DISPLAY = 128,
        VAC_TRANSFER = 512, VAC_XFER_SETUP = 1024, VAC_CLIP_NOTOOL = 2048, VAC_CLIP_LAZY = 4096, VAC_OPEN = 8192,
        VAC_PLACE = 16384, VAC_EXTRA = 32768, VAC_EXTRA_OFF = 65536, VAC_SHELL = 131072, VAC_LINKS = 262144, VAC_NOTIFY = 524288,
-       VAC_EVENTLOG = 1048576, VAC_TOOLS_DISC = 2097152, VAC_SEND = 4194304, VAC_OLD_LORDOS = 8388608,
+       VAC_EVENTLOG = 1048576, VAC_TOOLS_DISC = 2097152, VAC_SEND = 4194304, VAC_OLD_MURRAYOS = 8388608,
        VAC_ALL = 16777215 };
 /* how long a VM_FILE with a = 1 waits for the guest tools' AGK_OPENED after the copy (a program may ask for consent) */
 #define AG_OPEN_WAIT_MS 120000
@@ -709,7 +709,7 @@ static inline size_t vd_mic_owed(long long t0_ms, long long now_ms, uint64_t *gi
 
 /* lord-server: the picture for VD_SIZE, sealed so the helper can't shrink it under lord-server's mapping */
 static inline int vm_picture_memfd(size_t len) {
-    int fd = (int)syscall(SYS_memfd_create, "lordos-vmdisplay", 3u /* MFD_CLOEXEC | MFD_ALLOW_SEALING */);
+    int fd = (int)syscall(SYS_memfd_create, "murrayos-vmdisplay", 3u /* MFD_CLOEXEC | MFD_ALLOW_SEALING */);
     if (fd < 0) return -1;
     if (ftruncate(fd, (off_t)len) || fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL)) { close(fd); return -1; }
     return fd;

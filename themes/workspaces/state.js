@@ -3,7 +3,7 @@
 // many, which one shows, their names) are the SDK's (sdk/desktops.js), so the Overview, Settings and session restore
 // keep working as in the other themes.
 import { createStore, settings, desktopList, desktopNames, activeDesktop, renameDesktop, addDesktopAndShow, wm, launchApp, windows, getApp, launcherIdOf,
-  switchDesktop } from '@lordos/sdk';
+  switchDesktop } from '@murrayos/sdk';
 import { wsPrefs, metaFromSaved, savedFromMeta, wsPatch, freshActivity, cleanActivity, togglePin, newGroup, groupOfWindow, groupPlan, groupApps,
   MAX_GROUPS } from './model/activities.js';
 

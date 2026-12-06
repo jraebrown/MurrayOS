@@ -25,7 +25,7 @@
   "imager.verifiedImage": "イメージは署名済みの SHA-256 と一致しています",
   "imager.written": "書き込みと検証が完了しました",
   "install.chownWarning": "警告: ファイルの所有者を変更できませんでした",
-  "install.done": "LordOS を {dev} にインストールしました",
+  "install.done": "MurrayOS を {dev} にインストールしました",
   "install.homedirsWarning": "警告: ユーザーのフォルダーを作成できませんでした",
   "install.installingTo": "{dev} にインストールしています",
   "install.rebooting": "再起動しています",
@@ -35,14 +35,14 @@
   "lang.installed": {
     "other": "「{lang}」用に {count} 個のパッケージをインストールしました"
   },
-  "lang.noDebianPackages": "「{lang}」用の Debian パッケージはありません: 地域と LordOS のテキストのみです",
+  "lang.noDebianPackages": "「{lang}」用の Debian パッケージはありません: 地域と MurrayOS のテキストのみです",
   "lang.package": "パッケージ: {name}",
   "locale.generated": "地域 {name} をインストールしました",
   "locale.systemSet": "システムの地域: {name}",
-  "net.alreadyLordos": "{name} はすでに LordOS で管理されています",
+  "net.alreadyMurrayos": "{name} はすでに MurrayOS で管理されています",
   "net.configured": "{name}: {method}",
   "net.down": "{name} をオフにしました",
-  "net.managed": "{name} は LordOS で管理されるようになりました",
+  "net.managed": "{name} は MurrayOS で管理されるようになりました",
   "net.otherSession": "ネットワークは別のセッションで管理されています",
   "net.restoreSystem": "ネットワークはシステムで管理されています",
   "net.restored": {
@@ -131,7 +131,7 @@
   "vpn.imported": "VPN を読み込みました",
   "vpn.saved": "保存しました",
   "wg.ignoredLines": {
-    "other": "{count} 行を無視しました (PostUp、PreDown、Table…): LordOS はコマンドを実行しません"
+    "other": "{count} 行を無視しました (PostUp、PreDown、Table…): MurrayOS はコマンドを実行しません"
   },
   "wifi.connecting": "{ssid} に接続しています…",
   "wifi.disconnected": "切断しました",
@@ -141,7 +141,7 @@
   "install.free.rollingBack": "パーティションテーブルを元に戻しています",
   "install.free.rolledBack": "パーティションテーブルは元の状態です",
   "install.free.rollbackFailed": "パーティションテーブルを元に戻せませんでした: コピーが {path} にあります。再起動しないでください: 先に保存してください",
-  "install.manual.installing": "選択したパーティションで LordOS を {dev} にインストールしています",
+  "install.manual.installing": "選択したパーティションで MurrayOS を {dev} にインストールしています",
   "install.manual.tableKept": "パーティションの削除後にインストールが停止しました: その領域はすでに書き込まれている可能性があるため、新しいテーブルはそのまま残します。ほかのパーティションには変更はありません",
   "install.creatingAccount": "アカウント {user} を作成しています",
   "install.accountDone": "アカウントの準備ができました",

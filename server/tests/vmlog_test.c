@@ -148,7 +148,7 @@ static void qemu_3d_abort(void) {
  * off, 2 restart), whether tools that say were there, how long it ran */
 static void qemu_3d_end(void) {
     const long long up = 5LL * 60 * 1000, early = 10000;
-    /* a stop asked from LordOS: a shutdown, whatever else, even right after the start */
+    /* a stop asked from MurrayOS: a shutdown, whatever else, even right after the start */
     CHECK(vmlog_3d_abort_end(1, 0, 0, up) == VMLOG_3D_SHUTDOWN, "asked, no tools");
     CHECK(vmlog_3d_abort_end(1, 2, 1, up) == VMLOG_3D_SHUTDOWN, "asked wins over the guest's restart");
     CHECK(vmlog_3d_abort_end(1, 0, 0, 0) == VMLOG_3D_SHUTDOWN, "asked before it ran");

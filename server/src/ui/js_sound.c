@@ -170,7 +170,7 @@ static JSValue f_play(JSContext *c, JSValueConst this_val, int argc, JSValueCons
 }
 
 /* lord.sound.scheme(name, [[freq, ms], …]): a theme's sound for "startup", "notify", "error" or "emptyTrash" as plain
- * notes (snd_set_scheme checks them); an empty list or null puts LordOS's back. Numbers only: no file is read. */
+ * notes (snd_set_scheme checks them); an empty list or null puts MurrayOS's back. Numbers only: no file is read. */
 static JSValue f_scheme(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val;
     if (argc < 1) return JS_FALSE;

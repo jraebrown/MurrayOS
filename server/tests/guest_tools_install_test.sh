@@ -1,8 +1,8 @@
 #!/bin/sh
-# guest_tools_install_test.sh — tools/guest/install.sh, the LordOS Guest Tools disc's installer (docs/VIRTUALIZATION.md
+# guest_tools_install_test.sh — tools/guest/install.sh, the MurrayOS Guest Tools disc's installer (docs/VIRTUALIZATION.md
 # 6.17): what it chooses on each kind of Linux, with `install.sh --plan` (it changes nothing then) over stand-in
 # programs in PATH and fake system trees (--sysroot): the package manager (apt-get, dnf, yum, zypper, pacman, apk, in
-# that order; none), the init system (systemd, OpenRC, none), the processor, LordOS (no clipboard tools: lord-server is
+# that order; none), the init system (systemd, OpenRC, none), the processor, MurrayOS (no clipboard tools: lord-server is
 # the clipboard), and how it asks for the password (already root; pkexec only with a desktop and a polkit agent running;
 # sudo; doas; su). Also: a disc mounted under a folder with an unusual name is refused, and --sysroot without --plan.
 # The real installs ran in a Debian 13 chroot and in guests (docs/VIRTUALIZATION.md, "Checked"). Run from server/ by
@@ -43,14 +43,14 @@ case_() {
     R="$T/root-$name"; mkdir -p "$R"
     case $kind in
         systemd) mkdir -p "$R/run/systemd/system" ;;
-        lordos) mkdir -p "$R/run/systemd/system" "$R/usr/bin"; : > "$R/usr/bin/lord-server"; chmod 755 "$R/usr/bin/lord-server" ;;
+        murrayos) mkdir -p "$R/run/systemd/system" "$R/usr/bin"; : > "$R/usr/bin/lord-server"; chmod 755 "$R/usr/bin/lord-server" ;;
     esac
     out=$(env -i PATH="$T/bin-$name" "$@" "$T/bin-$name/sh" "$S" --plan --sysroot "$R" 2>&1) || { echo "FAIL $name: exited with $? ($out)"; fails=$((fails + 1)); return; }
     for kv in $want; do
         printf '%s\n' "$out" | grep -qx "$kv" || { echo "FAIL $name: no '$kv' in:"; printf '%s\n' "$out" | sed 's/^/    /'; fails=$((fails + 1)); return; }
     done
 }
-case_ debian "apt-get sudo" systemd "arch=amd64 pm=apt-get packages=qemu-guest-agent init=systemd lordos=0 escalate=sudo"
+case_ debian "apt-get sudo" systemd "arch=amd64 pm=apt-get packages=qemu-guest-agent init=systemd murrayos=0 escalate=sudo"
 case_ apt-first "dnf apt-get zypper sudo" systemd "pm=apt-get"
 case_ fedora-agent "dnf pkexec sudo ps=gnome-shell" systemd "pm=dnf escalate=pkexec" WAYLAND_DISPLAY=wayland-0
 case_ fedora-kde "dnf pkexec sudo ps=polkit-kde-auth" systemd "escalate=pkexec" DISPLAY=:0
@@ -61,7 +61,7 @@ case_ opensuse "zypper sudo" systemd "pm=zypper"
 case_ arch "pacman sudo" systemd "pm=pacman"
 case_ alpine "apk doas rc-update rc-service" none "pm=apk init=openrc escalate=doas"
 case_ bare "" none "pm=none init=none escalate=su"
-case_ lordos "apt-get sudo" lordos "lordos=1 clip=none pm=apt-get"
+case_ murrayos "apt-get sudo" murrayos "murrayos=1 clip=none pm=apt-get"
 case_ arm64 "apt-get sudo uname=aarch64" systemd "arch=arm64"
 case_ riscv "apt-get sudo uname=riscv64" systemd "arch=unknown"
 case_ root "apt-get sudo pkexec id=0" systemd "escalate=root"

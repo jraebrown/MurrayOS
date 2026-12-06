@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# upscale-wallpapers.py — 4K and Full HD versions of LordOS's own wallpapers that exist only at 1672×941 (Signature, Lumo,
-# Cosmos), made with LordOS's own lord-upscale (Real-ESRGAN x4plus on ncnn; docs/AI.md "Image"), never the prebuilt
+# upscale-wallpapers.py — 4K and Full HD versions of MurrayOS's own wallpapers that exist only at 1672×941 (Signature, Lumo,
+# Cosmos), made with MurrayOS's own lord-upscale (Real-ESRGAN x4plus on ncnn; docs/AI.md "Image"), never the prebuilt
 # realesrgan-ncnn-vulkan program. assets/wallpapers/README.md, "Higher resolutions".
 #
 #   python3 -I tools/upscale/upscale-wallpapers.py upscale <models folder> <work folder> [cpu]
@@ -8,16 +8,16 @@
 #       overlap by 24 pixels, each enlarged 4× whole by lord-upscale (a piece stays under the helper's 3840 × 2160 area
 #       cap, so nothing is scaled down inside it), the pieces joined back (each keeps its own inside half of every
 #       overlap), then the 6688 × 3764 picture brought to exactly 3840 × 2160 (Lanczos, centre crop of a pixel or two):
-#       <work>/originals/<category>/lordos-<name>.png, which tools/gen-wallpapers.mjs takes as originals.
+#       <work>/originals/<category>/murrayos-<name>.png, which tools/gen-wallpapers.mjs takes as originals.
 #   CATALOG_OUT=<work>/catalog node tools/gen-wallpapers.mjs <work>/originals
 #       the bundled 1920 × 1080 bases and thumbnails, and the catalog twins' files (ENCODE.twin)
 #   python3 -I tools/upscale/upscale-wallpapers.py catalog <work>/catalog <catalog.json> [<catalog.json> …]
 #       adds (or replaces) each twin's item in the catalogs given (assets/wallpapers/motion.json and the
-#       LordOS-wallpapers repository's catalog.json), with every file's size and SHA-256; next to motion.json, each
+#       MurrayOS-wallpapers repository's catalog.json), with every file's size and SHA-256; next to motion.json, each
 #       twin's 320 × 180 thumbnail in motion/<id>.thumb.jpg (the gallery and build/wallpaper-admin-test need it)
 #
 # Needs server/build/upscale-run and server/build/lord-upscale (tools/upscale/fetch-ncnn.sh; make -C server), the
-# models (tools/upscale/build-model-debs.sh's work folder, or /usr/share/lordos/ai/esrgan), Pillow and NumPy.
+# models (tools/upscale/build-model-debs.sh's work folder, or /usr/share/murrayos/ai/esrgan), Pillow and NumPy.
 import hashlib
 import json
 import os
@@ -91,7 +91,7 @@ def upscale(models, work, device):
             rgb = np.asarray(Image.open(src).convert('RGB'))
             print(f'{e["id"]}: {rgb.shape[1]}x{rgb.shape[0]}')
             big = enlarge(run, helper, models, rgb, device, t)
-            dst = os.path.join(work, 'originals', e['category'], f'lordos-{e["id"]}.png')
+            dst = os.path.join(work, 'originals', e['category'], f'murrayos-{e["id"]}.png')
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             cover(big).save(dst, optimize=False, compress_level=6)
             print(f'  → {dst}')
@@ -113,11 +113,11 @@ def catalog(cat_out, targets):
                     raise SystemExit(f'{f}: {got}, not {w}x{h}')
                 variants.append({'name': f'{name}.jpeg', 'codec': 'jpeg', 'w': w, 'h': h, 'fps': 0.0, 'seconds': 0.0,
                                  'file': f'stills/{sec}/{id_}/{name}.jpg', 'size': len(b), 'sha256': hashlib.sha256(b).hexdigest()})
-            items.append({'id': id_, 'section': sec, 'name': NAMES.get(id_, id_), 'author': 'iPERFEX, LordOS (AI-generated)',
+            items.append({'id': id_, 'section': sec, 'name': NAMES.get(id_, id_), 'author': 'iPERFEX, MurrayOS (AI-generated)',
                           'license': 'MIT', 'licenseUrl': 'https://opensource.org/license/mit', 'source': 'https://lordos.org',
                           'variants': variants})
     for t in targets:
-        if os.path.basename(t) == 'motion.json':          # LordOS's copy: the gallery's thumbnails ship next to it
+        if os.path.basename(t) == 'motion.json':          # MurrayOS's copy: the gallery's thumbnails ship next to it
             for it in items:
                 src = os.path.join(cat_out, 'stills', it['section'], it['id'], 'thumb.jpg')
                 with open(src, 'rb') as a, open(os.path.join(os.path.dirname(t), 'motion', f'{it["id"]}.thumb.jpg'), 'wb') as b:

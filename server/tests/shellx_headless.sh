@@ -17,21 +17,21 @@ THEME=../themes/default/theme.bundle.js
 [ -x build/lord-server ] && [ -x build/shellx-client ] && [ -f "$THEME" ] || { echo "needs build/lord-server, build/shellx-client and $THEME"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lsx.XXXXXX") || exit 1
 trap 'kill $P 2>/dev/null; [ -n "$KEEP" ] || rm -rf "$D"' EXIT
-mkdir -p "$D/home/.config/lordos/wl-sessions"
-chmod 700 "$D" "$D/home/.config/lordos/wl-sessions"
-printf '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en"}\n' >"$D/home/.config/lordos/settings.json"
+mkdir -p "$D/home/.config/murrayos/wl-sessions"
+chmod 700 "$D" "$D/home/.config/murrayos/wl-sessions"
+printf '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en"}\n' >"$D/home/.config/murrayos/settings.json"
 # sessions saved before: one of this client (by the program lord-server checks it runs) and one of another program
 ME="program:$(realpath build/shellx-client)"
 A=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa B=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 {
-    echo "lordos-wl-sessions 1"
+    echo "murrayos-wl-sessions 1"
     echo "S $A 1 $ME"
     echo "T 333 222 400 300 0 main"
     echo "T 100 100 400 300 0 drag-main"
     echo "S $B 1 program:/usr/bin/another-app"
     echo "T 50 50 300 200 0 main"
-} >"$D/home/.config/lordos/wl-sessions/sessions"
-chmod 600 "$D/home/.config/lordos/wl-sessions/sessions"
+} >"$D/home/.config/murrayos/wl-sessions/sessions"
+chmod 600 "$D/home/.config/murrayos/wl-sessions/sessions"
 { cat "$THEME"; cat <<'EOF'
 ;(() => {
   const orig = globalThis.__lordWayland;
@@ -43,7 +43,7 @@ chmod 600 "$D/home/.config/lordos/wl-sessions/sessions"
 })();
 EOF
 } >"$D/theme.js"
-env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 \
     ./build/lord-server --headless 1280x800 --theme "$D/theme.js" --timeout 180 >"$D/server.log" 2>&1 &
 P=$!
@@ -53,10 +53,10 @@ while [ $i -lt 120 ] && [ -z "$S" ]; do
     S=$(ls "$D" 2>/dev/null | grep '^wayland-[0-9]*$' | head -1)
     i=$((i + 1))
 done
-[ -n "$S" ] || { echo "lord-server made no Wayland socket"; tail -20 "$D/home/.cache/lordos/compositor.log" 2>/dev/null; exit 1; }
+[ -n "$S" ] || { echo "lord-server made no Wayland socket"; tail -20 "$D/home/.cache/murrayos/compositor.log" 2>/dev/null; exit 1; }
 sleep 2                                     # the theme is up
-LOG="$D/home/.cache/lordos/shell.log"
-FILE="$D/home/.config/lordos/wl-sessions/sessions"
+LOG="$D/home/.cache/murrayos/shell.log"
+FILE="$D/home/.config/murrayos/wl-sessions/sessions"
 R=0
 fail() { echo "FAIL $*"; R=1; }
 want() { [ -z "$SHELLX_ONLY" ] || printf ',%s,' "$SHELLX_ONLY" | grep -q ",$1,"; }
@@ -129,7 +129,7 @@ if [ -n "$SHELLX_DRAG" ] && want drag; then
         while [ $i -lt 40 ] && ! grep -q ready "$D/drag.out"; do sleep 0.25; i=$((i + 1)); done
         sleep 1
         # the main window is at 100,100 (400 x 300): pressed in it, dragged out, back over it, and let go far away
-        sudo -n python3 -I "$PWD/tests/shellx_inject.py" "$D/lordos/remote.sock" move:200,150 down:200,150 move:260,180 move:500,400 \
+        sudo -n python3 -I "$PWD/tests/shellx_inject.py" "$D/murrayos/remote.sock" move:200,150 down:200,150 move:260,180 move:500,400 \
             move:700,500 move:300,200 move:250,180 move:800,500 move:900,600 up:900,600 >"$D/inject.out" 2>&1 || fail "drag: the injector: $(cat "$D/inject.out")"
         wait $C || fail "drag: the client"
         sed 's/^/drag: /' "$D/drag.out"
@@ -141,5 +141,5 @@ if [ -n "$SHELLX_DRAG" ] && want drag; then
         echo "drag: skipped the pointer part: needs root (sudo -n) for the session's remote.sock"
     fi
 fi
-kill -0 $P 2>/dev/null || { echo "lord-server is gone"; tail -20 "$D/home/.cache/lordos/compositor.log" 2>/dev/null; R=1; }
+kill -0 $P 2>/dev/null || { echo "lord-server is gone"; tail -20 "$D/home/.cache/murrayos/compositor.log" 2>/dev/null; R=1; }
 exit $R

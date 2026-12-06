@@ -69,7 +69,7 @@ try {
     const out = await esbuild.build({
       entryPoints: [path.join(here, 'runtime_props_scene.mjs')], bundle: true, write: false, format: 'esm',
       platform: 'node', target: 'es2022', nodePaths, logLevel: 'error',
-      alias: { '@lordos/runtime': runtime }, define: { 'process.env.NODE_ENV': '"production"' },
+      alias: { '@murrayos/runtime': runtime }, define: { 'process.env.NODE_ENV': '"production"' },
       banner: { js: MOCK }, plugins: [variant(off)],
     });
     files[off ? 'off' : 'on'] = path.join(dir, off ? 'off.mjs' : 'on.mjs');

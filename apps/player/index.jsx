@@ -8,7 +8,7 @@ import {
   View, Text, Image, MediaView, ScrollView, SidebarItem, SectionTitle, Hairline, EmptyState, ToolbarButton, useTheme, useAppWindow, useKeyboard,
   useStore, useWindowState, wm, typeScale, t as tr, errorText, media, usePlayer, nowPlaying, mediaFormatTime, useThumb, fs, addListener, direction, useFilesDrop, FilesDropHint, dropCount,
   useSidebar, SidebarToggle, SidebarOverlay, SkinRegion, useSkinned, commandBar, pickCommand, listPane, pickItem,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { StreamsView } from './streams.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { library, scan, albumsOf, artistsOf, parseSrt, mediaIn, AUDIO, VIDEO } from './library.js';

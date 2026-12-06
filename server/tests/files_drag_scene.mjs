@@ -6,7 +6,7 @@
 // files_drag_scene_lord.js). Prints "ok <name>" or "FAIL <name> <detail>".
 import { fsCalls } from './files_drag_scene_lord.js';
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { AppWindowContext } from '../../sdk/components.jsx';
 import Files from '../../apps/files/index.jsx';
 

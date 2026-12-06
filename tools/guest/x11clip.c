@@ -1,4 +1,4 @@
-/* x11clip.c — the X CLIPBOARD's owner for lordos-guest (see x11clip.h). The few requests it needs, written by hand:
+/* x11clip.c — the X CLIPBOARD's owner for murrayos-guest (see x11clip.h). The few requests it needs, written by hand:
  * InternAtom, CreateWindow (InputOnly), SetSelectionOwner, ChangeProperty, ChangeWindowAttributes (PropertyChange on a
  * reader's window, for INCR) and SendEvent (SelectionNotify). Everything the server sends is read in 32-byte units
  * (plus a reply's extra length) and checked against what's buffered before use. */
@@ -210,7 +210,7 @@ int xc_open(void) {
     long long end = mono() + 3000;
     if (send_all(h, 12) || (auth && (send_all(name, 20) || send_all(ck, 16))) || wait_in(8, end)) { xc_close(); return -1; }
     size_t more = (size_t)r16(in + 6) * 4;
-    if (in[0] != 1 || wait_in(8 + more, end) || more < 32) { fprintf(stderr, "lordos-guest: the X display refused the connection\n"); xc_close(); return -1; }
+    if (in[0] != 1 || wait_in(8 + more, end) || more < 32) { fprintf(stderr, "murrayos-guest: the X display refused the connection\n"); xc_close(); return -1; }
     const uint8_t *s = in + 8;
     uint32_t base = r32(s + 4), mask = r32(s + 8);
     uint16_t vlen = r16(s + 16), mreq = r16(s + 18);
@@ -228,7 +228,7 @@ int xc_open(void) {
     w16(cw + 12, 0); w16(cw + 14, 0); w16(cw + 16, 1); w16(cw + 18, 1); w16(cw + 20, 0); w16(cw + 22, 2 /* InputOnly */);
     w32(cw + 24, 0); w32(cw + 28, 0);
     if (request(cw, 32, NULL, 0)) { xc_close(); return -1; }
-    fprintf(stderr, "lordos-guest: the host's clipboard on demand through the X display %s\n", disp);
+    fprintf(stderr, "murrayos-guest: the host's clipboard on demand through the X display %s\n", disp);
     return 0;
 }
 
@@ -335,7 +335,7 @@ int xc_own(uint8_t forms) {
 int xc_read(void) {
     if (xfd < 0) return -1;
     ssize_t r = recv(xfd, in + in_n, sizeof in - in_n, MSG_DONTWAIT);
-    if (r == 0 || (r < 0 && errno != EAGAIN && errno != EINTR)) { fprintf(stderr, "lordos-guest: the X display went away\n"); xc_close(); return -1; }
+    if (r == 0 || (r < 0 && errno != EAGAIN && errno != EINTR)) { fprintf(stderr, "murrayos-guest: the X display went away\n"); xc_close(); return -1; }
     if (r > 0) in_n += (size_t)r;
     while (in_n >= 32) {
         size_t len = 32 + (in[0] == 1 ? (size_t)r32(in + 4) * 4 : 0);

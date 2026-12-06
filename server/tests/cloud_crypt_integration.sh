@@ -48,7 +48,7 @@ sleep 1
 
 mkfifo "$T/in" "$T/out"
 ASSETS=$(cd "$(dirname "$0")/../../assets" 2>/dev/null && pwd)
-env -i HOME="$H" XDG_RUNTIME_DIR="$R" PATH=/usr/bin:/bin LORDOS_CLOUD_RCLONE="$RC" LORDOS_ASSETS="$ASSETS" "$B/cloud-harness" <"$T/in" >"$T/out" 2>>"$T/harness.log" &
+env -i HOME="$H" XDG_RUNTIME_DIR="$R" PATH=/usr/bin:/bin MURRAYOS_CLOUD_RCLONE="$RC" MURRAYOS_ASSETS="$ASSETS" "$B/cloud-harness" <"$T/in" >"$T/out" 2>>"$T/harness.log" &
 HP=$!
 exec 3>"$T/in" 4<"$T/out"
 cmd() { echo "$*" >&3; while IFS= read -r L <&4; do case $L in '{"opened"'*) continue ;; esac; break; done; printf '%s' "$L"; }
@@ -84,7 +84,7 @@ check "the kit is 0600" test "$(stat -c %a "$T/kit.txt")" = 600
 KEY=$(sed -n 's/^Password: //p' "$T/kit.txt")
 SALT=$(sed -n 's/^Salt: //p' "$T/kit.txt")
 check "the kit has the made key (13 groups) and a salt" sh -c 'printf "%s" "$1" | grep -Eq "^([0-9A-HJKMNP-TV-Z]{4}-){12}[0-9A-HJKMNP-TV-Z]{4}$" && [ -n "$2" ] && [ "$2" != "-" ]' x "$KEY" "$SALT"
-check "the kit names the folder and has rclone's command" sh -c "grep -q '\"Private\"' '$T/kit.txt' && grep -qF \"rclone config create lordos-crypt crypt 'remote=provider:Encrypted'\" '$T/kit.txt'"
+check "the kit names the folder and has rclone's command" sh -c "grep -q '\"Private\"' '$T/kit.txt' && grep -qF \"rclone config create murrayos-crypt crypt 'remote=provider:Encrypted'\" '$T/kit.txt'"
 check "no folder made on the server before the account" test ! -e "$S/Encrypted"
 r=$(cmd addcrypt Work)
 check "the name of another account: cloud.nameTaken" has "$r" 'cloud.nameTaken'
@@ -109,11 +109,11 @@ check "no plain name on the server" sh -c "! find '$S/Encrypted' | grep -Eq 'sec
 check "no plain content on the server" sh -c "! grep -rq TOPSECRET '$S/Encrypted'"
 check "every file there starts with rclone crypt's header" sh -c "for f in \$(find '$S/Encrypted' -type f); do [ \"\$(head -c 6 \"\$f\")\" = RCLONE ] || exit 1; done"
 check "read back through the mount" grep -q TOPSECRET "$H/Cloud/Private/Taxes 2026/secret-note.txt"
-check "rclone.conf has the folder but not its key" sh -c "grep -q 'remote = $ID:Encrypted' '$H/.config/lordos/cloud/rclone.conf' && ! grep -Eq '^password|$KEY' '$H/.config/lordos/cloud/rclone.conf'"
-check "nothing under ~/.config/lordos/cloud has the key" sh -c "! grep -rq -- '$KEY' '$H/.config/lordos/cloud'"
+check "rclone.conf has the folder but not its key" sh -c "grep -q 'remote = $ID:Encrypted' '$H/.config/murrayos/cloud/rclone.conf' && ! grep -Eq '^password|$KEY' '$H/.config/murrayos/cloud/rclone.conf'"
+check "nothing under ~/.config/murrayos/cloud has the key" sh -c "! grep -rq -- '$KEY' '$H/.config/murrayos/cloud'"
 r=$(cmd secret "$CID")
 check "the keyring item has the key, obscured by rclone" sh -c 'case "$1" in *"\"password\":"*) case "$1" in *"$2"*) exit 1;; esac; exit 0;; esac; exit 1' x "$r" "$KEY"
-RP=$(pgrep -u "$(id -u)" -f "rcd --rc-addr unix://$R/lordos/cloud/rc.sock" | head -1)
+RP=$(pgrep -u "$(id -u)" -f "rcd --rc-addr unix://$R/murrayos/cloud/rc.sock" | head -1)
 check "the key is not on rclone's command line or in its environment" sh -c "[ -n '$RP' ] && ! tr '\\0' ' ' </proc/$RP/cmdline | grep -q -- '$KEY' && ! tr '\\0' ' ' </proc/$RP/environ | grep -Eq -- '$KEY|RCLONE_CRYPT'"
 r=$(cmd state)
 check "an encrypted folder offers no links" sh -c 'echo "$1" | grep -q "\"name\":\"Private\".*\"cryptNames\":\"standard\",\"cryptEncoding\":\"base64\",\"linksSupported\":false"' x "$r"
@@ -129,16 +129,16 @@ PC=$T/plain.conf
 RCLONE_CONFIG=$PC "$RC" config create provider webdav url="http://127.0.0.1:$PORT" vendor=other user=dav pass=davpass --obscure >/dev/null 2>&1
 LINE=$(sed -n 's/^  rclone config create /config create /p' "$T/kit.txt")
 ( eval "set -- $LINE"; RCLONE_CONFIG=$PC "$RC" "$@" >/dev/null 2>&1 )
-r=$(RCLONE_CONFIG=$PC "$RC" cat "lordos-crypt:Taxes 2026/secret-note.txt" 2>&1)
+r=$(RCLONE_CONFIG=$PC "$RC" cat "murrayos-crypt:Taxes 2026/secret-note.txt" 2>&1)
 check "plain rclone opens the folder with the kit's command" has "$r" 'TOPSECRET-MARKER'
 r=$(cmd kit "$CID" "$T/kit2.txt" {})
 check "a kit for an existing encrypted folder" has "$r" '"ok":true'
-check "it has rclone.conf's section with the obscured key, not the key" sh -c "grep -q '^\\[lordos-crypt\\]' '$T/kit2.txt' && grep -q '^password = ' '$T/kit2.txt' && ! grep -q -- '$KEY' '$T/kit2.txt' && grep -q 'rclone reveal' '$T/kit2.txt'"
+check "it has rclone.conf's section with the obscured key, not the key" sh -c "grep -q '^\\[murrayos-crypt\\]' '$T/kit2.txt' && grep -q '^password = ' '$T/kit2.txt' && ! grep -q -- '$KEY' '$T/kit2.txt' && grep -q 'rclone reveal' '$T/kit2.txt'"
 PC2=$T/plain2.conf
 sed -n '/^\[provider\]/,/^$/p' "$PC" >"$PC2"
 printf '\n' >>"$PC2"
-sed -n '/^\[lordos-crypt\]/,/^$/p' "$T/kit2.txt" >>"$PC2"
-r=$(RCLONE_CONFIG=$PC2 "$RC" cat "lordos-crypt:Taxes 2026/secret-note.txt" 2>&1)
+sed -n '/^\[murrayos-crypt\]/,/^$/p' "$T/kit2.txt" >>"$PC2"
+r=$(RCLONE_CONFIG=$PC2 "$RC" cat "murrayos-crypt:Taxes 2026/secret-note.txt" 2>&1)
 check "plain rclone opens it with that section pasted into rclone.conf" has "$r" 'TOPSECRET-MARKER'
 r=$(cmd kit "$CID" "$H/Cloud/Work/kit.txt" {})
 r=$(cmd state)
@@ -196,7 +196,7 @@ sleep 1
 HB=$T/homeB RB=$T/runB
 mkdir -p "$HB" "$RB"; chmod 700 "$RB"
 mkfifo "$T/inB" "$T/outB"
-env -i HOME="$HB" XDG_RUNTIME_DIR="$RB" PATH=/usr/bin:/bin LORDOS_CLOUD_RCLONE="$RC" LORDOS_ASSETS="$ASSETS" "$B/cloud-harness" <"$T/inB" >"$T/outB" 2>>"$T/harnessB.log" &
+env -i HOME="$HB" XDG_RUNTIME_DIR="$RB" PATH=/usr/bin:/bin MURRAYOS_CLOUD_RCLONE="$RC" MURRAYOS_ASSETS="$ASSETS" "$B/cloud-harness" <"$T/inB" >"$T/outB" 2>>"$T/harnessB.log" &
 HP=$!
 exec 3>"$T/inB" 4<"$T/outB"
 H=$HB
@@ -215,7 +215,7 @@ KID=$(idof "$r")
 check "B: imported: $KID" test -n "$KID"
 sleep 3
 check "B: machine A's files read back" grep -q TOPSECRET "$HB/Cloud/Private/Taxes 2026/secret-note.txt"
-check "B: the key only in the keyring item, no file of ~/.config/lordos/cloud has it" sh -c "! grep -rq -- '$KEY' '$HB/.config/lordos/cloud'"
+check "B: the key only in the keyring item, no file of ~/.config/murrayos/cloud has it" sh -c "! grep -rq -- '$KEY' '$HB/.config/murrayos/cloud'"
 r=$(cmd secret "$KID")
 check "B: the keyring item has the key, obscured by rclone" sh -c 'case "$1" in *"\"password\":"*) case "$1" in *"$2"*) exit 1;; esac; exit 0;; esac; exit 1' x "$r" "$KEY"
 r=$(cmd kitdelete)
@@ -243,7 +243,7 @@ check "B: no account and no keyring item for it" sh -c 'case "$1" in *"\"name\":
 check "B: no folder for it" test ! -e "$HB/Cloud/WrongKey"
 
 # hostile kits are refused, never run
-printf 'LordOS Cloud \342\200\224 x: "X"\n  rclone config create lordos-crypt crypt remote=provider:E$(touch %s/pwned) filename_encryption=standard password=x --obscure\n' "$T" >"$HB/evil.txt"
+printf 'MurrayOS Cloud \342\200\224 x: "X"\n  rclone config create murrayos-crypt crypt remote=provider:E$(touch %s/pwned) filename_encryption=standard password=x --obscure\n' "$T" >"$HB/evil.txt"
 r=$(cmd kitload "$HB/evil.txt")
 check "B: a kit with \$( ) outside quotes: cloud.kitBad, nothing run" sh -c "case \"\$1\" in *cloud.kitBad*) [ ! -e '$T/pwned' ];; *) exit 1;; esac" x "$r"
 head -c 20000 /dev/zero | tr '\0' 'a' >"$HB/huge.txt"

@@ -2,7 +2,7 @@
 #include <malloc.h>
 #include <sys/mman.h>
 /*
- * lord-server — servidor gráfico de LordOS, escrito desde cero.
+ * lord-server — servidor gráfico de MurrayOS, escrito desde cero.
  *
  * Toma la placa de video (DRM/KMS) y el input (evdev) directamente del kernel, sin X11,
  * Wayland, libdrm ni libinput. La interfaz la define un tema React que corre en QuickJS
@@ -438,8 +438,8 @@ static void jquote(char *out, size_t n, const char *s) {
     out[k] = 0;
 }
 
-/* Cursor that is shown: the Linux app's under the pointer, or a LordOS shape (cursor.c) at the
- * display's scale (pct). mode 0 = the LordOS arrow, 1 = image, 2 = hidden (like wl_cursor). */
+/* Cursor that is shown: the Linux app's under the pointer, or a MurrayOS shape (cursor.c) at the
+ * display's scale (pct). mode 0 = the MurrayOS arrow, 1 = image, 2 = hidden (like wl_cursor). */
 typedef struct { int mode; const uint32_t *px; int w, h, hx, hy; unsigned gen; } Cur;
 
 /* An own shape's generation: changes with the shape, the scale it's drawn at and the pointer size. */
@@ -607,7 +607,7 @@ static void dispatch_pointer(Server *s) {
     /* ❖ (or Alt, Settings → Appearance → Window options) + a press anywhere in a window: its move (left) or resize (right,
      * middle), offered to the shell before the app under the pointer or the theme's own handlers see it (grab.h,
      * sdk/moddrag.js, GitHub #219). Never while an app holds the pointer or the shortcuts (wl_moddrag_allowed) or
-     * LordOS's own pointer lock runs. Once the shell took it, every button stays the drag's until all are released:
+     * MurrayOS's own pointer lock runs. Once the shell took it, every button stays the drag's until all are released:
      * the app gets neither that press nor its release, and the theme only the moves and the releases. */
     static int mod_swallow;
     if (!grabbing && !mod_swallow && s->nbuttons && grab_mod_held(s->meta, s->alt, s->ctrl) && !ptrlock_active())
@@ -700,7 +700,7 @@ static int share_displays_of(SwDisplay *d, int max, uint32_t *current) {
         e->pw = o->v.pw;
         e->ph = o->v.ph;
         e->flags = i == s->main_out || s->headless ? SW_DF_MAIN : 0;
-        snprintf(e->name, sizeof e->name, "%s", s->headless ? "LordOS" : o->d.name[0] ? o->d.name : o->d.connector);
+        snprintf(e->name, sizeof e->name, "%s", s->headless ? "MurrayOS" : o->d.name[0] ? o->d.name : o->d.connector);
         if (o == feed) *current = e->id;
         if (s->headless) break;
     }
@@ -817,12 +817,12 @@ static void publish_displays(Server *s) {
         memset(w, 0, sizeof *w);
         *w = (WlOutput){ o->v.x, o->v.y, o->v.w, o->v.h, o->v.pw, o->v.ph, s->headless ? 60000 : mode_refresh_mhz(&o->kms.mode),
                          out_scale(o), o->d.mm_w, o->d.mm_h, "", "", i, { 0 } };
-        if (s->headless) { snprintf(w->name, sizeof w->name, "LORD-1"); snprintf(w->desc, sizeof w->desc, "LordOS display"); }
+        if (s->headless) { snprintf(w->name, sizeof w->name, "LORD-1"); snprintf(w->desc, sizeof w->desc, "MurrayOS display"); }
         else { snprintf(w->name, sizeof w->name, "%s", o->d.connector); snprintf(w->desc, sizeof w->desc, "%s", o->d.name); }
         if (!s->headless) memcpy(w->chroma, o->d.chroma, sizeof w->chroma);
         if (len < (int)sizeof json - 300) {
             char name[140];
-            jquote(name, sizeof name, s->headless ? "LordOS" : o->d.name);
+            jquote(name, sizeof name, s->headless ? "MurrayOS" : o->d.name);
             len += snprintf(json + len, sizeof json - (size_t)len, "%s{\"id\":%u,\"name\":%s,\"connector\":\"%s\",\"x\":%d,\"y\":%d,\"w\":%d,\"h\":%d,"
                             "\"pw\":%d,\"ph\":%d,\"scale\":%d,\"main\":%s}", n ? "," : "", s->headless ? 0 : o->kms.conn_id, name, w->name,
                             o->v.x, o->v.y, o->v.w, o->v.h, o->v.pw, o->v.ph, out_scale(o), i == s->main_out ? "true" : "false");
@@ -1195,7 +1195,7 @@ static uint8_t *hands_capture(int kind, uint32_t display, int node, double x, do
     paint_hands_capture = 1;
     paint_hands_cursor = handscur_root();
     if (kind != HANDS_SHOT_DISPLAY) {
-        /* the part of the desktop it really shows (a window partly off the screen): what lordos-mcp maps points with */
+        /* the part of the desktop it really shows (a window partly off the screen): what murrayos-mcp maps points with */
         double W = remote_server->W, H = remote_server->H, x0 = fmax(0, floor(x)), y0 = fmax(0, floor(y));
         double x1 = fmin(W, floor(x) + floor(w)), y1 = fmin(H, floor(y) + floor(h));
         if (x1 - x0 < 1 || y1 - y0 < 1) { paint_hands_capture = 0; hands_unmark_nodes(hands_node_get, hands_marked, hands_nmarked); hands_nmarked = 0; return NULL; }
@@ -1608,7 +1608,7 @@ static void display_detach(void) {
 }
 
 /* Text consoles (Ctrl+Alt+F1…F12, docs/SESSIONS.md "Text consoles"). Under lord-sessiond the session only asks
- * ({"a":"vt"}): lord-sessiond locks it, takes the monitor back and switches. A standalone lord-server (startlordos
+ * ({"a":"vt"}): lord-sessiond locks it, takes the monitor back and switches. A standalone lord-server (startmurrayos
  * from a text console, as startx; or a developer's) owns its console in VT_PROCESS mode: the kernel asks before
  * switching away (SIGUSR1, read from vt_sfd), and it lets the card and the input go; back on its console (SIGUSR2) it
  * opens them again and draws everything. */
@@ -1794,7 +1794,7 @@ static void on_input(void *ud, const InputDevice *d, const struct input_event *e
     }
     case EV_SYN:
         if (s->moved && ptrlock_active()) {
-            /* LordOS's own pointer lock (pointerlock.h): the motion goes to its owner and the pointer stays where it is */
+            /* MurrayOS's own pointer lock (pointerlock.h): the motion goes to its owner and the pointer stays where it is */
             ptrlock_motion(s->rdx, s->rdy);
             s->rdx = s->rdy = 0;
             s->cx = s->lx; s->cy = s->ly;
@@ -1859,7 +1859,7 @@ static void tablet_pen(Server *s, const InputDevice *d, const TabFrame *f) {
             clamp_pointer(s);
             s->lx = s->cx; s->ly = s->cy;
             if (s->hw_cursor) hw_cursor_move(s);
-            s->cursor_dirty = 1;                /* the app's cursor for the tool, or LordOS's */
+            s->cursor_dirty = 1;                /* the app's cursor for the tool, or MurrayOS's */
             s->over_app = 1;
             if (f->flags & (TF_DOWN | TF_UP)) {
                 Node *hit = hit_test(ui.root, (float)s->cx, (float)s->cy);
@@ -1917,9 +1917,9 @@ static int test_tablet(int add) {
         if (d->tab) continue;
         TabCaps c = { 0 };
         c.kind = i ? TAB_KIND_PAD : TAB_KIND_PEN;
-        snprintf(c.name, sizeof c.name, "LordOS test tablet %s", i ? "Pad" : "Pen");
-        snprintf(c.phys, sizeof c.phys, "lordos-test-tablet");
-        snprintf(c.path, sizeof c.path, "/dev/input/lordos-test-%s", i ? "pad" : "pen");     /* no such node: a name only */
+        snprintf(c.name, sizeof c.name, "MurrayOS test tablet %s", i ? "Pad" : "Pen");
+        snprintf(c.phys, sizeof c.phys, "murrayos-test-tablet");
+        snprintf(c.path, sizeof c.path, "/dev/input/murrayos-test-%s", i ? "pad" : "pen");     /* no such node: a name only */
         c.bus = BUS_USB;
         c.vendor = 0x056a;
         c.product = 0x0001;
@@ -1966,7 +1966,7 @@ static void test_key(int code, int value) { remote_key(code, value); }
 static int test_frame_write(const char *which, const uint32_t *px, int w, int h, int stride) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     char path[PATH_MAX];
-    if (!rt || !px || w < 1 || h < 1 || snprintf(path, sizeof path, "%s/lordos-test-frame-%s.ppm", rt, which) >= (int)sizeof path) return -1;
+    if (!rt || !px || w < 1 || h < 1 || snprintf(path, sizeof path, "%s/murrayos-test-frame-%s.ppm", rt, which) >= (int)sizeof path) return -1;
     FILE *f = fopen(path, "wbe");
     if (!f) return -1;
     fprintf(f, "P6\n%d %d\n255\n", w, h);
@@ -2294,7 +2294,7 @@ static Rect cursor_rect(const Server *s, const Out *o, const Cur *k) {
     return r;
 }
 
-/* The arrow of LordOS in ARGB (for the cursor plane or a texture). */
+/* The arrow of MurrayOS in ARGB (for the cursor plane or a texture). */
 static void arrow_argb(uint32_t *px, int w, int h) {
     memset(px, 0, (size_t)w * h * 4);
     Canvas c;
@@ -3082,7 +3082,7 @@ static void chosen_theme(const char *asked, char *out, size_t n) {
     struct passwd *pw = getpwuid(getuid());
     if (!pw || !pw->pw_dir) return;
     char path[PATH_MAX];
-    if ((size_t)snprintf(path, sizeof path, "%s/.config/lordos/settings.json", pw->pw_dir) >= sizeof path) return;
+    if ((size_t)snprintf(path, sizeof path, "%s/.config/murrayos/settings.json", pw->pw_dir) >= sizeof path) return;
     FILE *f = fopen(path, "rb");
     if (!f) return;
     char *text = malloc(4u << 20);
@@ -3163,7 +3163,7 @@ static int start_theme(const char *theme, int greeter, char *used, size_t n) {
     return js_init_recovery(greeter);
 }
 
-/* lord-server --check-apps: what lord.sign.status says of each installed app, as text, for lordos-issue and a person at a
+/* lord-server --check-apps: what lord.sign.status says of each installed app, as text, for murrayos-issue and a person at a
  * terminal: a home app against its saved original, a packaged app against its signature. It changes nothing. */
 static int check_apps(void) {
     int bad = 0;
@@ -3183,7 +3183,7 @@ static int check_apps(void) {
     if (d) closedir(d);
     const char *home = getenv("HOME");
     char dir[PATH_MAX];
-    d = home && (size_t)snprintf(dir, sizeof dir, "%s/.local/share/lordos/apps", home) < sizeof dir ? opendir(dir) : NULL;
+    d = home && (size_t)snprintf(dir, sizeof dir, "%s/.local/share/murrayos/apps", home) < sizeof dir ? opendir(dir) : NULL;
     static PkgStatus st;
     while (d && (e = readdir(d))) {
         if (!lpk_valid_id(e->d_name) || pkg_status(e->d_name, &st)) continue;
@@ -3250,8 +3250,8 @@ static int check_code(int argc, char **argv) {
             if (refused || only) bad = 1;
             continue;
         }
-        printf("package  %s %s (%s, built with LordOS %s): %d file(s)\n", pm->package, pm->version,
-               pm->signed_ok ? "signed" : "unsigned", pm->lordos, pm->nfiles);
+        printf("package  %s %s (%s, built with MurrayOS %s): %d file(s)\n", pm->package, pm->version,
+               pm->signed_ok ? "signed" : "unsigned", pm->murrayos, pm->nfiles);
         if (need_signed && !pm->signed_ok) { printf("FAILED   %s: unsigned\n", pm->package); bad = 1; }
         for (int i = 0; i < pm->nfiles; i++) {
             char path[PATH_MAX * 2], why[160];
@@ -3301,7 +3301,7 @@ static void community_watch_switched(const char *before, const char *now_running
 
 static void community_back(const char *current, const char *why, int persist) {
     char id[32];
-    /* only a community theme is marked failed: Ctrl+Alt+Shift+Backspace from one of LordOS's own (Classic) is the
+    /* only a community theme is marked failed: Ctrl+Alt+Shift+Backspace from one of MurrayOS's own (Classic) is the
      * person's way back to Flow, not a failure, and Classic must stay choosable (QA 0.8.9.6.2, BUG-F) */
     if (jst_is_user_bundle(current, id, sizeof id)) {
         snprintf(ui.theme_failed, sizeof ui.theme_failed, "%s", current);
@@ -3621,7 +3621,7 @@ int main(int argc, char **argv) {
             s.H = h & ~1;
         }
         else if (!strcmp(argv[i], "--greeter")) s.greeter = 1;      /* pantalla de ingreso (lord-sessiond) */
-        /* Hands' QA desktop (docs/HANDS.md): a private headless session an agent drives with no prompt; lordos-mcp
+        /* Hands' QA desktop (docs/HANDS.md): a private headless session an agent drives with no prompt; murrayos-mcp
          * --headless starts it with a private bus and a demo home. Never with a monitor or on the login screen. */
         else if (!strcmp(argv[i], "--hands-qa")) hands_qa_flag = 1;
 #ifdef LORD_TEST_HOOKS
@@ -3637,7 +3637,7 @@ int main(int argc, char **argv) {
 #ifdef LORD_TEST_HOOKS
     if (test_hooks && (!s.headless || s.greeter)) { usage(argv[0]); return 2; }   /* never on a monitor or the login screen */
 #endif
-    /* a test's session (--timeout, the test hooks) never drives LordOS Studio's loopback: /dev/video50 is the whole
+    /* a test's session (--timeout, the test hooks) never drives MurrayOS Studio's loopback: /dev/video50 is the whole
      * computer's, and the person's own session may be feeding it to a video call */
     if (timeout_ms > 0) mstudio_hub_off();
 #ifdef LORD_TEST_HOOKS
@@ -3693,7 +3693,7 @@ int main(int argc, char **argv) {
     int vt = -1;
     if (!s.headless) {
         if (input_open(&s.input)) fprintf(stderr, "input: no devices (permissions?)\n");
-        /* The text console stops drawing over us: our own (startlordos runs on the console it was typed on, which the
+        /* The text console stops drawing over us: our own (startmurrayos runs on the console it was typed on, which the
          * person owns), else the one in front (root) */
         const char *own = isatty(STDIN_FILENO) ? ttyname(STDIN_FILENO) : NULL;
         vt = own && !strncmp(own, "/dev/tty", 8) && own[8] >= '1' && own[8] <= '9' ? open(own, O_RDWR | O_CLOEXEC | O_NOCTTY) : -1;
@@ -3706,13 +3706,13 @@ int main(int argc, char **argv) {
      * login screen has none: what needs root is done by lord-sessiond. */
     const char *session_user = s.greeter ? NULL : user ? user : getenv("SUDO_USER");
     if (session_user && admin_start(session_user)) fprintf(stderr, "lord-server: no administration helper\n");
-    /* LordOS networking: with lord-sessiond the network belongs to the system (lord-netd brings it
+    /* MurrayOS networking: with lord-sessiond the network belongs to the system (lord-netd brings it
      * up at boot) and net-restore only confirms; without it (a standalone lord-server) this
      * session's helper brings it up (see net_act_restore and docs/NETWORK.md) */
     else if (session_user) admin_send("net-restore", "", 0);
     int ok = drop_privileges(user) == 0;
-    /* the log folder (lordlog.h): /var/log/lordos/users/<user>, which lord-sessiond made at login, or
-     * ~/.cache/lordos; worked out once, here, before anything forks a child that opens a log */
+    /* the log folder (lordlog.h): /var/log/murrayos/users/<user>, which lord-sessiond made at login, or
+     * ~/.cache/murrayos; worked out once, here, before anything forks a child that opens a log */
     if (ok) lordlog_dir();
     /* the open files an app's buffers need (nofile.h, GitHub #251): the soft limit raised towards the hard one; every
      * child forked from here on gets the usual one back */
@@ -3749,14 +3749,14 @@ int main(int argc, char **argv) {
     else if (ok && !s.greeter && session_user) xwl_init();
     if (ok && !s.headless && !s.greeter) drmlease_card(K0(&s)->fd);   /* a VR headset already plugged in (wl/drmlease.c) */
     /* the session bus's address for every app the session starts (a terminal, the launcher, session
-     * restore): without it Google Chrome has no bus, so no LordOS notifications, tray or portal */
+     * restore): without it Google Chrome has no bus, so no MurrayOS notifications, tray or portal */
     if (ok && !s.greeter && dbus_session_export()) fprintf(stderr, "lord-server: DBUS_SESSION_BUS_ADDRESS=%s\n", getenv("DBUS_SESSION_BUS_ADDRESS"));
     publish_displays(&s);                   /* one wl_output per display */
     if (ok && net_open()) fprintf(stderr, "lord-server: no network notifications (rtnetlink)\n");
     /* Backups: a thread running as the user, nice 19 and idle I/O (backup/backup.c) */
     if (ok && !s.greeter && getenv("HOME") && session_user) backup_start(getenv("HOME"), session_user);
-    /* the lordos-backup command asks this session (backup/bkclisrv.c): $XDG_RUNTIME_DIR/lordos-backup.sock */
-    if (ok && !s.greeter && backup_fd() >= 0 && bkclisrv_start()) fprintf(stderr, "lord-server: no channel for the lordos-backup command\n");
+    /* the murrayos-backup command asks this session (backup/bkclisrv.c): $XDG_RUNTIME_DIR/murrayos-backup.sock */
+    if (ok && !s.greeter && backup_fd() >= 0 && bkclisrv_start()) fprintf(stderr, "lord-server: no channel for the murrayos-backup command\n");
     /* Cloud: rclone rcd on a Unix socket, started when there is an account (cloud/cloud.c, docs/CLOUD.md) */
     if (ok && !s.greeter && getenv("HOME") && session_user && js_cloud_start(getenv("HOME"))) fprintf(stderr, "lord-server: no Cloud\n");
     if (ok && snd_start()) fprintf(stderr, "lord-server: no PipeWire for now (sound); it retries on its own\n");
@@ -3803,8 +3803,8 @@ int main(int argc, char **argv) {
     if (ok) {
         int r = start_theme(first, s.greeter, current, sizeof current);
         /* (0.8.9.6.3) the theme chosen in settings.json didn't start for a reason the code check doesn't cover: a
-         * theme of lordos-themes removed between chosen_theme's look and the read, or one that threw. The theme asked
-         * for (Flow, in lordos itself) instead, as if none had been chosen: a missing theme never ends a session */
+         * theme of murrayos-themes removed between chosen_theme's look and the read, or one that threw. The theme asked
+         * for (Flow, in murrayos itself) instead, as if none had been chosen: a missing theme never ends a session */
         if (r && strcmp(first, theme)) {
             fprintf(stderr, "lord-server: the chosen theme %s did not start, starting %s\n", first, theme);
             js_shutdown();
@@ -4084,7 +4084,7 @@ int main(int argc, char **argv) {
         cast_tick();
         double cad = cast_timeout();
         if (cad >= 0 && (delay < 0 || cad < delay)) delay = cad;
-        int bcw = bkclisrv_timeout_ms();                /* a lordos-backup peer whose time runs out */
+        int bcw = bkclisrv_timeout_ms();                /* a murrayos-backup peer whose time runs out */
         if (bcw >= 0 && (delay < 0 || bcw < delay)) delay = bcw;
         double fwd = fswatch_timeout(now_ms());        /* lord.fs.watch: a coalesced call waiting for its 150 ms */
         if (fwd >= 0 && (delay < 0 || fwd < delay)) delay = fwd;
@@ -4109,7 +4109,7 @@ int main(int argc, char **argv) {
         wl_flush();
         mirror_clipboard(term_clipboard(), term_clipboard_gen());
         share_clipboard(term_clipboard(), term_clipboard_gen(), term_clipboard_sensitive());
-        struct pollfd pfd[214 + BKCLISRV_FDS + INPUT_MAX_DEVICES + TERM_MAX];     /* +BKCLISRV_FDS the lordos-backup command, +32 brokers of isolated apps, +40 media, +26 machines (their pictures, the state's eventfd, the library's watch, 8 lord-vm pidfds), +40 Spawn helpers, +5 test hooks (lord-server-test) */
+        struct pollfd pfd[214 + BKCLISRV_FDS + INPUT_MAX_DEVICES + TERM_MAX];     /* +BKCLISRV_FDS the murrayos-backup command, +32 brokers of isolated apps, +40 media, +26 machines (their pictures, the state's eventfd, the library's watch, 8 lord-vm pidfds), +40 Spawn helpers, +5 test hooks (lord-server-test) */
         int term_ids[TERM_MAX];
         int n = 0;
         pfd[n++] = (struct pollfd){ K0(&s)->fd, POLLIN, 0 };
@@ -4354,11 +4354,11 @@ int main(int argc, char **argv) {
      * desktop for seconds */
     wdog_stop();                          /* closing the apps below may take seconds by design */
     /* every way out of the loop says which it was (0.8.9.6.3): a session never ends without a line */
-    fprintf(stderr, "lord-server: the session ends: %s\n", end_why ? end_why : ui.quit_requested ? "a log out was asked (the theme or LordOS)"
+    fprintf(stderr, "lord-server: the session ends: %s\n", end_why ? end_why : ui.quit_requested ? "a log out was asked (the theme or MurrayOS)"
                     : s.quit ? "Ctrl+Alt+Backspace" : "the loop ended");
     if (ui.quit_requested) fprintf(stderr, "lord-server: the theme asked to log out\n");
     {   /* the session ended as the person asked, from outside a community theme's reach: lord-sessiond's SIGTERM (log
-         * out, shut down, restart, switch user), the physical Ctrl+Alt+Backspace, the end of a --timeout, or LordOS's own
+         * out, shut down, restart, switch user), the physical Ctrl+Alt+Backspace, the end of a --timeout, or MurrayOS's own
          * code asking to log out (a confirmation the theme can't answer): never a crash of the theme, however short. A
          * lord.quit the theme's own code made (ui.quit_by_theme), a lord-server that died, a JS fatal or the watchdog
          * keep the count (main.c community_watch, chosen_theme) */

@@ -80,8 +80,8 @@ static void paths(void) {
     if (cfg_path[0]) return;
     const char *h = getenv("HOME");
     if (!h) h = "/nonexistent";
-    snprintf(cfg_path, sizeof cfg_path, "%s/.config/lordos/mail/accounts.json", h);
-    snprintf(cache_path, sizeof cache_path, "%s/.local/share/lordos/mail", h);
+    snprintf(cfg_path, sizeof cfg_path, "%s/.config/murrayos/mail/accounts.json", h);
+    snprintf(cache_path, sizeof cache_path, "%s/.local/share/murrayos/mail", h);
 }
 
 const char *mail_config_path(void) { paths(); return cfg_path; }
@@ -480,7 +480,7 @@ int mail_image_fd(int owner, int handle, int *w, int *h) {
     pthread_mutex_lock(&img_mu);
     for (int i = 0; i < MAX_IMG; i++) if (imgs[i].px && imgs[i].handle == handle && imgs[i].owner == owner && owner > 0) {
         size_t bytes = (size_t)imgs[i].w * (size_t)imgs[i].h * 4;
-        fd = memfd_create("lordos-mail-img", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+        fd = memfd_create("murrayos-mail-img", MFD_CLOEXEC | MFD_ALLOW_SEALING);
         if (fd >= 0) {
             size_t off = 0;
             while (off < bytes) { ssize_t r = write(fd, (const char *)imgs[i].px + off, bytes - off); if (r <= 0) break; off += (size_t)r; }
@@ -542,7 +542,7 @@ static int send_msg(uint32_t op, uint32_t id, const char *json, int fd) {
     return r;
 }
 
-/* The socket is made and connected by Mail's own connector, in lordos-net-mail.scope (0.8.5,
+/* The socket is made and connected by Mail's own connector, in murrayos-net-mail.scope (0.8.5,
  * sec/netconn.h): Mail and the calendar sync are their own app for the firewall and the Monitor. */
 static int connect_timeout(const struct addrinfo *ai, int ms) {
     int fd = netconn_socket(NC_MAIL, ai->ai_family, SOCK_STREAM, ai->ai_addr, ai->ai_addrlen);

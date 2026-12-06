@@ -4,7 +4,7 @@
  *   build/web-backend-test
  *
  * With a throwaway HOME (nothing of the person's is read or written) and WebKit's own sandbox (bubblewrap,
- * xdg-dbus-proxy), no compositor and no GPU (the shared memory path, LordOS's CPU path):
+ * xdg-dbus-proxy), no compositor and no GPU (the shared memory path, MurrayOS's CPU path):
  *   - a local page renders: the frame's size is the view's and its pixels are the page's background;
  *   - a click and a key reach the page's own listeners (mousedown with the right button and position, keydown with
  *     the key and code of the keymap), and the page's new colour reaches the next frame;

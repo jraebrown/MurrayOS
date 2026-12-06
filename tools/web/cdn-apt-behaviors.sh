@@ -1,8 +1,8 @@
 #!/bin/sh
 # One-time CloudFront change so lordos.org can serve the APT repository (docs/UPDATES.md,
 # "Serving it"): two cache behaviors, apt/* and apt-staging/*, copied from the default one but
-# serving plain HTTP as is (allow-all: LordOS's package engine reads https sources over http and
-# trusts the signatures, like apt with deb.debian.org) and without the lordos-router function
+# serving plain HTTP as is (allow-all: MurrayOS's package engine reads https sources over http and
+# trusts the signatures, like apt with deb.debian.org) and without the murrayos-router function
 # (it would turn InRelease, Release and Packages into <path>/index.html).
 #
 #   tools/web/cdn-apt-behaviors.sh <aws-profile-that-can-update-the-distribution>
@@ -13,8 +13,8 @@
 set -eu
 PROFILE=${1:?usage: cdn-apt-behaviors.sh <aws-profile>}
 . "$(cd "$(dirname "$0")" && pwd)/aws-env.sh"
-lordos_aws_env LORDOS_CF_DISTRIBUTION
-DISTRIBUTION=$LORDOS_CF_DISTRIBUTION
+murrayos_aws_env MURRAYOS_CF_DISTRIBUTION
+DISTRIBUTION=$MURRAYOS_CF_DISTRIBUTION
 t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
 aws --profile "$PROFILE" cloudfront get-distribution-config --id "$DISTRIBUTION" > "$t/current.json"

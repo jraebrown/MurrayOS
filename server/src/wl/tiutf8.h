@@ -1,4 +1,4 @@
-/* tiutf8.h — the pure parts of zwp_text_input_v3 (wl_textinput.c): every byte offset LordOS sends to a
+/* tiutf8.h — the pure parts of zwp_text_input_v3 (wl_textinput.c): every byte offset MurrayOS sends to a
  * Linux app and every text, offset and rectangle the app sends, checked against the UTF-8 it belongs
  * to. Nothing here trusts the client: a length or offset is clamped to the text and to a character
  * boundary, invalid UTF-8 is cut where it starts. */

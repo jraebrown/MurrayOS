@@ -3,8 +3,8 @@
 // closes, answering "" to lord-web, even though lord-web keeps running (it never says the menu is gone). A window of
 // another web app closing leaves it open. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
-import '@lordos/sdk';
+import * as rt from '@murrayos/runtime';
+import '@murrayos/sdk';
 import { WebAppMenu } from '../../sdk/hardware.jsx';
 import { webMenu } from '../../sdk/webapps.js';
 import { windows } from '../../sdk/windows.js';

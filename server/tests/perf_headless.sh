@@ -26,16 +26,16 @@ PLANJS=$(printf '%s' "$PLAN" | sed "s/[^a-zA-Z,]//g; s/,/','/g")
 { printf "globalThis.PERF_PLAN = ['%s'];\nglobalThis.PERF_MARK = %s;\n" "$PLANJS" "$([ -n "$PERF_MARK" ] && echo 1 || echo 0)";
   [ -n "$PERF_APPS" ] && printf "globalThis.PERF_APPS = ['%s'];\n" "$(printf '%s' "$PERF_APPS" | sed "s/[^a-z,]//g; s/,/','/g")"; cat tests/perf/pre.js "${PERF_BUNDLE:-$ROOT/themes/$THEME/theme.bundle.js}" tests/perf/driver.js; } >"$T/theme.bundle.js"
 node tests/perf/manifest.mjs "$ROOT" "themes/zperf/$THEME/theme.bundle.js" || exit 1
-mkdir -p "$D/home/.config/lordos"
+mkdir -p "$D/home/.config/murrayos"
 chmod 700 "$D"
-printf '{"schema": 9, "desktopChosen": true, "language": "en"}\n' >"$D/home/.config/lordos/settings.json"
+printf '{"schema": 9, "desktopChosen": true, "language": "en"}\n' >"$D/home/.config/murrayos/settings.json"
 # PERF_FLATPAK_FILES=N (the flatpak and filesInfo plans: 200000 by default): that many small files in the test home's
 # ~/.local/share/flatpak and ~/.var/app, about what a few Flathub apps and their runtimes leave there
 case ",$PLAN," in *,flatpak,*|*,filesInfo,*) : "${PERF_FLATPAK_FILES:=200000}" ;; esac
 if [ "${PERF_FLATPAK_FILES:-0}" -gt 0 ]; then
     node "$ROOT/server/tests/perf/seed.mjs" "$D/home" "$PERF_FLATPAK_FILES" || exit 1
 fi
-env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 \
     ./build/lord-server --headless 1920x1080 --theme "$T/theme.bundle.js" --timeout 900 >"$D/server.log" 2>&1 &
 P=$!
@@ -43,6 +43,6 @@ while kill -0 $P 2>/dev/null; do
     grep -q 'PERF {"done"' "$D/server.log" 2>/dev/null && break
     sleep 1
 done
-LOG=$(ls "$D/home/.cache/lordos/shell.log" "$D/home/.cache/lordos/compositor.log" "$D/server.log" 2>/dev/null)
+LOG=$(ls "$D/home/.cache/murrayos/shell.log" "$D/home/.cache/murrayos/compositor.log" "$D/server.log" 2>/dev/null)
 [ -n "$PERF_OUT" ] && cat $LOG | grep -a "stall:" >"$PERF_OUT"
 cat $LOG | grep -a "PERF " | tee ${PERF_RAW:-/dev/null} | sed 's/.*PERF //' | node "$ROOT/server/tests/perf/table.mjs"

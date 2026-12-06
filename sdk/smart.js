@@ -11,7 +11,7 @@
 //   useSmartSummaries()               { [disk]: { health, reasons, temp, wear, hours, standby, t } }
 //
 // All of it runs as the root helper's closed smart-* actions: fixed /usr/sbin/smartctl, a validated
-// whole disk, JSON back in LOG lines. Without smartmontools the summary comes from LordOS's own
+// whole disk, JSON back in LOG lines. Without smartmontools the summary comes from MurrayOS's own
 // reader (disk-smart), only for disks that will not be woken up by it.
 import { admin } from './admin.js';
 import { createStore, useStore } from './store.js';

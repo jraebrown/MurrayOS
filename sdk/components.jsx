@@ -1,6 +1,6 @@
 // components.jsx — base controls for apps. They take colors from useTheme(), so they
 // adapt to any theme.
-import { View, Text, addListener, displayFor, onCommit, onScreenChange, capsLock } from '@lordos/runtime';
+import { View, Text, addListener, displayFor, onCommit, onScreenChange, capsLock } from '@murrayos/runtime';
 import { Component, createContext, memo, use, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme, stateBorder, bevelStyle } from './theme.js';
 import { getApp, windows, openedAt, wm, activeDesktop, onActiveDesktop, appContentNodes, appRegistry, workAreaOf } from './windows.js';
@@ -722,7 +722,7 @@ export function TextInput({ value, onChange, placeholder, onSubmit, onCancel, on
       if (mod && e.base === 'v') { put(replaceSel(cur, lord.clipboard.get().replace(/\r?\n/g, ' ')), 'paste'); setBlink(true); return; }
       if (mod && (e.base === 'c' || e.base === 'x')) {
         const txt = secureRef.current ? '' : selectedText(cur);
-        if (txt) { lord.clipboard.set(txt, { origin: 'lordos' }); if (e.base === 'x') put(replaceSel(cur, ''), 'cut'); }
+        if (txt) { lord.clipboard.set(txt, { origin: 'murrayos' }); if (e.base === 'x') put(replaceSel(cur, ''), 'cut'); }
         return;
       }
       const k = editKey(cur, e, rtlOf(p.value), layFor(shownOf(p.value)));
@@ -1079,7 +1079,7 @@ export function TextArea({ value, onChange, placeholder, onCancel, style, size =
       if (mod && e.base === 'v') { put(replaceSel(cur, lord.clipboard.get().replace(/\r\n?/g, '\n')), 'paste'); setBlink(true); return; }
       if (mod && (e.base === 'c' || e.base === 'x')) {
         const txt = selectedText(cur);
-        if (txt) { lord.clipboard.set(txt, { origin: 'lordos' }); if (e.base === 'x') put(replaceSel(cur, ''), 'cut'); }
+        if (txt) { lord.clipboard.set(txt, { origin: 'murrayos' }); if (e.base === 'x') put(replaceSel(cur, ''), 'cut'); }
         return;
       }
       const r = areaEdit(cur, e, p.rows, measure, stopsFor(p.value));
@@ -1406,7 +1406,7 @@ function CrashNotice({ id, name, app, error, componentStack }) {
   const [copied, setCopied] = useState(false);
   const report = crashReport({ app, name, version: (typeof lord !== 'undefined' && lord.version) || '', error, componentStack });
   // "Copy details": the report for a GitHub issue (no history entry: lord.clipboard directly, clipboard.js imports this file)
-  const copy = () => { try { lord.clipboard.set(report, { secure: false, origin: 'lordos' }); setCopied(true); } catch (e) { /* no clipboard */ } };
+  const copy = () => { try { lord.clipboard.set(report, { secure: false, origin: 'murrayos' }); setCopied(true); } catch (e) { /* no clipboard */ } };
   const btn = (primary) => ({ paddingHorizontal: 14, paddingVertical: 7, borderRadius: t.controlRadius || 8, backgroundColor: primary ? t.accent : t.control || 'rgba(127,127,127,0.18)' });
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 24, backgroundColor: t.windowBg }}>
@@ -1421,7 +1421,7 @@ function CrashNotice({ id, name, app, error, componentStack }) {
           <Text style={{ fontSize: 13, fontWeight: 600, color: t.onAccent || '#fff' }}>{tr('shell.app.crashedClose')}</Text>
         </View>
       </View>
-      {copied ? <Text style={{ fontSize: 11.5, color: t.textDim, textAlign: 'center', maxWidth: 400 }}>{tr('shell.app.crashedReport', { url: 'github.com/lordbasex/LordOS/issues' })}</Text> : null}
+      {copied ? <Text style={{ fontSize: 11.5, color: t.textDim, textAlign: 'center', maxWidth: 400 }}>{tr('shell.app.crashedReport', { url: 'github.com/jraebrown/MurrayOS/issues' })}</Text> : null}
     </View>
   );
 }

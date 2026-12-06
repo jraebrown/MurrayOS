@@ -27,7 +27,7 @@ int vmnet_bridge_arg(const char *arg, size_t len, char id[37], char card[16], ch
 /* vm-net-unbridge's argument, "<machine id>". 0 ok */
 int vmnet_unbridge_arg(const char *arg, size_t len, char id[37]);
 
-/* the alias the helper writes on the macvtaps it makes (only root can set an alias): "lordos-vm <uid> <machine id>" */
+/* the alias the helper writes on the macvtaps it makes (only root can set an alias): "murrayos-vm <uid> <machine id>" */
 void vmnet_alias(char *out, size_t n, uid_t uid, const char *id);
 /* whether an alias is one of ours: 1 and the uid (and id, 37 bytes, when wanted), else 0 */
 int vmnet_alias_parse(const char *alias, uid_t *uid, char *id);

@@ -1,11 +1,11 @@
 #!/usr/bin/python3
-# tools/toolkit-audit/gtk4.py — the GTK 4 harness of "lordos-testbench --toolkits" (installed in
-# /usr/lib/lordos/toolkit-audit/). It opens one standard window with PyGObject's GTK 4, checks from inside what a
+# tools/toolkit-audit/gtk4.py — the GTK 4 harness of "murrayos-testbench --toolkits" (installed in
+# /usr/lib/murrayos/toolkit-audit/). It opens one standard window with PyGObject's GTK 4, checks from inside what a
 # GTK 4 app sees on this compositor, prints ONE JSON line on stdout and exits by itself within 5 s.
 #
 #   GDK_BACKEND=wayland|x11 WAYLAND_DEBUG=1 python3 -I gtk4.py
 #
-# LordOS does not depend on GTK or PyGObject: when python3-gi or the Gtk 4.0 typelib is missing, the line says
+# MurrayOS does not depend on GTK or PyGObject: when python3-gi or the Gtk 4.0 typelib is missing, the line says
 # {"installed": false} and the exit code is 3. Nothing is ever installed. The backend is the one GDK_BACKEND
 # names (the orchestrator sets it); WAYLAND_DEBUG goes to stderr, where the orchestrator reads the globals bound.
 #
@@ -17,11 +17,11 @@
 # user name, a path, a window title or an error text (an exception is reported by its type name).
 # Exit codes: 0 ran, 2 no display could be opened, 3 the bindings are not installed.
 #
-# Show mode (--show, or LORDOS_TOOLKIT_AUDIT_SHOW=1; the test bench's Frameworks screen): the same checks and the same
+# Show mode (--show, or MURRAYOS_TOOLKIT_AUDIT_SHOW=1; the test bench's Frameworks screen): the same checks and the same
 # JSON line, slowed down so a person can follow them (each popup held open about 0.9 s, the text typed one character
 # at a time, fullscreen held on and off), the current step's id in a label on the window (a check id, never
-# translated), and before the JSON line one progress line per step and per check on stdout: "#lordos-ta step <id>"
-# and "#lordos-ta check <id> pass|fail|skip". The deadline is then 14.6 s (the orchestrator kills at 20 s).
+# translated), and before the JSON line one progress line per step and per check on stdout: "#murrayos-ta step <id>"
+# and "#murrayos-ta check <id> pass|fail|skip". The deadline is then 14.6 s (the orchestrator kills at 20 s).
 import json
 import os
 import sys
@@ -32,14 +32,14 @@ TOOLKIT = 'gtk4'
 IDS = ('map', 'size', 'scale', 'theme', 'backend', 'decoration', 'first_frame', 'menu', 'combo', 'tooltip',
        'clipboard', 'dnd', 'text', 'fullscreen')
 REQ_W, REQ_H = 600, 400
-SHOW = '--show' in sys.argv[1:] or os.environ.get('LORDOS_TOOLKIT_AUDIT_SHOW') == '1'
+SHOW = '--show' in sys.argv[1:] or os.environ.get('MURRAYOS_TOOLKIT_AUDIT_SHOW') == '1'
 DEADLINE_MS = 14600 if SHOW else 4600   # everything still pending then is reported as a timeout, and the harness exits
 # A first frame later than 1 s is the toolkit's own start (GTK 4 compiling its shaders on a cold cache, 2.5 to 3 s on
 # a software renderer, while the compositor had answered in a few ms): that much more time, up to LATE_MAX_MS, so the
 # checks after it are still measured. The orchestrator kills at 8 s (20 s).
 LATE_MAX_MS = 2400
 HOLD_MS = 900 if SHOW else 0            # show mode: how long a step stays on screen once decided
-SAMPLE = 'LordOS-audit-0123'
+SAMPLE = 'MurrayOS-audit-0123'
 
 
 def ms():
@@ -49,7 +49,7 @@ def ms():
 def progress(line):
     """Show mode: one progress line on stdout, before the JSON line."""
     if SHOW:
-        sys.stdout.write('#lordos-ta ' + line + '\n')
+        sys.stdout.write('#murrayos-ta ' + line + '\n')
         sys.stdout.flush()
 
 
@@ -69,8 +69,8 @@ try:
     gi.require_version('Gdk', '4.0')
     from gi.repository import GLib
     # the window's own app id and X class (never "python3" or the script's name), set before GTK opens the display:
-    # the shell keeps no window memory for lordos-toolkit-audit* (sdk/shellxmodel.js remembersPlace)
-    GLib.set_prgname('lordos-toolkit-audit-gtk4')
+    # the shell keeps no window memory for murrayos-toolkit-audit* (sdk/shellxmodel.js remembersPlace)
+    GLib.set_prgname('murrayos-toolkit-audit-gtk4')
     from gi.repository import Gdk, Gio, GLib, GObject, Gtk
 except (ImportError, ValueError):
     emit(None, None, {i: {'ok': None, 'detail': 'skipped: not installed'} for i in IDS}, 3)
@@ -276,7 +276,7 @@ class Audit:
         name = (settings.get_property('gtk-theme-name') or '').lower()
         dark_tk = dark_tk or name.endswith('-dark') or name.endswith(':dark')
         # what the window really draws with: its text colour (GTK 4.10+), light on a dark style. The names above said
-        # dark for "LordOS-dark" while GTK 4, finding no gtk-4.0 folder in that theme, drew its light default (BUG-29
+        # dark for "MurrayOS-dark" while GTK 4, finding no gtk-4.0 folder in that theme, drew its light default (BUG-29
         # of the ws170 QA); they count only when no colour can be read
         try:
             c = self.win.get_color()

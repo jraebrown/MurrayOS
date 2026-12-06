@@ -4,8 +4,8 @@
 // the keys do; Ctrl+Shift+C makes a code block instead of copying; the right-click menu has Cut, Copy, Paste and
 // Select All. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React, { useRef, useState } from 'react';
-import * as rt from '@lordos/runtime';
-import { ContextMenu } from '@lordos/sdk';
+import * as rt from '@murrayos/runtime';
+import { ContextMenu } from '@murrayos/sdk';
 import { NoteEditor } from '../../apps/notes/NoteEditor.jsx';
 import { editKey, editItems, formatItems, contextItems, fromReading } from '../../apps/notes/editmenu.js';
 import { enableShellLayers } from '../../sdk/layers.js';

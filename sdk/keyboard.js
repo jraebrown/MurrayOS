@@ -6,13 +6,13 @@
 // or ❖⌥Space). Any xkb-data layout works: keyboard.list() returns all of them with
 // their variants. With `ime` it is an input method (ime.c) on top of the Latin keyboard `layout`:
 // hangul (Korean), kana (Japanese), pinyin (Simplified Chinese).
-import { setLayout } from '@lordos/runtime';
+import { setLayout } from '@murrayos/runtime';
 import { settings } from './settings.js';
 
 const native = () => typeof lord.keyboard !== 'undefined' && lord.keyboard.current().xkb;
 
 // The computer's layouts (/etc/default/keyboard; "us" without one), for a user who never chose any:
-// installing the lordos package on a Debian system must not change how its keyboard types (#55).
+// installing the murrayos package on a Debian system must not change how its keyboard types (#55).
 export function systemKeyboards(sys) {
   const layouts = String(sys?.layouts || '').split(',');
   const variants = String(sys?.variants || '').split(',');

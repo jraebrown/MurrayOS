@@ -67,7 +67,7 @@ so a theme that asks for none keeps none.
 | `flow-desktops` | The same plus ⌃ ← → ↑ ↓: Flow with Settings → Keyboard's Desktops arrows on |
 | `classic` | ⌥Tab, ⌥⇧Tab (hold), ⌥F4, ⌃⇧Esc, ❖A, N, D, E, I, R, ❖⇧S, ❖ arrows, ❖1…9, ❖⌃D, ❖⌃F4, ❖⌃← ❖⌃→ |
 
-A Linux app never gets a ❖ combination, so for ❖ the table matters to isolated LordOS apps: without it those
+A Linux app never gets a ❖ combination, so for ❖ the table matters to isolated MurrayOS apps: without it those
 would receive the key and the theme would act as well. `system_meta_key` in `wl.c` still lists the ❖ keys
 every theme keeps.
 
@@ -103,12 +103,12 @@ A VM, a remote desktop or a game can ask for ❖, ⌥Tab and the rest while it's
 `zwp_keyboard_shortcuts_inhibit_manager_v1` ([WAYLAND.md](WAYLAND.md), "Keyboard shortcuts inhibit"), Machines' VM
 window with `inhibitShortcuts(win, app)` (`sdk/kbinhibit.js`). The person allows it once per app; Settings → Privacy →
 Keyboard shortcuts keeps the decision. While it holds and that window has the keyboard, keys go to it before the theme's
-table and the dispatcher. Always LordOS's: ❖Esc, which turns it off for that window (a locked pointer and fullscreen
+table and the dispatcher. Always MurrayOS's: ❖Esc, which turns it off for that window (a locked pointer and fullscreen
 too) and, pressed again, back on; the lock, ❖L and ❖⌃Q; Ctrl+Alt+F1…F12; the media, sound and light keys and Print
 Screen; ⌃⌥⌫ and ⌃⌥⇧Esc. Linux apps' global shortcuts (below) don't fire on the keys it gets. A key's release goes where
 its press went. The rule is one in C (`kbi_route`,
 `server/src/wl/kbinhibit.c`) and its twin in the session (`routeKey`, `sdk/kbinhibitmodel.js`), each with a test.
-Not for isolated LordOS apps, which keep the ❖ keys `system_meta_key` lists.
+Not for isolated MurrayOS apps, which keep the ❖ keys `system_meta_key` lists.
 
 ## ❖ as Ctrl in Linux apps (Flow)
 
@@ -118,9 +118,9 @@ passes that with `lord.wayland.focus`). `send_remapped` follows `wl_send_paste`:
 Super taken out of the modifiers it sees, and the real press and release, so the app repeats on its own.
 `wl_key` returns 2, which the shell receives as `forwarded`: nothing runs, but ❖ no longer counts as pressed
 alone. So with a Linux app in front ❖L is that app's, and the screen locks with ❖⌃Q; ❖V pastes and the
-clipboard is ❖⇧V. Isolated LordOS apps keep their real ❖ keys.
+clipboard is ❖⇧V. Isolated MurrayOS apps keep their real ❖ keys.
 
-With `appsPaste` (Flow) ❖V also goes to a LordOS app inside the session, where it pastes, and opens the
+With `appsPaste` (Flow) ❖V also goes to a MurrayOS app inside the session, where it pastes, and opens the
 clipboard panel only with no window in front. Isolated apps never receive ❖V, so there it stays the panel.
 
 ## Desktops
@@ -140,7 +140,7 @@ A call app's push-to-talk or a recorder's hotkeys work while another app is in f
 (`server/src/ui/portal.c`, the rules in `server/src/ui/gshort.c`; see [FLATPAK.md](FLATPAK.md), "Portals").
 
 - **Asking.** The app opens a session (`CreateSession`) and proposes its shortcuts with `BindShortcuts`: an id, a
-  description and a `preferred_trigger` in the spec's text (`CTRL+SHIFT+a`, `LOGO+space`, `ALT+F9`). LordOS's own sheet
+  description and a `preferred_trigger` in the spec's text (`CTRL+SHIFT+a`, `LOGO+space`, `ALT+F9`). MurrayOS's own sheet
   (`sdk/globalshortcuts.jsx`, rows from `sdk/globalshortcutsmodel.js`) lists them under the app's name. Each row starts
   on the proposed key when it is free, and otherwise on none, saying why. Clicking a key field records a new combination
   (Esc stops, Backspace leaves it unassigned). Nothing is bound until the person presses Save, and Cancel answers the app
@@ -159,25 +159,25 @@ A call app's push-to-talk or a recorder's hotkeys work while another app is in f
   `Deactivated`, each with the session's handle, the shortcut's id and a time in milliseconds, so push-to-talk works.
   Repeats are taken without a signal, and the release counts even when a modifier was let go first. Signals go only to
   the connection that opened the session and only while that session is bound. A session closed with `Session.Close`, or
-  whose connection left the bus, gets nothing more. A key LordOS has since started keeping (another theme) is no longer
-  delivered. Letters match what the layout types and other keys their position, as for LordOS's own shortcuts. While a
+  whose connection left the bus, gets nothing more. A key MurrayOS has since started keeping (another theme) is no longer
+  delivered. Letters match what the layout types and other keys their position, as for MurrayOS's own shortcuts. While a
   window that holds the shortcuts (a VM, a remote desktop; "Apps that take the shortcuts" above) has the keyboard, a press
   it gets (`wl_key_to_inhibitor`) fires no global shortcut; after ❖Esc they work again.
 - **A session's states** (`gs_step`): new, asking (one sheet at a time), bound. `BindShortcuts` is accepted once per
   session: when cancelled, the app may ask again. Afterwards changes come from Settings and reach the app as
   `ShortcutsChanged`. `ListShortcuts` answers with the bound ones.
 - **Remembered.** The decisions are kept per app, by the app's scope (`desktop:<id>`, `sec/appid.h`), in
-  `~/.config/lordos/global-shortcuts.json`, which `lord.fs` can't write (`fsops_protected`). A later session of the
+  `~/.config/murrayos/global-shortcuts.json`, which `lord.fs` can't write (`fsops_protected`). A later session of the
   same app that proposes only shortcuts already decided gets them without a sheet, and an unassigned one stays
   unassigned. An app started outside a scope of its own (from a terminal) is asked every time and nothing of it is kept.
-- **Settings → Keyboard** lists every app with its shortcuts below LordOS's own (`apps/settings/GlobalShortcuts.jsx`).
+- **Settings → Keyboard** lists every app with its shortcuts below MurrayOS's own (`apps/settings/GlobalShortcuts.jsx`).
   A key can be changed or cleared there, and Forget removes every decision for the app: its open sessions lose their
   keys at once (`ShortcutsChanged` with none) and its next session asks again.
 
 ## Testing
 
 `build/keygrab-test` (`make -C server test`) checks the tables. `build/gshort-test` checks the global shortcuts'
-triggers (valid and invalid ones), the combinations LordOS keeps, a session's states and the store;
+triggers (valid and invalid ones), the combinations MurrayOS keeps, a session's states and the store;
 `tests/global_shortcuts_model_test.mjs` checks the sheet's rows and the combination a key press names, and
 `build/portal-gs-test` runs the portal on a private session bus with a second connection as the app (the sheet, press
 and release, Settings' changes, a closed session, an app that left the bus). Keys were

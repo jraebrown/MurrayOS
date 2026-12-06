@@ -3,7 +3,7 @@
  *
  * `machines start NAME` and `machines open NAME` go through the person's running session so they do exactly what the
  * Machines app does (its window, the bridged network's and the vGPU's admin steps, vm-memlock). The endpoint:
- * $XDG_RUNTIME_DIR/lordos-machines.sock, AF_UNIX stream, made 0600 under umask 0177, never replacing anything that isn't
+ * $XDG_RUNTIME_DIR/murrayos-machines.sock, AF_UNIX stream, made 0600 under umask 0177, never replacing anything that isn't
  * a socket; only in a session's lord-server (never the login screen's; an --app process has no lord.vmcli). A peer is
  * kept only when SO_PEERCRED says it runs as this lord-server's own uid; at most VC_PEERS at a time (more are closed at
  * once). Each sends one request line (vmcli_req_parse: a closed verb and a machine folder's path, nothing else) within

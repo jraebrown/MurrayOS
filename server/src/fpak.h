@@ -8,7 +8,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* The id part of app-lordos-fp-<id>.scope: cgroup_scope_name_ok allows 62 bytes for "fp-<id>" (docs/FLATPAK.md, open
+/* The id part of app-murrayos-fp-<id>.scope: cgroup_scope_name_ok allows 62 bytes for "fp-<id>" (docs/FLATPAK.md, open
  * question 1: longer ids are refused in phase 1). */
 #define FPAK_ID_MAX 59
 #define FPAK_BRANCH_MAX 64
@@ -38,21 +38,21 @@ typedef struct {
     int opened_ro;                  /* grant it read-only (the launcher's grant_ok said no to writing it) */
     int x11;                        /* the X display may be kept (unrestricted only) */
     const char *lent;               /* "Open with" through a lent copy (fplent.h): the copy's path under
-                                     * <home>/.var/app/<id>/lordos-lent/, passed after the id with no --filesystem (Flatpak
+                                     * <home>/.var/app/<id>/murrayos-lent/, passed after the id with no --filesystem (Flatpak
                                      * always gives the app its own ~/.var/app/<id>); never together with opened */
     /* the folders the person let this app change (fpfolders.h, checked again by the launcher), NULL-terminated or NULL:
      * --filesystem=<folder> each (writable; the launcher's view binds them writable too). Each canonical, absolute, not
-     * "/", no ':' and no control character; at most FPAK_FOLDERS_MAX. Never with LordOS's no-files restriction. */
+     * "/", no ':' and no control character; at most FPAK_FOLDERS_MAX. Never with MurrayOS's no-files restriction. */
     const char *const *folders;
 } FpakRun;
 
-/* argv for execve(FPAK_FLATPAK, argv, env): run, --arch, --branch, the never-granted options, LordOS's restrictions,
+/* argv for execve(FPAK_FLATPAK, argv, env): run, --arch, --branch, the never-granted options, MurrayOS's restrictions,
  * the id and, for "Open with", the path. Strings go in buf (cap bytes). → argc, or -1 (bad input or no room). */
 int fpak_argv(const FpakRun *r, char **argv, char *buf, size_t cap);
 
 /* ---- org.freedesktop.portal.Flatpak.Spawn served by lord-server (docs/FLATPAK.md, "Sub-sandboxes"; AGENTS.md E9) ----
  * What an app asks for, already read from its D-Bus call. Its own command, arguments and environment go to the new
- * instance of the same app; LordOS's never-granted options and restrictions come after what it asks for (Flatpak's
+ * instance of the same app; MurrayOS's never-granted options and restrictions come after what it asks for (Flatpak's
  * last option wins) and the arguments after the app id (never read as flatpak options). */
 #define FPAK_SPAWN_ARGS_MAX 128     /* argv entries of the command */
 #define FPAK_SPAWN_ENV_MAX 128     /* Steam's pressure-vessel passes 82 (2026-11-22) */
@@ -118,9 +118,9 @@ int fpak_bus_peer(const char *iface, const char *member);
 int fpak_spawn_argv(const FpakRun *r, const FpakSpawn *s, char **argv, char *buf, size_t cap);
 
 /* ---- the closed list of `flatpak --user` management commands (docs/FLATPAK.md, Problem 4; AGENTS.md E3) ----
- * Run by lord-server in lordos-net-flathub.scope (firewall component lordos:flathub). The only argument a caller gives
+ * Run by lord-server in murrayos-net-flathub.scope (firewall component murrayos:flathub). The only argument a caller gives
  * is a ref, validated here; never a URL, remote name, key, file or option. Flatpak's own TLS and signature checks are
- * never relaxed (no --no-gpg-verify; --from only with the .flatpakrepo the lordos package ships). */
+ * never relaxed (no --no-gpg-verify; --from only with the .flatpakrepo the murrayos package ships). */
 enum {
     FPAK_CMD_REMOTE_ADD,        /* remote-add --if-not-exists --from flathub <shipped .flatpakrepo> */
     FPAK_CMD_APPSTREAM,         /* update --appstream flathub */
@@ -133,7 +133,7 @@ enum {
     FPAK_CMD_REMOTE_DELETE,     /* remote-delete --force flathub (Settings → Flatpak, "Remove Flatpak completely") */
     FPAK_CMD_COUNT
 };
-#define FPAK_REPO_FILE "/usr/lib/lordos/assets/flatpak/flathub.flatpakrepo"
+#define FPAK_REPO_FILE "/usr/lib/murrayos/assets/flatpak/flathub.flatpakrepo"
 #define FPAK_REF_MAX 160
 /* "app/<id>/<arch>/<branch>": an app's ref (never a runtime's: Flatpak resolves those), the id as fpak_id_ok, the arch
  * the native one, the branch as fpak_branch_ok. */

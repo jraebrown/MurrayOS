@@ -2,9 +2,9 @@
 // server/tests/upscale_model_test.mjs.
 
 // The models lord-upscale knows (src/upscale/upsproto.c), in the order menus list them, and the Debian package that
-// installs each one into /usr/share/lordos/ai/esrgan (tools/upscale/build-model-debs.sh).
+// installs each one into /usr/share/murrayos/ai/esrgan (tools/upscale/build-model-debs.sh).
 export const UPSCALE_MODELS = ['x4plus', 'x4plus-anime'];
-export const UPSCALE_PACKAGES = { 'x4plus': 'lordos-ai-esrgan-x4', 'x4plus-anime': 'lordos-ai-esrgan-x4-anime' };
+export const UPSCALE_PACKAGES = { 'x4plus': 'murrayos-ai-esrgan-x4', 'x4plus-anime': 'murrayos-ai-esrgan-x4-anime' };
 
 // The result's file name next to the original: "<name> (×4).png", then "<name> (×4) 2.png", … (taken(name) says
 // whether that name is used). The original is never the result: the extension is always .png and "(×4)" is in it.

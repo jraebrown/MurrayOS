@@ -4,7 +4,7 @@
 // (lord.power.history) fills the daily use. Prints "ok <name>" or "FAIL <name> <detail>".
 import './battery_settings_scene_stubs.js';
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { battery } from '../../sdk/hardware.jsx';
 import { BatterySettings } from '../../apps/settings/Battery.jsx';
@@ -21,7 +21,7 @@ const now = Math.floor(Date.now() / 1000);
 const d = new Date();
 const ymd = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 lord.power = { ...(lord.power || {}), history: () => ({ firstSeen: now - 86400 * 30, cycles: 3.4, lastCharge: { t: now - 3600, p: 80 },
-  samples: [[now - 600, 79, 0]], days: [{ ymd, drain: 160, on: 7200, off: 900, apps: { 'app-lordos-google-chrome.scope': 600000000, server: 200000000 } }] }) };
+  samples: [[now - 600, 79, 0]], days: [{ ymd, drain: 160, on: 7200, off: 900, apps: { 'app-murrayos-google-chrome.scope': 600000000, server: 200000000 } }] }) };
 lord.admin = { ...(lord.admin || {}), available: () => false };
 battery.set({ onAC: true, hasBattery: true, percent: 78, minutesLeft: -1, charging: false, supplies: [
   { name: 'BAT0', battery: true, device: false, present: true, percent: 78, status: 'Not charging', level: '', minutesLeft: -1, health: 91, cycles: 312,

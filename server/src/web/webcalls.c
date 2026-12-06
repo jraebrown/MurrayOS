@@ -3,8 +3,8 @@
  *   - webcall.js at document start in the app's main frame, in the page's world, called with an event name random per
  *     process: it watches RTCPeerConnection and getUserMedia without changing them and dispatches that event with a
  *     JSON string;
- *   - a bridge in lord-web's own isolated world (lordos-web-call) listens for that event and hands the string to
- *     lord-web (the script message handler lordosCall, which exists only in that world: the page never sees a
+ *   - a bridge in lord-web's own isolated world (murrayos-web-call) listens for that event and hands the string to
+ *     lord-web (the script message handler murrayosCall, which exists only in that world: the page never sees a
  *     webkit.messageHandlers of lord-web's);
  *   - webcall_line checks every field against its closed list and writes the line, rate limited; while the window shows
  *     another site (a sign-in), nothing is written;
@@ -21,7 +21,7 @@
 #include <string.h>
 #include <sys/random.h>
 
-#define CALL_WORLD "lordos-web-call"
+#define CALL_WORLD "murrayos-web-call"
 
 static void on_call_msg(WebKitUserContentManager *m, JSCValue *v, gpointer d) {
     (void)m;
@@ -39,7 +39,7 @@ int webcalls_engine_env(int bare) {
      * (isMediaStreamPlayer() reads m_url and m_source, both set later), so managePlayerSuspend() suspends a muted
      * <video> that isn't laid out yet, and nothing resumes it: MediaStream players skip the viewport checks. A call's
      * own camera preview and the other side's video (muted <video>, sound in an <audio>) then show no frame at all.
-     * Fixed in WebKit 327013@main (2026-11-17) and in LordOS's build +4.3 (lordos-mediastream-player-suspend.patch);
+     * Fixed in WebKit 327013@main (2026-11-17) and in MurrayOS's build +4.3 (murrayos-mediastream-player-suspend.patch);
      * until every machine has it, WebKit's own switch turns that suspension off (docs/WEBAPPS.md, "Calls"). The cost: a
      * muted video out of view keeps playing, as one in view does. bare (tests only, never lord-web): leave it off, so
      * tests/webcalls_check.py --bare-engine checks the engine's own fix. */
@@ -57,12 +57,12 @@ int webcalls_sandbox_cameras(WebKitWebContext *c) {
 int webcalls_add_scripts(WebKitUserContentManager *ucm, GCallback on_message, gpointer data) {
     guint8 r[16];
     if (!ucm || getrandom(r, sizeof r, 0) != (ssize_t)sizeof r) return -1;
-    char ev[48] = "lordos";
+    char ev[48] = "murrayos";
     for (size_t i = 0; i < sizeof r; i++) snprintf(ev + 6 + 2 * i, 3, "%02x", r[i]);
-    if (!webkit_user_content_manager_register_script_message_handler(ucm, "lordosCall", CALL_WORLD)) return -1;
-    g_signal_connect(ucm, "script-message-received::lordosCall", on_message, data);
+    if (!webkit_user_content_manager_register_script_message_handler(ucm, "murrayosCall", CALL_WORLD)) return -1;
+    g_signal_connect(ucm, "script-message-received::murrayosCall", on_message, data);
     /* the bridge: only a string, only of the size webcall_line reads */
-    char *bridge = g_strdup_printf("(function () { var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lordosCall;"
+    char *bridge = g_strdup_printf("(function () { var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.murrayosCall;"
                                    " if (!h || window.top !== window) return;"
                                    " document.addEventListener('%s', function (e) { var s = e.detail;"
                                    " if (typeof s === 'string' && s.length <= %d) h.postMessage(s); }, true); })();", ev, WEBCALL_MSG_MAX);

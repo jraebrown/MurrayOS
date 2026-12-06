@@ -1,5 +1,5 @@
 /* webalive.h — lord-server keeps watch over the lord-web processes it started (docs/WEBAPPS.md, "When a web app stops
- * answering"). Each one is asked org.lordos.WebApp1.Ping() on its bus name (webreg_bus_name) every 15 s, and at once when
+ * answering"). Each one is asked org.murrayos.WebApp1.Ping() on its bus name (webreg_bus_name) every 15 s, and at once when
  * the person asks for the app (the launcher, the Dock: webalive_urgent, from lord.webapps.launch when it already runs).
  * lord-web answers from its main loop; the rules of when silence means a hang are web/webwatch.h's (WEBWATCH_PROCESS).
  *

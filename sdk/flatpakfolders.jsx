@@ -1,13 +1,13 @@
 // flatpakfolders.jsx — the folders a Flatpak app may change, the person's side (server/src/fpfolders.h; docs/FLATPAK.md,
 // "Folders an app may change"; approved by the maintainer 2026-11-29). A Flatpak app's home is read-only in its view but
-// for its own data, the person's folders and the opened file; LordOS can't see an app's own Save dialog failing, so the
-// question is asked where LordOS does see the intent:
+// for its own data, the person's folders and the opened file; MurrayOS can't see an app's own Save dialog failing, so the
+// question is asked where MurrayOS does see the intent:
 //
 //   openWithFlatpak(app, path)   Files' "Open with": a file whose folder is read-only in the app's view, the first time
 //                                for that app and folder: "Only this file" (a lent copy, as before; remembered) or "Allow
 //                                the folder" (added to the list, the app then opens the file in place)
 //   grantFolder(folder, apps)    Files' "Let a Flatpak app save here…": pick the app, confirm
-//   allowFolderFor(app, folder)  Settings → Flatpak → the app's page, Add… (after LordOS's own folder picker)
+//   allowFolderFor(app, folder)  Settings → Flatpak → the app's page, Add… (after MurrayOS's own folder picker)
 //   <FlatpakFolderSheets />      the sheets, in the window that asks (Files); without one mounted nothing is asked and the
 //                                file is lent as before
 //
@@ -16,7 +16,7 @@
 // checks every folder again (canonical, no link, not hidden, not protected, in the home or the person's mounts).
 import { useEffect } from 'react';
 import { useAppWindow } from './components.jsx';
-import { Text } from '@lordos/runtime';
+import { Text } from '@murrayos/runtime';
 import { t } from './i18n.js';
 import { createStore, useStore } from './store.js';
 import { notify } from './notify.js';

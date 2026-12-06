@@ -229,10 +229,10 @@ typedef enum {
 typedef enum OPCodeEnum OPCodeEnum;
 
 struct JSRuntime {
-    /* LordOS patch: the untrusted realm (a community theme's) and how many calls run on its behalf */
-    JSContext *lordos_untrusted;
-    int lordos_taint;
-    int lordos_enqueue_taint;   /* a promise reaction the untrusted realm registered is being queued */
+    /* MurrayOS patch: the untrusted realm (a community theme's) and how many calls run on its behalf */
+    JSContext *murrayos_untrusted;
+    int murrayos_taint;
+    int murrayos_enqueue_taint;   /* a promise reaction the untrusted realm registered is being queued */
     JSMallocFunctions mf;
     JSMallocState malloc_state;
     const char *rt_info;
@@ -849,7 +849,7 @@ struct JSModuleDef {
 typedef struct JSJobEntry {
     struct list_head link;
     JSContext *ctx;
-    int lordos_taint;   /* LordOS patch: queued by or for the untrusted realm (JS_EnqueueJob) */
+    int murrayos_taint;   /* MurrayOS patch: queued by or for the untrusted realm (JS_EnqueueJob) */
     JSJobFunc *job_func;
     int argc;
     JSValue argv[0];
@@ -1747,10 +1747,10 @@ int JS_EnqueueJob(JSContext *ctx, JSJobFunc *job_func,
     if (!e)
         return -1;
     e->ctx = ctx;
-    /* LordOS patch: a job queued while the untrusted realm's code runs (or runs for it), or a promise reaction it
+    /* MurrayOS patch: a job queued while the untrusted realm's code runs (or runs for it), or a promise reaction it
        registered, runs tainted whoever resolves the promise (JS_ExecutePendingJob) */
-    e->lordos_taint = rt->lordos_untrusted &&
-        (rt->lordos_enqueue_taint || rt->lordos_taint > 0 || JS_StackHasRealm(ctx, rt->lordos_untrusted));
+    e->murrayos_taint = rt->murrayos_untrusted &&
+        (rt->murrayos_enqueue_taint || rt->murrayos_taint > 0 || JS_StackHasRealm(ctx, rt->murrayos_untrusted));
     e->job_func = job_func;
     e->argc = argc;
     for(i = 0; i < argc; i++) {
@@ -1767,8 +1767,8 @@ BOOL JS_IsJobPending(JSRuntime *rt)
 
 /* return < 0 if exception, 0 if no job pending, 1 if a job was
    executed successfully. the context of the job is stored in '*pctx' */
-/* LordOS patch: see JS_ExecutePendingJob */
-static int lordos_fn_untrusted(JSRuntime *rt, JSValueConst f)
+/* MurrayOS patch: see JS_ExecutePendingJob */
+static int murrayos_fn_untrusted(JSRuntime *rt, JSValueConst f)
 {
     int depth = 0;
     JSObject *p;
@@ -1789,7 +1789,7 @@ static int lordos_fn_untrusted(JSRuntime *rt, JSValueConst f)
         case JS_CLASS_GENERATOR_FUNCTION:
         case JS_CLASS_ASYNC_FUNCTION:
         case JS_CLASS_ASYNC_GENERATOR_FUNCTION:
-            return p->u.func.function_bytecode->realm == rt->lordos_untrusted;
+            return p->u.func.function_bytecode->realm == rt->murrayos_untrusted;
         default:
             return 0;       /* promise and async internals, plain objects */
         }
@@ -1804,33 +1804,33 @@ int JS_EnqueueTrustedJob(JSContext *ctx, JSJobFunc *job_func, int argc, JSValueC
     if (JS_EnqueueJob(ctx, job_func, argc, argv) < 0)
         return -1;
     last = rt->job_list.prev;
-    list_entry(last, JSJobEntry, link)->lordos_taint = 0;
+    list_entry(last, JSJobEntry, link)->murrayos_taint = 0;
     return 0;
 }
 
-static int lordos_job_untrusted(JSRuntime *rt, JSJobEntry *e)
+static int murrayos_job_untrusted(JSRuntime *rt, JSJobEntry *e)
 {
     int i;
 
-    if (!rt->lordos_untrusted)
+    if (!rt->murrayos_untrusted)
         return 0;
-    if (e->ctx == rt->lordos_untrusted)
+    if (e->ctx == rt->murrayos_untrusted)
         return 1;
     for (i = 0; i < e->argc; i++)
-        if (JS_IsFunction(e->ctx, e->argv[i]) && lordos_fn_untrusted(rt, e->argv[i]))
+        if (JS_IsFunction(e->ctx, e->argv[i]) && murrayos_fn_untrusted(rt, e->argv[i]))
             return 1;
     return 0;
 }
 
 void JS_SetUntrustedRealm(JSRuntime *rt, JSContext *realm)
 {
-    rt->lordos_untrusted = realm;
-    rt->lordos_taint = 0;
+    rt->murrayos_untrusted = realm;
+    rt->murrayos_taint = 0;
 }
 
 void JS_RealmTaint(JSRuntime *rt, int delta)
 {
-    rt->lordos_taint += delta;
+    rt->murrayos_taint += delta;
 }
 
 int JS_ExecutePendingJob(JSRuntime *rt, JSContext **pctx)
@@ -1850,12 +1850,12 @@ int JS_ExecutePendingJob(JSRuntime *rt, JSContext **pctx)
     list_del(&e->link);
     ctx = e->ctx;
     {
-        /* LordOS patch: a job of the untrusted realm, or one that calls a function that is not a trusted realm's
+        /* MurrayOS patch: a job of the untrusted realm, or one that calls a function that is not a trusted realm's
            bytecode (a native, a bound or proxied function), runs tainted: JS_StackHasRealm answers 1 meanwhile */
-        int taint = e->lordos_taint || lordos_job_untrusted(rt, e);
-        rt->lordos_taint += taint;
+        int taint = e->murrayos_taint || murrayos_job_untrusted(rt, e);
+        rt->murrayos_taint += taint;
         res = e->job_func(e->ctx, e->argc, (JSValueConst *)e->argv);
-        rt->lordos_taint -= taint;
+        rt->murrayos_taint -= taint;
     }
     for(i = 0; i < e->argc; i++)
         JS_FreeValue(ctx, e->argv[i]);
@@ -6362,7 +6362,7 @@ static void compute_value_size(JSValueConst val, JSMemoryUsage_helper *hp)
     }
 }
 
-/* LordOS patch: the malloc_size that JS_ComputeMemoryUsage reports, without
+/* MurrayOS patch: the malloc_size that JS_ComputeMemoryUsage reports, without
    walking every object (lord.stats() polls it) */
 size_t JS_GetMallocSize(JSRuntime *rt)
 {
@@ -7027,12 +7027,12 @@ static void build_backtrace(JSContext *ctx, JSValueConst error_obj,
                            JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
 }
 
-/* LordOS patch: the innermost max_frames frames of the running JS stack, as
+/* MurrayOS patch: the innermost max_frames frames of the running JS stack, as
    " at name (file.js:line:col) < name (native) < ...", written into buf (a C
    buffer). Unlike evaluating "new Error().stack" it runs no JavaScript and
    makes no JS value, so the interrupt handler can call it at any point of
    the interpreter. Returns the length written. */
-/* LordOS patch: is code of `realm` on the stack (a bytecode function or a native of that realm), or does a call run
+/* MurrayOS patch: is code of `realm` on the stack (a bytecode function or a native of that realm), or does a call run
    on its behalf (JS_RealmTaint, or a job JS_ExecutePendingJob found untrusted)? Every frame is looked at, so a native
    called from a trusted function called from the realm's code still sees it. */
 int JS_StackHasRealm(JSContext *ctx, JSContext *realm)
@@ -7041,7 +7041,7 @@ int JS_StackHasRealm(JSContext *ctx, JSContext *realm)
 
     if (!realm)
         return 0;
-    if (ctx->rt->lordos_untrusted == realm && ctx->rt->lordos_taint > 0)
+    if (ctx->rt->murrayos_untrusted == realm && ctx->rt->murrayos_taint > 0)
         return 1;
     for(sf = ctx->rt->current_stack_frame; sf != NULL; sf = sf->prev_frame) {
         JSObject *p;
@@ -19016,7 +19016,7 @@ static JSContext *JS_GetFunctionRealm(JSContext *ctx, JSValueConst func_obj)
     return realm;
 }
 
-/* LordOS patch: whose code a function is, for `realm` (a community theme's, server/src/ui/js_theme.c): 2 a bytecode
+/* MurrayOS patch: whose code a function is, for `realm` (a community theme's, server/src/ui/js_theme.c): 2 a bytecode
    function of `realm`, 1 anything else that can't be told to be trusted code (a native of `realm`, a bound function, a
    proxy, a native with data), 0 a bytecode function or a plain native of another realm. Agrees with JS_StackHasRealm
    and with the jobs JS_ExecutePendingJob taints. */
@@ -48349,7 +48349,7 @@ typedef struct JSPromiseReactionData {
     struct list_head link; /* not used in promise_reaction_job */
     JSValue resolving_funcs[2];
     JSValue handler;
-    int lordos_taint;   /* LordOS patch: registered while the untrusted realm's code ran (perform_promise_then) */
+    int murrayos_taint;   /* MurrayOS patch: registered while the untrusted realm's code ran (perform_promise_then) */
 } JSPromiseReactionData;
 
 JSPromiseStateEnum JS_PromiseState(JSContext *ctx, JSValue promise)
@@ -48460,9 +48460,9 @@ static void fulfill_or_reject_promise(JSContext *ctx, JSValueConst promise,
         args[2] = rd->handler;
         args[3] = JS_NewBool(ctx, is_reject);
         args[4] = value;
-        ctx->rt->lordos_enqueue_taint = rd->lordos_taint;
+        ctx->rt->murrayos_enqueue_taint = rd->murrayos_taint;
         JS_EnqueueJob(ctx, promise_reaction_job, 5, args);
-        ctx->rt->lordos_enqueue_taint = 0;
+        ctx->rt->murrayos_enqueue_taint = 0;
         list_del(&rd->link);
         promise_reaction_data_free(ctx->rt, rd);
     }
@@ -49171,8 +49171,8 @@ static __exception int perform_promise_then(JSContext *ctx,
         if (!JS_IsFunction(ctx, handler))
             handler = JS_UNDEFINED;
         rd->handler = JS_DupValue(ctx, handler);
-        rd->lordos_taint = ctx->rt->lordos_untrusted &&
-            (ctx->rt->lordos_taint > 0 || JS_StackHasRealm(ctx, ctx->rt->lordos_untrusted));
+        rd->murrayos_taint = ctx->rt->murrayos_untrusted &&
+            (ctx->rt->murrayos_taint > 0 || JS_StackHasRealm(ctx, ctx->rt->murrayos_untrusted));
         rd_array[i] = rd;
     }
 

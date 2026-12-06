@@ -5,10 +5,10 @@
 //
 //   openPlan(req)   { action, ask, target }: action 'url' (the default browser), 'file' (our apps or the
 //                   default app for the type), 'folder' (Files there), 'reveal' (Files on its folder, the
-//                   file selected) or 'refuse'. Only http and https leave as addresses: LordOS opens no
+//                   file selected) or 'refuse'. Only http and https leave as addresses: MurrayOS opens no
 //                   other scheme for an app. ask: an app in the background makes the person confirm it.
 //   urlHost(url)    the host the question shows first, so a long address can't hide where it goes; '' when the
-//                   address is not one LordOS opens
+//                   address is not one MurrayOS opens
 //   splitPath(p)    { name, dir } for the question about a file
 //
 // The question must name the host the browser will go to, so only addresses every URL parser reads the same

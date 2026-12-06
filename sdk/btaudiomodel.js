@@ -7,8 +7,8 @@
 //   - headset mode: "headset-head-unit" (and "-cvsd", "-msbc"…), HSP/HFP over SCO: a low-quality output plus
 //     the microphone;
 //   - "off".
-// WirePlumber's automatic switch to headset mode whenever an app records is turned off by LordOS
-// (/etc/wireplumber/wireplumber.conf.d/lordos-bluez-profiles.conf): with it, merely opening Settings → Sound (its
+// WirePlumber's automatic switch to headset mode whenever an app records is turned off by MurrayOS
+// (/etc/wireplumber/wireplumber.conf.d/murrayos-bluez-profiles.conf): with it, merely opening Settings → Sound (its
 // microphone meter) moved a headset to headset mode, and on adapters where SCO audio is broken the output went
 // silent. Instead:
 //   - choosing a headset as the output gives it its high fidelity profile (unless its microphone is the chosen

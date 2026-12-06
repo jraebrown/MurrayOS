@@ -1,7 +1,7 @@
 /* engine.h — Sentinela's local model engine and the facts it reads about a process (docs/SENTINELA.md).
  *
  * lord-server runs the engine only when Sentinela asks for an analysis: lord-llm (launcher.c) starts llama-server in
- * its sandbox (llmjail.h) with an installed model, the engine listens only on $XDG_RUNTIME_DIR/lordos/llm/engine.sock
+ * its sandbox (llmjail.h) with an installed model, the engine listens only on $XDG_RUNTIME_DIR/murrayos/llm/engine.sock
  * (0600 in a 0700 folder), and it is stopped LLM_IDLE_MS after its last answer to give the memory back. Everything that
  * waits (starting it, the answer, reading dpkg's lists) happens in this module's own thread; the JS calls only queue a
  * job and later take its result, so the screen's thread never blocks.
@@ -15,8 +15,8 @@
 
 #include <stddef.h>
 
-#define LLM_MODEL_DIR "/usr/share/lordos/llm"     /* the lordos-llm-* packages (tools/llm/mkdeb-llm.mjs) */
-#define LLM_ENGINE "/usr/bin/llama-server"        /* LordOS's llama.cpp package (Store → Artificial Intelligence) */
+#define LLM_MODEL_DIR "/usr/share/murrayos/llm"     /* the murrayos-llm-* packages (tools/llm/mkdeb-llm.mjs) */
+#define LLM_ENGINE "/usr/bin/llama-server"        /* MurrayOS's llama.cpp package (Store → Artificial Intelligence) */
 #define LLM_GGML_DIR "/usr/lib/llama.cpp"        /* ggml's backend modules: libggml-cpu-*.so, -vulkan.so, -cuda.so */
 #define LLM_IDLE_MS (120 * 1000)
 #define LLM_SYSTEM_MAX 4096
@@ -48,7 +48,7 @@ int llm_submit_facts(int pid, unsigned long long start);
 int llm_submit_investigate(const char *model, const char *system, const char *user, int pid, unsigned long long start);
 int llm_submit_translate(const char *model, const char *system, const char *text);
 /* (0.8.9.6.2) "✨ AI" on selected text (writing.h): one of the fixed actions ("fix", "improve", "shorter",
- * "translate" with target a LordOS interface language) on the person's text (at most LLM_WRITE_MAX bytes); a job id or
+ * "translate" with target a MurrayOS interface language) on the person's text (at most LLM_WRITE_MAX bytes); a job id or
  * -1 (EINVAL, EBUSY). Its answer is streamed: llm_peek gives the text so far while it runs, llm_take the whole of it at
  * the end: {"ok":true,"content":"…","truncated":b,"ms":N,"startMs":N} or {"ok":false,"error":"llm.<code>"}. */
 int llm_submit_write(const char *model, const char *action, const char *target, const char *text);

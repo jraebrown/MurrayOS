@@ -1,7 +1,7 @@
 # Cloud: encrypted folders (design)
 
-Design for [#265](https://github.com/lordbasex/LordOS/issues/265): optional client-side ("zero-knowledge") encryption for
-LordOS Cloud with rclone's `crypt` backend. **Status: phase 1 approved by the maintainer on 2026-11-28, with every recommended
+Design for [#265](https://github.com/jraebrown/MurrayOS/issues/265): optional client-side ("zero-knowledge") encryption for
+MurrayOS Cloud with rclone's `crypt` backend. **Status: phase 1 approved by the maintainer on 2026-11-28, with every recommended
 answer of section 9, and built (in development for 0.8.9.6.3).** What was built, and where it differs from this design, is
 docs/CLOUD.md section 20; the differences are listed at the end of this document. It builds on [docs/CLOUD.md](../CLOUD.md) and keeps every rule of that document
 (the closed rc table, `--config ""`, secrets only in the keyring) and of AGENTS.md.
@@ -14,16 +14,16 @@ Words as in CLOUD.md: **Measured** (run here), **Reported** (rclone's documentat
 
 ## 1. What exists today
 
-LordOS Cloud has offered rclone `crypt` since 0.8.8.5 as a provider kind of its own, **Encrypted folder**, in Add Account
+MurrayOS Cloud has offered rclone `crypt` since 0.8.8.5 as a provider kind of its own, **Encrypted folder**, in Add Account
 (group `crypt`, `cloud_pure.c` kind table; shown last among object storage, `sdk/cloudmodel.js` `GROUPS`). What it does now:
 
 | Piece | As built | File |
 |---|---|---|
 | The form | rclone's generic fields for `crypt`: `remote`, `filename_encryption`, `directory_name_encryption`, `password`, `password2`, plus the advanced ones under Advanced | `apps/settings/Cloud.jsx` (`CredSheet`), note `cloud.cred.noteCrypt` |
 | `remote` | Must be `<account id>:<path>` of one of this person's accounts (`cl_find`, `cloud_rel_ok`), else `cloud.badValue` | `cloud.c` `cloud_add` |
-| Password and salt | rclone marks both `IsPassword`, so they go to the keyring item `cloud:<id>` (owner `cloud`) and never to `~/.config/lordos/cloud/rclone.conf` | `cloud.c`, `cloud_kr.c` |
+| Password and salt | rclone marks both `IsPassword`, so they go to the keyring item `cloud:<id>` (owner `cloud`) and never to `~/.config/murrayos/cloud/rclone.conf` | `cloud.c`, `cloud_kr.c` |
 | Handing them to rclone | `config/create` over the rc socket: plain with `obscure: true` when made, then at each start of rclone what `config/get` gave back (obscured) with `noObscure: true`. rclone holds it in memory only (`--config ""`) | `create_remote_q` |
-| Mount | Like any account: `~/Cloud/<name>`, `--vfs-cache-mode full`, cache `~/.cache/lordos/cloud/vfs/<id>/` | `mount_acc`, `cloud_mount_opts` |
+| Mount | Like any account: `~/Cloud/<name>`, `--vfs-cache-mode full`, cache `~/.cache/murrayos/cloud/vfs/<id>/` | `mount_acc`, `cloud_mount_opts` |
 | Locked keyring | The account is `locked`, Files shows it dim, the keyring's `unlocked` event brings it up | `bring_up`, `cloud_kr_watch` |
 | Hands | Settings → Cloud is person-only (`PERSON_ONLY_SETTINGS`), password fields are never read or typed by an agent | `sdk/handsdeny.js` |
 
@@ -33,7 +33,7 @@ So the core of what #265 asks for is there. What is missing or wrong, found whil
    (the field's example, `Work:Private`, is refused because `Work` is a name, not an id).
 2. **No key export.** Lose the computer and the files are gone; there is no recovery kit and no import on a second machine.
 3. **Dangerous advanced options are offered.** `show_mapping` makes rclone log every plain name next to its encrypted
-   form into `cloud.log` (the Logs app, logrotate, `/var/log/lordos/users/<user>`); `no_data_encryption` turns content
+   form into `cloud.log` (the Logs app, logrotate, `/var/log/murrayos/users/<user>`); `no_data_encryption` turns content
    encryption off while the folder still looks encrypted; `pass_bad_blocks` hides corruption. None of the three is in
    `cloud_option_refused`.
 4. **Share links are offered and useless.** `links_supported` comes from `operations/fsinfo` `PublicLink`, which a `crypt`
@@ -50,9 +50,9 @@ So the core of what #265 asks for is there. What is missing or wrong, found whil
 
 Goals:
 
-- One click from an account to an encrypted folder in it, with a key LordOS makes, a recovery kit saved before the first
-  file goes up, and the same folder opened on another LordOS computer or with plain rclone anywhere.
-- The key never in a file LordOS writes by itself, never in JavaScript when LordOS makes it, never on a command line or in
+- One click from an account to an encrypted folder in it, with a key MurrayOS makes, a recovery kit saved before the first
+  file goes up, and the same folder opened on another MurrayOS computer or with plain rclone anywhere.
+- The key never in a file MurrayOS writes by itself, never in JavaScript when MurrayOS makes it, never on a command line or in
   an environment.
 - No new security exception (section 7).
 
@@ -84,7 +84,7 @@ Non-goals (and why):
 One sheet, `EncryptSheet` in `apps/settings/Cloud.jsx`:
 
 1. **Folder in the account**: a name, default "Encrypted" (translated), made at the account's root; **Choose…** picks
-   another folder through the account's own mount. LordOS checks it before going on (C, `cloud_crypt_probe`, through
+   another folder through the account's own mount. MurrayOS checks it before going on (C, `cloud_crypt_probe`, through
    the parent's mount, reading at most the first 8 bytes of up to 3 files):
    - missing or empty: a new encrypted folder;
    - every file starts with rclone's magic `RCLONE\0\0` and the names look like rclone's encoding: **"This folder is
@@ -98,7 +98,7 @@ One sheet, `EncryptSheet` in `apps/settings/Cloud.jsx`:
      never types it; the recovery kit carries it.
    - **Use my own passphrase**: two secure fields (typed twice), at least 12 characters and a strength line; a weak one is
      allowed only after a second warning, because scrypt's cost is fixed by rclone (5.3) and the passphrase is the only
-     lever against guessing. The salt is still made by LordOS, never left empty (point 6 of section 1).
+     lever against guessing. The salt is still made by MurrayOS, never left empty (point 6 of section 1).
 4. **Names** (under *Advanced*, default first):
    - **Encrypt names** (`standard`, `directory_name_encryption = true`): names and folders unreadable on the provider.
      Costs length (3.4).
@@ -106,10 +106,10 @@ One sheet, `EncryptSheet` in `apps/settings/Cloud.jsx`:
      tries. Keeps lengths.
    - **Leave names readable** (`off`): only contents are encrypted; files get `.bin` added.
    - **Name encoding** (`filename_encoding`): `base32` default; `base64` for providers whose names are case-sensitive (S3,
-     B2, WebDAV, SFTP: LordOS suggests it from the provider kind, `cloud_crypt_encoding_for`); `base32768` only for
+     B2, WebDAV, SFTP: MurrayOS suggests it from the provider kind, `cloud_crypt_encoding_for`); `base32768` only for
      providers that count UTF-16 characters (OneDrive, Box; Reported, rclone docs).
 5. **The warning**, red, always shown and not closable: **"If you lose the key, the files in this folder are gone for
-   good. Nobody can open them: not the provider, not LordOS. Save the recovery kit now and keep it off this computer."**
+   good. Nobody can open them: not the provider, not MurrayOS. Save the recovery kit now and keep it off this computer."**
 6. **Save Recovery Kit…** (the system save dialog, section 4.4). **Create** stays off until the kit was written, or, with
    an own passphrase, until the person ticks "I have the passphrase written down somewhere safe". This confirm is
    `handsDeny` like every destructive `ConfirmDialog`.
@@ -138,7 +138,7 @@ readable). `show_mapping`, `no_data_encryption`, `pass_bad_blocks` and `strict_n
 
 ### 3.4 Names and path lengths
 
-Encrypted names are longer than the originals, and providers limit name length. Measured on 2026-11-28 with lordos-rclone
+Encrypted names are longer than the originals, and providers limit name length. Measured on 2026-11-28 with murrayos-rclone
 1.75.2, a local crypt remote on ext4 (255 bytes per name), names of `a`×N:
 
 | Encoding | 100 bytes becomes | Longest name that fits in 255 bytes |
@@ -174,23 +174,23 @@ So with names encrypted:
 
 ### 3.6 Another computer, and opening an existing encrypted folder
 
-- **On another LordOS computer**: add the same provider account, then **New Encrypted Folder…**, **Choose…** the same
+- **On another MurrayOS computer**: add the same provider account, then **New Encrypted Folder…**, **Choose…** the same
   folder. The probe finds rclone's files and the sheet asks for the key: **Open Recovery Kit…** (the system open dialog;
   `lord-server` reads the fd, section 4.4) or **Type the passphrase** (own passphrase and its salt, which the kit also
   shows). The names choice comes from the kit; typed by hand it must match, and the probe checks one name to tell.
-- **With plain rclone, anywhere**: the kit says how (4.4). No LordOS format is added on top of rclone's: a folder made by
-  LordOS is an ordinary rclone crypt folder. That is the portability promise, and the integration test proves it (8).
+- **With plain rclone, anywhere**: the kit says how (4.4). No MurrayOS format is added on top of rclone's: a folder made by
+  MurrayOS is an ordinary rclone crypt folder. That is the portability promise, and the integration test proves it (8).
 - **Raspberry Pi**: the same, the same kit; only speed differs (6).
 
 ### 3.7 What stays on this computer
 
 Files on demand means the VFS cache holds **decrypted** copies of what was opened or kept, in
-`~/.cache/lordos/cloud/vfs/<id>/`, like every account's files. Encryption here protects the files from the provider, not
+`~/.cache/murrayos/cloud/vfs/<id>/`, like every account's files. Encryption here protects the files from the provider, not
 from someone with this computer's disk. The sheet says so in one line ("On this computer the files are kept as you see
 them, like any file in your home"), and:
 
 - the cache folder of an encrypted account is 0700 like the rest, and on `fsops_protected` already through
-  `~/.cache/lordos/cloud` (check, To test);
+  `~/.cache/murrayos/cloud` (check, To test);
 - **Remove** of the encrypted folder deletes its cache after uploads finish (as today), so no plain copy remains;
 - a later option, **"Don't keep copies on this computer"** (`--vfs-cache-mode writes` for that account, no Keep), is
   section 9's open question 5.
@@ -232,7 +232,7 @@ password does today (`cloud.add`). JS strings can't be wiped; that is why the ge
   a key published in rclone's source (Reported, rclone docs "obscure": "this is not a secure way of encrypting"); `rclone
   reveal` undoes it. A `rclone.conf` with `password = <obscured>` is the key in clear for anything that reads the file:
   another program of the user, a backup of the home (Backups, a sync tool, the cloud itself if the home is synced), a
-  dotfiles repository. LordOS's `rclone.conf` keeps only `remote`, the names options and the encoding.
+  dotfiles repository. MurrayOS's `rclone.conf` keeps only `remote`, the names options and the encoding.
 - **Plain or obscured in the item**: the item keeps what `config/get` gives (obscured), unchanged from today, so existing
   encrypted folders need no migration and the kit's rclone section can be made from it as is. Obscuring in the keyring
   adds no protection and takes none away; the keyring's own encryption is what protects it.
@@ -263,20 +263,20 @@ the folder itself (`fsops_cloud_path` plus the account), and warned for any othe
 Its content, plain UTF-8 text, written in the person's language with the rclone part in English (rclone's own words):
 
 ```
-LordOS Cloud — recovery kit for "Personal (Encrypted)"
+MurrayOS Cloud — recovery kit for "Personal (Encrypted)"
 Made 2026-11-28 on <hostname>. Whoever has this file can read the folder.
 
 Stored in:  Personal › Encrypted   (provider: <rclone kind>)
 Names:      encrypted (standard), folders too, encoding base32
-Password:   7KQ4-M2XD-…           (only for a key LordOS made, or typed at export)
+Password:   7KQ4-M2XD-…           (only for a key MurrayOS made, or typed at export)
 Salt:       9F0C-…
 
 With rclone on any computer, add the provider as a remote named "provider", then:
-  rclone config create lordos-crypt crypt remote=provider:Encrypted \
+  rclone config create murrayos-crypt crypt remote=provider:Encrypted \
       filename_encryption=standard directory_name_encryption=true filename_encoding=base32 \
       password=<Password> password2=<Salt> --obscure
 or paste this section into rclone.conf:
-[lordos-crypt]
+[murrayos-crypt]
 type = crypt
 remote = provider:Encrypted
 filename_encryption = standard
@@ -286,7 +286,7 @@ password = <obscured>
 password2 = <obscured>
 ```
 
-- The **Password/Salt lines** are there when LordOS has the plain form: at creation (it made the key, or the person just
+- The **Password/Salt lines** are there when MurrayOS has the plain form: at creation (it made the key, or the person just
   typed it). For an old folder the item holds only obscured values and `lord-server` has no AES to reveal them, so the
   kit has the rclone section only plus "`rclone reveal` shows the password". Adding rclone's reveal to `lord-server`
   is possible (its key is public) but adds crypto code for a cosmetic gain: not proposed.
@@ -321,7 +321,7 @@ refused as a whole.
 | **A backup of the home or of `~/.config`** (Backups, a sync tool, dotfiles) | **Yes** | `rclone.conf` holds no secret; the keyring is encrypted under the login password |
 | **Another user of the computer** | Yes | The mount, cache, socket and config are the user's, 0700; the keyring is per user |
 | **Another program of the same user while the folder is mounted** | **No** | It reads `~/Cloud/<name>` in plain like any file of the home. Same as every account: encryption here is against the provider, not against the user's own programs. Isolated `.lpk` apps and Flatpak apps without home access don't reach `~/Cloud` (their own rules) |
-| **The same user's programs, against the key itself** | Mostly | Not in any file, environment or command line; `kernel.yama.ptrace_scope = 1` (LordOS's sysctl, `tools/iso/mkdeb.sh`) keeps other processes from reading rclone's memory; the rc socket needs the per-start password that only `lord-server` holds. Out of reach unless the user's own programs can already ptrace their siblings (root, or a changed sysctl) |
+| **The same user's programs, against the key itself** | Mostly | Not in any file, environment or command line; `kernel.yama.ptrace_scope = 1` (MurrayOS's sysctl, `tools/iso/mkdeb.sh`) keeps other processes from reading rclone's memory; the rc socket needs the per-start password that only `lord-server` holds. Out of reach unless the user's own programs can already ptrace their siblings (root, or a changed sysctl) |
 | **Someone with the disk of a powered-off computer** | Partly | The key: no (keyring encrypted). Opened or kept files: in the VFS cache in plain (3.7), unless the disk is encrypted |
 | **Hands agents** | Yes | Settings → Cloud is person-only; the passphrase fields are password fields (never typed or read by an agent); the kit's save and open dialogs are the powerbox (system band); every confirm in this flow is `handsDeny`; `exportKit`/`importKit` join `hands_native_guard`'s list, so they refuse natively when an agent's input came after the person's last real input |
 | **A provider that tampers** | Partly (5.2) | Contents are authenticated per 64 KB block; whole-file swaps, rollbacks and truncation at a block boundary are not detected |
@@ -342,21 +342,21 @@ Not hidden (Reported, rclone docs "crypt", and Measured where noted):
   of a file at a block boundary; rclone sees valid blocks. Not a confidentiality problem; written down so nobody claims
   more.
 
-### 5.3 The cryptography, and whether it meets LordOS's bar
+### 5.3 The cryptography, and whether it meets MurrayOS's bar
 
 rclone crypt (Reported, rclone docs "crypt" → "File formats" and "Key derivation"):
 
 - **Contents**: NaCl `secretbox`, XSalsa20-Poly1305, in 64 KiB blocks; a random 24-byte nonce per file, incremented per
-  block. Same class as what LordOS uses itself (Monocypher's XChaCha20-Poly1305 in the vault and Backups). Fine.
+  block. Same class as what MurrayOS uses itself (Monocypher's XChaCha20-Poly1305 in the vault and Backups). Fine.
 - **Names**: AES-256 in EME mode with PKCS#7 padding, then base32/base64/base32768. Deterministic and unauthenticated by
   design (that is what makes listings and lookups work); a tampered name decrypts to garbage or fails. Acceptable for names.
 - **Key derivation**: scrypt with N = 16384, r = 8, p = 1 from the password and the salt (`password2`, or rclone's fixed
-  salt when empty) into 80 bytes: 32 for contents, 32 for names, 16 for the names' tweak. **This is below LordOS's bar for
+  salt when empty) into 80 bytes: 32 for contents, 32 for names, 16 for the names' tweak. **This is below MurrayOS's bar for
   human passphrases** (Backups and the vault use Argon2id with more memory and time), and rclone gives no knob. That is
   why the design (a) makes the key by default (256 bits: no guessing), (b) always sets a random salt, and (c) asks 12+
   characters and warns twice for an own passphrase.
-- Implementation: Go's `golang.org/x/crypto` (secretbox, scrypt) and the standard library's AES. LordOS ships rclone's
-  official release binary, unpatched (`lordos-rclone`, CLOUD.md 3.1), and updates it as such.
+- Implementation: Go's `golang.org/x/crypto` (secretbox, scrypt) and the standard library's AES. MurrayOS ships rclone's
+  official release binary, unpatched (`murrayos-rclone`, CLOUD.md 3.1), and updates it as such.
 
 Verdict: content encryption meets the bar; the KDF meets it only with a high-entropy key, which is the default.
 
@@ -379,7 +379,7 @@ The maintainer approves or rejects these three lines with the design.
 
 ## 6. Performance
 
-Measured on 2026-11-28 on the development PC (Intel Core i9-10900, 20 threads), lordos-rclone 1.75.2, a 512 MiB random
+Measured on 2026-11-28 on the development PC (Intel Core i9-10900, 20 threads), murrayos-rclone 1.75.2, a 512 MiB random
 file, local crypt remote on tmpfs (no disk, no network: the cost of rclone and the cipher alone), `rclone copy`:
 
 | | One core (`taskset`) | All cores |
@@ -414,14 +414,14 @@ on the PC, To test on the Pi. Not on any interactive path except creation and Un
 
 ## 7. Compatibility
 
-- **Plain rclone anywhere** (Linux, macOS, Windows, Android apps built on rclone): a LordOS encrypted folder is an ordinary
-  rclone crypt folder with the options in the kit. No extra header, index or metadata file from LordOS. The integration
-  test reads a LordOS-made folder with a separate, plain `rclone` and a `rclone.conf` built only from the kit.
+- **Plain rclone anywhere** (Linux, macOS, Windows, Android apps built on rclone): a MurrayOS encrypted folder is an ordinary
+  rclone crypt folder with the options in the kit. No extra header, index or metadata file from MurrayOS. The integration
+  test reads a MurrayOS-made folder with a separate, plain `rclone` and a `rclone.conf` built only from the kit.
 - **Folders made elsewhere**: any rclone crypt folder opens with **Choose…** and its key, as long as its options are among
   those offered (`no_data_encryption` folders are refused: they aren't encrypted).
 - **rclone versions**: the crypt format has been stable since rclone 1.33 (Reported); `base32768` needs rclone 1.59 or
   later on the other computer (Reported), the kit says so when it is chosen.
-- **Several LordOS computers** at once: like any account shared by two computers (CLOUD.md 7.2's conflict rules); the
+- **Several MurrayOS computers** at once: like any account shared by two computers (CLOUD.md 7.2's conflict rules); the
   encryption doesn't add conflicts. Each computer has the key in its own keyring.
 - **Raspberry Pi**: same package, same format; the kit from the PC opens the folder on the Pi.
 - **Existing "Encrypted folder" accounts** (made since 0.8.8.5): keep working unchanged; they gain the kit export (rclone
@@ -464,7 +464,7 @@ Tests:
 - `tests/cloud_integration.sh`: against `rclone serve webdav`: make an encrypted folder through the harness, write files,
   check on the server side that names and contents are not plain (grep for the plain name and a marker string in the
   served directory), Free Up Space and read back, restart rclone and read again, `rclone.conf` and every file under
-  `~/.config/lordos/cloud` without the key, no key in `/proc/<rclone>/environ` or cmdline, export a kit and **read the
+  `~/.config/murrayos/cloud` without the key, no key in `/proc/<rclone>/environ` or cmdline, export a kit and **read the
   folder with a second, plain `rclone` using only the kit** (the portability promise), links refused, parent off turns
   the folder off.
 - `tests/cloud_model_test.mjs`: model functions, the five catalogs → every new key in all 35 locales.
@@ -498,7 +498,7 @@ copy-verify-delete helper (question 4).
 
 Each with the recommended answer.
 
-1. **Default key: made by LordOS, or the person's passphrase?** — *Recommended: made by LordOS*, the passphrase as the
+1. **Default key: made by MurrayOS, or the person's passphrase?** — *Recommended: made by MurrayOS*, the passphrase as the
    second choice. scrypt's fixed cost makes human passphrases the weak point; a made key never passes through JS.
 2. **Is the recovery kit mandatory before Create?** — *Recommended: yes for a made key* (there is no other copy anywhere),
    and a ticked "I have it written down" for an own passphrase.
@@ -514,7 +514,7 @@ Each with the recommended answer.
    in Files. Obfuscation is not encryption and the issue asks for zero knowledge.
 7. **Several folders under one key ("unified vault")?** — *Recommended: no special mode.* One encrypted folder per key;
    subfolders inside it are as many as the person wants. Two keys = two encrypted folders.
-8. **Kit format: text only, or also a QR code / printing from LordOS?** — *Recommended: text only in phase 1.* A QR would
+8. **Kit format: text only, or also a QR code / printing from MurrayOS?** — *Recommended: text only in phase 1.* A QR would
    need a generator in `lord-server` (the vault's is in `lord-vault`); printing works from the text file.
 9. **Refuse the dangerous advanced options for every kind, not only `crypt`?** — *Recommended: yes* (the names are
    crypt's; refusing them everywhere is simpler and costs nothing).
@@ -526,7 +526,7 @@ Each with the recommended answer.
   wrong-key check, for imports and for a typed passphrase. Where it differs from 4.4: the kit file is picked in Settings'
   own file dialog and read by lord-server with `lord.fs`'s read rules; the key is checked by decrypting names and one
   whole file through a crypt remote in rclone's memory (`operations/hashsumfile`, a new read-only entry of the rc table)
-  rather than one header; new kits carry `LordOS-Kit: 1; provider: <kind>` so the account can be matched; and the sheet
+  rather than one header; new kits carry `MurrayOS-Kit: 1; provider: <kind>` so the account can be matched; and the sheet
   offers to delete the kit file it read. docs/CLOUD.md section 20 has the rules.
 
 - **The kit's file** is chosen in Settings' own file dialog (`FilePicker` in save mode, Settings is an in-process app) and

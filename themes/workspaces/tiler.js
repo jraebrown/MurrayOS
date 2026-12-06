@@ -18,7 +18,7 @@
 // and an app that answers with another size (a minimum size, a character grid) keeps it and stays in its tile
 // (model/layouts.js judgeFrame); at most MOVES_PER_SEC moves per window and MAX_PASSES passes per second, whatever
 // changes the windows meanwhile: past that the pass waits a second.
-import { windows, locksChanged, activeDesktop, desktopList, settings, launchApp, isProfileBrowser, profileChoice, noteLaunchedProfile, forgetLaunchedProfile, refreshBrowserProfiles, getApp, launcherIdOf, screen, screenDisplays, displayFor, workAreaOf, createStore, wm, openDisplayApps } from '@lordos/sdk';
+import { windows, locksChanged, activeDesktop, desktopList, settings, launchApp, isProfileBrowser, profileChoice, noteLaunchedProfile, forgetLaunchedProfile, refreshBrowserProfiles, getApp, launcherIdOf, screen, screenDisplays, displayFor, workAreaOf, createStore, wm, openDisplayApps } from '@murrayos/sdk';
 import { tileRects, fitTile, cleanLayout, cleanRatio, defaultRatio, orderFor, homeFor, displayKeys, savedDisplay, foldMissing, judgeFrame, underBudget, slotStacks, shownIn, dropInto, slotAt, dropSlot, slotLimits, trimSlots } from './model/layouts.js';
 import { shownDisplays } from './model/geometry.js';
 import { addLaunch, claim, gone, pending as pendingOf, LAUNCH_MS } from './model/launches.js';
@@ -72,7 +72,7 @@ const placeable = (w) => !w.pip && !w.args?.skipTaskbar && tileable({ ...w, mini
 // meanwhile); with a free layout there, to that display's middle
 function placeAt(w, p, disp, keys) {
   home.set(w.id, p.dk);
-  if (p.profile) noteLaunchedProfile(w.id, p.profile);   // the profile LordOS launched it for (browserprofiles.js)
+  if (p.profile) noteLaunchedProfile(w.id, p.profile);   // the profile MurrayOS launched it for (browserprofiles.js)
   floating.delete(w.id);
   applied.delete(w.id);
   for (const [ok, st] of order) if (!ok.endsWith(`|${p.dk}`)) order.set(ok, st.map((x) => x.filter((id) => id !== w.id)));

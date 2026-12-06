@@ -49,9 +49,9 @@
         },
         {
           "label": {
-            "en": "LordOS Imager guide",
-            "es": "Guía de LordOS Imager",
-            "pt": "Guia do LordOS Imager"
+            "en": "MurrayOS Imager guide",
+            "es": "Guía de MurrayOS Imager",
+            "pt": "Guia do MurrayOS Imager"
           },
           "href": "/imager/"
         },
@@ -109,7 +109,7 @@
             "es": "Notas de versión",
             "pt": "Notas de versão"
           },
-          "href": "https://github.com/lordbasex/LordOS/releases"
+          "href": "https://github.com/jraebrown/MurrayOS/releases"
         }
       ]
     },
@@ -142,7 +142,7 @@
             "es": "Kit de marca",
             "pt": "Kit de marca"
           },
-          "href": "https://github.com/lordbasex/LordOS/blob/main/docs/LORDOS-BRAND.md"
+          "href": "https://github.com/jraebrown/MurrayOS/blob/main/docs/MURRAYOS-BRAND.md"
         },
         {
           "label": {
@@ -158,7 +158,7 @@
             "es": "GitHub",
             "pt": "GitHub"
           },
-          "href": "https://github.com/lordbasex/LordOS"
+          "href": "https://github.com/jraebrown/MurrayOS"
         },
         {
           "label": {
@@ -339,8 +339,8 @@
     "pt": "© 2026 iPERFEX · Pablo Miranda e Federico Pereira"
   },
   "note": {
-    "en": "LordOS is free software under the MIT license.",
-    "es": "LordOS es software libre bajo la licencia MIT.",
-    "pt": "LordOS é software livre sob a licença MIT."
+    "en": "MurrayOS is free software under the MIT license.",
+    "es": "MurrayOS es software libre bajo la licencia MIT.",
+    "pt": "MurrayOS é software livre sob a licença MIT."
   }
 }

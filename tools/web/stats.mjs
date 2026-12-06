@@ -2,7 +2,7 @@
 // Private visit statistics for lordos.org, built only from what CloudFront already receives (see
 // web/content/legal/cookies-and-statistics.*.md). Nothing is added to the site: no cookie, no
 // script, no redirect. CloudFront sends its standard (v2) access logs to a CloudWatch Logs group,
-// and CloudWatch dashboards read them with Logs Insights (LordOS-Usuarios: LordOS's requests to lordos.org/apt, counted
+// and CloudWatch dashboards read them with Logs Insights (MurrayOS-Usuarios: MurrayOS's requests to lordos.org/apt, counted
 // since 2026-11-12). Only the team sees them.
 //
 //   node tools/web/stats.mjs setup      log group (400 days), delivery source, destination, delivery
@@ -11,17 +11,17 @@
 //                                       run every dashboard query (or those whose name starts with prefix) over the
 //                                       last hour (or hours) and report
 //   node tools/web/stats.mjs downloads  GitHub's public download counts of the release files (ISO, OVA, Raspberry Pi
-//                                       image, Imager, .deb) into the LordOS-Descargas dashboard and the LordOS/Descargas
+//                                       image, Imager, .deb) into the MurrayOS-Descargas dashboard and the MurrayOS/Descargas
 //                                       metrics; run it once a day. GitHub's numbers only: no CloudFront log is read
 //   node tools/web/stats.mjs countries out.csv
 //                                       the country lookup table (ISO 3166-1 alpha-2, Spanish name,
 //                                       alpha-3, numeric) from Debian's iso-codes, to upload as
-//                                       `lordos_paises` (CloudWatch → Settings → Logs → Lookup tables)
+//                                       `murrayos_paises` (CloudWatch → Settings → Logs → Lookup tables)
 //
-// The AWS profile, the distribution and the log group come from ~/.aws/.lordos-deploy-env (tools/web/aws-env.sh); the
+// The AWS profile, the distribution and the log group come from ~/.aws/.murrayos-deploy-env (tools/web/aws-env.sh); the
 // profile needs CloudFront log delivery, CloudWatch Logs and dashboard rights. Every step
 // is idempotent. Dashboard titles are in Spanish on purpose: they are read by the maintainer only,
-// never shipped in LordOS or on the site.
+// never shipped in MurrayOS or on the site.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -30,11 +30,11 @@ import path from 'node:path';
 const REGION = 'us-east-1';
 // KEY=value lines from the private settings file; the environment wins over the file.
 function deployEnv(...keys) {
-  const file = process.env.LORDOS_DEPLOY_ENV || path.join(os.homedir(), '.aws', '.lordos-deploy-env');
+  const file = process.env.MURRAYOS_DEPLOY_ENV || path.join(os.homedir(), '.aws', '.murrayos-deploy-env');
   const vals = {};
   try {
     for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-      const m = /^(LORDOS_[A-Z0-9_]+)=(.*)$/.exec(line.trim());
+      const m = /^(MURRAYOS_[A-Z0-9_]+)=(.*)$/.exec(line.trim());
       if (m) vals[m[1]] = m[2];
     }
   } catch { /* missing file: only the environment counts */ }
@@ -44,10 +44,10 @@ function deployEnv(...keys) {
     return v;
   });
 }
-const [PROFILE, DISTRIBUTION, LOG_GROUP] = deployEnv('LORDOS_AWS_PROFILE', 'LORDOS_CF_DISTRIBUTION', 'LORDOS_STATS_LOG_GROUP');
+const [PROFILE, DISTRIBUTION, LOG_GROUP] = deployEnv('MURRAYOS_AWS_PROFILE', 'MURRAYOS_CF_DISTRIBUTION', 'MURRAYOS_STATS_LOG_GROUP');
 const RETENTION_DAYS = 400; // 13 months, as the privacy policy says
-const SOURCE = 'lordos-org-access';
-const DESTINATION = 'lordos-org-cwl';
+const SOURCE = 'murrayos-org-access';
+const DESTINATION = 'murrayos-org-cwl';
 // Only the fields the privacy policy lists, plus technical data about the response.
 const FIELDS = ['timestamp', 'c-ip', 'c-country', 'cs-method', 'cs-uri-stem', 'sc-status', 'cs(Referer)',
   'cs(User-Agent)', 'x-host-header', 'x-edge-location', 'x-edge-result-type', 'time-taken', 'sc-bytes'];
@@ -66,7 +66,7 @@ function aws(args, { json = true, quiet = false } = {}) {
 // ---- queries --------------------------------------------------------------------------------
 
 const UA = '`cs(User-Agent)`';
-const BOTS = '/(?i)bot|crawl|spider|slurp|curl|wget|python|go-http|headless|lighthouse|preview|monitor|externalhit|ahrefs|semrush|scan|httpclient|java\\/|okhttp|axios|node-fetch|lordos-stats-test/';
+const BOTS = '/(?i)bot|crawl|spider|slurp|curl|wget|python|go-http|headless|lighthouse|preview|monitor|externalhit|ahrefs|semrush|scan|httpclient|java\\/|okhttp|axios|node-fetch|murrayos-stats-test/';
 // A page view: a successful GET of an HTML page, not the APT repository, not a bot.
 const PAGE = '`cs-method` = "GET" and `sc-status` in ["200", "304"] and `cs-uri-stem` like /\\/$|\\.html$/'
   + ' and `cs-uri-stem` not like /^\\/(apt|apt-staging|keys)\\//';
@@ -86,7 +86,7 @@ const REFERRER = 'parse `cs(Referer)` /^https?:\\/\\/(www\\.)?(?<ref_host>[^\\/:
 const OUTSIDE = 'filter origen != "(directo: sin origen)" and origen != "(desde el mismo sitio)"';
 // Country name (Spanish), ISO 3166-1 alpha-3 and numeric from the lookup table (see the countries
 // command); a code CloudFront gives that the table lacks shows as "(sin dato)".
-const LOOKUP_TABLE = 'lordos_paises';
+const LOOKUP_TABLE = 'murrayos_paises';
 // lookup does not match a field with a hyphen in its name (`c-country`), so the code is copied to
 // alfa2, the table's column, first.
 const COUNTRY = 'fields `c-country` as alfa2'
@@ -125,15 +125,15 @@ const Q = {
   ...APT_QUERIES(),
 };
 
-// ---- LordOS computers (the APT repository) -------------------------------------------------
-// What the cookies-and-statistics page describes since 2026-11-12: LordOS's requests to
+// ---- MurrayOS computers (the APT repository) -------------------------------------------------
+// What the cookies-and-statistics page describes since 2026-11-12: MurrayOS's requests to
 // lordos.org/apt, from the same CloudFront logs. Every query starts at that moment, so nothing logged
 // before the policy changed is counted. The IP address only keeps a computer from being counted twice
 // in the same total; it is never followed across days on its own (no "new or returning" view).
 function APT_QUERIES() {
   const SINCE = `toMillis(@timestamp) >= ${Date.UTC(2026, 10, 12)}`;
-  // the clients that check for updates: LordOS's own package engine and apt (the user agent is URL-encoded)
-  const CLIENT = `${UA} like /LordOS-pkg|APT-HTTP/`;
+  // the clients that check for updates: MurrayOS's own package engine and apt (the user agent is URL-encoded)
+  const CLIENT = `${UA} like /MurrayOS-pkg|APT-HTTP/`;
   const OK = '`sc-status` in ["200", "304"]';
   // the daily check: every check starts with the signed index of the live repository
   const CHECK = `filter ${SINCE} and \`cs-method\` = "GET" and \`cs-uri-stem\` = "/apt/dists/stable/InRelease" and ${OK} and ${CLIENT}`;
@@ -142,8 +142,8 @@ function APT_QUERIES() {
   const DEB = `filter ${REPO} and \`cs-method\` = "GET" and \`sc-status\` = "200" and \`cs-uri-stem\` like /\\.deb$/ and ${CLIENT}`
     + ' | parse `cs-uri-stem` /^\\/apt\\/pool\\/(?<componente>[^\\/]+)\\/.*\\/(?<paquete>[^\\/_]+)_(?<version>[^_\\/]+)_(?<arq>[a-z0-9]+)\\.deb$/';
   const T = 'fields toMillis(@timestamp) / 1000 as t';
-  const CLIENT_NAME = `parse ${UA} /LordOS-pkg\\/(?<motor>[0-9.]+)/ | parse ${UA} /APT-HTTP\\/[0-9.]+%20\\((?<apt>[^)]+)\\)/`
-    + ' | fields if(ispresent(motor), concat("Motor de paquetes de LordOS ", motor), if(ispresent(apt), concat("apt ", apt), "Otro")) as cliente';
+  const CLIENT_NAME = `parse ${UA} /MurrayOS-pkg\\/(?<motor>[0-9.]+)/ | parse ${UA} /APT-HTTP\\/[0-9.]+%20\\((?<apt>[^)]+)\\)/`
+    + ' | fields if(ispresent(motor), concat("Motor de paquetes de MurrayOS ", motor), if(ispresent(apt), concat("apt ", apt), "Otro")) as cliente';
   return {
     usResumen: `${CHECK} | ${T} | stats max(t) as ultima by \`c-ip\``
       + ' | stats sum(if(ultima >= now() - now() % 86400, 1, 0)) as hoy_utc, sum(if(ultima >= now() - 86400, 1, 0)) as ultimas_24_h,'
@@ -168,14 +168,14 @@ function APT_QUERIES() {
       + ' | fields if(canal_raw = "apt", "estable (apt)", "pruebas (apt-staging)") as canal'
       + ' | stats count_distinct(`c-ip`) as computadoras by canal',
     usClientes: `${CHECK} | ${CLIENT_NAME} | stats count_distinct(\`c-ip\`) as computadoras by cliente | sort computadoras desc`,
-    usVersiones: `${DEB} | filter paquete = "lordos" | stats count(*) as descargas, count_distinct(\`c-ip\`) as computadoras by version, arq`
+    usVersiones: `${DEB} | filter paquete = "murrayos" | stats count(*) as descargas, count_distinct(\`c-ip\`) as computadoras by version, arq`
       + ' | sort version desc',
-    usVersionesBarra: `${DEB} | filter paquete = "lordos" | stats count_distinct(\`c-ip\`) as computadoras by version | sort version asc`,
+    usVersionesBarra: `${DEB} | filter paquete = "murrayos" | stats count_distinct(\`c-ip\`) as computadoras by version | sort version asc`,
     usPaquetes: `${DEB} | filter componente = "main" | stats count(*) as descargas, count_distinct(\`c-ip\`) as computadoras by paquete, version, arq`
       + ' | sort computadoras desc | limit 80',
-    usPaquetesBarra: `${DEB} | filter componente = "main" and paquete not like /^lordos-voice-/`
+    usPaquetesBarra: `${DEB} | filter componente = "main" and paquete not like /^murrayos-voice-/`
       + ' | stats count_distinct(`c-ip`) as computadoras by paquete | sort computadoras desc',
-    usVoces: `${DEB} | filter paquete like /^lordos-voice-/ | stats count(*) as descargas, count_distinct(\`c-ip\`) as computadoras by paquete`
+    usVoces: `${DEB} | filter paquete like /^murrayos-voice-/ | stats count(*) as descargas, count_distinct(\`c-ip\`) as computadoras by paquete`
       + ' | sort computadoras desc | limit 40',
     usTienda: `${DEB} | filter componente = "catalog" | stats count(*) as descargas, count_distinct(\`c-ip\`) as computadoras by paquete, version, arq`
       + ' | sort computadoras desc | limit 40',
@@ -208,11 +208,11 @@ function text(md, x, y, w, h) { return { type: 'text', x, y, width: w, height: h
 const NOTE = 'Páginas vistas por personas en lordos.org, a partir de los logs de CloudFront (sin cookies ni scripts). '
   + 'No cuenta el repositorio `apt`, los archivos del sitio (CSS, JS, imágenes) ni los bots. **Visitantes** = IPs distintas. '
   + 'Cada vez que se abre o se cambia el rango, cada gráfico de logs lee los logs de ese rango: rangos largos consumen la capa gratis '
-  + '(5 GB por mes); para meses y años usá *LordOS-Historico*.';
+  + '(5 GB por mes); para meses y años usá *MurrayOS-Historico*.';
 
 const DASHBOARDS = {
-  'LordOS-Visitas': { start: '-P7D', widgets: [
-    text(`## LordOS: visitas\n${NOTE}`, 0, 0, 24, 2),
+  'MurrayOS-Visitas': { start: '-P7D', widgets: [
+    text(`## MurrayOS: visitas\n${NOTE}`, 0, 0, 24, 2),
     log('Resumen del período', Q.resumen, 'table', 0, 2, 8, 3),
     metric('Pedidos a CloudFront (todo, incluido apt)', [['Requests']], 8, 2, 8, 3),
     metric('Errores (% de pedidos)', [['4xxErrorRate', { stat: 'Average' }], ['5xxErrorRate', { stat: 'Average' }]], 16, 2, 8, 3),
@@ -229,8 +229,8 @@ const DASHBOARDS = {
     log('Links rotos (404)', Q.rotos, 'table', 0, 35, 12, 8),
     log('Velocidad por país (segundos)', Q.velocidad, 'table', 12, 35, 12, 8),
   ] },
-  'LordOS-Cruces': { start: '-P7D', widgets: [
-    text(`## LordOS: cruces\n${NOTE}`, 0, 0, 24, 2),
+  'MurrayOS-Cruces': { start: '-P7D', widgets: [
+    text(`## MurrayOS: cruces\n${NOTE}`, 0, 0, 24, 2),
     log('País × idioma', Q.paisIdioma, 'table', 0, 2, 8, 10),
     log('País × sistema', Q.paisSistema, 'table', 8, 2, 8, 10),
     log('País × dispositivo', Q.paisDispositivo, 'table', 16, 2, 8, 10),
@@ -238,9 +238,9 @@ const DASHBOARDS = {
     log('Hora del día (Argentina) × país', Q.horaPais, 'table', 12, 12, 12, 7),
     log('Origen × página de entrada', Q.origenPagina, 'table', 0, 19, 24, 9),
   ] },
-  'LordOS-Usuarios': { start: '-P7D', widgets: [
-    text('## LordOS: computadoras que usan LordOS\n'
-      + 'Pedidos que hace LordOS al repositorio `lordos.org/apt` (búsqueda diaria de actualizaciones, paquetes, Tienda), sacados de los '
+  'MurrayOS-Usuarios': { start: '-P7D', widgets: [
+    text('## MurrayOS: computadoras que usan MurrayOS\n'
+      + 'Pedidos que hace MurrayOS al repositorio `lordos.org/apt` (búsqueda diaria de actualizaciones, paquetes, Tienda), sacados de los '
       + 'mismos logs de CloudFront, **contados solo desde el 12 de noviembre de 2026**, cuando cambió la política de estadísticas. '
       + '**Computadoras** = IPs distintas que pidieron el índice firmado (`dists/stable/InRelease`): es una **estimación**. Varias '
       + 'computadoras detrás del mismo router (NAT) cuentan como una; una IP dinámica que cambia en el día cuenta dos veces; las '
@@ -249,18 +249,18 @@ const DASHBOARDS = {
       + 'el rango en 7 días y abrí 30 días solo cuando lo necesites.', 0, 0, 24, 3),
     log('Computadoras (según la última búsqueda)', Q.usResumen, 'table', 0, 3, 12, 3),
     log('Actividad del período', Q.usActividad, 'table', 12, 3, 12, 3),
-    log('Computadoras por día (las que usan LordOS)', Q.usPorDia, 'timeSeries', 0, 6, 16, 7),
+    log('Computadoras por día (las que usan MurrayOS)', Q.usPorDia, 'timeSeries', 0, 6, 16, 7),
     log('Hora del día (UTC), computadoras', Q.usHoraDia, 'bar', 16, 6, 8, 7),
     log('Computadoras por hora', Q.usPorHora, 'timeSeries', 0, 13, 24, 6),
     log('Países (computadoras)', Q.usPaises, 'table', 0, 19, 12, 9),
     log('Países (torta, computadoras)', Q.usPaisesTorta, 'pie', 12, 19, 12, 9),
     log('Arquitectura (índice pedido)', Q.usArquitectura, 'pie', 0, 28, 8, 7),
     log('Canal de actualizaciones', Q.usCanal, 'pie', 8, 28, 8, 7),
-    log('Cliente (motor de LordOS o versión de apt)', Q.usClientes, 'pie', 16, 28, 8, 7),
-    log('Versiones de LordOS bajadas (adopción)', Q.usVersionesBarra, 'bar', 0, 35, 12, 7),
-    log('Versiones de LordOS bajadas, por arquitectura', Q.usVersiones, 'table', 12, 35, 12, 7),
-    log('Paquetes de LordOS (computadoras)', Q.usPaquetesBarra, 'bar', 0, 42, 12, 8),
-    log('Paquetes de LordOS, versión y arquitectura', Q.usPaquetes, 'table', 12, 42, 12, 8),
+    log('Cliente (motor de MurrayOS o versión de apt)', Q.usClientes, 'pie', 16, 28, 8, 7),
+    log('Versiones de MurrayOS bajadas (adopción)', Q.usVersionesBarra, 'bar', 0, 35, 12, 7),
+    log('Versiones de MurrayOS bajadas, por arquitectura', Q.usVersiones, 'table', 12, 35, 12, 7),
+    log('Paquetes de MurrayOS (computadoras)', Q.usPaquetesBarra, 'bar', 0, 42, 12, 8),
+    log('Paquetes de MurrayOS, versión y arquitectura', Q.usPaquetes, 'table', 12, 42, 12, 8),
     log('Apps de la Tienda (catálogo)', Q.usTiendaTorta, 'pie', 0, 50, 8, 8),
     log('Apps de la Tienda, versión y arquitectura', Q.usTienda, 'table', 8, 50, 8, 8),
     log('Voces', Q.usVoces, 'table', 16, 50, 8, 8),
@@ -268,8 +268,8 @@ const DASHBOARDS = {
     log('GB servidos por el repositorio por día', Q.usBytes, 'bar', 12, 58, 12, 8),
     log('Pruebas (apt-staging)', Q.usStaging, 'table', 0, 66, 24, 6),
   ] },
-  'LordOS-Historico': { start: '-P365D', widgets: [
-    text('## LordOS: histórico\nAbrilo solo cuando lo necesites: con el rango de un año cada gráfico lee todos los logs guardados (hasta 13 meses).', 0, 0, 24, 2),
+  'MurrayOS-Historico': { start: '-P365D', widgets: [
+    text('## MurrayOS: histórico\nAbrilo solo cuando lo necesites: con el rango de un año cada gráfico lee todos los logs guardados (hasta 13 meses).', 0, 0, 24, 2),
     log('Por mes', Q.porMes, 'bar', 0, 2, 12, 7),
     log('Por semana', Q.porSemana, 'timeSeries', 12, 2, 12, 7),
     log('Por día', Q.porDia, 'timeSeries', 0, 9, 24, 6),
@@ -284,12 +284,12 @@ const DASHBOARDS = {
 const REPO_API = 'https://api.github.com/repos/lordbasex/LordOS/releases?per_page=100';
 const KINDS = [['iso', 'ISO amd64', (n) => /-amd64\.iso$/.test(n)], ['isoArm', 'ISO arm64', (n) => /-arm64\.iso$/.test(n)],
   ['ova', 'OVA', (n) => /\.ova$/.test(n)], ['pi', 'Raspberry Pi', (n) => /\.img(\.xz)?$/.test(n)],
-  ['imager', 'Imager', (n) => /imager/.test(n) && /\.(deb|exe|dmg|zip)$/.test(n)], ['deb', '.deb de LordOS', (n) => /^lordos_[0-9.]+_(amd64|arm64)\.deb$/.test(n)]];
+  ['imager', 'Imager', (n) => /imager/.test(n) && /\.(deb|exe|dmg|zip)$/.test(n)], ['deb', '.deb de MurrayOS', (n) => /^murrayos_[0-9.]+_(amd64|arm64)\.deb$/.test(n)]];
 
 async function downloads() {
   const releases = [];
   for (let url = REPO_API; url;) {
-    const r = await fetch(url, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'lordos-stats' } });
+    const r = await fetch(url, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'murrayos-stats' } });
     if (!r.ok) throw new Error(`GitHub: ${r.status}`);
     releases.push(...await r.json());
     const next = /<([^>]+)>;\s*rel="next"/.exec(r.headers.get('link') || '');
@@ -305,34 +305,34 @@ async function downloads() {
   const head = `| Versión | Fecha | ${KINDS.map(([, l]) => l).join(' | ')} |\n|---|---|${KINDS.map(() => '---:').join('|')}|\n`;
   const line = (a, b, per) => `| ${a} | ${b} | ${KINDS.map(([k]) => per[k].toLocaleString('es-AR')).join(' | ')} |\n`;
   const when = new Date().toISOString().slice(0, 16).replace('T', ' ');
-  const md = `## LordOS: descargas\nContadores públicos de GitHub de los archivos de cada release. `
+  const md = `## MurrayOS: descargas\nContadores públicos de GitHub de los archivos de cada release. `
     + `Actualizado ${when} UTC con \`node tools/web/stats.mjs downloads\`.\n\n`
     + `**Son números aproximados: una descarga no es una persona ni una instalación.** GitHub suma 1 cada vez que alguien `
     + `empieza a bajar un archivo, y varias cosas inflan el número:\n`
     + `1. **Descargas cortadas y reintentos:** la ISO pesa varios GB; si se corta y se vuelve a empezar, cuenta otra vez.\n`
     + `2. **Gestores de descarga y navegadores:** algunos piden el archivo en partes o más de una vez.\n`
-    + `3. **El LordOS Imager e install.sh:** bajan los archivos de GitHub; cada uso cuenta, aunque sea la misma persona probando de nuevo.\n`
+    + `3. **El MurrayOS Imager e install.sh:** bajan los archivos de GitHub; cada uso cuenta, aunque sea la misma persona probando de nuevo.\n`
     + `4. **Bots y espejos:** sitios de software, robots que indexan releases y escaneos de seguridad también bajan archivos, `
     + `y GitHub no separa personas de robots en este contador.\n`
     + `5. **Gente que la baja y nunca la instala.**\n\n`
     + `Puede haber más descargas que visitantes de lordos.org: mucha gente baja directo desde GitHub (enlaces en foros, Reddit, `
     + `notas de prensa) sin pasar por el sitio, y las estadísticas del sitio empezaron después de publicada la ISO 0.8.8 (3 de noviembre). `
-    + `Tomalos como **interés**, no como usuarios. Las computadoras que buscan actualizaciones y los paquetes que bajan por APT están en *LordOS-Usuarios*.\n\n`
+    + `Tomalos como **interés**, no como usuarios. Las computadoras que buscan actualizaciones y los paquetes que bajan por APT están en *MurrayOS-Usuarios*.\n\n`
     + head + line('**Total**', '', total) + rows.map(([t, d, p]) => line(t, d, p)).join('');
   // the totals also go to metrics, so the dashboard can draw how they grow day by day
   const data = KINDS.map(([k, label]) => ({ MetricName: 'Descargas', Dimensions: [{ Name: 'Archivo', Value: label }], Value: total[k], Unit: 'Count' }));
   // (needs cloudwatch:PutMetricData on the deploy profile; without it the dashboard has the table only)
-  const pushed = aws(['cloudwatch', 'put-metric-data', '--namespace', 'LordOS/Descargas', '--metric-data', JSON.stringify(data)],
+  const pushed = aws(['cloudwatch', 'put-metric-data', '--namespace', 'MurrayOS/Descargas', '--metric-data', JSON.stringify(data)],
     { json: false, quiet: true }) !== null;
   if (!pushed) console.log('no cloudwatch:PutMetricData for this profile: the table only, no history graph');
   const widgets = [text(md, 0, 0, 24, 9 + Math.ceil(rows.length * 0.6))];
   if (pushed) widgets.push(
     { type: 'metric', x: 0, y: 20, width: 24, height: 7, properties: { title: 'Descargas acumuladas por tipo de archivo', region: REGION,
       view: 'timeSeries', stacked: false, period: 86400, stat: 'Maximum',
-      metrics: KINDS.map(([, label]) => ['LordOS/Descargas', 'Descargas', 'Archivo', label]) } });
-  aws(['cloudwatch', 'put-dashboard', '--dashboard-name', 'LordOS-Descargas', '--dashboard-body', JSON.stringify({ start: '-P90D', widgets })]);
-  console.log('LordOS-Descargas:', KINDS.map(([k, l]) => `${l} ${total[k]}`).join(', '));
-  console.log(`  https://${REGION}.console.aws.amazon.com/cloudwatch/home?region=${REGION}#dashboards/dashboard/LordOS-Descargas`);
+      metrics: KINDS.map(([, label]) => ['MurrayOS/Descargas', 'Descargas', 'Archivo', label]) } });
+  aws(['cloudwatch', 'put-dashboard', '--dashboard-name', 'MurrayOS-Descargas', '--dashboard-body', JSON.stringify({ start: '-P90D', widgets })]);
+  console.log('MurrayOS-Descargas:', KINDS.map(([k, l]) => `${l} ${total[k]}`).join(', '));
+  console.log(`  https://${REGION}.console.aws.amazon.com/cloudwatch/home?region=${REGION}#dashboards/dashboard/MurrayOS-Descargas`);
 }
 
 // ---- commands -------------------------------------------------------------------------------

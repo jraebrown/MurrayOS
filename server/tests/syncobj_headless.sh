@@ -10,10 +10,10 @@ THEME=../themes/default/theme.bundle.js
 [ -x build/lord-server ] && [ -x build/syncobj-client ] && [ -f "$THEME" ] || { echo "needs build/lord-server, build/syncobj-client and $THEME"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lso.XXXXXX") || exit 1
 trap 'kill $P 2>/dev/null; [ -n "$KEEP" ] || rm -rf "$D"' EXIT
-mkdir -p "$D/home/.config/lordos"
+mkdir -p "$D/home/.config/murrayos"
 chmod 700 "$D"
-printf '{"schema": 9, "desktopChosen": true, "language": "en"}\n' >"$D/home/.config/lordos/settings.json"
-env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+printf '{"schema": 9, "desktopChosen": true, "language": "en"}\n' >"$D/home/.config/murrayos/settings.json"
+env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 \
     ./build/lord-server --headless 1280x800 --theme "$THEME" --timeout 90 >"$D/server.log" 2>&1 &
 P=$!
@@ -23,12 +23,12 @@ while [ $i -lt 120 ] && [ -z "$S" ]; do
     S=$(ls "$D" 2>/dev/null | grep '^wayland-[0-9]*$' | head -1)
     i=$((i + 1))
 done
-[ -n "$S" ] || { echo "lord-server made no Wayland socket"; tail -20 "$D/home/.cache/lordos/compositor.log" 2>/dev/null; exit 1; }
+[ -n "$S" ] || { echo "lord-server made no Wayland socket"; tail -20 "$D/home/.cache/murrayos/compositor.log" 2>/dev/null; exit 1; }
 sleep 2                                     # the theme is up
 # shellcheck disable=SC2086
 XDG_RUNTIME_DIR="$D" WAYLAND_DISPLAY="$S" ./build/syncobj-client $SYNCOBJ_ONLY
 R=$?
-grep -ah "explicit sync\|a frame waits" "$D/server.log" "$D/home/.cache/lordos/compositor.log" 2>/dev/null | sed 's/^/lord-server: /' | sort -u
+grep -ah "explicit sync\|a frame waits" "$D/server.log" "$D/home/.cache/murrayos/compositor.log" 2>/dev/null | sed 's/^/lord-server: /' | sort -u
 sleep 0.5
 kill -0 $P 2>/dev/null || { echo "lord-server is gone"; R=1; }
 exit $R

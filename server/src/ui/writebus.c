@@ -1,4 +1,4 @@
-/* writebus.c — org.lordos.Writing1 for the `lumo` command (see writebus.h) */
+/* writebus.c — org.murrayos.Writing1 for the `lumo` command (see writebus.h) */
 #include "writebus.h"
 #include "../llm/engine.h"
 #include "../llm/lumo.h"

@@ -1,8 +1,8 @@
-// voice.js — reading text aloud (docs/VOICE.md, phase 2): lord.voice starts lord-say, LordOS's `say`.
+// voice.js — reading text aloud (docs/VOICE.md, phase 2): lord.voice starts lord-say, MurrayOS's `say`.
 //
 //   speak(text, voice?, source?)  reads it (source: what the player names, else the window in front), in the language it is written in (lord-say tells); ends any reading before;
 //                            voice: one installed (say's -v), else the language's chosen one
-//   previewVoice(lang, voice)  plays a voice's recorded sample (lordos-voice-previews): heard before downloading it
+//   previewVoice(lang, voice)  plays a voice's recorded sample (murrayos-voice-previews): heard before downloading it
 //   tryVoice(lang, voice)    reads the language's sample sentence with an installed voice
 //   stopSpeaking()
 //   pauseSpeaking(on)        freezes the reading where it is, or goes on
@@ -12,7 +12,7 @@
 //   speaking                 a store: true while reading or saving
 //   player                   a store: what the player shows ({ state: 'playing'|'paused'|'done', source }), or null
 //   speakSelection()         ❖Esc (sdk/shortcuts.js): reads what the window in front has selected, or stops reading
-//   registerSelection(wid, fn)   a LordOS app's window says what it has selected (fn() → text); returns the undo
+//   registerSelection(wid, fn)   a MurrayOS app's window says what it has selected (fn() → text); returns the undo
 //   speechItems(getText)     [speechMenu(getText), '-'], or [] when it is off: to spread into a menu's items
 //   speechMenu(getText)      the Speech submenu (Start Speaking, Stop Speaking, Save as Audio…) for an Edit menu or a
 //                            context menu; null when reading aloud is off in Settings → AI
@@ -150,7 +150,7 @@ export function registerSelection(wid, fn) {
   return () => { if (providers.get(wid) === fn) providers.delete(wid); };
 }
 
-// what a LordOS window has selected; undefined for a Linux app's (lord-server reads it)
+// what a MurrayOS window has selected; undefined for a Linux app's (lord-server reads it)
 function selectionOf(wid) {
   const fn = wid && providers.get(wid);
   if (!fn) return undefined;
@@ -252,7 +252,7 @@ export function speechItems(getText) {
 export function useMenusWithSpeech(wid) {
   const menus = useAppMenus(wid);
   useStore(settings, (s) => s.voice);    // Settings → AI turns it on and off
-  useStore(settings, (s) => s.linuxMenuRow);   // the window menu's "Show LordOS's menu row in this app"
+  useStore(settings, (s) => s.linuxMenuRow);   // the window menu's "Show MurrayOS's menu row in this app"
   return menusWithSpeech(wid, menus);
 }
 // the same, read once (no subscription): win is the window, or { id, args } of one about to open (sdk/wayland.js sizes

@@ -30,8 +30,8 @@ static int all_of(const char *s, const char *extra) {
 int webpage_user_agent(int kind, const char *machine, const char *version, char *out, size_t n) {
     char plat[64], tail[64] = "";
     int k;
-    /* LordOS's own token on its WebKit string: " LordOS/<version>", left out for a strange version */
-    if (all_of(version, ".+~-")) snprintf(tail, sizeof tail, " LordOS/%s", version);
+    /* MurrayOS's own token on its WebKit string: " MurrayOS/<version>", left out for a strange version */
+    if (all_of(version, ".+~-")) snprintf(tail, sizeof tail, " MurrayOS/%s", version);
     if (kind == WEBREG_UA_CHROME) {
         /* Chrome's reduced user agent exactly as Chrome sends it, nothing added: the same platform on every Linux */
         k = snprintf(out, n, "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/%d.0.0.0 Safari/537.36",
@@ -44,7 +44,7 @@ int webpage_user_agent(int kind, const char *machine, const char *version, char 
         /* Firefox names the processor it runs on */
         k = snprintf(out, n, "Mozilla/5.0 (X11; Linux %s; rv:%d.0) Gecko/20100101 Firefox/%d.0", all_of(machine, "_") ? machine : "x86_64",
                      WEBPAGE_FIREFOX_MAJOR, WEBPAGE_FIREFOX_MAJOR);
-    } else if (kind == WEBREG_UA_LORDOS) {
+    } else if (kind == WEBREG_UA_MURRAYOS) {
         if (all_of(machine, "_")) snprintf(plat, sizeof plat, "X11; Linux %s", machine);
         else snprintf(plat, sizeof plat, "X11; Linux");
         k = snprintf(out, n, "Mozilla/5.0 (%s) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15%s", plat, tail);

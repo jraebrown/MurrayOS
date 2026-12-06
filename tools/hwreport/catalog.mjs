@@ -2,7 +2,7 @@
 // From a folder of accepted reports it builds:
 //   (a) the model of lordos.org/hardware (web/build.mjs renders it, en/es/pt, with renderSections below), and
 //   (b) the compact snapshot System Information's Compatibility panel reads (assets/hwreport/snapshot.json,
-//       shipped in the lordos package and signed on the maintainer's machine with tools/release/sign-hwsnapshot.sh;
+//       shipped in the murrayos package and signed on the maintainer's machine with tools/release/sign-hwsnapshot.sh;
 //       lord-server verifies it in C, server/src/sysreport/hwsnap.c, before JS sees it).
 //
 //   node tools/hwreport/catalog.mjs [--reports <dir>] [--snapshot <out.json>] [--check] [--toolkits]
@@ -71,13 +71,13 @@ export function readReports(dir, schema = loadSchema()) {
   return out;
 }
 
-// (b) the snapshot: one entry per device key, component and LordOS version, with the states reported.
+// (b) the snapshot: one entry per device key, component and MurrayOS version, with the states reported.
 export function buildSnapshot(entries, { toolkits = false } = {}) {
   const map = new Map();
   let generated = '';
   for (const { report } of entries) {
     if (report.createdAt > generated) generated = report.createdAt;
-    const v = base(report.lordos);
+    const v = base(report.murrayos);
     if (!v) continue;
     const states = Object.fromEntries((report.compatibility || []).map((c) => [c.id, c.state]));
     for (const d of deviceKeys(report.system)) {
@@ -85,42 +85,42 @@ export function buildSnapshot(entries, { toolkits = false } = {}) {
       if (!['works', 'limits', 'no'].includes(st)) continue;
       const id = `${d.key}\u0000${d.component}\u0000${v}`;
       let e = map.get(id);
-      if (!e) map.set(id, (e = { key: d.key, component: d.component, name: d.name, lordos: v, works: 0, limits: 0, no: 0, reports: 0, references: 0 }));
+      if (!e) map.set(id, (e = { key: d.key, component: d.component, name: d.name, murrayos: v, works: 0, limits: 0, no: 0, reports: 0, references: 0 }));
       e[st]++;
       e.reports++;
       if (report.source === 'reference') e.references++;
     }
   }
-  const devices = [...map.values()].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.component < b.component ? -1 : a.component > b.component ? 1 : cmpVer(a.lordos, b.lordos)));
+  const devices = [...map.values()].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.component < b.component ? -1 : a.component > b.component ? 1 : cmpVer(a.murrayos, b.murrayos)));
   const snap = { format: SNAPSHOT_FORMAT, version: 1, generated, reports: entries.length, devices };
   if (toolkits) snap.toolkits = toolkitSummary(entries);
   return snap;
 }
 
-// The optional "toolkits" field of the snapshot (format 1 kept): per combination and LordOS version, how many
+// The optional "toolkits" field of the snapshot (format 1 kept): per combination and MurrayOS version, how many
 // reports ran it, how many failed (toolkits.js FAIL_BELOW) and their mean score, one decimal rounded down.
 // lord-server's reader (hwsnap.c) and community.js accept a snapshot with or without it, but the readers of
-// LordOS 0.8.9.6.1 and older refuse any field they don't know, and lordos-hwdata reaches them between releases:
+// MurrayOS 0.8.9.6.1 and older refuse any field they don't know, and murrayos-hwdata reaches them between releases:
 // so buildSnapshot writes it only when asked (--toolkits), not by default, until no supported release reads the
 // snapshot with the old strict check (docs/HARDWARE-REPORT.md, "Toolkits").
 export function toolkitSummary(entries) {
   const map = new Map();
   for (const { report } of entries) {
-    const v = base(report.lordos);
+    const v = base(report.murrayos);
     if (!v) continue;
     for (const r of toolkitRows(report.toolkits)) {
       if (r.score == null) continue;
       const id = `${r.id}\u0000${v}`;
       let e = map.get(id);
-      if (!e) map.set(id, (e = { id: r.id, lordos: v, reports: 0, fail: 0, sum: 0 }));
+      if (!e) map.set(id, (e = { id: r.id, murrayos: v, reports: 0, fail: 0, sum: 0 }));
       e.reports++;
       e.sum += r.score;
       if (r.failed) e.fail++;
     }
   }
   return [...map.values()]
-    .sort((a, b) => TOOLKIT_COMBOS.indexOf(a.id) - TOOLKIT_COMBOS.indexOf(b.id) || cmpVer(a.lordos, b.lordos))
-    .map((e) => ({ id: e.id, lordos: e.lordos, reports: e.reports, fail: e.fail, score: Math.floor(e.sum / e.reports * 10) / 10 }));
+    .sort((a, b) => TOOLKIT_COMBOS.indexOf(a.id) - TOOLKIT_COMBOS.indexOf(b.id) || cmpVer(a.murrayos, b.murrayos))
+    .map((e) => ({ id: e.id, murrayos: e.murrayos, reports: e.reports, fail: e.fail, score: Math.floor(e.sum / e.reports * 10) / 10 }));
 }
 export const snapshotText = (snap) => `${JSON.stringify(snap)}\n`;
 
@@ -137,7 +137,7 @@ export function buildModel(entries) {
     const perf = PERF.filter(([, id]) => res[id]).map(([cat, id, unit]) => ({ cat, id, unit, value: res[id].value }));
     if (desk['desk.fps']) perf.push({ cat: 'desktop', id: 'desk.fps', unit: 'fps', value: desk['desk.fps'].value });
     const m = {
-      id: file.replace(/\.json$/, ''), source: report.source, issue, lordos: report.lordos, live: report.live,
+      id: file.replace(/\.json$/, ''), source: report.source, issue, murrayos: report.murrayos, live: report.live,
       name: plainName(machineLabel(report)), board: boardLabel(s.machine), kind: reportKind(report), arch: (s.cpu && s.cpu.arch) || '',
       cpu: cpuShort(s.cpu && s.cpu.model), threads: (s.cpu && s.cpu.threads) || 0,
       memGB: s.memory && s.memory.totalKB ? Math.round(s.memory.totalKB / 1048576) : null,
@@ -153,11 +153,11 @@ export function buildModel(entries) {
       const e = gpus.get(key) || { key, name: m.gpu, driver: g.driver, vendor: gpuVendor(report), works: 0, limits: 0, no: 0, versions: [] };
       const st = compat.gpu && compat.gpu.state;
       if (e[st] != null) e[st]++;
-      if (!e.versions.includes(report.lordos)) e.versions.push(report.lordos);
+      if (!e.versions.includes(report.murrayos)) e.versions.push(report.murrayos);
       gpus.set(key, e);
     }
     for (const [id, c] of Object.entries(compat)) {
-      if (c.state === 'limits' || c.state === 'no') problems.push({ machine: m.name, board: m.board, kind: m.kind, id, state: c.state, note: c.note, lordos: report.lordos, fixedIn: fixedIn[id] || null, source: report.source, issue });
+      if (c.state === 'limits' || c.state === 'no') problems.push({ machine: m.name, board: m.board, kind: m.kind, id, state: c.state, note: c.note, murrayos: report.murrayos, fixedIn: fixedIn[id] || null, source: report.source, issue });
     }
   }
   const order = { reference: 0, community: 1 };
@@ -195,7 +195,7 @@ export function renderSections(model, t, esc, issueUrl) {
   const fmt = (v) => (v >= 100 ? Math.round(v).toLocaleString('en-US') : String(Math.round(v * 10) / 10));
   const machines = model.machines.map((m) => `<article class="hw-card">
 <h3>${esc(label(m.name, m.kind, m.board))}</h3>
-<p class="hw-meta">${esc((t.kind && t.kind[m.kind]) || m.kind)} · ${esc(m.arch)} · LordOS ${esc(m.lordos)}${m.live ? ` · ${esc(t.live)}` : ''} · ${src(m)}</p>
+<p class="hw-meta">${esc((t.kind && t.kind[m.kind]) || m.kind)} · ${esc(m.arch)} · MurrayOS ${esc(m.murrayos)}${m.live ? ` · ${esc(t.live)}` : ''} · ${src(m)}</p>
 <dl class="hw-dl">
 <dt>${esc(t.cpu)}</dt><dd>${esc(m.cpu)}${m.threads ? ` (${m.threads} ${esc(t.threads)})` : ''}</dd>
 <dt>${esc(t.gpu)}</dt><dd>${esc(m.gpu)}${m.driver ? ` <code>${esc(m.driver)}</code>` : ''}</dd>
@@ -212,7 +212,7 @@ ${toolkitsHtml(m.toolkits, t, esc)}
     const s = k && t.notes && (t.notes[k] || t.notes[k.replace(/-(\w)/g, (_, c) => c.toUpperCase())]);
     return s ? ` ${esc(s)}` : '';
   };
-  const probRows = model.problems.map((p) => `<tr><td>${esc(label(p.machine, p.kind, p.board))}</td><td>${comp(p.id)}</td><td>${st(p.state)}${note(p.note)}</td><td>${esc(p.lordos)}</td><td>${p.fixedIn ? esc(p.fixedIn) : '—'}</td></tr>`).join('\n');
+  const probRows = model.problems.map((p) => `<tr><td>${esc(label(p.machine, p.kind, p.board))}</td><td>${comp(p.id)}</td><td>${st(p.state)}${note(p.note)}</td><td>${esc(p.murrayos)}</td><td>${p.fixedIn ? esc(p.fixedIn) : '—'}</td></tr>`).join('\n');
   return {
     machines,
     gpus: `<div class="hw-table"><table><thead><tr><th>${esc(t.gpu)}</th><th>${esc(t.driver)}</th><th>${esc(t.stateHead)}</th><th>${esc(t.versions)}</th></tr></thead><tbody>${gpuRows}</tbody></table></div>`,

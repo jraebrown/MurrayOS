@@ -50,9 +50,9 @@ static int get(const char *path, char *out, size_t n) {
 
 static void share_dirs(const char *tag, char src[2][1400]) {
     char p[1300];
-    snprintf(p, sizeof p, "%s/lordos", rt); mkdir(p, 0700);
-    snprintf(p, sizeof p, "%s/lordos/fpshare", rt); mkdir(p, 0700);
-    snprintf(p, sizeof p, "%s/lordos/fpshare/%s.0", rt, tag); mkdir(p, 0700);
+    snprintf(p, sizeof p, "%s/murrayos", rt); mkdir(p, 0700);
+    snprintf(p, sizeof p, "%s/murrayos/fpshare", rt); mkdir(p, 0700);
+    snprintf(p, sizeof p, "%s/murrayos/fpshare/%s.0", rt, tag); mkdir(p, 0700);
     snprintf(src[0], 1400, "%s/flatpak", p); mkdir(src[0], 0700);
     snprintf(src[1], 1400, "%s/app", p); mkdir(src[1], 0700);
 }
@@ -246,7 +246,7 @@ int main(int argc, char **argv) {
     CHECK(!strcmp(ans, "first"), "1: a second launch sees the first one's app runtime folder");
     snprintf(q, sizeof q, "r %s/app/org.example.App/SingletonLock", rt); ask(&b1, q, ans, sizeof ans);
     CHECK(ans[0] == '!', "1: another app doesn't see it");
-    snprintf(q, sizeof q, "r %s/lordos/fpshare/org.example.App.0/app/SingletonLock", rt); ask(&b1, q, ans, sizeof ans);
+    snprintf(q, sizeof q, "r %s/murrayos/fpshare/org.example.App.0/app/SingletonLock", rt); ask(&b1, q, ans, sizeof ans);
     CHECK(ans[0] == '!', "1: another app can't reach the share folders at all (the view's runtime folder is its own)");
     snprintf(q, sizeof q, "r %s/app/org.example.Other/SingletonLock", rt); ask(&b1, q, ans, sizeof ans);
     CHECK(ans[0] == '!', "1: another app's own folder is empty");

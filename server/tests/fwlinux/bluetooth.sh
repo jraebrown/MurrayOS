@@ -5,7 +5,7 @@
 #
 #   bash server/tests/fwlinux/bluetooth.sh
 . "$(dirname "$0")/lib.sh"
-[ -S /run/lordos/netperm.sock ] || { echo "lord-netperm is not running"; exit 2; }
+[ -S /run/murrayos/netperm.sock ] || { echo "lord-netperm is not running"; exit 2; }
 APP=desktop:fwbt
 SC=$(scope fwbt)
 SOCK='

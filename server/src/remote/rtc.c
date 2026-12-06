@@ -391,7 +391,7 @@ static int bio_create(BIO *b) { BIO_set_init(b, 1); return 1; }
 static BIO_METHOD *bio_method(void) {
     static BIO_METHOD *m;
     if (!m) {
-        m = BIO_meth_new(BIO_TYPE_SOURCE_SINK | BIO_get_new_index(), "lordos-dtls");
+        m = BIO_meth_new(BIO_TYPE_SOURCE_SINK | BIO_get_new_index(), "murrayos-dtls");
         BIO_meth_set_write(m, bio_write);
         BIO_meth_set_ctrl(m, bio_ctrl);
         BIO_meth_set_create(m, bio_create);
@@ -418,7 +418,7 @@ static int make_cert(Rtc *r) {
     X509_gmtime_adj(X509_getm_notBefore(r->cert), -86400);
     X509_gmtime_adj(X509_getm_notAfter(r->cert), 30L * 86400);
     X509_NAME *nm = X509_get_subject_name(r->cert);
-    X509_NAME_add_entry_by_txt(nm, "CN", MBSTRING_ASC, (const unsigned char *)"lordos", -1, -1, 0);
+    X509_NAME_add_entry_by_txt(nm, "CN", MBSTRING_ASC, (const unsigned char *)"murrayos", -1, -1, 0);
     X509_set_issuer_name(r->cert, nm);
     X509_set_pubkey(r->cert, r->key);
     if (!X509_sign(r->cert, r->key, EVP_sha256())) return -1;

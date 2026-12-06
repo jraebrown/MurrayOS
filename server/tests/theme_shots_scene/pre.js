@@ -1,5 +1,5 @@
 // pre.js — goes before the theme bundle in tests/app_scene_headless.sh theme_shots_scene (a test tool, never shipped).
-// A demo identity and computer name (the lead's rule for screenshots that may go into docs, the site or LordOS-themes'
+// A demo identity and computer name (the lead's rule for screenshots that may go into docs, the site or MurrayOS-themes'
 // README): a theme's start menu, session menu or bar never shows the real account or host. Same identity as luna_scene.
 (function () {
   const sys = lord.system;

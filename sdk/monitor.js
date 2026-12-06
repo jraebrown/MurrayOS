@@ -164,11 +164,11 @@ function fwPoll(force) {
 }
 const fwBump = (r) => { firewallState.set((s) => ({ ...s, rev: s.rev + 1 })); fwPoll(true); return r; };
 const fwCall = (fn, dflt) => { try { const api = fwApi(); return api ? fn(api) : dflt; } catch (e) { return dflt; } };
-// A rule can only be applied to an app with its own scope: LordOS, a .desktop app, an .lpk or (0.8.5)
-// one of LordOS's own components with its own scope (lordos:mail, lordos:store, lordos:print,
-// lordos:terminal, lordos:lists). The essential system services (system:dns, system:time,
+// A rule can only be applied to an app with its own scope: MurrayOS, a .desktop app, an .lpk or (0.8.5)
+// one of MurrayOS's own components with its own scope (murrayos:mail, murrayos:store, murrayos:print,
+// murrayos:terminal, murrayos:lists). The essential system services (system:dns, system:time,
 // system:network) are shown but never take a rule.
-const fwEnforceable = (app) => app === 'lordos' || /^(desktop|lpk|lordos|flatpak):/.test(app || '');
+const fwEnforceable = (app) => app === 'murrayos' || /^(desktop|lpk|murrayos|flatpak):/.test(app || '');
 const fwCallThrow = (fn) => { const api = fwApi(); if (!api) throw codeError('fw.list.unavailable'); return fn(api); };
 export const firewall = {
   available: () => !!fwApi(),
@@ -275,7 +275,7 @@ function clearHistory() {
 // machine's connections carry its id, "cgSub"). Read again at most every 2 s, and only when an id is new.
 // (Machines to 100 %) also each machine's forwarded ports (machineInfo), for its own firewall row, and the list of
 // machines (machineList) the firewall's rule list offers; a Tor gateway is left out of that list (its app is
-// lordos:tor-gateway, never lordos:vm-<id>).
+// murrayos:tor-gateway, never murrayos:vm-<id>).
 let vmNames = { at: 0, map: {}, info: {}, list: [] };
 function readMachines(force) {
   if (!force && Date.now() - vmNames.at < 2000) return;

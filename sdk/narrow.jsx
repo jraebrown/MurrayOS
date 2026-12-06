@@ -16,7 +16,7 @@
 import { useStore } from './store.js';
 import { windows } from './windows.js';
 import { useAppWindow, useWindowState } from './components.jsx';
-import { View } from '@lordos/runtime';
+import { View } from '@murrayos/runtime';
 import { useTheme } from './theme.js';
 import { t } from './i18n.js';
 import { ToolbarButton } from './controls.jsx';

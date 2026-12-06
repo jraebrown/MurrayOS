@@ -2,7 +2,7 @@
 # Lord Workspaces, 7 widgets, Terminal with Claude Code at rest). Read while the session was still running,
 # so 'leaked' = heap memory alive at that moment. See docs/perf/MEMORY-HEAPTRACK.md.
 reading file "heaptrack-lord-server.raw" - please wait, this might take some time...
-Debuggee command was: lord-server --headless 1280x800 --user <user> --theme /usr/lib/lordos/themes/default/theme.bundle.js --fonts /usr/lib/lordos/assets/fonts --shell /usr/lib/lordos/assets/shell
+Debuggee command was: lord-server --headless 1280x800 --user <user> --theme /usr/lib/murrayos/themes/default/theme.bundle.js --fonts /usr/lib/murrayos/assets/fonts --shell /usr/lib/murrayos/assets/shell
 finished reading file, now analyzing data:
 
 MEMORY LEAKS

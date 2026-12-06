@@ -42,9 +42,9 @@ $B/machines cp "$N:vmexec-big.bin" back.bin && cmp -s vmexec-big.bin back.bin &&
 $B/machines cp "$N:vmexec-big.bin" back.bin; [ $? != 0 ] && ok "existing host file refused" || bad "host overwrite"
 $B/machines cp "$N:/etc/shadow" sh.txt; [ $? != 0 ] && [ ! -e sh.txt ] && ok "a file the guest person can't read stays there" || bad "shadow"
 $B/machines cp "$N:vmexec-big.bin" /etc/x.bin; [ $? != 0 ] && ok "outside the person's files refused" || bad "/etc"
-mkdir -p "$HOME/.config/lordos"; s0=$(sha256sum "$HOME/.config/lordos/settings.json" 2>/dev/null)
-$B/machines cp --force "$N:vmexec-big.bin" "$HOME/.config/lordos/settings.json"
-[ $? != 0 ] && [ "$(sha256sum "$HOME/.config/lordos/settings.json" 2>/dev/null)" = "$s0" ] && ok "a protected path refused, even with --force" || bad "protected"
+mkdir -p "$HOME/.config/murrayos"; s0=$(sha256sum "$HOME/.config/murrayos/settings.json" 2>/dev/null)
+$B/machines cp --force "$N:vmexec-big.bin" "$HOME/.config/murrayos/settings.json"
+[ $? != 0 ] && [ "$(sha256sum "$HOME/.config/murrayos/settings.json" 2>/dev/null)" = "$s0" ] && ok "a protected path refused, even with --force" || bad "protected"
 ln -sf /etc/passwd link.txt; $B/machines cp link.txt "$N:~/"; [ $? != 0 ] && ok "a link out of the files refused" || bad "symlink read"
 $B/machines cp vmexec-big.bin back.bin; [ $? = 2 ] && ok "two local sides refused" || bad "two local"
 $B/machines exec "$N" -- rm -f vmexec-big.bin

@@ -7,9 +7,9 @@
 #    replaces it). lord-server used to be left with no JavaScript context at all, and its next js_tick crashed in
 #    JS_GetGlobalObject(NULL) (2026-11-22 13:41); then it showed the recovery screen, whose only way on is Log Out. Now
 #    the running theme comes back from the bytes verified when it loaded (js.c js_init_previous) and the session goes on.
-# 2. "Package updated under the session" with a code manifest (sec/codesig.c): the LordOS folder has
+# 2. "Package updated under the session" with a code manifest (sec/codesig.c): the MurrayOS folder has
 #    code-manifest.json, the update replaces theme b and the manifest (as dpkg does: a new file renamed over the old
-#    one). This build only trusts the LordOS release key, so the test's manifest is unsigned: a development
+#    one). This build only trusts the MurrayOS release key, so the test's manifest is unsigned: a development
 #    session, which never takes a manifest that changed under it (codesig_reload only replaces a signed one, after
 #    checking its signature as at login; build/codesig-test covers that with a throwaway key: a good pair
 #    accepted, bad signature, truncated, link, writable by others, not root's, older version all refused). Theme b
@@ -47,13 +47,13 @@ EOF
 run_server() {   # $1: the folder; $2: the theme bundle; $3: seconds; extra arguments after
     dir=$1 theme=$2 secs=$3
     shift 3
-    env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+    env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
         XDG_RUNTIME_DIR="$dir" HOME="$dir/home" LORD_GPU=0 LANG=en_US.UTF-8 \
         ./build/lord-server --headless 640x480 --theme "$theme" --timeout "$secs" "$@" >"$dir/server.log" 2>&1 &
     P=$!
 }
 
-logs() { cat "$1/home/.cache/lordos/compositor.log" "$1/home/.cache/lordos/shell.log" "$1/server.log" 2>/dev/null; }
+logs() { cat "$1/home/.cache/murrayos/compositor.log" "$1/home/.cache/murrayos/shell.log" "$1/server.log" 2>/dev/null; }
 count() { printf '%s\n' "$1" | grep -c -- "$2"; }
 # waits (up to $3 tenths of a second) until the logs of folder $1 hold $2 at least $4 times (default once): fixed sleeps
 # failed under load (a session slow to start had theme a's file removed before it read it)
@@ -92,7 +92,7 @@ theme_a "$S/themes/a/theme.bundle.js"
 echo "globalThis.__lordTick = function () { return 50; }; lord.setRoot(lord.createNode('view'));" > "$S/themes/b/theme.bundle.js"
 entry() { printf '    { "path": "%s", "size": %s, "sha256": "%s" }' "$1" "$(wc -c < "$S/$1" | tr -d ' ')" "$(sha256sum "$S/$1" | cut -c1-64)"; }
 manifest() {   # $1: version; written next to the old one and renamed over it
-    { printf '{\n  "format": 1,\n  "kind": "lordos-system-code",\n  "version": "%s",\n  "files": [\n' "$1"
+    { printf '{\n  "format": 1,\n  "kind": "murrayos-system-code",\n  "version": "%s",\n  "files": [\n' "$1"
       entry themes/a/theme.bundle.js; printf ',\n'
       entry themes/b/theme.bundle.js; printf '\n  ]\n}\n'; } > "$S/code-manifest.json.dpkg-new"
     mv "$S/code-manifest.json.dpkg-new" "$S/code-manifest.json"
@@ -127,13 +127,13 @@ wait $P 2>/dev/null
 
 # ---- 3. live, the four desktops in one session ----
 S=$D/three
-mkdir -p "$S/home/.config/lordos"
+mkdir -p "$S/home/.config/murrayos"
 chmod 700 "$S"
 if ! command -v node >/dev/null 2>&1 || [ ! -x build/wlperf-client ] || ! node tests/theme_switch_scene.mjs "$S/themes" >"$S/scene.log" 2>&1; then
     echo "skipped: the live round needs node with esbuild (npm install) and build/wlperf-client"
     exit $R
 fi
-printf '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en", "theme": "default"}\n' >"$S/home/.config/lordos/settings.json"
+printf '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en", "theme": "default"}\n' >"$S/home/.config/murrayos/settings.json"
 run_server "$S" "$S/themes/default/theme.bundle.js" 60
 i=0
 while [ $i -lt 40 ] && [ ! -S "$S/wayland-0" ]; do sleep 0.25; i=$((i + 1)); done
@@ -142,7 +142,7 @@ while [ $i -lt 40 ] && [ ! -S "$S/wayland-0" ]; do sleep 0.25; i=$((i + 1)); don
 XDG_RUNTIME_DIR="$S" WAYLAND_DISPLAY=wayland-0 ./build/wlperf-client frames 58 >"$S/client.log" 2>&1 &
 C=$!
 i=0
-while [ $i -lt 120 ] && ! grep -q "SCENE 4 " "$S/home/.cache/lordos/shell.log" 2>/dev/null; do sleep 0.5; i=$((i + 1)); done
+while [ $i -lt 120 ] && ! grep -q "SCENE 4 " "$S/home/.cache/murrayos/shell.log" 2>/dev/null; do sleep 0.5; i=$((i + 1)); done
 sleep 1
 L=$(logs "$S")
 R3=0

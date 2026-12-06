@@ -33,7 +33,7 @@ export const DEFAULT_TOKENS = {
   buttonBorder: false,    // Button: a 1 px border around neutral buttons
   popupBg: null,          // menus and tooltips; null = a light or dark surface for the mode
   focusRing: null,        // the ring around the control the keyboard is on (sdk/focus.js); null = the accent
-  // Richer tokens (a style pack's look, docs/THEMES-GUIDE.md "Richer tokens"): plain JSON, null = LordOS's flat look.
+  // Richer tokens (a style pack's look, docs/THEMES-GUIDE.md "Richer tokens"): plain JSON, null = MurrayOS's flat look.
   toolbarBg: null,        // the apps' toolbars: a colour or a 'linear-gradient(…)' (a toolbar "texture")
   buttonBg: null,         // neutral buttons: a colour or a gradient instead of `control`
   bevel: null,            // { light, dark }: neutral buttons drawn raised (light top and start edges, dark bottom and end);

@@ -6,7 +6,7 @@
  *   build/engine-test            runs the tests
  *   build/engine-test bench      times layout and paint of a 2000-row list and a window drag
  *   make drag-golden             writes test_drag_exact's golden hashes (only on the reference code)
- * Fallback fonts are looked up as in LordOS (DejaVu Sans covers Arabic and Hebrew in the build
+ * Fallback fonts are looked up as in MurrayOS (DejaVu Sans covers Arabic and Hebrew in the build
  * container); the checks don't depend on which font draws a script. */
 #include <limits.h>
 #include <math.h>
@@ -1956,7 +1956,7 @@ static SimWin sim_window(Node *parent, float x, float y, float w, float h, int t
     sn(sw.inner, "shadowBlur", 56);
     sn(sw.inner, "shadowOffsetY", 24);
     Node *bar = box_in(sw.inner, 0, 0, w, 40, 0xff2c2c2f);
-    sw.title = with_title ? text(bar, terminal ? "lord@lordos: ~" : "Monitor", 13) : NULL;
+    sw.title = with_title ? text(bar, terminal ? "lord@murrayos: ~" : "Monitor", 13) : NULL;
     if (sw.title) { sn(sw.title, "color", 0xffe0e0e0); ss(sw.title, "position", "absolute"); sn(sw.title, "left", w / 2 - 50); sn(sw.title, "top", 12); }
     static const uint32_t lights[3] = { 0xffff5f57, 0xfffebc2e, 0xff28c840 };
     for (int i = 0; i < 3; i++) { Node *l = box_in(bar, 14 + i * 21, 13, 13, 13, lights[i]); sn(l, "borderRadius", 7); }
@@ -1965,7 +1965,7 @@ static SimWin sim_window(Node *parent, float x, float y, float w, float h, int t
         Node *pane = box_in(sw.inner, 0, 41, w, h - 41, 0xc81e1e1e);   /* translucent profile, with blur */
         ss(pane, "overflow", "hidden");
         sn(pane, "backdropBlur", 14);
-        for (int i = 0; i < 4; i++) { Node *t = text(pane, "lord@lordos:~$ ls -la /usr/share", 13); sn(t, "color", 0xffd0d0d0); ss(t, "position", "absolute"); sn(t, "left", 8); sn(t, "top", 6 + i * 18); }
+        for (int i = 0; i < 4; i++) { Node *t = text(pane, "lord@murrayos:~$ ls -la /usr/share", 13); sn(t, "color", 0xffd0d0d0); ss(t, "position", "absolute"); sn(t, "left", 8); sn(t, "top", 6 + i * 18); }
     }
     return sw;
 }
@@ -2050,7 +2050,7 @@ static int sim_run(const SimPlan *pl, int *painted_frames, int *multi_frames) {
             term = sim_window(root, tx, ty, tw, th, 1, 1);
             state = 0;
         }
-        if (state == 0 && term.title && rnd() % 9 == 0) node_set_text(term.title->first, rnd() % 2 ? "lord@lordos: ~/src" : "lord@lordos: ~");
+        if (state == 0 && term.title && rnd() % 9 == 0) node_set_text(term.title->first, rnd() % 2 ? "lord@murrayos: ~/src" : "lord@murrayos: ~");
         if (rnd() % 20 == 0) {                   /* a menu opens or closes */
             if (menu) { node_destroy(menu); menu = NULL; }
             else { menu = box_in(popl, (float)(rnd() % 1000), 24, 220, 260, 0xf0303034); sn(menu, "borderRadius", 8); sn(menu, "shadowColor", 0x60000000); sn(menu, "shadowBlur", 20); }
@@ -3396,7 +3396,7 @@ static DScene drag_scene(int dc, float x, float y) {
     sn(dock, "borderRadius", 16);
     sn(dock, "backdropBlur", 20);
     for (int i = 0; i < 6; i++) dview(dock, 48, 48, accents[i], 12);
-    /* pause: 300 more nodes painted after the window, each in its own box below the Dock (LordOS's real
+    /* pause: 300 more nodes painted after the window, each in its own box below the Dock (MurrayOS's real
      * menu bar and Dock are a few hundred; GPU drag's list of them once held 128 and refused every frame) */
     if (dc == DC_PAUSE) for (int i = 0; i < 300; i++) box_in(dockl, 12 + 3 * i, DH - 6, 2, 2, accents[i % 6]);
     ss(dock, "flexDirection", "row"); ss(dock, "alignItems", "center"); ss(dock, "justifyContent", "center");
@@ -3406,7 +3406,7 @@ static DScene drag_scene(int dc, float x, float y) {
     sn(bar, "backdropBlur", 20);
     ss(bar, "flexDirection", "row"); ss(bar, "alignItems", "center");
     sn(bar, "paddingLeft", 14); sn(bar, "gap", 18);
-    dtext(bar, "LordOS", 13, 700, 0xffffffff);
+    dtext(bar, "MurrayOS", 13, 700, 0xffffffff);
     dtext(bar, "File", 13, 0, 0xffffffff);
     s.mtext = dtext(bar, "Edit", 13, 0, 0xffffffff);
     return s;
@@ -3908,7 +3908,7 @@ static void test_scale_below_100(void) {
         sn(win, "borderWidth", 1);
         sn(win, "borderColor", 0x30ffffff);
         dshadow(win, 0x73000000, 8, 24);
-        Node *title = dtext(dview(win, 0, 28, 0xff3a3a3c, 0), "lord@lordos: ~", 13, 0, 0xffe0e0e0);
+        Node *title = dtext(dview(win, 0, 28, 0xff3a3a3c, 0), "lord@murrayos: ~", 13, 0, 0xffe0e0e0);
         Node *badge = box_in(root, 900, 560, 80, 40, 0xffff9500);
         sn(badge, "borderRadius", 20);
         canvas_set_clip(&o.c, (Rect){ 0, 0, o.c.w, o.c.h });
@@ -3928,7 +3928,7 @@ static void test_scale_below_100(void) {
             win->s.pos[EDGE_T] = (Dim){ y, UNIT_PX };
             node_moved(win);
             if (f % 5 == 0) node_set_text(clock->first, f % 10 ? "12:01" : "12:00");
-            if (f % 7 == 0) node_set_text(title->first, f % 14 ? "lord@lordos: ~/src" : "lord@lordos: ~");
+            if (f % 7 == 0) node_set_text(title->first, f % 14 ? "lord@murrayos: ~/src" : "lord@murrayos: ~");
             if (f % 9 == 0) ss(badge, "display", f % 18 ? "none" : "flex");
             if (f % 11 == 0) { sn(back, "left", 90 + (float)(f % 3) * 37); sn(back, "width", 420 - (float)(f % 4) * 21); }
             ui.dirty = 1;
@@ -4057,7 +4057,7 @@ static void test_image_ext(void) {
  * "thumb:" up to 4096 px keeps the picture's full size, and a smaller one fits a 2560 px display */
 static void test_image_wallpaper_thumb(void) {
     ui_reset();
-    const char *wall = "../assets/wallpapers/cyberpunk/lordos-cyberpunk-panorama@3840x2160.jpg";
+    const char *wall = "../assets/wallpapers/cyberpunk/murrayos-cyberpunk-panorama@3840x2160.jpg";
     char real[PATH_MAX];
     if (!realpath(wall, real)) { printf("wallpaper thumb: skipped (no %s)\n", wall); return; }
     Image *full = image_get_thumb(real, 3840, NULL), *qhd = image_get_thumb(real, 2560, NULL), *big = image_get_thumb(real, 9000, NULL);
@@ -4077,7 +4077,7 @@ static void test_image_wallpaper_thumb(void) {
 
 static void test_image_cache(void) {
     ui_reset();
-    const char *wall = "../assets/wallpapers/lumo/lordos-lumo-aurora.jpg";     /* 1920 x 1080 since 0.8.9.6.3 (was 1672 x 941) */
+    const char *wall = "../assets/wallpapers/lumo/murrayos-lumo-aurora.jpg";     /* 1920 x 1080 since 0.8.9.6.3 (was 1672 x 941) */
     char real[PATH_MAX];
     if (!realpath(wall, real)) { printf("image cache: skipped (no %s)\n", wall); return; }
     int tw, th;
@@ -4462,8 +4462,8 @@ static void bench(void) {
  * 1920×1080 bases, so they are scaled once to their 2 % larger box. */
 static void bench_slideshow(void) {
     char a[PATH_MAX], b[PATH_MAX];
-    if (!realpath("../assets/wallpapers/cyberpunk/lordos-cyberpunk-panorama.jpg", a) ||
-        !realpath("../assets/wallpapers/cyberpunk/lordos-cyberpunk-sky-terrace.jpg", b)) { printf("slideshow: skipped (no pictures)\n"); return; }
+    if (!realpath("../assets/wallpapers/cyberpunk/murrayos-cyberpunk-panorama.jpg", a) ||
+        !realpath("../assets/wallpapers/cyberpunk/murrayos-cyberpunk-sky-terrace.jpg", b)) { printf("slideshow: skipped (no pictures)\n"); return; }
     quiet = 1;
     for (int mode = 0; mode < 3; mode++) {
         ui_reset();

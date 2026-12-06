@@ -13,7 +13,7 @@ import {
   useSound, defaultSink, sound, NowPlayingTile, findWallpaper, wallpaperThumb, wallpaperIdFor, wallpaperPatch, screenDisplays, menuBarPrefs, SoundOutputList, useSoundOutputs, useBluetooth, setBluetoothPower,
   panelLeft, inBar, ScrollView, screen, nightActive, setNightManual, notifyPrefs, dndActive, useBacklight, wifiTile, wifiTileView, admin, DisclosureGlyph,
   MoonGlyph, SunGlyph, ContrastGlyph, LayersGlyph, BluetoothGlyph, SignalGlyph,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 
 // Four wallpapers fit in the tile: the current one and a few from the collection (all of them are
@@ -187,7 +187,7 @@ function BluetoothTile({ t, onClose, bt }) {
   );
 }
 
-// The screen's brightness (issue #114), only when LordOS can set it (a laptop's or tablet's own panel): the same
+// The screen's brightness (issue #114), only when MurrayOS can set it (a laptop's or tablet's own panel): the same
 // action as the brightness keys. The name opens Settings → Displays.
 function BrightnessTile({ t, onClose, bl }) {
   return (

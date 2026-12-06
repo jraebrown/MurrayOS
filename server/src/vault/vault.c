@@ -1243,7 +1243,7 @@ static void op_import(Chan *c, uint32_t id, Vault *v, const Vj *j, const VMsg *m
     imp_free(&L);
     int sr = vault_save(v);
     if (sr != VF_OK) { reply_err(c, id, vf_strerror(sr)); return; }
-    static const char *kn[] = { "unknown", "kdbx", "keepassxc-csv", "bitwarden-json", "bitwarden-csv", "chrome-csv", "firefox-csv", "apple-csv", "lordos-csv" };
+    static const char *kn[] = { "unknown", "kdbx", "keepassxc-csv", "bitwarden-json", "bitwarden-csv", "chrome-csv", "firefox-csv", "apple-csv", "murrayos-csv" };
     VjB b;
     vb_init(&b);
     vb_open(&b, '{');
@@ -1681,7 +1681,7 @@ static void lockdown(void) {
                                SYS_fsync, SYS_fdatasync, -1 };
     int rw[2] = { vault_dirfd, -1 };
     static const char *ro[] = { NULL };
-    SandboxHelperCfg cfg = { .name = "lordos-vault", .ro_paths = ro, .extra_syscalls = sys, .mem_max_mb = 1024, .rw_dir_fds = rw, .ro_dir_fds = NULL };
+    SandboxHelperCfg cfg = { .name = "murrayos-vault", .ro_paths = ro, .extra_syscalls = sys, .mem_max_mb = 1024, .rw_dir_fds = rw, .ro_dir_fds = NULL };
     int mask = sandbox_apply_helper(&cfg);
     if (debug) fprintf(stderr, "lord-vault[%d]: caja=%#x\n", getpid(), (unsigned)mask);
 }

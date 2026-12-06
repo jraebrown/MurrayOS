@@ -1,6 +1,6 @@
-# Sound in LordOS
+# Sound in MurrayOS
 
-The sound server is **PipeWire**, the same one GTK, Qt and Firefox apps use. LordOS doesn't ship
+The sound server is **PipeWire**, the same one GTK, Qt and Firefox apps use. MurrayOS doesn't ship
 another server or use libpipewire or libpulse: lord-server talks to PipeWire with its own C
 client (`server/src/sound/`). With that client, the UI shows and changes:
 
@@ -47,7 +47,7 @@ That code was only read to follow the format: it isn't linked or copied.
   `$PULSE_SERVER` (`unix:/path`) or to `$XDG_RUNTIME_DIR/pulse/native`. If `XDG_RUNTIME_DIR`
   isn't set, it uses `/run/user/<uid>`. It only connects if the socket belongs to the user.
 - **Handshake.** It sends `AUTH` (protocol 32, without shared memory, so the data goes over the
-  socket) and `SET_CLIENT_NAME` ("LordOS", `org.lordos.Server`).
+  socket) and `SET_CLIENT_NAME` ("MurrayOS", `org.murrayos.Server`).
 - **State.** It subscribes to changes of sinks, sources, apps, server and cards, and requests the
   five lists. With each notification it requests only what changed. Of the cards it keeps only the
   Bluetooth ones, with their profiles (`sound/sndcard.c`; see "Bluetooth headsets" below).
@@ -62,7 +62,7 @@ That code was only read to follow the format: it isn't linked or copied.
 - **System sounds.** `pop`, `notify`, `error`, `chime`, `ping` and `drop` are synthesized on the fly: sine waves with an
   envelope, with no files or OGG decoder. They're uploaded once to the server's sample cache and
   then played with `PLAY_SAMPLE` on the default output, with `media.role=event`.
-- **Our own streams.** LordOS's streams (the meter and the sounds) don't show up in the app
+- **Our own streams.** MurrayOS's streams (the meter and the sounds) don't show up in the app
   lists. Otherwise, the microphone meter would make it look like someone is recording.
 
 ## API: `lord.sound`
@@ -131,7 +131,7 @@ spectrum is quiet, `seq` stops moving and `wave_tick` damages nothing.
 
 The state says what is on: `spectrum: null` or `{ kind, index, live }` (`live` false while an app isn't playing or
 the device is gone; it is opened again on the next state that has it). The stream to a microphone is shown in
-`outputs` as "Sound wave" by LordOS (`org.lordos.SoundWave`), so the microphone indicator lights while it listens;
+`outputs` as "Sound wave" by MurrayOS (`org.murrayos.SoundWave`), so the microphone indicator lights while it listens;
 the other two are our own hidden streams, like the meter. The widget's choices are in `sdk/soundwavemodel.js`
 (tests: `server/tests/soundwave_model_test.mjs`); `useSpectrumSource` in `sdk/sound.js` lets the most recently
 shown widget decide and turns it off when none is shown.
@@ -156,12 +156,12 @@ switched the headset to SCO audio, which that adapter can't carry.
 
 **Fix.**
 
-- `/etc/wireplumber/wireplumber.conf.d/lordos-bluez-profiles.conf` (in the `lordos` package)
+- `/etc/wireplumber/wireplumber.conf.d/murrayos-bluez-profiles.conf` (in the `murrayos` package)
   turns the automatic switch off. WirePlumber then keeps the profile it chose when the headset
   connected (the highest priority available one, A2DP; `find-best-profile.lua`) and creates no
   virtual input. It is a new file, so no migration; it applies the next time WirePlumber starts
   (an update always asks for a restart).
-- LordOS switches the profile itself, through `lord.sound.setProfile` (`SET_CARD_PROFILE`), with the
+- MurrayOS switches the profile itself, through `lord.sound.setProfile` (`SET_CARD_PROFILE`), with the
   rules of `sdk/btaudiomodel.js`, applied by `sound.setDefault` in `sdk/sound.js` (every output list
   goes through it: Settings → Sound, Flow's Control Center, Classic's Quick Settings):
   - choosing a headset as the output gives it its high fidelity profile, unless its microphone is
@@ -182,7 +182,7 @@ by `tests/bt_audio_model_test.mjs`, the card reply parser by `build/sound-test` 
 PulseAudio's `card_fill_tagstruct` for protocol 32), and the WirePlumber setting was read in
 WirePlumber 0.5.8's own scripts (`monitors/bluez.lua`, `device/autoswitch-bluetooth-profile.lua`) and
 its file parsed with `spa-json-dump` (PipeWire 1.4.2). If a headset never offers `a2dp-sink`
-(BlueZ didn't connect A2DP), LordOS can't switch to it, and the output stays in headset mode.
+(BlueZ didn't connect A2DP), MurrayOS can't switch to it, and the output stays in headset mode.
 
 ## Tests
 
@@ -204,7 +204,7 @@ input. The results were compared with `pactl` and `wpctl status`:
 | Default output and input | `pactl get-default-sink` and `wpctl status` (the `*`) |
 | An app's volume (25 %) and moving it to another output | `pactl list sink-inputs`: 25 %, `Sink: 59` |
 | Meter | 50 peaks in 2 s (25 Hz) with sound; level ~0 in silence |
-| System sounds | `pactl list samples`: `lordos-pop`, `lordos-notify` and `lordos-error`; when played, `pactl subscribe` sees the stream appear and end |
+| System sounds | `pactl list samples`: `murrayos-pop`, `murrayos-notify` and `murrayos-error`; when played, `pactl subscribe` sees the stream appear and end |
 | Changes made by another program (`pactl set-sink-volume`, `set-default-sink`) | a new `state` arrives with the value |
 | `systemctl --user restart pipewire pipewire-pulse wireplumber` | "desconectado… reintentando" ("disconnected… retrying"), `connected: false`, and after 2 s it reconnects by itself |
 | `lord.sound` from JS (QuickJS with the binding, without the screen) | changes volume and mute, turns on the meter and plays sounds; rejects invalid type, index or name |
@@ -250,7 +250,7 @@ Chromium's audio (YouTube) stuttered on the live ISO.
 
 **Cause.** PipeWire ran at normal priority (`SCHED_OTHER`, nice 0), the same as lord-server, which
 composites on the CPU, and as the browser. It asks for real time in two ways, and neither worked
-in LordOS:
+in MurrayOS:
 
 - **Through the user's limits (`RLIMIT_RTPRIO`).** It didn't have them.
 - **Through RealtimeKit (`rtkit`).** The ISO ships it, but rtkit asks polkit. rtkit's rule is
@@ -262,7 +262,7 @@ On a PC the quantum is small (browsers ask for ~5–10 ms). With PipeWire compet
 any delay longer than that is a dropout. In a VM you don't notice, because PipeWire raises the
 minimum to 1024 (21 ms) when it detects a VM (`vm.overrides`).
 
-**Fix.** LordOS users are in the **`pipewire`** group:
+**Fix.** MurrayOS users are in the **`pipewire`** group:
 - The `pipewire` package already ships `/etc/security/limits.d/25-pw-rlimits.conf` (`@pipewire`:
   rtprio 95, nice -19, memlock 4 MB).
 - `pam_limits` is in the `systemd --user` session (`/usr/lib/pam.d/systemd-user`).
@@ -308,7 +308,7 @@ to 1024 (`pipewire.conf`, `vm.overrides`) and Debian's WirePlumber gives emulate
 On the user's VMware machine those were active and the sink still ran dry (ERR 989 → 1042 in
 ~10 s with YouTube playing).
 
-**Fix.** `/etc/wireplumber/wireplumber.conf.d/lordos-vm-audio.conf` (in the `lordos` package,
+**Fix.** `/etc/wireplumber/wireplumber.conf.d/murrayos-vm-audio.conf` (in the `murrayos` package,
 `tools/iso/rootfs/`) adds a rule for `alsa_output.*` with the same VM-only match as
 `alsa-vm.conf` (`cpu.vm.name = "~.*"`): 8 periods of 1024 frames, `api.alsa.headroom = 8192`
 (~170 ms at 48 kHz) and `api.alsa.disable-tsched = true` (the card's interrupts drive PipeWire,
@@ -363,7 +363,7 @@ does no harm.
 
 ## Volume
 
-An output starts at 80 % and every slider stops at 100 %: past that the gain is digital and loud sound clips, whatever the card or headphones. `lordos-volume.conf` sets the start, and a saved volume stays. Sliders are cubic, so 80 % is a linear 0.512.
+An output starts at 80 % and every slider stops at 100 %: past that the gain is digital and loud sound clips, whatever the card or headphones. `murrayos-volume.conf` sets the start, and a saved volume stays. Sliders are cubic, so 80 % is a linear 0.512.
 
 Measured on a Raspberry Pi 5 with a full-scale 1 kHz tone on a null sink, its monitor taken after the volume (2026-10-31):
 

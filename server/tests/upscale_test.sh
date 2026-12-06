@@ -5,7 +5,7 @@
 # NumPy forward pass of the same weights. Then every refusal of the request, and the confinement on the processor (and
 # on the GPU when this machine has a render node): no home, no /etc/shadow, no writing, no network, no sockets, no
 # fork, no exec, no display node, no NVIDIA node, no input device, no other process's /proc. With the real models
-# installed (/usr/share/lordos/ai/esrgan, or UPSCALE_MODELS=<folder>) a picture goes through each one too.
+# installed (/usr/share/murrayos/ai/esrgan, or UPSCALE_MODELS=<folder>) a picture goes through each one too.
 # Needs build/lord-upscale (tools/upscale/fetch-ncnn.sh, make) and build/upscale-run; python3 with numpy.
 cd "$(dirname "$0")/.." || exit 2
 [ -x build/lord-upscale ] && [ -x build/upscale-run ] || { echo "skipped: needs build/lord-upscale (sh tools/upscale/fetch-ncnn.sh; make)"; exit 77; }
@@ -73,7 +73,7 @@ else
 fi
 
 # the real models, when installed: one picture each, on the processor
-M=${UPSCALE_MODELS:-/usr/share/lordos/ai/esrgan}
+M=${UPSCALE_MODELS:-/usr/share/murrayos/ai/esrgan}
 for m in x4plus x4plus-anime; do
     [ -f "$M/realesrgan-$m.param" ] || { echo "skip $m (not installed in $M)"; continue; }
     python3 -I -c 'import sys; w,h=48,32; sys.stdout.buffer.write(b"P6\n%d %d\n255\n" % (w,h) + bytes((x*5+y*3)%256 for y in range(h) for x in range(w) for _ in range(3)))' > "$T/in.ppm"

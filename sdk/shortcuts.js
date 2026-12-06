@@ -24,7 +24,7 @@
 // keeps it out of the list while it returns false.
 // Letters follow the keyboard layout; other keys their position, in every layout.
 import { useEffect, useRef } from 'react';
-import { setKeyFilter, addListener } from '@lordos/runtime';
+import { setKeyFilter, addListener } from '@murrayos/runtime';
 import { createStore } from './store.js';
 import { t } from './i18n.js';
 import { keyboard } from './keyboard.js';
@@ -98,7 +98,7 @@ const frontBar = () => {
 };
 const openMenuBar = () => frontBar()?.run();
 
-// With `appsPaste` (Flow) ❖V is paste in a LordOS app inside the session, as it is in a Linux app:
+// With `appsPaste` (Flow) ❖V is paste in a MurrayOS app inside the session, as it is in a Linux app:
 // the key goes to the app, and ❖⇧V is the clipboard. An isolated app never receives ❖V (wl.c).
 let appsPaste = false;
 const clipboardKeyIsOurs = () => {
@@ -282,11 +282,11 @@ export function comboLabel(combo) {
 
 // [{ group, items: [{ id, label, keys: '❖Space · ⌃Space' }] }], groups in a fixed order. Entries with
 // the same label become one row.
-// from: where it comes from ('app' a module's or an app's own, Screenshots…; 'theme'; 'lordos' the base every theme
+// from: where it comes from ('app' a module's or an app's own, Screenshots…; 'theme'; 'murrayos' the base every theme
 // shares), and combos: the keys one by one (keys is them joined, for a single line).
 export function shortcutList() {
   const groups = new Map([['system', []], ['windows', []], ['desktops', []], ['apps', []]]);
-  const from = new Map([...added.map((e) => [e, 'app']), ...themeTable.map((e) => [e, 'theme']), ...BASE.map((e) => [e, 'lordos'])]);
+  const from = new Map([...added.map((e) => [e, 'app']), ...themeTable.map((e) => [e, 'theme']), ...BASE.map((e) => [e, 'murrayos'])]);
   for (const entry of [...added, ...themeTable, ...BASE]) {
     if (!entry.label || (entry.listed && !entry.listed())) continue;
     // a modifier shown by itself is that key pressed and released alone ("❖ alone"), never part of the next one: Flow's

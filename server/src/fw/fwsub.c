@@ -272,7 +272,7 @@ static int helper_start(Helper *h) {
     posix_spawnattr_setsigdefault(&at, &all);
     posix_spawnattr_setflags(&at, POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
     char *argv[] = { "lord-fetch", NULL };
-    char *envp[] = { "LANG=C.UTF-8", getenv("LORDOS_SESSIOND") ? "LORDOS_SESSIOND=1" : NULL, NULL };
+    char *envp[] = { "LANG=C.UTF-8", getenv("MURRAYOS_SESSIOND") ? "MURRAYOS_SESSIOND=1" : NULL, NULL };
     int e = posix_spawn(&h->pid, fetch_bin, &fa, &at, argv, envp);
     posix_spawn_file_actions_destroy(&fa);
     posix_spawnattr_destroy(&at);
@@ -514,20 +514,20 @@ static void kick(int fetch) {
 int fws_init(const char *home, const char *assets, const char *bindir) {
     if (inited) return 0;
     if (!home || !assets || !bindir) return -1;
-    snprintf(cfg_path, sizeof cfg_path, "%s/.config/lordos/fwlists.json", home);
-    snprintf(txt_path, sizeof txt_path, "%s/.config/lordos/fwlists.txt", home);
+    snprintf(cfg_path, sizeof cfg_path, "%s/.config/murrayos/fwlists.json", home);
+    snprintf(txt_path, sizeof txt_path, "%s/.config/murrayos/fwlists.txt", home);
     snprintf(catalog_path, sizeof catalog_path, "%s/fw/blocklists.json", assets);
     snprintf(fetch_bin, sizeof fetch_bin, "%s/lord-fetch", bindir);
     char p[PATH_MAX];
     snprintf(p, sizeof p, "%s/.cache", home);
     mkdir(p, 0700);
-    snprintf(p, sizeof p, "%s/.cache/lordos", home);
+    snprintf(p, sizeof p, "%s/.cache/murrayos", home);
     mkdir(p, 0700);
-    snprintf(cache_dir, sizeof cache_dir, "%s/.cache/lordos/fwlists", home);
+    snprintf(cache_dir, sizeof cache_dir, "%s/.cache/murrayos/fwlists", home);
     mkdir(cache_dir, 0700);
     snprintf(p, sizeof p, "%s/.config", home);
     mkdir(p, 0700);
-    snprintf(p, sizeof p, "%s/.config/lordos", home);
+    snprintf(p, sizeof p, "%s/.config/murrayos", home);
     mkdir(p, 0700);
     inited = 1;
     load_catalog();

@@ -14,18 +14,18 @@
 
 #include <stddef.h>
 
-#define LOGIND_LORDOS_CONF "/etc/systemd/logind.conf.d/lordos.conf"
+#define LOGIND_MURRAYOS_CONF "/etc/systemd/logind.conf.d/murrayos.conf"
 
 /* 1 if <root>/sys/class/dmi/id/chassis_type is 30 or 32 (root NULL or "" = this machine). */
 int tablet_chassis(const char *root);
 
-/* The text of lordos.conf for these values (already validated; hold NULL or "" = no
+/* The text of murrayos.conf for these values (already validated; hold NULL or "" = no
  * HandlePowerKeyLongPress line). 0 if it fits in n, never cut. */
 int logind_buttons_text(char *text, size_t n, const char *power, const char *hold, const char *lid, const char *lidac);
 
-/* The installer's step: when tablet_chassis(sysroot), writes <target>/etc/systemd/logind.conf.d/lordos.conf
+/* The installer's step: when tablet_chassis(sysroot), writes <target>/etc/systemd/logind.conf.d/murrayos.conf
  * with power suspend, hold poweroff and the lid values of <target>/etc/systemd/logind.conf (logind's
- * defaults: suspend, and the same on AC). Never replaces a lordos.conf that is there, and leaves it all
+ * defaults: suspend, and the same on AC). Never replaces a murrayos.conf that is there, and leaves it all
  * alone when that logind.conf sets HandlePowerKey or HandlePowerKeyLongPress (an administrator's own
  * choice) or a lid value outside Settings' list. 1 written, 0 nothing to do, -1 error (errno). */
 int tablet_power_install(const char *sysroot, const char *target);

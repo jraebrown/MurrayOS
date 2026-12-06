@@ -10,10 +10,10 @@
 // ordinary client (wayland-info) with their versions. This script reads that bundle (downloaded, or a saved copy
 // with --bundle), takes the registry and the Mutter and KWin lists, and updates the JSON:
 //   - every protocol of the core, wayland-protocols, wlr-protocols and kde-protocols, plus any other one that
-//     LordOS, KWin or Mutter advertises or that LordOS keeps a status for, is listed;
+//     MurrayOS, KWin or Mutter advertises or that MurrayOS keeps a status for, is listed;
 //   - `kwin` and `mutter` are replaced with what wayland.app states ({global: version}, {} when not advertised);
-//   - `lordos` (written by hand) is kept as it is; the rest of each row is wayland.app's.
-// It never touches the LordOS columns: those come from server/src/wl/*.c (tests/wayland_table_test.mjs checks them).
+//   - `murrayos` (written by hand) is kept as it is; the rest of each row is wayland.app's.
+// It never touches the MurrayOS columns: those come from server/src/wl/*.c (tests/wayland_table_test.mjs checks them).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -195,10 +195,10 @@ async function main() {
   const row = (base, globals) => {
     const prev = byId.get(base.id) || {};
     const pick = (map) => Object.fromEntries(globals.filter((g) => map.has(g)).map((g) => [g, map.get(g)]));
-    const lordos = prev.lordos || { status: 'missing', globals: {} };
+    const murrayos = prev.murrayos || { status: 'missing', globals: {} };
     const r = { id: base.id, name: base.name, source: base.source, stability: base.stability, deprecated: base.deprecated || undefined,
       summary: cap(base.summary || base.name), url: base.url, onWaylandApp: base.onWaylandApp === false ? false : undefined,
-      globals, kwin: pick(K), mutter: pick(M), lordos };
+      globals, kwin: pick(K), mutter: pick(M), murrayos };
     out.push(r);
     return r;
   };
@@ -216,7 +216,7 @@ async function main() {
     let globals = p.roots.filter((g) => K.has(g) || M.has(g) || (byId.get(p.id) && byId.get(p.id).globals && byId.get(p.id).globals.includes(g)));
     if (!globals.length) { const mg = p.roots.filter((g) => /manager|factory|registry|exporter|importer|notifier|_shell|_base|list_v/.test(g)); globals = mg.length ? mg : p.roots.slice(0, 1); }
     p.ifs.forEach((i) => known.add(i));
-    const used = KEEP_SOURCES.has(p.source) || globals.some((g) => K.has(g) || M.has(g)) || (byId.get(p.id) && byId.get(p.id).lordos && byId.get(p.id).lordos.status !== 'missing');
+    const used = KEEP_SOURCES.has(p.source) || globals.some((g) => K.has(g) || M.has(g)) || (byId.get(p.id) && byId.get(p.id).murrayos && byId.get(p.id).murrayos.status !== 'missing');
     if (!used) continue;
     row({ ...p, url: SITE + p.id }, globals);
   }
@@ -228,13 +228,13 @@ async function main() {
   for (const p of old.protocols) if (!out.some((r) => r.id === p.id)) out.push({ ...p, onWaylandApp: false });
   const ts = (c) => new Date(comps[c].generationTimestamp).toISOString().slice(0, 10);
   const doc = {
-    $comment: old.$comment || 'The Wayland protocol table: one source of truth for docs/WAYLAND.md\'s generated table and lordos.org/wayland-protocols-table. Edit the lordos fields by hand; tools/wayland-app-import.mjs refreshes kwin and mutter; tools/gen-wayland-table.mjs writes the outputs; server/tests/wayland_table_test.mjs checks them against server/src/wl.',
+    $comment: old.$comment || 'The Wayland protocol table: one source of truth for docs/WAYLAND.md\'s generated table and lordos.org/wayland-protocols-table. Edit the murrayos fields by hand; tools/wayland-app-import.mjs refreshes kwin and mutter; tools/gen-wayland-table.mjs writes the outputs; server/tests/wayland_table_test.mjs checks them against server/src/wl.',
     compared: {
       date: arg('--date') || new Date().toISOString().slice(0, 10),
       source: SITE,
       kwin: { name: 'KWin', desktop: 'KDE Plasma', version: comps.kwin.version, dataDate: ts('kwin') },
       mutter: { name: 'Mutter', desktop: 'GNOME', version: comps.mutter.version, dataDate: ts('mutter') },
-      ...(old.compared && old.compared.lordos ? { lordos: old.compared.lordos } : {}),
+      ...(old.compared && old.compared.murrayos ? { murrayos: old.compared.murrayos } : {}),
     },
     ...(old.statuses ? { statuses: old.statuses } : {}),
     protocols: out,

@@ -2,8 +2,8 @@
  * and Monitor (docs/DEVICES.md). Maintainer's approval 2026-11-17 ("apruebo lord-hidpp para leer la batería"):
  * battery reads only.
  *
- * Installed root:lordos-hidpp, mode 2755. Its group is the only one that may open a Logitech device's own hidraw
- * node (packaging/udev/72-lordos-hidpp.rules: the nodes of the kernel's logitech-hidpp-device driver, never a
+ * Installed root:murrayos-hidpp, mode 2755. Its group is the only one that may open a Logitech device's own hidraw
+ * node (packaging/udev/72-murrayos-hidpp.rules: the nodes of the kernel's logitech-hidpp-device driver, never a
  * receiver's, so nothing can be paired or unpaired through them). It:
  *   1. finds those nodes in sysfs and opens them (at most HIDPP_MAX), each checked to be the character device sysfs
  *      names;
@@ -93,7 +93,7 @@ int main(int argc, char **argv) {
     if (egid != gid && setegid(egid) == 0) return 3;
 
     SandboxHelperCfg cfg = {
-        .name = "lordos-hidpp",
+        .name = "murrayos-hidpp",
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

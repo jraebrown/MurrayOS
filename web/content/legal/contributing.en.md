@@ -1,10 +1,10 @@
-LordOS is free software and contributions are welcome: code, documentation, translations, tests on real hardware, and good bug reports. This page explains how to take part and the few rules every contribution follows.
+MurrayOS is free software and contributions are welcome: code, documentation, translations, tests on real hardware, and good bug reports. This page explains how to take part and the few rules every contribution follows.
 
 ## Ways to take part
 
-The repository is public at [github.com/lordbasex/LordOS](https://github.com/lordbasex/LordOS). You can:
+The repository is public at [github.com/jraebrown/MurrayOS](https://github.com/jraebrown/MurrayOS). You can:
 
-- try LordOS and [report problems](/legal/issues/) on [GitHub Issues](https://github.com/lordbasex/LordOS/issues), with the output of `lordos-issue` (from 0.8.8 on: run it in a terminal; it writes `~/lordos-issue-<date>.txt` with names and addresses replaced, and sends nothing);
+- try MurrayOS and [report problems](/legal/issues/) on [GitHub Issues](https://github.com/jraebrown/MurrayOS/issues), with the output of `murrayos-issue` (from 0.8.8 on: run it in a terminal; it writes `~/murrayos-issue-<date>.txt` with names and addresses replaced, and sends nothing);
 - test it on your hardware and tell us what works and what doesn't;
 - **watch** or **star** the repository to hear about releases.
 
@@ -20,7 +20,7 @@ For larger changes (a new app, a new system service, a new dependency), open an 
 
 ## License of contributions
 
-LordOS uses **inbound = outbound** licensing: by contributing, you license your contribution under the same **MIT license** as the rest of the project ([LICENSE](https://github.com/lordbasex/LordOS/blob/main/LICENSE)). You keep the copyright of your work; there is no copyright assignment and no separate contributor agreement to sign.
+MurrayOS uses **inbound = outbound** licensing: by contributing, you license your contribution under the same **MIT license** as the rest of the project ([LICENSE](https://github.com/jraebrown/MurrayOS/blob/main/LICENSE)). You keep the copyright of your work; there is no copyright assignment and no separate contributor agreement to sign.
 
 ## Developer Certificate of Origin (sign-off)
 
@@ -42,15 +42,15 @@ Use your real name (or the name you are publicly known by). Pull requests with c
 
 - **English only.** All code, identifiers, code comments, commit messages and Markdown documentation are written in English. User-facing text is the exception: it lives in the language catalogs (`assets/locales/<lang>/`) and goes through translation, with English as the default.
 - **Tests must pass.** Run `make -C server test` for the self-contained suites (and `make -C server test-full` when you touch the helpers or the sandbox), and `node tools/i18n-check.mjs` when you touch user-facing text. Add a test for every bug you fix and every feature you add, where possible.
-- **Clean C.** Readable, modular C11 that builds without warnings under `-Wall -Wextra`. Respect the dependency policy in [docs/ARCHITECTURE.md](https://github.com/lordbasex/LordOS/blob/main/docs/ARCHITECTURE.md).
+- **Clean C.** Readable, modular C11 that builds without warnings under `-Wall -Wextra`. Respect the dependency policy in [docs/ARCHITECTURE.md](https://github.com/jraebrown/MurrayOS/blob/main/docs/ARCHITECTURE.md).
 - **Don't claim untested compatibility.** If you say something works on a piece of hardware or with an app, you tested it.
-- **Brand rules.** Follow the [brand kit](https://github.com/lordbasex/LordOS/blob/main/docs/LORDOS-BRAND.md) for the logo, colours and the spelling "LordOS". Use generic names for features, and keep other companies' brand and product names out of public text; `node tools/brand-check.mjs` checks this.
+- **Brand rules.** Follow the [brand kit](https://github.com/jraebrown/MurrayOS/blob/main/docs/MURRAYOS-BRAND.md) for the logo, colours and the spelling "MurrayOS". Use generic names for features, and keep other companies' brand and product names out of public text; `node tools/brand-check.mjs` checks this.
 - **No secrets.** Never commit private keys, passwords or personal data.
 
 ## Translations
 
-LordOS ships in 35 languages, each one complete: English, Spanish, Portuguese, French, Italian and Lithuanian, and 29 more new in 0.8.8.9 (the [Languages](/language/) page lists them). A language ships only when every text is translated, and a change to an English text goes to every language in the same release. To add a language, follow the [translators' guide](https://github.com/lordbasex/LordOS/blob/main/docs/TRANSLATING.md); the technical reference is [docs/LANGUAGES.md](https://github.com/lordbasex/LordOS/blob/main/docs/LANGUAGES.md). Corrections to the existing translations are welcome too.
+MurrayOS ships in 35 languages, each one complete: English, Spanish, Portuguese, French, Italian and Lithuanian, and 29 more new in 0.8.8.9 (the [Languages](/language/) page lists them). A language ships only when every text is translated, and a change to an English text goes to every language in the same release. To add a language, follow the [translators' guide](https://github.com/jraebrown/MurrayOS/blob/main/docs/TRANSLATING.md); the technical reference is [docs/LANGUAGES.md](https://github.com/jraebrown/MurrayOS/blob/main/docs/LANGUAGES.md). Corrections to the existing translations are welcome too.
 
 ## Code of conduct
 
-Everyone who takes part in LordOS follows our [Code of conduct](/legal/code-of-conduct/). Security problems are never reported in public: see the [Security policy](/legal/security/).
+Everyone who takes part in MurrayOS follows our [Code of conduct](/legal/code-of-conduct/). Security problems are never reported in public: see the [Security policy](/legal/security/).

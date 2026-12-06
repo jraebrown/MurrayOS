@@ -5,7 +5,7 @@
 // History, Clear History…, Clipboard Settings…), asks before clearing, and carries a dot when the history is not saved.
 // Screenshots: the icon, the quick panel, the menu, the dot. Lines start with "APP-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

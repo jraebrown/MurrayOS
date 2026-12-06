@@ -4,7 +4,7 @@
  * headers: helpers are declared by number and the maps are symbols of the "maps" section that
  * build/bpf2c turns into relocations; lord-netperm creates the maps and fills in their fds.
  *
- * Programs (attached to the sessions' cgroup subtree, lordos.service):
+ * Programs (attached to the sessions' cgroup subtree, murrayos.service):
  *   cgroup/connect4, connect6   TCP and connected UDP (also the UDP getaddrinfo uses for sorting)
  *   cgroup/sendmsg4, sendmsg6   unconnected UDP (sendto with an address)
  *   cgroup/bind4, bind6         "no incoming connections" and inbound rules (local port != 0)
@@ -24,8 +24,8 @@
  *                               current rules deny is dropped (counted as "blocked") and its socket
  *                               is reported once, so lord-netperm destroys it (SOCK_DESTROY).
  *
- * The same programs are also attached to the user@<uid>.service of each LordOS session, to
- * close the `systemd-run --user` escape (the process ends up there, outside lordos.service). A
+ * The same programs are also attached to the user@<uid>.service of each MurrayOS session, to
+ * close the `systemd-run --user` escape (the process ends up there, outside murrayos.service). A
  * process that isn't in any app's scope (ancestor at level cfg.level) falls into the strict union
  * of the restrictions of the user's restricted apps (np_union, keyed by the user@<uid> at level
  * cfg.user_level): it's never less restricted than its own policy.

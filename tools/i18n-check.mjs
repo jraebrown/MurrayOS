@@ -1,7 +1,7 @@
-// i18n-check.mjs — checks the LordOS language catalogs.
+// i18n-check.mjs — checks the MurrayOS language catalogs.
 //
 //   node tools/i18n-check.mjs            every language in assets/locales
-//   node tools/i18n-check.mjs pt         just one (or a pack: path to lordos-lang-xx.json)
+//   node tools/i18n-check.mjs pt         just one (or a pack: path to murrayos-lang-xx.json)
 //
 // Reports: keys used in the code (t('namespace.key')) that are not in the reference
 // catalog (en), keys each language is missing or has in excess compared to en, and
@@ -13,7 +13,7 @@
 // With every language it also runs tools/err-check.mjs: error/status codes used by the server
 // without an English string, and prose (or Spanish) in ERR lines and JS exceptions, and
 // tools/brand-check.mjs: third-party brand names in the catalogs, Help, README and CHANGELOG, and (0.8.9.6)
-// tools/desc-check.mjs: an app or LordOS program without an English description.
+// tools/desc-check.mjs: an app or MurrayOS program without an English description.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,8 +65,8 @@ let bad = 0;
 for (const [k, file] of usedKeys()) if (!(k in ref)) { console.log(`✗ ${k} (used in ${file}) is not in ${REF}`); bad++; }
 
 // (0.8.9.6.2) The labels a theme's theme.json shows in Settings (its options' label, hint and choices) are English keys
-// too: shell.* or the theme's own namespace theme-<id> (sdk/thememeta.js; lordos-theme-kit copies a community theme's
-// locales/<lang>.json to assets/locales/<lang>/theme-<id>.json, so every language is checked below like LordOS's own).
+// too: shell.* or the theme's own namespace theme-<id> (sdk/thememeta.js; murrayos-theme-kit copies a community theme's
+// locales/<lang>.json to assets/locales/<lang>/theme-<id>.json, so every language is checked below like MurrayOS's own).
 // An option sdk/thememeta.js would drop (another theme's namespace, a bad key) is reported as well.
 const { cleanThemeMeta } = await import(path.join(root, 'sdk/thememeta.js'));
 for (const id of fs.readdirSync(path.join(root, 'themes'))) {
@@ -133,7 +133,7 @@ for (const id of langs) {
 }
 if (!process.argv[2]) {
   bad += checkErrors().problems.length + checkBrands().problems.length;
-  // (0.8.9.6) every LordOS app and program says what it is, in English at least (tools/desc-check.mjs)
+  // (0.8.9.6) every MurrayOS app and program says what it is, in English at least (tools/desc-check.mjs)
   const d = checkDescriptions();
   for (const p of d.problems) console.log(`✗ ${p}`);
   bad += d.problems.length;

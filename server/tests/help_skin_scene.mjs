@@ -1,6 +1,6 @@
 // help_skin_scene.mjs — a scene of tests/menubar_test.mjs (not run by itself): Help with its list of articles stubbed
 // (tests/app_skin_helpers.js). select() opens only a listed article or the tour; the search narrows the list; a search with
-// nothing found shows Lumo confused in Help's own sidebar (docs/LORDOS-BRAND.md, "Lumo poses"), once.
+// nothing found shows Lumo confused in Help's own sidebar (docs/MURRAYOS-BRAND.md, "Lumo poses"), once.
 import { mountStubbed, commonChecks, check, flush, shown, settings } from './app_skin_helpers.js';
 import Help from '../../apps/help/index.jsx';
 

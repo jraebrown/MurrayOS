@@ -1,13 +1,13 @@
 // Search: Workspaces' panel over the desktop (the overlay layer, so a Linux app doesn't keep the keyboard), on the
 // display under the pointer. ❖Space, Ctrl+Space or ❖ alone open it; typing starts at the first character; ↑/↓ choose,
-// Enter opens, Esc closes. It is LordOS's own search (sdk/spotlight.js searchEverything: apps, files, Settings, notes,
+// Enter opens, Esc closes. It is MurrayOS's own search (sdk/spotlight.js searchEverything: apps, files, Settings, notes,
 // the calculator, Help…) plus two sections this theme registers: Activities and Open windows (index.jsx). With nothing
 // typed (or opened from the spine's Apps) it shows the activities and every app.
 // It drops in from a little above and settles (motion.js, 240 ms; nothing with Reduce motion).
 import {
   View, Text, Image, ScrollView, SearchField, addListener, useStore, useLauncherApps, launchApp, searchEverything, tOptional, desktopList, desktopName,
   activeDesktop, switchDesktop, compareNames, t as tr,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { aimLaunch, launchOn } from '../tiler.js';
 import { appMenuItems } from './AppWindows.jsx';
 import { Menu } from '../../classic/components/Menu.jsx';

@@ -660,7 +660,7 @@ static struct {
 
 /* Handoff (docs/HANDS.md "Passing the turn"): the agent handed the turn to the person. One at a time. While it is on, no
  * agent reads, clicks, types or takes a picture (hands_may: HANDS_E_TURN); the agent only waits, in Handoff calls that
- * answer when the turn ends or after HANDS_TURN_POLL_MS ("waiting": lordos-mcp calls again). It ends on the person's
+ * answer when the turn ends or after HANDS_TURN_POLL_MS ("waiting": murrayos-mcp calls again). It ends on the person's
  * "Done, continue" (hands_resume), on what lord-server sees of the window (hands_turn_change, a look every
  * HANDS_TURN_LOOK_MS through the shell's "turn"), on Stop, the panic key, the lock or the switch (stopped), or at its
  * timeout. The message is the agent's, cleaned here (hands_clean_message) and shown by the banner as its words. */
@@ -677,7 +677,7 @@ static struct {
     /* the person's own press landed on the marker's box (hands_person_click): the ring goes, the card says so; the turn
      * goes on until their Done or a detection, and its answer says "pressed" (nothing more) */
     int pressed;
-    /* (0.8.9.6.3) handoff with app: the person-only app or Settings page LordOS opens and lends at the person's press
+    /* (0.8.9.6.3) handoff with app: the person-only app or Settings page MurrayOS opens and lends at the person's press
      * ("backup", "settings:network"; the shell's own id for it); front: no window was named, the turn looks at the one
      * in front when it began (often the agent's own terminal: its title is never a sign the step ended) */
     char app[HANDS_ID_MAX + 1];
@@ -1866,7 +1866,7 @@ static void turn_end_with(const char *result, int td, const char *extra, int rep
     snprintf(bus, sizeof bus, "%s", T.bus);
     int waiting = T.waiting, call = T.call ? T.call : HANDS_C_HANDOFF;
     if (reply && !waiting) {
-        /* no call waits now (between two of lordos-mcp's): its next Handoff with the same message gets it */
+        /* no call waits now (between two of murrayos-mcp's): its next Handoff with the same message gets it */
         snprintf(T.left_bus, sizeof T.left_bus, "%s", T.bus);
         snprintf(T.left_msg, sizeof T.left_msg, "%s", T.msg);
         snprintf(T.left_out, sizeof T.left_out, "%s", out);
@@ -2027,7 +2027,7 @@ int hands_grant_accept(void) { return hands_grant_accept_window(NULL); }
 
 int hands_grant_accept_window(const char *opened) {
     if (!T.on || !T.lend || hands_delivering()) return -1;
-    /* a turn with app lends only the window LordOS opened for it at the person's press, and only that one */
+    /* a turn with app lends only the window MurrayOS opened for it at the person's press, and only that one */
     if (!!T.app[0] != !!(opened && opened[0])) return -1;
     if (opened && !hands_id_ok(opened)) return -1;
     const Client *k = client_of(T.bus);
@@ -2092,7 +2092,7 @@ static int owner_window(int node, char *out, size_t n) {
     return out[0] ? 0 : -1;
 }
 
-/* The marker (security review of handoff v2, 2026-11-28): the ring looks like LordOS's own, so it may only go where the
+/* The marker (security review of handoff v2, 2026-11-28): the ring looks like MurrayOS's own, so it may only go where the
  * agent could click: a ref or a point through the same gate as a click (not the system band, a prompt, a protected or
  * password field, a handsDeny place, a covered ref, outside the allowlist; a person-only surface only in the lent
  * window), and only on the turn's own window (its frame, or a menu, sheet or pop-up tied to it). A final control may be
@@ -2188,7 +2188,7 @@ static int turn_call(const char *bus, const HandsReq *r, char **out, int *why) {
     int rc = turn_look(r->window, !r->window[0], &l, win, sizeof win, why);
     if (rc) return rc;
     if (r->window[0] && l.gone) return HANDS_E_NOTFOUND;
-    /* (0.8.9.6.3) app: a person-only app or Settings page for LordOS to open at the person's press and lend; only with
+    /* (0.8.9.6.3) app: a person-only app or Settings page for MurrayOS to open at the person's press and lend; only with
      * grant, never with a marker (its window doesn't exist yet) nor a window named. The shell says which one it is. */
     char lapp[HANDS_ID_MAX + 1] = "";
     if (two && r->app[0]) {
@@ -2254,7 +2254,7 @@ static void turn_tick(void) {
         }
     }
     if (T.waiting && t >= T.poll_until) {
-        /* still the person's: lordos-mcp asks again */
+        /* still the person's: murrayos-mcp asks again */
         T.waiting = 0;
         if (S.done) S.done(T.bus, T.call ? T.call : HANDS_C_HANDOFF, HANDS_OK, 0, "{\"result\":\"waiting\"}");
     }
@@ -2545,7 +2545,7 @@ int hands_call(const char *bus, const HandsReq *r, char **out, uint8_t **png, si
         if (rc == HANDS_E_PENDING) { free(a.p); return rc; }
         break;
     case HANDS_C_MODE: {
-        /* the connection's own motion (lordos-mcp's hands_mode, a call's mode): default follows the desktop's */
+        /* the connection's own motion (murrayos-mcp's hands_mode, a call's mode): default follows the desktop's */
         if (k) k->mode = r->mode;
         char t[96];
         snprintf(t, sizeof t, "{\"mode\":\"%s\",\"effective\":\"%s\"}", hands_mode_word(r->mode), hands_mode_word(mode_of(bus)));

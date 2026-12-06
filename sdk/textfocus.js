@@ -2,7 +2,7 @@
 // never the text. TextInput (components.jsx) and custom fields through the input method (ime.js)
 // report here; the on-screen keyboard listens (osk.js). In an isolated app's process there is no
 // keyboard: the hint goes to the session through the broker, which checks nothing else can come of it.
-import { onCommit, onScreenChange } from '@lordos/runtime';
+import { onCommit, onScreenChange } from '@murrayos/runtime';
 
 const sources = { input: null, ime: null };    // a function → the caret, or null without focus
 const subs = new Set();

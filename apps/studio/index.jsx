@@ -1,12 +1,12 @@
-// LordOS Studio — the camera's effects and Mic Mode in a window of their own (docs/CAMERA-STUDIO-PLAN.md 9.2, its first
+// MurrayOS Studio — the camera's effects and Mic Mode in a window of their own (docs/CAMERA-STUDIO-PLAN.md 9.2, its first
 // step: the popover's controls; scenes, overlays and recording come later), the
 // same controls as the capture item's popover: a live preview, the camera, Portrait, Background, Face Light, Auto
-// Framing, Filters, Retouch, Mirror, Mic Mode and Every app (the "LordOS Studio" camera for browsers and other apps,
-// with the way to the Store's LordOS Studio Camera when it isn't installed). Everything lives in the SDK
-// (sdk/studio.jsx StudioWindow; settings.studio), so the window, the popover and every app that chose the "LordOS
+// Framing, Filters, Retouch, Mirror, Mic Mode and Every app (the "MurrayOS Studio" camera for browsers and other apps,
+// with the way to the Store's MurrayOS Studio Camera when it isn't installed). Everything lives in the SDK
+// (sdk/studio.jsx StudioWindow; settings.studio), so the window, the popover and every app that chose the "MurrayOS
 // Studio" camera agree. It runs in the desktop's own process like Settings and uses the desktop-only lord.studio; it
-// is listed only where LordOS Studio can work (available below).
-import { View, useTheme, StudioWindow, studioAvailable, SkinHeader, appName, getApp } from '@lordos/sdk';
+// is listed only where MurrayOS Studio can work (available below).
+import { View, useTheme, StudioWindow, studioAvailable, SkinHeader, appName, getApp } from '@murrayos/sdk';
 
 // the launcher and search list it only where lord-studio and its model are installed (sdk/windows.js listApps)
 export const available = () => studioAvailable();

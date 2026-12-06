@@ -1,8 +1,8 @@
-// screenshots_newcapture_scene_sdk.js — '@lordos/sdk' for tests/screenshots_newcapture_scene.mjs: only what the
+// screenshots_newcapture_scene_sdk.js — '@murrayos/sdk' for tests/screenshots_newcapture_scene.mjs: only what the
 // Screenshots markup editor (apps/screenshots/editor.jsx, ocr.js) imports, over textfield_menu_test.mjs's stub lord.
 // The native calls the SDK makes while loading are battery_settings_scene's stubs.
 import './battery_settings_scene_stubs.js';
-export { View, Text, MediaView, addListener } from '@lordos/runtime';
+export { View, Text, MediaView, addListener } from '@murrayos/runtime';
 export { Button, Toggle, Segmented, TextInput, useAppWindow, useKeyboard } from '../../sdk/components.jsx';
 export { Toolbar, ToolbarButton, ToolbarGroup, ToolbarDivider, ToolbarSpacer, Hairline } from '../../sdk/controls.jsx';
 export { useTheme } from '../../sdk/theme.js';

@@ -35,7 +35,7 @@
 #define WEBGUARD_HEAD_MAX   (16 * 1024)
 #define WEBGUARD_RAND_BYTES 32
 #define WEBGUARD_TOKEN_LEN  43                  /* base64url of 32 bytes, no padding */
-#define WEBGUARD_COOKIE     "lordos-inspect"    /* the cookie's name is "lordos-inspect-<proxy port>" */
+#define WEBGUARD_COOKIE     "murrayos-inspect"    /* the cookie's name is "murrayos-inspect-<proxy port>" */
 
 /* the ports WebKit's inspector may listen on: on Chrome's and Firefox's bad port list, 1024 and up (no root needed),
  * not X11's 6000 nor NFS's 2049 */

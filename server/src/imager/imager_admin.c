@@ -1,4 +1,4 @@
-/* imager_admin.c — the LordOS Imager's actions in the privileged helper (admin.c). See
+/* imager_admin.c — the MurrayOS Imager's actions in the privileged helper (admin.c). See
  * docs/IMAGER.md, "Security model".
  *
  *   imager-fetch meta                                the release list (GitHub API) into the cache
@@ -11,7 +11,7 @@
  *
  * Downloads: only two fixed URL shapes (the release list of lordbasex/LordOS, and a file of one of
  * its releases), fetched by /usr/bin/curl running as the session user (setresuid, no new privileges,
- * no curlrc, https only, also on redirects) into ~/.cache/lordos/imager. Root never parses what
+ * no curlrc, https only, also on redirects) into ~/.cache/murrayos/imager. Root never parses what
  * arrives; the UI reads the list as the user, and the image is verified by imager-write.
  *
  * Writing, all checked here (the UI is not trusted):
@@ -23,7 +23,7 @@
  *     it is opened O_EXCL, so the kernel refuses a disk still in use;
  *   - the image is opened with the user's permissions, from their home or their mounts only, never
  *     from the disk being written; its uncompressed size must fit;
- *   - official: SHA256SUMS.sig must verify with the release key compiled into LordOS
+ *   - official: SHA256SUMS.sig must verify with the release key compiled into MurrayOS
  *     (codesig_release_key, the key of docs/SIGNING.md) and the image's SHA-256 must be the listed
  *     one, BEFORE anything is erased; the bytes are hashed again while writing and the disk is
  *     wiped if they changed in between;
@@ -66,7 +66,7 @@
 #define XZ   "/usr/bin/xz"
 #define REPO "lordbasex/LordOS"
 #define MIB (1024u * 1024u)
-#define MAX_IMAGE (64ull << 30)          /* 64 GiB: far above any LordOS image */
+#define MAX_IMAGE (64ull << 30)          /* 64 GiB: far above any MurrayOS image */
 
 /* snprintf for paths and short lines; truncation (never expected: the parts are validated and
  * short) leaves a shorter string that the following open/stat simply fails on. */
@@ -102,10 +102,10 @@ static int lines(char *buf, char **f, int max) {
 static void as_user(const AdminReq *r) { setfsgid(r->gid); setfsuid(r->uid); }
 static void as_root(void) { setfsuid(0); setfsgid(0); }
 
-/* ~/.cache/lordos/imager[/<tag>] created as the user; returns 0 and the path. */
+/* ~/.cache/murrayos/imager[/<tag>] created as the user; returns 0 and the path. */
 static int cache_dir(const AdminReq *r, const char *tag, char *out, size_t n) {
     char p[PATH_MAX];
-    static const char *const parts[] = { "/.cache", "/.cache/lordos", "/.cache/lordos/imager" };
+    static const char *const parts[] = { "/.cache", "/.cache/murrayos", "/.cache/murrayos/imager" };
     as_user(r);
     int ok = 1;
     for (int i = 0; i < 3 && ok; i++) {
@@ -113,7 +113,7 @@ static int cache_dir(const AdminReq *r, const char *tag, char *out, size_t n) {
         if (mkdir(p, 0755) && errno != EEXIST) ok = 0;
     }
     if (ok && tag) {
-        pathf(p, sizeof p, "%s/.cache/lordos/imager/%s", r->home, tag);
+        pathf(p, sizeof p, "%s/.cache/murrayos/imager/%s", r->home, tag);
         if (mkdir(p, 0755) && errno != EEXIST) ok = 0;
     }
     struct stat st;
@@ -139,7 +139,7 @@ static int drop_to_user(const AdminReq *r) {
 static volatile sig_atomic_t fetch_stop;
 static void on_fetch_stop(int s) { (void)s; fetch_stop = 1; }
 
-static void fetch_job(const AdminReq *r, char *p, size_t n) { pathf(p, n, "/run/lordos/imager-fetch-%u.job", (unsigned)r->uid); }
+static void fetch_job(const AdminReq *r, char *p, size_t n) { pathf(p, n, "/run/murrayos/imager-fetch-%u.job", (unsigned)r->uid); }
 
 void imager_act_fetch(const AdminReq *r, const char *arg, size_t len) {
     char *buf = strndup(arg, len), *f[4];
@@ -184,7 +184,7 @@ void imager_act_fetch(const AdminReq *r, const char *arg, size_t len) {
 
     char jp[96];
     fetch_job(r, jp, sizeof jp);
-    mkdir("/run/lordos", 0755);
+    mkdir("/run/murrayos", 0755);
     FILE *jf = fopen(jp, "we");
     if (jf) { fprintf(jf, "%d %u\n", (int)getpid(), (unsigned)r->uid); fclose(jf); }
     struct sigaction sa = { .sa_handler = on_fetch_stop };
@@ -384,7 +384,7 @@ void imager_act_write(const AdminReq *r, const char *arg, size_t len) {
     if (disk_admin_whole(r, f[0], &t)) { free(buf); return; }
     free(buf);
     if (!t.removable) { admin_err("imager.notRemovable", "name", t.disk, NULL); return; }
-    /* LordOS images use an MBR table (2 TiB at most); a larger "removable" drive is also not a card */
+    /* MurrayOS images use an MBR table (2 TiB at most); a larger "removable" drive is also not a card */
     if (t.size > (2ull << 40)) { admin_err("imager.driveTooLarge", "name", t.disk, NULL); return; }
     char ro[8] = "0", rop[96];
     pathf(rop, sizeof rop, "/sys/class/block/%s/ro", t.disk);

@@ -1,6 +1,6 @@
 /* termconf.h — the Terminal's own configuration file (docs/TERMINAL.md, "Configuration file"): profiles, color
  * schemes, key mappings, shortcuts and the hotkey, apart from settings.json. By default
- * ~/.config/lordos/terminal.json; the user may choose another file in the home folder or on a mounted disk, and then
+ * ~/.config/murrayos/terminal.json; the user may choose another file in the home folder or on a mounted disk, and then
  * the default one is kept as a copy of the last good version (the cache) for when that place isn't there.
  *
  * A profile can type a command when a session opens, so the file is a launch path: written only here (atomically,

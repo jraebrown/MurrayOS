@@ -1,4 +1,4 @@
-/* codesig.c — verified system code: the signed manifest of LordOS's own JavaScript and the
+/* codesig.c — verified system code: the signed manifest of MurrayOS's own JavaScript and the
  * check of each file at load time (see codesig.h and docs/SIGNING.md, "Verified system code"). */
 #include "codesig.h"
 #include "json.h"
@@ -20,7 +20,7 @@
 #include <linux/openat2.h>
 #endif
 
-/* tools/release/lordos-release.pub.pem: the last 32 bytes of its DER (SubjectPublicKeyInfo).
+/* tools/release/murrayos-release.pub.pem: the last 32 bytes of its DER (SubjectPublicKeyInfo).
  * codesig_test checks that they match the PEM file. */
 const uint8_t codesig_release_key[32] = {
     0xf1, 0xca, 0xb0, 0x0f, 0x31, 0xfe, 0x65, 0x53, 0x1d, 0x06, 0xa3, 0x63, 0x0b, 0x7d, 0x78, 0xd5,
@@ -98,13 +98,13 @@ void codesig_free(CodeManifest *m) {
     memset(m, 0, sizeof *m);
 }
 
-/* ---- the packages LordOS ships apart from lordos (0.8.9.6.3, approved by the maintainer on 2026-11-28) ----
+/* ---- the packages MurrayOS ships apart from murrayos (0.8.9.6.3, approved by the maintainer on 2026-11-28) ----
  * Each one may list only paths under themes/<id>/ for the ids given here; nothing in this table comes from a file.
- * Flow (default) and the login screen (greeter) stay in lordos, so a desktop always starts without any package.
+ * Flow (default) and the login screen (greeter) stay in murrayos, so a desktop always starts without any package.
  * tools/code-manifest.mjs has the same table (PACKAGES); server/tests/codesig_pkgs_test.mjs checks they agree. */
 static const char *const pkg_themes_ids[] = { "classic", "luna", "workspaces" };
 static const struct { const char *name; const char *const *ids; int nids; } pkgs[] = {
-    { "lordos-themes", pkg_themes_ids, (int)(sizeof pkg_themes_ids / sizeof pkg_themes_ids[0]) },
+    { "murrayos-themes", pkg_themes_ids, (int)(sizeof pkg_themes_ids / sizeof pkg_themes_ids[0]) },
 };
 #define NPKGS ((int)(sizeof pkgs / sizeof pkgs[0]))
 _Static_assert(sizeof pkgs / sizeof pkgs[0] <= CODE_PKGS_MAX, "CODE_PKGS_MAX");
@@ -163,14 +163,14 @@ static int parse_any(const char *json, size_t len, const char *sig, size_t sigle
     if (!ver || strlen(ver) >= sizeof out->version) { seterr(err, errlen, "manifest: bad version%s", NULL); goto out; }
     if (pkg < 0) {
         /* a package's manifest never passes as the system's own, even signed by the same key */
-        if (json_get(r, "package") || json_get(r, "lordos")) { seterr(err, errlen, "manifest: a package's manifest is not code-manifest.json%s", NULL); goto out; }
+        if (json_get(r, "package") || json_get(r, "murrayos")) { seterr(err, errlen, "manifest: a package's manifest is not code-manifest.json%s", NULL); goto out; }
     } else {
-        const char *pn = json_str(r, "package"), *lv = json_str(r, "lordos");
+        const char *pn = json_str(r, "package"), *lv = json_str(r, "murrayos");
         if (!pn || strcmp(pn, pkgs[pkg].name)) { seterr(err, errlen, "manifest: package is not %s", pkgs[pkg].name); goto out; }
         if (!valid_version(ver)) { seterr(err, errlen, "manifest: bad version%s", NULL); goto out; }
-        if (!valid_version(lv)) { seterr(err, errlen, "manifest: no lordos version it was built with%s", NULL); goto out; }
+        if (!valid_version(lv)) { seterr(err, errlen, "manifest: no murrayos version it was built with%s", NULL); goto out; }
         snprintf(out->package, sizeof out->package, "%s", pn);
-        snprintf(out->lordos, sizeof out->lordos, "%s", lv);
+        snprintf(out->murrayos, sizeof out->murrayos, "%s", lv);
     }
     if (!files || files->type != J_ARR || files->len > CODE_FILES_MAX) { seterr(err, errlen, "manifest: bad file list%s", NULL); goto out; }
     snprintf(out->version, sizeof out->version, "%s", ver);
@@ -502,8 +502,8 @@ static void pkg_login(int i) {
     if (!m) { p->refused = 1; refuse(rel, p->why); return; }
     __atomic_store_n(&p->m, m, __ATOMIC_RELEASE);
     p->why[0] = 0;
-    fprintf(stderr, "code: package %s %s (%s, built with LordOS %s), %d files listed\n", pkgs[i].name, m->version,
-            m->signed_ok ? "signed" : "unsigned", m->lordos, m->nfiles);
+    fprintf(stderr, "code: package %s %s (%s, built with MurrayOS %s), %d files listed\n", pkgs[i].name, m->version,
+            m->signed_ok ? "signed" : "unsigned", m->murrayos, m->nfiles);
     if (m->signed_ok && !trusted)
         fprintf(stderr, "code: %s's manifest is not owned by root or others can write it: an update under this session needs a new log in\n", pkgs[i].name);
 }
@@ -515,7 +515,7 @@ CodeState codesig_init_root(const char *root, const uint8_t pub[32], int release
     memcpy(cs.pub, pub, 32);
     int trusted = 0;
     if (!root || !realpath(root, cs.root) || (cs.rootfd = open(cs.root, O_RDONLY | O_DIRECTORY | O_CLOEXEC)) < 0) {
-        snprintf(cs.reason, sizeof cs.reason, "no LordOS folder");
+        snprintf(cs.reason, sizeof cs.reason, "no MurrayOS folder");
         cs.root[0] = 0;
         cs.state = release ? CODE_INVALID : CODE_DEVELOPMENT;
         goto done;
@@ -614,7 +614,7 @@ const char *codesig_state_name(CodeState s) {
 }
 
 static void refuse(const char *rel, const char *why) {
-    fprintf(stderr, "code: REFUSED %s: %s — this LordOS component was modified and was not loaded\n", rel, why);
+    fprintf(stderr, "code: REFUSED %s: %s — this MurrayOS component was modified and was not loaded\n", rel, why);
     pthread_mutex_lock(&cs_mu);
     int known = 0;
     for (int i = 0; i < cs.nrefused; i++) if (!strcmp(cs.refused[i].path, rel)) known = 1;
@@ -786,7 +786,7 @@ int codesig_reload(void) {
 }
 
 /* rel against the manifest that owns it: a package's territory only against that package's manifest (and only while
- * it was built with the lordos in use), everything else only against code-manifest.json. 0 if it matches. */
+ * it was built with the murrayos in use), everything else only against code-manifest.json. 0 if it matches. */
 static int check_rel(int pk, const char *rel, const void *buf, size_t n, char *why, size_t whylen) {
     if (pk < 0) return codesig_check_buf(cur(), rel, buf, n, why, whylen);
     const CodeManifest *pm = pkg_cur(pk), *core = cur();
@@ -797,8 +797,8 @@ static int check_rel(int pk, const char *rel, const void *buf, size_t n, char *w
         pthread_mutex_unlock(&rl_mu);
         return -1;
     }
-    if (strcmp(pm->lordos, core->version)) {
-        snprintf(why, whylen, "%s %.31s was built for LordOS %.31s, not %.31s", pkgs[pk].name, pm->version, pm->lordos, core->version);
+    if (strcmp(pm->murrayos, core->version)) {
+        snprintf(why, whylen, "%s %.31s was built for MurrayOS %.31s, not %.31s", pkgs[pk].name, pm->version, pm->murrayos, core->version);
         return -1;
     }
     return codesig_check_buf(pm, rel, buf, n, why, whylen);
@@ -822,12 +822,12 @@ char *codesig_load(const char *path, size_t max, size_t *len, char *why, size_t 
         return NULL;
     }
     if (!rel || !valid_rel(rel)) {
-        /* outside LordOS's folder: only a development build without a signed manifest runs it */
-        if (cs.state != CODE_DEVELOPMENT) { snprintf(why, whylen, "not part of LordOS's system code"); refuse(path, why); return NULL; }
+        /* outside MurrayOS's folder: only a development build without a signed manifest runs it */
+        if (cs.state != CODE_DEVELOPMENT) { snprintf(why, whylen, "not part of MurrayOS's system code"); refuse(path, why); return NULL; }
         int fd = open(path, O_RDONLY | O_CLOEXEC | O_NOCTTY);
         if (fd >= 0) { buf = read_fd(fd, max, &n); close(fd); }
         if (!buf) { snprintf(why, whylen, "cannot read it"); return NULL; }
-        fprintf(stderr, "code: %s loaded unchecked (outside %s, development build)\n", path, cs.root[0] ? cs.root : "the LordOS folder");
+        fprintf(stderr, "code: %s loaded unchecked (outside %s, development build)\n", path, cs.root[0] ? cs.root : "the MurrayOS folder");
         *len = n;
         return buf;
     }

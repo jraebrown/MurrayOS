@@ -3,7 +3,7 @@
  *
  * The connection is never named by JS: `open` names a Terminal session, and the ssh master is found
  * by its pid being that session's foreground process group (sshmux_find in the user's own
- * $XDG_RUNTIME_DIR/lordos-term/ssh). A thread per connection opens an `sftp` subsystem on it (or, as
+ * $XDG_RUNTIME_DIR/murrayos-term/ssh). A thread per connection opens an `sftp` subsystem on it (or, as
  * root, the server's sftp-server through `sudo`, a fixed command) and starts lord-sftp (fixed path
  * next to this binary, no arguments, LANG only; its channel on fd 3, the ssh channel on fds 4 and 5).
  * A transfer runs on a channel and a lord-sftp of its own, so the listing stays usable and Cancel
@@ -31,7 +31,7 @@
 #define SFTP_MAX_CONNS  16
 #define SFTP_MAX_JOBS   32
 
-/* $XDG_RUNTIME_DIR/lordos-term/ssh, made 0700 when missing; NULL when there is no runtime dir */
+/* $XDG_RUNTIME_DIR/murrayos-term/ssh, made 0700 when missing; NULL when there is no runtime dir */
 const char *sftp_mux_dir(void);
 int  sftp_available(void);                      /* 0 if lord-sftp is there and safe to run */
 

@@ -1,5 +1,5 @@
 {
-  "about": "Про LordOS",
+  "about": "Про MurrayOS",
   "appabout": "Про програму",
   "backup": "Резервні копії",
   "calculator": "Калькулятор",
@@ -15,8 +15,8 @@
   "fonts": "Шрифти",
   "forcequit": "Примусове завершення",
   "help": "Довідка",
-  "imager": "LordOS Imager",
-  "installer": "Встановлення LordOS",
+  "imager": "MurrayOS Imager",
+  "installer": "Встановлення MurrayOS",
   "logs": "Журнали",
   "machines": "Машини",
   "mail": "Пошта",
@@ -36,5 +36,5 @@
   "sysprobe": "Перевірка пісочниці",
   "terminal": "Термінал",
   "databases": "Бази даних",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

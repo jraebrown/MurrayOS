@@ -1,5 +1,5 @@
 /* sni.h — the tray of Linux apps: org.kde.StatusNotifierWatcher and its host on the session bus, so the icons of
- * sync clients, messengers, game launchers and VPNs show with LordOS's status items (see sni.c, sdk/trayitems.jsx). */
+ * sync clients, messengers, game launchers and VPNs show with MurrayOS's status items (see sni.c, sdk/trayitems.jsx). */
 #ifndef LORD_UI_SNI_H
 #define LORD_UI_SNI_H
 

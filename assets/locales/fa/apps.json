@@ -1,5 +1,5 @@
 {
-  "about": "دربارهٔ LordOS",
+  "about": "دربارهٔ MurrayOS",
   "appabout": "دربارهٔ برنامه",
   "backup": "پشتیبان‌ها",
   "calculator": "ماشین‌حساب",
@@ -15,8 +15,8 @@
   "fonts": "قلم‌ها",
   "forcequit": "خروج اجباری",
   "help": "راهنما",
-  "imager": "LordOS Imager",
-  "installer": "نصب LordOS",
+  "imager": "MurrayOS Imager",
+  "installer": "نصب MurrayOS",
   "logs": "گزارش‌ها",
   "machines": "ماشین‌های مجازی",
   "mail": "ایمیل",
@@ -36,5 +36,5 @@
   "sysprobe": "آزمون جداسازی",
   "terminal": "پایانه",
   "databases": "پایگاه‌های داده",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

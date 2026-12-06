@@ -12,7 +12,7 @@ int main(void) {
     int one[] = { 100 }, mixed[] = { 100, 175, 150 }, big[] = { 400 }, odd[] = { 0, -5 };
     CHECK(xws_pick(one, 1, 1) == 100);
     CHECK(xws_pick(mixed, 3, 1) == 175);
-    CHECK(xws_pick(mixed, 3, 0) == 100);        /* scaled by LordOS */
+    CHECK(xws_pick(mixed, 3, 0) == 100);        /* scaled by MurrayOS */
     CHECK(xws_pick(big, 1, 1) == XWS_MAX);
     CHECK(xws_pick(odd, 2, 1) == 100);
     CHECK(xws_pick(NULL, 0, 1) == 100);

@@ -1,4 +1,4 @@
-// mpris_model_test.mjs — where the media keys go and what Now Playing lists, with LordOS's Player and the
+// mpris_model_test.mjs — where the media keys go and what Now Playing lists, with MurrayOS's Player and the
 // Linux players (MPRIS) side by side (sdk/mprismodel.js).
 import { normalize, mergePlayers, touch, positionAt, seekTo, keyTarget, tileOrder, transient, SHORT_MS, MAX_PLAYERS } from '../../sdk/mprismodel.js';
 

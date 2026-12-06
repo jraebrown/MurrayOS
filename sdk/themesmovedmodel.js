@@ -1,8 +1,8 @@
-// themesmovedmodel.js — official themes that left LordOS, and what happens to someone who used one (plain data and pure
+// themesmovedmodel.js — official themes that left MurrayOS, and what happens to someone who used one (plain data and pure
 // functions, tested by server/tests/themes_moved_test.mjs).
 //
-// 0.8.9.6.3: Celeste is no longer one of LordOS's themes. It was made by Reddit user u/ExcuseOutside4981 (inspired by
-// Caelestia Shell) and adapted by the LordOS team; it is a community theme now, in lordbasex/LordOS-themes-community, and
+// 0.8.9.6.3: Celeste is no longer one of MurrayOS's themes. It was made by Reddit user u/ExcuseOutside4981 (inspired by
+// Caelestia Shell) and adapted by the MurrayOS team; it is a community theme now, in lordbasex/LordOS-themes-community, and
 // installs from a file (Settings → Appearance → Install from a File…). A person whose desktop style was Celeste gets Flow
 // (settings.theme "default") once, by the per-user migration in settings.js, with every other setting kept (the
 // wallpaper, the accent, themeOptions.celeste for when they install it again), and one notification that says where it

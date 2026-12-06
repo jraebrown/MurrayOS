@@ -1,20 +1,20 @@
 # Troubleshooting
 
-## "This LordOS component was modified and was not loaded"
+## "This MurrayOS component was modified and was not loaded"
 
-LordOS checks its own code (the themes, the login screen, the system apps) against a list signed with
-the LordOS key before running it ([SIGNING.md](SIGNING.md), "Verified system code"). This message,
-or the recovery screen, means a file in `/usr/lib/lordos` no longer matches: a disk error, an edit by
+MurrayOS checks its own code (the themes, the login screen, the system apps) against a list signed with
+the MurrayOS key before running it ([SIGNING.md](SIGNING.md), "Verified system code"). This message,
+or the recovery screen, means a file in `/usr/lib/murrayos` no longer matches: a disk error, an edit by
 hand, or tampering. To see which files:
 
 ```sh
-sudo /usr/lib/lordos/bin/lord-server --check-code
+sudo /usr/lib/murrayos/bin/lord-server --check-code
 ```
 
 To repair it, reinstall the package (your files and settings are not touched):
 
 ```sh
-sudo apt install --reinstall lordos
+sudo apt install --reinstall murrayos
 ```
 
 ## What to attach to a bug report
@@ -23,22 +23,22 @@ Run this in a terminal (or, if the desktop doesn't start, on a text console with
 live system too):
 
 ```sh
-lordos-issue
+murrayos-issue
 ```
 
-It only reads and sends nothing. It saves `~/lordos-issue-<date>.txt` with the LordOS version, the hardware (PCI and
-USB devices, CPU, memory, disks, displays, input devices, network, sound and drivers), an integrity check (LordOS's
+It only reads and sends nothing. It saves `~/murrayos-issue-<date>.txt` with the MurrayOS version, the hardware (PCI and
+USB devices, CPU, memory, disks, displays, input devices, network, sound and drivers), an integrity check (MurrayOS's
 signed code, each app's signature, changed files, kernel taint and software sources), failed services, firmware
 messages, the session's and the shell's logs and the previous session's, the last lines the five most recent apps
 printed (`apps/<app>.log`) and Xwayland's log (`xwayland.log`, without its keymap warnings), all from
-`/var/log/lordos/users/<you>`, and this boot's errors. Addresses, your user and computer names and home paths are
+`/var/log/murrayos/users/<you>`, and this boot's errors. Addresses, your user and computer names and home paths are
 replaced; serial numbers, Wi-Fi names and paired devices are left out. It asks for your password to read the kernel
 log and every package file; without it (or with `--no-root`) the report is shorter. `--print` also shows it.
 **Read the file before posting it**, since issues are public, and paste it in the issue form's **Logs** box
 ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 Since 0.8.9.6.1 the report has a **Wayland and X11** section, collected as you before the password is
-asked: `lordos-testbench --globals` against LordOS's protocol table (offered, missing, older; the globals only some
+asked: `murrayos-testbench --globals` against MurrayOS's protocol table (offered, missing, older; the globals only some
 clients get, such as `xwayland_shell_v1`, say so), the `xwayland` package's version, the variables that choose an
 app's backend (`WAYLAND_DISPLAY` and `DISPLAY` only as set or unset; `XDG_SESSION_TYPE`, `GDK_BACKEND`,
 `QT_QPA_PLATFORM`, `MOZ_ENABLE_WAYLAND`, `ELECTRON_OZONE_PLATFORM_HINT`, `SDL_VIDEODRIVER`,
@@ -49,19 +49,19 @@ its windows to a local tool, so the list is of connected programs, not windows.
 For a Linux app that misbehaves, run it through the report:
 
 ```sh
-lordos-issue --app featherpad                # or: lordos-issue --seconds 60 --app firefox --new-window
+murrayos-issue --app featherpad                # or: murrayos-issue --seconds 60 --app firefox --new-window
 ```
 
 It runs the program as you with `WAYLAND_DEBUG=1` for up to 20 seconds (`--seconds`, at most 300) and saves its last
-200 Wayland protocol lines to `~/lordos-wayland-<date>.txt` (0600). Only protocol lines are kept, and in them every text
+200 Wayland protocol lines to `~/murrayos-wayland-<date>.txt` (0600). Only protocol lines are kept, and in them every text
 becomes `<text>` (titles, typed text, file names, error messages, a monitor's name), an app id a short hash, and only
 interface names (`wl_registry.global`, `bind`) and clipboard types (`offer`, `receive`, `accept`, `send`) stay. Nothing
-raw is written to disk. `lordos-issue --scrub-wayland-debug < log > clean` does the same to a log you made yourself.
+raw is written to disk. `murrayos-issue --scrub-wayland-debug < log > clean` does the same to a log you made yourself.
 Read it before pasting it into the issue.
 
 ## Virtual machines
 
-- **VirtualBox's default display (VMSVGA) shows no desktop.** Fixed in 0.8.8 ([#9](https://github.com/lordbasex/LordOS/issues/9)):
+- **VirtualBox's default display (VMSVGA) shows no desktop.** Fixed in 0.8.8 ([#9](https://github.com/jraebrown/MurrayOS/issues/9)):
   the `vmwgfx` driver it needs is now loaded on VirtualBox too, so VMSVGA, VBoxSVGA and VBoxVGA all reach the desktop,
   with BIOS and with EFI ([ISO.md](ISO.md), "Firmware and displays"). On 0.8.7 or earlier, pick VBoxSVGA in the
   machine's display settings.
@@ -71,46 +71,46 @@ Read it before pasting it into the issue.
 
 ## A Linux app doesn't open
 
-LordOS starts the app from its `.desktop` file and writes everything the app prints to its own log,
-`/var/log/lordos/users/<you>/apps/<app>.log` (Logs → Apps); an X11 app also starts Xwayland, whose log is
-`xwayland.log` there (before 0.8.8.8 both were in `~/.cache/lordos`). When an app closes right after it starts,
+MurrayOS starts the app from its `.desktop` file and writes everything the app prints to its own log,
+`/var/log/murrayos/users/<you>/apps/<app>.log` (Logs → Apps); an X11 app also starts Xwayland, whose log is
+`xwayland.log` there (before 0.8.8.8 both were in `~/.cache/murrayos`). When an app closes right after it starts,
 its reason is there. To see it live, run the app's command from Terminal (the `Exec=` line of its `.desktop` file, for
-example `wordcraft`). Since 0.8.8.7 `lordos-issue` includes the last lines of both logs ([#95](https://github.com/lordbasex/LordOS/issues/95)).
+example `wordcraft`). Since 0.8.8.7 `murrayos-issue` includes the last lines of both logs ([#95](https://github.com/jraebrown/MurrayOS/issues/95)).
 
 Apps built with winit (egui and Rust apps such as the Craft apps) that pick X11 whenever `DISPLAY` is set can usually be
 tried on native Wayland too: for WordCraft, `WORDCRAFT_WAYLAND=1 wordcraft`.
 
 ## A Linux app asks for administrator rights
 
-Since 0.8.8, a Linux app that runs `pkexec` (for example a launcher updating itself) gets LordOS's own password prompt,
-which names the app and the command; before, it stopped with error 127 ([#4](https://github.com/lordbasex/LordOS/issues/4)).
+Since 0.8.8, a Linux app that runs `pkexec` (for example a launcher updating itself) gets MurrayOS's own password prompt,
+which names the app and the command; before, it stopped with error 127 ([#4](https://github.com/jraebrown/MurrayOS/issues/4)).
 `/usr/bin/pkexec` is diverted to `lord-pkexec` ([PRIVACY.md](PRIVACY.md), "Authentication for Linux apps"). The prompt
 takes a physical keyboard only. Since 0.8.9.6.3 an app started from the launcher that asks polkit over D-Bus (udisks2,
 NetworkManager, PackageKit) gets the same prompt, and so does `pkexec --disable-internal-agent` in a terminal, which
-before stopped with "No authentication agent found" ([#293](https://github.com/lordbasex/LordOS/issues/293)); a
+before stopped with "No authentication agent found" ([#293](https://github.com/jraebrown/MurrayOS/issues/293)); a
 program started from a terminal that asks polkit over D-Bus still finds no agent. After going
 back to a package older than 0.8.8, the diversion leaves a dangling link: remove it with `dpkg-divert --remove` by hand.
 
 ## An X11 app run as root doesn't open
 
 Before 0.8.8.8, an X11 app started as root (`pkexec gparted`, `sudo gparted`) stopped with "Authorization required, but no
-authorization protocol specified" and "cannot open display: :0" ([#107](https://github.com/lordbasex/LordOS/issues/107)).
+authorization protocol specified" and "cannot open display: :0" ([#107](https://github.com/jraebrown/MurrayOS/issues/107)).
 Since 0.8.8.8 lord-server gives Xwayland a session cookie (`-auth`, a 0600 file in `$XDG_RUNTIME_DIR`) and sets
 `XAUTHORITY` for every app it starts; pkexec and sudo keep `XAUTHORITY`, so root's app connects. The other side: an X11
-client without the cookie is now refused, even one of your own user, so a program started outside LordOS (for example
+client without the cookie is now refused, even one of your own user, so a program started outside MurrayOS (for example
 from an SSH session) needs `XAUTHORITY` exported from the desktop session. Restricted Linux apps and isolated apps never
 get the cookie ([WAYLAND.md](WAYLAND.md), [PRIVACY.md](PRIVACY.md)).
 
 ## A web app misbehaves
 
-Each web app and profile writes its own log, `/var/log/lordos/users/<you>/web/<app>-<profile>.log` (Logs → Web apps;
-`web/probe.log` for the Store's "Add from an address"). If lord-web crashes, its stack is written there too. `lordos-issue`
+Each web app and profile writes its own log, `/var/log/murrayos/users/<you>/web/<app>-<profile>.log` (Logs → Web apps;
+`web/probe.log` for the Store's "Add from an address"). If lord-web crashes, its stack is written there too. `murrayos-issue`
 doesn't collect these logs yet: attach the app's log to the report yourself, after reading it. More in
 [WEBAPPS.md](WEBAPPS.md).
 
 ## Typing feels slow
 
-If keys show up late in one app (for example Chromium) but not in LordOS's own apps (Notes, the
+If keys show up late in one app (for example Chromium) but not in MurrayOS's own apps (Notes, the
 Terminal), check where the time goes before changing anything. `tools/diag/keylag.sh` does it in
 about two minutes.
 
@@ -122,18 +122,18 @@ about two minutes.
    curl -fsSLO https://raw.githubusercontent.com/lordbasex/LordOS/main/tools/diag/keylag.sh
    ```
 
-2. Run it in the LordOS Terminal: `sh keylag.sh`. It prints:
+2. Run it in the MurrayOS Terminal: `sh keylag.sh`. It prints:
    - the version;
    - GPU or CPU composition;
    - the virtual machine and its guest tools;
    - how many times Chromium logged `The server has buggy presentation feedback` in this session.
 
-   On LordOS 0.8.0 and the 0.8.1 pre-release ISOs, that Chromium line on the GPU path is the bug
-   described below. To confirm it without the trace, reboot and add `lordos.gpu=0` to the kernel
+   On MurrayOS 0.8.0 and the 0.8.1 pre-release ISOs, that Chromium line on the GPU path is the bug
+   described below. To confirm it without the trace, reboot and add `murrayos.gpu=0` to the kernel
    line for one boot. That forces CPU composition. Then type in Chromium again.
 
 3. On 0.8.1 or later, turn the trace on for one boot. In the boot menu, press `e`, add
-   `lordos.inputdebug=1` at the end of the line that starts with `linux`, and press Ctrl+X. On an
+   `murrayos.inputdebug=1` at the end of the line that starts with `linux`, and press Ctrl+X. On an
    installed system with a hidden menu, hold Shift (BIOS) or press Esc (UEFI) while it starts.
    Log in and run `sh keylag.sh` again. When it asks, click the slow app and type normally for
    30 seconds.
@@ -157,7 +157,7 @@ How to read it:
 - **`rx` high:** `lord-server`'s main loop is busy. Report it with the output.
 - **`commit − flush` high:** the app itself is slow.
 - **`shown − commit` high:** frames reach the screen late, a compositor problem. Report it, and use
-  `lordos.gpu=0` until it is fixed.
+  `murrayos.gpu=0` until it is fixed.
 - **Everything under ~40 ms but typing still lags:** the delay is before the guest's kernel, in
   the hypervisor. On VMware, the reported fixes are on the host side (VMware's forums and
   [open-vm-tools#696](https://github.com/vmware/open-vm-tools/issues/696)):
@@ -173,14 +173,14 @@ The trace measures time. It is not a key log:
 
 - **What a line holds:** an opaque sequence number, press or release, and the stage times. No key
   code, character or modifier is ever written.
-- **Which keys are traced:** only keys handed to a Linux (Wayland) app. Keys for LordOS itself are
+- **Which keys are traced:** only keys handed to a Linux (Wayland) app. Keys for MurrayOS itself are
   never traced or counted: the theme, its text fields, the Terminal, the Passwords app, the
-  keyring and admin prompts, the login and lock screens, isolated LordOS apps and protected
+  keyring and admin prompts, the login and lock screens, isolated MurrayOS apps and protected
   windows.
 - **Who can turn it on:** only `lord-sessiond` (root) passes `LORD_INPUT_DEBUG=1` to user
-  sessions, and only when the kernel line has `lordos.inputdebug=1` or the service sets
+  sessions, and only when the kernel line has `murrayos.inputdebug=1` or the service sets
   `LORD_INPUT_DEBUG=1`. There is no run-time switch, and the login screen never gets it.
-- **Where it goes:** its own file, `$XDG_RUNTIME_DIR/lordos-keylag.log`, created with mode 0600 in
+- **Where it goes:** its own file, `$XDG_RUNTIME_DIR/murrayos-keylag.log`, created with mode 0600 in
   the session's tmpfs and gone at logout. It is never written to the session log.
 - **How long it runs:** it stops by itself 120 s after the first traced key, or after 4000 lines.
   Log out and back in for a new one.
@@ -241,7 +241,7 @@ Everything is in `tools/diag/`:
   times. `lord-sessiond` lends the new device to the session through inotify.
 - **`keylag-client.c`** prints when `wl_keyboard.key` arrived and when its frame was presented.
   Build commands are at the top of the file.
-- **`LORD_INPUT_DEBUG=1`** in a drop-in for `lordos.service`
+- **`LORD_INPUT_DEBUG=1`** in a drop-in for `murrayos.service`
   (`[Service] Environment=LORD_INPUT_DEBUG=1`) turns the trace on in development VMs.
 - **`LORD_GPU=1`** in the same drop-in forces GPU composition (llvmpipe) on a display without 3D.
 
@@ -285,8 +285,8 @@ From the release notes (`CHANGELOG.md`, 0.8.5-beta, "Known issues and limitation
   restart** (0.8.8.7 and later; rclone's issues 9658 and 9966; `CLOUD.md`).
 - **Steam** (0.8.8.9) is in Store → Commercial and Store → Games:
   its page enables 32-bit (i386) packages first and then installs it with its 32-bit libraries
-  ([PACKAGES.md](PACKAGES.md), "Multiarch"). It has been tried on one LordOS system so far, the maintainer's PC with an
+  ([PACKAGES.md](PACKAGES.md), "Multiarch"). It has been tried on one MurrayOS system so far, the maintainer's PC with an
   AMD Radeon RX 580, where Lost Ark, a Windows game, runs through Proton. On its first start Valve's
-  `steamdeps` may open a terminal asking to update apt's lists (LordOS's engine doesn't use apt's cache); Steam starts
+  `steamdeps` may open a terminal asking to update apt's lists (MurrayOS's engine doesn't use apt's cache); Steam starts
   anyway when that is closed. A Steam installed by hand with apt before this keeps working: its i386 packages are now
   upgraded with their amd64 pairs.

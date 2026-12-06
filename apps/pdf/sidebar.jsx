@@ -1,6 +1,6 @@
 // sidebar.jsx — PDF Viewer sidebar: thumbnails (only the visible ones are drawn, at
 // low priority) or the document outline (PDF bookmarks, collapsible).
-import { View, Text, Segmented, DocImage, t as tr } from '@lordos/sdk';
+import { View, Text, Segmented, DocImage, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { shown } from './geometry.js';
 

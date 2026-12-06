@@ -3,11 +3,11 @@
  *
  * Settings → Appearance asks for the catalog when its catalog part opens, and again when the person presses Refresh
  * or Try Again (lord.themes.catalogRefresh); never in the background, never at login. A worker thread connects to
- * lordos.org:443 through the Store's connector (sec/netconn.h NC_STORE: lordos-net-store.scope, the firewall app
- * "lordos:store") and has lord-fetch get catalog.json and catalog.json.sig from the fixed address (FQ_THEMES, no URL
+ * lordos.org:443 through the Store's connector (sec/netconn.h NC_STORE: murrayos-net-store.scope, the firewall app
+ * "murrayos:store") and has lord-fetch get catalog.json and catalog.json.sig from the fixed address (FQ_THEMES, no URL
  * from anyone), then checks here, in this order: the signature with the release key (themecat.h tc_sig_verify), the
  * format (tc_parse), the rollback guard against the highest catalog accepted (tc_accept). Only then is the pair kept,
- * per user, in ~/.local/share/lordos/themes-catalog/ (0700, on lord.fs's deny list): catalog.json, catalog.json.sig and
+ * per user, in ~/.local/share/murrayos/themes-catalog/ (0700, on lord.fs's deny list): catalog.json, catalog.json.sig and
  * state.json (the sequence and SHA-256 accepted, and when it was last checked). The cached pair is checked again in
  * full every time it is read from disk. Without a pass nothing changes: the last good copy stays.
  *
@@ -25,14 +25,14 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define TCS_DIR ".local/share/lordos/themes-catalog"
+#define TCS_DIR ".local/share/murrayos/themes-catalog"
 #define TCS_MIN_INTERVAL (6 * 3600)
 #define TCS_SHOTS_MAX (64u << 20)
 #define TCS_ZIPS 4
 
 /* lord-fetch's folder, the home folder, the key the catalog must be signed with (lord-server: codesig_release_key)
- * and this LordOS's version (for minLordOS). Loads and checks the cached copy. 0 ok. */
-int tcs_init(const char *bindir, const char *home, const uint8_t key[32], const char *lordos);
+ * and this MurrayOS's version (for minMurrayOS). Loads and checks the cached copy. 0 ok. */
+int tcs_init(const char *bindir, const char *home, const uint8_t key[32], const char *murrayos);
 
 /* Starts a check of the catalog: when force, or when the last one is older than TCS_MIN_INTERVAL. 1 when one started or
  * is running, 0 when not due, -1 when not initialized. */

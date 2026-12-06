@@ -1,16 +1,16 @@
-// System Information (0.8.5, docs/BENCHMARK.md): every piece of hardware detected and what LordOS
+// System Information (0.8.5, docs/BENCHMARK.md): every piece of hardware detected and what MurrayOS
 // makes of it. (0.8.7) Report → Share on GitHub (share.js) and community data in Compatibility (community.js). Overview, Hardware (a source list and a detail pane) and Compatibility. The report
-// comes from lord.sysinfo.report() (server/src/sysreport, the same collector as lordos-sysreport and
-// lordos-fetch), read once on open and again with Refresh; model.js works out the GPU layers and the
+// comes from lord.sysinfo.report() (server/src/sysreport, the same collector as murrayos-sysreport and
+// murrayos-fetch), read once on open and again with Refresh; model.js works out the GPU layers and the
 // Compatibility panel; Performance (0.8.6, performance.jsx) runs LordBench. The report holds no serial numbers, addresses or names.
 // Two things on the Hardware tab are not part of it and never go into it: the serial numbers (SerialNumbers, on request) and
 // the peripherals' names (Peripherals). Both live in their own component's state; nothing here hands them to `r`.
 import {
-  View, Text, ScrollView, Button, useTheme, useLocale, LordOSLogo, systemReport, systemInfo, lordosVersion, formatBytes, formatNumber,
+  View, Text, ScrollView, Button, useTheme, useLocale, MurrayOSLogo, systemReport, systemInfo, murrayosVersion, formatBytes, formatNumber,
   Toolbar, ToolbarSpacer, ToolbarButton, Segmented, SidebarItem, GroupBox, FormRow, EmptyState, Hairline, spacing, typeScale,
   fs, userDirs, clipboard, wm, admin, remote, codeStatus, launchApp, useAppWindow, useBluetooth, formatDate, formatTime,
   Dropdown, useNarrow, useSidebar, SidebarToggle, SidebarOverlay, Checkbox, SkinRegion, useSkinned, commandBar, pickCommand,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useState } from 'react';
 import { evaluate as evaluateChecks, evaluateProbe, evaluateBench, PENDING as PENDING_CHECKS, PROBE_CHECKS } from './checks.js';
 import Performance, { NARROW_AT, dateTime } from './performance.jsx';
@@ -96,7 +96,7 @@ function Card({ title, value, sub }) {
 function Overview({ r, info }) {
   const t = useTheme();
   const { t: tr } = useLocale();
-  const ver = lordosVersion(info);
+  const ver = murrayosVersion(info);
   const c = r.cpu || {};
   const s = r.session || {};
   const reason = compositionReason(s);
@@ -109,11 +109,11 @@ function Overview({ r, info }) {
     <ScrollView style={{ flex: 1 }}>
       <View style={{ padding: spacing.xl, gap: spacing.xl }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.l }}>
-          <LordOSLogo size={64} />
+          <MurrayOSLogo size={64} />
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
             <Text style={{ fontSize: typeScale.largeTitle, fontWeight: 600, color: t.text, textAlign: 'start' }}>{machineName(r) || tr('sysinfo.thisComputer')}</Text>
             <Text style={{ fontSize: typeScale.callout, color: t.textDim, textAlign: 'start' }}>
-              {[kind, ver.channel ? tr('sysinfo.lordosChannel', { v: ver.version, channel: ver.channel }) : tr('sysinfo.lordos', { v: ver.version }), sw.os].filter(Boolean).join(' · ')}
+              {[kind, ver.channel ? tr('sysinfo.murrayosChannel', { v: ver.version, channel: ver.channel }) : tr('sysinfo.murrayos', { v: ver.version }), sw.os].filter(Boolean).join(' · ')}
             </Text>
             {s.fixture ? <Text style={{ fontSize: typeScale.caption, color: '#ff9f0a', textAlign: 'start' }}>{tr('sysinfo.fixture')}</Text> : null}
           </View>
@@ -290,7 +290,7 @@ function BootloaderRows({ pi }) {
   ];
 }
 
-// The chosen case, as Settings → Cooling keeps it (lord.fan.caseConfig): null when this isn't a LordOS Raspberry Pi image.
+// The chosen case, as Settings → Cooling keeps it (lord.fan.caseConfig): null when this isn't a MurrayOS Raspberry Pi image.
 function chosenCase() {
   try { return (typeof lord !== 'undefined' && lord.fan && lord.fan.caseConfig()) || null; } catch (e) { return null; }
 }
@@ -467,7 +467,7 @@ function useCommunity(r) {
   }, [r]);
 }
 
-// what other LordOS users confirmed for this row's devices with this version, marked as community data
+// what other MurrayOS users confirmed for this row's devices with this version, marked as community data
 function communityNote(tr, s) {
   if (!s) return '';
   if (s.onlyReferences) return tr(`sysinfo.community.reference.${s.state}`);
@@ -479,7 +479,7 @@ function Compatibility({ r }) {
   const { t: tr } = useLocale();
   const rows = useMemo(() => compatibility(r), [r]);
   const comm = useCommunity(r);
-  const version = (r.software && r.software.lordos) || '';
+  const version = (r.software && r.software.murrayos) || '';
   const byRow = useMemo(() => (comm.state === 'ok' ? communityFor(comm.snapshot, r, version) : {}), [comm, r, version]);
   const sn = comm.state === 'ok' ? comm.snapshot : null;
   const narrow = useNarrow(NARROW_AT);
@@ -557,11 +557,11 @@ function useProbe() {
   return [st, run];
 }
 
-// The Test Bench (a Wayland client of its own, lordos-testbench): its last report, read from the user's state
+// The Test Bench (a Wayland client of its own, murrayos-testbench): its last report, read from the user's state
 // folder, and a button that opens it from the launcher like any Linux app.
 function useBenchReport(n) {
   return useMemo(() => {
-    try { return JSON.parse(fs.read(`${fs.home()}/.local/state/lordos/testbench.json`)); } catch (e) { return null; }
+    try { return JSON.parse(fs.read(`${fs.home()}/.local/state/murrayos/testbench.json`)); } catch (e) { return null; }
   }, [n]);
 }
 
@@ -579,7 +579,7 @@ function BenchGroup() {
           <Text style={{ fontSize: typeScale.callout, color: t.textDim, textAlign: 'start', lineHeight: 1.4 }}>{tr('sysinfo.bench.intro')}</Text>
         </View>
         <Button label={tr('sysinfo.bench.reload')} onClick={() => setN(n + 1)} />
-        <Button primary label={tr('sysinfo.bench.open')} onClick={() => launchApp('desktop:lordos-testbench')} />
+        <Button primary label={tr('sysinfo.bench.open')} onClick={() => launchApp('desktop:murrayos-testbench')} />
       </View>
       <GroupBox footer={b && b.at ? tr('sysinfo.probe.when', { time: dateTime(new Date(b.at)) }) : null}>
         {rows ? rows.map((c) => <CheckRow key={c.id} c={c} />)
@@ -650,7 +650,7 @@ function Preview({ text }) {
 
 // ---- Share on GitHub (0.8.7) ----
 
-const SHARE_ROWS = ['machine', 'kind', 'cpu', 'gpu', 'memory', 'arch', 'lordos', 'kernel', 'live', 'boot', 'bench', 'compat', 'toolkits'];
+const SHARE_ROWS = ['machine', 'kind', 'cpu', 'gpu', 'memory', 'arch', 'murrayos', 'kernel', 'live', 'boot', 'bench', 'compat', 'toolkits'];
 const PAGE_KEYS = ['title', 'lead', 'summaryHead', 'sharedHead', 'shared1', 'shared2', 'shared3', 'shared4', 'neverHead', 'never1', 'never2', 'never3',
   'stepsHead', 'step1', 'step2', 'step3', 'step4', 'open', 'fileLabel', 'footer'];
 
@@ -674,17 +674,17 @@ function shareRows(tr, rep) {
       : k === 'kind' && ['board', 'desktop', 'laptop', 'server', 'vm'].includes(v) ? tr(`sysinfo.share.kind.${v}`) : v]);
 }
 
-// "Include framework compatibility" (docs/TOOLKIT-AUDIT.md): the last `lordos-testbench --toolkits`, saved by it in
-// ~/.cache/lordos/toolkit-audit.json. A result from the last day is used as it is; otherwise the audit is opened in a
-// Terminal window (its own launcher entry, lordos-toolkit-audit.desktop: this app runs no command) and the file is
+// "Include framework compatibility" (docs/TOOLKIT-AUDIT.md): the last `murrayos-testbench --toolkits`, saved by it in
+// ~/.cache/murrayos/toolkit-audit.json. A result from the last day is used as it is; otherwise the audit is opened in a
+// Terminal window (its own launcher entry, murrayos-toolkit-audit.desktop: this app runs no command) and the file is
 // read again until a newer result appears. toolkits.js and the schema keep only ids and numbers from it.
 // "Watch the tests" runs it again, fresh result or not, in the Test Bench's Frameworks screen instead: the desktop
-// action "frameworks" of lordos-testbench.desktop (lordos-testbench --frameworks) through lord.apps.launchAction, the
+// action "frameworks" of murrayos-testbench.desktop (murrayos-testbench --frameworks) through lord.apps.launchAction, the
 // launcher's own path, with the slower show mode (every harness up to 20 s), so it waits longer.
 const TOOLKIT_WAIT_MS = 180000;
 const TOOLKIT_WATCH_WAIT_MS = 300000;
 function readToolkitAudit() {
-  try { const a = JSON.parse(fs.read(`${fs.home()}/.cache/lordos/toolkit-audit.json`)); return isAudit(a) ? a : null; } catch (e) { return null; }
+  try { const a = JSON.parse(fs.read(`${fs.home()}/.cache/murrayos/toolkit-audit.json`)); return isAudit(a) ? a : null; } catch (e) { return null; }
 }
 
 function useToolkitAudit(on, watch) {
@@ -696,7 +696,7 @@ function useToolkitAudit(on, watch) {
     const since = Date.now() - 1000;
     let ok = false;
     try {
-      ok = watch ? lord.apps.launchAction('lordos-testbench', 'frameworks') === true : !!launchApp('desktop:lordos-toolkit-audit');
+      ok = watch ? lord.apps.launchAction('murrayos-testbench', 'frameworks') === true : !!launchApp('desktop:murrayos-toolkit-audit');
     } catch (e) { ok = false; }
     if (!ok) { setSt({ busy: false, audit: null, error: 'failed', watch }); return undefined; }
     setSt({ busy: true, audit: null, error: null, watch });
@@ -723,7 +723,7 @@ function toolkitStatus(tr, st) {
 }
 
 // Preview first, explicit consent on every share (nothing is remembered); then the report and the page are saved to
-// Documents and the page opens in the default browser through lord.apps.launchWith('', path). LordOS sends nothing.
+// Documents and the page opens in the default browser through lord.apps.launchWith('', path). MurrayOS sends nothing.
 function Share({ r, onClose }) {
   const t = useTheme();
   const { t: tr, lang, dir } = useLocale();

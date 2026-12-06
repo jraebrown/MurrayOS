@@ -1,4 +1,4 @@
-// mprismodel.js — what Now Playing shows and where the media keys go (sdk/media.js): LordOS's own
+// mprismodel.js — what Now Playing shows and where the media keys go (sdk/media.js): MurrayOS's own
 // Player and the Linux players on the session bus (MPRIS, server/src/hw/mpris.c). Pure logic, no lord.*;
 // tested by server/tests/mpris_model_test.mjs.
 //
@@ -76,7 +76,7 @@ export function transient(p) {
 const controllable = (p) => !transient(p) && (p.canPlay || p.canPause || p.canNext || p.canPrev);
 const newest = (a, b) => b.active - a.active;
 
-// Where the media keys go: { kind: 'own' } (LordOS's Player), { kind: 'linux', name } or null.
+// Where the media keys go: { kind: 'own' } (MurrayOS's Player), { kind: 'linux', name } or null.
 // own: the Player's nowPlaying (or null); ownActive: when it last started playing (ms).
 export function keyTarget(own, ownActive, players) {
   if (own && own.playing) return { kind: 'own' };

@@ -1,4 +1,4 @@
-/* models.h — LordOS Studio's model files and their pinned SHA-256 (docs/CAMERA-STUDIO-PLAN.md 3.1, 4.1).
+/* models.h — MurrayOS Studio's model files and their pinned SHA-256 (docs/CAMERA-STUDIO-PLAN.md 3.1, 4.1).
  *
  * They are MediaPipe's Selfie Segmenter (landscape) and BlazeFace short range (Google, Apache-2.0), converted by
  * tools/studio/tflite2lnn.mjs from the .tflite files kept in third_party/studio-models/ (sources, hashes and model

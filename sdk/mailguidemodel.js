@@ -10,7 +10,7 @@
 //   cleanAppPassword(id, pw)      the password to keep: Gmail shows its 16 letters in groups of four, so spaces pasted
 //                                 with them go away; every other password is kept exactly as typed.
 
-const APP = 'LordOS Mail';
+const APP = 'MurrayOS Mail';
 
 const PAGES = Object.freeze({
   'google-2sv': 'https://myaccount.google.com/signinoptions/two-step-verification',

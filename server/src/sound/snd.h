@@ -1,4 +1,4 @@
-/* snd.h — LordOS sound: our own PipeWire client over the PulseAudio protocol that
+/* snd.h — MurrayOS sound: our own PipeWire client over the PulseAudio protocol that
  * pipewire-pulse serves (see snd.c and docs/SOUND.md). Runs inside lord-server, as the
  * session user. */
 #ifndef LORD_SND_H
@@ -36,7 +36,7 @@ int snd_meter(uint32_t source);         /* peak meter of an input; 0xffffffff tu
 int snd_play(const char *name);
 /* A theme's sound scheme (0.8.9.6.2, docs/THEMES-GUIDE.md "Style packs"): "startup", "notify", "error" or "emptyTrash"
  * played as up to SND_SCHEME_NOTES plain notes (freq in Hz, 60–5000, or 0 for a rest; ms 10–1000 each, at most
- * SND_SCHEME_MAX_MS in all), synthesized like LordOS's own sounds. n = 0 puts LordOS's sound back ("startup" and
+ * SND_SCHEME_MAX_MS in all), synthesized like MurrayOS's own sounds. n = 0 puts MurrayOS's sound back ("startup" and
  * "emptyTrash" have none of their own). -1 for a bad name or note. "startup" plays at most once per lord-server. */
 #define SND_SCHEME_NOTES 8
 #define SND_SCHEME_MAX_MS 2500

@@ -1,4 +1,4 @@
-# .zshenv de LordOS Terminal — se usa solo para arrancar: la terminal lanza zsh con
+# .zshenv de MurrayOS Terminal — se usa solo para arrancar: la terminal lanza zsh con
 # ZDOTDIR apuntando a esta carpeta. Acá se restaura el ZDOTDIR del usuario, se carga su
 # propio .zshenv y se registra la integración (lord-zsh.zsh). Después zsh sigue leyendo
 # .zprofile / .zshrc / .zlogin del usuario como siempre.

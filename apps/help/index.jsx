@@ -1,12 +1,12 @@
 // Help — help articles for every app and feature, with search, and the first-login "Welcome to
-// LordOS" tour (docs/SYSTEM.md). Articles are markdown in assets/help/<lang>/ (English is the
+// MurrayOS" tour (docs/SYSTEM.md). Articles are markdown in assets/help/<lang>/ (English is the
 // default) and are read by the SDK (sdk/help.js → lord.help). The links settings:<section>,
 // app:<id> and help:<article> open Settings, an app or another article.
 import {
   View, Text, useTheme, useAppWindow, useVisitHistory, useLocale, t as tr, help, Markdown, ScrollView, SidebarItem, SectionTitle, Button,
   getApp, wm, appName, settings, textDirection, SearchField, EmptyState, Hairline, Lumo, spacing, typeScale,
   useSidebar, SidebarToggle, SidebarOverlay, SkinRegion, useSkinned, listPane, pickItem,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 // Width of a box after layout (re-measured on every render).
@@ -167,7 +167,7 @@ export default function Help() {
                 </View>
               );
             }) : (
-              // a search with nothing found: Lumo confused (docs/LORDOS-BRAND.md, "Lumo poses": empty states, Help), in the
+              // a search with nothing found: Lumo confused (docs/MURRAYOS-BRAND.md, "Lumo poses": empty states, Help), in the
               // sidebar where the empty list is (240 px fits it), so the article in the main pane stays as it was; one Lumo
               // per view, so none here while the main pane already shows its own (an article that does not exist)
               <EmptyState mascot={articleMissing ? undefined : 'confused'} title={tr('help.noResults')}

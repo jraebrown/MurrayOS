@@ -7,10 +7,10 @@
 
 #include <stddef.h>
 
-/* the binary of the lordos-rclone package; Connect to Server uses it too (lan/rconnect.c) */
-#define CLOUD_RCLONE "/usr/lib/lordos/rclone/rclone"
-/* firewall app desktop:lordos-cloud, scope app-lordos-lordos-cloud.scope (reserved: sec/cgroup.h app_scope_reserved) */
-#define CLOUD_SCOPE "lordos-cloud"
+/* the binary of the murrayos-rclone package; Connect to Server uses it too (lan/rconnect.c) */
+#define CLOUD_RCLONE "/usr/lib/murrayos/rclone/rclone"
+/* firewall app desktop:murrayos-cloud, scope app-murrayos-murrayos-cloud.scope (reserved: sec/cgroup.h app_scope_reserved) */
+#define CLOUD_SCOPE "murrayos-cloud"
 
 /* ---- the closed rc method table (4.2) ----
  * A method is named by this enum only; its path comes from a fixed table. Nothing takes a method name as text, so
@@ -148,7 +148,7 @@ int              cloud_remote_changed(const char *fingerprint, long long size, d
  * (an OAuth provider, or S3 on the provider's own endpoint). host/port/url/endpoint/tls as the account's fields */
 int              cloud_server_of(const char *type, const char *host, const char *port, const char *url, const char *endpoint,
                                  const char *tls, char *h, size_t hn);
-int              cloud_conflict_name(const char *rel, int n, char *out, size_t cap);   /* config/create's questions LordOS answers itself */
+int              cloud_conflict_name(const char *rel, int n, char *out, size_t cap);   /* config/create's questions MurrayOS answers itself */
 /* a question's state as JS sees it, "<account id>:<rclone's state>": 0 and both parts */
 int              cloud_answer_state(const char *s, char *id, size_t n, const char **state);
 /* the page of an account: 1 and out, 0 none. field: the value of k->webfield (NULL if none). */
@@ -185,7 +185,7 @@ typedef struct {
 const char *cloud_choose(CloudChoices *c, const char *name, const char *ans, const char *const *ex, int nex);
 /* rclone answered an error that goes back to a state: 1 to go there again (another choice remains), 0 to give up */
 int         cloud_choice_retry(CloudChoices *c);
-/* rclone's words when a sign-in worked but the account has no drive LordOS can use (OneDrive: none listed, or none that
+/* rclone's words when a sign-in worked but the account has no drive MurrayOS can use (OneDrive: none listed, or none that
  * opens): cloud.signinNoDrive instead of cloud.signinFailed */
 int         cloud_no_drive_msg(const char *msg);
 
@@ -296,7 +296,7 @@ int  cloud_poll_body(const char *id, int off, char *out, size_t n);
 
 /* ---- Encrypted folders (docs/design/CLOUD-ENCRYPTION.md, #265) ----
  * An encrypted folder is an account of kind "crypt" whose remote is "<parent id>:<folder>" (rclone's crypt backend over
- * one of this person's accounts). LordOS makes its key, refuses the options that would weaken it (cloud_option_refused)
+ * one of this person's accounts). MurrayOS makes its key, refuses the options that would weaken it (cloud_option_refused)
  * and writes the recovery kit; rclone does the encryption, in the format plain rclone reads anywhere. */
 #define CLOUD_CRYPT_MAGIC "RCLONE\0\0"          /* the first 8 bytes of every file rclone crypt wrote */
 #define CLOUD_CRYPT_PASS_MIN 12                    /* characters of a person's own passphrase */
@@ -308,7 +308,7 @@ int  cloud_crypt_key_text(const unsigned char *bytes, size_t nb, char *out, size
 /* rclone crypt's name options: names standard | obfuscate | off; encoding base32 | base64 | base32768 */
 int  cloud_crypt_names_ok(const char *names);
 int  cloud_crypt_encoding_ok(const char *enc);
-/* the encoding LordOS suggests for a provider (rclone's backend type): base64 where names are case-sensitive (object
+/* the encoding MurrayOS suggests for a provider (rclone's backend type): base64 where names are case-sensitive (object
  * storage, WebDAV, SFTP, FTP), base32768 where the limit counts UTF-16 characters (OneDrive, Box), else base32 */
 const char *cloud_crypt_encoding_for(const char *type);
 /* an encrypted name's length in bytes for a plain name of n bytes (PKCS#7 to 16-byte blocks, then the encoding; base32768
@@ -329,14 +329,14 @@ int  cloud_crypt_classify(int entries, int files, int magic);
 int  cloud_crypt_remote(const char *remote, char *id, size_t idn, char *folder, size_t fn);
 /* The recovery kit's text (docs/design/CLOUD-ENCRYPTION.md 4.4). labels: the person's language, JSON object of short
  * texts (title, made, warning, stored, names, password, salt, plain, conf, reveal, keep; each at most 600 bytes, no control
- * characters, else the English one); values from lord-server. pass/salt: the plain forms (only when LordOS has them),
+ * characters, else the English one); values from lord-server. pass/salt: the plain forms (only when MurrayOS has them),
  * opass/osalt: rclone's obscured ones (an existing folder's keyring item), either may be NULL. Returns malloc'd text, or
  * NULL. Only remote, filename_encryption, directory_name_encryption, filename_encoding and the passwords are ever
  * written: never a refused option, never the parent account's secrets. */
 typedef struct {
     const char *name, *parent, *folder, *provider, *names, *encoding, *made_on, *date;
     const char *pass, *salt, *opass, *osalt;
-    const char *kind;           /* the parent account's kind (ours), for the import's "LordOS-Kit: 1; provider: <kind>" line */
+    const char *kind;           /* the parent account's kind (ours), for the import's "MurrayOS-Kit: 1; provider: <kind>" line */
 } CloudKit;
 char *cloud_kit_text(const CloudKit *k, const char *labels_json);
 /* lord.cloud's encrypted-folder calls (cryptDraft, exportKit, addCrypt, remove with its encrypted folders) are the
@@ -346,11 +346,11 @@ const char *cloud_person_gate(int hands_injecting);
 
 /* Phase 2: a recovery kit read back (Import Encrypted Folder…). The exact format cloud_kit_text writes, read strictly
  * and never run: at most CLOUD_KIT_MAX bytes of UTF-8 text without NUL or control characters, lines ending in LF or
- * CRLF (a lone CR is refused), the first line "LordOS Cloud — …". Only three kinds of line mean something: the one
- * "  rclone config create lordos-crypt crypt <words> --obscure" command (single-quoted words or bare words of
+ * CRLF (a lone CR is refused), the first line "MurrayOS Cloud — …". Only three kinds of line mean something: the one
+ * "  rclone config create murrayos-crypt crypt <words> --obscure" command (single-quoted words or bare words of
  * [A-Za-z0-9_=:./-] only; anything a shell would read as more than a word is refused, never interpreted), the one
- * "[lordos-crypt]" section up to a blank line (only type, remote, filename_encryption, directory_name_encryption,
- * filename_encoding, password and password2, each once) and "LordOS-Kit: 1; provider: <kind>". Every other line is
+ * "[murrayos-crypt]" section up to a blank line (only type, remote, filename_encryption, directory_name_encryption,
+ * filename_encoding, password and password2, each once) and "MurrayOS-Kit: 1; provider: <kind>". Every other line is
  * prose in some language and ignored, except that any other "[section]" or "  rclone" line refuses the kit. remote is
  * "provider:<folder>" with a folder cloud_rel_ok, not ending in white space; the options are crypt's closed values and
  * agree with each other and between the two forms. 0 and *o filled, or -1 and *err a cloud.* code. */

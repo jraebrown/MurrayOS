@@ -14,7 +14,7 @@
 
 #include <stddef.h>
 
-#define GSCALE_FILE "/var/lib/lordos/greeter-scale"
+#define GSCALE_FILE "/var/lib/murrayos/greeter-scale"
 #define GSCALE_ENV  "LORD_MAIN_SCALE"
 #define GSCALE_CONN_MAX 31              /* a connector's characters ("HDMI-A-1", "eDP-1", "DP-10") */
 

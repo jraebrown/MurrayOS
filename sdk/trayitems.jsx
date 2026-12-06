@@ -1,10 +1,10 @@
-// trayitems.jsx — the tray icons of Linux apps (StatusNotifierItem) next to LordOS's own status items. lord-server is
+// trayitems.jsx — the tray icons of Linux apps (StatusNotifierItem) next to MurrayOS's own status items. lord-server is
 // the watcher and the host (server/src/ui/sni.c): it reads each item's icon, title and menu, and sends them here as the
 // "sni", "sni-gone" and "sni-menu" events (sdk/hardware.jsx). A click activates the app; a right click shows its
 // dbusmenu with the SDK's menu, or lets the app show its own; while it is open, a menu the app changes comes again and
 // replaces it. The pure parts are in traymodel.js.
 import { createElement as h, useRef } from 'react';
-import { View, Text, Image, displayAt } from '@lordos/runtime';
+import { View, Text, Image, displayAt } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { useTheme } from './theme.js';
 import { Overlay } from './layers.js';

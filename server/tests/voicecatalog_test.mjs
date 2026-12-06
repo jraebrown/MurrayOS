@@ -1,4 +1,4 @@
-// voicecatalog_test.mjs — the voices LordOS offers and their package names (sdk/voicecatalog.js).
+// voicecatalog_test.mjs — the voices MurrayOS offers and their package names (sdk/voicecatalog.js).
 //
 //   node tests/voicecatalog_test.mjs        (from server/; run_suites.sh runs it when node exists)
 import path from 'node:path';
@@ -30,17 +30,17 @@ eq('standard names (audio.cpp GGUF, or Kyutai\'s folder for Dutch)', VOICE_LANGS
 ok('every language has a sample and sizes', VOICE_LANGS.every((l) => l.sample.length > 40 && l.mb.standard > 0 && l.mb.hd > 0 && l.mb.voice > 0 && l.mb.voiceHd > 0));
 ok('every language\'s own voice is in both qualities', VOICE_LANGS.every((l) => hasVoice(l.own, true, l.id) && hasVoice(l.own, false, l.id)));
 
-eq('model', modelPackage('es', false), 'lordos-voice-es');
-eq('model HD', modelPackage('pt', true), 'lordos-voice-pt-hd');
-eq('voice', voicePackage('es', 'lola', false), 'lordos-voice-es-lola');
-eq('voice HD, underscore', voicePackage('en', 'bill_boerst', true), 'lordos-voice-en-bill-boerst-hd');
+eq('model', modelPackage('es', false), 'murrayos-voice-es');
+eq('model HD', modelPackage('pt', true), 'murrayos-voice-pt-hd');
+eq('voice', voicePackage('es', 'lola', false), 'murrayos-voice-es-lola');
+eq('voice HD, underscore', voicePackage('en', 'bill_boerst', true), 'murrayos-voice-en-bill-boerst-hd');
 eq('unknown language', modelPackage('ru', true), null);
-eq('French HD model', modelPackage('fr', true), 'lordos-voice-fr-hd');
-eq('Dutch standard model', modelPackage('nl', false), 'lordos-voice-nl');
+eq('French HD model', modelPackage('fr', true), 'murrayos-voice-fr-hd');
+eq('Dutch standard model', modelPackage('nl', false), 'murrayos-voice-nl');
 eq('unknown voice', voicePackage('es', 'jean', true), null);
-eq('a name can\'t sneak in', voicePackage('es', 'lola lordos-x', false), null);
+eq('a name can\'t sneak in', voicePackage('es', 'lola murrayos-x', false), null);
 eq('daan only in HD', [hasVoice('daan', true), hasVoice('daan', false), voicePackage('es', 'daan', false)], [true, false, null]);
-eq('daan in French and Dutch standard too', [voicePackage('fr', 'daan', false), voicePackage('nl', 'daan', false), voicePackage('de', 'daan', false)], ['lordos-voice-fr-daan', 'lordos-voice-nl-daan', null]);
+eq('daan in French and Dutch standard too', [voicePackage('fr', 'daan', false), voicePackage('nl', 'daan', false), voicePackage('de', 'daan', false)], ['murrayos-voice-fr-daan', 'murrayos-voice-nl-daan', null]);
 eq('22 standard voices', VOICES.filter((v) => hasVoice(v.id, false)).length, 22);
 const all = VOICE_LANGS.flatMap((l) => [false, true].flatMap((hd) => [modelPackage(l.id, hd), ...VOICES.filter((v) => hasVoice(v.id, hd, l.id)).map((v) => voicePackage(l.id, v.id, hd))]));
 ok('every voice the catalog offers has a package', all.every(Boolean));

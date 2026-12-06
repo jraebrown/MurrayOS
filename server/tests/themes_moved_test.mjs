@@ -1,4 +1,4 @@
-// themes_moved_test.mjs — official themes that left LordOS (sdk/themesmovedmodel.js): 0.8.9.6.3, Celeste became a
+// themes_moved_test.mjs — official themes that left MurrayOS (sdk/themesmovedmodel.js): 0.8.9.6.3, Celeste became a
 // community theme. node server/tests/themes_moved_test.mjs
 import { MOVED_THEMES, MOVED_TO, moveRetiredTheme, movedThemeNotice } from '../../sdk/themesmovedmodel.js';
 import fs from 'node:fs';

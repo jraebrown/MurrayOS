@@ -5,7 +5,7 @@
 // Settings → Flatpak lists the apps and each app's page its folders (one gone: unavailable) and its "Only this file"
 // answers. Screenshots of each; run it in Spanish and Arabic too. Lines start with "APP-SCENE".
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -125,10 +125,10 @@
       await sleep(1000);
       step('removed', !shownTexts().includes('~/Viejo'));
     }
-    const file = sdk.fs.read('.config/lordos/flatpak-folders.json');
+    const file = sdk.fs.read('.config/murrayos/flatpak-folders.json');
     step('the list on disk', file.includes(qa) && file.includes(inf) && !file.includes('/Viejo'), file.length + ' bytes');
     let wrote = false;
-    try { sdk.fs.write('.config/lordos/flatpak-folders.json', '{}'); wrote = true; } catch (e) { wrote = false; }
+    try { sdk.fs.write('.config/murrayos/flatpak-folders.json', '{}'); wrote = true; } catch (e) { wrote = false; }
     step('lord.fs can\'t write it', !wrote);
     log('done');
   })();

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""hb_compare.py — compares LordOS shaping (build/shape-test, otf.c + shape.c +
+"""hb_compare.py — compares MurrayOS shaping (build/shape-test, otf.c + shape.c +
 shape_indic.c, shape_khmer.c, shape_myanmar.c, shape_use.c) with HarfBuzz, glyph by glyph and position by position.
 
     python3 hb_compare.py <fonts folder> [shape-test] [-v]
@@ -108,7 +108,7 @@ def main():
                 print('DIFFERENT', font, t)
                 if verbose:
                     print('  harfbuzz:', want)
-                    print('  lordos  :', got)
+                    print('  murrayos  :', got)
     print(f"{total - bad}/{total} identical to HarfBuzz")
     sys.exit(1 if bad else 0)
 

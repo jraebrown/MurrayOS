@@ -27,11 +27,11 @@ int  portal_shortcut_key(int code, int value, char letter, unsigned mods);
 /* While the shell records a new combination (the sheet, Settings) no global shortcut fires. */
 void portal_shortcuts_pause(int on);
 /* The person's answer to session id's sheet (lord.portal.shortcutsChosen): n shortcut ids with a trigger
- * each ("" unassigned), or n < 0 cancelled. A trigger LordOS keeps or someone else has is left unassigned. */
+ * each ("" unassigned), or n < 0 cancelled. A trigger MurrayOS keeps or someone else has is left unassigned. */
 void portal_shortcuts_chosen(int id, const char *const *ids, const char *const *triggers, int n);
 /* Every kept decision as JSON, [{app, id, description, trigger}] (malloc, or NULL) */
 char *portal_shortcuts_list(void);
-/* What a trigger would be for app's (or session's) shortcut id: the formatted form in out, why LordOS
+/* What a trigger would be for app's (or session's) shortcut id: the formatted form in out, why MurrayOS
  * keeps it (GS_* of gshort.h) in kept and who else has it in owner. 0, or -1 when it is not a trigger. */
 int  portal_shortcut_check(const char *trigger, int session, const char *app, const char *id, char *out, size_t n,
                            int *kept, char *owner, size_t on);

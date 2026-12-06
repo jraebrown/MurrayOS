@@ -9,16 +9,16 @@ import { writeManifest } from './code-manifest.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
-// Virtual module '@lordos/apps': one entry per apps/<id>/manifest.json.
+// Virtual module '@murrayos/apps': one entry per apps/<id>/manifest.json.
 const appsPlugin = {
-  name: 'lordos-apps',
+  name: 'murrayos-apps',
   setup(b) {
-    b.onResolve({ filter: /^@lordos\/apps$/ }, () => ({ path: 'apps', namespace: 'lordos-apps' }));
-    b.onLoad({ filter: /.*/, namespace: 'lordos-apps' }, () => {
+    b.onResolve({ filter: /^@murrayos\/apps$/ }, () => ({ path: 'apps', namespace: 'murrayos-apps' }));
+    b.onLoad({ filter: /.*/, namespace: 'murrayos-apps' }, () => {
       const dir = path.join(root, 'apps');
       const ids = fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, 'manifest.json'))).sort();
       // every native app carries its own version (semver, apps/README.md), shown in the Store; apps may
-      // move to repositories of their own and be versioned apart from LordOS
+      // move to repositories of their own and be versioned apart from MurrayOS
       for (const id of ids) {
         const v = JSON.parse(fs.readFileSync(path.join(dir, id, 'manifest.json'), 'utf8')).version;
         if (typeof v !== 'string' || !/^\d+\.\d+\.\d+(?:[-~][0-9A-Za-z.]+)?$/.test(v)) throw new Error(`apps/${id}/manifest.json: "version" must be semver (e.g. "0.8.5"), got ${JSON.stringify(v)}`);
@@ -31,7 +31,7 @@ const appsPlugin = {
       // "process": "isolated": a built-in app that runs as its own sandboxed process (its window in
       // the theme only starts it; see sdk/packages.js isolatedApp and buildSysApps below)
       const iso = ids.map((id) => JSON.parse(fs.readFileSync(path.join(dir, id, 'manifest.json'), 'utf8')).process === 'isolated');
-      // every app in apps/ is a system app (system: true): part of LordOS, verified with it and never
+      // every app in apps/ is a system app (system: true): part of MurrayOS, verified with it and never
       // removable from the Store (docs/SIGNING.md, "Verified system code")
       // an app that exports available() (apps/studio) is listed only where it returns true (sdk/windows.js listApps)
       const avail = ids.map((id) => /export\s+(?:const|function)\s+available\b/.test(fs.readFileSync(path.join(dir, id, 'index.jsx'), 'utf8')));
@@ -57,8 +57,8 @@ async function buildTheme(name) {
     minify: !process.env.LORD_NOMINIFY,
     jsx: 'automatic',
     alias: {
-      '@lordos/runtime': path.join(root, 'runtime', 'index.js'),
-      '@lordos/sdk': path.join(root, 'sdk', 'index.js'),
+      '@murrayos/runtime': path.join(root, 'runtime', 'index.js'),
+      '@murrayos/sdk': path.join(root, 'sdk', 'index.js'),
     },
     plugins: [appsPlugin],
     define: { 'process.env.NODE_ENV': '"production"' },
@@ -82,7 +82,7 @@ async function buildAppHost() {
     entryPoints: [path.join(root, 'runtime', 'app-host.js')],
     outfile: path.join(root, 'assets', 'app-host.bundle.js'),
     bundle: true, format: 'iife', target: 'es2020', minify: true, jsx: 'automatic',
-    alias: { '@lordos/runtime': path.join(root, 'runtime', 'index.js'), '@lordos/sdk': path.join(root, 'sdk', 'index.js') },
+    alias: { '@murrayos/runtime': path.join(root, 'runtime', 'index.js'), '@murrayos/sdk': path.join(root, 'sdk', 'index.js') },
     define: { 'process.env.NODE_ENV': '"production"' }, metafile: true, logLevel: 'warning',
   });
   const bytes = Object.values(result.metafile.outputs)[0].bytes;
@@ -91,11 +91,11 @@ async function buildAppHost() {
 
 // (0.8.9.6.2) The theme host: React + runtime + SDK + every app + the system layer, for a community theme's session
 // (runtime/theme-host.js, sdk/themeapi.js; docs/THEMES-GUIDE.md "Community themes"). Strict mode for the whole bundle:
-// none of LordOS's functions hands its realm's global object to a theme as `this`.
-// React's elements recorded (runtime/react-made.cjs): the host guard refuses a host node whose element LordOS's code
+// none of MurrayOS's functions hands its realm's global object to a theme as `this`.
+// React's elements recorded (runtime/react-made.cjs): the host guard refuses a host node whose element MurrayOS's code
 // didn't make, so a forged one fails wherever it got in
 const madePlugin = {
-  name: 'lordos-react-made',
+  name: 'murrayos-react-made',
   setup(b) {
     const nm = path.join(root, 'node_modules', 'react');
     b.onResolve({ filter: /^react$/ }, () => ({ path: path.join(root, 'runtime', 'react-made.cjs') }));
@@ -111,7 +111,7 @@ async function buildThemeHost() {
     outfile: path.join(root, 'assets', 'theme-host.bundle.js'),
     bundle: true, format: 'iife', target: 'es2020', minify: !process.env.LORD_NOMINIFY, jsx: 'automatic',
     banner: { js: '"use strict";' },
-    alias: { '@lordos/runtime': path.join(root, 'runtime', 'index.js'), '@lordos/sdk': path.join(root, 'sdk', 'index.js') },
+    alias: { '@murrayos/runtime': path.join(root, 'runtime', 'index.js'), '@murrayos/sdk': path.join(root, 'sdk', 'index.js') },
     plugins: [appsPlugin, madePlugin],
     define: { 'process.env.NODE_ENV': '"production"' }, metafile: true, logLevel: 'warning',
   });
@@ -125,11 +125,11 @@ async function buildThemeHost() {
 async function buildSysApps() {
   const dir = path.join(root, 'apps');
   const sharedPlugin = {
-    name: 'lordos-shared',
+    name: 'murrayos-shared',
     setup(b) {
-      b.onResolve({ filter: /^(react|react\/jsx-runtime|@lordos\/sdk|@lordos\/runtime)$/ }, (a) => ({ path: a.path, namespace: 'lordos-shared' }));
-      b.onLoad({ filter: /.*/, namespace: 'lordos-shared' }, (a) => ({
-        contents: `module.exports = globalThis.__lordos.require(${JSON.stringify(a.path)});`, loader: 'js',
+      b.onResolve({ filter: /^(react|react\/jsx-runtime|@murrayos\/sdk|@murrayos\/runtime)$/ }, (a) => ({ path: a.path, namespace: 'murrayos-shared' }));
+      b.onLoad({ filter: /.*/, namespace: 'murrayos-shared' }, (a) => ({
+        contents: `module.exports = globalThis.__murrayos.require(${JSON.stringify(a.path)});`, loader: 'js',
       }));
     },
   };
@@ -143,7 +143,7 @@ async function buildSysApps() {
     fs.mkdirSync(out, { recursive: true });
     const result = await build({
       entryPoints: [path.join(dir, id, 'index.jsx')],
-      bundle: true, write: false, format: 'iife', globalName: '__lordosApp', target: 'es2020', minify: true,
+      bundle: true, write: false, format: 'iife', globalName: '__murrayosApp', target: 'es2020', minify: true,
       jsx: 'automatic', plugins: [sharedPlugin], define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'warning',
     });
     fs.writeFileSync(path.join(out, 'app.js'), result.outputFiles[0].contents);

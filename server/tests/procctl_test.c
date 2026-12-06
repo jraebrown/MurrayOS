@@ -44,37 +44,37 @@ int main(void) {
     /* the app scope from /proc/<pid>/cgroup (mon_scope_parse: the process list carries it, read by the monitor's thread) */
     {
         char id[MON_SCOPE_MAX];
-        CHECK(mon_scope_parse("0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-lordos-foot.scope\n", id, sizeof id) == 'd' && !strcmp(id, "foot"));
+        CHECK(mon_scope_parse("0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-murrayos-foot.scope\n", id, sizeof id) == 'd' && !strcmp(id, "foot"));
         /* an isolated .lpk app's scope only right inside the session's root-owned subtree (security finding F10): Monitor's
          * verified seal stands on it; the same name under user@ (systemd-run --user --scope), or deeper, is nobody's */
-        CHECK(mon_scope_parse("0::/system.slice/lordos.service/lordos-session-1000/app-lordos-lpk-org.example.notes.scope\n", id, sizeof id) == 'l' && !strcmp(id, "org.example.notes"));
-        CHECK(mon_scope_parse("0::/user.slice/app-lordos-lpk-org.example.notes.scope\n", id, sizeof id) == 0 && id[0] == 0);
-        CHECK(mon_scope_parse("0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-lordos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
-        CHECK(mon_scope_parse("0::/app-lordos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
-        CHECK(mon_scope_parse("0::/system.slice/lordos.service/lordos-session-1000/server/app-lordos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
-        CHECK(mon_scope_parse("0::/system.slice/lordos.service/lordos-session-/app-lordos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
-        CHECK(mon_scope_parse("0::/system.slice/lordos.service/lordos-session-1000x/app-lordos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
-        CHECK(mon_scope_parse("0::/system.slice/lordos.service/lordos-session-1000/lordos-machines.slice/app-lordos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
-        CHECK(mon_scope_parse("0::/user.slice/app-lordos-fp-org.gimp.GIMP.scope\n", id, sizeof id) == 'f' && !strcmp(id, "org.gimp.GIMP"));
-        CHECK(mon_scope_parse("12:cpu:/x\n0::/app-lordos-a.scope", id, sizeof id) == 'd' && !strcmp(id, "a"));
+        CHECK(mon_scope_parse("0::/system.slice/murrayos.service/murrayos-session-1000/app-murrayos-lpk-org.example.notes.scope\n", id, sizeof id) == 'l' && !strcmp(id, "org.example.notes"));
+        CHECK(mon_scope_parse("0::/user.slice/app-murrayos-lpk-org.example.notes.scope\n", id, sizeof id) == 0 && id[0] == 0);
+        CHECK(mon_scope_parse("0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-murrayos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/app-murrayos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/system.slice/murrayos.service/murrayos-session-1000/server/app-murrayos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/system.slice/murrayos.service/murrayos-session-/app-murrayos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/system.slice/murrayos.service/murrayos-session-1000x/app-murrayos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/system.slice/murrayos.service/murrayos-session-1000/murrayos-machines.slice/app-murrayos-lpk-org.example.notes.scope\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/user.slice/app-murrayos-fp-org.gimp.GIMP.scope\n", id, sizeof id) == 'f' && !strcmp(id, "org.gimp.GIMP"));
+        CHECK(mon_scope_parse("12:cpu:/x\n0::/app-murrayos-a.scope", id, sizeof id) == 'd' && !strcmp(id, "a"));
         CHECK(mon_scope_parse("0::/user.slice/session-2.scope\n", id, sizeof id) == 0 && id[0] == 0);
-        CHECK(mon_scope_parse("0::/app-lordos-.scope\n", id, sizeof id) == 0);
-        CHECK(mon_scope_parse("0::/app-lordos-foot.scope/sub\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/app-murrayos-.scope\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/app-murrayos-foot.scope/sub\n", id, sizeof id) == 0);
         CHECK(mon_scope_parse("", id, sizeof id) == 0);
         /* a machine's scope only in the session's root-owned subtree; the same name under user@ is nobody's */
-        CHECK(mon_scope_parse("0::/system.slice/lordos.service/lordos-session-1000/lordos-machines.slice/app-lordos-lordos-vm-0c1d.scope\n", id, sizeof id) == 'd' && !strcmp(id, "lordos-vm-0c1d"));
-        CHECK(mon_scope_parse("0::/system.slice/lordos.service/lordos-session-1000/app-lordos-lordos-vm-tor-0c1d.scope\n", id, sizeof id) == 'd' && !strcmp(id, "lordos-vm-tor-0c1d"));
-        CHECK(mon_scope_parse("0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-lordos-lordos-vm-0c1d.scope\n", id, sizeof id) == 0 && id[0] == 0);
-        CHECK(mon_scope_parse("0::/app-lordos-lordos-vm-0c1d.scope\n", id, sizeof id) == 0);
-        /* (0.8.9.6) a LordOS component's scope: the Terminal's programs are lordos:terminal */
-        CHECK(mon_scope_parse("0::/user.slice/lordos-net-terminal.scope\n", id, sizeof id) == 'n' && !strcmp(id, "terminal"));
-        CHECK(mon_scope_parse("0::/lordos-net-mail.scope\n", id, sizeof id) == 'n' && !strcmp(id, "mail"));
-        CHECK(mon_scope_parse("0::/lordos-net-Bad_Name.scope\n", id, sizeof id) == 0);
-        CHECK(mon_scope_parse("0::/lordos-net-.scope\n", id, sizeof id) == 0);
-        CHECK(mon_scope_parse("0::/lordos-net-terminal.scope/sub\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/system.slice/murrayos.service/murrayos-session-1000/murrayos-machines.slice/app-murrayos-murrayos-vm-0c1d.scope\n", id, sizeof id) == 'd' && !strcmp(id, "murrayos-vm-0c1d"));
+        CHECK(mon_scope_parse("0::/system.slice/murrayos.service/murrayos-session-1000/app-murrayos-murrayos-vm-tor-0c1d.scope\n", id, sizeof id) == 'd' && !strcmp(id, "murrayos-vm-tor-0c1d"));
+        CHECK(mon_scope_parse("0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-murrayos-murrayos-vm-0c1d.scope\n", id, sizeof id) == 0 && id[0] == 0);
+        CHECK(mon_scope_parse("0::/app-murrayos-murrayos-vm-0c1d.scope\n", id, sizeof id) == 0);
+        /* (0.8.9.6) a MurrayOS component's scope: the Terminal's programs are murrayos:terminal */
+        CHECK(mon_scope_parse("0::/user.slice/murrayos-net-terminal.scope\n", id, sizeof id) == 'n' && !strcmp(id, "terminal"));
+        CHECK(mon_scope_parse("0::/murrayos-net-mail.scope\n", id, sizeof id) == 'n' && !strcmp(id, "mail"));
+        CHECK(mon_scope_parse("0::/murrayos-net-Bad_Name.scope\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/murrayos-net-.scope\n", id, sizeof id) == 0);
+        CHECK(mon_scope_parse("0::/murrayos-net-terminal.scope/sub\n", id, sizeof id) == 0);
         char small[4];
-        CHECK(mon_scope_parse("0::/app-lordos-longname.scope\n", small, sizeof small) == 0);
-        CHECK(mon_scope_parse("0::/lordos-net-terminal.scope\n", small, sizeof small) == 0);
+        CHECK(mon_scope_parse("0::/app-murrayos-longname.scope\n", small, sizeof small) == 0);
+        CHECK(mon_scope_parse("0::/murrayos-net-terminal.scope\n", small, sizeof small) == 0);
         char k = mon_scope_of(getpid(), id, sizeof id);
         CHECK(k ? id[0] != 0 : id[0] == 0);
     }
@@ -89,18 +89,18 @@ int main(void) {
         if ((o = fopen(f, "w"))) { fputs("/.\n/opt\n/opt/google/chrome\n/opt/google/chrome/chrome\n/opt/google/chrome/chrome_crashpad_handler\n", o); fclose(o); }
         snprintf(f, sizeof f, "%s/libc-bin:amd64.list", dir);
         if ((o = fopen(f, "w"))) { fputs("/usr/bin/ldd\n/usr/sbin/ldconfig", o); fclose(o); }    /* no newline at the end */
-        snprintf(f, sizeof f, "%s/lordos.list", dir);
+        snprintf(f, sizeof f, "%s/murrayos.list", dir);
         if ((o = fopen(f, "w"))) {
             for (int i = 0; i < 300; i++) fputc('x', o);          /* a long line in the middle is skipped, not misread */
-            fputs("\n/usr/lib/lordos/lord-server\n", o);
+            fputs("\n/usr/lib/murrayos/lord-server\n", o);
             fclose(o);
         }
-        snprintf(f, sizeof f, "%s/lordos.md5sums", dir);
+        snprintf(f, sizeof f, "%s/murrayos.md5sums", dir);
         if ((o = fopen(f, "w"))) { fputs("/home/u/bin/tool\n", o); fclose(o); }    /* not a list */
-        const char *paths[] = { "/home/u/bin/tool", "/opt/google/chrome/chrome", "/usr/lib/lordos/lord-server", "/usr/sbin/ldconfig" };
+        const char *paths[] = { "/home/u/bin/tool", "/opt/google/chrome/chrome", "/usr/lib/murrayos/lord-server", "/usr/sbin/ldconfig" };
         char out[4][EXEOWN_PKG_MAX];
         CHECK(exeown_scan(dir, paths, 4, out) == 3);
-        CHECK(STREQ(out[0], "") && STREQ(out[1], "google-chrome-stable") && STREQ(out[2], "lordos") && STREQ(out[3], "libc-bin"));
+        CHECK(STREQ(out[0], "") && STREQ(out[1], "google-chrome-stable") && STREQ(out[2], "murrayos") && STREQ(out[3], "libc-bin"));
         CHECK(exeown_scan("/nonexistent-lord-exeown", paths, 4, out) == -1 && out[0][0] == 0);
         /* the cache and its thread: unknown first, then the answer; " (deleted)" asks about the file itself */
         exeown_info_dir = strdup(dir);
@@ -125,9 +125,9 @@ int main(void) {
     CHECK(STREQ(proc_protect_reason(1, 0, "systemd", "/usr/lib/systemd/systemd", NULL, 999), "init"));
     CHECK(STREQ(proc_protect_reason(2, 0x00200000, "kthreadd", "", NULL, 999), "kernel"));
     CHECK(STREQ(proc_protect_reason(77, 0x00200000, "kworker/0:1", "", NULL, 999), "kernel"));
-    CHECK(STREQ(proc_protect_reason(999, 0, "lord-server", "/usr/lib/lordos/bin/lord-server", NULL, 999), "session"));
-    CHECK(STREQ(proc_protect_reason(500, 0, "lord-server", "/usr/lib/lordos/bin/lord-server", "--term-holder", 999), "system"));
-    CHECK(proc_protect_reason(501, 0, "lord-server", "/usr/lib/lordos/bin/lord-server", "--app", 999) == NULL);
+    CHECK(STREQ(proc_protect_reason(999, 0, "lord-server", "/usr/lib/murrayos/bin/lord-server", NULL, 999), "session"));
+    CHECK(STREQ(proc_protect_reason(500, 0, "lord-server", "/usr/lib/murrayos/bin/lord-server", "--term-holder", 999), "system"));
+    CHECK(proc_protect_reason(501, 0, "lord-server", "/usr/lib/murrayos/bin/lord-server", "--app", 999) == NULL);
     const char *sys[] = { "lord-sessiond", "lord-netperm", "lord-netd", "lord-fand", "lord-vault", "lord-maild", "lord-doc", "lord-media",
                           "lord-admin", "pipewire", "pipewire-pulse", "wireplumber" };
     for (size_t i = 0; i < sizeof sys / sizeof sys[0]; i++) CHECK(STREQ(proc_protect_reason(600, 0, sys[i], "", NULL, 999), "system"));

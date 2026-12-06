@@ -1,4 +1,4 @@
-// The LordOS wallpaper collection (assets/wallpapers/, built by tools/gen-wallpapers.mjs; see its
+// The MurrayOS wallpaper collection (assets/wallpapers/, built by tools/gen-wallpapers.mjs; see its
 // README.md). Themes add it to their own wallpapers (tokens `wallpapers`), and Settings → Wallpaper
 // groups them by `category`. Each entry: { id, category, nameKey, name, src, thumb, variants }.
 //   src       the base image (the original size), `asset:` path
@@ -28,7 +28,7 @@ export const WALLPAPER_CATEGORIES = ['signature', 'lumo', 'cosmos', 'cyberpunk',
 // "cyberpunk-sky-terrace" → "Sky Terrace"
 const englishName = (id) => id.replace(/^(lumo|cyberpunk)-/, '').split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 
-export const lordosWallpapers = index.map((e) => ({
+export const murrayosWallpapers = index.map((e) => ({
   id: e.id,
   category: e.category,
   nameKey: `shell.wallpaper.${e.id}`,
@@ -57,11 +57,11 @@ export function wallpaperSrc(w, width, height) {
 export const USER_WALLPAPER = /^image:([0-9a-f]{16})$/;
 export const userWallpaperName = (id) => (USER_WALLPAPER.exec(id || '') || [])[1] || null;
 // (QA of 0.8.9.6.2, BUG-H) A community theme calls findWallpaper from its own code, where lord.fs is refused: the home
-// folder is read once when the SDK loads, and whether the picture is there is checked by LordOS's own code (when the SDK
+// folder is read once when the SDK loads, and whether the picture is there is checked by MurrayOS's own code (when the SDK
 // loads and whenever the settings change, warmWallpapers) and kept, so the theme's call only reads what was found.
-// A check that can't run (refused) is never kept: the picture's entry is what LordOS found last, or none.
+// A check that can't run (refused) is never kept: the picture's entry is what MurrayOS found last, or none.
 const HOME = (() => { try { return typeof lord !== 'undefined' && lord.fs ? String(lord.fs.home() || '') : ''; } catch (e) { return ''; } })();
-export const USER_WALLPAPER_DIR = HOME ? `${HOME}/.local/share/lordos/wallpapers` : '';
+export const USER_WALLPAPER_DIR = HOME ? `${HOME}/.local/share/murrayos/wallpapers` : '';
 const userChecked = new Map();            // id → entry | null
 function userWallpaper(id) {
   const name = userWallpaperName(id);
@@ -76,12 +76,12 @@ function userWallpaper(id) {
 }
 
 // A still picture of the catalog (Settings → Wallpaper's Abstract, Epic and Anime collections, 0.8.9.6.2): the id is
-// `cat:<catalog id>`, and its files are the ones wallpaper-get keeps in /var/lib/lordos/wallpapers/<sha256>.jpg (shared
+// `cat:<catalog id>`, and its files are the ones wallpaper-get keeps in /var/lib/murrayos/wallpapers/<sha256>.jpg (shared
 // by every user, read-only for them). Only the variants on disk are offered, so each display draws the one that covers
 // it (wallpaperSrc: Auto) or the one settings.wallpaperQuality names ('hd', '4k'). Not on disk (removed, or another
 // computer's settings): null, and the theme's default shows. Works in every theme, on the login screen and in the
 // slideshow, which all go through findWallpaper. The rules are in wallpapergallery.js.
-export const STILL_STORE = '/var/lib/lordos/wallpapers';
+export const STILL_STORE = '/var/lib/murrayos/wallpapers';
 // The catalog's pictures of their own (cat:<id>), and its twins of built-in pictures: an item with a built-in's id is
 // that built-in's 4K (Cyberpunk City HD today), never a second wallpaper. The rules are in wallpapergallery.js.
 export const stillItems = catalogOnly(catalog.items, index.map((e) => e.id));
@@ -92,11 +92,11 @@ export const stillStore = createStore(0);           // bumped when the listing c
 let storeList = null, storeAt = 0;
 // In a community theme's session (lord.themeCall exists only there) the theme's own calls (findWallpaper, a built-in
 // picture's catalog twin) never read the listing: lord.fs is refused under its policy, and each attempt was logged as a
-// refusal. LordOS's own timer, started here in LordOS's code, reads it every 10 s instead (0.8.9.6.3).
+// refusal. MurrayOS's own timer, started here in MurrayOS's code, reads it every 10 s instead (0.8.9.6.3).
 const communitySession = typeof lord !== 'undefined' && typeof lord.themeCall === 'function';
 export function stillFiles(fresh = false) {
   if (fresh || !storeList || (!communitySession && Date.now() - storeAt > 10000)) {
-    // a listing that can't be read (refused: a community theme's call) keeps the last one LordOS read
+    // a listing that can't be read (refused: a community theme's call) keeps the last one MurrayOS read
     let list = null;
     try { list = lord.fs.list(STILL_STORE) || []; } catch (e) { list = storeList ? null : []; }
     if (list) { storeList = storeIndex(list); storeAt = Date.now(); }
@@ -123,7 +123,7 @@ const builtinFind = (list, id) => withTwinFile((list || []).find((w) => w.id ===
 // def may be a catalog picture (a theme's own, cat:<id>): it stands for a person who never chose one (no id). Until the
 // catalog's file is on this computer (that picture asked for: no id, or the default itself as wallpaperIdFor gives it), a
 // picture of the theme's own list with the catalog id (a bundled copy: Luna's
-// Paper hills, Celeste's Shooting stars) shows instead, else LordOS's default. A choice that is gone falls back to the
+// Paper hills, Celeste's Shooting stars) shows instead, else MurrayOS's default. A choice that is gone falls back to the
 // built-in pictures, as before.
 export const findWallpaper = (list, id, def = themeDefaultWallpaper()) => builtinFind(list, id || def) || userWallpaper(id) || catalogWallpaper(id || def)
   || ((id || def) === def && stillOf(def) ? builtinFind(list, stillOf(def)) : null)
@@ -135,7 +135,7 @@ export const wallpaperThumb = (w) => (w && (w.thumb || w.src)) || null;
 // (0.8.9.6.3) Each theme's own picture for someone who never chose one: theme.json "wallpaper": { "id" } (Flow's Lumo
 // Celestial, Classic's Royal Waves, Workspaces' Cyberpunk City HD panorama, Luna's Paper hills; a community theme's
 // too). A built-in picture by its id; a picture of the catalog (Settings → Wallpaper's collections) as cat:<id>, which
-// shows once it is on this computer (findWallpaper falls back to LordOS's default until then); anything else: none.
+// shows once it is on this computer (findWallpaper falls back to MurrayOS's default until then); anything else: none.
 const BUILTIN_IDS = new Set(index.map((e) => e.id));
 export function themeWallpaperRef(id) {
   if (typeof id !== 'string' || !id) return null;
@@ -144,8 +144,8 @@ export function themeWallpaperRef(id) {
 }
 // the picture for a theme's entry (themes.list) or theme.json, or null
 export const themeWallpaperFor = (entry) => themeWallpaperRef(entry && (entry.wallpaperId || entry.wallpaperDefault));
-// The running theme's picture (each theme runs in a JS context of its own, so it is read once), else LordOS's default.
-// Read from lord.themes.list by LordOS's code when the SDK loads (below), before any theme's code runs.
+// The running theme's picture (each theme runs in a JS context of its own, so it is read once), else MurrayOS's default.
+// Read from lord.themes.list by MurrayOS's code when the SDK loads (below), before any theme's code runs.
 let runningDefault;
 export function themeDefaultWallpaper() {
   if (runningDefault === undefined) {
@@ -165,8 +165,8 @@ export function themeDefaultWallpaper() {
 export { displayWallpaperKey, wallpaperPatch, displayLabel } from './wallpapermodel.js';
 export const wallpaperIdFor = (s, d, def) => wallpaperIdForModel(s, d, def || themeDefaultWallpaper());
 
-// LordOS's own code checks the person's pictures and the catalog's files ahead of any theme's call: when the SDK loads
-// and whenever the settings change (a new picture, another display's). Called from LordOS's code only.
+// MurrayOS's own code checks the person's pictures and the catalog's files ahead of any theme's call: when the SDK loads
+// and whenever the settings change (a new picture, another display's). Called from MurrayOS's code only.
 let warmKey = null;
 export function warmWallpapers() {
   let s = {};

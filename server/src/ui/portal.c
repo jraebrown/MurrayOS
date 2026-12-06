@@ -2,7 +2,7 @@
  * ScreenCast (without xdg-desktop-portal), and org.freedesktop.ScreenSaver: GTK, GNOME (libadwaita) and Qt apps
  * read from here the dark/light mode, the accent color, the order of the title bar buttons, the GTK 3 theme and the
  * fonts and their antialiasing,
- * and follow LordOS's changes live (SettingChanged); they open links and files the way LordOS does, keep the
+ * and follow MurrayOS's changes live (SettingChanged); they open links and files the way MurrayOS does, keep the
  * screen on while a video plays, get the shortcuts the person gave them (push-to-talk) and share a screen or a
  * window the person picks. Uses Passwords' own D-Bus client (vault/dbus.c). See
  * docs/WAYLAND.md, "GTK and GNOME apps", and docs/FLATPAK.md, "Portals".
@@ -54,7 +54,7 @@
 
 static DConn conn;
 static int up;
-static int only_web;                        /* another program serves the portal: only org.lordos.WebApps1 here */
+static int only_web;                        /* another program serves the portal: only org.murrayos.WebApps1 here */
 
 /* valores actuales */
 static int dark = 1;
@@ -62,18 +62,18 @@ static double acc[3] = { 0.04, 0.52, 1.0 };
 static char acc_name[16] = "blue", buttons[64] = "close,minimize,maximize:", gtk_theme[64] = "Adwaita-dark";
 static char font_ui[64] = "Sans 10", font_mono[64] = "Monospace 10";   /* fonts_pick() */
 
-/* How LordOS draws its own text (ui/text.c: Inter at 12-13 px, stb_truetype's grayscale coverage, no subpixel
+/* How MurrayOS draws its own text (ui/text.c: Inter at 12-13 px, stb_truetype's grayscale coverage, no subpixel
  * colors), told to GTK so its apps look the same. Inter 10 is 13.3 px at 96 dpi. Slight hinting is what fontconfig
  * does by default on Debian and inside the Flatpak runtimes; the rgba order matters only with "rgba" antialiasing. */
 #define FONT_SIZE  "10"
 #define FONT_AA    "grayscale"
 #define FONT_HINT  "slight"
 #define FONT_RGBA  "rgb"
-#define ICON_THEME "Adwaita"          /* LordOS's own icons come from it (iconfind.c); GTK's default, "gnome", is gone */
+#define ICON_THEME "Adwaita"          /* MurrayOS's own icons come from it (iconfind.c); GTK's default, "gnome", is gone */
 
-/* LordOS's fonts where fontconfig, and so a Flatpak app's sandbox (/run/host/fonts), can see them: the lordos package
- * installs Inter and JetBrains Mono there as well as in /usr/lib/lordos/assets/fonts (tools/iso/mkdeb.sh). */
-#define LORDOS_FONT_DIR "/usr/share/fonts/truetype/lordos"
+/* MurrayOS's fonts where fontconfig, and so a Flatpak app's sandbox (/run/host/fonts), can see them: the murrayos package
+ * installs Inter and JetBrains Mono there as well as in /usr/lib/murrayos/assets/fonts (tools/iso/mkdeb.sh). */
+#define MURRAYOS_FONT_DIR "/usr/share/fonts/truetype/murrayos"
 
 enum { V_U, V_S, V_RGB, V_D };
 typedef struct { const char *ns, *key; int type; } Key;
@@ -86,14 +86,14 @@ static const Key keys[] = {
     { "org.gnome.desktop.interface", "gtk-theme", V_S },
     { "org.gnome.desktop.wm.preferences", "button-layout", V_S },
     /* GTK 4 on Wayland takes its input-method module from this setting before it looks for one itself, and when the
-     * portal leaves it out GTK uses its own default, "simple": LordOS's input methods then never reach a GTK 4 field.
+     * portal leaves it out GTK uses its own default, "simple": MurrayOS's input methods then never reach a GTK 4 field.
      * Served here instead of GTK_IM_MODULE in the environment, so only GTK on Wayland reads it: the variable also
      * reached GTK 3 running on X11 (Electron, Chromium), which loaded the Wayland module on an X11 display and
      * crashed (GitHub #150). An IBus or Fcitx user's own GTK_IM_MODULE still wins. A fixed value, never written to
      * the GSettings keyfile: GTK 3 on Wayland picks text-input-v3 by itself. */
     { "org.gnome.desktop.interface", "gtk-im-module", V_S },
     /* Text (docs/FLATPAK.md, "Fonts"). Without these keys GTK falls back to its built-in "Adwaita Sans 11", which no
-     * LordOS system has: a Flatpak app drew DejaVu Sans 11, bigger and wider than the text around it. The display's
+     * MurrayOS system has: a Flatpak app drew DejaVu Sans 11, bigger and wider than the text around it. The display's
      * scale reaches GTK through the Wayland output, so text-scaling-factor stays 1 (more would scale text twice). */
     { "org.gnome.desktop.interface", "font-name", V_S },
     { "org.gnome.desktop.interface", "document-font-name", V_S },
@@ -303,7 +303,7 @@ static void object_path(const char *kind, const char *sender, const char *token,
     size_t t = 0;
     for (const char *s = token; *s && t + 1 < sizeof tok; s++)
         if ((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || (*s >= '0' && *s <= '9') || *s == '_') tok[t++] = *s;
-    if (!t) snprintf(tok, sizeof tok, "lordos%d", id);
+    if (!t) snprintf(tok, sizeof tok, "murrayos%d", id);
     snprintf(out, n, "%s/%s/%s/%s", OBJ_PATH, kind, who, tok);
 }
 
@@ -452,7 +452,7 @@ void portal_file_chosen(int id, const char *const *paths, int n) {
             dw_variant(&b, "as");
             size_t u = dw_arr_begin(&b, 4);
             for (int k = 0; k < n; k++) {
-                /* a Flatpak app LordOS started gets exactly that file (or folder, or the save's name) lent into its
+                /* a Flatpak app MurrayOS started gets exactly that file (or folder, or the save's name) lent into its
                  * running view, never the rest of the home; anyone else, and a lend that failed, the real path */
                 char lent[PATH_MAX + 128];
                 int r = picks[i].pid ? fplend_lend(picks[i].pid, paths[k], picks[i].kind, lent, sizeof lent) : 1;
@@ -472,7 +472,7 @@ void portal_file_chosen(int id, const char *const *paths, int n) {
 
 /* ---- org.freedesktop.portal.OpenURI ----
  * An app asks the desktop to open a web address or a file, or to show a file in Files. The shell opens
- * it the way LordOS opens everything else (hw event "portal-open", sdk/portalopenmodel.js: the default
+ * it the way MurrayOS opens everything else (hw event "portal-open", sdk/portalopenmodel.js: the default
  * browser, our own apps, the default app for the type) and answers with lord.portal.opened. When the
  * app that asks is not the one with the keyboard, the person is asked first, as other desktops do: an
  * app in the background can't open things on its own. OpenFile and OpenDirectory get the file as an
@@ -740,11 +740,11 @@ static void screensaver(const DMsg *m) {
 
 /* ---- org.freedesktop.portal.GlobalShortcuts (version 1) ----
  * Push-to-talk in a call app, a recorder's hotkeys: an app opens a session, proposes its shortcuts
- * (an id, a description, a preferred trigger) and LordOS's own sheet asks the person (hw event
+ * (an id, a description, a preferred trigger) and MurrayOS's own sheet asks the person (hw event
  * "portal-shortcuts", sdk/globalshortcuts.jsx): each one takes the proposed key, another pressed there,
  * or none, and nothing is bound until the person answers (lord.portal.shortcutsChosen). The rules
- * (triggers, the keys LordOS keeps, a session's states, the store) are in gshort.c. The decisions are
- * kept per app, by the app's scope (sec/appid.h), in ~/.config/lordos/global-shortcuts.json, which
+ * (triggers, the keys MurrayOS keeps, a session's states, the store) are in gshort.c. The decisions are
+ * kept per app, by the app's scope (sec/appid.h), in ~/.config/murrayos/global-shortcuts.json, which
  * lord.fs can't write (fsops_protected); a later session of the same app gets them without asking, and
  * Settings → Keyboard changes or forgets them. An app in no scope of its own is asked every time and
  * nothing of it is kept.
@@ -752,7 +752,7 @@ static void screensaver(const DMsg *m) {
  * A bound key goes to the app, pressed and released (Activated and Deactivated with the session's
  * handle, the shortcut's id and a time in ms), and to nothing else: not the focused app, not the shell,
  * as GNOME and KDE do. Only to the connection that opened the session and only while it is BOUND: a
- * closed session or a connection that left the bus gets nothing more. A key LordOS keeps (gs_kept,
+ * closed session or a connection that left the bus gets nothing more. A key MurrayOS keeps (gs_kept,
  * checked again at each press, since the theme's table can change) is never delivered. */
 #define GS_IFACE      "org.freedesktop.portal.GlobalShortcuts"
 #define SES_IFACE     "org.freedesktop.portal.Session"
@@ -793,10 +793,10 @@ static int gs_file(char *path, size_t n, int make_dir) {
     if (make_dir) {
         snprintf(dir, sizeof dir, "%s/.config", home);
         mkdir(dir, 0700);
-        snprintf(dir, sizeof dir, "%s/.config/lordos", home);
+        snprintf(dir, sizeof dir, "%s/.config/murrayos", home);
         mkdir(dir, 0700);
     }
-    return snprintf(path, n, "%s/.config/lordos/" GS_FILE, home) >= (int)n ? -1 : 0;
+    return snprintf(path, n, "%s/.config/murrayos/" GS_FILE, home) >= (int)n ? -1 : 0;
 }
 
 static void gs_load(void) {
@@ -1279,7 +1279,7 @@ int portal_shortcuts_forget(const char *app) {
 /* ---- org.freedesktop.portal.ScreenCast ----
  * A browser's video call, a recorder or a chat app asks to share "a window or the entire screen". The sessions follow
  * cast/castsm.c: CreateSession, SelectSources (monitor and window, one or several, the pointer hidden or drawn in),
- * Start and OpenPipeWireRemote. Start shows LordOS's own chooser (hw event "portal-cast", sdk/screencast.jsx): the
+ * Start and OpenPipeWireRemote. Start shows MurrayOS's own chooser (hw event "portal-cast", sdk/screencast.jsx): the
  * displays and the open windows, with pictures, and the name of the app asking; nothing is shared until the person
  * picks, and Cancel answers 1. Then lord-screencast (cast/cast.c) makes one PipeWire stream per source and the app gets
  * their nodes; OpenPipeWireRemote gives it a PipeWire connection that sees only those. While a session runs the shell
@@ -1299,7 +1299,7 @@ _Static_assert((int)CSM_MAX_SOURCES == CAST_MAX_STREAMS, "one stream per source"
 
 static CastSm csm;
 static int cast_away;                       /* the session is locked, switched away or not on the display */
-/* per session (the same index as csm.s): who asked (the app LordOS verified, "" when it can't tell: never the name a
+/* per session (the same index as csm.s): who asked (the app MurrayOS verified, "" when it can't tell: never the name a
  * process gives itself in /proc/<pid>/comm, which any process sets), and the bus's answer we wait for */
 static struct { char who[128]; uint32_t serial; CastSource src[CSM_MAX_SOURCES]; int nsrc; char seen[128], exe[32]; } cast_app[CSM_MAX];
 
@@ -1542,7 +1542,7 @@ static void sc_start(const DMsg *m) {
 static int screen_restricted(const char *app, void *u) { (void)u; return restrict_blocks(app, FW_R_NO_SCREEN); }
 
 /* The bus said which process asked: the chooser goes up, unless the firewall keeps this app from the screen. The
- * chooser names only an app LordOS verified (its launcher's scope); a process it can't tell is "an unknown program",
+ * chooser names only an app MurrayOS verified (its launcher's scope); a process it can't tell is "an unknown program",
  * never the name it gives itself, and is refused while an app with "no screen capture" runs (csm_gate). */
 static void cast_ask(CsSess *s, unsigned pid) {
     int i = cast_idx(s);
@@ -1704,7 +1704,7 @@ void portal_cast_streams(int id, const CastStreamInfo *info, int n) {
         dw_arr_end(&b, pa);
     }
     dw_arr_end(&b, sa);
-    /* a restore token when the app asked to persist: only for an app LordOS verified, only in memory, for these very
+    /* a restore token when the app asked to persist: only for an app MurrayOS verified, only in memory, for these very
      * sources, ~10 s and once (castsm.h); never after a start that was itself restored */
     int ci = cast_idx(s);
     unsigned char rnd[16];
@@ -1934,7 +1934,7 @@ void portal_color_chosen(int id, const CastSource *src, int x, int y) {
 
 /* ---- org.freedesktop.portal.Notification (approved by the maintainer 2026-11-27, with limits; AGENTS.md) ----
  * Flatpak apps notify through this portal (they can't reach org.freedesktop.Notifications). Exactly this and nothing
- * more: AddNotification and RemoveNotification. The caller is identified only by its root-owned app-lordos-fp-<id>.scope
+ * more: AddNotification and RemoveNotification. The caller is identified only by its root-owned app-murrayos-fp-<id>.scope
  * (the bus's GetConnectionUnixProcessID, appid_of_pid: "flatpak:<id>"); anyone else is refused, and so is an app with
  * the firewall's "no notifications". The notification is the same "notify" event the Notifications server sends
  * (hw/notifyd.c, sdk/hardware.jsx linuxNotify) with the verified Flatpak id, so the shell names it and draws the icon
@@ -2212,7 +2212,7 @@ static void on_reply(const DMsg *m) {
     if (!m->sender || strcmp(m->sender, "org.freedesktop.DBus")) return;
     if (webask_reply(&conn, m)) return;
     if (writebus_reply(&conn, m)) return;      /* the uid of a `lumo` command's caller (writebus.h) */
-    if (handsbus_reply(&conn, m)) return;      /* the uid of an agent's caller (lordos-mcp, handsbus.h) */
+    if (handsbus_reply(&conn, m)) return;      /* the uid of an agent's caller (murrayos-mcp, handsbus.h) */
     for (int i = 0; i < ngsess; i++) {
         if (gsess[i].known || gsess[i].serial != m->reply_serial) continue;
         uint32_t pid = 0;
@@ -2353,7 +2353,7 @@ static void handle(const DMsg *m) {
         writebus_call(&conn, m);
         return;
     }
-    /* Hands: an AI agent using the desktop through lordos-mcp (handsbus.h, docs/HANDS.md) */
+    /* Hands: an AI agent using the desktop through murrayos-mcp (handsbus.h, docs/HANDS.md) */
     if (m->path && !strcmp(m->path, HANDS_BUS_PATH)) {
         if (!m->dest || strcmp(m->dest, HANDS_BUS_NAME)) { dbus_error(&conn, m, "org.freedesktop.DBus.Error.UnknownObject", "no such object"); return; }
         handsbus_call(&conn, m);
@@ -2603,7 +2603,7 @@ static void keyfile_write(void) {
     if (!home) return;
     char path[600], tmp[620];
     snprintf(path, sizeof path, "%s/.config/glib-2.0/settings/keyfile", home);
-    snprintf(tmp, sizeof tmp, "%s/.config/glib-2.0/settings/.keyfile-lordos", home);
+    snprintf(tmp, sizeof tmp, "%s/.config/glib-2.0/settings/.keyfile-murrayos", home);
     static const char I[] = "org/gnome/desktop/interface";
     char kf[2048] = "", v[96];
     snprintf(v, sizeof v, "'%s'", gtk_theme);
@@ -2632,7 +2632,7 @@ static void keyfile_write(void) {
 static int theme_installed(const char *name) {
     char p[256];
     struct stat st;
-    if (gtk_theme_flat_name(name)) {        /* only the copy the lordos package installs (gtktheme.h) */
+    if (gtk_theme_flat_name(name)) {        /* only the copy the murrayos package installs (gtktheme.h) */
         snprintf(p, sizeof p, "/usr/share/themes/%s/gtk-3.0/gtk.css", name);
         if (stat(p, &st)) return 0;
         snprintf(p, sizeof p, "/usr/share/themes/%s/index.theme", name);
@@ -2653,14 +2653,14 @@ static int theme_installed(const char *name) {
     return !stat(p, &st);
 }
 
-/* Inter and JetBrains Mono when fontconfig can see them (LORDOS_FONT_DIR), otherwise fontconfig's own sans and
+/* Inter and JetBrains Mono when fontconfig can see them (MURRAYOS_FONT_DIR), otherwise fontconfig's own sans and
  * monospace at the same size. 1 when that changed (the package was installed or removed during the session). */
 static int fonts_pick(void) {
     struct stat st;
     char ui[64], mono[64];
-    snprintf(ui, sizeof ui, "%s " FONT_SIZE, stat(LORDOS_FONT_DIR "/Inter-Regular.ttf", &st) ? "Sans" : "Inter");
+    snprintf(ui, sizeof ui, "%s " FONT_SIZE, stat(MURRAYOS_FONT_DIR "/Inter-Regular.ttf", &st) ? "Sans" : "Inter");
     snprintf(mono, sizeof mono, "%s " FONT_SIZE,
-             stat(LORDOS_FONT_DIR "/JetBrainsMono-Regular.ttf", &st) ? "Monospace" : "JetBrains Mono");
+             stat(MURRAYOS_FONT_DIR "/JetBrainsMono-Regular.ttf", &st) ? "Monospace" : "JetBrains Mono");
     int diff = strcmp(ui, font_ui) || strcmp(mono, font_mono);
     snprintf(font_ui, sizeof font_ui, "%s", ui);
     snprintf(font_mono, sizeof font_mono, "%s", mono);
@@ -2685,7 +2685,7 @@ void portal_set(int is_dark, const double rgb[3], const char *accent_name, const
     for (int i = 0; i < 3; i++) acc[i] = rgb[i] < 0 ? 0 : rgb[i] > 1 ? 1 : rgb[i];
     if (accent_name) snprintf(acc_name, sizeof acc_name, "%s", accent_name);
     if (button_layout) snprintf(buttons, sizeof buttons, "%s", button_layout);
-    /* GTK 3: our own theme for the style's button look if installed (assets/gtk), else LordOS(-dark), else Adwaita;
+    /* GTK 3: our own theme for the style's button look if installed (assets/gtk), else MurrayOS(-dark), else Adwaita;
      * button_style only selects one of gtktheme.h's fixed names */
     snprintf(gtk_theme, sizeof gtk_theme, "%s", gtk_theme_pick(dark, gtk_button_style(button_style), theme_installed));
     if (old_dark != dark) { changed(0); changed(3); }

@@ -1,4 +1,4 @@
-// themec_test.mjs — LordOS's theme compiler (tools/themec/themec.js; docs/THEMES-GUIDE.md "Community themes"), the
+// themec_test.mjs — MurrayOS's theme compiler (tools/themec/themec.js; docs/THEMES-GUIDE.md "Community themes"), the
 // same file lord-themec runs in its sandbox: the build (JSX, imports and exports, the module table) run against a fake
 // host, and what the checks refuse. Run from server/: node tests/themec_test.mjs
 import assert from 'node:assert/strict';
@@ -29,8 +29,8 @@ function run(code) {
 // ---- the build ----
 {
   const r = theme({
-    'index.jsx': `import { startShell, View, Text, t } from '@lordos/sdk';
-import { apps } from '@lordos/apps';
+    'index.jsx': `import { startShell, View, Text, t } from '@murrayos/sdk';
+import { apps } from '@murrayos/apps';
 import React, { useState } from 'react';
 import Bar, { size, double as twice } from './parts/bar.jsx';
 import * as data from './data.json';
@@ -45,7 +45,7 @@ function App({ label }) {
   </View>;
 }
 startShell(<App label="x" />);`,
-    'parts/bar.jsx': `import { View } from '@lordos/sdk';
+    'parts/bar.jsx': `import { View } from '@murrayos/sdk';
 export const size = 3;
 export function double(v) { return v * 2; }
 export default function Bar(p) { return <View width={p.size} disabled />; }`,
@@ -73,14 +73,14 @@ export default function Bar(p) { return <View width={p.size} disabled />; }`,
   ok('JSX, fragments, spreads, comments, default/named/renamed/namespace imports, JSON and the module table');
 }
 {
-  const r = theme({ 'index.jsx': `import { startShell, Text } from '@lordos/sdk';
+  const r = theme({ 'index.jsx': `import { startShell, Text } from '@murrayos/sdk';
 const el = <Text>
   one
   two   &amp; three
 </Text>;
 startShell(el);` });
   assert.equal(r.report.errors, 1, 'visible text is refused by the checks');
-  const u = C.compile({ id: 'tt', files: [{ name: 'theme.json', size: 2, text: manifest }, { name: 'index.jsx', size: 1, text: `import { startShell, Text } from '@lordos/sdk';\nstartShell(<Text>\n  one\n  two   &amp; three\n</Text>);` }] }, { checks: false });
+  const u = C.compile({ id: 'tt', files: [{ name: 'theme.json', size: 2, text: manifest }, { name: 'index.jsx', size: 1, text: `import { startShell, Text } from '@murrayos/sdk';\nstartShell(<Text>\n  one\n  two   &amp; three\n</Text>);` }] }, { checks: false });
   const el = run(u.code);
   assert.equal(JSON.stringify(el.kids), JSON.stringify(['one two   & three']));
   ok('JSX text: lines trimmed and joined, entities decoded; untranslated text refused by the checks');
@@ -111,7 +111,7 @@ const refused = [
   ['export *', 'export * from "./x.js"', 'build'],
 ];
 for (const [what, line, rule] of refused) {
-  const r = theme({ 'index.jsx': `import { startShell } from '@lordos/sdk';\n${line};\nstartShell(null);\n` });
+  const r = theme({ 'index.jsx': `import { startShell } from '@murrayos/sdk';\n${line};\nstartShell(null);\n` });
   assert.ok(!r.code && r.report.findings.some((f) => f.rule === rule), `${what}: ${JSON.stringify(r.report.findings)}`);
 }
 ok(`${refused.length} refusals (eval, Function, globalThis, __ names, constructor, Reflect, network, lord.term/fs/admin/perms, lord[…], Symbol.for, Proxy, URLs, host elements, other packages, outside files, import(), export *)`);
@@ -133,18 +133,18 @@ ok(`${refused.length} refusals (eval, Function, globalThis, __ names, constructo
 {
   // (Meridian review, 0.8.9.6.2) a parent import that stays inside the theme is the kit's documented layout: allowed
   const r = theme({
-    'index.jsx': `import { startShell } from '@lordos/sdk';\nimport Bar from './components/Bar.jsx';\nstartShell(<Bar />);\n`,
-    'components/Bar.jsx': `import { View } from '@lordos/sdk';\nimport { k } from '../tokens.js';\nexport default function Bar() { return <View style={{ height: k }} />; }\n`,
+    'index.jsx': `import { startShell } from '@murrayos/sdk';\nimport Bar from './components/Bar.jsx';\nstartShell(<Bar />);\n`,
+    'components/Bar.jsx': `import { View } from '@murrayos/sdk';\nimport { k } from '../tokens.js';\nexport default function Bar() { return <View style={{ height: k }} />; }\n`,
     'tokens.js': 'export const k = 3;\n',
   });
   assert.equal(r.report.errors, 0, JSON.stringify(r.report.findings));
   const bad = theme({
-    'index.jsx': `import { startShell } from '@lordos/sdk';\nimport Bar from './components/Bar.jsx';\nstartShell(<Bar />);\n`,
+    'index.jsx': `import { startShell } from '@murrayos/sdk';\nimport Bar from './components/Bar.jsx';\nstartShell(<Bar />);\n`,
     'components/Bar.jsx': `import { k } from '../../tokens.js';\nexport default function Bar() { return k; }\n`,
   });
   assert.ok(!bad.code && bad.report.findings.some((f) => /outside the theme/.test(f.message)), JSON.stringify(bad.report.findings));
   ok('a parent import inside the theme builds; one that leaves it is refused');
-  const credits = theme({ 'index.jsx': `import { startShell } from '@lordos/sdk';\nstartShell(null);\n`, 'PROVENANCE.md': '# Provenance\n', 'THIRD_PARTY.md': '# Third party\n' });
+  const credits = theme({ 'index.jsx': `import { startShell } from '@murrayos/sdk';\nstartShell(null);\n`, 'PROVENANCE.md': '# Provenance\n', 'THIRD_PARTY.md': '# Third party\n' });
   assert.ok(credits.keep.includes('PROVENANCE.md') && credits.keep.includes('THIRD_PARTY.md'), JSON.stringify(credits.keep));
   ok('the credits files (PROVENANCE.md, THIRD_PARTY.md) are installed');
 }

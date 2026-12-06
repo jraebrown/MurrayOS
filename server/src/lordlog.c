@@ -1,4 +1,4 @@
-/* lordlog.c — LordOS's log files: where they go, their line format, the cap and the stamping child
+/* lordlog.c — MurrayOS's log files: where they go, their line format, the cap and the stamping child
  * (lordlog.h, docs/SYSTEM.md "Log files"). libc only. */
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
@@ -103,7 +103,7 @@ int lordlog_user_dir_at(const char *root, const char *user, uid_t uid, const cha
         return 1;
     if (!home || home[0] != '/' || (size_t)snprintf(out, n, "%s/.cache", home) >= n) { if (n) out[0] = 0; return -1; }
     mkdir(out, 0700);
-    if ((size_t)snprintf(out, n, "%s/.cache/lordos", home) >= n) { out[0] = 0; return -1; }
+    if ((size_t)snprintf(out, n, "%s/.cache/murrayos", home) >= n) { out[0] = 0; return -1; }
     mkdir(out, 0700);
     if (!own_dir(out, uid)) { out[0] = 0; return -1; }
     return 0;
@@ -122,9 +122,9 @@ const char *lordlog_dir(void) {
     const char *name = !getpwuid_r(getuid(), &pw, pwbuf, sizeof pwbuf, &res) && res ? res->pw_name : NULL;
     const char *home = getenv("HOME");
     if (!home && res) home = res->pw_dir;
-    /* /var/log/lordos only for a session lord-sessiond started, in the account's own home: a nested or
+    /* /var/log/murrayos only for a session lord-sessiond started, in the account's own home: a nested or
      * test lord-server (another $HOME) must never rotate the running session's files */
-    int managed = getenv("LORDOS_SESSIOND") && res && home && !strcmp(home, res->pw_dir);
+    int managed = getenv("MURRAYOS_SESSIOND") && res && home && !strcmp(home, res->pw_dir);
     my_dir_sys = lordlog_user_dir_at(managed ? lordlog_root : NULL, name, getuid(), home, my_dir, sizeof my_dir) == 1;
     return my_dir;
 }

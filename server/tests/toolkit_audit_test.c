@@ -1,4 +1,4 @@
-/* toolkit_audit_test.c — `lordos-testbench --toolkits` (src/testbench/toolkits.c, tkrun.c; docs/TOOLKIT-AUDIT.md):
+/* toolkit_audit_test.c — `murrayos-testbench --toolkits` (src/testbench/toolkits.c, tkrun.c; docs/TOOLKIT-AUDIT.md):
  * the scoring, the WAYLAND_DEBUG and stderr reader, the harness's JSON line with hostile output (oversized lines,
  * bad JSON, control characters), the environment a harness gets, the cache file, and real runs of fake harnesses
  * (shell scripts behind a fake python3 written into a temporary folder: fixed JSON, a protocol error, a crash, a
@@ -614,12 +614,12 @@ static void test_runs(void) {
 
     /* the cache: 0600 in a 0700 folder, valid JSON, replaced whole */
     char path[600], dir[600];
-    snprintf(path, sizeof path, "%s/cache/lordos/toolkit-audit.json", tmp);
+    snprintf(path, sizeof path, "%s/cache/murrayos/toolkit-audit.json", tmp);
     CHECK(!tk_save(&rep, path));
     CHECK(!tk_save(&rep, path));
     struct stat st;
     CHECK(!stat(path, &st) && (st.st_mode & 0777) == 0600);
-    snprintf(dir, sizeof dir, "%s/cache/lordos", tmp);
+    snprintf(dir, sizeof dir, "%s/cache/murrayos", tmp);
     CHECK(!stat(dir, &st) && (st.st_mode & 0777) == 0700);
     FILE *f = fopen(path, "r");
     char *buf = malloc(1 << 20);
@@ -631,8 +631,8 @@ static void test_runs(void) {
     json_free(&d);
     free(buf);
     char *cin[] = { "HOME=/home/u", NULL }, *cin2[] = { "HOME=/home/u", "XDG_CACHE_HOME=/c", NULL }, *cin3[] = { "HOME=rel", NULL };
-    CHECK(!tk_cache_path(path, sizeof path, cin) && !strcmp(path, "/home/u/.cache/lordos/toolkit-audit.json"));
-    CHECK(!tk_cache_path(path, sizeof path, cin2) && !strcmp(path, "/c/lordos/toolkit-audit.json"));
+    CHECK(!tk_cache_path(path, sizeof path, cin) && !strcmp(path, "/home/u/.cache/murrayos/toolkit-audit.json"));
+    CHECK(!tk_cache_path(path, sizeof path, cin2) && !strcmp(path, "/c/murrayos/toolkit-audit.json"));
     CHECK(tk_cache_path(path, sizeof path, cin3) == -1);
     tk_report_free(&rep);
 
@@ -686,19 +686,19 @@ static int ck(const char *id) {
 static void test_progress(void) {
     TkProg p;
 #define PARSE(str) tk_progress_parse(str, strlen(str), &p)
-    CHECK(!PARSE("#lordos-ta step menu") && p.kind == TK_PROG_STEP && p.check == ck("menu"));
-    CHECK(!PARSE("#lordos-ta check first_frame pass") && p.kind == TK_PROG_CHECK && p.check == ck("first_frame") && p.result == TK_PASS);
-    CHECK(!PARSE("#lordos-ta check dnd skip") && p.result == TK_SKIP);
-    CHECK(!PARSE("#lordos-ta check fullscreen fail") && p.result == TK_FAIL);
+    CHECK(!PARSE("#murrayos-ta step menu") && p.kind == TK_PROG_STEP && p.check == ck("menu"));
+    CHECK(!PARSE("#murrayos-ta check first_frame pass") && p.kind == TK_PROG_CHECK && p.check == ck("first_frame") && p.result == TK_PASS);
+    CHECK(!PARSE("#murrayos-ta check dnd skip") && p.result == TK_SKIP);
+    CHECK(!PARSE("#murrayos-ta check fullscreen fail") && p.result == TK_FAIL);
     /* hostile or merely odd lines: none is a progress line, and nothing of theirs is kept */
     static const char *bad[] = {
-        "", "#lordos-ta", "#lordos-ta ", "#lordos-ta step", "#lordos-ta step ", "#lordos-ta step  menu", " #lordos-ta step menu",
-        "#lordos-ta step menu ", "#lordos-ta step menu\r", "#lordos-ta step MENU", "#lordos-ta Step menu", "#lordos-tax step menu",
-        "#lordos-ta step global.wl_shm", "#lordos-ta step fullscreen_on", "#lordos-ta step unknown_id", "#lordos-ta step menu menu",
-        "#lordos-ta check menu", "#lordos-ta check menu ok", "#lordos-ta check menu PASS", "#lordos-ta check menu pass extra",
-        "#lordos-ta check menu pass; rm -rf ~", "#lordos-ta check menu true", "#lordos-ta check ../../etc/passwd pass",
-        "#lordos-ta step map\x1b[2J", "\x1b[2J#lordos-ta step map", "#lordos-ta step m\xc3\xa9nu", "#lordos-ta check map pass\x01",
-        "{\"toolkit\":\"gtk3\"}", "#lordos-ta stepmenu", "#lordos-ta  step menu", "#lordos-ta check  map pass",
+        "", "#murrayos-ta", "#murrayos-ta ", "#murrayos-ta step", "#murrayos-ta step ", "#murrayos-ta step  menu", " #murrayos-ta step menu",
+        "#murrayos-ta step menu ", "#murrayos-ta step menu\r", "#murrayos-ta step MENU", "#murrayos-ta Step menu", "#murrayos-tax step menu",
+        "#murrayos-ta step global.wl_shm", "#murrayos-ta step fullscreen_on", "#murrayos-ta step unknown_id", "#murrayos-ta step menu menu",
+        "#murrayos-ta check menu", "#murrayos-ta check menu ok", "#murrayos-ta check menu PASS", "#murrayos-ta check menu pass extra",
+        "#murrayos-ta check menu pass; rm -rf ~", "#murrayos-ta check menu true", "#murrayos-ta check ../../etc/passwd pass",
+        "#murrayos-ta step map\x1b[2J", "\x1b[2J#murrayos-ta step map", "#murrayos-ta step m\xc3\xa9nu", "#murrayos-ta check map pass\x01",
+        "{\"toolkit\":\"gtk3\"}", "#murrayos-ta stepmenu", "#murrayos-ta  step menu", "#murrayos-ta check  map pass",
     };
     for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++) {
         int r = PARSE(bad[i]);
@@ -706,17 +706,17 @@ static void test_progress(void) {
         CHECK(r == -1 && p.kind == TK_PROG_NONE);
     }
     /* a NUL inside the line */
-    CHECK(tk_progress_parse("#lordos-ta step map\0x", 21, &p) == -1);
+    CHECK(tk_progress_parse("#murrayos-ta step map\0x", 21, &p) == -1);
     /* too long: TK_PROG_LINE_MAX bytes or more */
     char longl[256];
-    snprintf(longl, sizeof longl, "#lordos-ta step map");
+    snprintf(longl, sizeof longl, "#murrayos-ta step map");
     CHECK(tk_progress_parse(longl, TK_PROG_LINE_MAX, &p) == -1);
 #undef PARSE
 
     /* the stream: any chunking, a cut overlong line, at most TK_PROG_MAX_EVENTS events */
     TkProgBuf b;
     memset(&b, 0, sizeof b);
-    const char *stream = "noise\n#lordos-ta step menu\n#lordos-ta check menu pass\n#lordos-ta check combo fa";
+    const char *stream = "noise\n#murrayos-ta step menu\n#murrayos-ta check menu pass\n#murrayos-ta check combo fa";
     prog_n = 0;
     for (const char *q = stream; *q; q++) tk_progress_feed(&b, q, 1, prog_cb, NULL);
     CHECK(prog_n == 2 && prog_last_kind == TK_PROG_CHECK && prog_last_check == ck("menu") && prog_last_result == TK_PASS);
@@ -725,13 +725,13 @@ static void test_progress(void) {
     /* an overlong line whose end looks like a progress line is ignored whole, the next line is read */
     char big[600];
     memset(big, 'x', 400);
-    snprintf(big + 400, sizeof big - 400, "#lordos-ta check map fail\n#lordos-ta check map pass\n");
+    snprintf(big + 400, sizeof big - 400, "#murrayos-ta check map fail\n#murrayos-ta check map pass\n");
     tk_progress_feed(&b, big, strlen(big), prog_cb, NULL);
     CHECK(prog_n == 4 && prog_last_check == ck("map") && prog_last_result == TK_PASS);
     /* a flood: only TK_PROG_MAX_EVENTS events */
     memset(&b, 0, sizeof b);
     prog_n = 0;
-    for (int i = 0; i < TK_PROG_MAX_EVENTS + 300; i++) tk_progress_feed(&b, "#lordos-ta step map\n", 20, prog_cb, NULL);
+    for (int i = 0; i < TK_PROG_MAX_EVENTS + 300; i++) tk_progress_feed(&b, "#murrayos-ta step map\n", 20, prog_cb, NULL);
     CHECK(prog_n == TK_PROG_MAX_EVENTS);
     /* a 1 MiB line with no newline: nothing, and the buffer stays bounded */
     memset(&b, 0, sizeof b);
@@ -750,10 +750,10 @@ static void put_show_harness(const char *name, const char *toolkit, const char *
     size_t k = (size_t)snprintf(out, sizeof out, "[ \"$1\" = --show ] || exit 7\n");
     for (int i = 0; i < TK_CHECKS; i++) {
         const char *id = tk_check_id(i), *res = results[i] == 'f' ? "fail" : results[i] == 's' ? "skip" : "pass";
-        k += (size_t)snprintf(out + k, sizeof out - k, "echo '#lordos-ta step %s'\necho '#lordos-ta check %s %s'\n", id, id, res);
+        k += (size_t)snprintf(out + k, sizeof out - k, "echo '#murrayos-ta step %s'\necho '#murrayos-ta check %s %s'\n", id, id, res);
         if (i == 3) k += (size_t)snprintf(out + k, sizeof out - k,
-            "echo '#lordos-ta check %s fail; rm -rf ~'\nprintf '\\033[2J#lordos-ta check %s fail\\n'\necho '#lordos-ta step global.wl_shm'\n"
-            "head -c 300 /dev/zero | tr '\\0' 'x'; echo '#lordos-ta check %s fail'\n", id, id, id);
+            "echo '#murrayos-ta check %s fail; rm -rf ~'\nprintf '\\033[2J#murrayos-ta check %s fail\\n'\necho '#murrayos-ta step global.wl_shm'\n"
+            "head -c 300 /dev/zero | tr '\\0' 'x'; echo '#murrayos-ta check %s fail'\n", id, id, id);
         if (results[i] != 'p') {
             size_t o = strlen(over);
             snprintf(over + o, sizeof over - o, " %s=%s", id, results[i] == 'f' ? "false" : "null");
@@ -973,7 +973,7 @@ static void test_last(void) {
 
     /* hand-edited files: each one is refused as a whole, and none of its text comes out */
     struct { const char *from, *to; } bad[] = {
-        { "\"tool\":\"lordos-testbench\"", "\"tool\":\"other\"" },
+        { "\"tool\":\"murrayos-testbench\"", "\"tool\":\"other\"" },
         { "\"id\":\"qt6-xcb\"", "\"id\":\"/home/alice\"" },
         { "\"version\":\"4.18.6\"", "\"version\":\"4.18;rm -rf ~\"" },
         { "\"status\":\"not-installed\"", "\"status\":\"Alice's laptop\"" },

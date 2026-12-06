@@ -65,7 +65,7 @@ try {
   const out = await esbuild.build({
     entryPoints: [path.join(here, scene)], bundle: true, write: false, format: 'esm',
     platform: 'node', target: 'es2022', nodePaths, logLevel: 'error', jsx: 'automatic',
-    alias: { '@lordos/runtime': path.join(root, 'runtime', 'index.js'), '@lordos/sdk': path.join(root, 'sdk', 'index.js') },
+    alias: { '@murrayos/runtime': path.join(root, 'runtime', 'index.js'), '@murrayos/sdk': path.join(root, 'sdk', 'index.js') },
     define: { 'process.env.NODE_ENV': '"production"' },
     banner: { js: MOCK },
   });

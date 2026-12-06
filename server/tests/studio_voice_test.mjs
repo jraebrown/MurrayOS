@@ -1,5 +1,5 @@
-// studio_voice_test.mjs — LordOS Studio's Noise Reduction drop-in (E-S6; docs/CAMERA-STUDIO-PLAN.md 7):
-// tools/iso/rootfs/usr/share/pipewire/pipewire.conf.d/lordos-voice.conf, parsed here the way PipeWire reads its
+// studio_voice_test.mjs — MurrayOS Studio's Noise Reduction drop-in (E-S6; docs/CAMERA-STUDIO-PLAN.md 7):
+// tools/iso/rootfs/usr/share/pipewire/pipewire.conf.d/murrayos-voice.conf, parsed here the way PipeWire reads its
 // configuration (SPA JSON: '=' or ':', bare words, '#' comments, no commas needed). It never touches this machine's
 // PipeWire: no daemon is started, nothing is loaded. Checks: one module, PipeWire's own echo-cancel with WebRTC, the
 // processing D8 chose (no echo reference fed), the node names that sdk/studiomodel.js (Mic Mode, the sound lists) and
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { VOICE_SOURCE, VOICE_CAPTURE, VOICE_INTERNAL_SINKS, VOICE_INTERNAL_STREAMS } from '../../sdk/studiomodel.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const CONF = path.join(root, 'tools/iso/rootfs/usr/share/pipewire/pipewire.conf.d/lordos-voice.conf');
+const CONF = path.join(root, 'tools/iso/rootfs/usr/share/pipewire/pipewire.conf.d/murrayos-voice.conf');
 
 // SPA JSON, strict enough for a static file of ours: objects, arrays, strings, bare words, numbers, booleans
 export function parseSpa(text) {
@@ -117,7 +117,7 @@ t('the names Mic Mode, the sound lists and the capture indicator rely on', () =>
 
 t('the package installs it in PipeWire\'s own drop-in folder', () => {
   const mk = fs.readFileSync(path.join(root, 'tools/iso/mkdeb.sh'), 'utf8');
-  assert.ok(mk.includes('tools/iso/rootfs/usr/share/pipewire/pipewire.conf.d/lordos-voice.conf "$PKG/usr/share/pipewire/pipewire.conf.d/lordos-voice.conf"'));
+  assert.ok(mk.includes('tools/iso/rootfs/usr/share/pipewire/pipewire.conf.d/murrayos-voice.conf "$PKG/usr/share/pipewire/pipewire.conf.d/murrayos-voice.conf"'));
 });
 
 t('the parser itself', () => {

@@ -7,7 +7,7 @@
 set -eu
 export LC_ALL=C.UTF-8 DEBIAN_FRONTEND=noninteractive PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 die() { echo "librice-chroot: $*" >&2; exit 1; }
-DEBEMAIL_LORDOS="LordOS <lord.basex@gmail.com>"
+DEBEMAIL_MURRAYOS="MurrayOS <lord.basex@gmail.com>"
 # the release date of librice 0.4.3 (its tag), the tarballs' and the changelog's fixed time
 EPOCH=1778457600
 
@@ -73,7 +73,7 @@ for path, rel in crates:
 seen |= {"MIT", "Apache-2.0"}
 out = ["Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/\nUpstream-Name: librice\n"
        "Source: https://github.com/ystreet/librice\nComment: The crates in vendor/ are the ones upstream's Cargo.lock pins,\n"
-       " fetched by cargo vendor at those versions and checksums (tools/pkg/build-librice.sh in the LordOS\n"
+       " fetched by cargo vendor at those versions and checksums (tools/pkg/build-librice.sh in the MurrayOS\n"
        " repository); the license of each comes from its own Cargo.toml.\n",
        "Files: *\nCopyright: 2020-2026 Matthew Waters <matthew@centricular.com>\nLicense: MIT or Apache-2.0\n",
        "Files: debian/*\nCopyright: 2026 LordOS\nLicense: MIT or Apache-2.0\n"] + stanzas
@@ -130,8 +130,8 @@ cmd_build() {
     cp /build/in/copyright "librice-$up/debian/copyright"
     cd "librice-$up"
     date=$(TZ=UTC date -R -d "@$EPOCH")
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --create --package librice --newversion "$newver" --distribution trixie --force-distribution \
-        "librice $up for LordOS (Debian 13): rice-proto and rice-io as C libraries, for WPE WebKit's WebRTC (docs/WPEWEBKIT.md in the LordOS repository)."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --create --package librice --newversion "$newver" --distribution trixie --force-distribution \
+        "librice $up for MurrayOS (Debian 13): rice-proto and rice-io as C libraries, for WPE WebKit's WebRTC (docs/WPEWEBKIT.md in the MurrayOS repository)."
     sed -i "0,/^ -- /s/^\( -- .*>  \).*$/\1$date/" debian/changelog
     mk-build-deps --install --remove --tool 'apt-get -y --no-install-recommends' debian/control
     rm -f librice-build-deps_*

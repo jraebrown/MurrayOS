@@ -120,16 +120,16 @@ char *compose_message(Account *a, const JVal *m, int *fds, int nfds, size_t *ole
     /* threading headers: ids only (no line breaks smuggled in) */
     if (irt && *irt && !strpbrk(irt, "\r\n")) jb_printf(&b, "In-Reply-To: %.*s\r\n", 998, irt);
     if (refs && *refs && !strpbrk(refs, "\r\n")) jb_printf(&b, "References: %.*s\r\n", 3000, refs);
-    jb_raw(&b, "MIME-Version: 1.0\r\nX-Mailer: LordOS Mail\r\n");
+    jb_raw(&b, "MIME-Version: 1.0\r\nX-Mailer: MurrayOS Mail\r\n");
     const char *text = json_str(m, "text"), *html = json_str(m, "html");
     const char *ics = json_str(m, "calendar"), *icsm = json_str(m, "calendarMethod");
     const JVal *atts = json_get(m, "attachments");
     int natt = nfds;
     char bm[48], ba[48];
     rand_hex(rnd, 12);
-    SNPF(bm, sizeof bm, "=_lordos_m_%s", rnd);
+    SNPF(bm, sizeof bm, "=_murrayos_m_%s", rnd);
     rand_hex(rnd, 12);
-    SNPF(ba, sizeof ba, "=_lordos_a_%s", rnd);
+    SNPF(ba, sizeof ba, "=_murrayos_a_%s", rnd);
     int mixed = natt > 0;
     int alt = (html && *html) || (ics && *ics);
     if (mixed) jb_printf(&b, "Content-Type: multipart/mixed; boundary=\"%s\"\r\n\r\nThis is a multi-part message in MIME format.\r\n--%s\r\n", bm, bm);
@@ -245,9 +245,9 @@ int smtp_send(Account *a, const char *from, const char **rcpt, int nrcpt, const 
     if (!c) { free(pw); snprintf(err, ecap, "%s", why); return -1; }
     int r = -1;
     if (smtp_reply(c, text, sizeof text, NULL, 0) != 220) { snprintf(err, ecap, "greeting: %s", text); goto out; }
-    if (smtp_cmd(c, text, sizeof text, "EHLO %s", "lordos") != 250) { snprintf(err, ecap, "EHLO: %s", text); goto out; }
+    if (smtp_cmd(c, text, sizeof text, "EHLO %s", "murrayos") != 250) { snprintf(err, ecap, "EHLO: %s", text); goto out; }
     /* EHLO again to read the capabilities (the first reply already went by) */
-    conn_printf(c, "EHLO lordos\r\n");
+    conn_printf(c, "EHLO murrayos\r\n");
     if (smtp_reply(c, text, sizeof text, caps, sizeof caps) != 250) { snprintf(err, ecap, "EHLO: %s", text); goto out; }
     if (s.sec == SEC_STARTTLS) {
         if (!strcasestr(caps, "STARTTLS")) { snprintf(err, ecap, "no-starttls"); goto out; }
@@ -268,7 +268,7 @@ int smtp_send(Account *a, const char *from, const char **rcpt, int nrcpt, const 
             }
             goto out;
         }
-        conn_printf(c, "EHLO lordos\r\n");
+        conn_printf(c, "EHLO murrayos\r\n");
         if (smtp_reply(c, text, sizeof text, caps, sizeof caps) != 250) { snprintf(err, ecap, "EHLO: %s", text); goto out; }
     }
     if (oauth) {

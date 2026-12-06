@@ -4,7 +4,7 @@
 import {
   View, Text, Button, Segmented, ScrollView, SidebarItem, Toolbar, ToolbarSpacer, Hairline, SearchField, EmptyState, useTheme, clipboard, emoji,
   EmojiGrid, EmojiToneBar, typeScale, t as tr, useSidebar, SidebarToggle, SidebarOverlay, SkinRegion, useSkinned, commandBar, pickCommand, listPane, pickItem,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useMemo, useState } from 'react';
 
 export function Icon({ size: s }) {

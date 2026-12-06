@@ -205,7 +205,7 @@ int main(void) {
     pump(both, 2);
     check("lease_fd received", a->lease_fd >= 0, 1);
     check("allow once saves nothing", saved, PERM_ASK);
-    check("the leased CRTC is reserved from LordOS's heads", reserved, 0x2);
+    check("the leased CRTC is reserved from MurrayOS's heads", reserved, 0x2);
     check("the connector is withdrawn while leased", a->withdrawn, 1);
 
     /* the client ends it: revoked, offered again */

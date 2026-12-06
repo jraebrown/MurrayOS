@@ -1,5 +1,5 @@
 // firststart_model_test.mjs — the first-start desktop chooser's logic (sdk/firststartmodel.js, 0.8.9): who sees it (a new
-// account yes, someone who already used LordOS no, the live system no), the cards' random order, the state that survives
+// account yes, someone who already used MurrayOS no, the live system no), the cards' random order, the state that survives
 // the live theme switch, and Back / forward between the steps.
 //
 //   node tests/firststart_model_test.mjs        (from server/; run_suites.sh runs it when node exists)

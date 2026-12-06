@@ -1,6 +1,6 @@
 ## The short version
 
-Most firewalls think in terms of ports and addresses. LordOS's firewall thinks in terms of **apps**: you decide which of your apps may use the network, and how much of it. And because it is built into the Monitor, you can see what each app is doing before you decide.
+Most firewalls think in terms of ports and addresses. MurrayOS's firewall thinks in terms of **apps**: you decide which of your apps may use the network, and how much of it. And because it is built into the Monitor, you can see what each app is doing before you decide.
 
 [[shot:0]]
 
@@ -22,9 +22,9 @@ Picture a building with a guard at every apartment door instead of one at the st
 
 ## How it works
 
-**1. Every app has a name the kernel can see.** When you open a Linux app from the app launcher, `lord-server` asks root to place it in its own cgroup, `app-lordos-<id>.scope`. Installed `.lpk` apps get `app-lordos-lpk-<id>.scope`. These scopes are created and owned by root, so an app can't move itself to another one.
+**1. Every app has a name the kernel can see.** When you open a Linux app from the app launcher, `lord-server` asks root to place it in its own cgroup, `app-murrayos-<id>.scope`. Installed `.lpk` apps get `app-murrayos-lpk-<id>.scope`. These scopes are created and owned by root, so an app can't move itself to another one.
 
-**2. A small root service enforces the rules.** `lord-netperm` loads its eBPF programs into the cgroup of the LordOS service, which contains every session:
+**2. A small root service enforces the rules.** `lord-netperm` loads its eBPF programs into the cgroup of the MurrayOS service, which contains every session:
 
 | Kernel hook | What it checks |
 |---|---|
@@ -39,7 +39,7 @@ Each program finds which app the calling process belongs to (by the cgroup ances
 
 [[shot:4]]
 
-**3. Your rules become kernel maps.** You change rules in the session; `lord-server` saves them to `~/.config/lordos/firewall.json` and sends `lord-netperm` a single message with no data: `RELOAD`. The service then reads the file itself, strictly validated, and compiles the rules into hash and longest-prefix-match maps. The rules never travel over the socket.
+**3. Your rules become kernel maps.** You change rules in the session; `lord-server` saves them to `~/.config/murrayos/firewall.json` and sends `lord-netperm` a single message with no data: `RELOAD`. The service then reads the file itself, strictly validated, and compiles the rules into hash and longest-prefix-match maps. The rules never travel over the socket.
 
 **4. Decided at connect time, enforced on every packet.** The decision is made when a connection is opened or a port is bound: about **0.5 µs** per UDP connect on a test VM, TCP within noise. Since 0.8.3 the same decision is also applied to each packet of an app whose rules deny something, so a new rule cuts connections that are already open (see the next section). That costs about 150 ns per packet, 1.6 % of one core at 104,000 packets a second, and about 30 ns for an app without a deny rule; TCP throughput is unchanged within noise (`docs/FIREWALL.md`).
 
@@ -47,7 +47,7 @@ Each program finds which app the calling process belongs to (by the cgroup ances
 
 Since 0.8.3, turning an app's rule off, adding a deny rule for a destination or a restriction such as "no internet" doesn't only stop new connections: a video that was already playing stops too. The kernel drops the packets of the connections the new rule denies, and `lord-netperm` closes those sockets, so the app sees the connection end instead of a stall. Only what the new rule denies is cut: other destinations, the local network under "no internet", and the clients of a server the app runs keep working. Switching back to allow works again at once, and the Monitor shows the dropped bytes as "Blocked traffic".
 
-On a Raspberry Pi 5 the closing needs the LordOS kernel built with socket destroy (`6.18.57-lordos.3`); with an older one the packets are still dropped, but the app only sees the connection end at its own timeout.
+On a Raspberry Pi 5 the closing needs the MurrayOS kernel built with socket destroy (`6.18.57-murrayos.3`); with an older one the packets are still dropped, but the app only sees the connection end at its own timeout.
 
 ## Does it work per domain?
 
@@ -67,26 +67,26 @@ The same Restricted apps list can also take away the camera, the microphone, the
 
 [[diagram:restrictions]]
 
-- **LordOS's isolated apps** (`.lpk` apps, Passwords and, since 0.8.2, Mail, Calendar, Contacts and Reminders): all eight, in the broker that already mediates everything they get.
-- **Built-in apps** (the "LordOS" row): camera, microphone, screen and notifications. That row is the desktop itself, so files, USB, clipboard and Bluetooth are restricted per app instead.
-- **Linux apps opened from the app launcher:** the camera, USB, ALSA capture and framebuffer devices are refused in the kernel (`cgroup/dev`); Bluetooth sockets by a BPF LSM program; the microphone and PipeWire cameras by LordOS's PipeWire guard, live, with each client identified by its socket's credentials; notifications by LordOS's notification server, which asks the bus who is calling and drops the notification if it can't tell; and "no access to your files" starts the app, from its next launch, in its own namespaces with an empty home folder and Landlock. Screen capture: there is no capture protocol, and X11 apps (through Xwayland since 0.8.3) only see each other, never Wayland apps or LordOS's screen; since 0.8.8.8 an app may ask through LordOS's ScreenCast portal, which shares only what you pick. With "no screen capture" the portal refuses it without asking and the PipeWire guard hides every shared screen from it; the framebuffer device is denied in the kernel.
+- **MurrayOS's isolated apps** (`.lpk` apps, Passwords and, since 0.8.2, Mail, Calendar, Contacts and Reminders): all eight, in the broker that already mediates everything they get.
+- **Built-in apps** (the "MurrayOS" row): camera, microphone, screen and notifications. That row is the desktop itself, so files, USB, clipboard and Bluetooth are restricted per app instead.
+- **Linux apps opened from the app launcher:** the camera, USB, ALSA capture and framebuffer devices are refused in the kernel (`cgroup/dev`); Bluetooth sockets by a BPF LSM program; the microphone and PipeWire cameras by MurrayOS's PipeWire guard, live, with each client identified by its socket's credentials; notifications by MurrayOS's notification server, which asks the bus who is calling and drops the notification if it can't tell; and "no access to your files" starts the app, from its next launch, in its own namespaces with an empty home folder and Landlock. Screen capture: there is no capture protocol, and X11 apps (through Xwayland since 0.8.3) only see each other, never Wayland apps or MurrayOS's screen; since 0.8.8.8 an app may ask through MurrayOS's ScreenCast portal, which shares only what you pick. With "no screen capture" the portal refuses it without asking and the PipeWire guard hides every shared screen from it; the framebuffer device is denied in the kernel.
 
 ## New in 0.8.5
 
-These came with LordOS 0.8.5-beta, released on 27 October 2026.
+These came with MurrayOS 0.8.5-beta, released on 27 October 2026.
 
 - **Monitor → Network, second generation.** The app list is now a tree: each app opens into the sites and addresses it talks to, and each address into its ports, with what was sent and received, a small live meter and an allow/block switch on every destination. One button groups the view by app, domain, address, port or country and filters it by direction, protocol and rule; the search turns `app:`, `domain:`, `ip:`, `port:`, `proto:` and `country:` into chips you can combine.
 - **Ping, raw and packet sockets are shown** under the app that opened them. Raw IP and packet sockets can see or forge traffic, and the row says so, with the protocol or ethertype and the interface.
-- **LordOS's own parts get their own rows and rules.** Mail and the calendar sync, the Store and updates, printers and scanners, the Terminal (with the names of the programs you run in it) and the blocklist updates each run in a process of their own, in their own scope, so you can see and block each one separately and the kernel enforces it. Blocking the Store asks first, because security updates stop. Name resolution, time synchronization, the network service and your VPN tunnels are shown too, and are never blocked. In 0.8.7, the network search in Files gets a row of its own, and in 0.8.9 so do the weather widget, which connects only to its forecast service and only after you turn it on, and cameras and TV ("Cameras & TV"). The traffic of a mounted network share has none: the kernel's client opens its own sockets, outside any app.
-- **Blocklists.** Settings → Privacy → Blocklists offers public lists of advertising, tracker, malware and attacking sites, each with its source and licence (since 0.8.9.6.3: also NetAPI's daily phishing and scam domains and the addresses its honeypots saw attacking in the last 48 hours, CC BY 4.0, off until you turn them on). Turn one on and LordOS downloads it over HTTPS once a day, in a sandboxed downloader that only gets an already connected socket, checks every line twice and blocks those destinations for every app. A rule you write for a site always wins over a list, and an address is only blocked when every name the system resolver gave for it is listed, so a shared server isn't cut by accident.
+- **MurrayOS's own parts get their own rows and rules.** Mail and the calendar sync, the Store and updates, printers and scanners, the Terminal (with the names of the programs you run in it) and the blocklist updates each run in a process of their own, in their own scope, so you can see and block each one separately and the kernel enforces it. Blocking the Store asks first, because security updates stop. Name resolution, time synchronization, the network service and your VPN tunnels are shown too, and are never blocked. In 0.8.7, the network search in Files gets a row of its own, and in 0.8.9 so do the weather widget, which connects only to its forecast service and only after you turn it on, and cameras and TV ("Cameras & TV"). The traffic of a mounted network share has none: the kernel's client opens its own sockets, outside any app.
+- **Blocklists.** Settings → Privacy → Blocklists offers public lists of advertising, tracker, malware and attacking sites, each with its source and licence (since 0.8.9.6.3: also NetAPI's daily phishing and scam domains and the addresses its honeypots saw attacking in the last 48 hours, CC BY 4.0, off until you turn them on). Turn one on and MurrayOS downloads it over HTTPS once a day, in a sandboxed downloader that only gets an already connected socket, checks every line twice and blocks those destinations for every app. A rule you write for a site always wins over a list, and an address is only blocked when every name the system resolver gave for it is listed, so a shared server isn't cut by accident.
 - **Deny silently**, the mode above, also from a new menu bar item.
 - **Network activity in the menu bar** (optional, off by default): upload and download rates, and a panel with the last five minutes, the apps moving data now, what was recently denied, the firewall mode and the blocklists.
 
 ## The skeptical reader's questions
 
-**Does it apply to Linux apps too?** Yes. That is one of its main points: Chromium, Firefox or any app opened from the app launcher has its own scope and its own rules. Built-in LordOS apps and programs started from the Terminal count together as "LordOS"; since 0.8.5 the Terminal and LordOS's own network parts get rows of their own.
+**Does it apply to Linux apps too?** Yes. That is one of its main points: Chromium, Firefox or any app opened from the app launcher has its own scope and its own rules. Built-in MurrayOS apps and programs started from the Terminal count together as "MurrayOS"; since 0.8.5 the Terminal and MurrayOS's own network parts get rows of their own.
 
-**Can an app escape its scope?** It was tried. A Linux app can't write itself into another cgroup, because every `cgroup.procs` file in the session's tree belongs to root. It can still ask the user's systemd manager to start a new process outside the tree (`systemd-run --user`). LordOS closes that too: `lord-netperm` also attaches its programs to each user's `user@<uid>.service`, and any process there is held to the strictest union of the restrictions of that user's running restricted apps. Tested with `systemd-run --user --scope`, a transient service and `setsid`: all denied.
+**Can an app escape its scope?** It was tried. A Linux app can't write itself into another cgroup, because every `cgroup.procs` file in the session's tree belongs to root. It can still ask the user's systemd manager to start a new process outside the tree (`systemd-run --user`). MurrayOS closes that too: `lord-netperm` also attaches its programs to each user's `user@<uid>.service`, and any process there is held to the strictest union of the restrictions of that user's running restricted apps. Tested with `systemd-run --user --scope`, a transient service and `setsid`: all denied.
 
 [[shot:3]]
 
@@ -108,13 +108,13 @@ These came with LordOS 0.8.5-beta, released on 27 October 2026.
 
 ## Read the source
 
-- [server/src/netperm/np.bpf.c](https://github.com/lordbasex/LordOS/blob/main/server/src/netperm/np.bpf.c): the cgroup and LSM eBPF programs
-- [server/src/netperm/netperm.c](https://github.com/lordbasex/LordOS/blob/main/server/src/netperm/netperm.c): the root service
-- [server/src/netperm/npcompile.c](https://github.com/lordbasex/LordOS/blob/main/server/src/netperm/npcompile.c): rules into kernel maps
-- [server/src/netperm/npdns.c](https://github.com/lordbasex/LordOS/blob/main/server/src/netperm/npdns.c): names from the system resolver
-- [server/src/fw/rules.c](https://github.com/lordbasex/LordOS/blob/main/server/src/fw/rules.c): rules, precedence and the strict file reader
-- [server/src/ui/js_fw.c](https://github.com/lordbasex/LordOS/blob/main/server/src/ui/js_fw.c): `lord.fw`, the session API
-- [apps/monitor/Firewall.jsx](https://github.com/lordbasex/LordOS/blob/main/apps/monitor/Firewall.jsx) and [apps/monitor/FwRules.jsx](https://github.com/lordbasex/LordOS/blob/main/apps/monitor/FwRules.jsx): the Settings sections
-- [server/src/sec/restrict.c](https://github.com/lordbasex/LordOS/blob/main/server/src/sec/restrict.c) and [server/src/sec/pwguard.c](https://github.com/lordbasex/LordOS/blob/main/server/src/sec/pwguard.c): restrictions in the broker, and the PipeWire guard
-- [server/tests/netperm_integration.sh](https://github.com/lordbasex/LordOS/blob/main/server/tests/netperm_integration.sh): the kernel test, 18 of 18
-- [docs/FIREWALL.md](https://github.com/lordbasex/LordOS/blob/main/docs/FIREWALL.md) and [docs/MONITOR.md](https://github.com/lordbasex/LordOS/blob/main/docs/MONITOR.md)
+- [server/src/netperm/np.bpf.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/netperm/np.bpf.c): the cgroup and LSM eBPF programs
+- [server/src/netperm/netperm.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/netperm/netperm.c): the root service
+- [server/src/netperm/npcompile.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/netperm/npcompile.c): rules into kernel maps
+- [server/src/netperm/npdns.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/netperm/npdns.c): names from the system resolver
+- [server/src/fw/rules.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/fw/rules.c): rules, precedence and the strict file reader
+- [server/src/ui/js_fw.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/ui/js_fw.c): `lord.fw`, the session API
+- [apps/monitor/Firewall.jsx](https://github.com/jraebrown/MurrayOS/blob/main/apps/monitor/Firewall.jsx) and [apps/monitor/FwRules.jsx](https://github.com/jraebrown/MurrayOS/blob/main/apps/monitor/FwRules.jsx): the Settings sections
+- [server/src/sec/restrict.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/sec/restrict.c) and [server/src/sec/pwguard.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/sec/pwguard.c): restrictions in the broker, and the PipeWire guard
+- [server/tests/netperm_integration.sh](https://github.com/jraebrown/MurrayOS/blob/main/server/tests/netperm_integration.sh): the kernel test, 18 of 18
+- [docs/FIREWALL.md](https://github.com/jraebrown/MurrayOS/blob/main/docs/FIREWALL.md) and [docs/MONITOR.md](https://github.com/jraebrown/MurrayOS/blob/main/docs/MONITOR.md)

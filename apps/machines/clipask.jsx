@@ -2,7 +2,7 @@
 // picture that asks before this computer's clipboard goes into the machine, or before what the machine copied comes to
 // this computer, with a one-line preview. The machine's window shows it, and in apps mode the guest window in front.
 // Keys: Esc says no; Enter says yes only on the focused button (Tab reaches them); nothing goes to the guest meanwhile.
-import { View, Text, addListener, t as tr } from '@lordos/sdk';
+import { View, Text, addListener, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { clipPreviewLine } from './model.js';
 

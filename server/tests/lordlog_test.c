@@ -1,4 +1,4 @@
-/* lordlog_test.c — LordOS's log files (src/lordlog.c): names, the folder a user's logs go to, the
+/* lordlog_test.c — MurrayOS's log files (src/lordlog.c): names, the folder a user's logs go to, the
  * root side's folder against symlink tricks, the cap, rotation, the line format and the stamping
  * child end to end. Everything in a temporary folder; runs as any user. */
 #ifndef _GNU_SOURCE
@@ -96,7 +96,7 @@ static void test_prepare(void) {
     uid_t me = geteuid();
     gid_t g = getegid();
     char root[PATH_MAX], p[PATH_MAX * 2], q[PATH_MAX * 3];
-    snprintf(root, sizeof root, "%s/var-log-lordos", T);
+    snprintf(root, sizeof root, "%s/var-log-murrayos", T);
     /* made from nothing: root 0755, users 0711, the user's 0700 */
     CHECK(lordlog_prepare_user_at(root, "alex", me, g, me) == 0, "first time: %s", strerror(errno));
     snprintf(p, sizeof p, "%s/users", root);
@@ -175,9 +175,9 @@ static void test_user_dir(void) {
     snprintf(root, sizeof root, "%s/ud-root", T);
     snprintf(home, sizeof home, "%s/ud-home", T);
     mkdir(home, 0700);
-    /* no /var/log/lordos: ~/.cache/lordos, made */
+    /* no /var/log/murrayos: ~/.cache/murrayos, made */
     CHECK(lordlog_user_dir_at(root, "alex", me, home, out, sizeof out) == 0, "fallback");
-    snprintf(want, sizeof want, "%s/.cache/lordos", home);
+    snprintf(want, sizeof want, "%s/.cache/murrayos", home);
     CHECK(!strcmp(out, want) && mode_of(want) == 0700, "fallback path %s", out);
     /* prepared: there */
     CHECK(lordlog_prepare_user_at(root, "alex", me, getgid(), me) == 0, "prepare");
@@ -341,7 +341,7 @@ static void session_once(const char *home, const char *a, const char *b, int flo
         setenv("HOME", home, 1);
         char root[PATH_MAX];
         snprintf(root, sizeof root, "%s/no-such-root", T);
-        lordlog_root = root;                        /* never the machine's real /var/log/lordos */
+        lordlog_root = root;                        /* never the machine's real /var/log/murrayos */
         if (lordlog_session_start()) _exit(2);
         fprintf(stderr, "lord-server: %s\n", a);
         fprintf(stderr, "js: TypeError: %s\n    at f (theme.js:1)\n", b);
@@ -377,8 +377,8 @@ static void test_session(void) {
     char home[PATH_MAX], comp[PATH_MAX * 2], shell[PATH_MAX * 2], comp1[PATH_MAX * 2 + 8], app[PATH_MAX * 2];
     snprintf(home, sizeof home, "%s/s-home", T);
     mkdir(home, 0700);
-    snprintf(comp, sizeof comp, "%s/.cache/lordos/compositor.log", home);
-    snprintf(shell, sizeof shell, "%s/.cache/lordos/shell.log", home);
+    snprintf(comp, sizeof comp, "%s/.cache/murrayos/compositor.log", home);
+    snprintf(shell, sizeof shell, "%s/.cache/murrayos/shell.log", home);
     snprintf(comp1, sizeof comp1, "%s.prev", comp);
     session_once(home, "first session", "one", 0);
     CHECK(wait_for(comp, "no newline at the end"), "first written");
@@ -417,16 +417,16 @@ static void test_session(void) {
         snprintf(root, sizeof root, "%s/no-such-root", T);
         lordlog_root = root;
         char p[PATH_MAX];
-        int ok = !lordlog_path("apps", "../evil app", p, sizeof p) && strstr(p, "/.cache/lordos/apps/_._evil_app.log") &&
-                 !lordlog_path("web", "gmail-default", p, sizeof p) && strstr(p, "/.cache/lordos/web/gmail-default.log") &&
-                 !lordlog_path(NULL, "xwayland", p, sizeof p) && strstr(p, "/.cache/lordos/xwayland.log") &&
+        int ok = !lordlog_path("apps", "../evil app", p, sizeof p) && strstr(p, "/.cache/murrayos/apps/_._evil_app.log") &&
+                 !lordlog_path("web", "gmail-default", p, sizeof p) && strstr(p, "/.cache/murrayos/web/gmail-default.log") &&
+                 !lordlog_path(NULL, "xwayland", p, sizeof p) && strstr(p, "/.cache/murrayos/xwayland.log") &&
                  lordlog_path("../x", "a", p, sizeof p) && !lordlog_dir_is_system();
         _exit(ok ? 0 : 1);
     }
     int st = 0;
     waitpid(pid, &st, 0);
     CHECK(WIFEXITED(st) && !WEXITSTATUS(st), "lordlog_path");
-    snprintf(app, sizeof app, "%s/.cache/lordos/apps", home);
+    snprintf(app, sizeof app, "%s/.cache/murrayos/apps", home);
     CHECK(mode_of(app) == 0700, "apps/ 0700: %o", mode_of(app));
 }
 
@@ -435,7 +435,7 @@ static void test_app(void) {
     char home[PATH_MAX], log[PATH_MAX * 2], old[PATH_MAX * 2 + 8];
     snprintf(home, sizeof home, "%s/app-home", T);
     mkdir(home, 0700);
-    snprintf(log, sizeof log, "%s/.cache/lordos/apps/t.app.log", home);
+    snprintf(log, sizeof log, "%s/.cache/murrayos/apps/t.app.log", home);
     snprintf(old, sizeof old, "%s.old", log);
     fflush(stdout);
     pid_t pid = fork();
@@ -476,7 +476,7 @@ static void test_stamp(void) {
     char home[PATH_MAX], log[PATH_MAX * 2];
     snprintf(home, sizeof home, "%s/web-home", T);
     mkdir(home, 0700);
-    snprintf(log, sizeof log, "%s/.cache/lordos/web/whatsapp-personal.log", home);
+    snprintf(log, sizeof log, "%s/.cache/murrayos/web/whatsapp-personal.log", home);
     fflush(stdout);
     pid_t pid = fork();
     if (pid == 0) {

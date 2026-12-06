@@ -1,6 +1,6 @@
 {
   "title": "Наборы инструментов Linux на этом рабочем столе",
-  "usage": "Использование: lordos-testbench --toolkits [--show] [--json] [--wait] [--only COMBINATION,...]",
+  "usage": "Использование: murrayos-testbench --toolkits [--show] [--json] [--wait] [--only COMBINATION,...]",
   "badOnly": "Неизвестная комбинация: {id}. Известные: {list}",
   "running": "Проверка {combo}...",
   "col.combo": "Комбинация",
@@ -10,7 +10,7 @@
   "none": "нет",
   "status.notInstalled": "не установлено",
   "status.noDisplay": "нет экрана для проверки",
-  "status.noHarness": "нет тестовой программы: переустановите пакет lordos",
+  "status.noHarness": "нет тестовой программы: переустановите пакет murrayos",
   "status.notRun": "не запускалось",
   "fatal.timeout": "не завершилось за 8 с",
   "fatal.crash": "аварийно завершилось (сигнал {signal})",
@@ -25,8 +25,8 @@
   "noneRan": "Ни одна комбинация не запустилась. Набор проверяется, только если его привязки Python уже установлены (python3-gi, python3-pyqt5, python3-pyqt6).",
   "recommend": "Приложения {toolkit} здесь лучше работают в X11 ({wayland} % в Wayland, {x11} % в X11): запускайте их с {env}.",
   "matrix": "Глобальные объекты Wayland, привязанные каждым набором (версия; ! ошибка протокола; - не привязан):",
-  "saved": "Сохранено для lordos-issue: {path}",
-  "notSaved": "Не удалось сохранить результат в ~/.cache/lordos.",
-  "root": "Проверка тулкитов не запускается от root: выполните lordos-testbench --toolkits от своего пользователя в терминале LordOS.",
+  "saved": "Сохранено для murrayos-issue: {path}",
+  "notSaved": "Не удалось сохранить результат в ~/.cache/murrayos.",
+  "root": "Проверка тулкитов не запускается от root: выполните murrayos-testbench --toolkits от своего пользователя в терминале MurrayOS.",
   "pressEnter": "Нажмите Enter, чтобы закрыть."
 }

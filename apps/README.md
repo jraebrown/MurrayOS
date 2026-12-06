@@ -1,4 +1,4 @@
-# LordOS apps
+# MurrayOS apps
 
 Each app is a folder `apps/<id>/` with two files. Apps don't depend on the theme: any theme shows
 them with its own colors (via `useTheme()`).
@@ -25,9 +25,9 @@ apps/quicknotes/
 
 `version` is required: the app's own version, in semver (`major.minor.patch`, optionally with a
 `-beta.1` or `~rc1` suffix). The build refuses an app without one (`tools/build-theme.mjs`), and the
-Store shows it next to the app (Installed: "LordOS app · 0.8.5"). The native apps started at `0.8.5`,
-the LordOS version they first shipped in; from then on an app's version changes when the app changes,
-apart from LordOS's, so the apps can later live in repositories of their own. An app added later starts
+Store shows it next to the app (Installed: "MurrayOS app · 0.8.5"). The native apps started at `0.8.5`,
+the MurrayOS version they first shipped in; from then on an app's version changes when the app changes,
+apart from MurrayOS's, so the apps can later live in repositories of their own. An app added later starts
 at the release it first ships in (`cleaner` and `remote-desk`, 0.8.7). A release package refuses an app whose files
 changed since the previous release while its version stayed the same (`node tools/app-versions.mjs`, run by
 `tools/iso/mkdeb.sh` for a release; `--bump` raises the patch number of each one).
@@ -36,13 +36,13 @@ Optional fields: `"transparent": true` (the theme paints no background under the
 app draws its own, e.g. the Terminal with transparency) and `"minSize": [width, height]`.
 
 An app built into the theme may also export `available()` from its `index.jsx`: where it returns false the app is
-left out of every launcher, start menu and search (`sdk/windows.js` `listApps`). LordOS Studio (`apps/studio`) uses it
+left out of every launcher, start menu and search (`sdk/windows.js` `listApps`). MurrayOS Studio (`apps/studio`) uses it
 to show only where `lord-studio` is installed.
 
 **index.jsx**
 
 ```jsx
-import { View, Text, useTheme, TextInput } from '@lordos/sdk';
+import { View, Text, useTheme, TextInput } from '@murrayos/sdk';
 import { useState } from 'react';
 
 export function Icon({ size }) {          // icon for the dock, app launcher, taskbar
@@ -67,7 +67,7 @@ export default function QuickNotes() {    // the window's content
 themes, it is packaged as an `.lpk` with `node tools/lpk.mjs <folder>` and installed from the
 Store (see `docs/NATIVE-APPS.md`).
 
-## Available API (`@lordos/sdk`)
+## Available API (`@murrayos/sdk`)
 
 | Area | API |
 |---|---|
@@ -79,13 +79,13 @@ Store (see `docs/NATIVE-APPS.md`).
 | Language | `t('namespace.key', vars)`, `useLocale()`, `appName(app)`, `formatDate`, `formatTime`, `formatNumber`, `languages()`, `setLanguage(id)`, `direction()`, `textDirection(text)` — see `docs/LANGUAGES.md` |
 | Input methods | `TextInput` already uses them; for a custom field, `ime.attach(token, caret)` / `ime.detach(token)` and `useIme()` (the on-screen keyboard also learns about the field and its caret from these) |
 | Administration | `admin.run('locale-gen' \| 'system-locale' \| 'timezone' \| 'langpack', arg, onLog)` → promise; `admin.busy` (progress) |
-| Files | `useDirectory(path)`, `fs.list`, `fs.read(path, { binary })` (max. 8 MB), `fs.write(path, text \| ArrayBuffer)` (atomic, max. 32 MB), `fs.mkdir`, `fs.rename`, `fs.copy`/`fs.move` (in the background: `fs.jobs()`), `fs.trash`/`trashList`/`restore`/`removeFromTrash`/`emptyTrash` (freedesktop Trash), `fs.stat`, `fs.du`, `fs.free`, `fs.search`, `fs.recent`, `fs.volumes`, `fs.join`, `fs.parent`, `fs.basename` — only in the home folder and on the user's mounted disks (`/media/$USER`, `/run/media/$USER`); writing to `~/.local/share/applications`, `~/.config/autostart`, `~/.local/share/lordos/apps` or the settings is not allowed, and deleting is only possible inside the Trash (see `docs/FILES.md`) |
+| Files | `useDirectory(path)`, `fs.list`, `fs.read(path, { binary })` (max. 8 MB), `fs.write(path, text \| ArrayBuffer)` (atomic, max. 32 MB), `fs.mkdir`, `fs.rename`, `fs.copy`/`fs.move` (in the background: `fs.jobs()`), `fs.trash`/`trashList`/`restore`/`removeFromTrash`/`emptyTrash` (freedesktop Trash), `fs.stat`, `fs.du`, `fs.free`, `fs.search`, `fs.recent`, `fs.volumes`, `fs.join`, `fs.parent`, `fs.basename` — only in the home folder and on the user's mounted disks (`/media/$USER`, `/run/media/$USER`); writing to `~/.local/share/applications`, `~/.config/autostart`, `~/.local/share/murrayos/apps` or the settings is not allowed, and deleting is only possible inside the Trash (see `docs/FILES.md`) |
 | Fonts | `lord.fonts.list({ rescan })` → `{ family, style, ps, weight, italic, mono, color }` of the installed fonts |
 | Touchpad | `onWheel` with `e.precise`, `e.deltaX/deltaY` in pixels and `e.phase` (`'momentum'` = inertia); `onPinch({ scale, rotation, x, y, phase })`; `onSwipe({ dx, dy, fingers, phase, system })`; `useTrackpads()`, `trackpad.config()/set(changes)`, `registerGestureActions({ up, down, left, right })` (themes) — see `docs/TRACKPAD.md` |
 | System | `useSystemInfo()`, `useCpuUsage()`, `useServerStats()`, `formatBytes`, `formatDuration` |
-| Settings | `useSettings()` → `[settings, update]`, stored in `~/.config/lordos/settings.json` |
+| Settings | `useSettings()` → `[settings, update]`, stored in `~/.config/murrayos/settings.json` |
 | Session | `session.quit()`, `themes.list()`, `themes.use(id)` |
-| Apps | `useLauncherApps({ all })` (LordOS, packages and Linux apps; deactivated built-in apps only with `all`, marked `off`), `launchApp(id)`, `packages.*`, `windowIcon(w)` — see `docs/NATIVE-APPS.md`; `isAppOff(id)`, `useAppsOff()`, `deactivateApp(id)`/`activateApp(id)`, `DEACTIVATABLE`/`CORE_APPS` (Store → Installed, see `docs/PACKAGES.md`, "Store → Installed") |
+| Apps | `useLauncherApps({ all })` (MurrayOS, packages and Linux apps; deactivated built-in apps only with `all`, marked `off`), `launchApp(id)`, `packages.*`, `windowIcon(w)` — see `docs/NATIVE-APPS.md`; `isAppOff(id)`, `useAppsOff()`, `deactivateApp(id)`/`activateApp(id)`, `DEACTIVATABLE`/`CORE_APPS` (Store → Installed, see `docs/PACKAGES.md`, "Store → Installed") |
 | Clipboard | `clipboard.get/set(text, { secure })/use/pin/remove/clear`, `clipboardHistory` and `clipboardKind` (saved history; ❖V and ❖⇧V panels) — see `docs/SPOTLIGHT.md` |
 | Search | `spotlight.open/close/toggle` (❖Space; `open(display)` and `toggle(display)` open it on that display); `spotlightCalc(text)` and `spotlightConvert(text)` |
 | Sound | `useSound()`, `sound.setVolume/setMute/setDefault/setPort/move/meter/play`, `defaultSink(s)`, `microphones(s)` — see `docs/SOUND.md` |

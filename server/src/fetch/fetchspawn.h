@@ -1,6 +1,6 @@
 /* fetchspawn.h — starting and stopping lord-fetch for one of lord-server's workers (the weather widget's, wxsvc.c, and
  * the Store's rankings, fhsvc.c): a fixed path, owned by root or lord-server's user and not writable by others, no
- * arguments, LANG only (and LORDOS_SESSIOND when lord-server has it), the channel on fd 3. */
+ * arguments, LANG only (and MURRAYOS_SESSIOND when lord-server has it), the channel on fd 3. */
 #ifndef LORD_FETCH_SPAWN_H
 #define LORD_FETCH_SPAWN_H
 

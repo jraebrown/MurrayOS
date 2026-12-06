@@ -5,7 +5,7 @@
 // for all the bars, the setting turned off, a monitor unplugged, and a clock panel opening under the clock on the
 // display it was clicked on. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { MenuBars } from '../../themes/default/components/MenuBar.jsx';
 import { NotificationCenter } from '../../themes/default/components/NotificationCenter.jsx';
@@ -65,15 +65,15 @@ rt.render(h(Scene));
 await flush();
 
 const colorOf = (id) => (styles.get(id) || {}).color;
-const lit = () => textNodes('LordOS').map((id) => colorOf(id) === colorOf(textNodes('⌕')[0]));
+const lit = () => textNodes('MurrayOS').map((id) => colorOf(id) === colorOf(textNodes('⌕')[0]));
 check('a bar on each of the three displays', textNodes('⌕').length, 3);
-check('the app\'s name on each bar', textNodes('LordOS').length, 3);
+check('the app\'s name on each bar', textNodes('MurrayOS').length, 3);
 check('lit only on the focused window\'s display (the right one)', lit(), [false, false, true]);
-check('the dimmed color is a different one', colorOf(textNodes('LordOS')[0]) !== colorOf(textNodes('LordOS')[2]), true);
+check('the dimmed color is a different one', colorOf(textNodes('MurrayOS')[0]) !== colorOf(textNodes('MurrayOS')[2]), true);
 const timers3 = live.size;
 
 // a click on the left bar's dimmed app name lights that bar (and opens the menu there)
-await click(textNodes('LordOS')[0]);
+await click(textNodes('MurrayOS')[0]);
 check('a click on a dimmed bar lights it', lit(), [true, false, false]);
 // the focused window moves to the main display: the pin is stale, the main bar is lit
 props.focusRect = { x: 2000, y: 40, w: 900, h: 700 };
@@ -103,9 +103,9 @@ await move(titleItem('shell.menu.help', 1));
 await click(titleItem('shell.menu.help', 1));
 await move(titleItem('shell.menu.window', 1));
 check('hover onto Window while Help is open opens Window', shownKey('shell.window.minimize'), true);
-await move(titleItem('LordOS', 1));
+await move(titleItem('MurrayOS', 1));
 check('and onto the app\'s menu, which replaces it', [shownKey('shell.window.minimize'), shownKey('shell.menu.about')], [false, true]);
-await click(titleItem('LordOS', 1));
+await click(titleItem('MurrayOS', 1));
 await move(titleItem('shell.menu.help', 1));
 check('a click on the open title still closes it', shownKey('shell.menu.about'), false);
 await move(titleItem('shell.menu.window', 1));

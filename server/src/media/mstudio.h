@@ -1,14 +1,14 @@
-/* mstudio.h — LordOS Studio from lord-server (docs/CAMERA-STUDIO-PLAN.md; AGENTS.md, lord-studio and lord.studio).
+/* mstudio.h — MurrayOS Studio from lord-server (docs/CAMERA-STUDIO-PLAN.md; AGENTS.md, lord-studio and lord.studio).
  *
- * "LordOS Studio" is one more camera in lord.media.cameras() (device "studio") for LordOS's own apps, isolated .lpk
- * apps (BOP_CAMERA) and packaged apps' companions, and (phase 2, with the optional lordos-studio-camera package) a
- * V4L2 device for every Linux app: the v4l2loopback device /dev/video50, "LordOS Studio".
+ * "MurrayOS Studio" is one more camera in lord.media.cameras() (device "studio") for MurrayOS's own apps, isolated .lpk
+ * apps (BOP_CAMERA) and packaged apps' companions, and (phase 2, with the optional murrayos-studio-camera package) a
+ * V4L2 device for every Linux app: the v4l2loopback device /dev/video50, "MurrayOS Studio".
  *
  * With that device, one lord-studio per session (the hub) is its only writer: the idle card with the real camera
  * closed while nobody reads, the camera with the effects while somebody does (v4l2loopback's client-usage event), the
- * off card when the person turned LordOS Studio off while an app still reads. LordOS's own apps then read the same
+ * off card when the person turned MurrayOS Studio off while an app still reads. MurrayOS's own apps then read the same
  * device through lord-media like any camera, so the camera is opened once and the effects run once. Without the
- * device (the package isn't installed), each LordOS Studio source starts its own lord-studio on the real camera
+ * device (the package isn't installed), each MurrayOS Studio source starts its own lord-studio on the real camera
  * (phase 1). The camera permission is checked exactly as for a device, by the caller. lord-server opens every file:
  * the real camera, the loopback, the render node, the segmenter's model (size and SHA-256 checked against models.h
  * first) and the background picture; the helpers get fds and numbers only. */
@@ -21,18 +21,18 @@
 
 #define STUDIO_DEVICE "studio"
 
-/* MediaSrc.studio: what kind of LordOS Studio source it is */
+/* MediaSrc.studio: what kind of MurrayOS Studio source it is */
 enum { STUDIO_SRC_OWN = 1,      /* phase 1: its own lord-studio on the real camera */
        STUDIO_SRC_HUB = 2,      /* the session's lord-studio that writes the loopback (one at most) */
-       STUDIO_SRC_LOOP = 3 };   /* a LordOS app reading the loopback through lord-media */
+       STUDIO_SRC_LOOP = 3 };   /* a MurrayOS app reading the loopback through lord-media */
 
 /* lord-studio and the model are there (checked once; the model's hash at the first open) */
 int  mstudio_available(void);
 /* lord.media.cameras()' entry, appended to json (empty when unavailable or no real camera): ',{"device":"studio",…}' */
 void mstudio_camera_entry(char *json, size_t n, int first);
-/* the "LordOS Studio" loopback device itself (its card): never listed as a real camera */
+/* the "MurrayOS Studio" loopback device itself (its card): never listed as a real camera */
 int  mstudio_is_loopback_card(const char *card);
-/* A LordOS Studio source for an app (the permission already checked): through the loopback when the hub runs,
+/* A MurrayOS Studio source for an app (the permission already checked): through the loopback when the hub runs,
  * else its own lord-studio on the real camera. Sets s->sock, s->pid and s->studio. 0 ok, -1 with code (camera.openFailed,
  * media.noHelper, studio.noCamera, studio.unavailable). src: a MediaSrc (media_int.h) just made by media_src_new. */
 int  mstudio_open(void *src, int w, int h, const char **code);
@@ -48,7 +48,7 @@ typedef struct {
 } MStudioSet;
 int  mstudio_set(const MStudioSet *c);
 /* the background (picture or video): "asset:wallpapers/…", "asset:studio/backgrounds/…", a catalog download in
- * /var/lib/lordos/studio or a path inside lord.fs's roots; NULL or "" clears it. 0 ok, -1 refused */
+ * /var/lib/murrayos/studio or a path inside lord.fs's roots; NULL or "" clears it. 0 ok, -1 refused */
 int  mstudio_set_background(const char *path);
 /* status JSON for lord.studio.status() */
 void mstudio_status(char *json, size_t n);

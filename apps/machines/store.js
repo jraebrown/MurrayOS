@@ -1,16 +1,16 @@
 // store.js — where Machines keeps the person's profiles, systems and downloaded logos (docs/VIRTUALIZATION.md
-// "Profiles and your own systems", Storage): ~/.config/lordos/machines/profiles/<id>.json (one profile each, the same
-// JSON as a .lordprofile plus its id), ~/.config/lordos/machines/systems.json (the systems added by the person) and
-// ~/.cache/lordos/machines/logos/<sha256>.png (logos, only with the switch on). Written with lord.fs as the person:
+// "Profiles and your own systems", Storage): ~/.config/murrayos/machines/profiles/<id>.json (one profile each, the same
+// JSON as a .lordprofile plus its id), ~/.config/murrayos/machines/systems.json (the systems added by the person) and
+// ~/.cache/murrayos/machines/logos/<sha256>.png (logos, only with the switch on). Written with lord.fs as the person:
 // none of them launches anything or holds a permission, so they aren't in fsops_protected; what they hold is checked
 // again each time it is read (profiles.js readProfile, systems.js readSystems), and an image is hashed again before a
 // machine is made from it.
-import { fs, settings, createStore, t as tr } from '@lordos/sdk';
+import { fs, settings, createStore, t as tr } from '@murrayos/sdk';
 import { readProfile, writeProfile, PROFILES_MAX } from './profiles.js';
 import { readSystems, writeSystems, LOGOS_DIR, logoFile, shaOf } from './systems.js';
 
 const home = () => fs.home();
-export const machinesConf = () => `${home()}/.config/lordos/machines`;
+export const machinesConf = () => `${home()}/.config/murrayos/machines`;
 export const profilesDir = () => `${machinesConf()}/profiles`;
 export const systemsFile = () => `${machinesConf()}/systems.json`;
 export const logosDir = () => `${home()}/${LOGOS_DIR}`;
@@ -69,7 +69,7 @@ export function saveSystems(list) {
 }
 
 // settings.machinesDefaults (0.8.9): { profile, bridge, logos, toolsAuto } — the default profile, the card bridged machines join,
-// the official logos switch (off unless the person turned it on) and the LordOS tools updated by themselves (on unless
+// the official logos switch (off unless the person turned it on) and the MurrayOS tools updated by themselves (on unless
 // turned off; a machine's Configure → Agent can say otherwise, model.js toolsAutoOn)
 export const defaultsOf = (v) => {
   const o = v && typeof v === 'object' ? v : {};
@@ -101,5 +101,5 @@ export function removeLogos() {
 export const ensureLogos = () => ensure(logosDir());
 export { shaOf };
 
-// a profile's name: LordOS's in the person's language, the person's own as they wrote it
+// a profile's name: MurrayOS's in the person's language, the person's own as they wrote it
 export const profileTitle = (pr) => (pr.builtin ? tr(`machines.as.profile.${pr.id}`) : pr.name);

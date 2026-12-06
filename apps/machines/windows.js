@@ -1,7 +1,7 @@
 // windows.js — Windows 11 in the New Machine assistant (docs/VIRTUALIZATION.md 4.3): pure functions over the catalog
 // (assets/machines/systems.json, the "windows" entry) and the host's settings, tested by server/tests/vm_windows_test.mjs.
 //
-// Two ways in, both from Microsoft's own servers and nothing of Microsoft's kept by LordOS:
+// Two ways in, both from Microsoft's own servers and nothing of Microsoft's kept by MurrayOS:
 //   own   the full multi-edition ISO the person downloads from Microsoft's page; Machines checks its SHA-256 against
 //         the list Microsoft publishes there (pinned in the catalog) and installs the edition their key is for
 //   eval  Microsoft's 90-day Enterprise Evaluation, downloaded by the admin helper from Microsoft's server and kept

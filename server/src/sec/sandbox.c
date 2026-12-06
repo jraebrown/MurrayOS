@@ -49,7 +49,7 @@
 #  endif
 #endif
 
-void sandbox_scope_name(const char *id, char *out, size_t n) { snprintf(out, n, "app-lordos-lpk-%s.scope", id); }
+void sandbox_scope_name(const char *id, char *out, size_t n) { snprintf(out, n, "app-murrayos-lpk-%s.scope", id); }
 
 /* ---- no_new_privs and capabilities ---- */
 
@@ -602,9 +602,9 @@ int sandbox_files_isolate(const SandboxFilesCfg *cfg) {
             keep[nk].fd = t; keep[nk].dir = S_ISDIR(st.st_mode); keep[nk].path = list[i]; keep[nk].ro = pass; nk++;
         }
     }
-    /* a Flatpak app's shared runtime folders (share_src: the launcher's, under runtime_dir/lordos/fpshare; no link) */
+    /* a Flatpak app's shared runtime folders (share_src: the launcher's, under runtime_dir/murrayos/fpshare; no link) */
     static char sharepath[2][PATH_MAX], sharebase[PATH_MAX];
-    if (cfg->runtime_dir) snprintf(sharebase, sizeof sharebase, "%s/lordos/fpshare", cfg->runtime_dir);
+    if (cfg->runtime_dir) snprintf(sharebase, sizeof sharebase, "%s/murrayos/fpshare", cfg->runtime_dir);
     for (int i = 0; cfg->runtime_dir && i < 2; i++) {
         const char *src = cfg->share_src[i], *dst = cfg->share_dst[i];
         if (!src || !dst || !is_under(src, sharebase) || !strcmp(src, sharebase) || strstr(src, "/..") || dst[0] == '/' ||
@@ -677,7 +677,7 @@ int sandbox_files_isolate(const SandboxFilesCfg *cfg) {
         char stage[PATH_MAX], dst[PATH_MAX];
         const char *ld = cfg->lend_dir;
         int ok = cfg->runtime_dir && ld && ld[0] && ld[0] != '/' && !strstr(ld, "..") &&
-                 snprintf(stage, sizeof stage, "%s/.lordos-lend", cfg->runtime_dir) < (int)sizeof stage &&
+                 snprintf(stage, sizeof stage, "%s/.murrayos-lend", cfg->runtime_dir) < (int)sizeof stage &&
                  snprintf(dst, sizeof dst, "%s/%s", cfg->runtime_dir, ld) < (int)sizeof dst;
         if (ok) { mkdir(stage, 0700); mk_parents(dst); mkdir(dst, 0700); }
         ok = ok && !mount("tmpfs", stage, "tmpfs", MS_NOSUID | MS_NODEV | MS_NOEXEC, "mode=0755,size=1m,nr_inodes=4096") &&

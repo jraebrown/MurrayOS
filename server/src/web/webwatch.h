@@ -1,7 +1,7 @@
 /* webwatch.h — is it still answering? (docs/WEBAPPS.md, "When a web app stops answering"). Pure rules, no I/O, used on
  * both sides of a web app:
  *
- *   - lord-server watches each lord-web it started (ui/webalive.c): org.lordos.WebApp1.Ping() over the session bus,
+ *   - lord-server watches each lord-web it started (ui/webalive.c): org.murrayos.WebApp1.Ping() over the session bus,
  *     which lord-web answers from its main loop. A lord-web that doesn't answer is ended (its process group, then each of
  *     its WebKit processes) and started again, and the shell says so ("WhatsApp wasn't responding and was restarted").
  *   - lord-web watches its page (web/webhang.c): a script of one character evaluated in a world of its own, which the

@@ -296,7 +296,7 @@ export function openMailAccounts(acct, { remove = false } = {}) {
 }
 
 // OAuth2 (XOAUTH2): large mail providers only hand out tokens to apps whose client ID is registered in their
-// developer consoles (docs/MAIL.md, "OAuth"). Microsoft is on: LordOS Mail's registered public client, for personal
+// developer consoles (docs/MAIL.md, "OAuth"). Microsoft is on: MurrayOS Mail's registered public client, for personal
 // accounts and Microsoft 365 work or school accounts whose administrator approved it. These values are informative:
 // the real ones are fixed in C (server/src/mail/oauth.h), where the address is built; JS never sends one. Google
 // still waits for a registered client and keeps app passwords.
@@ -374,7 +374,7 @@ function fixDavAccounts(cfg) {
 }
 
 // lord-maild asks for each account's password once (need-auth). When the session keyring is not open
-// yet (automatic login, a login password changed outside LordOS, or lord-maild asking before
+// yet (automatic login, a login password changed outside MurrayOS, or lord-maild asking before
 // lord-vault finished opening it at login), the accounts wait here: the system keyring prompt is
 // shown once, and every waiting account is answered as soon as the keyring opens, from that prompt,
 // a screen unlock with the password or the login itself (issue #63: before, the password was taken

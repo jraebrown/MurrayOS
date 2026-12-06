@@ -11,7 +11,7 @@
 // A theme mounts <OverviewBackdrop /> below its windows and <OverviewChrome /> above them, inside its
 // ThemeProvider. Nothing here runs unless it is open.
 import { createElement as h, useEffect, useState } from 'react';
-import { View, Text, Image, addListener, mainDisplay } from '@lordos/runtime';
+import { View, Text, Image, addListener, mainDisplay } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t, direction } from './i18n.js';
 import { useTheme, popupBg } from './theme.js';

@@ -1,17 +1,17 @@
 /* perf.h — the machine's performance profile in a Linux guest (AGK_PERF, docs/VIRTUALIZATION.md 7.1.4; approved by the
- * maintainer 2026-11-23). lordos-guest, as the signed-in person, with its own D-Bus client (dbusmin.c) and no program
+ * maintainer 2026-11-23). murrayos-guest, as the signed-in person, with its own D-Bus client (dbusmin.c) and no program
  * started:
  *   - POWER: on the system bus only, power-profiles-daemon's ActiveProfile (org.freedesktop.UPower.PowerProfiles, else
  *     the older net.hadess.PowerProfiles) to "performance" (polkit lets the active session switch it);
  *   - EFFECTS: on the session bus only, GNOME's org.gnome.desktop.interface enable-animations to false: read through
  *     the desktop portal's Settings, written through dconf's own service (ca.desrt.dconf Writer.Change, the path
  *     GSettings takes). Another desktop (KDE, ...) or neither service: refused.
- * What was there before is kept in ~/.local/state/lordos-guest/perf (a fixed text record, read back strictly) and put
+ * What was there before is kept in ~/.local/state/murrayos-guest/perf (a fixed text record, read back strictly) and put
  * back when the host says 0, when the helper lets the port go or ends (SIGTERM at log off), and at its next start after
  * a crash; each part only while it is still what the helper set (a change the person made stays). A part already
  * there counts as done and is left alone. Nothing from the host but the on/off bit. */
-#ifndef LORDOS_GUEST_PERF_H
-#define LORDOS_GUEST_PERF_H
+#ifndef MURRAYOS_GUEST_PERF_H
+#define MURRAYOS_GUEST_PERF_H
 
 /* tests: other sockets for the system and the session bus (NULL: the usual ones) */
 void perf_buses(const char *system_bus, const char *session_bus);

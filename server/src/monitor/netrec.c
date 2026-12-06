@@ -37,8 +37,8 @@ long long netrec_now(void) { return (long long)time(NULL); }
 static void path_of(char *out, size_t n) {
     const char *x = getenv("XDG_STATE_HOME"), *home = getenv("HOME");
     out[0] = 0;
-    if (x && x[0] == '/' && !strstr(x, "/../")) snprintf(out, n, "%s/lordos/net-history.bin", x);
-    else if (home && home[0] == '/') snprintf(out, n, "%s/.local/state/lordos/net-history.bin", home);
+    if (x && x[0] == '/' && !strstr(x, "/../")) snprintf(out, n, "%s/murrayos/net-history.bin", x);
+    else if (home && home[0] == '/') snprintf(out, n, "%s/.local/state/murrayos/net-history.bin", home);
 }
 
 void netrec_init(int ok) {

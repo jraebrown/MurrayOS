@@ -1,4 +1,4 @@
-/* fetch.h — `lordos-fetch`: the crown and a short summary of this computer for a terminal, from the
+/* fetch.h — `murrayos-fetch`: the crown and a short summary of this computer for a terminal, from the
  * same collector as System Information (sysreport.h), plus a few live facts (uptime, memory and disk
  * in use, packages, shell). The user and host names appear only on screen and only without --share,
  * so a screenshot made for sharing carries neither. */
@@ -21,11 +21,11 @@ typedef struct {
     int packages;                       /* Debian packages installed, -1 unknown */
     char shell[32];                     /* the login shell's name */
     char session[24];                   /* "Wayland", "X11", "" */
-    char desktop[64];                   /* the LordOS desktop in use (settings.json "theme" → its theme.json "name") */
-    char terminal[64];                  /* "LordOS Terminal", $TERM_PROGRAM, "SSH", "Linux console" or the parent's name */
+    char desktop[64];                   /* the MurrayOS desktop in use (settings.json "theme" → its theme.json "name") */
+    char terminal[64];                  /* "MurrayOS Terminal", $TERM_PROGRAM, "SSH", "Linux console" or the parent's name */
     char xwayland[32];                  /* Xwayland's version when it runs for this user ("" not running) */
     char ip[192];                       /* the default route's interface and its addresses; empty with --share */
-    char locale[96];                    /* LANG and the LordOS interface language */
+    char locale[96];                    /* LANG and the MurrayOS interface language */
     double boot_s;                      /* this boot, kernel start to the first frame (0 unknown), and */
     char boot_shown[16];                /*   what it showed: "login" or "session" */
     unsigned long long server_rss_kb;   /* this user's lord-server (the session, not an --app one); 0 unknown */
@@ -54,7 +54,7 @@ int fetch_dpkg_version(const char *status, const char *pkg, char *out, size_t n)
 int fetch_route_iface(const char *route, char *out, size_t n);
 /* The first global IPv6 address of iface in /proc/net/if_inet6, as text with its prefix. 0 if found. */
 int fetch_inet6(const char *if_inet6, const char *iface, char *out, size_t n);
-/* This boot's line in /var/lib/lordos/boot-times.jsonl (the last one with bootId == boot_id): seconds and "shown". */
+/* This boot's line in /var/lib/murrayos/boot-times.jsonl (the last one with bootId == boot_id): seconds and "shown". */
 int fetch_boot_time(const char *jsonl, const char *boot_id, double *secs, char *shown, size_t sn);
 /* VmRSS from /proc/<pid>/status, in kB (0 unknown). */
 unsigned long long fetch_status_rss(const char *status);

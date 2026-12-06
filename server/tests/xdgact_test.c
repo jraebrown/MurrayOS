@@ -85,7 +85,7 @@ int main(void) {
     CHECK(xact_take(t1, 1002, app, sizeof app) == XACT_DENIED && !strcmp(app, "a"));
     CHECK(xact_take(t1, 1002, NULL, 0) == XACT_UNKNOWN);       /* revoked is still single use */
     CHECK(xact_take(t2, 1002, NULL, 0) == XACT_DENIED);
-    CHECK(xact_take(launch, 1002, app, sizeof app) == XACT_OK && !strcmp(app, "launched"));   /* LordOS's survives */
+    CHECK(xact_take(launch, 1002, app, sizeof app) == XACT_OK && !strcmp(app, "launched"));   /* MurrayOS's survives */
 
     /* focus to the desktop itself (no client) revokes too; the new focus's own tokens stay */
     snprintf(t1, sizeof t1, "%s", xact_issue_for(2000, XACT_CLIENT_MS, 1, "", &c1));
@@ -116,7 +116,7 @@ int main(void) {
     CHECK(xact_take(launch, 4001, NULL, 0) == XACT_OK);
     xact_client_gone(NULL);
 
-    /* a launch the copy already running took over (xact_take_launch): the newest unused LordOS token whose app is the
+    /* a launch the copy already running took over (xact_take_launch): the newest unused MurrayOS token whose app is the
      * asker's, once, only shortly after the launch; never an app's own token, an ungranted one or one naming no app */
     xact_reset();
     char chrome[XACT_TOKEN_LEN + 1];

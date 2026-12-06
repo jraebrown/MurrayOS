@@ -5,7 +5,7 @@
 // group open stays within it too, scrolling brings the next rows, and the order of the rows stays the same.
 // Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { monitorProcesses, settings } from '../../sdk/index.js';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { ROW_BUDGET } from '../../sdk/lists.jsx';
@@ -35,11 +35,11 @@ let st = 9000;
 const P = (pid, ppid, name, o = {}) => ({ pid, ppid, name, uid: ME, user: 'alex', cmd: name, exe: `/usr/bin/${name}`, cpu: 0, rss: 10 * MB, threads: 1, st: st += 10,
   start: st / 100, prot: null, self: false, ...o });
 const NAMES = ['bash', 'node', 'claude', 'sh', 'make', 'cc1', 'python3', 'git', 'ssh', 'rg'];
-const list = [P(500, 1, 'lord-server', { app: 'lordos', self: true, prot: 'session', exe: '/usr/lib/lordos/lord-server' })];
+const list = [P(500, 1, 'lord-server', { app: 'murrayos', self: true, prot: 'session', exe: '/usr/lib/murrayos/lord-server' })];
 for (let i = 0; i < N / 10; i++) {
   const sh = 1000 + i * 20;
-  list.push(P(sh, 500, 'bash', { app: 'lordos:terminal' }));
-  for (let k = 1; k < 10; k++) list.push(P(sh + k, k < 4 ? sh + k - 1 : sh + 3, NAMES[k], { app: 'lordos:terminal', cpu: ((i * k) % 7) / 300, threads: 1 + (k % 4) }));
+  list.push(P(sh, 500, 'bash', { app: 'murrayos:terminal' }));
+  for (let k = 1; k < 10; k++) list.push(P(sh + k, k < 4 ? sh + k - 1 : sh + 3, NAMES[k], { app: 'murrayos:terminal', cpu: ((i * k) % 7) / 300, threads: 1 + (k % 4) }));
 }
 const publish = (tick = 0) => monitorProcesses.set(() => ({ t: Date.now(), total: list.length, hz: 100,
   list: list.map((p) => ({ ...p, cpu: p.cpu + ((p.pid + tick) % 3) / 1000 })) }));
@@ -83,7 +83,7 @@ check('the list redrawn with the group open stays within a frame\'s work (node: 
 check('a redraw makes few new nodes (rows whose values did not change are kept)', created < 600, `${created} nodes`);
 
 // the order is stable: by PID, the rows drawn are the first ones, the same after a redraw
-const ALL = list.filter((p) => p.app === 'lordos:terminal').map((p) => p.pid).sort((a, b) => a - b);
+const ALL = list.filter((p) => p.app === 'murrayos:terminal').map((p) => p.pid).sort((a, b) => a - b);
 const drawn = () => textIds(/^\d{4}$/).map((id) => Number(texts.get(id))).sort((a, b) => a - b);
 await settle();
 const first = drawn();

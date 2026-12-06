@@ -1,7 +1,7 @@
 // state.js — estado de la Terminal fuera de React: ventanas → pestañas → árbol de paneles
 // → sesiones. Vive a nivel de módulo para que minimizar una ventana (que desmonta su
 // contenido) no pierda pestañas ni shells; al cerrar la ventana se cierran sus sesiones.
-import { createStore, wm, term, clipboard, windows as wmWindows, workArea, errorText, t as T } from '@lordos/sdk';
+import { createStore, wm, term, clipboard, windows as wmWindows, workArea, errorText, t as T } from '@murrayos/sdk';
 import { getProfile, terminalSettings, saveTerminalSettings, toConfig, profileName } from './profiles.js';
 import { initialKeys, programExitOf } from './profilefields.js';
 import { screenSnapshot, freshLines } from './triggers.js';

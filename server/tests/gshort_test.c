@@ -1,5 +1,5 @@
 /* gshort_test.c — the global shortcuts portal's rules without a bus (src/ui/gshort.c): triggers, the
- * combinations LordOS keeps, a session's states and the remembered decisions. */
+ * combinations MurrayOS keeps, a session's states and the remembered decisions. */
 #include "../src/ui/gshort.h"
 #include "../src/wl/keygrab.h"
 #include <linux/input-event-codes.h>
@@ -67,7 +67,7 @@ int main(void) {
     gs_parse("Ctrl+B", &b);
     CHECK(!gs_same(&a, &b));
 
-    /* the combinations LordOS keeps, without a theme table */
+    /* the combinations MurrayOS keeps, without a theme table */
     CHECK(kept("CTRL+SHIFT+a") == GS_FREE);
     CHECK(kept("ALT+F9") == GS_FREE);
     CHECK(kept("F9") == GS_FREE);

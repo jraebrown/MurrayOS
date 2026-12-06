@@ -1,13 +1,13 @@
 # System apps (M9)
 
-The native system apps that ship preinstalled with LordOS: **Disks** (Discos), **Backups** (Copias
+The native system apps that ship preinstalled with MurrayOS: **Disks** (Discos), **Backups** (Copias
 de seguridad), **Logs** (Registros), **Clock** (Reloj) and **Help** (Ayuda). All of them use `t()`
 with es/en/pt, work right to left and have their own icon. Anything that needs root goes through
 closed `admin.c` actions, with arguments validated on the root side and programs at fixed paths.
 
 ## Disks (`apps/disks`)
 
-The LordOS disk utility, like GNOME Disks.
+The MurrayOS disk utility, like GNOME Disks.
 
 - **On the left:** disks grouped into Internal, External (USB and cards) and Images (`loop`
   devices backed by a file), each with its partitions. A dot marks the mounted ones.
@@ -127,7 +127,7 @@ and `disk-eject` or `disk-unmount` from its ⏏ (`FILES.md`).
   does not look at `hiberfil.sys`: a volume that another operating system hibernated or left with
   fast startup is mounted read-write, and that system then resumes over a file system changed under
   it. So `disk-mount` first mounts every NTFS read-only, `nosuid,nodev,noexec`, in a folder only root
-  can enter (`/run/lordos/disk-probe-XXXXXX`), opens `hiberfil.sys` there (`O_NOFOLLOW`, a regular file
+  can enter (`/run/murrayos/disk-probe-XXXXXX`), opens `hiberfil.sys` there (`O_NOFOLLOW`, a regular file
   only, 4 bytes read: nothing is parsed by the helper), and unmounts it. `hibr` in any case means
   hibernated; a link, a folder, a FIFO or a read error means it can't tell. In both cases the real
   mount is read-only, never read-write, with a `LOG` line the apps show
@@ -168,7 +168,7 @@ and `disk-eject` or `disk-unmount` from its ⏏ (`FILES.md`).
 - **Keeping the desktop smooth:** zero erase and image copy lower their priority (`nice 10` and
   best-effort `ioprio` 7). The copy uses `O_DIRECT` so it does not fill the page cache with dirty
   pages. The erase calls `fdatasync` every half second.
-- **Cancelling.** The job leaves `/run/lordos/disk-<disk>.job` with its pid and uid.
+- **Cancelling.** The job leaves `/run/murrayos/disk-<disk>.job` with its pid and uid.
   `disk-cancel` checks that the pid is a `lord-admin` (not a recycled pid) and that the request
   comes from the same user or an administrator.
 - **The app's confirmation:** everything that erases (format, erase, bootable USB) ends in the same
@@ -292,9 +292,9 @@ so 0.8.2 uses it instead of growing our own:
 enables `smartmontools.service`, which starts at the next boot (on VM 119 it was enabled but not
 started right after the install). Debian's default configuration checks each disk every 30
 minutes with `-n standby` (a resting disk is not woken) and mails root, which goes nowhere on a
-desktop. LordOS's own notices (`MONITOR.md`) don't need it, so since 0.8.3 it stays off: the
-`lordos` package ships `/usr/lib/systemd/system/smartmontools.service.d/lordos.conf` with
-`ConditionPathExists=/etc/lordos/smartd-enabled`, and migration `004-0.8.3-smartd-off.sh` stops a
+desktop. MurrayOS's own notices (`MONITOR.md`) don't need it, so since 0.8.3 it stays off: the
+`murrayos` package ships `/usr/lib/systemd/system/smartmontools.service.d/murrayos.conf` with
+`ConditionPathExists=/etc/murrayos/smartd-enabled`, and migration `004-0.8.3-smartd-off.sh` stops a
 smartd already running from an earlier install. An administrator who wants it creates that file
 and runs `systemctl start smartmontools`.
 
@@ -402,7 +402,7 @@ home folder needs no root, so no new action was added to `admin.c`.
 ### On-disk layout
 
 ```
-<destination>/LordOS-Backups/<host>-<user>/
+<destination>/MurrayOS-Backups/<host>-<user>/
 ├── 2026-10-17-235656/        a snapshot: the whole home folder, as it was
 ├── 2026-10-18-001432/        what did not change is a hard link to the previous one
 ├── .inprogress-<stamp>/      the run in progress (renamed when it finishes)
@@ -423,8 +423,8 @@ home folder needs no root, so no new action was added to `admin.c`.
 - **Symbolic links** are stored as links (their text) and never followed. The walk uses `lstat`
   and opens with `O_NOFOLLOW`; it does not cross into other filesystems (a disk mounted inside the
   home folder) and skips fifos, sockets and devices.
-- **Exclusions:** always `.cache`, `.local/share/Trash`, `.local/share/lordos/apps`,
-  `.local/share/lordos/trash` and `.thumbnails`; the `LordOS-Backups` folder itself when the
+- **Exclusions:** always `.cache`, `.local/share/Trash`, `.local/share/murrayos/apps`,
+  `.local/share/murrayos/trash` and `.thumbnails`; the `MurrayOS-Backups` folder itself when the
   destination is inside the home folder (by device and inode); and the folders the user adds
   (validated relative paths: no `..`, leading `/` or control characters).
 
@@ -453,7 +453,7 @@ In the **Backups** tab: snapshots by day, the tree of each one (with real sizes)
   identical, nothing happens.
 - **The same rules as `lord.fs`:** it only writes in the home folder and the user's disks
   (`fsops_allowed`, on the resolved folder), never in protected places (`fsops_protected`:
-  `~/.local/share/applications`, `~/.config/autostart`, `~/.local/share/lordos/apps`,
+  `~/.local/share/applications`, `~/.config/autostart`, `~/.local/share/murrayos/apps`,
   `settings.json`, `permisos.json`, `backup.json`, and also `firewall.json`, the blocklists, the
   Mail accounts and cache and the Passwords vaults, the whole list in `server/src/fsops.c`). A `.desktop` file planted in a backup is not
   restored, not even through a link in the home folder that points to a protected folder.
@@ -481,7 +481,7 @@ In the **Backups** tab: snapshots by day, the tree of each one (with real sizes)
 - **Notifications** (`sdk/notify.js`), even with the app closed: when a backup fails; when a "Back
   Up Now" run succeeds; when a restore finishes; and once per session when backups are encrypted
   and locked.
-- **Configuration:** `~/.config/lordos/backup.json` (`dest`, `interval`:
+- **Configuration:** `~/.config/murrayos/backup.json` (`dest`, `interval`:
   `hourly|daily|weekly|manual`, `pauseOnBattery`, `encrypt`, `exclude`). Only
   `lord.backup.configure` writes it, and it validates the destination (real path, inside the
   `lord.fs` roots, writable). It is on the `fsops_protected` list: it decides where the data goes,
@@ -526,23 +526,23 @@ With Monocypher 4.0.2 (vendored in `third_party/monocypher`, the same copy Passw
 | `remove(id)`, `path(id)` | delete a snapshot; its real path for Files |
 | `unlock(passphrase, create)`, `lock()` | encryption |
 
-### Backups from the terminal (`lordos-backup`; since 0.8.9.6.3, approved by the maintainer 2026-11-29)
+### Backups from the terminal (`murrayos-backup`; since 0.8.9.6.3, approved by the maintainer 2026-11-29)
 
-`/usr/bin/lordos-backup` (`server/src/cli/lordosbackup.c`) does from a terminal what the Backups app does, by asking
+`/usr/bin/murrayos-backup` (`server/src/cli/murrayosbackup.c`) does from a terminal what the Backups app does, by asking
 the running session: lord-server's one backup thread does every backup, restore and deletion, so a second engine never
 works on a destination at the same time and nothing needs a lock between the two.
 
 ```
-lordos-backup status [--json]                     destination, state, last and next backup, progress, last error
-lordos-backup list [--json]                       the backups, oldest first (the newest with its numbers)
-lordos-backup ls BACKUP [PATH] [--json]           what a backup holds in a folder of the home
-lordos-backup now [--wait]                        back up now; --wait follows it to the end
-lordos-backup stop | pause | resume | lock
-lordos-backup restore BACKUP PATH... [--to DIR] [--replace] [--wait]     1 to 64 files and folders
-lordos-backup delete BACKUP [--yes]
-lordos-backup dest PATH | dest --clear            lordos-backup interval hourly|daily|weekly|manual
-lordos-backup exclude add|remove PATH | exclude list                     lordos-backup battery on|off
-lordos-backup unlock [--create] [--passphrase-stdin]
+murrayos-backup status [--json]                     destination, state, last and next backup, progress, last error
+murrayos-backup list [--json]                       the backups, oldest first (the newest with its numbers)
+murrayos-backup ls BACKUP [PATH] [--json]           what a backup holds in a folder of the home
+murrayos-backup now [--wait]                        back up now; --wait follows it to the end
+murrayos-backup stop | pause | resume | lock
+murrayos-backup restore BACKUP PATH... [--to DIR] [--replace] [--wait]     1 to 64 files and folders
+murrayos-backup delete BACKUP [--yes]
+murrayos-backup dest PATH | dest --clear            murrayos-backup interval hourly|daily|weekly|manual
+murrayos-backup exclude add|remove PATH | exclude list                     murrayos-backup battery on|off
+murrayos-backup unlock [--create] [--passphrase-stdin]
 ```
 
 BACKUP is a backup's name (`2026-11-29-101500`), `latest`, or the unique start of a name. PATH is relative to the
@@ -554,15 +554,15 @@ locked, 5 no session. `--json` prints `lord.backup`'s own objects (`status` adds
 `pauseOnBattery` and `exclude`; a change prints `{"ok":true}` or `{"ok":false,"code","error"}`). Texts:
 `assets/locales/<lang>/backupcli.json`, plus the app's `backup.json` and `errors.json`.
 
-The channel (`server/src/backup/bkcli.h`, `bkclisrv.c`; AGENTS.md "The lordos-backup command's session channel"):
-`$XDG_RUNTIME_DIR/lordos-backup.sock`, 0600, only in a session's lord-server whose backups run; a peer must have
+The channel (`server/src/backup/bkcli.h`, `bkclisrv.c`; AGENTS.md "The murrayos-backup command's session channel"):
+`$XDG_RUNTIME_DIR/murrayos-backup.sock`, 0600, only in a session's lord-server whose backups run; a peer must have
 lord-server's uid and not be sandboxed (no Flatpak app, nothing in another root or mount, pid or user namespace). One
 request line per connection: a closed set of verbs whose TAB-separated fields are checked as `lord.backup` checks them
 (the snapshot id format, safe relative paths, absolute paths without control characters, the suffix), then handled on
 the main thread by the same `backup_*` calls, with every check they make (the destination's rules, including the
 refusal of the home folder itself, `fsops_allowed` for a restore's target). One answer line: a digit and JSON or an
-error code line. Without a session, `status`, `list`, `ls` and `exclude list` read `~/.config/lordos/backup.json` and
-the destination read-only; every other command says no LordOS session is running.
+error code line. Without a session, `status`, `list`, `ls` and `exclude list` read `~/.config/murrayos/backup.json` and
+the destination read-only; every other command says no MurrayOS session is running.
 
 An AI agent working in a Terminal can use the command: it reaches what the Backups window keeps for the person
 (the window is person-only for Hands). The maintainer accepted this when approving the command.
@@ -584,7 +584,7 @@ limits, the formatter against the parser, answers, the id and path rules against
 strings, the snapshots folder's name parts, the home folder's paths, and 300,000 random and mutated request lines
 (whatever parses formats back to the same bytes). `make -C server e2e-backup-cli` (`server/tests/backup_cli_e2e.py`): a
 headless `lord-server-test` in its own user and mount namespaces (an empty folder over the real home, tmpfs disks as
-destinations) driven only by `lordos-backup`: destinations refused and taken, settings, `now --wait`, `list`, `ls`,
+destinations) driven only by `murrayos-backup`: destinations refused and taken, settings, `now --wait`, `list`, `ls`,
 a restore of two lost files `--wait` (same bytes), keep-alongside and `--replace`, `--to`, hostile lines on the socket,
 a peer from another user namespace refused, `delete`, encryption set up from stdin, locked backups (exit 4), a
 passphrase typed on a terminal without echo, and the read-only answers without a session (70 checks).
@@ -618,7 +618,7 @@ the thread not competing with the compositor for CPU (wakeup p99 of 2 ms at most
 
 ## Logs (`apps/logs`)
 
-LordOS's log viewer.
+MurrayOS's log viewer.
 
 - **Sources** (sidebar):
   - **My logs:** the user's own systemd journal (`user-<uid>.journal` and its archived files);
@@ -626,11 +626,11 @@ LordOS's log viewer.
     `adm`) it is read like the user's own; otherwise an administrator gets it through the closed
     action `logs-system`; anyone else is told it needs an administrator;
   - **Kernel:** the kernel's messages (`_TRANSPORT=kernel`) from the readable journal;
-  - **LordOS:** the user's LordOS log files (see "Log files" below): the session's (`compositor`,
+  - **MurrayOS:** the user's MurrayOS log files (see "Log files" below): the session's (`compositor`,
     `shell`, each with its previous session's `.prev`, then `xwayland`, `cloud`; a file's `.old`, the
     older part its 16 MB cap moved aside, is shown as "(older part)"), then **Apps** (`apps/<app>.log`),
     **Web apps** (`web/<app>-<profile>.log`) and **Older logs** (`cache/<name>.log`: what an older version
-    left in `~/.cache/lordos`). Stamped lines show their time, level and subsystem; rclone's own lines in
+    left in `~/.cache/murrayos`). Stamped lines show their time, level and subsystem; rclone's own lines in
     `cloud` too (since 0.8.8.10, #183: `2026/11/17 10:12:59 ERROR : …`, local time; the unstamped lines
     after one are the rest of its message, a provider's multi-line error); other lines (a Linux app's own
     output) get a level from their words (`sdk/logfile.js`). In `cloud`, a line about one account says
@@ -641,12 +641,12 @@ LordOS's log viewer.
     #194). The list and the export show a row the same way (`rowText`, #194): the account's "provider ·
     name" before the message and a multi-line message on one line (` ⏎ ` for each break).
   - The sidebar scrolls (#199: with many apps' logs the last groups couldn't be reached) and each group
-    (Journal, LordOS, Apps, Web apps, Older logs) folds with a disclosure triangle, like Mail's folders;
+    (Journal, MurrayOS, Apps, Web apps, Older logs) folds with a disclosure triangle, like Mail's folders;
     the folded ones are kept in `settings.json` (`logs.collapsed`, `toggleGroup`). A folded group with the
     selected source inside shows its header selected.
 - **Filters:** level (all, or only info, only warnings, only errors: until 0.8.8.10 each level showed the
   more urgent ones too, so a log of errors looked the same under every choice, #183), time range (15 min, 1 hour,
-  24 h, everything; the journal is asked for that range, a LordOS file filtered by `inRange` since 0.8.9.1, #194:
+  24 h, everything; the journal is asked for that range, a MurrayOS file filtered by `inRange` since 0.8.9.1, #194:
   until then a file showed everything under each choice; an unstamped line goes with the line before it), process or unit (`[A-Za-z0-9@._:-]`, the same check as the C side), and free-text
   search in the message.
 - **Live:** follows new entries as they arrive (see below) and keeps the view pinned to the bottom
@@ -660,15 +660,15 @@ LordOS's log viewer.
 
 ### Log files (`server/src/lordlog.c`)
 
-Since 0.8.8.8 every LordOS log is under `/var/log/lordos`, rotated, and only its owner can read a
+Since 0.8.8.8 every MurrayOS log is under `/var/log/murrayos`, rotated, and only its owner can read a
 user's ones:
 
 | File | Written by |
 |---|---|
-| `/var/log/lordos/lord-sessiond.log` | lord-sessiond (root; 0640) |
-| `/var/log/lordos/lord-netd.log` | lord-netd (root; 0640) |
-| `/var/log/lordos/lord-fand.log` | lord-fand (root; 0640; `LogsDirectory=` makes it writable under `ProtectSystem=strict`) |
-| `/var/log/lordos/admin.log` | the administration helper (root; its refusals, by action name, never arguments, and the output of the programs it runs: dpkg, wpa_supplicant, openvpn, pppd) |
+| `/var/log/murrayos/lord-sessiond.log` | lord-sessiond (root; 0640) |
+| `/var/log/murrayos/lord-netd.log` | lord-netd (root; 0640) |
+| `/var/log/murrayos/lord-fand.log` | lord-fand (root; 0640; `LogsDirectory=` makes it writable under `ProtectSystem=strict`) |
+| `/var/log/murrayos/admin.log` | the administration helper (root; its refusals, by action name, never arguments, and the output of the programs it runs: dpkg, wpa_supplicant, openvpn, pppd) |
 | `users/<user>/compositor.log` | lord-server (the compositor) |
 | `users/<user>/shell.log` | the shell: React/QuickJS (`js: …` lines and their stacks) |
 | `users/<user>/xwayland.log` | Xwayland |
@@ -676,19 +676,19 @@ user's ones:
 | `users/<user>/apps/<app>.log` | each isolated native app (`lord-server --app`) and each Linux app |
 | `users/<user>/web/<app>-<profile>.log` | each web app's lord-web (`web/probe.log`: the Store's probe) |
 
-- **Folders.** `/var/log/lordos` is root's (0755), `users/` too (0711: everyone reaches their own folder,
+- **Folders.** `/var/log/murrayos` is root's (0755), `users/` too (0711: everyone reaches their own folder,
   nobody lists the names). lord-sessiond makes `users/<user>` at each login, before it starts the session
-  (and the login screen's, for `lordos-greeter`): every step is an `openat` from a folder opened with
-  `O_NOFOLLOW|O_DIRECTORY`, `/var/log/lordos` and `users/` must be root's and writable by nobody else,
+  (and the login screen's, for `murrayos-greeter`): every step is an `openat` from a folder opened with
+  `O_NOFOLLOW|O_DIRECTORY`, `/var/log/murrayos` and `users/` must be root's and writable by nobody else,
   and the user's folder is fixed with `fchown`/`fchmod` on its own fd to the user, 0700. A `users/<user>`
   that is a symlink, not a folder, or another uid's folder (an account removed and made again with
-  the same name) is refused and left as it is, and the session falls back to `~/.cache/lordos`. Root
+  the same name) is refused and left as it is, and the session falls back to `~/.cache/murrayos`. Root
   never touches anything inside, and root's logrotate has no rule for it (see "Rotation").
   Migration `007-0.8.8.8-logs.sh` makes the first two folders too.
-- **Which folder.** lord-server uses `users/<user>` only under lord-sessiond (`LORDOS_SESSIOND`), with
+- **Which folder.** lord-server uses `users/<user>` only under lord-sessiond (`MURRAYOS_SESSIOND`), with
   `$HOME` the account's own home, and when that folder is a real folder of its uid with no group or
   other access; otherwise (a nested or development lord-server, a test with another `$HOME`)
-  `~/.cache/lordos`, with the same names, so development keeps working and never rotates the running
+  `~/.cache/murrayos`, with the same names, so development keeps working and never rotates the running
   session's files.
 - **Line format.** `2026-11-11T12:43:56.123-03:00 INFO  xwayland: starting Xwayland on :0`: local time
   with milliseconds and offset, `ERROR`/`WARN`/`INFO` (from the message's words: `fail…`, `error`, a JS
@@ -704,7 +704,7 @@ user's ones:
   lord-server writes a few `memory:` lines to `compositor.log`, right after a `malloc_trim(0)`: the process (RSS,
   anonymous, file-backed, huge pages), glibc's heap and each of its arenas, the image cache, the per-display scenes,
   the terminals (lines, cells, Instant Replay), the blur cache, each cached transform raster, the layer, the glyph
-  cache, the nodes and QuickJS's own counters. `grep memory: /var/log/lordos/users/$USER/compositor.log` reads them;
+  cache, the nodes and QuickJS's own counters. `grep memory: /var/log/murrayos/users/$USER/compositor.log` reads them;
   how to use them is in `docs/perf/MEMORY-HEAPTRACK.md`. One report is a trim and a few reads of `/proc`.
 - **The previous session.** At login `compositor.log` and `shell.log` become `.prev` (they used to be
   truncated, losing the crash that ended the session). Only this does: `.prev` always means "the
@@ -712,8 +712,8 @@ user's ones:
   sessions before it are kept too, as `.prev2` and `.prev3` (newest first), so a session that ends at once again
   and again (the 2026-11-29 backup crash) no longer erases the first one's evidence. The Logs app still shows only
   `.prev`; the older two are read from the folder. At most about 100 MB per user (3 × 2 files × the 16 MB cap).
-- **Rotation.** `/etc/logrotate.d/lordos` (`packaging/logrotate/lordos`; logrotate is a Recommends)
-  rotates only the root daemons' files directly in `/var/log/lordos`: daily, 7 copies, compressed,
+- **Rotation.** `/etc/logrotate.d/murrayos` (`packaging/logrotate/murrayos`; logrotate is a Recommends)
+  rotates only the root daemons' files directly in `/var/log/murrayos`: daily, 7 copies, compressed,
   `copytruncate` (the writer is the daemon's `lord-log` child holding the file with `O_APPEND`). Root's
   logrotate never works inside `users/<user>`: those folders and their `apps/` and `web/` are the
   user's, logrotate works on path strings, and a user could swap a subfolder for a symlink while it
@@ -762,7 +762,7 @@ lord-server.
     characters), `limit` 1–5000;
   - the paths don't come from the user: `/var/log/journal/<machine-id>/system*.journal*`;
   - it runs no program; it streams one JSON `LOG` line per entry and `OK <n>`.
-- `lord.logs.files()`/`tail(name)` only read the user's own log folder (and the old `~/.cache/lordos`): a
+- `lord.logs.files()`/`tail(name)` only read the user's own log folder (and the old `~/.cache/murrayos`): a
   name is `[<apps|web|cache>/]<safe name>.log[.prev|.old]`, a safe name is `[A-Za-z0-9._+-]` not starting with `.` or
   `-`, and each file is opened with `openat` and `O_NOFOLLOW` from its folder, opened with `O_NOFOLLOW` too.
   `lord.logs.dir()` says which folder that is.
@@ -770,7 +770,7 @@ lord-server.
 ### Live follow without polling
 
 `lord.logs.follow(true)` adds inotify watches on the journal directories and the user's log folders (the
-folder, `apps/`, `web/`, and the old `~/.cache/lordos`).
+folder, `apps/`, `web/`, and the old `~/.cache/murrayos`).
 Queries run in a lord-server thread; the thread and inotify share one epoll fd in the main loop
 (`logs_fd()`), so the compositor never waits for a read. When something changes, JS gets
 `__lordLogs('journal')` or `__lordLogs('file', name)` and asks only for the entries after the
@@ -784,7 +784,7 @@ thread work.
 | `logs.sources()` | `{ user, system, uid }`: how many user files, whether the system journal is readable directly |
 | `logs.query({ scope: 'user'\|'system', since, until, prio, kernel, match, grep, limit })` | promise of `[{ t (µs), s, p, pid, uid, k, id, u, b, m }]`, oldest first |
 | `logs.system(query)` | the same through `logs-system` (administrators) |
-| `logs.files()`, `logs.tail(name, bytes)` | the LordOS logs and the end of one of them (up to 1 MB) |
+| `logs.files()`, `logs.tail(name, bytes)` | the MurrayOS logs and the end of one of them (up to 1 MB) |
 | `logs.follow(on)`, `logs.onChange(fn)` | live follow (`'journal'` or `'file'`, name) |
 
 ### Tests and measurements
@@ -862,7 +862,7 @@ background (fast user switching, or viewed only from the browser): the `lord-ser
 running, and so does its JS.
 
 - **Storage:** `settings.clock = { alarms: [{ id, h, m, days, label, on, snooze, fired }],
-  cities: [...] }` in `~/.config/lordos/settings.json`. `fired` is the instant it last rang, so it
+  cities: [...] }` in `~/.config/murrayos/settings.json`. `fired` is the instant it last rang, so it
   does not ring again when the session restarts.
 - **No polling:** a single `setTimeout` until the next thing due (alarm, snooze or end of the
   timer). It is re-armed when the alarms change (settings subscription).
@@ -891,17 +891,17 @@ An item with a panel (Cleaner, the network item, a third-party app's menu) place
 the panel opens toward the middle of the button's display (`sdk/statusplace.js`), below a bar at the
 top (Flow's menu bar, a Classic taskbar moved to the top) and above the Classic taskbar at the
 bottom, its default. Before 0.8.8.4 they always opened below, so on the bottom taskbar only their top
-edge showed under the bar ([#29](https://github.com/lordbasex/LordOS/issues/29)). `classic` draws
+edge showed under the bar ([#29](https://github.com/jraebrown/MurrayOS/issues/29)). `classic` draws
 the items 40 px tall, as tall as its buttons, so a panel clears the bar. Tested by
 `server/tests/statusplace_test.mjs`.
 
 ### Session notifications (`sdk/notify.js`)
 
-LordOS had no notifications (only the short clipboard toast). Now there is one shared by every app,
+MurrayOS had no notifications (only the short clipboard toast). Now there is one shared by every app,
 mounted by `startShell`, so it shows with any theme:
 
 ```js
-import { notify, dismissNotification, notifyHistory } from '@lordos/sdk';
+import { notify, dismissNotification, notifyHistory } from '@murrayos/sdk';
 const id = notify({
   app: 'backup',                       // its icon and name (appName) in the banner
   title: t('backup.notify.doneTitle'), // texts arrive already translated
@@ -931,7 +931,7 @@ dismissNotification(id);
 
 ## Help (`apps/help`)
 
-LordOS help and tips: a help viewer and a tips app.
+MurrayOS help and tips: a help viewer and a tips app.
 
 - **Articles:** one per app and per feature (desktop, windows, Search, clipboard, keyboard and
   input methods, Linux apps, touchpad, network, VPN, users and sessions, remote desktop, privacy,
@@ -945,7 +945,7 @@ LordOS help and tips: a help viewer and a tips app.
   section (`wm.open('settings', { args: { section } })`, which Settings already accepted);
   `[Files](app:files)` opens an app; `[VPN](help:vpn)` another article. An app's article has an
   "Open <app>" button.
-- **Help menu** in the `default` theme: "LordOS Help" and "Welcome to LordOS".
+- **Help menu** in the `default` theme: "MurrayOS Help" and "Welcome to MurrayOS".
 
 ### Article format
 
@@ -984,7 +984,7 @@ slashes), so nothing outside `<assets>/help/` can be reached; `O_NOFOLLOW`, regu
 its own: articles appear in the "Help" section with a snippet in the preview, and Enter opens the
 article. The section title comes from `shell.spotlight.section.<id>`.
 
-### "Welcome to LordOS"
+### "Welcome to MurrayOS"
 
 A six-step tour (welcome, the desktop, Search, Settings with buttons to Appearance, Network and
 Users, the system apps, and where help is), with "Skip", "Back" and "Next".
@@ -1002,7 +1002,7 @@ Users, the system apps, and where help is), with "Skip", "Back" and "Next".
 | | |
 |---|---|
 | ![welcome](help-welcome.png) | ![article](help-article.png) |
-| "Welcome to LordOS" on first login | An article opened from Search, with links to other articles |
+| "Welcome to MurrayOS" on first login | An article opened from Search, with links to other articles |
 | ![spotlight](help-in-search.png) | |
 | Search finds Help articles | |
 

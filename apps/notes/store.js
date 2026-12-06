@@ -15,7 +15,7 @@
 //   ---
 //   # Groceries
 //   - [ ] yerba mate
-import { createStore, fs, screen, registerWidgetType, setWidgets, workArea } from '@lordos/sdk';
+import { createStore, fs, screen, registerWidgetType, setWidgets, workArea } from '@murrayos/sdk';
 import { linkTarget, safeAttachName, attachmentRef, linkLabel, imageKind, isImage } from './links.js';
 import { serialize, COLORS, MAX_NOTE, MAX_NOTES, parseNote, titleOf, geometryOf, validSlug, noteFrom, mergeScan, newestFirst, importNote, importable, clampInto, placeOnDesktop } from './notesmodel.js';
 

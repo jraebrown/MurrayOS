@@ -35,7 +35,7 @@ typedef struct {
 
 typedef struct {
     int used, id, kind;
-    int studio;                 /* a LordOS Studio camera (lord-studio, mstudio.c): it gets the effects' settings */
+    int studio;                 /* a MurrayOS Studio camera (lord-studio, mstudio.c): it gets the effects' settings */
     char app[MEDIA_APP_MAX];
     /* helper (player, camera, recordings) */
     int sock;
@@ -212,7 +212,7 @@ const uint32_t *media_src_rows(MediaSrc *s, int y0, int y1);
 int  media_spawn(int kind, const char *params, const int *fds, int nfds, pid_t *pid);
 /* the same with lord-stream (0.8.8.10: network players and M3U lists, src/media/stream; streamurl.h) */
 int  media_spawn_stream(int kind, const char *params, const int *fds, int nfds, pid_t *pid);
-/* lord-studio: LordOS Studio's camera (mstudio.c) */
+/* lord-studio: MurrayOS Studio's camera (mstudio.c) */
 int  media_spawn_studio(const char *params, const int *fds, int nfds, pid_t *pid);
 int  media_has_studio(void);
 int  media_pulse_fd(void);              /* socket connected to PipeWire (the user's) or -1 */
@@ -237,7 +237,7 @@ int  media_take_pixels(int job, uint8_t **out, int *w, int *h);
 int  media_open_input(const char *path, char *real, size_t n);
 int  media_open_output(const char *path, char *tmp, size_t tn, char *dst, size_t dn);
 int  media_finish_output(const char *tmp, const char *dst, int ok);
-/* Thumbnail: the path in ~/.cache/lordos/thumbs if it's already there; otherwise it requests it and returns NULL. */
+/* Thumbnail: the path in ~/.cache/murrayos/thumbs if it's already there; otherwise it requests it and returns NULL. */
 const char *media_thumb(const char *path, int size, char *out, size_t n);
 int  media_cameras(char *json, size_t n);
 /* the same list on an fsasync worker: a request id, answered as __lordFsReply(req, { cameras: [...] }); -1 + err */

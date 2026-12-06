@@ -1,0 +1,51 @@
+/* MurrayOS's GTK 3 theme (MurrayOS): Adwaita with MurrayOS's colors, title bar and traffic lights. The
+ * MurrayOS portal picks it (gtk-theme) by the mode; GTK 3 has no accent of its own, so it stays blue.
+ * GTK 4 and libadwaita take the mode and the accent from the portal. */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
+@define-color murrayos_title_bg #ececee;
+@define-color murrayos_separator rgba(0, 0, 0, 0.1);
+@define-color murrayos_light_off #d0d0d4;
+@define-color theme_selected_bg_color #0a84ff;
+@define-color theme_selected_fg_color #ffffff;
+@define-color theme_bg_color #f6f6f7;
+@define-color theme_base_color #ffffff;
+@define-color theme_fg_color #1c1c1e;
+
+/* Traffic lights like MurrayOS's default frame: 13 px circles, 8 px apart, vertically centered;
+ * the order comes from MurrayOS through the portal and GSettings (close,minimize,maximize: on the
+ * left; the Classic theme asks for :minimize,maximize,close). GTK sizes a title button by its
+ * 16 px icon (Chromium and Firefox do the same when they draw their tab strip with this theme), so
+ * the button stays 16 px and the circle is a 13 px radial gradient inside it; the icon is the
+ * glyph shown on hover, as in MurrayOS's frame. */
+headerbar button.titlebutton,
+.titlebar button.titlebutton {
+  min-width: 16px; min-height: 16px; padding: 0; margin: 0 -1px 0 0;
+  border-radius: 50%; border: none; box-shadow: none; background-color: transparent;
+  color: transparent; -gtk-icon-shadow: none; -gtk-icon-transform: scale(0.62);
+}
+headerbar button.titlebutton.close, .titlebar button.titlebutton.close {
+  background-image: radial-gradient(circle closest-side, #ff5f57 74%, transparent 81%); }
+headerbar button.titlebutton.minimize, .titlebar button.titlebutton.minimize {
+  background-image: radial-gradient(circle closest-side, #febc2e 74%, transparent 81%); }
+headerbar button.titlebutton.maximize, .titlebar button.titlebutton.maximize {
+  background-image: radial-gradient(circle closest-side, #28c840 74%, transparent 81%); }
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { color: rgba(0, 0, 0, 0.6); }
+headerbar button.titlebutton:backdrop, .titlebar button.titlebutton:backdrop {
+  background-image: radial-gradient(circle closest-side, @murrayos_light_off 74%, transparent 81%); }
+headerbar button.titlebutton:backdrop:hover, .titlebar button.titlebutton:backdrop:hover { color: transparent; }
+
+/* The bar like MurrayOS windows */
+decoration { border-radius: 12px 12px 0 0; }
+headerbar, .titlebar { background-image: none; background-color: @murrayos_title_bg; border-bottom: 1px solid @murrayos_separator;
+  box-shadow: none; min-height: 40px; }
+headerbar:backdrop, .titlebar:backdrop { background-color: @murrayos_title_bg; }
+headerbar .title { font-weight: 600; }
+
+/* Maximized and tiled windows keep their corners, as MurrayOS's own frames do in every style but fullscreen (Adwaita
+ * squares them); MurrayOS also clips the window to the running style's radius. Fullscreen stays square. */
+.maximized decoration, .tiled decoration, .tiled-top decoration, .tiled-right decoration, .tiled-bottom decoration,
+.tiled-left decoration { border-radius: 12px 12px 0 0; }
+window.maximized headerbar.titlebar, window.tiled headerbar.titlebar, window.tiled-top headerbar.titlebar,
+window.tiled-right headerbar.titlebar, window.tiled-bottom headerbar.titlebar, window.tiled-left headerbar.titlebar,
+window.maximized headerbar.titlebar:backdrop, window.tiled headerbar.titlebar:backdrop,
+.maximized .titlebar:not(headerbar), .tiled .titlebar:not(headerbar) { border-top-left-radius: 8px; border-top-right-radius: 8px; }

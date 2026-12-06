@@ -21,7 +21,7 @@ build/gen/lb_corpus.h: build/lbcorpus
 	./build/lbcorpus text | xz -9 -T1 --check=crc64 -c | ./build/lbcorpus header > $@.new && mv $@.new $@
 
 # the layout, paint and shaping workloads' fonts (bench/lbui.c), built into lord-bench: it opens no files.
-# LordOS's Inter, and the Noto fonts subset to the paragraphs of src/bench/lbtext.h (tools/gen-lbfonts.py)
+# MurrayOS's Inter, and the Noto fonts subset to the paragraphs of src/bench/lbtext.h (tools/gen-lbfonts.py)
 LB_FONTS := ../assets/fonts/Inter-Regular.ttf src/bench/fonts/NotoSansArabic-LB.ttf src/bench/fonts/NotoSansDevanagari-LB.ttf \
             src/bench/fonts/NotoSansThai-LB.ttf src/bench/fonts/NotoSansCJKsc-LB.otf
 # Inter is pinned by its SHA-256: the workloads time the shaper and paint with these exact bytes, and the

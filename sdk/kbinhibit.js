@@ -1,8 +1,8 @@
-// kbinhibit.js — a LordOS window that takes the desktop's shortcuts while it has the keyboard: Machines' VM window,
+// kbinhibit.js — a MurrayOS window that takes the desktop's shortcuts while it has the keyboard: Machines' VM window,
 // so ❖, ⌥Tab and the rest reach the guest. The same rule as a Linux app's keyboard-shortcuts inhibitor
 // (server/src/wl/kbinhibit.h, docs/SHORTCUTS.md): the person allows it once per app (the "shortcuts" permission,
 // Settings → Privacy), ❖Esc turns it off for that window and back on, and the lock, the console switch and the
-// media keys stay LordOS's (sdk/kbinhibitmodel.js). The dispatcher (sdk/shortcuts.js) asks shortcutsKey first.
+// media keys stay MurrayOS's (sdk/kbinhibitmodel.js). The dispatcher (sdk/shortcuts.js) asks shortcutsKey first.
 import { routeKey, keyOutcome } from './kbinhibitmodel.js';
 import { requestPermission, perms } from './privacy.js';
 import { wm } from './windows.js';

@@ -1,4 +1,4 @@
-/* sessiond.h — lord-sessiond: the LordOS session manager (see sessiond.c,
+/* sessiond.h — lord-sessiond: the MurrayOS session manager (see sessiond.c,
  * docs/SESSIONS.md and docs/REMOTE.md). A root process with three parts:
  *   - the main one (sessiond.c): configuration, session list, login screen;
  *   - the monitor (monitor.c): lends the card and input to the session being shown;
@@ -16,24 +16,24 @@
 #include "ipnet.h"
 #include "lockout.h"
 
-#define RD_CONF_DIR "/etc/lordos/remote"
-#define SD_RUN_DIR "/run/lordos"
+#define RD_CONF_DIR "/etc/murrayos/remote"
+#define SD_RUN_DIR "/run/murrayos"
 #define SD_STATUS SD_RUN_DIR "/status.json"
-/* created when the first session frame is on the monitor; lordos-splash-quit.service waits for it to
+/* created when the first session frame is on the monitor; murrayos-splash-quit.service waits for it to
  * end the boot splash (plymouth quit --retain-splash). See docs/SESSIONS.md, "Boot splash". */
 #define SD_FIRST_FRAME SD_RUN_DIR "/first-frame"
-#define SD_NO_DISPLAY SD_RUN_DIR "/no-display"   /* lordos-splash: the console has to show, nothing else will */
+#define SD_NO_DISPLAY SD_RUN_DIR "/no-display"   /* murrayos-splash: the console has to show, nothing else will */
 #define SD_GREETER_RUN SD_RUN_DIR "/greeter"        /* XDG_RUNTIME_DIR of the login screen */
-#define SD_SESSION_CONF "/etc/lordos/session.conf"   /* AUTOLOGIN=user (empty: login screen) */
-#define SD_STATE_DIR "/var/lib/lordos"               /* boot-times.jsonl (docs/SESSIONS.md, "Boot time") */
-#define SD_USERS_DIR "/var/lib/lordos/users"         /* avatars: <user>.json and <user>.png */
-#define SD_GREETER_USER "lordos-greeter"
+#define SD_SESSION_CONF "/etc/murrayos/session.conf"   /* AUTOLOGIN=user (empty: login screen) */
+#define SD_STATE_DIR "/var/lib/murrayos"               /* boot-times.jsonl (docs/SESSIONS.md, "Boot time") */
+#define SD_USERS_DIR "/var/lib/murrayos/users"         /* avatars: <user>.json and <user>.png */
+#define SD_GREETER_USER "murrayos-greeter"
 #define RD_DEFAULT_PORT 5673          /* "LORD" on a phone keypad */
 #define RD_MAX_CONNS 32                /* signed-in browsers (bridges) */
 #define RD_MAX_CHILDREN 48             /* connection processes in all, signing in or not */
 #define RD_MAX_PER_SOURCE 8            /* of those, from one address (IPv6: one /64) */
 #define RD_ACCESS RD_CONF_DIR "/access"  /* manual allow/block lists (admin actions, root 0600) */
-#define RD_COOKIE "__Host-lordos_remote"
+#define RD_COOKIE "__Host-murrayos_remote"
 #define RD_TURN_KEY RD_CONF_DIR "/turn.key"  /* the TURN password (admin action remote-ice, root 0600) */
 #define RD_RTC_DIR SD_RUN_DIR "/rtc"         /* ICE-TCP handoff sockets, one per bridge (root 0700; conn.c) */
 #define SD_MAX_SESSIONS 32
@@ -72,7 +72,7 @@ typedef struct {
 typedef struct {
     int enabled;                /* remote desktop enabled (Settings → Sharing) */
     int port;
-    int group_only;             /* only the lordos-remote group */
+    int group_only;             /* only the murrayos-remote group */
     int insecure_dev;           /* allows binaries not owned by root (development VMs only) */
     int net_mode;               /* RS_NET_LAN (default) | RS_NET_LIST | RS_NET_ANY: who may connect */
     RsAccess access;            /* RD_ACCESS */
@@ -111,7 +111,7 @@ int  sd_session_connect(uid_t uid);
 /* Connects to the user's session or creates it (w×h); with a per-user lock so the monitor
  * and the network don't create two at once. Returns the fd (as root) or -1. */
 int  sd_session_get(const struct passwd *pw, int w, int h);
-/* The login screen (lord-server --greeter as lordos-greeter): creates it if it isn't running. */
+/* The login screen (lord-server --greeter as murrayos-greeter): creates it if it isn't running. */
 int  sd_greeter_get(int w, int h);
 int  sd_session_running(uid_t uid);                 /* is there a live lord-server for that user? */
 /* System user without login for the login screen or the monitor; creates it if missing. */
@@ -124,21 +124,21 @@ void sd_netd_event(void);                           /* that pidfd says it exited
 int  sd_netd_reaped(pid_t pid, int status);         /* 1 if the child was lord-netd */
 void sd_netd_tick(void);                            /* restarts it when due */
 
-/* ---- cgsup.c: root-owned app scopes (/run/lordos/cgroup.sock, docs/PRIVACY.md) ---- */
+/* ---- cgsup.c: root-owned app scopes (/run/murrayos/cgroup.sock, docs/PRIVACY.md) ---- */
 void sd_cgroup_start(void);                         /* after cgroup_service_init */
 int  sd_cgroup_reaped(pid_t pid, int status);       /* 1 if the child was the cgroup service */
 void sd_cgroup_tick(void);                          /* restarts it if it died */
 
-/* "LORD_GPU=0" with lordos.gpu=0 on the kernel command line (or the service's LORD_GPU), or empty */
+/* "LORD_GPU=0" with murrayos.gpu=0 on the kernel command line (or the service's LORD_GPU), or empty */
 extern char sd_gpu_env[24];
-/* "LORD_SW_CURSOR=1" with lordos.swcursor=1 on the kernel command line (or the service's LORD_SW_CURSOR=1): the
+/* "LORD_SW_CURSOR=1" with murrayos.swcursor=1 on the kernel command line (or the service's LORD_SW_CURSOR=1): the
  * pointer drawn in the composition instead of the GPU's cursor plane, in every session; or empty */
 extern char sd_cursor_env[24];
 /* "LORD_MAIN_DISPLAY=<connector>" for the login screen: the main display last chosen in a session shown on
- * the monitor (kept in /var/lib/lordos/main-display), or empty */
+ * the monitor (kept in /var/lib/murrayos/main-display), or empty */
 extern char sd_main_display[64];
 /* "LORD_MAIN_SCALE=<connector>:<pct>" for the login screen (#242): the scale an administrator chose for it in Settings →
- * Displays (kept in /var/lib/lordos/greeter-scale, greeterscale.h), or empty */
+ * Displays (kept in /var/lib/murrayos/greeter-scale, greeterscale.h), or empty */
 extern char sd_main_scale[64];
 #define SD_TUNE_N 4
 extern char sd_tune_env[SD_TUNE_N][32]; /* the service's LORD_GPU_SCISSOR, LORD_GPU_DRAG, LORD_PIPELINE, LORD_GPU_VERIFY for user sessions */

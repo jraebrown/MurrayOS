@@ -25,7 +25,7 @@
   "imager.verifiedImage": "The image matches its signed SHA-256",
   "imager.written": "Written and verified",
   "install.chownWarning": "Warning: could not change the owner of a file",
-  "install.done": "LordOS was installed on {dev}",
+  "install.done": "MurrayOS was installed on {dev}",
   "install.homedirsWarning": "Warning: could not create the user's folders",
   "install.installingTo": "Installing on {dev}",
   "install.rebooting": "Restarting",
@@ -36,14 +36,14 @@
     "one": "{count} package installed for “{lang}”",
     "other": "{count} packages installed for “{lang}”"
   },
-  "lang.noDebianPackages": "No Debian packages for “{lang}”: only the region and the LordOS texts",
+  "lang.noDebianPackages": "No Debian packages for “{lang}”: only the region and the MurrayOS texts",
   "lang.package": "Package: {name}",
   "locale.generated": "Region {name} installed",
   "locale.systemSet": "System region: {name}",
-  "net.alreadyLordos": "{name} was already managed by LordOS",
+  "net.alreadyMurrayos": "{name} was already managed by MurrayOS",
   "net.configured": "{name}: {method}",
   "net.down": "{name} turned off",
-  "net.managed": "{name} is now managed by LordOS",
+  "net.managed": "{name} is now managed by MurrayOS",
   "net.otherSession": "The network is managed by another session",
   "net.restoreSystem": "The network is managed by the system",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "VPN imported",
   "vpn.saved": "Saved",
   "wg.ignoredLines": {
-    "one": "{count} line ignored (PostUp, PreDown, Table…): LordOS does not run commands",
-    "other": "{count} lines ignored (PostUp, PreDown, Table…): LordOS does not run commands"
+    "one": "{count} line ignored (PostUp, PreDown, Table…): MurrayOS does not run commands",
+    "other": "{count} lines ignored (PostUp, PreDown, Table…): MurrayOS does not run commands"
   },
   "wifi.connecting": "Connecting to {ssid}…",
   "wifi.disconnected": "Disconnected",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "Putting the partition table back",
   "install.free.rolledBack": "The partition table is as it was",
   "install.free.rollbackFailed": "The partition table could not be put back: a copy is at {path}. Do not restart: save it first",
-  "install.manual.installing": "Installing LordOS on {dev} with the partitions you chose",
+  "install.manual.installing": "Installing MurrayOS on {dev} with the partitions you chose",
   "install.manual.tableKept": "The installation stopped after partitions were deleted: the new table stays, since their space may already have been written. The other partitions are untouched",
   "install.creatingAccount": "Creating the account {user}",
   "install.accountDone": "The account is ready",

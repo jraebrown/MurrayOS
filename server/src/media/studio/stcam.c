@@ -1,11 +1,11 @@
 /* stcam.c — lord-studio's side of the camera (docs/CAMERA-STUDIO-PLAN.md 3.1; AGENTS.md, lord-studio).
  *
  * lord-studio is lord-media built with LM_STUDIO: the same camera job (helper/lm_cam.c, MK_CAMERA) with every decoded
- * picture passed through LordOS Studio's pipeline (st.h) before it goes to the preview slots, the photo, the video
+ * picture passed through MurrayOS Studio's pipeline (st.h) before it goes to the preview slots, the photo, the video
  * and a companion's link. It receives only fds that lord-server opened: the camera, the render node (or none), the
  * segmenter's model (hash already checked) and, later, a background picture. Its messages are numbers: MM_STUDIO
  * (mode, blur, mirror), MM_STUDIO_BG (an fd, or none to clear) and, back, MM_STUDIO_STATS once a second.
- * With loopback=1 (phase 2, stcam_hub below) it is instead the session's one writer of the "LordOS Studio" V4L2
+ * With loopback=1 (phase 2, stcam_hub below) it is instead the session's one writer of the "MurrayOS Studio" V4L2
  * device: no camera at the start, the loopback's fd, and the camera only when lord-server sends it (MM_STUDIO_CAM). */
 #ifdef LM_STUDIO
 #include "../helper/lm.h"
@@ -405,8 +405,8 @@ void stcam_probe(int bg) {
     free(out);
 }
 
-/* ---- the loopback: LordOS Studio's camera for every app (phase 2; docs/CAMERA-STUDIO-PLAN.md 2.2 and 8) ----------
- * One lord-studio per session writes the "LordOS Studio" device (v4l2loopback, /dev/video50, an fd lord-server opened
+/* ---- the loopback: MurrayOS Studio's camera for every app (phase 2; docs/CAMERA-STUDIO-PLAN.md 2.2 and 8) ----------
+ * One lord-studio per session writes the "MurrayOS Studio" device (v4l2loopback, /dev/video50, an fd lord-server opened
  * and checked). With nobody reading it writes the idle card once a second and has no camera at all; when a reader
  * starts streaming, v4l2loopback's client-usage event says so, lord-studio tells lord-server (MM_STUDIO_READERS), and
  * lord-server decides and sends the real camera's fd (MM_STUDIO_CAM). The camera is closed again as soon as lord-server
@@ -432,7 +432,7 @@ void stcam_hub(const char *params, int loop, int render) {
     /* lord-server checked it already; the helper doesn't trust that either */
     if (loop < 0 || ioctl(loop, VIDIOC_QUERYCAP, &cap) || strcmp((const char *)cap.driver, STUDIO_LOOPBACK_DRIVER) ||
         !studio_card_is_ours((const char *)cap.card)) {        /* never OBS's device or another loopback */
-        LM_LOG("not LordOS Studio's v4l2loopback device");
+        LM_LOG("not MurrayOS Studio's v4l2loopback device");
         lm_error("studio.failed");
         mp_sendv(LM_SOCK, MM_STATE, 0, MS_FAILED, 0, 0, 0);
         return;

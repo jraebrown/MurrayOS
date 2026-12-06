@@ -26,14 +26,14 @@ static size_t field(const unsigned char *p, const char *want, size_t wl) {
 
 static void test_encode(void) {
     unsigned char b[512];
-    size_t n = xauth_encode(b, sizeof b, "lordos", 12, COOKIE);
+    size_t n = xauth_encode(b, sizeof b, "murrayos", 12, COOKIE);
     /* 2 entries: family, address, "12", "MIT-MAGIC-COOKIE-1", 16 bytes */
     size_t e = 2 + 2 + 2 + 2 + 2 + 18 + 2 + 16;
     CHECK(n == e + 6 + e);
     const unsigned char *p = b;
     CHECK(p[0] == 1 && p[1] == 0);                          /* FamilyLocal, 256 */
     p += 2;
-    p += field(p, "lordos", 6);
+    p += field(p, "murrayos", 6);
     p += field(p, "12", 2);
     p += field(p, "MIT-MAGIC-COOKIE-1", 18);
     p += field(p, (const char *)COOKIE, 16);
@@ -49,9 +49,9 @@ static void test_encode(void) {
     CHECK(xauth_encode(b, sizeof b, "", 0, COOKIE) == e - 1);
     CHECK(b[0] == 0xff && b[1] == 0xff && b[4] == 0 && b[5] == 1 && b[6] == '0');
     /* too small, bad arguments */
-    CHECK(xauth_encode(b, e + 6 + e - 1, "lordos", 12, COOKIE) == 0);
-    CHECK(xauth_encode(b, sizeof b, "lordos", -1, COOKIE) == 0);
-    CHECK(xauth_encode(b, sizeof b, "lordos", 1, NULL) == 0);
+    CHECK(xauth_encode(b, e + 6 + e - 1, "murrayos", 12, COOKIE) == 0);
+    CHECK(xauth_encode(b, sizeof b, "murrayos", -1, COOKIE) == 0);
+    CHECK(xauth_encode(b, sizeof b, "murrayos", 1, NULL) == 0);
     char big[300];
     memset(big, 'a', sizeof big - 1);
     big[sizeof big - 1] = 0;

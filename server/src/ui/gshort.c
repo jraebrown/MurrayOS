@@ -1,9 +1,9 @@
 /* gshort.c — the global shortcuts portal's rules without a bus (portal.c serves the interface).
  *
  * An app proposes shortcuts with a trigger in the spec's text ("CTRL+SHIFT+a"); the person decides in
- * LordOS's own sheet and the decision is kept per app. A trigger is parsed here into the same terms
+ * MurrayOS's own sheet and the decision is kept per app. A trigger is parsed here into the same terms
  * wl/keygrab.c uses (modifiers plus a letter or an evdev code), so a binding matches keys exactly the
- * way LordOS's own shortcuts do: letters by what the layout types, everything else by position. */
+ * way MurrayOS's own shortcuts do: letters by what the layout types, everything else by position. */
 #include "gshort.h"
 #include "../wl/keygrab.h"
 #include "../hw/jbuf.h"

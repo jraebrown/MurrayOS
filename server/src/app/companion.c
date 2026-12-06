@@ -46,9 +46,9 @@ static int refuse(const char *id, const char *code) {
     return 1;
 }
 
-/* ~/.local/share/lordos/appdata/<id>, made if missing, with no link followed on the way. */
+/* ~/.local/share/murrayos/appdata/<id>, made if missing, with no link followed on the way. */
 static int data_folder(int homefd, const char *id) {
-    const char *const parts[] = { ".local", "share", "lordos", "appdata", id };
+    const char *const parts[] = { ".local", "share", "murrayos", "appdata", id };
     int at = dup(homefd);
     for (size_t i = 0; at >= 0 && i < sizeof parts / sizeof parts[0]; i++) {
         mkdirat(at, parts[i], 0700);
@@ -97,7 +97,7 @@ int companion_main(int argc, char **argv) {
     char scope[80];
     sandbox_scope_name(id, scope, sizeof scope);
     CgroupLimits lim = { .mem_high_mb = 192, .mem_max_mb = 512, .cpu_percent = 100 };   /* the app's, shared with it */
-    if (cgroup_enter(scope, &lim) && getenv("LORDOS_SESSIOND")) return refuse(id, "companion.noScope");
+    if (cgroup_enter(scope, &lim) && getenv("MURRAYOS_SESSIOND")) return refuse(id, "companion.noScope");
     cgroup_settle();
 
     /* the binary's descriptor closes at exec; 0, 1, 2 lead nowhere */

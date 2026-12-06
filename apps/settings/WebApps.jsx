@@ -14,7 +14,7 @@ import {
   Button, Toggle, Segmented, TextInput, ConfirmDialog, WindowSheet, fs, formatBytes, errorText, wm, spacing, typeScale, useSettings,
   webRunning, refreshSiteIcon, siteIconStatus, Spinner, webProfileIcon, webBadges, useStore, webDeveloper, setWebDeveloperMode,
   restartWebApp, quitWebApp, restartWebEngine, webSearchEngine, setWebSearchEngine,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { Stack, Section, SettingRow, ValueRow, Note, Actions, Message, PopUp } from './ui.jsx';
 

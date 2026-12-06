@@ -4,7 +4,7 @@
 // <BarSeparator>: the thin line between a bar's groups.
 // <FocusRing fid>: the ring a control draws while the bars have the keyboard and it is the one (barfocus.js); only the
 // ring re-renders when the keyboard moves, outside the control's box so nothing is laid out again.
-import { View, useStore } from '@lordos/sdk';
+import { View, useStore } from '@murrayos/sdk';
 import { forwardRef, memo, useState } from 'react';
 import { barFocus } from '../barfocus.js';
 

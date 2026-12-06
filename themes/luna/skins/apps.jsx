@@ -1,7 +1,7 @@
 // skins/apps.jsx — Luna's skins for the apps whose regions take the shared shapes (a command bar, a list pane;
 // docs/THEMES-GUIDE.md "App skins → the shared shapes"): each region is drawn by skins/common.jsx. Apps with their own
 // shapes have their own file (files, settings, terminal, editor, store).
-import { View, Text, TextInput, useTheme, useThemeFont, useSettings } from '@lordos/sdk';
+import { View, Text, TextInput, useTheme, useThemeFont, useSettings } from '@murrayos/sdk';
 import { makeTheme } from '../tokens.js';
 import { StartMark } from '../glyphs.jsx';
 import { useState } from 'react';
@@ -129,7 +129,7 @@ function AboutBanner({ model }) {
         <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' }}>
           {model.AppIcon ? <model.AppIcon size={40} /> : <StartMark size={44} />}</View>
         <View style={{ flex: 1, gap: 3 }}>
-          <Text style={{ fontSize: 22, fontWeight: 700, color: '#ffffff', textAlign: 'start', ...f }}>{model.name || 'LordOS'}</Text>
+          <Text style={{ fontSize: 22, fontWeight: 700, color: '#ffffff', textAlign: 'start', ...f }}>{model.name || 'MurrayOS'}</Text>
           <Text style={{ fontSize: 12, color: '#d8e4f8', textAlign: 'start', ...f }}>{[model.version, model.build].filter(Boolean).join(' · ')}</Text>
         </View>
       </View>

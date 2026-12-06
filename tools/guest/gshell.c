@@ -1,4 +1,4 @@
-/* gshell.c — lordos-guest's agent shell and its local socket for links and notifications (docs/VIRTUALIZATION.md 6.12,
+/* gshell.c — murrayos-guest's agent shell and its local socket for links and notifications (docs/VIRTUALIZATION.md 6.12,
  * 6.18; vmagent.h AGK_SHELL_*, AGK_LINK, AGK_NOTIFY). See gshell.h. */
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
@@ -116,7 +116,7 @@ static void sh_resize(int cols, int rows) {
 static void sh_open(int port, uint32_t id, int cols, int rows) {
     gshell_end();
     /* never root's shell: the helper runs as the person signed in; a helper started as root opens none */
-    if (!getuid() || !geteuid()) { sh_close_frame(port, id, AG_SHELL_NOSTART); fprintf(stderr, "lordos-guest: no shell as root\n"); return; }
+    if (!getuid() || !geteuid()) { sh_close_frame(port, id, AG_SHELL_NOSTART); fprintf(stderr, "murrayos-guest: no shell as root\n"); return; }
     char shell[512];
     gshell_pick(getuid(), NULL, NULL, shell, sizeof shell);
     int m = posix_openpt(O_RDWR | O_NOCTTY | O_CLOEXEC);
@@ -139,7 +139,7 @@ static void sh_open(int port, uint32_t id, int cols, int rows) {
         if (!home || home[0] != '/' || chdir(home)) { if (chdir("/")) {} }
         setenv("TERM", "xterm-256color", 1);
         setenv("SHELL", shell, 1);
-        setenv("LORDOS_AGENT_SHELL", "1", 1);
+        setenv("MURRAYOS_AGENT_SHELL", "1", 1);
         const char *base = strrchr(shell, '/');
         char argv0[520];
         snprintf(argv0, sizeof argv0, "-%s", base ? base + 1 : shell);      /* a login shell, as a terminal starts it */
@@ -153,7 +153,7 @@ static void sh_open(int port, uint32_t id, int cols, int rows) {
     sh_id = id;
     sh_unacked = 0;
     sh_in_n = 0;
-    fprintf(stderr, "lordos-guest: the host opened a shell (%s, %dx%d)\n", shell, cols, rows);
+    fprintf(stderr, "murrayos-guest: the host opened a shell (%s, %dx%d)\n", shell, cols, rows);
 }
 
 /* what the host typed, into the pty as far as it takes it now; acknowledged as it goes */
@@ -228,10 +228,10 @@ static long long mono(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, 
 int gshell_sock_path(char *out, size_t cap) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     if (!rt || rt[0] != '/') return -1;
-    return snprintf(out, cap, "%s/lordos-guest.sock", rt) < (int)cap ? 0 : -1;
+    return snprintf(out, cap, "%s/murrayos-guest.sock", rt) < (int)cap ? 0 : -1;
 }
 
-/* $XDG_RUNTIME_DIR/lordos-guest.sock, 0600, this person's only (peers checked by SO_PEERCRED). A file of that name that
+/* $XDG_RUNTIME_DIR/murrayos-guest.sock, 0600, this person's only (peers checked by SO_PEERCRED). A file of that name that
  * isn't our own socket is never replaced */
 int gshell_listen(void) {
     if (ls_fd >= 0) return ls_fd;
@@ -310,7 +310,7 @@ void gshell_expire(void) {
     for (int i = 0; i < 4; i++) if (cl[i].fd >= 0 && now > cl[i].until) cl_done(i, GSA_MALFORMED);
 }
 
-/* ---- the command line: lordos-guest --open-on-host URL, --notify-host TITLE [BODY] ---- */
+/* ---- the command line: murrayos-guest --open-on-host URL, --notify-host TITLE [BODY] ---- */
 
 /* text for a notification: at most max bytes, cut on a character boundary, control characters as spaces */
 static size_t note_text(const char *in, char *out, size_t max) {
@@ -333,7 +333,7 @@ int gshell_cli(const char *what, const char *a, const char *b) {
     if (!strcmp(what, "--open-on-host")) {
         char enc[AG_LINK_MAX * 3 + 1];
         long l = ag_link_encode((const uint8_t *)a, strlen(a), enc, sizeof enc);
-        if (l <= 0 || !ag_link_ok((const uint8_t *)enc, (size_t)l)) { fprintf(stderr, "lordos-guest: only http and https links can open on LordOS\n"); return 2; }
+        if (l <= 0 || !ag_link_ok((const uint8_t *)enc, (size_t)l)) { fprintf(stderr, "murrayos-guest: only http and https links can open on MurrayOS\n"); return 2; }
         memcpy(payload, enc, (size_t)l);
         n = (size_t)l;
         kind = AGK_LINK;
@@ -341,16 +341,16 @@ int gshell_cli(const char *what, const char *a, const char *b) {
         char t[AG_NOTE_TITLE_MAX + 1], bo[AG_NOTE_BODY_MAX + 1];
         size_t tn = note_text(a, t, AG_NOTE_TITLE_MAX), bn = note_text(b ? b : "", bo, AG_NOTE_BODY_MAX);
         n = ag_note_write((const uint8_t *)t, tn, (const uint8_t *)bo, bn, payload, sizeof payload);
-        if (!n) { fprintf(stderr, "lordos-guest: a notification needs a title of plain text\n"); return 2; }
+        if (!n) { fprintf(stderr, "murrayos-guest: a notification needs a title of plain text\n"); return 2; }
         kind = AGK_NOTIFY;
     }
     char path[256];
-    if (gshell_sock_path(path, sizeof path)) { fprintf(stderr, "lordos-guest: no XDG_RUNTIME_DIR\n"); return 1; }
+    if (gshell_sock_path(path, sizeof path)) { fprintf(stderr, "murrayos-guest: no XDG_RUNTIME_DIR\n"); return 1; }
     struct sockaddr_un sa = { .sun_family = AF_UNIX };
     if (strlen(path) >= sizeof sa.sun_path) return 1;
     memcpy(sa.sun_path, path, strlen(path) + 1);
     int s = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
-    if (s < 0 || connect(s, (struct sockaddr *)&sa, sizeof sa)) { fprintf(stderr, "lordos-guest: the LordOS tools aren't running in this session\n"); if (s >= 0) close(s); return 1; }
+    if (s < 0 || connect(s, (struct sockaddr *)&sa, sizeof sa)) { fprintf(stderr, "murrayos-guest: the MurrayOS tools aren't running in this session\n"); if (s >= 0) close(s); return 1; }
     if (send_frame(s, kind, payload, (uint32_t)n)) { close(s); return 1; }
     uint8_t ans = GSA_NOHOST;
     struct pollfd p = { s, POLLIN, 0 };
@@ -358,8 +358,8 @@ int gshell_cli(const char *what, const char *a, const char *b) {
     close(s);
     switch (ans) {
     case GSA_SENT: return 0;
-    case GSA_REFUSED: fprintf(stderr, "lordos-guest: this machine doesn't take %s (Machines: Configure, Sharing)\n", kind == AGK_LINK ? "links" : "notifications"); return 3;
-    case GSA_MALFORMED: fprintf(stderr, "lordos-guest: refused as malformed\n"); return 2;
-    default: fprintf(stderr, "lordos-guest: not connected to LordOS\n"); return 1;
+    case GSA_REFUSED: fprintf(stderr, "murrayos-guest: this machine doesn't take %s (Machines: Configure, Sharing)\n", kind == AGK_LINK ? "links" : "notifications"); return 3;
+    case GSA_MALFORMED: fprintf(stderr, "murrayos-guest: refused as malformed\n"); return 2;
+    default: fprintf(stderr, "murrayos-guest: not connected to MurrayOS\n"); return 1;
     }
 }

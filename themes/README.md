@@ -1,4 +1,4 @@
-# LordOS themes
+# MurrayOS themes
 
 A theme is a React app that draws **the whole desktop**: wallpaper, bars, dock or taskbar, menus
 and window frames. Apps (`apps/`) go inside those windows and adapt to the theme's colors on
@@ -10,45 +10,45 @@ their own. `lord-server` runs the theme with QuickJS and paints it with its C en
 | `classic` | Classic | a centered taskbar, start menu with search, tray with quick settings and notifications, window snapping and the SDK's Overview (0.8.3) |
 | `workspaces` | Workspaces | activities with their own apps and layouts, a Context Spine, tiling per display, Search and a Control Center, three effects styles (Opaque, Translucent, Crystal); see [`docs/WORKSPACES.md`](../docs/WORKSPACES.md) |
 | `luna` | Luna (since 0.8.9.6.2) | a tribute to the desktops of 2001, with its own style pack and app skins |
-| `greeter` | (the login screen) | not a desktop style; part of LordOS, never synced |
+| `greeter` | (the login screen) | not a desktop style; part of MurrayOS, never synced |
 
 Themes have names of their own, never "Lord …" (`tools/brand-check.mjs` refuses one), and each `theme.json` names
 its author (`author`, `email`, `organization`). The ids (the folder names) never change: settings store them.
 
 Celeste, by u/ExcuseOutside4981, was an official theme here until 0.8.9.6.2; since 0.8.9.6.3 it is a community theme in
-[LordOS-themes-community](https://github.com/lordbasex/LordOS-themes-community), installed from a file (Settings →
+[MurrayOS-themes-community](https://github.com/lordbasex/LordOS-themes-community), installed from a file (Settings →
 Appearance → Install from a File…).
 
-## Where the official themes come from: LordOS-themes-official
+## Where the official themes come from: MurrayOS-themes-official
 
 The four desktop styles above are developed in their own repository,
-[lordbasex/LordOS-themes-official](https://github.com/lordbasex/LordOS-themes-official) (called LordOS-themes until
-2026-11-28; GitHub sends the old address there), the way the wallpapers are in LordOS-wallpapers.
+[lordbasex/LordOS-themes-official](https://github.com/lordbasex/LordOS-themes-official) (called MurrayOS-themes until
+2026-11-28; GitHub sends the old address there), the way the wallpapers are in MurrayOS-wallpapers.
 This tree keeps a **vendored snapshot** of one pinned commit of it (not a git submodule), so `npm run build`, the .deb,
 the ISO and the Raspberry Pi image build offline from here, as before:
 
 - `upstream.json`: the pin (repository, commit, tag when there is one, and the SHA-256 of that commit's catalog).
 - `catalog.json`: that commit's `catalog.json`, copied verbatim (as `assets/wallpapers/motion.json` is the
-  wallpapers'): id, folder, name, author, email, organization, version, minLordOS, the verified star, and the size and
+  wallpapers'): id, folder, name, author, email, organization, version, minMurrayOS, the verified star, and the size and
   SHA-256 of every source file, doc and screenshot.
-- `<id>/`: each theme's source, exactly the catalog's files (LordOS-themes-official's `flow/` is the id `default`). Its
-  README, LICENSE, PROVENANCE and screenshots stay in LordOS-themes-official.
+- `<id>/`: each theme's source, exactly the catalog's files (MurrayOS-themes-official's `flow/` is the id `default`). Its
+  README, LICENSE, PROVENANCE and screenshots stay in MurrayOS-themes-official.
 
 `tools/themes-sync.mjs`:
 
 ```sh
 node tools/themes-sync.mjs                                   # offline check (also in make test): <id>/ is the pinned snapshot
-node tools/themes-sync.mjs --from ../LordOS-themes-official --ref <commit-or-tag>   # take another commit or tag from a local clone
-node tools/themes-sync.mjs --export ../LordOS-themes-official         # copy changes made here back to a clone, for a commit there
+node tools/themes-sync.mjs --from ../MurrayOS-themes-official --ref <commit-or-tag>   # take another commit or tag from a local clone
+node tools/themes-sync.mjs --export ../MurrayOS-themes-official         # copy changes made here back to a clone, for a commit there
 ```
 
 `--from` reads the clone only with `git cat-file` and `git ls-tree` (no network, nothing run from it), checks every
 file's size and SHA-256 against that commit's catalog and refuses a commit with a file the catalog doesn't list;
 nothing is written unless all of it holds. Then it moves the pin, and removes `<id>/` of a theme the pinned catalog
 listed and the new one doesn't (only ids the old catalog named). A change to an official theme is made in
-LordOS-themes-official first (its `CONTRIBUTING.md`), then synced here: `make test` fails while `<id>/` differs from the pin.
+MurrayOS-themes-official first (its `CONTRIBUTING.md`), then synced here: `make test` fails while `<id>/` differs from the pin.
 The bundles are built by `tools/build-theme.mjs` and listed in the code manifest exactly as before; they are signed on
-the maintainer's machine (`tools/release/`) with the rest of LordOS's code.
+the maintainer's machine (`tools/release/`) with the rest of MurrayOS's code.
 
 ```sh
 npm install           # once (React + esbuild)
@@ -56,15 +56,15 @@ npm run build         # bundles every theme, with the SDK and every app
 ```
 
 The user switches themes live from **Settings → Appearance → Desktop style**, which lists every
-installed theme (since 0.8.5 there is no separate Themes page), with no restart: the LordOS app
+installed theme (since 0.8.5 there is no separate Themes page), with no restart: the MurrayOS app
 windows that were open come back in the new theme. The choice is saved and respected on the next start.
 
 ## Creating a new theme
 
-The full guide, for a React developer new to LordOS, is [`docs/THEMES-GUIDE.md`](../docs/THEMES-GUIDE.md)
+The full guide, for a React developer new to MurrayOS, is [`docs/THEMES-GUIDE.md`](../docs/THEMES-GUIDE.md)
 (anatomy, the token contract, frames, menus, layers, building, the verified-code check, testing and
 a checklist); a small starting point is [`examples/theme-minimal/`](../examples/theme-minimal/).
-Note that a theme LordOS did not sign only loads on a development build (see the guide). In short:
+Note that a theme MurrayOS did not sign only loads on a development build (see the guide). In short:
 
 1. Copy `themes/classic` to `themes/mytheme` (`index.jsx` puts the pieces together; the frame,
    taskbar and panels are in `components/`, the colors and shape tokens in `tokens.js`).
@@ -116,7 +116,7 @@ Images (`<Image src="assets/...">`) are resolved relative to the theme's folder.
 `mode`, `accent`, `text`, `textDim`, `windowBg`, `sidebarBg`, `separator`, `hover`, `control`,
 `inputBg`. Optional: `gtkButtons` (order of the GTK apps' buttons, e.g. `':minimize,maximize,close'`; by default the traffic lights on the left, see `docs/WAYLAND.md`), `accents` (name → color map, for Settings), `wallpapers`
 (`[{ id, nameKey, name, src, thumb?, category?, variants? }]`; Settings groups them by `category` and
-shows `thumb` in its grid; add `lordosWallpapers` from the SDK to offer the LordOS collection, and
+shows `thumb` in its grid; add `murrayosWallpapers` from the SDK to offer the MurrayOS collection, and
 draw with `wallpaperSrc(w, width, height)` so a higher-resolution variant is used where it exists,
 see `assets/wallpapers/README.md`), and the overlay scroll bars' look (0.8.3, `ScrollView`):
 `scrollThumb`, `scrollThumbHover` (colors), `scrollRadius` (corner radius; a pill by default) and

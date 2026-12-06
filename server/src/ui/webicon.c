@@ -40,9 +40,9 @@ static int path_of(const char *home, const char *app, int kind, char *out, size_
     return w < 0 || (size_t)w >= n ? -1 : 0;
 }
 
-/* ~/.cache, ~/.cache/lordos, …/web, …/icons: each a folder of ours, no link on the way */
+/* ~/.cache, ~/.cache/murrayos, …/web, …/icons: each a folder of ours, no link on the way */
 static int make_dir(const char *home) {
-    static const char *const parts[] = { ".cache", ".cache/lordos", ".cache/lordos/web", WEBICON_DIR };
+    static const char *const parts[] = { ".cache", ".cache/murrayos", ".cache/murrayos/web", WEBICON_DIR };
     char p[PATH_MAX];
     for (size_t i = 0; i < sizeof parts / sizeof parts[0]; i++) {
         snprintf(p, sizeof p, "%s/%s", home, parts[i]);

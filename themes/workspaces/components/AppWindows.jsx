@@ -13,7 +13,7 @@
 // line (sdk/windowlistmodel.js: no control or bidi-override characters, cut to a length), the window in front checked,
 // "–" for a minimized one. The title is the app's: Chrome puts the profile's name there in some setups, and a window
 // that names itself after another app still only brings forward itself.
-import { View, Text, Layer, createStore, useStore, windows, wm, windowTitle, windowIcon, launcherIdOf, appWindowItems, cleanWindowLabel, activeDesktop, windowAccent, windowProfile, launchedProfiles, isProfileBrowser, refreshBrowserProfiles, cleanProfileChoices, cleanDisplayProfiles, settings, t as tr } from '@lordos/sdk';
+import { View, Text, Layer, createStore, useStore, windows, wm, windowTitle, windowIcon, launcherIdOf, appWindowItems, cleanWindowLabel, activeDesktop, windowAccent, windowProfile, launchedProfiles, isProfileBrowser, refreshBrowserProfiles, cleanProfileChoices, cleanDisplayProfiles, settings, t as tr } from '@murrayos/sdk';
 import { memo, useRef, useState } from 'react';
 import { Menu } from '../../classic/components/Menu.jsx';
 import { launchOn, aimLaunch, keyOfDisplay } from '../tiler.js';

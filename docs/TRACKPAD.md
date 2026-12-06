@@ -1,6 +1,6 @@
 # Touchpad, gestures and touchscreens
 
-LordOS handles touchpads and touchscreens with its **own driver** that reads evdev directly
+MurrayOS handles touchpads and touchscreens with its **own driver** that reads evdev directly
 (multitouch, protocol B). It doesn't use libinput: the dependency policy forbids it (see
 `ARCHITECTURE.md`). The driver does what you expect from a modern laptop:
 
@@ -10,7 +10,7 @@ LordOS handles touchpads and touchscreens with its **own driver** that reads evd
 - pinch to zoom;
 - three-finger swipe for desktop actions.
 
-Gestures reach the LordOS interface (new SDK events) and Linux apps, through the Wayland protocols.
+Gestures reach the MurrayOS interface (new SDK events) and Linux apps, through the Wayland protocols.
 That's how, for example, Chromium's pinch zoom works.
 
 ## Before
@@ -75,10 +75,10 @@ but badly.
   (`BTN_TOOL_TRIPLETAP` with 2 slots), counting goes by `BTN_TOOL_*`.
 
 `lord-sessiond` lends them just like mice (see `SESSIONS.md`). The session log
-(`/var/log/lordos/users/$USER/compositor.log`) says what it found:
+(`/var/log/murrayos/users/$USER/compositor.log`) says what it found:
 
 ```
-tp: LordOS SynPS/2 Synaptics TouchPad (simulado): touchpad (clickpad), 105×87 mm, 5 contacts
+tp: MurrayOS SynPS/2 Synaptics TouchPad (simulado): touchpad (clickpad), 105×87 mm, 5 contacts
 ```
 
 ## How it recognizes each thing
@@ -106,7 +106,7 @@ On every `SYN_REPORT` the driver looks at the contacts in millimeters.
   typing, so Ctrl+click still works. A touch that began after the last key is **released** once
   that time passes with no other key: it moves the pointer without lifting the finger, but it can't
   tap. Before 0.8.8.4 it stayed ignored until the finger lifted: pressing Space in Files to close
-  the Quick Preview and touching right after left the pointer stuck ([#34](https://github.com/lordbasex/LordOS/issues/34)).
+  the Quick Preview and touching right after left the pointer stuck ([#34](https://github.com/jraebrown/MurrayOS/issues/34)).
 - **Pinned fingers:** pressing (or releasing) a clickpad pushes the finger a little. The fingers
   that are down are pinned at that moment and don't move the pointer until they move 1.5 mm on
   purpose, so a click doesn't nudge the pointer.
@@ -189,7 +189,7 @@ with `tp_open` (`tp-test --live`), with the same results.
 **Still to check on the real laptop:** the thresholds come from libinput's quirks for these devices; a recording
 of the real touchpad (`tpsim record`, see the checklist) would confirm them.
 
-## The LordOS interface (SDK)
+## The MurrayOS interface (SDK)
 
 The new `View` events are in `apps/README.md` and `themes/README.md`:
 
@@ -226,7 +226,7 @@ on):
 ## Settings → Mouse & Trackpad
 
 It's in the Language & Keyboard group and, since 0.8.8, always shows, with or without a touchpad (before, it was
-Trackpad and appeared only with one). It's saved in `settings.trackpad` (`~/.config/lordos/settings.json`) and applied
+Trackpad and appeared only with one). It's saved in `settings.trackpad` (`~/.config/murrayos/settings.json`) and applied
 live: `sdk/trackpad.js` calls `lord.input.configure`. Since 0.8.8.4 it has one section per device.
 
 **Pointer**, for every device:
@@ -238,7 +238,7 @@ live: `sdk/trackpad.js` calls `lord.input.configure`. Since 0.8.8.4 it has one s
 
 The size multiplies the display's scale (a 200 % display with Small draws the 150 % pointer, 48 px) and is capped at
 300 %, 96 px (0.8.8.6, #47; it was 200 %, 64 px). A pointer larger than the GPU's cursor plane is drawn in the
-composition instead (docs/GPU.md). It applies to LordOS's own pointers (`cursor.c`, also the shapes Linux apps ask for with
+composition instead (docs/GPU.md). It applies to MurrayOS's own pointers (`cursor.c`, also the shapes Linux apps ask for with
 `cursor-shape-v1`) and sets `XCURSOR_SIZE` (24 × size) for Linux apps started afterwards; apps that draw their own
 pointer image and are already open keep theirs.
 
@@ -249,7 +249,7 @@ pointer image and are already open keep theirs.
 | Speed (`mouseSpeed`, 0..1) | 0.5 |
 | Natural scrolling (`mouseNatural`: the content moves against the wheel's direction) | no |
 | Primary button (`mouseLeftHanded`: Left or Right; Right swaps a mouse's left and right buttons, not a touchpad's) | Left |
-| Middle click pastes (`middlePaste`: selected text is the primary selection and a middle click pastes it, in LordOS's text fields, the Terminal and Linux apps; off, no app or field is offered it, though selecting still sets it; see `WAYLAND.md`, "Clipboard and primary selection") | yes |
+| Middle click pastes (`middlePaste`: selected text is the primary selection and a middle click pastes it, in MurrayOS's text fields, the Terminal and Linux apps; off, no app or field is offered it, though selecting still sets it; see `WAYLAND.md`, "Clipboard and primary selection") | yes |
 
 **Trackpad**: without a touchpad, a note says these rows apply when one is connected. Each row has a small drawing
 of the gesture that animates on mouse hover.
@@ -281,7 +281,7 @@ The protocols are in `WAYLAND.md`.
   - Chromium zooms the page (see the screenshot); GTK uses it in maps, viewers and inertia.
 - **`wl_pointer`** (seat v9):
   - touchpad fine scrolling goes with `axis_source(finger)` and fractional values, and `axis_stop`
-    on both axes when the fingers lift (the app does its own inertia, so LordOS's doesn't reach
+    on both axes when the fingers lift (the app does its own inertia, so MurrayOS's doesn't reach
     it);
   - `axis_relative_direction` says whether scrolling is natural;
   - the mouse wheel sends `axis_source(wheel)` and `axis_value120` (v8+), or `axis_discrete`
@@ -305,7 +305,7 @@ Verified in the VM with `WAYLAND_DEBUG=1 foot`:
   - dragging is dragging: the button is pressed if the finger moves 2 mm or stays 90 ms;
   - two fingers do direct scrolling (the content follows the finger, always) and pinch, with the
     pointer at the gesture's center.
-- A single screen is used: the position from 0 to 1 is mapped to the whole LordOS screen.
+- A single screen is used: the position from 0 to 1 is mapped to the whole MurrayOS screen.
 
 ## Remote desktop
 
@@ -375,7 +375,7 @@ The device imitates a laptop Synaptics clickpad:
 Gestures run at 80 Hz.
 
 Since `lord-sessiond` lends the devices when showing the session, the simulated one has to exist
-beforehand. In VM 123 a test service creates it before `lordos.service` (see `VM-SETUP.md`).
+beforehand. In VM 123 a test service creates it before `murrayos.service` (see `VM-SETUP.md`).
 
 ## Hotplug, wheels and isolated apps
 
@@ -417,7 +417,7 @@ At first it cost 57.5 % CPU. The changes:
   - painting starts from the opaque node that covers everything that changed (the wallpaper and
     whatever is behind aren't painted);
   - text measurements are cached;
-  - an image at two sizes (the LordOS icon in the Dock and in the bar) is no longer rescaled every
+  - an image at two sizes (the MurrayOS icon in the Dock and in the bar) is no longer rescaled every
     frame;
   - images that fall outside aren't rescaled;
   - a 1:1 image is copied directly;
@@ -507,7 +507,7 @@ The maximum is a frame that was being drawn on the CPU at that exact moment.
 ## Pending
 
 - **Isolated apps:** they don't have their own inertia for fine scrolling (Wayland apps do it
-  themselves; LordOS's is for the theme's interface).
+  themselves; MurrayOS's is for the theme's interface).
 - **CPU compositing:** each frame copies the bounding box of what changed to the graphics card's
   buffer (`present_cpu` in `main.c`); copying only the separate damaged rectangles is written but
   off by default (`LORD_DAMAGE=multi`), and would further lower the cost of panning the map.

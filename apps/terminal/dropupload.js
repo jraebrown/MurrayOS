@@ -3,7 +3,7 @@
 // the tab's own ssh (lord.sftp, as Files mode). Nothing is typed into the terminal and it is never blocked; a name
 // already on the server is never replaced: the copy takes a free name ("notes (2).txt"). ⌥ when dropping pastes the
 // paths as before (Panes.jsx).
-import { createStore, fs, term, userDirs, clipboard, t as T } from '@lordos/sdk';
+import { createStore, fs, term, userDirs, clipboard, t as T } from '@murrayos/sdk';
 import { meta, toast } from './state.js';
 import { request, transfer, freeName, joinPath, baseName, fromLocal, errCode, goodName } from './sftp.js';
 import { promptDir, titleDir, titleHost, expandHome } from './lsnames.js';

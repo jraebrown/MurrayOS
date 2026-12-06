@@ -1,4 +1,4 @@
-/* st.h — LordOS Studio's frame pipeline (docs/CAMERA-STUDIO-PLAN.md 3.2, 4.3, 4.4, 5; phases 1 and 3).
+/* st.h — MurrayOS Studio's frame pipeline (docs/CAMERA-STUDIO-PLAN.md 3.2, 4.3, 4.4, 5; phases 1 and 3).
  *
  * One frame in (BGRA, the camera's size), one frame out (BGRA, the same size):
  *   0. Auto Framing (stframe.c): BlazeFace every few frames on a 128×128 letterboxed copy, a 1€ filter on the box, and

@@ -51,7 +51,7 @@ typedef struct {
     char src[PATH_MAX];                         /* the file the person opened */
     char orig[PATH_MAX];                        /* where the app's version goes: src, or its kept version */
     char name[NAME_MAX + 1];                    /* the copy's name in its folder (src's) */
-    /* the file at orig as LordOS last saw or wrote it */
+    /* the file at orig as MurrayOS last saw or wrote it */
     unsigned long long dev, ino, size;
     long long msec, mnsec;
     unsigned mode;
@@ -237,13 +237,13 @@ static void tell_refused(const char *state, const char *app, const char *path) {
     tell(state, &tmp, NULL);
 }
 
-/* ---- records: ~/.local/share/lordos/lent/<token> ---- */
+/* ---- records: ~/.local/share/murrayos/lent/<token> ---- */
 
 static int save_record(const Lent *l) {
     if (recfd < 0) return -1;
     char tmp[64], text[3 * PATH_MAX + 1024];
     int n = snprintf(text, sizeof text,
-                     "lordos-lent 1\nid=%s\napp=%s\nsrc=%s\norig=%s\nname=%s\ndev=%llu\nino=%llu\nsize=%llu\nmsec=%lld\nmnsec=%lld\n"
+                     "murrayos-lent 1\nid=%s\napp=%s\nsrc=%s\norig=%s\nname=%s\ndev=%llu\nino=%llu\nsize=%llu\nmsec=%lld\nmnsec=%lld\n"
                      "mode=%o\ncino=%llu\ncsize=%llu\ncmsec=%lld\ncmnsec=%lld\nconflict=%d\n",
                      l->id, l->app, l->src, l->orig, l->name, l->dev, l->ino, l->size, l->msec, l->mnsec, l->mode, l->cino,
                      l->csize, l->cmsec, l->cmnsec, l->conflict);
@@ -289,7 +289,7 @@ static int load_record(const char *token, Lent *l) {
     close(fd);
     if (n <= 0) return -1;
     text[n] = 0;
-    if (strncmp(text, "lordos-lent 1\n", 14)) return -1;
+    if (strncmp(text, "murrayos-lent 1\n", 14)) return -1;
     memset(l, 0, sizeof *l);
     l->dirfd = l->wd_dir = l->wd_scope = -1;
     memcpy(l->token, token, 32);
@@ -326,7 +326,7 @@ static int load_record(const char *token, Lent *l) {
 
 /* ---- the lent folder ---- */
 
-/* ~/.var/app/<id>[/lordos-lent[/<token>]] with no link on the way, owned by the person */
+/* ~/.var/app/<id>[/murrayos-lent[/<token>]] with no link on the way, owned by the person */
 static int open_area(const char *id, const char *token) {
     char rel[PATH_MAX];
     if (snprintf(rel, sizeof rel, ".var/app/%s%s%s%s", id, token ? "/" FPLENT_DIR : "", token && token[0] ? "/" : "",
@@ -496,7 +496,7 @@ static void w_copy_xattrs(int from, int to) {
  * dialog starts in the copy's folder, so a "Save As" with another name (or another format) lands there. Nothing but the
  * copy's name is ever written in the original's folder (AGENTS.md), so the Trash keeps it, and the person is told.
  * Not moved: the copy itself (put back, or kept for recovery), hidden names (the app's lock file ".~lock.<name>#",
- * LordOS's and GLib's temporary files), empty files, links and files with a second name. 0, or -1 when one couldn't
+ * MurrayOS's and GLib's temporary files), empty files, links and files with a second name. 0, or -1 when one couldn't
  * go (then nothing is removed). */
 static int trash_extras(Job *j) {
     int d = openat(j->dirfd, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);   /* its own offset: remove_tree reads it next */
@@ -535,7 +535,7 @@ static void w_clean(Job *j) {
 /* the lent copy made: a temporary name in its folder, the original's text and times, then its own name; the record */
 static void w_copy(Job *j) {
     Lent *l = &j->l;
-    const char *tmp = ".lordos-copying.tmp";
+    const char *tmp = ".murrayos-copying.tmp";
     struct stat st, cs;
     j->result = -1;
     int cfd = openat(j->dirfd, tmp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
@@ -583,7 +583,7 @@ static void w_put(Job *j) {
     pfd = open_dir_canonical(parent);
     if (pfd < 0) WFAIL("the original's folder isn't there any more");
     if (!local_fs(pfd)) WFAIL("the original's folder is on a network or cloud mount");
-    snprintf(tmp, sizeof tmp, ".lordos-lent-");
+    snprintf(tmp, sizeof tmp, ".murrayos-lent-");
     if (rand_hex(tmp + 13, 8)) { tmp[0] = 0; WFAIL("no random name"); }
     strcat(tmp, ".tmp");
     tfd = openat(pfd, tmp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
@@ -827,7 +827,7 @@ static int put_start(Lent *l) {
 /* 1 populated, 0 empty, -1 not there */
 static int scope_read(const Lent *l, int add, int *wd) {
     char p[PATH_MAX + 128], buf[256];
-    if (snprintf(p, sizeof p, "%s/app-lordos-fp-%s.scope/cgroup.events", cgbase, l->id) >= (int)sizeof p) return -1;
+    if (snprintf(p, sizeof p, "%s/app-murrayos-fp-%s.scope/cgroup.events", cgbase, l->id) >= (int)sizeof p) return -1;
     int fd = open(p, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
     if (fd < 0) return -1;
     ssize_t n = read(fd, buf, sizeof buf - 1);
@@ -989,13 +989,13 @@ int fplent_start(void) {
     const char *h = getenv("HOME");
     char real[PATH_MAX], rec[PATH_MAX + 64], base[PATH_MAX + 32];
     if (!h || !realpath(h, real)) return -1;
-    static const char *const steps[] = { "/.local", "/.local/share", "/.local/share/lordos", NULL };
+    static const char *const steps[] = { "/.local", "/.local/share", "/.local/share/murrayos", NULL };
     for (int i = 0; steps[i]; i++) { snprintf(rec, sizeof rec, "%s%s", real, steps[i]); mkdir(rec, 0700); }
-    snprintf(rec, sizeof rec, "%s/.local/share/lordos/lent", real);
-    /* the app scopes are beside lord-server's own leaf: .../lordos-session-<uid>/server */
+    snprintf(rec, sizeof rec, "%s/.local/share/murrayos/lent", real);
+    /* the app scopes are beside lord-server's own leaf: .../murrayos-session-<uid>/server */
     const char *self = cgroup_self();
     const char *sl = self ? strrchr(self, '/') : NULL;
-    int has = sl && !strcmp(sl, "/server") && strstr(self, "/lordos-session-") &&
+    int has = sl && !strcmp(sl, "/server") && strstr(self, "/murrayos-session-") &&
               snprintf(base, sizeof base, "/sys/fs/cgroup%.*s", (int)(sl - self), self) < (int)sizeof base;
     return fplent_init(real, rec, has ? base : NULL);
 }
@@ -1042,7 +1042,7 @@ int fplent_prepare(const char *id, const char *app, const char *orig, void (*don
     if (!local_fs(pfd)) { tell_refused("remote", l->app, orig); r = FPLENT_REFUSED; goto out; }
     if ((unsigned long long)st.st_size > FPLENT_COPY_MAX) { tell_refused("big", l->app, orig); r = FPLENT_REFUSED; goto out; }
     take_orig(l, &st);
-    /* ~/.var/app/<id>/lordos-lent/<token>: the app's own area, which it can write: every step opened with no link */
+    /* ~/.var/app/<id>/murrayos-lent/<token>: the app's own area, which it can write: every step opened with no link */
     area = open_area(id, NULL);
     if (area < 0 || !local_fs(area)) goto out;
     if (mkdirat(area, FPLENT_DIR, 0700) && errno != EEXIST) goto out;
@@ -1159,7 +1159,7 @@ static void apply(Job *j) {
         break;
     case J_SCAN:
         if (j->result == 0) { free_slot(l); break; }         /* nothing to put back: the worker removed it */
-        fprintf(stderr, "fplent: %s: a lent copy wasn't put back before LordOS stopped: offered for recovery\n", l->id);
+        fprintf(stderr, "fplent: %s: a lent copy wasn't put back before MurrayOS stopped: offered for recovery\n", l->id);
         tell("pending", l, NULL);
         break;
     case J_DISCARD:

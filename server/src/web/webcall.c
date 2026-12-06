@@ -103,7 +103,7 @@ void webcall_set_dip(const char *header) { dip_word = webcall_dip_word(header); 
 const char *webcall_device_class(const char *op, const char *label) {
     if (op && !strcmp(op, "getDisplayMedia")) return "screen";
     if (!label || !label[0]) return "unnamed";
-    if (has(label, "LordOS Studio")) return "lordos-studio";
+    if (has(label, "MurrayOS Studio")) return "murrayos-studio";
     if (has(label, "virtual") || has(label, "loopback") || has(label, "dummy") || has(label, "monitor of")) return "virtual";
     if (has(label, "bluetooth") || has(label, "bluez") || has(label, "headset") || has(label, "hands-free") || has(label, "handsfree")
         || has(label, "a2dp") || has(label, "hfp")) return "bluetooth";

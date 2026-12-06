@@ -85,8 +85,8 @@ static void normalize_region(void) {
 
 static void normalize_es(void) {
     /* the sentence measured with every voice (docs/VOICE.md) */
-    norm("es", "Tengo 88 años y nací en 1987. Compré 3 libros por 25 euros. #LordOS es genial.",
-         "Tengo ochenta y ocho años y nací en mil novecientos ochenta y siete. Compré tres libros por veinticinco euros. LordOS es genial.");
+    norm("es", "Tengo 88 años y nací en 1987. Compré 3 libros por 25 euros. #MurrayOS es genial.",
+         "Tengo ochenta y ocho años y nací en mil novecientos ochenta y siete. Compré tres libros por veinticinco euros. MurrayOS es genial.");
     /* cardinals */
     norm("es", "0", "cero");
     norm("es", "1", "uno");
@@ -215,8 +215,8 @@ static void normalize_es(void) {
     norm("es", "COVID-19", "COVID diecinueve");
     norm("es", "1080p", "mil ochenta p");
     /* addresses and e-mails */
-    norm("es", "Escribí a info@lordos.org.", "Escribí a info arroba lordos punto org.");
-    norm("es", "Mirá https://lordos.org/es/ ahora", "Mirá lordos punto org barra es ahora");
+    norm("es", "Escribí a info@lordos.org.", "Escribí a info arroba murrayos punto org.");
+    norm("es", "Mirá https://lordos.org/es/ ahora", "Mirá murrayos punto org barra es ahora");
     norm("es", "www.debian.org", "www punto debian punto org");
     norm("es", "user_1@mail-x.com", "user guion bajo uno arroba mail guion x punto com");
     /* slashes, punctuation, lines */
@@ -229,8 +229,8 @@ static void normalize_es(void) {
 }
 
 static void normalize_pt(void) {
-    norm("pt", "Eu tenho 88 anos e nasci em 1987. Comprei 3 livros por 25 euros. #LordOS é ótimo.",
-         "Eu tenho oitenta e oito anos e nasci em mil novecentos e oitenta e sete. Comprei três livros por vinte e cinco euros. LordOS é ótimo.");
+    norm("pt", "Eu tenho 88 anos e nasci em 1987. Comprei 3 livros por 25 euros. #MurrayOS é ótimo.",
+         "Eu tenho oitenta e oito anos e nasci em mil novecentos e oitenta e sete. Comprei três livros por vinte e cinco euros. MurrayOS é ótimo.");
     /* cardinals (Brazilian) */
     norm("pt", "0", "zero");
     norm("pt", "1", "um");
@@ -321,14 +321,14 @@ static void normalize_pt(void) {
     norm("pt", "MP3 e 4K", "MP três e quatro K");
     norm("pt", "de 10-20", "de dez a vinte");
     /* addresses */
-    norm("pt", "contato@lordos.org", "contato arroba lordos ponto org");
+    norm("pt", "contato@lordos.org", "contato arroba murrayos ponto org");
     norm("pt", "http://exemplo.com.br/a_b-c", "exemplo ponto com ponto br barra a sublinhado b hífen c");
 }
 
 static void normalize_fr(void) {
-    norm("fr", "J'ai 88 ans et je suis né en 1987. J'ai acheté 3 livres pour 25 euros. #LordOS est génial.",
+    norm("fr", "J'ai 88 ans et je suis né en 1987. J'ai acheté 3 livres pour 25 euros. #MurrayOS est génial.",
          "J'ai quatre-vingt-huit ans et je suis né en mille neuf cent quatre-vingt-sept. J'ai acheté trois livres pour "
-         "vingt-cinq euros. LordOS est génial.");
+         "vingt-cinq euros. MurrayOS est génial.");
     /* cardinals */
     norm("fr", "0", "zéro");
     norm("fr", "1", "un");
@@ -411,7 +411,7 @@ static void normalize_fr(void) {
     norm("fr", "A & B", "A et B");
     norm("fr", "2+2 = 4", "deux plus deux égale quatre");
     norm("fr", "10-20", "dix à vingt");
-    norm("fr", "info@lordos.org", "info arobase lordos point org");
+    norm("fr", "info@lordos.org", "info arobase murrayos point org");
     /* abbreviations */
     norm("fr", "M. Dupont et Mme Martin", "monsieur Dupont et madame Martin");
     norm("fr", "Mlle Durand", "mademoiselle Durand");
@@ -427,9 +427,9 @@ static void normalize_fr(void) {
 }
 
 static void normalize_de(void) {
-    norm("de", "Ich bin 88 Jahre alt und wurde 1987 geboren. Ich kaufte 3 Bücher für 25 Euro. #LordOS ist toll.",
+    norm("de", "Ich bin 88 Jahre alt und wurde 1987 geboren. Ich kaufte 3 Bücher für 25 Euro. #MurrayOS ist toll.",
          "Ich bin achtundachtzig Jahre alt und wurde neunzehnhundertsiebenundachtzig geboren. Ich kaufte drei Bücher für "
-         "fünfundzwanzig Euro. LordOS ist toll.");
+         "fünfundzwanzig Euro. MurrayOS ist toll.");
     /* cardinals */
     norm("de", "0", "null");
     norm("de", "1", "eins");
@@ -500,7 +500,7 @@ static void normalize_de(void) {
     norm("de", "A & B", "A und B");
     norm("de", "2+2 = 4", "zwei plus zwei gleich vier");
     norm("de", "10-20", "zehn bis zwanzig");
-    norm("de", "info@lordos.org", "info at lordos Punkt org");
+    norm("de", "info@lordos.org", "info at murrayos Punkt org");
     /* abbreviations */
     norm("de", "z. B. Äpfel", "zum Beispiel Äpfel");
     norm("de", "z.B. Äpfel", "zum Beispiel Äpfel");
@@ -513,9 +513,9 @@ static void normalize_de(void) {
 }
 
 static void normalize_it(void) {
-    norm("it", "Ho 88 anni e sono nato nel 1987. Ho comprato 3 libri per 25 euro. #LordOS è fantastico.",
+    norm("it", "Ho 88 anni e sono nato nel 1987. Ho comprato 3 libri per 25 euro. #MurrayOS è fantastico.",
          "Ho ottantotto anni e sono nato nel millenovecentottantasette. Ho comprato tre libri per venticinque euro. "
-         "LordOS è fantastico.");
+         "MurrayOS è fantastico.");
     /* cardinals */
     norm("it", "0", "zero");
     norm("it", "1", "uno");
@@ -578,7 +578,7 @@ static void normalize_it(void) {
     norm("it", "#5", "numero cinque");
     norm("it", "A & B", "A e B");
     norm("it", "10-20", "dieci a venti");
-    norm("it", "info@lordos.org", "info chiocciola lordos punto org");
+    norm("it", "info@lordos.org", "info chiocciola murrayos punto org");
     /* abbreviations */
     norm("it", "il Sig. Rossi e la Sig.ra Bianchi", "il signor Rossi e la signora Bianchi");
     norm("it", "Dott. Verdi", "dottor Verdi");
@@ -587,9 +587,9 @@ static void normalize_it(void) {
 }
 
 static void normalize_nl(void) {
-    norm("nl", "Ik ben 88 jaar oud en ben geboren in 1987. Ik kocht 3 boeken voor 25 euro. #LordOS is geweldig.",
+    norm("nl", "Ik ben 88 jaar oud en ben geboren in 1987. Ik kocht 3 boeken voor 25 euro. #MurrayOS is geweldig.",
          "Ik ben achtentachtig jaar oud en ben geboren in negentienhonderdzevenentachtig. Ik kocht drie boeken voor "
-         "vijfentwintig euro. LordOS is geweldig.");
+         "vijfentwintig euro. MurrayOS is geweldig.");
     /* cardinals */
     norm("nl", "0", "nul");
     norm("nl", "1", "één");
@@ -648,7 +648,7 @@ static void normalize_nl(void) {
 
 static void normalize_others(void) {
     /* English is left as it is: its models read digits */
-    norm("en", "I am 88 years old, born in 1987. #LordOS costs $10 & 25%.", "I am 88 years old, born in 1987. #LordOS costs $10 & 25%.");
+    norm("en", "I am 88 years old, born in 1987. #MurrayOS costs $10 & 25%.", "I am 88 years old, born in 1987. #MurrayOS costs $10 & 25%.");
     norm("ru", "88", "88");
     norm(NULL, "88", "88");
     norm("en", "", "");
@@ -680,15 +680,15 @@ int main(void) {
     lang("empty", "", "en", "en");
     lang("a language without voices", "OK", "ru", "en");
     lang("terminal output in English", "Error: the file was not found in the folder and it can not be opened", "es", "en");
-    lang("French", "Bonjour, je suis l'une des voix de LordOS. Je peux lire à voix haute tout texte que vous sélectionnez.", "en", "fr");
+    lang("French", "Bonjour, je suis l'une des voix de MurrayOS. Je peux lire à voix haute tout texte que vous sélectionnez.", "en", "fr");
     lang("French with its elisions", "C'est l'été, qu'il fait beau et j'ai le temps.", "es", "fr");
     lang("French with curly apostrophes", "C\xe2\x80\x99" "est l\xe2\x80\x99été, qu\xe2\x80\x99il fait beau.", "es", "fr");
     lang("French over a Spanish fallback", "Le fichier est dans le dossier et il ne peut pas être ouvert.", "es", "fr");
-    lang("German", "Hallo, ich bin eine der Stimmen von LordOS. Ich kann jeden Text, den du auswählst, laut vorlesen.", "en", "de");
+    lang("German", "Hallo, ich bin eine der Stimmen von MurrayOS. Ich kann jeden Text, den du auswählst, laut vorlesen.", "en", "de");
     lang("German by its letters", "Größe und Maße", "en", "de");
-    lang("Italian", "Ciao, sono una delle voci di LordOS. Posso leggere ad alta voce qualsiasi testo che selezioni.", "en", "it");
+    lang("Italian", "Ciao, sono una delle voci di MurrayOS. Posso leggere ad alta voce qualsiasi testo che selezioni.", "en", "it");
     lang("Italian over a Spanish fallback", "Il file non è nella cartella e non si può aprire.", "es", "it");
-    lang("Dutch", "Hallo, ik ben een van de stemmen van LordOS. Ik kan elke tekst die je selecteert hardop voorlezen.", "en", "nl");
+    lang("Dutch", "Hallo, ik ben een van de stemmen van MurrayOS. Ik kan elke tekst die je selecteert hardop voorlezen.", "en", "nl");
     lang("Dutch over a German fallback", "Het bestand is niet in de map en kan niet worden geopend.", "de", "nl");
     lang("too little to tell, a French fallback", "OK", "fr", "fr");
     lang("Spanish stays Spanish", "La inflación fue del 3,5% y el libro cuesta 25,50 €. La reunión es a las 14:30.", "en", "es");

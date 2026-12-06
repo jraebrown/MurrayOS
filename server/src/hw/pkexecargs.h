@@ -7,7 +7,7 @@
 /* 1: --disable-internal-agent is among pkexec's options (pkexec then never starts its own text prompt). */
 int pkx_internal_disabled(int argc, char *const argv[]);
 
-/* 1: lord-pkexec asks LordOS's agent to answer for its caller. From a terminal pkexec's own text prompt answers,
+/* 1: lord-pkexec asks MurrayOS's agent to answer for its caller. From a terminal pkexec's own text prompt answers,
  * unless it was turned off; with no terminal nothing else could (issue #293). */
 int pkx_use_agent(int has_tty, int internal_disabled);
 

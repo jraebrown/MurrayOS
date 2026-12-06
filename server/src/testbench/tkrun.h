@@ -1,12 +1,12 @@
 /* tkrun.h — running the toolkit audit's harnesses (tkrun.c): finds Python 3 and the harness, probes the bindings,
  * runs each combination in its own process group with a clean environment, reads its stdout and stderr, kills it
- * at 8 s, and saves the last report to ~/.cache/lordos/toolkit-audit.json (0600). docs/TOOLKIT-AUDIT.md. */
+ * at 8 s, and saves the last report to ~/.cache/murrayos/toolkit-audit.json (0600). docs/TOOLKIT-AUDIT.md. */
 #ifndef LORD_TESTBENCH_TKRUN_H
 #define LORD_TESTBENCH_TKRUN_H
 
 #include "toolkits.h"
 
-#define TK_HARNESS_DIR "/usr/lib/lordos/toolkit-audit"
+#define TK_HARNESS_DIR "/usr/lib/murrayos/toolkit-audit"
 #define TK_PYTHON "/usr/bin/python3"
 #define TK_KILL_MS 8000                 /* a harness exits by itself within 5 s; at 8 s its process group is killed */
 #define TK_PROBE_MS 5000
@@ -20,7 +20,7 @@ typedef struct { TkEvKind kind; int slot, combo, check, result; const TkResult *
 typedef void (*TkEventFn)(void *ctx, const TkEvent *e);
 
 typedef struct {
-    const char *dir;                    /* the harnesses (TK_HARNESS_DIR, or LORDOS_TOOLKIT_AUDIT_DIR) */
+    const char *dir;                    /* the harnesses (TK_HARNESS_DIR, or MURRAYOS_TOOLKIT_AUDIT_DIR) */
     const char *python;                 /* TK_PYTHON (the unit tests pass a fake one) */
     int kill_ms, probe_ms;
     int progress;                       /* "Testing ..." on stderr */
@@ -43,7 +43,7 @@ int tk_env(const TkRunOpts *o, int combo, char *buf, size_t blen, char **out, in
 
 /* Saves rep's JSON to path (made 0600, renamed into place; the folders 0700). 0 or -1. */
 int tk_save(const TkReport *rep, const char *path);
-/* $XDG_CACHE_HOME/lordos/toolkit-audit.json, or ~/.cache/lordos/toolkit-audit.json; -1 without a home */
+/* $XDG_CACHE_HOME/murrayos/toolkit-audit.json, or ~/.cache/murrayos/toolkit-audit.json; -1 without a home */
 int tk_cache_path(char *out, size_t n, char *const *env);
 
 /* <dir>/<toolkit>.py into p when it may be run: dir absolute; dir and file no link, owned by root (TK_HARNESS_DIR)
@@ -52,13 +52,13 @@ int tk_harness_path(const char *dir, const char *toolkit, char *p, size_t n);
 
 /* --only's list into which[] (indexes, no duplicates); the number, or -1 with the bad id (printable, cut) in bad */
 int tk_parse_only(const char *only, int *which, char *bad, size_t blen);
-/* The harness folder: LORDOS_TOOLKIT_AUDIT_DIR when absolute, else TK_HARNESS_DIR */
+/* The harness folder: MURRAYOS_TOOLKIT_AUDIT_DIR when absolute, else TK_HARNESS_DIR */
 const char *tk_harness_dir(void);
 
 /* SIGINT, SIGTERM and SIGHUP kill the running harness's process group, then end this process; SIGPIPE ignored */
 void tk_signals(void);
 
-/* lordos-testbench --toolkits [--show] [--json] [--only id,...] */
+/* murrayos-testbench --toolkits [--show] [--json] [--only id,...] */
 int toolkits_main(int argc, char **argv);
 
 /* The saved result's bytes (a regular file owned by the caller, no link, at most TK_LAST_MAX), or NULL; free() it. */

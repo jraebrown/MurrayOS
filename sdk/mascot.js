@@ -1,4 +1,4 @@
-// mascot.js — Lumo, the LordOS guardian (docs/LORDOS-BRAND.md, "Lumo").
+// mascot.js — Lumo, the MurrayOS guardian (docs/MURRAYOS-BRAND.md, "Lumo").
 //
 //   <Lumo pose="confused" size={96} />   a pose: 'wave' (welcome), 'shield' (security), 'run' (busy), 'celebrate'
 //                                        (done), 'confused' (error, unavailable, empty), 'sleep' (idle)
@@ -12,7 +12,7 @@
 // "done" state (docs/DESIGN.md, "Empty state"). `alt` is the translated description (mascot.<pose>); a caller
 // may pass its own.
 import { createElement as h } from 'react';
-import { Image, displays } from '@lordos/runtime';
+import { Image, displays } from '@murrayos/runtime';
 import { t } from './i18n.js';
 
 const POSES = new Set(['wave', 'shield', 'celebrate', 'confused', 'sleep', 'run']);

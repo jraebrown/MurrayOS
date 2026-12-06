@@ -43,7 +43,7 @@
 //       (the app's surface is the window, so it is clipped to it). Clicking outside or Escape
 //       calls onClose.
 import { createElement as h, Fragment, useContext, useEffect, useRef, useState } from 'react';
-import { View, layerContainer, createPortal, addListener } from '@lordos/runtime';
+import { View, layerContainer, createPortal, addListener } from '@murrayos/runtime';
 import { AppWindowContext } from './components.jsx';
 import { direction } from './i18n.js';
 import { wm, windows } from './windows.js';

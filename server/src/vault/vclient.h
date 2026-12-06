@@ -2,7 +2,7 @@
  *
  * lord-server launches the helper once per session (fixed path: <this binary's folder>/lord-vault,
  * no arguments, minimal environment), hands it the vaults folder
- * (~/.local/share/lordos/vault) and the socket already connected to the session D-Bus bus (for
+ * (~/.local/share/murrayos/vault) and the socket already connected to the session D-Bus bus (for
  * Secret Service), and then talks to it over the control channel. A dedicated thread reads the
  * replies and events and leaves them in a queue that JS reads with vc_poll() (lord.vault.poll): the
  * compositor never waits for lord-vault. Decrypted data passing through here (what the UI shows)

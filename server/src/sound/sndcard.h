@@ -2,7 +2,7 @@
  * snd.c for Bluetooth headsets (issue #78). A headset is one card with several profiles: high
  * fidelity playback (A2DP or LE Audio, output only) and headset mode (HSP/HFP, a low-quality
  * output plus the microphone). Which one is active decides whether its output sounds well, so
- * LordOS keeps the Bluetooth cards and their profiles and can change the profile (SET_CARD_PROFILE).
+ * MurrayOS keeps the Bluetooth cards and their profiles and can change the profile (SET_CARD_PROFILE).
  * Only Bluetooth cards are kept: other cards' profiles are not used by the UI. Separate from
  * snd.c so tests/sound_test.c can check the parser without a server. */
 #ifndef LORD_SNDCARD_H

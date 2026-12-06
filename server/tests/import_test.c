@@ -6,7 +6,7 @@
  *   - real KDBX vaults (gen-kdbx.sh/gen-kdbx.py on VM 116): kx3-aeskdf.kdbx (KeePassXC
  *     2.7.10, KDBX 3.1, AES-256 + AES-KDF, Salsa20 inner stream) and kx4-*.kdbx (pykeepass 4.2.0,
  *     KDBX 4.0: AES/Argon2d, ChaCha20/Argon2id + binary key file, AES/Argon2id + XML 2.0
- *     key file, ChaCha20/AES-KDF). The password for all of them is "lordos-prueba".
+ *     key file, ChaCha20/AES-KDF). The password for all of them is "murrayos-prueba".
  * Also: round trip of our own CSV, KDBX with a wrong password, tampered and truncated, and
  * thousands of mutations (cuts and changed bytes) of each sample, with ASan/UBSan if the
  * compiler has them. Measures the 10,000-entry CSV and unlocking each KDBX. */
@@ -22,7 +22,7 @@
 #include <time.h>
 
 #define DIR "tests/import/"
-#define PW "lordos-prueba"
+#define PW "murrayos-prueba"
 
 static int fails, total;
 static void check(int ok, const char *what) { total++; if (!ok) { fails++; printf("FAIL: %s\n", what); } }

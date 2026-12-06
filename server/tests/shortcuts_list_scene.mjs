@@ -4,8 +4,8 @@
 // (shell.shortcuts.alone), never a bare "❖" next to the other key, which read as ❖+F4 (ws170 QA BUG-21).
 // Prints "ok <name>" or "FAIL <name> <detail>".
 const React = (await import('react')).default;
-const rt = await import('@lordos/runtime');
-const sdk = await import('@lordos/sdk');
+const rt = await import('@murrayos/runtime');
+const sdk = await import('@murrayos/sdk');
 const theme = globalThis.__themeUnderTest;
 if (theme === 'default') await import('../../themes/default/index.jsx');
 else if (theme === 'classic') await import('../../themes/classic/index.jsx');
@@ -15,7 +15,7 @@ const check = (name, got, want) => {
   const g = JSON.stringify(got), w = JSON.stringify(want);
   console.log(g === w ? `ok ${name}` : `FAIL ${name} got ${g}, want ${w}`);
 };
-const D = { id: 1, name: 'LordOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
+const D = { id: 1, name: 'MurrayOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
 lord.screen.displays = [D]; lord.screen.width = 1920; lord.screen.height = 1080; globalThis.__lordScreen();
 sdk.settings.set({ welcomeShown: true });
 rt.render(React.createElement(() => globalThis.__shellElement));

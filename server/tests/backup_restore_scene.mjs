@@ -6,7 +6,7 @@
 // the list, the progress names the item going, and each item that failed is named with its error.
 import './battery_settings_scene_stubs.js';
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import Backup from '../../apps/backup/index.jsx';
 import { backupStatus } from '../../sdk/backup.js';
@@ -20,7 +20,7 @@ const check = (name, ok, detail = '') => console.log(ok ? `ok ${name}` : `FAIL $
 const shellCatalog = lord.locale.catalog;
 lord.locale.catalog = (lang, ns) => (lang === 'en' && ns === 'backup' ? JSON.stringify(backupEn) : shellCatalog(lang, ns));
 
-const LONG = 'lordos-rclone_1.75.2-1_amd64-with-a-much-longer-name.deb';
+const LONG = 'murrayos-rclone_1.75.2-1_amd64-with-a-much-longer-name.deb';
 const restored = [];
 let status = { state: 'idle', dest: '/media/u/USB', destAvailable: true, last: { when: 1 }, progress: {}, restore: {}, unlock: {} };
 lord.backup = {

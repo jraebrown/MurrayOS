@@ -11,7 +11,7 @@
 //
 //   <FilePicker onPick={(path) => …} onClose={() => …} filter={/\.(png|jpe?g)$/i} title={t('…')} multiple />
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Image, addListener, displayFor } from '@lordos/runtime';
+import { View, Text, Image, addListener, displayFor } from '@murrayos/runtime';
 import { portalFilter, portalBox } from './portalfilemodel.js';
 import { useTheme, ThemeContext, DEFAULT_TOKENS, shellTokens } from './theme.js';
 import { t, direction } from './i18n.js';

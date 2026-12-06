@@ -2,10 +2,10 @@
  * AGENTS.md E9).
  *
  * Who asks: the bus gives the caller's pid (GetConnectionUnixProcessID): a Flatpak app reaches the session bus only
- * through its xdg-dbus-proxy, which runs in the app's own root-owned scope (app-lordos-fp-<id>.scope). Only such a
+ * through its xdg-dbus-proxy, which runs in the app's own root-owned scope (app-murrayos-fp-<id>.scope). Only such a
  * caller is served, and only as that app: the new process is `flatpak run` of the same app id, placed in the same
- * scope, entering the namespaces of the same LordOS view (its user, mount, IPC and PID namespaces, taken from the
- * view's first process), with Landlock's scoping applied again and LordOS's never-granted options and current
+ * scope, entering the namespaces of the same MurrayOS view (its user, mount, IPC and PID namespaces, taken from the
+ * view's first process), with Landlock's scoping applied again and MurrayOS's never-granted options and current
  * restrictions after whatever the app asked for (fpak_spawn_argv). The app's command and arguments come after the app
  * id, so flatpak never reads them as its own options. Nothing reaches the host: no command outside Flatpak's sandbox,
  * no other app id, no path outside the app's own ~/.var/app/<id>/sandbox, and no custom /app or /usr (usr-fd, app-fd
@@ -495,7 +495,7 @@ static int view_spawn(int v, uint32_t seq, char *const argv[], char *const envp[
     *step = 0;
     char *buf = malloc(FPSW_PAYLOAD_MAX);
     long n = buf ? fpsw_pack(argv, envp, buf, FPSW_PAYLOAD_MAX) : -1;
-    int mfd = n > 0 ? memfd_create("lordos-spawn", MFD_CLOEXEC | MFD_ALLOW_SEALING) : -1;
+    int mfd = n > 0 ? memfd_create("murrayos-spawn", MFD_CLOEXEC | MFD_ALLOW_SEALING) : -1;
     int ok = mfd >= 0 && write(mfd, buf, (size_t)n) == (ssize_t)n &&
              !fcntl(mfd, F_ADD_SEALS, F_SEAL_WRITE | F_SEAL_GROW | F_SEAL_SHRINK | F_SEAL_SEAL);
     free(buf);
@@ -542,7 +542,7 @@ static int view_spawn(int v, uint32_t seq, char *const argv[], char *const envp[
 static int make_env(char **out, int max, int bus, int x11) {
     int n = 0;
     for (char **e = environ; *e && n < max - 1; e++) {
-        if (!strncmp(*e, "XDG_ACTIVATION_TOKEN=", 21) || !strncmp(*e, "LORDOS_", 7)) continue;
+        if (!strncmp(*e, "XDG_ACTIVATION_TOKEN=", 21) || !strncmp(*e, "MURRAYOS_", 7)) continue;
         if (!bus && !strncmp(*e, "DBUS_SESSION_BUS_ADDRESS=", 25)) continue;
         if (!x11 && (!strncmp(*e, "DISPLAY=", 8) || !strncmp(*e, "XAUTHORITY=", 11))) continue;
         out[n++] = *e;
@@ -555,7 +555,7 @@ static void do_spawn(DMsg *m, uint32_t caller) {
     char app[FW_APP_MAX], id[FPAK_ID_MAX + 1];
     views_setup();
     if (!caller || appid_of_pid(caller, app, sizeof app) != 0 || strncmp(app, "flatpak:", 8) || !fpak_id_ok(app + 8)) {
-        reply_error(m, "org.freedesktop.DBus.Error.AccessDenied", "only a Flatpak app LordOS started may spawn");
+        reply_error(m, "org.freedesktop.DBus.Error.AccessDenied", "only a Flatpak app MurrayOS started may spawn");
         return;
     }
     memcpy(id, app + 8, strlen(app + 8) + 1);             /* fpak_id_ok: at most FPAK_ID_MAX bytes */
@@ -591,7 +591,7 @@ static void do_spawn(DMsg *m, uint32_t caller) {
         for (int again = 1; again;) { again = 0; for (int i = 0; i < q->nfd; i++) if ((int)q->target[i] == n) { n++; again = 1; } }
         sp.instance_fd = n;
     }
-    /* the app's installation and LordOS's restrictions now */
+    /* the app's installation and MurrayOS's restrictions now */
     char arch[32], branch[FPAK_BRANCH_MAX], root_dir[PATH_MAX];
     const char *home = getenv("HOME");
     int found = -1;

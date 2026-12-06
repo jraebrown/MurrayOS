@@ -3,13 +3,13 @@
  *
  *   build/web-menu-check
  *
- * With a throwaway HOME and WebKit's own sandbox, spell checking on with the dictionaries LordOS's model picks
+ * With a throwaway HOME and WebKit's own sandbox, spell checking on with the dictionaries MurrayOS's model picks
  * (spellang.h, for es_AR and English, among those in /usr/share/hunspell):
  *   - a right click on a misspelled word in a text field the page left alone makes WebKit ask for its menu (the
  *     view's "context-menu"), with spelling suggestions, Ignore Spelling and Learn Spelling; each suggestion's title
  *     is a word websearch_snippet keeps (what lord-server shows);
  *   - lord-web answers TRUE (WebKit shows nothing), and a suggestion run later, as when the person picks it in
- *     LordOS's menu, still replaces the word;
+ *     MurrayOS's menu, still replaces the word;
  *   - the view still takes clicks afterwards (WPE 2.48 didn't, which is why lord-web asks only on WPEPlatform).
  * Prints "ok" and exits 0, or the first failure and 1; 77 when no dictionary is installed. */
 #include "web/webback.h"
@@ -158,7 +158,7 @@ int main(void) {
     check(guesses > 0 && words_ok, "with spelling suggestions, each a word the menu may show");
     check(ignore == 1 && learn == 1, "and Ignore Spelling and Learn Spelling");
     check(!strcmp(eval("__log.join(',')"), "down2,ctx"), "the page saw the right click and its contextmenu event first");
-    wait_for(never, NULL, 1);               /* the person reads LordOS's menu */
+    wait_for(never, NULL, 1);               /* the person reads MurrayOS's menu */
     GAction *a = first ? webkit_context_menu_item_get_gaction(first) : NULL;
     if (a) g_action_activate(a, webkit_context_menu_item_get_gaction_target(first));
     wait_for(never, NULL, 1);

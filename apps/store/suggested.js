@@ -7,7 +7,7 @@ import {
   View, Text, Button, EmptyState, useTheme, useStore, admin, typeScale, spacing, t, direction,
   suggestions, refreshSuggestions, reevaluateSuggestions, dismissSuggestion, markSuggestionsSeen,
   fanCase, session,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 
 // ---- drawn glyphs (monochrome on a tinted tile) ----
 
@@ -18,7 +18,7 @@ const TINT = {
   disk: ['#8e9bb0', '#55627a'], web: ['#5e5ce6', '#3a38b8'], voice: ['#bf5af2', '#8a2fc0'], image: ['#3ccf8e', '#1f9a62'],
 };
 
-// (also Apps LordOS's cards, apps/store/lordospages.js: camera, disk, web, voice, image)
+// (also Apps MurrayOS's cards, apps/store/murrayospages.js: camera, disk, web, voice, image)
 export function Glyph({ kind, size: s = 40 }) {
   const [a, b] = TINT[kind] || TINT.package;
   const w = '#fff';

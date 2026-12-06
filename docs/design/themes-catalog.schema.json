@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lordos.org/themes/catalog.schema.json",
-  "title": "LordOS desktop styles catalog",
-  "description": "lordos.org/themes/catalog.json: every desktop style LordOS lists, official and community. Signed by the LordOS release key (catalog.json.sig, base64 Ed25519 over the exact bytes). Design: docs/design/THEMES-CATALOG.md. Written by tools/themes-catalog.mjs, which validates against this file; lord-server's C parser enforces the same limits.",
+  "title": "MurrayOS desktop styles catalog",
+  "description": "lordos.org/themes/catalog.json: every desktop style MurrayOS lists, official and community. Signed by the MurrayOS release key (catalog.json.sig, base64 Ed25519 over the exact bytes). Design: docs/design/THEMES-CATALOG.md. Written by tools/themes-catalog.mjs, which validates against this file; lord-server's C parser enforces the same limits.",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "kind", "sequence", "updated", "expires", "categories", "themes"],
   "properties": {
     "format": { "const": 1 },
-    "kind": { "const": "lordos-themes-catalog", "description": "Binds the signature to this purpose: a signed code manifest or SHA256SUMS can never pass as a catalog." },
+    "kind": { "const": "murrayos-themes-catalog", "description": "Binds the signature to this purpose: a signed code manifest or SHA256SUMS can never pass as a catalog." },
     "sequence": { "type": "integer", "minimum": 1, "maximum": 4294967295, "description": "Raised by one at every publication. A client refuses a catalog whose sequence is lower than the highest it has accepted, and one with the same sequence but other bytes." },
     "updated": { "$ref": "#/$defs/timestamp", "description": "When the catalog was generated (UTC)." },
     "expires": { "$ref": "#/$defs/timestamp", "description": "After this a client still uses the copy but says it may be out of date (freeze protection). The tool sets updated + 90 days." },
@@ -28,7 +28,7 @@
     },
     "revoked": {
       "type": "array", "maxItems": 256,
-      "description": "Community theme archives withdrawn after review. A LordOS that installed one of these (by sha256) turns it off and tells the person why.",
+      "description": "Community theme archives withdrawn after review. A MurrayOS that installed one of these (by sha256) turns it off and tells the person why.",
       "items": {
         "type": "object", "additionalProperties": false, "required": ["id", "sha256", "reason"],
         "properties": {
@@ -45,10 +45,10 @@
     "themeId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,25}$", "description": "The theme's folder id: lord-themec takes [A-Za-z0-9_-]{1,26}; the catalog narrows it to lowercase." },
     "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "version": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+){0,5}(-[0-9A-Za-z.]{1,20})?(\\+[0-9A-Za-z.]{1,20})?$", "maxLength": 40 },
-    "lordosVersion": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+){1,5}$" },
+    "murrayosVersion": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+){1,5}$" },
     "line80": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+$" },
     "langs": {
-      "description": "LordOS's 35 interface languages (assets/locales). en, es and pt are required; the others fall back to English in Appearance.",
+      "description": "MurrayOS's 35 interface languages (assets/locales). en, es and pt are required; the others fall back to English in Appearance.",
       "type": "string",
       "enum": ["en", "es", "pt", "fr", "it", "lt", "id", "ja", "de", "hi", "ms", "bn", "zh-Hans", "zh-Hant", "uk", "pl", "ar", "vi", "sv", "el", "nl", "tr", "hu", "fa", "ru", "ro", "fi", "ur", "bg", "ko", "th", "az", "ca", "fil", "sw"]
     },
@@ -87,20 +87,20 @@
     "theme": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "official", "author", "license", "version", "minLordOS", "categories", "description", "points", "shots", "repo"],
+      "required": ["id", "name", "official", "author", "license", "version", "minMurrayOS", "categories", "description", "points", "shots", "repo"],
       "properties": {
         "id": { "$ref": "#/$defs/themeId" },
         "name": { "$ref": "#/$defs/line80" },
-        "official": { "type": "boolean", "description": "true: made by LordOS, comes with LordOS (no zip). false: a community theme, installed from its zip and run with the restricted API." },
+        "official": { "type": "boolean", "description": "true: made by MurrayOS, comes with MurrayOS (no zip). false: a community theme, installed from its zip and run with the restricted API." },
         "author": { "$ref": "#/$defs/line80" },
         "organization": { "type": "string", "minLength": 1, "maxLength": 60, "pattern": "^[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+$" },
         "license": { "type": "string", "maxLength": 120, "pattern": "^[A-Za-z0-9.+-]+( (OR|AND|WITH) [A-Za-z0-9.+-]+){0,3}$" },
         "version": { "$ref": "#/$defs/version" },
-        "minLordOS": { "$ref": "#/$defs/lordosVersion" },
+        "minMurrayOS": { "$ref": "#/$defs/murrayosVersion" },
         "categories": { "type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
         "description": { "$ref": "#/$defs/text280" },
         "points": { "$ref": "#/$defs/points" },
-        "wallpaper": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "The id in LordOS's wallpaper catalog (assets/wallpapers/index.json or motion.json) the theme uses while the person hasn't chosen one: theme.json \"wallpaper\": { \"id\" }." },
+        "wallpaper": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "The id in MurrayOS's wallpaper catalog (assets/wallpapers/index.json or motion.json) the theme uses while the person hasn't chosen one: theme.json \"wallpaper\": { \"id\" }." },
         "sketch": { "type": "array", "maxItems": 6, "uniqueItems": true, "items": { "enum": ["menubar", "dock", "taskbar", "rail", "pills", "frame"] }, "description": "theme.json's sketch flags, for drawn previews." },
         "shots": {
           "type": "object", "additionalProperties": false,

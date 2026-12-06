@@ -4,7 +4,7 @@
 // two small stores: the ghost follows the pointer by itself, and a place's highlight (a card, a row, a sidebar item,
 // a tab) draws again only when the place under the pointer changes, and only for the place it leaves and the one it
 // enters. tests/files_drag_scene.mjs counts it.
-import { View, Text, createStore, useStore, Layer, shellLayers } from '@lordos/sdk';
+import { View, Text, createStore, useStore, Layer, shellLayers } from '@murrayos/sdk';
 import { FolderGlyph, DocGlyph } from './glyphs.jsx';
 import { SideItem } from '../../sdk/fileparts.jsx';
 

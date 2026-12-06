@@ -1,13 +1,13 @@
 // webapps_get_scene.mjs — a scene of tests/textfield_menu_test.mjs (not run by itself): Get of a catalog web app in the
-// Store (apps/store/getweb.js) over a stand-in lord.webapps, lord.pkg and package job. Without lordos-web, Install shows
-// the engine step (its download and disk size from lord.pkg.plan({ install: ['lordos-web'] })) and installs nothing;
-// without an administrator it can't go on; the engine's Install runs the Store's package job for lordos-web only and,
+// Store (apps/store/getweb.js) over a stand-in lord.webapps, lord.pkg and package job. Without murrayos-web, Install shows
+// the engine step (its download and disk size from lord.pkg.plan({ install: ['murrayos-web'] })) and installs nothing;
+// without an administrator it can't go on; the engine's Install runs the Store's package job for murrayos-web only and,
 // when it ends well, installs the app with no other click (a catalog entry: no URL); a failed job installs nothing.
 // The second app, with the engine there, has no engine step. Prints "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
-import { adminState } from '@lordos/sdk';
+import { adminState } from '@murrayos/sdk';
 import { GetSteps, useGetWebApp } from '../../apps/store/getweb.js';
 
 const { parents, texts, removed } = globalThis.__lordTest;
@@ -23,7 +23,7 @@ lord.webapps = {
   install: (entry) => { calls.install.push(entry); return entry.id; },
 };
 lord.pkg = { plan: (req) => { calls.plan.push(req); return { ok: true, download: 52428800, installedDelta: 209715200,
-  items: [{ name: 'lordos-web', action: 'install', requested: true }, { name: 'libwpewebkit-2.0-1', action: 'install' }] }; } };
+  items: [{ name: 'murrayos-web', action: 'install', requested: true }, { name: 'libwpewebkit-2.0-1', action: 'install' }] }; } };
 let finish = null;
 const Progress = () => h(rt.Text, null, 'job running');
 const pkg = { Progress, runJob: (action, arg, title) => { calls.jobs.push([action, arg, title]); return new Promise((res) => { finish = res; }); } };
@@ -47,8 +47,8 @@ const click = async (id, x = 5, y = 5) => { __lordEvent('down', id, x, y, 0); __
 const button = (label) => parents.get(textNode(label));
 
 await click(button('get chat'));
-check('without lordos-web: the engine step', shows('webapps.get.engineTitle'));
-check('it asks the package engine for lordos-web\'s plan', calls.plan.length === 1 && JSON.stringify(calls.plan[0]) === '{"install":["lordos-web"]}', JSON.stringify(calls.plan));
+check('without murrayos-web: the engine step', shows('webapps.get.engineTitle'));
+check('it asks the package engine for murrayos-web\'s plan', calls.plan.length === 1 && JSON.stringify(calls.plan[0]) === '{"install":["murrayos-web"]}', JSON.stringify(calls.plan));
 check('it shows the download and the disk size', shows('webapps.get.engineSizes'));
 check('nothing installed, no job yet', calls.install.length === 0 && calls.jobs.length === 0);
 
@@ -72,7 +72,7 @@ check('Try Again shows the engine step again', shows('webapps.get.engineTitle'))
 calls.jobs.length = 0;
 
 await click(button('webapps.get.installBoth'));
-check('Install runs the package job for lordos-web only', calls.jobs.length === 1 && calls.jobs[0][0] === 'pkg-install' && calls.jobs[0][1] === 'lordos-web', JSON.stringify(calls.jobs));
+check('Install runs the package job for murrayos-web only', calls.jobs.length === 1 && calls.jobs[0][0] === 'pkg-install' && calls.jobs[0][1] === 'murrayos-web', JSON.stringify(calls.jobs));
 check('the job\'s progress shows', shows('job running') && shows('webapps.get.thenApp'));
 check('the app waits for the job', calls.install.length === 0);
 engine = true;

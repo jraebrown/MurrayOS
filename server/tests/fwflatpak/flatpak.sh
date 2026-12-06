@@ -1,18 +1,18 @@
 #!/bin/bash
 # flatpak.sh — the Flatpak test plan of docs/FLATPAK.md, automated: Flathub's firewall component, an app's identity,
-# what is never granted (even with a user override), no files, no internet, the sub-sandbox LordOS serves (E9), the X
+# what is never granted (even with a user override), no files, no internet, the sub-sandbox MurrayOS serves (E9), the X
 # display and the PipeWire guard with Flatpak clients. Run it in the test VM as the session user, with passwordless
-# sudo, a LordOS session, lord-netperm with BPF, flatpak, and these apps installed (the steps whose app is missing
+# sudo, a MurrayOS session, lord-netperm with BPF, flatpak, and these apps installed (the steps whose app is missing
 # are skipped): org.gnome.TextEditor (required), de.haeckerfelix.Shortwave and org.gnome.Decibels (network, sound).
 #
 #   make -C server build/launch-cli build/fpak-cli build/pwguard-cli && bash server/tests/fwflatpak/flatpak.sh
 #
-# The launcher only places processes whose program is in LordOS's bin folder, so build/launch-cli and build/fpak-cli
+# The launcher only places processes whose program is in MurrayOS's bin folder, so build/launch-cli and build/fpak-cli
 # are copied there for the run and removed at the end; firewall.json and the apps' overrides are put back.
 . "$(dirname "$0")/../fwlinux/lib.sh"
 D=$(cd "$(dirname "$0")" && pwd)
 B=$D/../../build
-BIN=/usr/lib/lordos/bin
+BIN=/usr/lib/murrayos/bin
 for t in launch-cli fpak-cli pwguard-cli; do [ -x "$B/$t" ] || { echo "missing build/$t (make -C server build/$t)"; exit 2; }; done
 command -v flatpak >/dev/null || { echo "skipped: flatpak is not installed"; exit 0; }
 has_app() { flatpak info --user "$1" >/dev/null 2>&1; }
@@ -32,22 +32,22 @@ cleanup() {
 # in_leaf <program> [args]: as the session's lord-server would run it (its scope request goes to lord-sessiond)
 in_leaf() {
     local env="HOME=$HOME USER=$(id -un) LANG=C.UTF-8 PATH=/usr/bin:/bin XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0}"
-    env="$env DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus LORDOS_SESSIOND=1"
+    env="$env DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus MURRAYOS_SESSIOND=1"
     [ -S /tmp/.X11-unix/X0 ] && env="$env DISPLAY=:0" && [ -f "$XDG_RUNTIME_DIR/lord-xauth.0" ] && env="$env XAUTHORITY=$XDG_RUNTIME_DIR/lord-xauth.0"
     sudo sh -c "echo \$\$ > $SESS/server/cgroup.procs && exec setpriv --reuid=$U --regid=$G --init-groups env -i $env \"\$@\"" sh "$@"
 }
-fscope() { echo "$SESS/app-lordos-fp-$1.scope"; }
+fscope() { echo "$SESS/app-murrayos-fp-$1.scope"; }
 procs() { cat "$(fscope "$1")/cgroup.procs" 2>/dev/null; }
 # the app's own newest process (not the view, bubblewrap, its proxy or a spawn waiter)
 main_pid() {
     local p c last=""
     for p in $(procs "$1"); do
         c=$(cat /proc/$p/comm 2>/dev/null)
-        case $c in lordos-view|bwrap|xdg-dbus-proxy|lordos-spawn|flatpak-spawn|"") ;; *) last=$p ;; esac
+        case $c in murrayos-view|bwrap|xdg-dbus-proxy|murrayos-spawn|flatpak-spawn|"") ;; *) last=$p ;; esac
     done
     echo "$last"
 }
-view_pid() { local p; for p in $(procs "$1"); do [ "$(cat /proc/$p/comm 2>/dev/null)" = lordos-view ] && { echo $p; return; }; done; }
+view_pid() { local p; for p in $(procs "$1"); do [ "$(cat /proc/$p/comm 2>/dev/null)" = murrayos-view ] && { echo $p; return; }; done; }
 stop_app() { local p; for p in $(procs "$1"); do kill "$p" 2>/dev/null; done; for i in 1 2 3 4 5 6 7 8 9 10; do [ -z "$(procs "$1")" ] && return; sleep 0.3; done; }
 launch() {
     stop_app "$1"
@@ -73,18 +73,18 @@ in_app() { sudo python3 -I "$TMPD/inapp.py" "$(main_pid "$1")" "$(fscope "$1")" 
 since() { date '+%Y-%m-%d %H:%M:%S'; }
 denied_since() { sudo journalctl -u lord-netperm --since "$1" --no-pager 2>/dev/null | grep -c "$2: denied"; }
 
-echo "1. Flathub's downloads are the firewall component lordos:flathub"
-restrict lordos:flathub no-internet
+echo "1. Flathub's downloads are the firewall component murrayos:flathub"
+restrict murrayos:flathub no-internet
 t=$(since)
-if in_leaf "$BIN/fpak-cli" appstream >/dev/null 2>&1; then bad "the catalog fetch worked while lordos:flathub was blocked"; else ok "blocked: the catalog fetch failed"; fi
-[ "$(denied_since "$t" lordos:flathub)" -gt 0 ] && ok "lord-netperm logged lordos:flathub's denied connections" || bad "no denial logged for lordos:flathub"
-restrict lordos:flathub ""
+if in_leaf "$BIN/fpak-cli" appstream >/dev/null 2>&1; then bad "the catalog fetch worked while murrayos:flathub was blocked"; else ok "blocked: the catalog fetch failed"; fi
+[ "$(denied_since "$t" murrayos:flathub)" -gt 0 ] && ok "lord-netperm logged murrayos:flathub's denied connections" || bad "no denial logged for murrayos:flathub"
+restrict murrayos:flathub ""
 in_leaf "$BIN/fpak-cli" appstream >/dev/null 2>&1 && ok "lifted: the catalog fetch worked" || bad "the catalog fetch failed with nothing blocked"
 
 echo "2. Identity: every process of the app in its own scope"
 restrict flatpak:org.gnome.TextEditor ""
 if launch org.gnome.TextEditor; then
-    ok "Text Editor started ($(procs org.gnome.TextEditor | wc -l) processes in app-lordos-fp-org.gnome.TextEditor.scope)"
+    ok "Text Editor started ($(procs org.gnome.TextEditor | wc -l) processes in app-murrayos-fp-org.gnome.TextEditor.scope)"
     n=$(for p in $(procs org.gnome.TextEditor); do cat /proc/$p/comm; done | grep -c xdg-dbus-proxy)
     [ "$n" -ge 1 ] && ok "its D-Bus proxy runs in the same scope" || bad "no D-Bus proxy in its scope"
     esc=$(ls /sys/fs/cgroup/user.slice/user-$U.slice/user@$U.service/app.slice/ 2>/dev/null | grep -c app-flatpak)
@@ -96,7 +96,7 @@ flatpak override --user --filesystem=host --socket=session-bus --socket=system-b
 launch org.gnome.TextEditor
 out=$(in_app org.gnome.TextEditor '
 H=$HOME
-cat $H/.config/lordos/firewall.json >/dev/null 2>&1 && echo fw-readable
+cat $H/.config/murrayos/firewall.json >/dev/null 2>&1 && echo fw-readable
 echo x > $H/.local/share/applications/fpk-probe.desktop 2>/dev/null && echo apps-write-inside
 echo >> $H/.bashrc 2>/dev/null && echo bashrc-writable
 mkdir -p $H/.config/autostart 2>/dev/null && touch $H/.config/autostart/fpk-probe.desktop 2>/dev/null && echo autostart-writable
@@ -123,7 +123,7 @@ echo "$out" | grep -qE "^documents|^ssh" && bad "the home is visible ($out)" || 
 echo "$out" | grep -q "^bus" && bad "it has a session bus" || ok "no session bus"
 restrict flatpak:org.gnome.TextEditor ""
 
-echo "5. The sub-sandbox LordOS serves (org.freedesktop.portal.Flatpak, E9)"
+echo "5. The sub-sandbox MurrayOS serves (org.freedesktop.portal.Flatpak, E9)"
 launch org.gnome.TextEditor
 out=$(in_app org.gnome.TextEditor 'flatpak-spawn --sandbox sh -c "exit 7"; echo status=$?')
 # a longer one, left running from outside (a "&" inside sudo's pty would end with the shell's hangup)

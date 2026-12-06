@@ -1,10 +1,10 @@
-// driver.js — goes after the theme bundle in tests/app_scene_headless.sh lumo_scene: the 3D Lumo where LordOS shows it
-// (sdk/mascot.js, docs/LORDOS-BRAND.md "Lumo"): the first-login tour's wave (120 px), an empty state's confused pose
+// driver.js — goes after the theme bundle in tests/app_scene_headless.sh lumo_scene: the 3D Lumo where MurrayOS shows it
+// (sdk/mascot.js, docs/MURRAYOS-BRAND.md "Lumo"): the first-login tour's wave (120 px), an empty state's confused pose
 // (Help with an article that does not exist, EmptyState at 112 px) and About's avatar (24 px, the small crop). Checks that
 // each picture is on screen with the render lumoSource picks, and keeps a screenshot of each, plus Calendar without its
 // service (run it with build/lord-maild not executable) and the installer's welcome for docs/brand/mascot/screens. A test tool, never shipped. Lines start with "APP-SCENE".
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

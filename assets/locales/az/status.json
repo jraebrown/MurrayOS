@@ -25,7 +25,7 @@
   "imager.verifiedImage": "Obraz imzalanmış SHA-256 ilə uyğun gəlir",
   "imager.written": "Yazıldı və yoxlanıldı",
   "install.chownWarning": "Xəbərdarlıq: faylın sahibini dəyişmək mümkün olmadı",
-  "install.done": "LordOS {dev} üzərində quraşdırıldı",
+  "install.done": "MurrayOS {dev} üzərində quraşdırıldı",
   "install.homedirsWarning": "Xəbərdarlıq: istifadəçinin qovluqlarını yaratmaq mümkün olmadı",
   "install.installingTo": "{dev} üzərində quraşdırılır",
   "install.rebooting": "Yenidən başladılır",
@@ -36,14 +36,14 @@
     "one": "“{lang}” üçün {count} paket quraşdırıldı",
     "other": "“{lang}” üçün {count} paket quraşdırıldı"
   },
-  "lang.noDebianPackages": "“{lang}” üçün Debian paketi yoxdur: yalnız region və LordOS mətnləri",
+  "lang.noDebianPackages": "“{lang}” üçün Debian paketi yoxdur: yalnız region və MurrayOS mətnləri",
   "lang.package": "Paket: {name}",
   "locale.generated": "{name} regionu quraşdırıldı",
   "locale.systemSet": "Sistem regionu: {name}",
-  "net.alreadyLordos": "{name} artıq LordOS tərəfindən idarə olunurdu",
+  "net.alreadyMurrayos": "{name} artıq MurrayOS tərəfindən idarə olunurdu",
   "net.configured": "{name}: {method}",
   "net.down": "{name} söndürüldü",
-  "net.managed": "{name} indi LordOS tərəfindən idarə olunur",
+  "net.managed": "{name} indi MurrayOS tərəfindən idarə olunur",
   "net.otherSession": "Şəbəkə başqa seans tərəfindən idarə olunur",
   "net.restoreSystem": "Şəbəkə sistem tərəfindən idarə olunur",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "VPN idxal edildi",
   "vpn.saved": "Yadda saxlanıldı",
   "wg.ignoredLines": {
-    "one": "{count} sətir nəzərə alınmadı (PostUp, PreDown, Table…): LordOS əmrləri icra etmir",
-    "other": "{count} sətir nəzərə alınmadı (PostUp, PreDown, Table…): LordOS əmrləri icra etmir"
+    "one": "{count} sətir nəzərə alınmadı (PostUp, PreDown, Table…): MurrayOS əmrləri icra etmir",
+    "other": "{count} sətir nəzərə alınmadı (PostUp, PreDown, Table…): MurrayOS əmrləri icra etmir"
   },
   "wifi.connecting": "{ssid} şəbəkəsinə qoşulur…",
   "wifi.disconnected": "Ayrıldı",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "Bölmə cədvəli geri qaytarılır",
   "install.free.rolledBack": "Bölmə cədvəli əvvəlki vəziyyətindədir",
   "install.free.rollbackFailed": "Bölmə cədvəlini geri qaytarmaq mümkün olmadı: surəti {path} ünvanındadır. Yenidən başlatmayın: əvvəlcə onu saxlayın",
-  "install.manual.installing": "LordOS seçdiyiniz bölmələrlə {dev} üzərində quraşdırılır",
+  "install.manual.installing": "MurrayOS seçdiyiniz bölmələrlə {dev} üzərində quraşdırılır",
   "install.manual.tableKept": "Quraşdırma bölmələr silindikdən sonra dayandı: yeni cədvəl qalır, çünki onların sahəsinə artıq yazılmış ola bilər. Digər bölmələrə toxunulmayıb",
   "install.creatingAccount": "{user} hesabı yaradılır",
   "install.accountDone": "Hesab hazırdır",

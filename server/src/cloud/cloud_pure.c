@@ -638,7 +638,7 @@ int cloud_auth_token(const char *out, char *tok, size_t n, char *opts, size_t on
             if (ok) memcpy(tok, t, tl + 1);
             size_t ol = 0;
             for (const JVal *x = d.root->kid; ok && x; x = x->next) {
-                /* the token apart, never a client's id or secret (those are LordOS's own), nothing refused by name */
+                /* the token apart, never a client's id or secret (those are MurrayOS's own), nothing refused by name */
                 if (x->type != J_STR || !strcmp(x->key, "token") || !strcmp(x->key, "client_id") || !strcmp(x->key, "client_secret")) continue;
                 if (cloud_option_refused(x->key, "string") || !cloud_value_ok(x->str)) continue;
                 if (!opt_member(opts, on, &ol, x->key, x->str)) ok = 0;
@@ -720,7 +720,7 @@ int cloud_no_drive_msg(const char *msg) {
 /* ---- browsing (7.3) ---- */
 
 int cloud_mount_opts(char *out, size_t n) {
-    /* LordOS decides what stays (7.2): no age or size limit, uploads 5 s after the last change. Durations in nanoseconds.
+    /* MurrayOS decides what stays (7.2): no age or size limit, uploads 5 s after the last change. Durations in nanoseconds.
      * DirCacheTime: a folder is listed from the provider once an hour at most while it is read (the default, 5 minutes,
      * made Files wait for the provider on every visit after that); PollInterval: rclone's own default, written down
      * because the long cache counts on it where the provider has change notifications. */
@@ -1116,7 +1116,7 @@ char *cloud_kit_text(const CloudKit *k, const char *labels_json) {
     if (isspace((unsigned char)k->folder[strlen(k->folder) - 1])) { if (have) json_free(&d); return NULL; }
     JBuf b;
     jb_init(&b);
-    jb_printf(&b, "LordOS Cloud — %s: \"%s\"\n", kit_label(L, "title", "recovery kit for the encrypted folder"), kit_val(k->name));
+    jb_printf(&b, "MurrayOS Cloud — %s: \"%s\"\n", kit_label(L, "title", "recovery kit for the encrypted folder"), kit_val(k->name));
     jb_printf(&b, "%s %s · %s\n", kit_label(L, "made", "Made on"), kit_val(k->date), kit_val(k->made_on));
     jb_printf(&b, "\n%s\n\n", kit_label(L, "warning", "Whoever has this file can read the folder. Keep it on paper or a USB stick, not in a cloud folder."));
     jb_printf(&b, "%s: %s › %s   (%s)\n", kit_label(L, "stored", "Stored in"), kit_val(k->parent), kit_val(k->folder), kit_val(k->provider));
@@ -1131,7 +1131,7 @@ char *cloud_kit_text(const CloudKit *k, const char *labels_json) {
         jb_init(&w);
         jb_raw(&w, "remote=provider:");
         jb_raw(&w, k->folder);
-        jb_raw(&b, "  rclone config create lordos-crypt crypt ");
+        jb_raw(&b, "  rclone config create murrayos-crypt crypt ");
         if (!w.oom) kit_shq(&b, w.p); else b.oom = 1;
         jb_free(&w);
         jb_printf(&b, " filename_encryption=%s directory_name_encryption=%s filename_encoding=%s", names, dirs, enc);
@@ -1142,14 +1142,14 @@ char *cloud_kit_text(const CloudKit *k, const char *labels_json) {
     }
     if (opass) {
         jb_printf(&b, "\n%s\n", kit_label(L, "conf", "Or paste this section into rclone.conf (the passwords below are rclone's obscured form):"));
-        jb_printf(&b, "[lordos-crypt]\ntype = crypt\nremote = provider:%s\nfilename_encryption = %s\ndirectory_name_encryption = %s\nfilename_encoding = %s\npassword = %s\n",
+        jb_printf(&b, "[murrayos-crypt]\ntype = crypt\nremote = provider:%s\nfilename_encryption = %s\ndirectory_name_encryption = %s\nfilename_encoding = %s\npassword = %s\n",
                   k->folder, names, dirs, enc, opass);
         if (osalt) jb_printf(&b, "password2 = %s\n", osalt);
         if (!pass) jb_printf(&b, "\n%s\n", kit_label(L, "reveal", "\"rclone reveal <password>\" shows the password itself."));
     }
     jb_printf(&b, "\n%s\n", kit_label(L, "keep", "If this kit and the key are lost, the files in this folder are gone for good."));
     /* for Import Encrypted Folder… on another computer: which kind of account the folder is in (one of ours, plain) */
-    if (k->kind && k->kind[0] && strlen(k->kind) < 24 && text_ok(k->kind, 23)) jb_printf(&b, "\nLordOS-Kit: 1; provider: %s\n", k->kind);
+    if (k->kind && k->kind[0] && strlen(k->kind) < 24 && text_ok(k->kind, 23)) jb_printf(&b, "\nMurrayOS-Kit: 1; provider: %s\n", k->kind);
     if (have) json_free(&d);
     if (b.oom || b.n > CLOUD_KIT_MAX) { if (b.p) explicit_bzero(b.p, b.n); jb_free(&b); return NULL; }
     return b.p;
@@ -1264,14 +1264,14 @@ static int kit_opts_done(KitOpts *k, unsigned seen) {
     if (!(seen & 8)) snprintf(k->enc, sizeof k->enc, "base32");
     const char *want = strcmp(k->names, "off") ? "true" : "false";
     if (!(seen & 4)) snprintf(k->dirs, sizeof k->dirs, "%s", want);
-    if (strcmp(k->dirs, want)) return -1;     /* LordOS writes directory names as the file names: anything else isn't ours */
+    if (strcmp(k->dirs, want)) return -1;     /* MurrayOS writes directory names as the file names: anything else isn't ours */
     k->have = 1;
     return 0;
 }
 
 int cloud_kit_parse(const char *text, size_t n, CloudKitParsed *o, const char **err) {
-    static const char CMD[] = "  rclone config create lordos-crypt crypt ";
-    static const char FIRST[] = "LordOS Cloud \xe2\x80\x94 ";
+    static const char CMD[] = "  rclone config create murrayos-crypt crypt ";
+    static const char FIRST[] = "MurrayOS Cloud \xe2\x80\x94 ";
     const char *e_bad = "cloud.kitBad";
     *err = e_bad;
     memset(o, 0, sizeof *o);
@@ -1330,12 +1330,12 @@ int cloud_kit_parse(const char *text, size_t n, CloudKitParsed *o, const char **
             continue;
         }
         if (line[0] == '[') {
-            if (strcmp(line, "[lordos-crypt]") || sec_lines++) { bad = 1; break; }
+            if (strcmp(line, "[murrayos-crypt]") || sec_lines++) { bad = 1; break; }
             in_sec = 1;
             continue;
         }
-        if (!strncmp(line, "LordOS-Kit:", 11)) {
-            static const char K[] = "LordOS-Kit: 1; provider: ";
+        if (!strncmp(line, "MurrayOS-Kit:", 11)) {
+            static const char K[] = "MurrayOS-Kit: 1; provider: ";
             const char *v = line + sizeof K - 1;
             if (have_kind++ || strncmp(line, K, sizeof K - 1) || !v[0] || strlen(v) >= sizeof o->kind) { bad = 1; break; }
             for (const char *q = v; *q; q++) if (!(islower((unsigned char)*q) || isdigit((unsigned char)*q) || *q == ' ' || *q == '-' || *q == '_')) bad = 1;

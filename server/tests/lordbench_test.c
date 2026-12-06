@@ -448,7 +448,7 @@ int main(void) {
           rpifw_parse_throttled("g") < 0 && rpifw_parse_throttled("5\nx") < 0 && rpifw_parse_throttled(NULL) < 0,
           "get_throttled: empty, too long, spaces, signs, other letters and a second line refused");
 
-    /* a Raspberry Pi 5 with the kernel LordOS ships (rpi-6.18.y): no get_throttled, only rpi_volt's alarm (cleared
+    /* a Raspberry Pi 5 with the kernel MurrayOS ships (rpi-6.18.y): no get_throttled, only rpi_volt's alarm (cleared
      * by the driver every 2 s); no passive trip */
     LbRpiWatch pw;
     unsigned ev;
@@ -596,17 +596,17 @@ int main(void) {
     /* ---- the boot time test's state (bench/boottest.c) ---- */
     BootTest b = { 5, 5, 1793000000LL }, bs, after;
     char text[128];
-    CHECK(bt_format(&b, text, sizeof text) == 0 && !strcmp(text, "lordos-boot-test 1\ntotal 5\nleft 5\nat 1793000000\n"), "format: %s", text);
+    CHECK(bt_format(&b, text, sizeof text) == 0 && !strcmp(text, "murrayos-boot-test 1\ntotal 5\nleft 5\nat 1793000000\n"), "format: %s", text);
     CHECK(bt_parse(text, &bs) == 0 && bs.total == 5 && bs.left == 5 && bs.at == 1793000000LL, "parse");
-    CHECK(bt_parse("lordos-boot-test 1\ntotal 11\nleft 5\nat 1\n", &bs), "more than BT_MAX refused");
-    CHECK(bt_parse("lordos-boot-test 1\ntotal 1\nleft 1\nat 1\n", &bs), "fewer than BT_MIN refused");
-    CHECK(bt_parse("lordos-boot-test 1\ntotal 3\nleft 4\nat 1\n", &bs), "left above total refused");
-    CHECK(bt_parse("lordos-boot-test 1\ntotal 3\nleft 0\nat 1\n", &bs), "nothing left refused");
-    CHECK(bt_parse("lordos-boot-test 1\ntotal 3\nleft 2\nat 1\nrm -rf /\n", &bs), "trailing text refused");
-    CHECK(bt_parse("lordos-boot-test 1\ntotal 3\nleft 2\nat -1\n", &bs), "a negative time refused");
-    CHECK(bt_parse("lordos-boot-test 1\ntotal  3\nleft 2\nat 1\n", &bs), "extra spaces refused");
-    CHECK(bt_parse("lordos-boot-test 2\ntotal 3\nleft 2\nat 1\n", &bs), "another format version refused");
-    CHECK(bt_parse("lordos-boot-test 1\ntotal 3\nleft 2\nat 99999999999999\n", &bs), "a huge number refused");
+    CHECK(bt_parse("murrayos-boot-test 1\ntotal 11\nleft 5\nat 1\n", &bs), "more than BT_MAX refused");
+    CHECK(bt_parse("murrayos-boot-test 1\ntotal 1\nleft 1\nat 1\n", &bs), "fewer than BT_MIN refused");
+    CHECK(bt_parse("murrayos-boot-test 1\ntotal 3\nleft 4\nat 1\n", &bs), "left above total refused");
+    CHECK(bt_parse("murrayos-boot-test 1\ntotal 3\nleft 0\nat 1\n", &bs), "nothing left refused");
+    CHECK(bt_parse("murrayos-boot-test 1\ntotal 3\nleft 2\nat 1\nrm -rf /\n", &bs), "trailing text refused");
+    CHECK(bt_parse("murrayos-boot-test 1\ntotal 3\nleft 2\nat -1\n", &bs), "a negative time refused");
+    CHECK(bt_parse("murrayos-boot-test 1\ntotal  3\nleft 2\nat 1\n", &bs), "extra spaces refused");
+    CHECK(bt_parse("murrayos-boot-test 2\ntotal 3\nleft 2\nat 1\n", &bs), "another format version refused");
+    CHECK(bt_parse("murrayos-boot-test 1\ntotal 3\nleft 2\nat 99999999999999\n", &bs), "a huge number refused");
     BootTest bad = { 3, 0, 1 };
     CHECK(bt_format(&bad, text, sizeof text) == -1, "an invalid state isn't written");
     int k = 0;

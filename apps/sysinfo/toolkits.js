@@ -1,5 +1,5 @@
 // toolkits.js — the toolkit audit in the hardware report (docs/TOOLKIT-AUDIT.md, docs/HARDWARE-REPORT.md): the
-// saved result of `lordos-testbench --toolkits` (~/.cache/lordos/toolkit-audit.json) turned into the report's
+// saved result of `murrayos-testbench --toolkits` (~/.cache/murrayos/toolkit-audit.json) turned into the report's
 // optional "toolkits" section, how fresh it is, and the labels and summary the workflow and the site use. Pure
 // functions with no UI and no SDK, tested by server/tests/hwreport_test.mjs.
 //
@@ -27,7 +27,7 @@ const pct = (v) => (v === null ? null : num(v, 0, 100));
 
 // The saved audit (already parsed), or null when it isn't one.
 export function isAudit(a) {
-  return !!a && typeof a === 'object' && !Array.isArray(a) && a.tool === 'lordos-testbench' && a.mode === 'toolkits' && a.v === 1
+  return !!a && typeof a === 'object' && !Array.isArray(a) && a.tool === 'murrayos-testbench' && a.mode === 'toolkits' && a.v === 1
     && Number.isFinite(a.at) && a.at > 0 && Array.isArray(a.combos);
 }
 

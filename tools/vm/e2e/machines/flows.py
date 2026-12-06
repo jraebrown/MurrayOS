@@ -203,7 +203,7 @@ def flow_assistant(s, r, c):
 
 def flow_agent(s, r, c):
     """qemu-guest-agent connects; the agent popover lists what works; its Install Clipboard Helper (a Linux guest; Install
-    LordOS Tools on Windows) puts lordos-guest in the guest through the agent (7.1), and it says hello."""
+    MurrayOS Tools on Windows) puts murrayos-guest in the guest through the agent (7.1), and it says hello."""
     need_machine(s, c, running=True)
     r.step("agent: qemu-guest-agent connects (lord.vm.list agentState)", lambda: s.wait_js(
         "lord.vm.list().find((m) => m.name === %s)?.agentState === 'connected'" % json.dumps(NAME), 90))
@@ -217,7 +217,7 @@ def flow_agent(s, r, c):
     works = sum(1 for t in rows if t == "Works")
     r.t("agent: the popover lists what works through it (shell, logs, shutdown, clock, folders…)", works >= 5 and
         any("Shell" in t for t in rows), rows)
-    inst = s.find(re.compile(r"^Install (Clipboard Helper|LordOS Tools)$"), vr)
+    inst = s.find(re.compile(r"^Install (Clipboard Helper|MurrayOS Tools)$"), vr)
     if not inst:
         s.press("esc")
         skip("no install button in the popover (texts: %s)" % rows[:30])
@@ -225,31 +225,31 @@ def flow_agent(s, r, c):
     s.click(x + w // 2, y + h // 2)
     # the clipboard helper starts in the guest's desktop session: this console-only guest has none, so it is installed
     # and not running (the helper itself is tests/guest_clip_test.sh's)
-    ok = r.step("agent: lord-vm installs lordos-guest through the agent", lambda: _wait_log(s, c["dir"], re.compile(r"agent: lordos-guest installed"), 120))
+    ok = r.step("agent: lord-vm installs murrayos-guest through the agent", lambda: _wait_log(s, c["dir"], re.compile(r"agent: murrayos-guest installed"), 120))
     s.shot("08-agent-installed")
     s.click(vr[0] + vr[2] - 60, vr[1] + vr[3] - 40)       # away from the popover: it closes (no key reaches the guest)
     if ok:
         con = s.console(c["id"])
-        out, st = con.run("for f in /usr/local/bin/lordos-guest /usr/bin/lordos-guest; do [ -x $f ] && $f --version 2>&1 | head -1 && echo $f; done")
+        out, st = con.run("for f in /usr/local/bin/murrayos-guest /usr/bin/murrayos-guest; do [ -x $f ] && $f --version 2>&1 | head -1 && echo $f; done")
         con.close()
-        r.t("agent: lordos-guest is in the guest and runs (%s)" % out.replace("\n", " "), "lordos-guest" in out, out)
+        r.t("agent: murrayos-guest is in the guest and runs (%s)" % out.replace("\n", " "), "murrayos-guest" in out, out)
 
 
 def flow_clipboard(s, r, c):
-    """The clipboard both ways (6.8), through lordos-guest and the guest's xclip on its Xvfb display: a text copied here
+    """The clipboard both ways (6.8), through murrayos-guest and the guest's xclip on its Xvfb display: a text copied here
     is pasted in the machine while its window is in use, and a text copied in the machine reaches this computer's
     clipboard. Needs the agent flow's Install Clipboard Helper and Configure's Both ways."""
     need_machine(s, c, running=True)
     if '"clipboard": "both"' not in open(os.path.join(c["dir"], "machine.json")).read():
         skip("the machine's clipboard isn't Both ways (the configure flow)")
     con = s.console(c["id"])
-    out, st = con.run("command -v xclip Xvfb; pgrep -a Xvfb; [ -x /usr/local/bin/lordos-guest ] && echo HELPER")
+    out, st = con.run("command -v xclip Xvfb; pgrep -a Xvfb; [ -x /usr/local/bin/murrayos-guest ] && echo HELPER")
     if "HELPER" not in out or "xclip" not in out:
         con.close()
-        skip("the guest has no lordos-guest or xclip (the agent flow, the image's version): %s" % out)
+        skip("the guest has no murrayos-guest or xclip (the agent flow, the image's version): %s" % out)
     # the helper, as the guest's desktop session would start it (root here: the console's session has no seat)
-    con.run("pkill -x lordos-guest; systemctl stop mh-lg 2>/dev/null; systemd-run --unit mh-lg -E DISPLAY=:0 /usr/local/bin/lordos-guest")
-    r.step("clipboard: lordos-guest says hello with a clipboard tool", lambda: _wait_log(s, c["dir"], re.compile(r"agent: lordos-guest \S+ said hello"), 30))
+    con.run("pkill -x murrayos-guest; systemctl stop mh-lg 2>/dev/null; systemd-run --unit mh-lg -E DISPLAY=:0 /usr/local/bin/murrayos-guest")
+    r.step("clipboard: murrayos-guest says hello with a clipboard tool", lambda: _wait_log(s, c["dir"], re.compile(r"agent: murrayos-guest \S+ said hello"), 30))
     con.run("pkill -x xclip")                                 # no copy of the guest's own owns the clipboard there
     # copied here (another window in front), then the person turns to the machine: a click on its picture (6.8: the
     # offer goes when the window comes to the front or its picture is clicked)
@@ -718,7 +718,7 @@ def flow_windows(s, r, c):
     of downloads the first time): Microsoft's Windows 11 Enterprise Evaluation and the pinned virtio-win, both from their
     makers' servers with the SHA-256 the catalog pins (images.py --windows), given to lord.vm.create as the assistant's
     evaluation card gives them (UEFI with Secure Boot, a TPM, Hyper-V, the windows devices, Install without questions);
-    started from the library card; done when lord-vm says Windows is installed and the LordOS tools for Windows say hello
+    started from the library card; done when lord-vm says Windows is installed and the MurrayOS tools for Windows say hello
     from the installed system. Its picture is kept."""
     if not kvm_ok():
         skip("needs /dev/kvm")
@@ -760,8 +760,8 @@ def flow_windows(s, r, c):
     c["win_install_min"] = round((time.time() - t0) / 60, 1)
     if not ok:
         return
-    hello = re.compile(r"agent: lordos-guest (w\d+) said hello")
-    r.step("windows: the LordOS tools for Windows say hello from the installed system",
+    hello = re.compile(r"agent: murrayos-guest (w\d+) said hello")
+    r.step("windows: the MurrayOS tools for Windows say hello from the installed system",
            lambda: _until(lambda: hello.search(s.vmlog(m["dir"])), 1200, 10))
     hv = hello.search(s.vmlog(m["dir"]))
     c["win_tools"] = hv.group(1) if hv else None
@@ -788,9 +788,9 @@ def _until(fn, timeout, every=1):
 
 # ---------------------------------------------------------------- what a person sees of a running machine (sweep 3)
 # run.py premade s3prep start agent s3window s3guest s3links s3send s3shell s3agentlost s3monitor: the machine window's
-# bar and menus, the guest's links and notifications, Send to LordOS and the file copies panel, the agent's shell pane and
+# bar and menus, the guest's links and notifications, Send to MurrayOS and the file copies panel, the agent's shell pane and
 # its Terminal tab, the agent's red light, and the machine's row in Monitor, each on the headless session's screen with
-# the real lord-vm and a real KVM guest. The guest's tools are this build's lordos-guest (10), put in through the transfer
+# the real lord-vm and a real KVM guest. The guest's tools are this build's murrayos-guest (10), put in through the transfer
 # folder and run as the guest's person (tester) as the desktop session's user unit would run it.
 
 _EN = None
@@ -860,21 +860,21 @@ def flow_s3window(s, r, c):
 
 
 def flow_s3guest(s, r, c):
-    """This build's lordos-guest (10) into the guest through the transfer folder (/media/tester/LordOS, mounted by the agent; #292), run
+    """This build's murrayos-guest (10) into the guest through the transfer folder (/media/tester/MurrayOS, mounted by the agent; #292), run
     as the guest's person with the port theirs (what the helper's udev rule and user unit do in a desktop session)."""
     need_machine(s, c, running=True)
     xf = os.path.join(s.library, "Transfer", NAME)
     r.step("s3guest: the transfer folder is there", lambda: _until(lambda: os.path.isdir(xf), 60))
-    shutil.copyfile(os.path.join(BUILD, "lordos-guest"), os.path.join(xf, "lordos-guest"))
+    shutil.copyfile(os.path.join(BUILD, "murrayos-guest"), os.path.join(xf, "murrayos-guest"))
     con = s.console(c["id"])
-    out, st = con.run("for i in $(seq 30); do mountpoint -q /media/tester/LordOS && [ -s /media/tester/LordOS/lordos-guest ] && break; sleep 1; done; "
-                      "install -m755 /media/tester/LordOS/lordos-guest /usr/local/bin/lordos-guest && /usr/local/bin/lordos-guest --version")
-    r.t("s3guest: lordos-guest 10 in the guest (%s)" % out.strip()[:60], "lordos-guest 10" in out, out)
-    con.run("chmod 666 /dev/virtio-ports/org.lordos.agent; loginctl enable-linger tester; for i in $(seq 20); do [ -d /run/user/1000 ] && break; sleep 0.5; done; "
-            "systemctl stop mh-lg 2>/dev/null; pkill -x lordos-guest; sleep 1; "
-            "systemd-run --unit mh-lg --uid=1000 --gid=1000 -E XDG_RUNTIME_DIR=/run/user/1000 -E HOME=/home/tester /usr/local/bin/lordos-guest")
+    out, st = con.run("for i in $(seq 30); do mountpoint -q /media/tester/MurrayOS && [ -s /media/tester/MurrayOS/murrayos-guest ] && break; sleep 1; done; "
+                      "install -m755 /media/tester/MurrayOS/murrayos-guest /usr/local/bin/murrayos-guest && /usr/local/bin/murrayos-guest --version")
+    r.t("s3guest: murrayos-guest 10 in the guest (%s)" % out.strip()[:60], "murrayos-guest 10" in out, out)
+    con.run("chmod 666 /dev/virtio-ports/org.murrayos.agent; loginctl enable-linger tester; for i in $(seq 20); do [ -d /run/user/1000 ] && break; sleep 0.5; done; "
+            "systemctl stop mh-lg 2>/dev/null; pkill -x murrayos-guest; sleep 1; "
+            "systemd-run --unit mh-lg --uid=1000 --gid=1000 -E XDG_RUNTIME_DIR=/run/user/1000 -E HOME=/home/tester /usr/local/bin/murrayos-guest")
     con.close()
-    r.step("s3guest: it says hello to lord-vm as 10", lambda: _wait_log(s, c["dir"], re.compile(r"agent: lordos-guest 10 said hello"), 40))
+    r.step("s3guest: it says hello to lord-vm as 10", lambda: _wait_log(s, c["dir"], re.compile(r"agent: murrayos-guest 10 said hello"), 40))
 
 
 def _as_tester(cmd):
@@ -887,7 +887,7 @@ def flow_s3links(s, r, c):
     need_machine(s, c, running=True)
     vr = _vm_front(s)
     url = "https://lordos.org/mh-%s" % os.urandom(3).hex()
-    out, st = _guest(s, c, _as_tester("/usr/local/bin/lordos-guest --open-on-host %s; echo rc=$?" % url))
+    out, st = _guest(s, c, _as_tester("/usr/local/bin/murrayos-guest --open-on-host %s; echo rc=$?" % url))
     r.step("s3links: the bar offers the link (Open, Ignore)", lambda: s.wait_text(T("link.hint"), 15, vr))
     shot = s.shot("s3-03-link-bar")
     got = s.texts(vr)
@@ -896,7 +896,7 @@ def flow_s3links(s, r, c):
     r.step("s3links: Ignore takes the bar away (nothing opened)", lambda: s.gone_text(T("link.hint"), 10, vr))
     r.t("s3links: no browser started", not any(w["id"] not in ("machines",) and "browser" in w["id"] for w in s.windows()), [w["id"] for w in s.windows()])
     title = "MH note %s" % os.urandom(2).hex()
-    _guest(s, c, _as_tester("/usr/local/bin/lordos-guest --notify-host '%s' 'from inside the machine'; echo rc=$?" % title))
+    _guest(s, c, _as_tester("/usr/local/bin/murrayos-guest --notify-host '%s' 'from inside the machine'; echo rc=$?" % title))
     t = r.step("s3links: the guest's notification is shown", lambda: s.wait_text(title, 15))
     s.shot("s3-04-guest-notification")
     near = s.texts([0, 0, s.W, 220]) if t else []
@@ -904,12 +904,12 @@ def flow_s3links(s, r, c):
 
 
 def flow_s3send(s, r, c):
-    """Send to LordOS from the guest (6.21): the window's file copies panel shows it coming and done, the file lands in the
+    """Send to MurrayOS from the guest (6.21): the window's file copies panel shows it coming and done, the file lands in the
     machine's quarantine folder (<library>/Received/<name>) whole, marked, 0600."""
     need_machine(s, c, running=True)
     vr = _vm_front(s)
     out, st = _guest(s, c, "head -c 24M /dev/urandom > /home/tester/mh-send.bin; chown tester: /home/tester/mh-send.bin; sha256sum /home/tester/mh-send.bin; "
-                     + _as_tester("/usr/local/bin/lordos-guest --send-to-host /home/tester/mh-send.bin") + "; echo rc=$?")
+                     + _as_tester("/usr/local/bin/murrayos-guest --send-to-host /home/tester/mh-send.bin") + "; echo rc=$?")
     m = re.search(r"([0-9a-f]{64})", out)
     want = m.group(1) if m else None
     r.t("s3send: the guest's tools take the file (rc=0)", "rc=0" in out and want, out[-300:])
@@ -925,10 +925,10 @@ def flow_s3send(s, r, c):
     r.t("s3send: whole (SHA-256 as in the guest), 0600, in a 0700 folder", h == want and st_ and (st_.st_mode & 0o777) == 0o600 and
         (os.stat(os.path.dirname(dst)).st_mode & 0o777) == 0o700, [h, want, oct(st_.st_mode) if st_ else None])
     try:
-        mark = os.getxattr(dst, "user.lordos.quarantine")
+        mark = os.getxattr(dst, "user.murrayos.quarantine")
     except OSError:
         mark = None
-    r.t("s3send: marked as from a machine (user.lordos.quarantine)", mark == b"1", mark)
+    r.t("s3send: marked as from a machine (user.murrayos.quarantine)", mark == b"1", mark)
     got = s.texts(vr)
     r.t("s3send: the panel says received", any(T("xfer.received") in x for x in got) or any("arrived" in x for x in s.texts()), got[:40])
 

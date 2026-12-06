@@ -2,7 +2,7 @@
  * (web/webmgr.c) and lord-web (webmain.c, webengine.c). Tests: tests/webapp_test.c.
  *
  *   - Developer mode is one switch for all web apps (Settings → Web Apps), off by default, kept in
- *     ~/.config/lordos/web/developer.json as {"developerMode":true} (the folder is in fsops_protected: only lord.webapps
+ *     ~/.config/murrayos/web/developer.json as {"developerMode":true} (the folder is in fsops_protected: only lord.webapps
  *     writes it). Anything else, a missing file or one that isn't valid, is off.
  *   - WPE WebKit 2.48 has no inspector of its own in the window and can't turn remote inspection on for a view that
  *     already runs: its remote inspector starts only with the process, from WEBKIT_INSPECTOR_HTTP_SERVER=<ip>:<port>
@@ -21,7 +21,7 @@
 
 #include <stddef.h>
 
-#define WEBINSPECT_FILE    "developer.json"             /* in ~/.config/lordos/web */
+#define WEBINSPECT_FILE    "developer.json"             /* in ~/.config/murrayos/web */
 #define WEBINSPECT_FILE_MAX 256
 #define WEBINSPECT_ENV     "WEBKIT_INSPECTOR_HTTP_SERVER"
 #define WEBINSPECT_HOST    "127.0.0.1"

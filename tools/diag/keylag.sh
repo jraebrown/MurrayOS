@@ -1,14 +1,14 @@
 #!/bin/sh
 # keylag.sh — where does the typing delay come from? (docs/TROUBLESHOOTING.md, "Typing feels slow")
 #
-# Run it as the logged-in user, in the LordOS Terminal (keys typed there are never traced):
+# Run it as the logged-in user, in the MurrayOS Terminal (keys typed there are never traced):
 #
 #     sh keylag.sh [seconds]          (default 30)
 #
 # 1. It prints what matters for input latency: version, GPU or CPU composition, virtual machine,
 #    guest tools, the boot flags, and whether Chromium has complained about the compositor.
-# 2. If the session was started with the key latency trace (boot menu: add lordos.inputdebug=1 to
-#    the kernel line, LordOS 0.8.1 or later), it asks you to type in the slow app for a few
+# 2. If the session was started with the key latency trace (boot menu: add murrayos.inputdebug=1 to
+#    the kernel line, MurrayOS 0.8.1 or later), it asks you to type in the slow app for a few
 #    seconds and prints, per stage, p50/p95/max in ms after the kernel's evdev timestamp:
 #    lord-server read it (rx), the app got it (flush), the app answered (commit) and the frame with
 #    it was on screen (shown). The trace has timings only: no key, character or modifier.
@@ -17,18 +17,18 @@ set -u
 export LC_ALL=C          # decimal points in awk and printf
 SECS=${1:-30}
 RT=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
-TRACE=$RT/lordos-keylag.log
-# the session's logs (server/src/lordlog.h): /var/log/lordos/users/<user>, or ~/.cache/lordos without lord-sessiond
-LOGDIR=/var/log/lordos/users/$(id -un)
-[ -d "$LOGDIR" ] && [ ! -L "$LOGDIR" ] || LOGDIR=$HOME/.cache/lordos
+TRACE=$RT/murrayos-keylag.log
+# the session's logs (server/src/lordlog.h): /var/log/murrayos/users/<user>, or ~/.cache/murrayos without lord-sessiond
+LOGDIR=/var/log/murrayos/users/$(id -un)
+[ -d "$LOGDIR" ] && [ ! -L "$LOGDIR" ] || LOGDIR=$HOME/.cache/murrayos
 SLOG=$LOGDIR/compositor.log
 [ -r "$SLOG" ] || SLOG=$LOGDIR/session.log            # an older version's
 ALOG=$LOGDIR/apps
 
 say() { printf '%s\n' "$*"; }
 
-say "== LordOS key latency check"
-ver=$(dpkg-query -W -f '${Version}' lordos 2>/dev/null || echo "?")
+say "== MurrayOS key latency check"
+ver=$(dpkg-query -W -f '${Version}' murrayos 2>/dev/null || echo "?")
 virt=$(systemd-detect-virt 2>/dev/null || echo "?")
 cmd=$(cat /proc/cmdline)
 comp="unknown"
@@ -45,8 +45,8 @@ say "version:        $ver"
 say "virtualization: $virt"
 say "composition:    $comp"
 say "guest tools:    $tools"
-case " $cmd " in *" lordos.gpu=0 "*) say "boot flag:      lordos.gpu=0 (CPU composition forced)";; esac
-case " $cmd " in *" lordos.inputdebug=1 "*) say "boot flag:      lordos.inputdebug=1 (key latency trace)";; esac
+case " $cmd " in *" murrayos.gpu=0 "*) say "boot flag:      murrayos.gpu=0 (CPU composition forced)";; esac
+case " $cmd " in *" murrayos.inputdebug=1 "*) say "boot flag:      murrayos.inputdebug=1 (key latency trace)";; esac
 buggy=0
 [ -d "$ALOG" ] && buggy=$(cat "$ALOG"/*.log 2>/dev/null | grep -c "buggy presentation feedback")
 say "Chromium:       \"buggy presentation feedback\" $buggy time(s) in this session's app log"
@@ -55,12 +55,12 @@ say ""
 if ! grep -q "keylag: key latency trace on" "$SLOG" 2>/dev/null; then
     say "No key latency trace in this session."
     if [ "$buggy" -gt 0 ] && [ "${comp#GPU}" != "$comp" ]; then
-        say "-> Chromium's warning on the GPU path is the presentation bug fixed in LordOS 0.8.1: a Linux"
+        say "-> Chromium's warning on the GPU path is the presentation bug fixed in MurrayOS 0.8.1: a Linux"
         say "   app's new frame was only shown when something else on the screen changed (up to ~1 s late)."
-        say "   To confirm on this build in 2 minutes: reboot, press 'e' in the boot menu, add lordos.gpu=0"
+        say "   To confirm on this build in 2 minutes: reboot, press 'e' in the boot menu, add murrayos.gpu=0"
         say "   at the end of the 'linux' line, Ctrl+X, then type in Chromium. If the delay is gone, that was it."
     fi
-    say "With LordOS 0.8.1 or later: add lordos.inputdebug=1 the same way (one boot only) and run this again."
+    say "With MurrayOS 0.8.1 or later: add murrayos.inputdebug=1 the same way (one boot only) and run this again."
     exit 0
 fi
 
@@ -72,7 +72,7 @@ i=$SECS
 while [ "$i" -gt 0 ]; do printf '\r%3d s ' "$i"; sleep 1; i=$((i - 1)); done
 printf '\r       \n'
 if [ ! -f "$TRACE" ]; then
-    say "Nothing was traced: no key reached a Linux app (keys for LordOS's own apps are never traced)."
+    say "Nothing was traced: no key reached a Linux app (keys for MurrayOS's own apps are never traced)."
     exit 1
 fi
 tail -n +"$((before + 1))" "$TRACE" | grep '^keylag n=' | grep ' press ' > "$RT/keylag-run.txt"
@@ -112,7 +112,7 @@ elif [ "$((co - fl))" -gt 50 ]; then
     say "-> The app itself is slow to answer (commit - flush). Try it with fewer tabs or without the video."
 elif [ "$((sh - co))" -gt 50 ]; then
     say "-> Frames reach the screen late (shown - commit): compositor presentation. Report it with this output;"
-    say "   meanwhile boot with lordos.gpu=0 (CPU composition)."
+    say "   meanwhile boot with murrayos.gpu=0 (CPU composition)."
 elif [ "$sh" -le 40 ] && [ "$clump" -ge 20 ]; then
     say "-> Inside the guest every stage is fast, but keys arrive in clumps: the delay is before the guest"
     say "   kernel, in the hypervisor. On VMware try: 'Accelerate 3D graphics' off, fewer vCPUs, or in the"

@@ -1,7 +1,7 @@
 // Force Quit (the crown menu, sdk/appcontrol.js): every app with a window; the chosen one ends without
 // being asked. Linux and isolated apps get SIGKILL from lord-server (only their own process), built-in
 // apps close without their close guard.
-import { View, Text, Button, ScrollView, useTheme, useWindows, runningApps, forceQuit, windowIcon, errorText, typeScale, t as tr, SkinRegion, useSkinned, listPane, pickItem, commandBar, pickCommand } from '@lordos/sdk';
+import { View, Text, Button, ScrollView, useTheme, useWindows, runningApps, forceQuit, windowIcon, errorText, typeScale, t as tr, SkinRegion, useSkinned, listPane, pickItem, commandBar, pickCommand } from '@murrayos/sdk';
 import { useState } from 'react';
 
 export function Icon({ size }) {

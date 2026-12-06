@@ -34,7 +34,7 @@ static uint32_t next_req = 1;
 static char app_id[48];
 static char pkg_dir[PATH_MAX];   /* carpeta del paquete (solo lectura); se fija antes de la caja de arena */
 
-static int pkg_system;           /* 1: a system app (assets/sysapps): its app.js is LordOS code, checked */
+static int pkg_system;           /* 1: a system app (assets/sysapps): its app.js is MurrayOS code, checked */
 static int code_refused;         /* its app.js was refused by the verified-code check */
 
 void js_broker_set_pkgdir(const char *dir, int system) { snprintf(pkg_dir, sizeof pkg_dir, "%s", dir); pkg_system = system == 1; }
@@ -670,7 +670,7 @@ static JSValue f_broker_state(JSContext *c, JSValueConst t, int argc, JSValueCon
     return r;
 }
 
-/* ---- lord.locale (solo lectura): catálogos de LordOS (assets/locales, solo lectura por Landlock)
+/* ---- lord.locale (solo lectura): catálogos de MurrayOS (assets/locales, solo lectura por Landlock)
  * y los de la propia app (locales/<idioma>.json del paquete) ---- */
 
 static int safe_name(const char *s) {
@@ -706,7 +706,7 @@ static JSValue f_locale_catalog(JSContext *c, JSValueConst t, int argc, JSValueC
         } else {                                      /* paquetes de idioma del usuario primero, como en la sesión */
             char path[PATH_MAX + 128];
             const char *home = getenv("HOME");
-            snprintf(path, sizeof path, "%s/.local/share/lordos/locales/%s/%s.json", home ? home : "/nonexistent", lang, ns);
+            snprintf(path, sizeof path, "%s/.local/share/murrayos/locales/%s/%s.json", home ? home : "/nonexistent", lang, ns);
             txt = read_path(path, 1 << 20, &len);
             if (!txt) {
                 snprintf(path, sizeof path, "%s/locales/%s/%s.json", js_sys_assets(), lang, ns);
@@ -727,7 +727,7 @@ static JSValue f_locale_languages(JSContext *c, JSValueConst t, int argc, JSValu
     for (int user = 0; user < 2; user++) {
     char root[PATH_MAX + 64];
     const char *home = getenv("HOME");
-    if (user) snprintf(root, sizeof root, "%s/.local/share/lordos/locales", home ? home : "/nonexistent");
+    if (user) snprintf(root, sizeof root, "%s/.local/share/murrayos/locales", home ? home : "/nonexistent");
     else snprintf(root, sizeof root, "%s/locales", js_sys_assets());
     DIR *d = opendir(root);
     struct dirent *e;
@@ -804,7 +804,7 @@ static JSValue f_pkg_file(JSContext *c, JSValueConst t, int argc, JSValueConst *
     return v;
 }
 
-/* lord.loadApp(): evalúa app.js y devuelve globalThis.__lordosApp. */
+/* lord.loadApp(): evalúa app.js y devuelve globalThis.__murrayosApp. */
 static JSValue f_load_app(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t; (void)argc; (void)argv;
     size_t len = 0;
@@ -826,7 +826,7 @@ static JSValue f_load_app(JSContext *c, JSValueConst t, int argc, JSValueConst *
     free(src);
     if (JS_IsException(r)) return r;
     JS_FreeValue(c, r);
-    JSValue g = JS_GetGlobalObject(c), app = JS_GetPropertyStr(c, g, "__lordosApp");
+    JSValue g = JS_GetGlobalObject(c), app = JS_GetPropertyStr(c, g, "__murrayosApp");
     JS_FreeValue(c, g);
     return app;
 }

@@ -271,8 +271,8 @@ int vmx_manifest_parse(const char *text, size_t len, VmxManifest *m, char *why, 
         const char *s = str_of(k);
         uint64_t u;
         switch (i) {
-        case 0: if (!s || strcmp(s, VMX_FORMAT)) { say(why, wn, "not a LordOS machine export"); goto out; } break;
-        case 1: if (!whole(k, 1e6, &u) || u != VMX_VERSION) { say(why, wn, "an export version this LordOS can't read"); goto out; } break;
+        case 0: if (!s || strcmp(s, VMX_FORMAT)) { say(why, wn, "not a MurrayOS machine export"); goto out; } break;
+        case 1: if (!whole(k, 1e6, &u) || u != VMX_VERSION) { say(why, wn, "an export version this MurrayOS can't read"); goto out; } break;
         case 2: if (!vmx_uuid_ok(s)) { say(why, wn, "bad machine id"); goto out; } memcpy(m->id, s, 37); break;
         case 3: if (!vmx_name_ok(s)) { say(why, wn, "bad machine name"); goto out; } snprintf(m->name, sizeof m->name, "%s", s); break;
         case 4: if (!vmx_created_ok(s)) { say(why, wn, "bad creation date"); goto out; } memcpy(m->created, s, 21); break;

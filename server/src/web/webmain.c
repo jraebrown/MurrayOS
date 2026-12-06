@@ -8,12 +8,12 @@
  *   - for an app: reads its own registry file read-only (webreg.c) and refuses to start on any mismatch: the file's
  *     id, the profile, any field;
  *   - takes the profile's lock (one process per app and profile: a second start asks the first to show its window
- *     over the session bus, org.lordos.WebApp1.Show, and exits);
- *   - with --inspect: refuses to start unless developer mode is on (~/.config/lordos/web/developer.json, which only
+ *     over the session bus, org.murrayos.WebApp1.Show, and exits);
+ *   - with --inspect: refuses to start unless developer mode is on (~/.config/murrayos/web/developer.json, which only
  *     lord.webapps writes), then hands WebKit its remote inspector's address, 127.0.0.1 and a free port, and opens it
  *     in the person's browser once that port listens from this process (webinspect.h);
- *   - enters its own scope, app-lordos-lordos-web-<app>.scope (the firewall's and Monitor's row for the app; the probe's
- *     is lordos-webprobe), with memory and CPU limits that all the app's profiles and WebKit's processes share (webpage_scope_limits);
+ *   - enters its own scope, app-murrayos-murrayos-web-<app>.scope (the firewall's and Monitor's row for the app; the probe's
+ *     is murrayos-webprobe), with memory and CPU limits that all the app's profiles and WebKit's processes share (webpage_scope_limits);
  *   - restricts itself with Landlock's scoping (no abstract unix socket and no signal outside its own processes) and
  *     no_new_privs. Landlock's file rules are not used: a process under them can't mount, and WebKit's bubblewrap
  *     sandbox, which keeps the web content and network processes off the files, mounts for every child it starts. */
@@ -49,7 +49,7 @@ const char *web_self_dir(void) {
     static char dir[PATH_MAX];
     if (dir[0]) return dir;
     ssize_t n = readlink("/proc/self/exe", dir, sizeof dir - 1);
-    if (n <= 0) { snprintf(dir, sizeof dir, "/usr/lib/lordos/bin"); return dir; }
+    if (n <= 0) { snprintf(dir, sizeof dir, "/usr/lib/murrayos/bin"); return dir; }
     dir[n] = 0;
     char *s = strrchr(dir, '/');
     if (s && s != dir) *s = 0;
@@ -91,8 +91,8 @@ static int clean_env(void) {
 
 static int isolate(const char *scope_id) {
     char name[128];
-    snprintf(name, sizeof name, "app-lordos-%s.scope", scope_id);
-    int managed = getenv("LORDOS_SESSIOND") != NULL;
+    snprintf(name, sizeof name, "app-murrayos-%s.scope", scope_id);
+    int managed = getenv("MURRAYOS_SESSIOND") != NULL;
     const char *self = cgroup_self();
     size_t sl = strlen(self), nl = strlen(name);
     int inside = sl > nl && self[sl - nl - 1] == '/' && !strcmp(self + sl - nl, name);
@@ -222,7 +222,7 @@ void web_inspect_watch(Web *w) {
 /* ---- one process per app and profile ---- */
 
 /* Show(token): anyone may (a second start of the app does); Edit(command), SetColorScheme("light" | "dark") and
- * SetUserAgent("chrome" | "edge" | "firefox" | "lordos"): only lord-server, checked by pid (webbus.c). Ping() → "ok" or
+ * SetUserAgent("chrome" | "edge" | "firefox" | "murrayos"): only lord-server, checked by pid (webbus.c). Ping() → "ok" or
  * "page": anyone may; answered from this main loop, so an answer says lord-web isn't hung (lord-server's watch,
  * ui/webalive.c); "page" says a ping of the page is late (webhang.c), which lord-web handles itself. */
 static void show_call(GDBusConnection *c, const char *sender, const char *path, const char *iface, const char *method, GVariant *p, GDBusMethodInvocation *inv, gpointer d) {
@@ -267,7 +267,7 @@ static void show_call(GDBusConnection *c, const char *sender, const char *path, 
         g_variant_get(p, "(&s)", &word);
         int k = webreg_ua_value(word);
         if (k < 0 || !sender) {
-            g_dbus_method_invocation_return_dbus_error(inv, "org.freedesktop.DBus.Error.InvalidArgs", "chrome, edge, firefox or lordos");
+            g_dbus_method_invocation_return_dbus_error(inv, "org.freedesktop.DBus.Error.InvalidArgs", "chrome, edge, firefox or murrayos");
             return;
         }
         webbus_user_agent(d, sender, k);
@@ -282,7 +282,7 @@ static const char SHOW_XML[] = "<node><interface name='" SHOW_IFACE "'><method n
                                "<method name='SetUserAgent'><arg type='s' direction='in'/></method>"
                                "<method name='WriteReplace'><arg type='s' direction='in'/></method></interface></node>";
 
-/* org.lordos.WebApp.app_<app>.profile_<profile> (webreg_bus_name: the name lord-server calls too) */
+/* org.murrayos.WebApp.app_<app>.profile_<profile> (webreg_bus_name: the name lord-server calls too) */
 static void bus_name(const Web *w, char *out, size_t n) {
     if (webreg_bus_name(w->app.id, w->profile->id, out, n) && n) out[0] = 0;
 }
@@ -339,11 +339,11 @@ static int run_app(Web *w) {
         return 2;
     }
     w->profile = webreg_profile(&w->app, w->args.profile);
-    snprintf(w->window_id, sizeof w->window_id, "lordos-web.%s.%s", w->app.id, w->profile->id);
-    if (snprintf(w->profile_dir, sizeof w->profile_dir, "%s/.local/share/lordos/web/%s/%s", w->home, w->app.id, w->profile->id) >= (int)sizeof w->profile_dir) return 2;
-    /* the site's own icon, fetched by lord-server into ~/.cache/lordos/web/icons/<app>.png (ui/webicon.c: the name is the
+    snprintf(w->window_id, sizeof w->window_id, "murrayos-web.%s.%s", w->app.id, w->profile->id);
+    if (snprintf(w->profile_dir, sizeof w->profile_dir, "%s/.local/share/murrayos/web/%s/%s", w->home, w->app.id, w->profile->id) >= (int)sizeof w->profile_dir) return 2;
+    /* the site's own icon, fetched by lord-server into ~/.cache/murrayos/web/icons/<app>.png (ui/webicon.c: the name is the
      * app id, the file checked as a PNG there), comes before the registry's: a catalog app's registry icon is only
-     * LordOS's letter tile, so the tray and the notifications showed the letter after the Store or Settings had fetched
+     * MurrayOS's letter tile, so the tray and the notifications showed the letter after the Store or Settings had fetched
      * the real one. A PNG only (the tray sends pixels), a regular file of ours, no link, at most WEBREG_ICON_BYTES. */
     {
         char p[PATH_MAX];
@@ -379,7 +379,7 @@ static int run_app(Web *w) {
     if (w->args.inspect && inspect_prepare(w)) return 2;
 
     char scope[WEBREG_ID_MAX + 16];
-    snprintf(scope, sizeof scope, "lordos-web-%s", w->app.id);
+    snprintf(scope, sizeof scope, "murrayos-web-%s", w->app.id);
     if (isolate(scope)) return 1;
 
     weblang_init();
@@ -450,14 +450,14 @@ int main(int argc, char **argv) {
     if (clean_env()) return 2;
     const char *home = getenv("HOME");
     if (!home || home[0] != '/' || !realpath(home, w->home)) { fprintf(stderr, "lord-web: no home folder\n"); return 2; }
-    if (snprintf(w->config_dir, sizeof w->config_dir, "%s/.config/lordos/web", w->home) >= (int)sizeof w->config_dir) return 2;
+    if (snprintf(w->config_dir, sizeof w->config_dir, "%s/.config/murrayos/web", w->home) >= (int)sizeof w->config_dir) return 2;
     if (w->args.mode != WEBARGS_APP) {
         /* the probe's channel is fd 3, and no child of WebKit's gets it */
         int fl = fcntl(3, F_GETFD);
         if (fl < 0) { fprintf(stderr, "lord-web: the probe needs its channel on fd 3\n"); return 2; }
         fcntl(3, F_SETFD, fl | FD_CLOEXEC);
         close_range(4, ~0U, 0);
-        if (isolate("lordos-webprobe")) return 1;
+        if (isolate("murrayos-webprobe")) return 1;
         webback_process_init();
         return w->args.mode == WEBARGS_PROBE ? webprobe_run(w) : webprobe_icon_run(w);
     }

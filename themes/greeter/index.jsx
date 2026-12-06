@@ -1,7 +1,7 @@
-// "greeter" theme: the LordOS login screen (docs/SESSIONS.md).
+// "greeter" theme: the MurrayOS login screen (docs/SESSIONS.md).
 //
 // It is not a theme you choose in Settings: lord-sessiond loads it with `lord-server --greeter`,
-// as the system user lordos-greeter, without the administration helper. It shows the date,
+// as the system user murrayos-greeter, without the administration helper. It shows the date,
 // a big clock, the users and the password field. Everything that needs root (verifying the
 // password, opening the session, rebooting, powering off) is requested with lord.greeter.send() and the answer
 // arrives through __lordGreeter: this JS never sees /etc/shadow.
@@ -12,12 +12,12 @@
 //           (last: the user whose session was last shown on the monitor)
 //           {t:'mode', mode:'login'|'lock'|'switch', user, dark, off, sleep, sleepLeft} · {t:'ok'} · {t:'fail', wait} · {t:'error'}
 //           · {t:'busy'} (dark, off, sleep, sleepLeft: a locked session's idle state, see idleOnLock)
-import { render, screen, mainBox, onScreenChange, addListener } from '@lordos/runtime';
+import { render, screen, mainBox, onScreenChange, addListener } from '@murrayos/runtime';
 import {
-  View, Text, Image, TextInput, ThemeProvider, useStore, locale, t, formatDate, formatTime, setLanguage, languages, CORE_LANGUAGES, keyboard, settings, LordOSWordmark,
-  lordosWallpapers, findWallpaper, wallpaperSrc, GREETER_WALLPAPER, fs, osk, oskState, startOsk, OskPanel, OskIcon, oskLift, motionCodecs, media, MediaView,
+  View, Text, Image, TextInput, ThemeProvider, useStore, locale, t, formatDate, formatTime, setLanguage, languages, CORE_LANGUAGES, keyboard, settings, MurrayOSWordmark,
+  murrayosWallpapers, findWallpaper, wallpaperSrc, GREETER_WALLPAPER, fs, osk, oskState, startOsk, OskPanel, OskIcon, oskLift, motionCodecs, media, MediaView,
   regionOf, regionCountry, languageOfLocale,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { createElement } from 'react';
 import { makeInbox } from './inbox.js';
@@ -46,15 +46,15 @@ const PALETTE = [['#5b9cff', '#2f6fe0'], ['#f0915a', '#d0602b'], ['#4cc37a', '#2
 
 // A looping video behind the clock, on the main display, when the file is there. It has no sound, and it only
 // covers the wallpaper once it plays: no file, no helper or a crash leave the still image, with nothing on screen.
-const LOGIN_PICKED = '/var/lib/lordos/wallpapers/login.mp4';      // chosen in Settings (wallpaper-login)
-const LOGIN_BUILTIN = '/usr/share/backgrounds/lordos/motion/crown';
-const LOGIN_STILL = '/var/lib/lordos/wallpapers/login-still';     // a still wallpaper's id (a built-in one, or cat:<id> from the catalog): no video at all
+const LOGIN_PICKED = '/var/lib/murrayos/wallpapers/login.mp4';      // chosen in Settings (wallpaper-login)
+const LOGIN_BUILTIN = '/usr/share/backgrounds/murrayos/motion/crown';
+const LOGIN_STILL = '/var/lib/murrayos/wallpapers/login-still';     // a still wallpaper's id (a built-in one, or cat:<id> from the catalog): no video at all
 const loginStill = () => { try { return String(fs.read(LOGIN_STILL)).trim(); } catch (e) { return ''; } };
 // A picture of the user's own, kept there by wallpaper-login-image; the greeter never sees a home.
 function loginImage(still) {
   const m = /^image:([0-9a-f]{16})$/.exec(still);
   if (!m) return null;
-  const file = `/var/lib/lordos/wallpapers/login-${m[1]}.jpg`;
+  const file = `/var/lib/murrayos/wallpapers/login-${m[1]}.jpg`;
   try { return fs.stat(file) ? file : null; } catch (e) { return null; }
 }
 const IDLE_MS = 300000;
@@ -66,7 +66,7 @@ function LoginVideo({ box, stop }) {
     const start = (codecs) => {
       const files = [LOGIN_PICKED, ...codecs.map((c) => `${LOGIN_BUILTIN}.${c}.mp4`)];
       for (const f of files) {
-        try { cur = media.play('greeter', f, { loop: true, audio: 0, hwOnly: 1, appName: 'LordOS' }); } catch (e) { cur = 0; }
+        try { cur = media.play('greeter', f, { loop: true, audio: 0, hwOnly: 1, appName: 'MurrayOS' }); } catch (e) { cur = 0; }
         if (cur) break;
       }
       if (!cur) return;
@@ -126,7 +126,7 @@ function Avatar({ user, size, dim, onClick }) {
       boxShadow: size > 60 ? '0 10px 30px rgba(0,0,0,0.35)' : '0 3px 10px rgba(0,0,0,0.3)',
     }}>
       {user.image
-        ? <Image src={`/var/lib/lordos/users/${user.name}.png`} style={{ width: size, height: size, objectFit: 'cover' }} />
+        ? <Image src={`/var/lib/murrayos/users/${user.name}.png`} style={{ width: size, height: size, objectFit: 'cover' }} />
         : <Text style={{ fontSize: Math.round(size * 0.4), fontWeight: 600, color: 'rgba(255,255,255,0.95)' }}>{initials(user)}</Text>}
     </View>
   );
@@ -316,7 +316,7 @@ function Greeter() {
   const avatarSize = Math.round(Math.max(76, Math.min(110, H * 0.12)));
   const kbs = keyboard.configured();
   const kbIdx = Math.min(s.keyboardIndex || 0, kbs.length - 1);
-  // the languages LordOS ships: English, Español and Português first, then the others (Français,
+  // the languages MurrayOS ships: English, Español and Português first, then the others (Français,
   // Italiano…) after a separator; a user's packs aren't readable from the login screen
   const shipped = languages().filter((l) => !l.user);
   const core = CORE_LANGUAGES.map((id) => shipped.find((l) => l.id === id)).filter(Boolean);
@@ -338,7 +338,7 @@ function Greeter() {
             the whole desktop showed a slice of it on each display of a laptop and an ultrawide side by side */}
         {(screen.displays && screen.displays.length ? screen.displays : [{ id: 0, x: 0, y: 0, w: screen.width, h: screen.height }]).map((d) => (
           <Image key={`${d.id}:${d.x}:${d.y}`}
-            src={image || wallpaperSrc(findWallpaper(lordosWallpapers, still || GREETER_WALLPAPER, GREETER_WALLPAPER), d.w * (d.scale || 100) / 100, d.h * (d.scale || 100) / 100) || 'assets/background.jpg'}
+            src={image || wallpaperSrc(findWallpaper(murrayosWallpapers, still || GREETER_WALLPAPER, GREETER_WALLPAPER), d.w * (d.scale || 100) / 100, d.h * (d.scale || 100) / 100) || 'assets/background.jpg'}
             style={{ position: 'absolute', left: d.x, top: d.y, width: d.w, height: d.h, objectFit: 'cover' }} />
         ))}
         {still || image ? null : <LoginVideo box={M} stop={entered} />}
@@ -394,9 +394,9 @@ function Greeter() {
           ) : null}
         </View> : null}
 
-        {/* the LordOS logo: the crown and the wordmark as live text (docs/brand/README.md) */}
+        {/* the MurrayOS logo: the crown and the wordmark as live text (docs/brand/README.md) */}
         <View style={{ position: 'absolute', left: 0, bottom: 24, width: W, height: 28, alignItems: 'center', justifyContent: 'center' }}>
-          <LordOSWordmark size={17} color="#ffffff" />
+          <MurrayOSWordmark size={17} color="#ffffff" />
         </View>
 
         {/* bottom: the machine's address; language, keyboard, reboot and power off */}

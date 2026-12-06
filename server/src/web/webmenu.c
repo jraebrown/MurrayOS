@@ -1,7 +1,7 @@
-/* webmenu.c — a right click in a web app's page (docs/WEBAPPS.md, "Editing"): LordOS's own context menu, with the
+/* webmenu.c — a right click in a web app's page (docs/WEBAPPS.md, "Editing"): MurrayOS's own context menu, with the
  * items for what is under the pointer, as a browser's (webedit.h, webmenu_items):
  *
- *   - lord-web asks lord-server for it: org.lordos.WebApps1.Menu(app, profile, items, checked, text), items from the
+ *   - lord-web asks lord-server for it: org.murrayos.WebApps1.Menu(app, profile, items, checked, text), items from the
  *     closed list, never the page's text; the one piece of the page that goes is the selection's few words for
  *     "Search the web for “…”", cleaned here (websearch_snippet) and again in lord-server. The shell shows the menu at
  *     the pointer and answers the item chosen, or "";
@@ -10,7 +10,7 @@
  *     (http and https only for a search or an image; a link may be mail or phone too, as before), addresses and a
  *     link to the selection (a text fragment) copied, an image copied (webxfer.c), the media element's Play, Mute,
  *     Loop and Show Controls (webselect.c), Back, Forward and Reload;
- *   - Save Image As… and Save Video As…: LordOS's save dialog (the FileChooser portal's SaveFile), then the page's
+ *   - Save Image As… and Save Video As…: MurrayOS's save dialog (the FileChooser portal's SaveFile), then the page's
  *     own download path (webengine.c's on_destination takes the chosen file) for an http(s) or data: address, or the
  *     image's bytes read by the page's origin (webxfer.c) for one the page made itself (blob:). The chosen file must
  *     be in the home folder, not in a hidden folder and not a launcher (webdl_target_ok), also once links are
@@ -18,7 +18,7 @@
  *
  * Spelling: in a text field the page left alone, WebKit asks for its own menu too (WPEPlatform; webselect.c doesn't
  * prevent that right click's default there). Its spelling suggestions, Ignore Spelling and Learn Spelling are kept
- * (web_menu_webkit) and go first in LordOS's menu; the page script's report and WebKit's request come in either
+ * (web_menu_webkit) and go first in MurrayOS's menu; the page script's report and WebKit's request come in either
  * order, so a report from a text field waits for WebKit's at most SPELL_WAIT_MS. A suggestion chosen runs WebKit's own
  * item (it replaces the word); the suggestions are dictionary words, cleaned like the selection before they show.
  *
@@ -48,8 +48,8 @@
 
 #define PORTAL_NAME  "org.freedesktop.portal.Desktop"
 #define PORTAL_PATH  "/org/freedesktop/portal/desktop"
-#define ASK_NAME     "org.lordos.WebApps1"
-#define ASK_PATH     "/org/lordos/WebApps1"
+#define ASK_NAME     "org.murrayos.WebApps1"
+#define ASK_PATH     "/org/murrayos/WebApps1"
 #define ASK_TIMEOUT_MS (5 * 60 * 1000)
 #define URI_MAX      8192
 
@@ -172,7 +172,7 @@ static void on_save_file(GObject *src, GAsyncResult *res, gpointer d) {
     g_variant_unref(r);
 }
 
-/* LordOS's save dialog for name; then uri is downloaded to the chosen file, or bytes written there (one of them,
+/* MurrayOS's save dialog for name; then uri is downloaded to the chosen file, or bytes written there (one of them,
  * taken over) */
 static void save_ask(Web *w, const char *title_key, const char *name, char *uri, GBytes *bytes) {
     if (!w->bus) { g_free(uri); if (bytes) g_bytes_unref(bytes); return; }
@@ -256,7 +256,7 @@ static char *ai_orig;               /* the selection as the page had it, when th
 static void ai_forget(void) { if (ai_orig) { memset(ai_orig, 0, strlen(ai_orig)); g_free(ai_orig); ai_orig = NULL; } }
 
 /* Replace waits for the keyboard: while the shell's panel is open the window has lost it (the compositor gives the
- * keys to LordOS), and WebKit then treats the page as unfocused. The panel closes on Replace and the keyboard comes
+ * keys to MurrayOS), and WebKit then treats the page as unfocused. The panel closes on Replace and the keyboard comes
  * back to this window; the text goes in then (web_menu_ai_focused), or is dropped after AI_FOCUS_WAIT_MS. */
 #define AI_FOCUS_WAIT_MS 3000
 static char *ai_pending;            /* the text Replace brought, waiting for the keyboard */

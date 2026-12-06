@@ -1,0 +1,7 @@
+/* MurrayOS's GTK 4 theme (MurrayOS, light mode): GTK 4's own light style, as before (the twin of MurrayOS-dark/gtk-4.0). */
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-light.css");
+
+/* Maximized and tiled windows keep their corners, as MurrayOS's own frames do in every style but fullscreen (GTK 4
+ * squares them); MurrayOS also clips the window to the running style's radius. Fullscreen stays square. */
+window.csd.maximized, window.csd.tiled, window.csd.tiled-top, window.csd.tiled-left, window.csd.tiled-right,
+window.csd.tiled-bottom { border-radius: 8px 8px 0 0; }

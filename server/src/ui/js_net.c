@@ -1,6 +1,6 @@
 /* js_net.c — lord.net: network state for the Network and VPN app (see docs/NETWORK.md).
  *
- * Everything is read-only and without root (rtnetlink and public files in /etc/lordos/net). Anything
+ * Everything is read-only and without root (rtnetlink and public files in /etc/murrayos/net). Anything
  * that changes something goes through the privileged helper: the SDK's admin.run('net-…'). Kernel
  * changes (links, addresses, routes) arrive at __lordNet(what), with what = link | addr | route. */
 #include "js_net.h"
@@ -44,7 +44,7 @@ static JSValue f_wifi_known(JSContext *c, JSValueConst t, int argc, JSValueConst
     return json_or_null(c, net_wifi_known_json(), "<net.wifiKnown>");
 }
 
-/* lord.net.config(interface): the configuration saved by LordOS, or null. */
+/* lord.net.config(interface): the configuration saved by MurrayOS, or null. */
 static JSValue f_config(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
     if (argc < 1) return JS_NULL;

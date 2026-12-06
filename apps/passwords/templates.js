@@ -1,7 +1,7 @@
 // templates.js — the built-in categories, each with its field template and its glyph (glyphs.jsx),
 // and the field types. Names are translated when drawn (t('passwords.cat.<id>'),
 // t('passwords.field.<key>')): that is why they are functions and not constants with text.
-import { t } from '@lordos/sdk';
+import { t } from '@murrayos/sdk';
 import { GLYPH_KINDS } from './glyphs.jsx';
 
 // Fields of each template: k = key (stable, lord-vault uses it: "password" goes into the report,

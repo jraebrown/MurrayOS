@@ -4,8 +4,8 @@
   var d = document;
   var $ = function (s, r) { return (r || d).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };
-  // Wayland protocol table: search, category, LordOS's status and who offers it. Rows carry data-cat, data-st,
-  // data-dev, data-cf (the conformance depth, or none) and data-l/k/m (LordOS, KWin, Mutter offer it: 1 or 0); the
+  // Wayland protocol table: search, category, MurrayOS's status and who offers it. Rows carry data-cat, data-st,
+  // data-dev, data-cf (the conformance depth, or none) and data-l/k/m (MurrayOS, KWin, Mutter offer it: 1 or 0); the
   // filters are kept in the address (#q=…).
   var wpT = $('#wp-table');
   if (wpT) {
@@ -19,7 +19,7 @@
         var ok = (!q || wnorm(r.getAttribute('data-q')).indexOf(q) >= 0) &&
           (c === 'all' || r.getAttribute('data-cat') === c) &&
           (st === 'all' || (st === 'dev' ? on(r, 'dev') : r.getAttribute('data-st') === st)) &&
-          (cp === 'all' || (cp === 'lordos' && on(r, 'l')) || (cp === 'kwin' && on(r, 'k')) || (cp === 'mutter' && on(r, 'm')) ||
+          (cp === 'all' || (cp === 'murrayos' && on(r, 'l')) || (cp === 'kwin' && on(r, 'k')) || (cp === 'mutter' && on(r, 'm')) ||
            (cp === 'both' && on(r, 'k') && on(r, 'm')) || (cp === 'gap' && on(r, 'k') && on(r, 'm') && !on(r, 'l'))) &&
           (cf === 'all' || r.getAttribute('data-cf') === cf);
         r.hidden = !ok;

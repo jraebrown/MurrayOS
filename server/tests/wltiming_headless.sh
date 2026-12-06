@@ -16,11 +16,11 @@ THEME=${THEME:-../themes/default/theme.bundle.js}
 [ -x build/lord-server ] && [ -x build/wltiming-client ] && [ -f "$THEME" ] || { echo "needs build/lord-server, build/wltiming-client and $THEME"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lwt.XXXXXX") || exit 1
 trap 'kill $P 2>/dev/null; [ -n "$KEEP" ] || rm -rf "$D"' EXIT
-mkdir -p "$D/home/.config/lordos"
+mkdir -p "$D/home/.config/murrayos"
 chmod 700 "$D"
-printf '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en"}\n' >"$D/home/.config/lordos/settings.json"
+printf '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en"}\n' >"$D/home/.config/murrayos/settings.json"
 cp "$THEME" "$D/theme.js"                   # outside the repository: a development build runs a theme there unchecked
-env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 \
     ./build/lord-server --headless 1280x800 --theme "$D/theme.js" --timeout 180 >"$D/server.log" 2>&1 &
 P=$!

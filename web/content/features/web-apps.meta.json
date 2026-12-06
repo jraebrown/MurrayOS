@@ -2,14 +2,14 @@
   "slug": "web-apps",
   "order": 7,
   "title": {
-    "en": "LordOS Web Runtime",
-    "es": "LordOS Web Runtime",
-    "pt": "LordOS Web Runtime"
+    "en": "MurrayOS Web Runtime",
+    "es": "MurrayOS Web Runtime",
+    "pt": "MurrayOS Web Runtime"
   },
   "tagline": {
-    "en": "Web apps and PWAs installed as real LordOS apps: each with its own window, Dock icon, accounts and permissions, apart from your browser. New in 0.8.8.8.",
-    "es": "Apps web y PWA instaladas como apps de LordOS de verdad: cada una con su propia ventana, ícono en el Dock, cuentas y permisos, aparte de tu navegador. Nuevo en la 0.8.8.8.",
-    "pt": "Apps web e PWAs instalados como apps de verdade do LordOS: cada um com janela própria, ícone no Dock, contas e permissões, separados do seu navegador. Novo na 0.8.8.8."
+    "en": "Web apps and PWAs installed as real MurrayOS apps: each with its own window, Dock icon, accounts and permissions, apart from your browser. New in 0.8.8.8.",
+    "es": "Apps web y PWA instaladas como apps de MurrayOS de verdad: cada una con su propia ventana, ícono en el Dock, cuentas y permisos, aparte de tu navegador. Nuevo en la 0.8.8.8.",
+    "pt": "Apps web e PWAs instalados como apps de verdade do MurrayOS: cada um com janela própria, ícone no Dock, contas e permissões, separados do seu navegador. Novo na 0.8.8.8."
   },
   "lumo": {
     "pose": "wave",
@@ -31,25 +31,25 @@
     {
       "file": "docs/webapps-store-catalog.png",
       "caption": {
-        "en": "The Web apps section: add any site from its address, or pick one of the 37 apps of the catalog. \"Not checked yet\" means LordOS hasn't tested that app.",
-        "es": "La sección Apps web: agregá cualquier sitio desde su dirección, o elegí una de las 37 apps del catálogo. \"Sin probar todavía\" quiere decir que LordOS todavía no probó esa app.",
-        "pt": "A seção Apps web: adicione qualquer site pelo endereço, ou escolha um dos 37 apps do catálogo. \"Ainda não verificado\" quer dizer que o LordOS ainda não testou esse app."
+        "en": "The Web apps section: add any site from its address, or pick one of the 37 apps of the catalog. \"Not checked yet\" means MurrayOS hasn't tested that app.",
+        "es": "La sección Apps web: agregá cualquier sitio desde su dirección, o elegí una de las 37 apps del catálogo. \"Sin probar todavía\" quiere decir que MurrayOS todavía no probó esa app.",
+        "pt": "A seção Apps web: adicione qualquer site pelo endereço, ou escolha um dos 37 apps do catálogo. \"Ainda não verificado\" quer dizer que o MurrayOS ainda não testou esse app."
       }
     },
     {
       "file": "docs/webapps-add-address.png",
       "caption": {
-        "en": "Add from an address: LordOS opened the site in a throwaway session to read its name and icon. Nothing is installed until you press Install.",
-        "es": "Agregar desde una dirección: LordOS abrió el sitio en una sesión descartable para leer su nombre y su ícono. No se instala nada hasta que apretás Instalar.",
-        "pt": "Adicionar a partir de um endereço: o LordOS abriu o site numa sessão descartável para ler o nome e o ícone. Nada é instalado até você apertar Instalar."
+        "en": "Add from an address: MurrayOS opened the site in a throwaway session to read its name and icon. Nothing is installed until you press Install.",
+        "es": "Agregar desde una dirección: MurrayOS abrió el sitio en una sesión descartable para leer su nombre y su ícono. No se instala nada hasta que apretás Instalar.",
+        "pt": "Adicionar a partir de um endereço: o MurrayOS abriu o site numa sessão descartável para ler o nome e o ícone. Nada é instalado até você apertar Instalar."
       }
     },
     {
       "file": "docs/webapps-store-detail.png",
       "caption": {
-        "en": "A web app's page in the Store: always up to date, the day LordOS tested it, its size on disk and its typical memory, who makes it and the verified site.",
-        "es": "La página de una app web en la Tienda: siempre al día, el día en que LordOS la probó, lo que ocupa en el disco y su memoria típica, quién la hace y el sitio verificado.",
-        "pt": "A página de um app web na Loja: sempre atualizado, o dia em que o LordOS o testou, o espaço em disco e a memória típica, quem o faz e o site verificado."
+        "en": "A web app's page in the Store: always up to date, the day MurrayOS tested it, its size on disk and its typical memory, who makes it and the verified site.",
+        "es": "La página de una app web en la Tienda: siempre al día, el día en que MurrayOS la probó, lo que ocupa en el disco y su memoria típica, quién la hace y el sitio verificado.",
+        "pt": "A página de um app web na Loja: sempre atualizado, o dia em que o MurrayOS o testou, o espaço em disco e a memória típica, quem o faz e o site verificado."
       }
     },
     {
@@ -63,17 +63,17 @@
     {
       "file": "docs/webapps-install-sheet.png",
       "caption": {
-        "en": "Before installing, the Store shows the site and says when an app hasn't been checked on LordOS yet.",
-        "es": "Antes de instalar, la Tienda muestra el sitio y avisa cuando una app todavía no se probó en LordOS.",
-        "pt": "Antes de instalar, a Loja mostra o site e avisa quando um app ainda não foi testado no LordOS."
+        "en": "Before installing, the Store shows the site and says when an app hasn't been checked on MurrayOS yet.",
+        "es": "Antes de instalar, la Tienda muestra el sitio y avisa cuando una app todavía no se probó en MurrayOS.",
+        "pt": "Antes de instalar, a Loja mostra o site e avisa quando um app ainda não foi testado no MurrayOS."
       }
     },
     {
       "file": "docs/webapps-window-dock.png",
       "caption": {
-        "en": "A whiteboard app from the catalog in its own window, with LordOS's frame, its own menu bar, a thin strip in the profile's color and the site's own icon in the Dock.",
-        "es": "Una app de pizarra del catálogo en su propia ventana, con el marco de LordOS, su propia barra de menú, una franja fina del color del perfil y el ícono del propio sitio en el Dock.",
-        "pt": "Um app de quadro branco do catálogo em janela própria, com a moldura do LordOS, a própria barra de menu, uma faixa fina na cor do perfil e o ícone do próprio site no Dock."
+        "en": "A whiteboard app from the catalog in its own window, with MurrayOS's frame, its own menu bar, a thin strip in the profile's color and the site's own icon in the Dock.",
+        "es": "Una app de pizarra del catálogo en su propia ventana, con el marco de MurrayOS, su propia barra de menú, una franja fina del color del perfil y el ícono del propio sitio en el Dock.",
+        "pt": "Um app de quadro branco do catálogo em janela própria, com a moldura do MurrayOS, a própria barra de menu, uma faixa fina na cor do perfil e o ícone do próprio site no Dock."
       }
     },
     {
@@ -87,17 +87,17 @@
     {
       "file": "docs/webapps-edit-menu.png",
       "caption": {
-        "en": "The Edit menu of a web app: Undo, Redo, Cut, Copy, Paste and Select All, as in any LordOS app.",
-        "es": "El menú Edición de una app web: Deshacer, Rehacer, Cortar, Copiar, Pegar y Seleccionar todo, como en cualquier app de LordOS.",
-        "pt": "O menu Editar de um app web: Desfazer, Refazer, Recortar, Copiar, Colar e Selecionar tudo, como em qualquer app do LordOS."
+        "en": "The Edit menu of a web app: Undo, Redo, Cut, Copy, Paste and Select All, as in any MurrayOS app.",
+        "es": "El menú Edición de una app web: Deshacer, Rehacer, Cortar, Copiar, Pegar y Seleccionar todo, como en cualquier app de MurrayOS.",
+        "pt": "O menu Editar de um app web: Desfazer, Refazer, Recortar, Copiar, Colar e Selecionar tudo, como em qualquer app do MurrayOS."
       }
     },
     {
       "file": "docs/webapps-context-menu.png",
       "caption": {
-        "en": "Text selected by dragging, then a right click on a link: LordOS's own menu with Copy, Select All, Copy Link Address and Open Link in Browser.",
-        "es": "Texto seleccionado arrastrando y después un clic derecho en un enlace: el menú propio de LordOS con Copiar, Seleccionar todo, Copiar dirección del enlace y Abrir enlace en el navegador.",
-        "pt": "Texto selecionado arrastando e depois um clique direito num link: o menu próprio do LordOS com Copiar, Selecionar tudo, Copiar endereço do link e Abrir link no navegador."
+        "en": "Text selected by dragging, then a right click on a link: MurrayOS's own menu with Copy, Select All, Copy Link Address and Open Link in Browser.",
+        "es": "Texto seleccionado arrastrando y después un clic derecho en un enlace: el menú propio de MurrayOS con Copiar, Seleccionar todo, Copiar dirección del enlace y Abrir enlace en el navegador.",
+        "pt": "Texto selecionado arrastando e depois um clique direito num link: o menu próprio do MurrayOS com Copiar, Selecionar tudo, Copiar endereço do link e Abrir link no navegador."
       }
     },
     {
@@ -119,9 +119,9 @@
     {
       "file": "docs/webapps-dark.png",
       "caption": {
-        "en": "Dark mode: with its own theme set to System, the whiteboard follows the desktop, because it asks matchMedia, which LordOS answers.",
-        "es": "Modo oscuro: con su propio tema en Sistema, la pizarra sigue al escritorio, porque le pregunta a matchMedia, que responde LordOS.",
-        "pt": "Modo escuro: com o tema próprio em Sistema, o quadro branco segue o desktop, porque pergunta ao matchMedia, que o LordOS responde."
+        "en": "Dark mode: with its own theme set to System, the whiteboard follows the desktop, because it asks matchMedia, which MurrayOS answers.",
+        "es": "Modo oscuro: con su propio tema en Sistema, la pizarra sigue al escritorio, porque le pregunta a matchMedia, que responde MurrayOS.",
+        "pt": "Modo escuro: com o tema próprio em Sistema, o quadro branco segue o desktop, porque pergunta ao matchMedia, que o MurrayOS responde."
       }
     }
   ],
@@ -129,9 +129,9 @@
     {
       "path": "server/src/web",
       "what": {
-        "en": "lord-web, the LordOS Web Runtime",
-        "es": "lord-web, el LordOS Web Runtime",
-        "pt": "lord-web, o LordOS Web Runtime"
+        "en": "lord-web, the MurrayOS Web Runtime",
+        "es": "lord-web, el MurrayOS Web Runtime",
+        "pt": "lord-web, o MurrayOS Web Runtime"
       }
     },
     {

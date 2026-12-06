@@ -548,7 +548,7 @@ static void json_score(FILE *o, double s) {
 }
 
 void tk_report_json(FILE *o, const TkReport *rep) {
-    fprintf(o, "{\"tool\":\"lordos-testbench\",\"v\":1,\"mode\":\"toolkits\",\"at\":%lld,\"source\":\"docs/wayland-protocols.json\",\"expected\":%d,",
+    fprintf(o, "{\"tool\":\"murrayos-testbench\",\"v\":1,\"mode\":\"toolkits\",\"at\":%lld,\"source\":\"docs/wayland-protocols.json\",\"expected\":%d,",
             rep->at_ms, TK_GLOBALS);
     fputs("\"weights\":{", o);
     for (int i = 0; i < TK_CHECKS; i++) fprintf(o, "\"%s\":%d,", check_tab[i].id, check_tab[i].w);
@@ -782,7 +782,7 @@ void tk_report_table(FILE *o, const TkReport *rep, TkText T) {
     }
 }
 
-/* ---- the saved result, summed up (--toolkits --last, for lordos-issue) ---- */
+/* ---- the saved result, summed up (--toolkits --last, for murrayos-issue) ---- */
 
 /* The file is the user's and may have been edited by hand: every value printed is checked against the fixed lists
  * first (ids, statuses, fatal words, check ids, a version of [0-9A-Za-z.+~-]), and anything else makes the whole
@@ -829,7 +829,7 @@ int tk_last_summary(FILE *o, const char *json, size_t len, long long now_ms) {
     }
     const JVal *r = doc.root, *combos = json_get(r, "combos");
     const JVal *at = json_get(r, "at"), *score = json_get(r, "score");
-    int ok = r && r->type == J_OBJ && json_str(r, "tool") && !strcmp(json_str(r, "tool"), "lordos-testbench")
+    int ok = r && r->type == J_OBJ && json_str(r, "tool") && !strcmp(json_str(r, "tool"), "murrayos-testbench")
           && json_str(r, "mode") && !strcmp(json_str(r, "mode"), "toolkits") && json_num(r, "v", 0) == 1
           && at && at->type == J_NUM && at->num > 0 && at->num < 1e15 && score && pct_ok(score)
           && combos && combos->type == J_ARR && combos->len <= TK_COMBOS;

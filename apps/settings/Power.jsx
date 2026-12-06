@@ -4,7 +4,7 @@
 import {
   View, Text, useTheme, useLocale, useSettings, Toggle, Segmented, admin, useBattery, usePowerProfiles, onPowerProfileResult,
   BatteryGlyph, powerPrefs,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { GroupBox, SettingRow, PageHeader, PopUp, Stack, Badge } from './ui.jsx';
 

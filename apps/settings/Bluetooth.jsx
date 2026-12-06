@@ -5,7 +5,7 @@
 import {
   View, Text, useTheme, useLocale, Toggle, Button, admin, useBluetooth, onBluetoothResult, setBluetoothPower,
   nearbyDevices, lowEnergySide, btErrorKey,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { GroupBox, SettingRow, PageHeader, Note, Stack } from './ui.jsx';
 import { compareNames } from '../../sdk/collate.js';

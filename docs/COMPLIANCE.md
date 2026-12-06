@@ -1,43 +1,43 @@
 # License compliance and the SBOM
 
-How LordOS keeps track of what it ships and under which licenses, and the software bill of
+How MurrayOS keeps track of what it ships and under which licenses, and the software bill of
 materials (SBOM) published with each release. The website summary is at
 [lordos.org/legal/standards](https://lordos.org/legal/standards/); the user-facing license page is
 [lordos.org/legal/licenses](https://lordos.org/legal/licenses/).
 
 ## The license inventory
 
-- `LICENSE`: LordOS's own code, MIT.
+- `LICENSE`: MurrayOS's own code, MIT.
 - `THIRD_PARTY.md`: every component bundled in the repository (`third_party/`), the fonts and data
   files in `assets/`, the npm packages bundled into the theme JavaScript, and the Debian libraries
-  LordOS links dynamically, each with its license. A new bundled component, font or data file is
+  MurrayOS links dynamically, each with its license. A new bundled component, font or data file is
   added there in the same change that adds it.
-- The `.deb` carries a machine-readable `usr/share/doc/lordos/copyright` (Debian copyright format,
+- The `.deb` carries a machine-readable `usr/share/doc/murrayos/copyright` (Debian copyright format,
   written by `tools/iso/mkdeb.sh`), and each font ships its license text next to it
   (`assets/fonts/*-LICENSE.txt`). The Noto subsets built into `lord-bench` have no files of their own:
-  their license is `usr/share/doc/lordos/OFL-Noto.txt`.
+  their license is `usr/share/doc/murrayos/OFL-Noto.txt`.
 - Debian packages keep their own `/usr/share/doc/<package>/copyright` on the installed system.
 - **The images' source packages** (0.8.8.9's tooling; no image has been built with it yet, 0.8.8.9 has no new
   images; [SOURCE-OFFER.md](SOURCE-OFFER.md)): each image is
   published with `<image>.sources.tsv`, every source package and version in it with where that exact source is
-  (snapshot.debian.org for Debian's, LordOS's copy or Raspberry Pi's archive for the Pi's, this repository at the tag
-  for LordOS's own packages, LordOS's copy for its Raspberry Pi kernel), written by `tools/release/image-sources.sh`,
+  (snapshot.debian.org for Debian's, MurrayOS's copy or Raspberry Pi's archive for the Pi's, this repository at the tag
+  for MurrayOS's own packages, MurrayOS's copy for its Raspberry Pi kernel), written by `tools/release/image-sources.sh`,
   under a written offer valid for three years.
-- **The kernel sources of the Raspberry Pi images, kept by LordOS** (maintainer's
+- **The kernel sources of the Raspberry Pi images, kept by MurrayOS** (maintainer's
   decision, 2026-11-15; [SOURCE-OFFER.md](SOURCE-OFFER.md)). The GPL-2 sources the 0.8.8 Pi image needs that only
   third parties served are pinned in `tools/release/rpi-mirror.list` and published at
   https://lordos.org/apt/pool/rpi/source/: Raspberry Pi's `linux 1:6.18.50-1+rpt1` (the Pi 4 kernel `linux-image-6.18.50+rpt-rpi-v8`),
   `firmware-nonfree 1:20260519-1~bpo13+1+rpt1` (`firmware-brcm80211`: Broadcom's binary-only firmware, no source of
   its own, kept with its packaging for completeness) and `raspi-firmware 1:1.20260915-1` (boot firmware under
-  Raspberry Pi's binary licence, the kernel hook GPL-2+), and the LordOS kernel `linux-lordos-rpi-2712
-  6.18.57-3+lordos`: Raspberry Pi's tree at commit `234188315037848e5b07d65b85d38edc64095caa` (a `tarball` line: URL
+  Raspberry Pi's binary licence, the kernel hook GPL-2+), and the MurrayOS kernel `linux-murrayos-rpi-2712
+  6.18.57-3+murrayos`: Raspberry Pi's tree at commit `234188315037848e5b07d65b85d38edc64095caa` (a `tarball` line: URL
   and SHA-256, checked to be byte for byte that commit's `git archive`), the image's exact `.config` and the build
   script, from `tools/rpi/kernel/`. Raspberry Pi's signed index had already dropped `linux 6.18.50` and
   `firmware-nonfree +rpt1` (it lists only the newest version); they are pinned as `source-pool` by the SHA-256 of
   their `.dsc` read from Raspberry Pi's pool on 2026-11-15, and linux's `.orig.tar.xz` matches kernel.org's
-  `linux-6.18.50.tar.xz`. Every new LordOS kernel gets its `tarball` line and folder before its image is
+  `linux-6.18.50.tar.xz`. Every new MurrayOS kernel gets its `tarball` line and folder before its image is
   published (docs/RELEASING.md, "Source code").
-- **Raspberry Pi packages mirrored in the LordOS APT repository** (arm64, since 0.8.4.1;
+- **Raspberry Pi packages mirrored in the MurrayOS APT repository** (arm64, since 0.8.4.1;
   `tools/release/rpi-mirror.list`, [UPDATES.md](UPDATES.md), "Raspberry Pi firmware packages") are
   copied byte for byte, each with its own `copyright` inside: `rpi-eeprom` (scripts BSD-3-Clause;
   bootloader images under Raspberry Pi's binary licence, which allows redistribution of unmodified
@@ -53,7 +53,7 @@ materials (SBOM) published with each release. The website summary is at
   https://lordos.org/apt/pool/rpi/source/f/ffmpeg/, pinned in `rpi-mirror.list` the same way. An image built with a newer
   FFmpeg needs its new `source` line too.
 - **Image packages new in 0.8.8** (`tools/iso/build.sh`, `tools/rpi/build-img.sh`; listed in `THIRD_PARTY.md`), from
-  Debian with their own `copyright`: `polkitd` and `pkexec` (LGPL-2.0-or-later; dependencies of `lordos`),
+  Debian with their own `copyright`: `polkitd` and `pkexec` (LGPL-2.0-or-later; dependencies of `murrayos`),
   `libnss-mdns` (LGPL-2.1-or-later), `wireless-regdb` (ISC), on both ISOs and the Raspberry Pi image, and
   `firmware-brcm80211` on both ISOs, from Debian's `non-free-firmware` component: Broadcom's binary-only firmware,
   redistributed unmodified under its own licence, with no source to publish. The Raspberry Pi image already carried
@@ -66,15 +66,15 @@ materials (SBOM) published with each release. The website summary is at
   `apt/catalog.json`, `apt/README.md`, [UPDATES.md](UPDATES.md), "Mirrored apps (catalog)") records each app's licence.
   Apps delivered `direct` (Claude Code, Claude Desktop, Visual Studio Code, Cursor, Google Chrome,
   Microsoft Edge, Spotify, all proprietary; and VSCodium (MIT), Brave Browser (MPL-2.0) and Tailscale
-  (BSD-3-Clause)) are not redistributed by LordOS: the Store adds the vendor's own signed APT repository
+  (BSD-3-Clause)) are not redistributed by MurrayOS: the Store adds the vendor's own signed APT repository
   with a pinned key, and the package comes from there under the vendor's terms. The catalog's mirrored
   packages, published in `pool/catalog/`, are goose (Apache-2.0), opencode (MIT) and artcraft-launcher
   (Apache-2.0, 0.14.0), the vendors' `.deb` files unmodified with a pinned
-  SHA-256, and three LordOS builds: `llama.cpp` and
+  SHA-256, and three MurrayOS builds: `llama.cpp` and
   `whisper.cpp` (MIT), built from the upstream source tarball pinned by URL and SHA-256 in the
   catalog, and `codex-cli` (Apache-2.0), OpenAI's static binary with its sigstore signature checked.
   RustDesk (AGPL-3.0) was offered in Store → Remote access from 0.8.8.6 as a mirrored `.deb` and is
-  removed from the catalog in 0.8.8.9 (maintainer's decision, 2026-11-12): LordOS doesn't
+  removed from the catalog in 0.8.8.9 (maintainer's decision, 2026-11-12): MurrayOS doesn't
   redistribute it, so it carries no AGPL source obligation. It was never published in lordos.org/apt's pool.
   People who want it can get it from its maker.
 
@@ -85,7 +85,7 @@ document for a built package:
 
 | Part | What | Version from |
 |---|---|---|
-| `lordos` | the `.deb` itself: version, architecture, SHA-256, download URL on GitHub Releases, MIT | `dpkg-deb -f` |
+| `murrayos` | the `.deb` itself: version, architecture, SHA-256, download URL on GitHub Releases, MIT | `dpkg-deb -f` |
 | Bundled code | QuickJS, Monocypher, nanosvg (Zlib, compiled into lord-media only), stb_image, stb_image_write, stb_truetype, the EFF and SecLists word lists, react, react-reconciler, scheduler, the Unicode data | `third_party/*/VERSION`, the stb headers, `package-lock.json`, `server/src/ui/unidata.h` |
 | Fonts | Inter, Plus Jakarta Sans, JetBrains Mono (OFL-1.1), with the SHA-256 of each `.ttf` in the package; the Noto subsets built into `lord-bench` (OFL-1.1), with no checksum of their own | the font's revision (`fc-scan`, when fontconfig is installed); not versioned for the Noto subsets |
 | Data | DB-IP Lite Country (CC-BY-4.0) and Natural Earth (public domain), with the SHA-256 of the files in the package | not versioned |
@@ -102,11 +102,11 @@ On the Debian 13 build VM, after building the package and with its dependencies 
 versions are the ones the release was built against):
 
 ```sh
-tools/release/make-sbom.sh out/lordos_0.8.0_amd64.deb            # -> out/lordos_0.8.0_amd64.spdx.json
-LORDOS_TAG=v0.8.0-beta tools/release/make-sbom.sh out/lordos_0.8.0_amd64.deb release/lordos_0.8.0_amd64.spdx.json
+tools/release/make-sbom.sh out/murrayos_0.8.0_amd64.deb            # -> out/murrayos_0.8.0_amd64.spdx.json
+MURRAYOS_TAG=v0.8.0-beta tools/release/make-sbom.sh out/murrayos_0.8.0_amd64.deb release/murrayos_0.8.0_amd64.spdx.json
 ```
 
-`LORDOS_TAG` sets the release tag used in the download URL (default `v<version>`). The script
+`MURRAYOS_TAG` sets the release tag used in the download URL (default `v<version>`). The script
 needs `dpkg-deb`, `dpkg-query` and `python3`; `fc-scan` is optional.
 
 ### Publishing it
@@ -132,6 +132,6 @@ Gaps today: no formal OpenChain conformance self-certification, no automated mat
 against vulnerability databases, no SBOM for the ISO and Raspberry Pi images as a whole (only for
 the `.deb` and what it depends on; the images have a list of their source packages, `<image>.sources.tsv`, not an
 SPDX document), no third-party audit, lord-tts's libraries (audio.cpp, ggml,
-SentencePiece, cJSON and libyaml, in `/usr/lib/lordos/lib/tts`; listed in `THIRD_PARTY.md`) not yet in
+SentencePiece, cJSON and libyaml, in `/usr/lib/murrayos/lib/tts`; listed in `THIRD_PARTY.md`) not yet in
 the SBOM. (The source gap for the AGPL-3.0 RustDesk binaries no longer applies: RustDesk is not
 distributed.)

@@ -23,7 +23,7 @@
 #include <drm/drm_mode.h>
 
 /* 1 if the connector's "non-desktop" property is set: the kernel says what is plugged there is not a desktop display
- * (a VR headset, from its EDID or a quirk). LordOS never lights one; it can only be leased to an app the person allowed
+ * (a VR headset, from its EDID or a quirk). MurrayOS never lights one; it can only be leased to an app the person allowed
  * (wl/drmlease.c, docs/WAYLAND.md "DRM leases"). */
 static inline int drm_conn_non_desktop(int fd, uint32_t conn) {
     struct drm_mode_obj_get_properties op;

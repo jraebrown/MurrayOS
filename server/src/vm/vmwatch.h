@@ -17,10 +17,10 @@
 #include <time.h>
 #include <unistd.h>
 
-/* The machine's scope, in the session's machines' slice (docs/VIRTUALIZATION.md 3.7): self ".../lordos-session-<uid>/server" →
- * ".../lordos-session-<uid>/lordos-machines.slice/app-lordos-lordos-vm-<id>.scope" (tor: a group's Tor gateway,
- * "app-lordos-lordos-vm-tor-<id>.scope", lordvm.c setup_cgroups); slice 0: where a machine started before the slice
- * existed is, beside lord-server's own leaf. "" (and -1) when self isn't a LordOS session's server leaf or id isn't a
+/* The machine's scope, in the session's machines' slice (docs/VIRTUALIZATION.md 3.7): self ".../murrayos-session-<uid>/server" →
+ * ".../murrayos-session-<uid>/murrayos-machines.slice/app-murrayos-murrayos-vm-<id>.scope" (tor: a group's Tor gateway,
+ * "app-murrayos-murrayos-vm-tor-<id>.scope", lordvm.c setup_cgroups); slice 0: where a machine started before the slice
+ * existed is, beside lord-server's own leaf. "" (and -1) when self isn't a MurrayOS session's server leaf or id isn't a
  * plain machine id (hex digits and '-'). */
 static inline int vmwatch_scope_path(const char *self, const char *id, int tor, int slice, char *out, size_t n) {
     if (n) out[0] = 0;
@@ -30,8 +30,8 @@ static inline int vmwatch_scope_path(const char *self, const char *id, int tor, 
     if (!sl || sl == self || strcmp(sl, "/server") || self[0] != '/') return -1;
     const char *sess = sl;
     while (sess > self && sess[-1] != '/') sess--;
-    if (strncmp(sess, "lordos-session-", 15)) return -1;
-    if ((size_t)snprintf(out, n, "%.*s/%sapp-lordos-lordos-vm-%s%s.scope", (int)(sl - self), self, slice ? "lordos-machines.slice/" : "",
+    if (strncmp(sess, "murrayos-session-", 15)) return -1;
+    if ((size_t)snprintf(out, n, "%.*s/%sapp-murrayos-murrayos-vm-%s%s.scope", (int)(sl - self), self, slice ? "murrayos-machines.slice/" : "",
                          tor ? "tor-" : "", id) >= n) { out[0] = 0; return -1; }
     return 0;
 }
@@ -75,7 +75,7 @@ static inline int vmwatch_cg_lordvm(const char *proc_cgroup, const char *scope) 
  * start time. A peer of the machine's socket is that lord-vm only when its SO_PEERCRED pid is one held for that machine
  * and the pidfd still names a live process. A lord-vm this lord-server didn't start (it restarted) is adopted only with
  * the kernel's pidfd of the socket's peer (SO_PEERPIDFD) when that process is in the machine's own scope or its
- * supervisor leaf, where lord-sessiond places only the installed LordOS programs of the session's server leaf; it stays
+ * supervisor leaf, where lord-sessiond places only the installed MurrayOS programs of the session's server leaf; it stays
  * unverified otherwise. */
 #ifndef SO_PEERPIDFD
 #define SO_PEERPIDFD 77

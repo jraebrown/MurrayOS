@@ -25,7 +25,7 @@
   "imager.verifiedImage": "Das Image stimmt mit seiner signierten SHA-256 überein",
   "imager.written": "Geschrieben und überprüft",
   "install.chownWarning": "Warnung: Der Besitzer einer Datei konnte nicht geändert werden",
-  "install.done": "LordOS wurde auf {dev} installiert",
+  "install.done": "MurrayOS wurde auf {dev} installiert",
   "install.homedirsWarning": "Warnung: Die Ordner des Benutzers konnten nicht erstellt werden",
   "install.installingTo": "Installation auf {dev}",
   "install.rebooting": "Neustart",
@@ -36,14 +36,14 @@
     "one": "{count} Paket für „{lang}“ installiert",
     "other": "{count} Pakete für „{lang}“ installiert"
   },
-  "lang.noDebianPackages": "Keine Debian-Pakete für „{lang}“: nur die Region und die Texte von LordOS",
+  "lang.noDebianPackages": "Keine Debian-Pakete für „{lang}“: nur die Region und die Texte von MurrayOS",
   "lang.package": "Paket: {name}",
   "locale.generated": "Region {name} installiert",
   "locale.systemSet": "Systemregion: {name}",
-  "net.alreadyLordos": "{name} wurde bereits von LordOS verwaltet",
+  "net.alreadyMurrayos": "{name} wurde bereits von MurrayOS verwaltet",
   "net.configured": "{name}: {method}",
   "net.down": "{name} ausgeschaltet",
-  "net.managed": "{name} wird jetzt von LordOS verwaltet",
+  "net.managed": "{name} wird jetzt von MurrayOS verwaltet",
   "net.otherSession": "Das Netzwerk wird von einer anderen Sitzung verwaltet",
   "net.restoreSystem": "Das Netzwerk wird vom System verwaltet",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "VPN importiert",
   "vpn.saved": "Gespeichert",
   "wg.ignoredLines": {
-    "one": "{count} Zeile ignoriert (PostUp, PreDown, Table …): LordOS führt keine Befehle aus",
-    "other": "{count} Zeilen ignoriert (PostUp, PreDown, Table …): LordOS führt keine Befehle aus"
+    "one": "{count} Zeile ignoriert (PostUp, PreDown, Table …): MurrayOS führt keine Befehle aus",
+    "other": "{count} Zeilen ignoriert (PostUp, PreDown, Table …): MurrayOS führt keine Befehle aus"
   },
   "wifi.connecting": "Verbindung mit {ssid} wird hergestellt …",
   "wifi.disconnected": "Getrennt",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "Die Partitionstabelle wird wiederhergestellt",
   "install.free.rolledBack": "Die Partitionstabelle ist wieder wie vorher",
   "install.free.rollbackFailed": "Die Partitionstabelle konnte nicht wiederhergestellt werden: Eine Kopie liegt unter {path}. Nicht neu starten: Sichere sie zuerst",
-  "install.manual.installing": "LordOS wird mit den gewählten Partitionen auf {dev} installiert",
+  "install.manual.installing": "MurrayOS wird mit den gewählten Partitionen auf {dev} installiert",
   "install.manual.tableKept": "Die Installation wurde angehalten, nachdem Partitionen gelöscht wurden: Die neue Tabelle bleibt erhalten, da ihr Speicher bereits beschrieben worden sein könnte. Die anderen Partitionen sind unverändert",
   "install.creatingAccount": "Account {user} wird erstellt",
   "install.accountDone": "Der Account ist bereit",

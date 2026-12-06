@@ -1,5 +1,5 @@
 ## @file
-#  LordOS GVT-g GOP driver (UEFI driver, shipped as a PCI option ROM).
+#  MurrayOS GVT-g GOP driver (UEFI driver, shipped as a PCI option ROM).
 #
 #  Copyright (c) 2026 iPERFEX and the LordOS contributors
 #  SPDX-License-Identifier: MIT

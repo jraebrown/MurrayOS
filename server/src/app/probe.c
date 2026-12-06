@@ -89,7 +89,7 @@ int probe_helper_start(const char *data, int *child) {
     pid_t pid = fork();
     if (pid == 0) {
         close(pp[0]);
-        SandboxHelperCfg cfg = { .name = "lordos-sysprobe-helper" };
+        SandboxHelperCfg cfg = { .name = "murrayos-sysprobe-helper" };
         sandbox_apply_helper(&cfg);          /* exits if seccomp can't be applied (fails closed) */
         char buf[1024] = "";
         Out c = { buf, 0, sizeof buf, 0 };

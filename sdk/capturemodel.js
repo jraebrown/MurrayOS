@@ -1,34 +1,34 @@
 // capturemodel.js — the capture indicator's plain logic (sdk/capturestatus.jsx; server/tests/capture_model_test.mjs).
 //
-// What is captured right now, from what LordOS itself knows, one row per app:
+// What is captured right now, from what MurrayOS itself knows, one row per app:
 //   share    the screen-sharing API's holder (sdk/share.js: { app, name, input, token } | null)
 //   casts    the ScreenCast portal's sessions (sdk/screencast.jsx castRuns: [{ id, who, seen, name, screens, windows }];
 //            seen: the app lord-server told from the kernel when `who` is '', only to show it, server/src/sec/appid.h)
 //   shots    a screenshot or a color an app just took (shotTaken: [{ key, name, color }]), a few seconds
-//   devices  the camera and microphone LordOS hands out itself: native apps (lord.media) and isolated .lpk apps (the
+//   devices  the camera and microphone MurrayOS hands out itself: native apps (lord.media) and isolated .lpk apps (the
 //            broker): [{ app, kind: 'camera'|'microphone', media?, detail? }]; detail: what of the app (a machine's name)
 //   linux    what Linux and Flatpak apps capture through PipeWire, as lord-server's PipeWire guard sees it
 //            (server/src/sec/pwguard.c, hw event "capture-use"): [{ app, name, sys?, exe?, mic, camera, screen }], app ''
 //            with sys 'sound' the sound system's own processes, with exe a program known only by its executable, with
 //            neither an unknown program
-//   studio   the Linux apps reading LordOS Studio's camera device (/dev/video50; server/src/media/mstudio.c, hw event
+//   studio   the Linux apps reading MurrayOS Studio's camera device (/dev/video50; server/src/media/mstudio.c, hw event
 //            "studio-use", sdk/studiomodel.js studioUseOf): { apps: [id], camera, effects } | null; each is a camera row
 //            whose via says the real camera behind it and whether effects are on
-//   cameras  what opens a camera itself, not through LordOS or PipeWire: a web app's web process (WebKit opens the
+//   cameras  what opens a camera itself, not through MurrayOS or PipeWire: a web app's web process (WebKit opens the
 //            video4linux device in its sandbox), a Linux app using V4L2; lord-server finds them from the kernel
-//            (server/src/hw/camuse.c, hw event "camera-use", cameraUseOf): [id], '' a program LordOS can't name. Shown
+//            (server/src/hw/camuse.c, hw event "camera-use", cameraUseOf): [id], '' a program MurrayOS can't name. Shown
 //            only: there is no Turn off for them
 //
 //   cameraUseOf(data)    → [id] from the "camera-use" event ({ apps: [id] }): strings only, each once
 //   captureRows(src, { name, enforceable })  → [{ key, app, name, screen, camera, mic, castIds, share, control, own, linux, media, via, sys, details }]
-//     screen: null | 'screen' | 'window' | 'both' | 'shot' | 'color'; own: the camera/microphone is LordOS's (a native or
+//     screen: null | 'screen' | 'window' | 'both' | 'shot' | 'color'; own: the camera/microphone is MurrayOS's (a native or
 //     .lpk app: Turn off = its permission); linux: a Linux app's (Turn off = its firewall restriction), and only an app
 //     the firewall can name; media: a native app's camera source, for the preview
 //   captureGlyph(rows)   → null | 'screen' | 'mic' | 'camera' | 'screen-mic' | 'camera-mic' | 'screen-camera'
 //   captureSummary(rows) → { screen, camera, mic } (for the item's accessible label)
 //   rowStops(row)        → { screen: [{ kind: 'share' } | { kind: 'cast', id }],
 //                            off: null | { own, perms: ['camera'|'microphone'], app, flags: ['no-camera'|'no-mic'|'no-screen'] } }
-//     screen: what Stop sharing ends; off: what Turn off for this app turns off. own: the id LordOS's permissions know
+//     screen: what Stop sharing ends; off: what Turn off for this app turns off. own: the id MurrayOS's permissions know
 //     the app by; app: the id the firewall knows it by
 
 const SCREEN_RANK = { screen: 3, both: 4, window: 2, shot: 1, color: 1 };
@@ -106,7 +106,7 @@ export function captureRows({ share = null, casts = [], shots = [], devices = []
   }
   for (const a of studio && Array.isArray(studio.apps) ? studio.apps : []) {
     if (typeof a !== 'string') continue;
-    // as above: every program LordOS can't name is one row
+    // as above: every program MurrayOS can't name is one row
     const r = row(a, a ? name(a) : '', 'unknown');
     r.camera = true;
     r.via = { camera: typeof studio.camera === 'string' ? studio.camera : '', effects: studio.effects === true };
@@ -139,7 +139,7 @@ export function captureGlyph(rows) {
 }
 
 // What each of a row's buttons does: Stop for the screen (the share's own stop path), Turn off for the camera and the
-// microphone (the app's permission for LordOS's own; the firewall's restriction for a Linux app's)
+// microphone (the app's permission for MurrayOS's own; the firewall's restriction for a Linux app's)
 export function rowStops(row) {
   if (!row) return { screen: [], off: null };
   const screen = [];

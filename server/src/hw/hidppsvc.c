@@ -94,7 +94,7 @@ static void *run(void *arg) {
         posix_spawnattr_setsigdefault(&at, &all);
         posix_spawnattr_setflags(&at, POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
         char *argv[] = { "lord-hidpp", NULL };
-        char *envp[] = { "LANG=C.UTF-8", getenv("LORDOS_SESSIOND") ? "LORDOS_SESSIOND=1" : NULL, NULL };
+        char *envp[] = { "LANG=C.UTF-8", getenv("MURRAYOS_SESSIOND") ? "MURRAYOS_SESSIOND=1" : NULL, NULL };
         int e = posix_spawn(&pid, bin, &fa, &at, argv, envp);
         posix_spawn_file_actions_destroy(&fa);
         posix_spawnattr_destroy(&at);

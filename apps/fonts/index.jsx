@@ -6,7 +6,7 @@ import {
   View, Text, TextInput, Slider, Button, Segmented, useTheme, useAppWindow, useKeyboard, wm, fs, clipboard, DocImage, releaseImage,
   fontInfo, fontSample, fontGrid, formatBytes, t as tr, SidebarItem, SectionTitle, SearchField, GroupBox, FormRow, EmptyState,
   Dropdown, useSidebar, SidebarToggle, SidebarOverlay, SkinRegion, useSkinned, listPane, pickItem,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BLOCKS } from './blocks.js';
 import { compareNames } from '../../sdk/collate.js';

@@ -7,17 +7,17 @@ and Console; the Relations, Triggers, Users and Processes panes only show a "lat
 Import (of data) and Preferences are not built yet (phase 2, below). It reads Sequel Ace's and
 Sequel Pro's favorites from a Mac disk or home folder (see "Importing").
 
-**An optional app since 0.8.9.6.3.** `lord-sql` is the `lordos-databases` package
-(`tools/iso/mkdeb-databases.sh`), which a new system doesn't have: Store → LordOS apps installs it, and a system updated
-from 0.8.9.6.2 keeps it (`lordos` recommends it). Without it Databases is out of the launcher and offered from the
-Store; removing it keeps the favorites and their passwords ([PACKAGES.md](PACKAGES.md), "Optional LordOS apps").
+**An optional app since 0.8.9.6.3.** `lord-sql` is the `murrayos-databases` package
+(`tools/iso/mkdeb-databases.sh`), which a new system doesn't have: Store → MurrayOS apps installs it, and a system updated
+from 0.8.9.6.2 keeps it (`murrayos` recommends it). Without it Databases is out of the launcher and offered from the
+Store; removing it keeps the favorites and their passwords ([PACKAGES.md](PACKAGES.md), "Optional MurrayOS apps").
 
 ## How it connects
 
 ```
 apps/databases  ──lord.sql.request/poll──▶  lord-server (ui/js_sql.c, sql/sqlc.c)
                                               │ reads the favorite by id from favorites.json
-                                              │ resolves it; the sql connector (lordos:sql in the
+                                              │ resolves it; the sql connector (murrayos:sql in the
                                               │ firewall) makes the TCP socket; a Unix socket is local
                                               ▼
                                            lord-sql (sql/lordsql.c), one process per connection,
@@ -26,12 +26,12 @@ apps/databases  ──lord.sql.request/poll──▶  lord-server (ui/js_sql.c, 
 ```
 
 - **lord-server never takes a host from JS.** `open` names a favorite id; lord-server reads host, port, socket
-  and TLS settings from `~/.config/lordos/databases/favorites.json`. Quick Connect saves a favorite marked
+  and TLS settings from `~/.config/murrayos/databases/favorites.json`. Quick Connect saves a favorite marked
   `quick: true` first. The folder is in `fsops_protected`, and the file is written only by
   `lord.sql.saveFavorites`, which validates it and refuses any key that could hold a secret.
 - **lord-sql** is started like `lord-maild`: fixed path (`<lord-server dir>/lord-sql`, owned by root or the
   user, not writable by others), no arguments, `LANG` only, channel on fd 3, the connected socket on fd 4. It
-  loads the CA bundle and calls `sandbox_apply_helper` (scope `lordos-sql`; no socket, connect, bind or exec;
+  loads the CA bundle and calls `sandbox_apply_helper` (scope `murrayos-sql`; no socket, connect, bind or exec;
   no files) before it reads a byte from the server. It links OpenSSL (TLS starts in the middle of the MySQL
   handshake, and `caching_sha2_password` without TLS needs RSA), which makes it the fifth binary to do so.
 - **One connection, one process.** Closing or cancelling kills it; a crash only closes that tab.

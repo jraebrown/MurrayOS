@@ -10,11 +10,11 @@
  *   poll()                         → [{id, type: done|err|evt|crash, data}] or null
  *   pending()
  *   config()                       → the accounts file text ("" if none). Never holds passwords.
- *   saveConfig(json)               writes ~/.config/lordos/mail/accounts.json (validated JSON,
+ *   saveConfig(json)               writes ~/.config/murrayos/mail/accounts.json (validated JSON,
  *                                  ≤ 512 KB, 0600, atomic) and reloads the allowed servers
  *   allowImages([urls])            lets lord-maild reach these image hosts for 10 minutes
  *   bind(node, image) / release(image)
- *   cacheDir()                     ~/.local/share/lordos/mail (attachments saved for opening)
+ *   cacheDir()                     ~/.local/share/murrayos/mail (attachments saved for opening)
  *   oauthStart(acct, text)         Microsoft sign-in for one account (mail/mailoauth.h): "" or a short code; refused
  *                                  ("hands") while an AI agent owns the input
  *   oauthCancel(acct)              stops it

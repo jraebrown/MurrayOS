@@ -9,7 +9,7 @@
 #include "../pkg/crypto.h"
 #include "../sec/codesig.h"
 #include "../sec/json.h"
-#include "lord_version.h"           /* build/gen: LordOS's version (minLordOS) */
+#include "lord_version.h"           /* build/gen: MurrayOS's version (minMurrayOS) */
 
 #include <ctype.h>
 #include <dirent.h>
@@ -39,7 +39,7 @@ const char *jst_root(void) {
     static char root[PATH_MAX];
     if (!root[0]) {
         const char *home = getenv("HOME");
-        if (home && home[0] == '/' && strlen(home) < PATH_MAX - 40) snprintf(root, sizeof root, "%s/.local/share/lordos/themes", home);
+        if (home && home[0] == '/' && strlen(home) < PATH_MAX - 40) snprintf(root, sizeof root, "%s/.local/share/murrayos/themes", home);
     }
     return root;
 }
@@ -211,7 +211,7 @@ static void refused(const char *name, const char *why) {
     }
 }
 
-/* a picture a theme's own node may show: assets/<…> of its folder, LordOS's asset:<…> or the person's wallpaper
+/* a picture a theme's own node may show: assets/<…> of its folder, MurrayOS's asset:<…> or the person's wallpaper
  * (jst_wallpaper_file), never ".." or another path */
 static int src_ok(JSContext *c, JSValueConst v) {
     if (JS_IsNull(v) || JS_IsUndefined(v)) return 1;
@@ -258,9 +258,9 @@ int jst_check(JSContext *c, int policy, const char *name, int argc, JSValueConst
 }
 
 /* ---- the theme's own lord ----
- * Natives of the theme's realm, each holding (out of JavaScript's reach) LordOS's guarded function and its name. They
+ * Natives of the theme's realm, each holding (out of JavaScript's reach) MurrayOS's guarded function and its name. They
  * always apply the policy, whatever the stack: a theme that hands one to a timer, a promise, a bound function or a
- * callback LordOS calls later gets the same answer as when it calls it itself. */
+ * callback MurrayOS calls later gets the same answer as when it calls it itself. */
 static JSValue theme_native(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv, int magic, JSValue *data) {
     (void)this_val; (void)magic;
     const char *name = JS_ToCString(c, data[1]);
@@ -290,13 +290,13 @@ JSValue jst_theme_lord(JSContext *t, JSContext *main, JSValueConst main_lord) {
 
 /* ---- the main realm's natives in a community session ---- */
 
-/* lord.themeRealmFn(f): 2 the theme's own function, 1 anything that can't be told to be LordOS's code (a native of the
- * theme's realm, a bound function, a proxy), 0 LordOS's (React's host guard and the SDK's facade ask) */
+/* lord.themeRealmFn(f): 2 the theme's own function, 1 anything that can't be told to be MurrayOS's code (a native of the
+ * theme's realm, a bound function, a proxy), 0 MurrayOS's (React's host guard and the SDK's facade ask) */
 static JSValue f_realm_fn(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
     return JS_NewInt32(c, argc > 0 && S.realm ? JS_IsFunctionOfRealm(c, argv[0], S.realm) : 0);
 }
-/* lord.themeCall(f, ...args): LordOS's code calls something the theme gave it (a callback, a timer, an effect): the call
+/* lord.themeCall(f, ...args): MurrayOS's code calls something the theme gave it (a callback, a timer, an effect): the call
  * runs tainted, so every native it reaches is under the theme's policy even with no frame of the theme's on the stack */
 static JSValue f_theme_call(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
@@ -309,9 +309,9 @@ static JSValue f_theme_call(JSContext *c, JSValueConst t, int argc, JSValueConst
 /* lord.hostMicrotask(fn): React's own scheduleMicrotask (runtime/index.js) while a community theme runs. A state update
  * the theme makes (a click's setState, a timer) queues React's render as a microtask from a tainted call, and a job queued
  * then would run tainted: React's commit of the SDK's own nodes (lord.createNode, removeChild, destroy) would be refused
- * and the theme taken off at its first click that opens something. The render is LordOS's code, as at the theme's start:
+ * and the theme taken off at its first click that opens something. The render is MurrayOS's code, as at the theme's start:
  * every function of the theme it reaches still runs through lord.themeCall, and React's host guard still checks every
- * element. Only a function of LordOS's realm is queued (one of the theme's, or a bound or native one, is refused), and
+ * element. Only a function of MurrayOS's realm is queued (one of the theme's, or a bound or native one, is refused), and
  * QuickJS still taints the job if its function isn't trusted bytecode. Never in the theme's realm. */
 static JSValue job_call(JSContext *c, int argc, JSValueConst *argv) {
     if (argc < 1) return JS_UNDEFINED;
@@ -346,7 +346,7 @@ static JSValue f_fell_back(JSContext *c, JSValueConst t, int argc, JSValueConst 
     ui.theme_fell_back = 0;
     return JS_NewBool(c, v);
 }
-/* lord.themes.quitByTheme(): the facade's session.quit, before LordOS's own code logs out for the theme (sdk/themeapi.js):
+/* lord.themes.quitByTheme(): the facade's session.quit, before MurrayOS's own code logs out for the theme (sdk/themeapi.js):
  * this end is the theme's, not the person's, so its crash count stays (main.c) */
 static JSValue f_quit_by_theme(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)c; (void)t; (void)argc; (void)argv;
@@ -450,9 +450,9 @@ char *jst_load_code(const char *id, size_t *len, unsigned *caps, char *why, size
     else if (!r.trusted) snprintf(why, why_n, "not confirmed by the person");
     else if (r.failed[0]) snprintf(why, why_n, "%s", r.failed);
     /* (0.8.9.6.3) withdrawn after review: the verified catalog's revoked list (by its archive's SHA-256; by id for a
-     * theme installed before LordOS recorded it) */
-    else if (catalog_ready() && tcs_revoked(id, r.zip_sha256)) snprintf(why, why_n, "withdrawn by LordOS after review (the styles catalog's revoked list)");
-    else if (!(code = ts_code_read(rfd, &r, len))) snprintf(why, why_n, "its code does not match what LordOS built");
+     * theme installed before MurrayOS recorded it) */
+    else if (catalog_ready() && tcs_revoked(id, r.zip_sha256)) snprintf(why, why_n, "withdrawn by MurrayOS after review (the styles catalog's revoked list)");
+    else if (!(code = ts_code_read(rfd, &r, len))) snprintf(why, why_n, "its code does not match what MurrayOS built");
     else *caps = r.caps;
     if (rfd >= 0) close(rfd);
     return code;
@@ -620,7 +620,7 @@ static JSValue f_install(JSContext *c, JSValueConst t, int argc, JSValueConst *a
  * address, size and SHA-256 are the verified catalog's (fetch/tcsvc.c); lord-fetch downloads it into a sealed memfd, it
  * is used only when its size and SHA-256 match, and then it takes exactly the install-from-file path: lord-themec's
  * checks and build, the person's confirmation before it first runs, the restricted realm. An official id, a revoked
- * archive, a style that needs a newer LordOS or an id the catalog doesn't list is refused (answered by installJob).
+ * archive, a style that needs a newer MurrayOS or an id the catalog doesn't list is refused (answered by installJob).
  * A job number, or 0 when every slot is busy. */
 static JSValue f_install_catalog(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;

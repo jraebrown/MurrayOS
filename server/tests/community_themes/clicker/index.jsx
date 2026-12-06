@@ -5,8 +5,8 @@
 // the theme off. The person's own wallpaper (image:<id>) is found and drawn (BUG-H: findWallpaper read lord.fs from the
 // theme's call, refused, and the theme died at once).
 import { startShell, View, configureWindows, useLauncherApps, useShortcuts, useWindows, windowIcon, wm, Image,
-  findWallpaper, wallpaperSrc, useSettings } from '@lordos/sdk';
-import { apps } from '@lordos/apps';
+  findWallpaper, wallpaperSrc, useSettings } from '@murrayos/sdk';
+import { apps } from '@murrayos/apps';
 import { memo, useEffect, useState } from 'react';
 import { BG } from './parts/colors.js';
 import Row from './parts/Row.jsx';

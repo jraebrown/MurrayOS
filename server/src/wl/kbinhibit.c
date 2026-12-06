@@ -225,7 +225,7 @@ int kbi_peer_proc(int sock, int pid) {
     return procfd;
 }
 
-/* A Flatpak app LordOS's launcher started: its root-owned app-lordos-fp-<id>.scope says who it is, whatever its root or
+/* A Flatpak app MurrayOS's launcher started: its root-owned app-murrayos-fp-<id>.scope says who it is, whatever its root or
  * namespaces hold (the launcher's view hides the runtime folder flatpak_host_ok reads; docs/FLATPAK.md, open question
  * 11). Only that kind of scope counts here: a desktop or .lpk scope goes on to the checks below. 1, or 0. */
 static int scope_identity(int procfd, char *out, size_t n) {

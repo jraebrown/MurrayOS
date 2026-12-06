@@ -238,9 +238,9 @@ static void test_holder(void) {
     check(ctrl >= 0, "a holder starts");
     if (ctrl < 0) return;
     char sock[400];
-    snprintf(sock, sizeof sock, "%s/lordos-term/%s.sock", tmp, key);
+    snprintf(sock, sizeof sock, "%s/murrayos-term/%s.sock", tmp, key);
     for (int i = 0; i < 200 && access(sock, F_OK); i++) usleep(10000);
-    check(!access(sock, F_OK), "its socket is in $XDG_RUNTIME_DIR/lordos-term");
+    check(!access(sock, F_OK), "its socket is in $XDG_RUNTIME_DIR/murrayos-term");
     usleep(50000);      /* the holder in its poll */
 
     /* the first lord-server (this process, by the socket pair) has it: a second one gets nothing */
@@ -272,7 +272,7 @@ static void test_holder(void) {
     close(m);
     close(slave);
     char st[400];
-    snprintf(st, sizeof st, "%s/lordos-term", tmp);
+    snprintf(st, sizeof st, "%s/murrayos-term", tmp);
     rmdir(st);
     rmdir(tmp);
     while (waitpid(-1, NULL, WNOHANG) > 0) {}

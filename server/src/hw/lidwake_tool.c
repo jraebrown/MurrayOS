@@ -1,11 +1,11 @@
-/* lidwake_tool.c — lordos-lid-wake, the systemd-sleep hook for laptops that wake up right after they
+/* lidwake_tool.c — murrayos-lid-wake, the systemd-sleep hook for laptops that wake up right after they
  * go to sleep with the lid open (GitHub #172). Installed by tools/iso/mkdeb.sh as
- * /usr/lib/systemd/system-sleep/lordos-lid-wake; systemd-sleep runs it as root with "pre" or "post"
+ * /usr/lib/systemd/system-sleep/murrayos-lid-wake; systemd-sleep runs it as root with "pre" or "post"
  * and the kind of sleep, around every sleep. It is not a service and runs nothing else.
  *
  *   pre:  on a portable computer with every lid open, each LID* device that is enabled in
  *         /proc/acpi/wakeup is written there (writing a name toggles it), and its name is kept in
- *         /run/lordos/lid-wake (root, 0600) first.
+ *         /run/murrayos/lid-wake (root, 0600) first.
  *   post: each name in that note that is now disabled is written once more (back on), and the note
  *         is removed.
  *
@@ -23,14 +23,14 @@
 #define CHASSIS_PATH "/sys/class/dmi/id/chassis_type"
 #define WAKEUP_PATH  "/proc/acpi/wakeup"
 #define LID_DIR      "/proc/acpi/button/lid"
-#define RUN_DIR      "/run/lordos"
+#define RUN_DIR      "/run/murrayos"
 #define NOTE_NAME    "lid-wake"
 #define NOTE_TMP     "lid-wake.tmp"
 #define WAKEUP_CAP   65536
 
 static char wakebuf[WAKEUP_CAP];
 
-#define LOG(...) fprintf(stderr, "lordos-lid-wake: " __VA_ARGS__)
+#define LOG(...) fprintf(stderr, "murrayos-lid-wake: " __VA_ARGS__)
 
 /* The whole file into b (at most cap - 1 bytes; a longer one is refused). Its length, or -1. */
 static long read_all_at(int dir, const char *path, char *b, size_t cap) {
@@ -91,7 +91,7 @@ static int toggle(const char *name) {
     return 0;
 }
 
-/* /run/lordos, made if missing, only when it is root's own directory that nobody else can write. */
+/* /run/murrayos, made if missing, only when it is root's own directory that nobody else can write. */
 static int run_dir(int create) {
     if (create && mkdir(RUN_DIR, 0755) < 0 && errno != EEXIST) return -1;
     int fd = open(RUN_DIR, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
@@ -206,7 +206,7 @@ static int post(void) {
 int main(int argc, char **argv) {
     umask(077);
     int what = lidwake_args(argc, argv);
-    if (!what) { fprintf(stderr, "usage: lordos-lid-wake pre|post suspend|hibernate|hybrid-sleep|suspend-then-hibernate\n"); return 2; }
+    if (!what) { fprintf(stderr, "usage: murrayos-lid-wake pre|post suspend|hibernate|hybrid-sleep|suspend-then-hibernate\n"); return 2; }
     if (geteuid() != 0) { LOG("runs only as root, from systemd-sleep\n"); return 1; }
     return what == 1 ? pre() : post();
 }

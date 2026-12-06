@@ -12,7 +12,7 @@
 // the session (a broken skin never takes an app down). A skin only reads the model and calls its actions: it never
 // needs lord.fs or anything else of the app's, and the app checks every action as if its own button had been pressed.
 import { createElement, Component } from 'react';
-import { Image, View } from '@lordos/runtime';
+import { Image, View } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { settings } from './settings.js';
 import { cleanSkins, cleanStylePack, skinFor, packIcon, packEffects, packParts, freezeModel, partOn, commandBar, pickCommand } from './appskinmodel.js';
@@ -31,7 +31,7 @@ export const stylePack = () => packStore.get();
 // ---- level 1: what lord-server draws or plays ----
 
 let sent = '';
-// The pack's pointer colours, sound scheme and font, as the person's switches allow; LordOS's own for a theme without a
+// The pack's pointer colours, sound scheme and font, as the person's switches allow; MurrayOS's own for a theme without a
 // pack (startShell calls this for every theme, so a switch away from one puts the black arrow back).
 export function applyPack() {
   if (typeof lord === 'undefined') return;
@@ -63,7 +63,7 @@ export function useThemeFont() {
   return p.fonts && on ? 'theme' : undefined;
 }
 
-// An icon of the pack (group 'apps' | 'files' | 'toolbar', by our name), or `fallback` (LordOS's own) when the pack has
+// An icon of the pack (group 'apps' | 'files' | 'toolbar', by our name), or `fallback` (MurrayOS's own) when the pack has
 // none or the person turned icons off. A component is drawn with { size, color }; an image fills the size.
 export function PackIcon({ group, name, size = 16, color, fallback = null }) {
   const p = useStore(packStore);

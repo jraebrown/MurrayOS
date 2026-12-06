@@ -50,7 +50,7 @@ static void on_event(const char *kind, const char *json) {
     if (d && write(shown_fd, "|desktop", 8) < 0) {}
     if (a && write(shown_fd, "|actions", 8) < 0) {}
     if (strstr(json, "\"webApp\":\"chat\",\"webProfile\":\"work\"") && write(shown_fd, "|web", 4) < 0) {}
-    if (strstr(json, "\"appIcon\":\"/home/u/.config/lordos/web/icons/chat.png\"") && write(shown_fd, "|icon", 5) < 0) {}
+    if (strstr(json, "\"appIcon\":\"/home/u/.config/murrayos/web/icons/chat.png\"") && write(shown_fd, "|icon", 5) < 0) {}
     if (strstr(json, "\"suppressSound\":true") && write(shown_fd, "|quiet", 6) < 0) {}
     if (strstr(json, "\"flatpak\":")) {
         int own = strstr(json, "\"flatpak\":\"org.example.App\"") != NULL;
@@ -165,14 +165,14 @@ static uint32_t notify_chrome(const char *title) {
     return bserial;
 }
 
-/* a Notify as lord-web sends it: its registry icon as app_icon, desktop-entry lordos-web.<app>.<profile> */
+/* a Notify as lord-web sends it: its registry icon as app_icon, desktop-entry murrayos-web.<app>.<profile> */
 static uint32_t notify_web(const char *title) {
     DBuf b;
     dw_init(&b);
-    dw_str(&b, "Chat"); dw_u32(&b, 0); dw_str(&b, "/home/u/.config/lordos/web/icons/chat.png"); dw_str(&b, title); dw_str(&b, "hi");
+    dw_str(&b, "Chat"); dw_u32(&b, 0); dw_str(&b, "/home/u/.config/murrayos/web/icons/chat.png"); dw_str(&b, title); dw_str(&b, "hi");
     size_t a = dw_arr_begin(&b, 4); dw_arr_end(&b, a);
     a = dw_arr_begin(&b, 8);
-    dw_struct(&b); dw_str(&b, "desktop-entry"); dw_variant(&b, "s"); dw_str(&b, "lordos-web.chat.work");
+    dw_struct(&b); dw_str(&b, "desktop-entry"); dw_variant(&b, "s"); dw_str(&b, "murrayos-web.chat.work");
     dw_arr_end(&b, a);
     dw_i32(&b, -1);
     DHdr h = { .type = DBUS_CALL, .path = "/org/freedesktop/Notifications", .iface = "org.freedesktop.Notifications",
@@ -207,7 +207,7 @@ static void test_export(const char *dir, const char *expect) {
     setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/elsewhere", 1);
     check(dbus_session_export() == 0 && !strcmp(getenv("DBUS_SESSION_BUS_ADDRESS"), "unix:path=/elsewhere"), "export: an address already set is kept");
     unsetenv("DBUS_SESSION_BUS_ADDRESS");
-    setenv("XDG_RUNTIME_DIR", "/nonexistent-lordos-test", 1);
+    setenv("XDG_RUNTIME_DIR", "/nonexistent-murrayos-test", 1);
     check(dbus_session_export() == 0 && !getenv("DBUS_SESSION_BUS_ADDRESS"), "export: no socket there, nothing set");
     setenv("XDG_RUNTIME_DIR", "relative/dir", 1);
     check(dbus_session_export() == 0 && !getenv("DBUS_SESSION_BUS_ADDRESS"), "export: a relative runtime dir is ignored");

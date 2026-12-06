@@ -1,7 +1,7 @@
-// optional_apps_test.mjs — (0.8.9.6.3) optional LordOS apps (sdk/optionalappsmodel.js; docs/PACKAGES.md "Optional LordOS
+// optional_apps_test.mjs — (0.8.9.6.3) optional MurrayOS apps (sdk/optionalappsmodel.js; docs/PACKAGES.md "Optional MurrayOS
 // apps"): the manifest field, which apps are there, what search offers, what opening one does, the Store page it names,
 // and that the shipped pieces agree: each optional app's manifest, its index.jsx's available() (found the way
-// tools/build-theme.mjs finds it), its card in assets/store/lordos-apps.json and its package's build script.
+// tools/build-theme.mjs finds it), its card in assets/store/murrayos-apps.json and its package's build script.
 // The same rules over a whole theme are tests/optional_apps_scene.mjs.
 //
 //   node tests/optional_apps_test.mjs        (from server/; run_suites.sh runs it when node exists)
@@ -21,23 +21,23 @@ const eq = (name, got, want) => {
 };
 
 // the field
-eq('a well-formed field', M.optionalOf({ optional: { package: 'lordos-machines', store: 'machines' } }), { package: 'lordos-machines', store: 'machines' });
-eq('extra keys are dropped', M.optionalOf({ optional: { package: 'lordos-x', store: 'x1', exec: '/bin/sh' } }), { package: 'lordos-x', store: 'x1' });
+eq('a well-formed field', M.optionalOf({ optional: { package: 'murrayos-machines', store: 'machines' } }), { package: 'murrayos-machines', store: 'machines' });
+eq('extra keys are dropped', M.optionalOf({ optional: { package: 'murrayos-x', store: 'x1', exec: '/bin/sh' } }), { package: 'murrayos-x', store: 'x1' });
 for (const [what, o] of [
-  ['none', undefined], ['a string', 'lordos-machines'], ['an array', ['lordos-machines']],
-  ['a package outside LordOS', { package: 'qemu-system-x86', store: 'machines' }],
-  ['a package with a shell word', { package: 'lordos-x; rm -rf /', store: 'x' }],
-  ['no store', { package: 'lordos-x' }], ['a store id the texts can\'t use', { package: 'lordos-x', store: 'a b' }],
+  ['none', undefined], ['a string', 'murrayos-machines'], ['an array', ['murrayos-machines']],
+  ['a package outside MurrayOS', { package: 'qemu-system-x86', store: 'machines' }],
+  ['a package with a shell word', { package: 'murrayos-x; rm -rf /', store: 'x' }],
+  ['no store', { package: 'murrayos-x' }], ['a store id the texts can\'t use', { package: 'murrayos-x', store: 'a b' }],
 ]) eq(`not optional: ${what}`, M.optionalOf({ optional: o }), null);
 eq('no app', M.optionalOf(null), null);
-eq('an installed .lpk saying so is not optional', M.optionalOf({ package: true, optional: { package: 'lordos-machines', store: 'machines' } }), null);
+eq('an installed .lpk saying so is not optional', M.optionalOf({ package: true, optional: { package: 'murrayos-machines', store: 'machines' } }), null);
 
 // present
-const machines = { id: 'machines', optional: { package: 'lordos-machines', store: 'machines' }, available: () => false };
-const databases = { id: 'databases', optional: { package: 'lordos-databases', store: 'databases' }, available: () => true };
+const machines = { id: 'machines', optional: { package: 'murrayos-machines', store: 'machines' }, available: () => false };
+const databases = { id: 'databases', optional: { package: 'murrayos-databases', store: 'databases' }, available: () => true };
 const files = { id: 'files' };
 const studio = { id: 'studio', available: () => false };
-const broken = { id: 'broken', optional: { package: 'lordos-broken', store: 'broken' }, available: () => { throw new Error('x'); } };
+const broken = { id: 'broken', optional: { package: 'murrayos-broken', store: 'broken' }, available: () => { throw new Error('x'); } };
 eq('present: an ordinary app', M.isPresent(files), true);
 eq('present: by its available()', [M.isPresent(machines), M.isPresent(databases)], [false, true]);
 eq('an available() that throws: not there', M.isPresent(broken), false);
@@ -68,7 +68,7 @@ eq('first probe finds one installed', M.presenceChanged({}, { databases: true })
 eq('removed', M.presenceChanged({ databases: true }, { databases: false }), true);
 
 // the shipped pieces agree
-const cards = JSON.parse(fs.readFileSync(path.join(root, 'assets/store/lordos-apps.json'), 'utf8')).apps;
+const cards = JSON.parse(fs.readFileSync(path.join(root, 'assets/store/murrayos-apps.json'), 'utf8')).apps;
 const AVAILABLE = /export\s+(?:const|function)\s+available\b/;          // tools/build-theme.mjs's test
 const optionalIds = fs.readdirSync(path.join(root, 'apps')).filter((id) => {
   const f = path.join(root, 'apps', id, 'manifest.json');
@@ -86,18 +86,18 @@ for (const id of optionalIds) {
   const script = path.join(root, 'tools/iso', `mkdeb-${id}.sh`);
   eq(`${id}: tools/iso/mkdeb-${id}.sh builds ${o.package}`, fs.existsSync(script) && fs.readFileSync(script, 'utf8').includes(`Package: ${o.package}`), true);
 }
-// lordos recommends each package (an upgrade from a lordos that still had them installs them) and breaks older ones
+// murrayos recommends each package (an upgrade from a murrayos that still had them installs them) and breaks older ones
 const mkdeb = fs.readFileSync(path.join(root, 'tools/iso/mkdeb.sh'), 'utf8');
 const rec = /^Recommends: (.*)$/m.exec(mkdeb)?.[1] || '', brk = /^Breaks: (.*)$/m.exec(mkdeb)?.[1] || '';
-for (const p of ['lordos-machines', 'lordos-databases']) {
-  eq(`lordos Recommends ${p}`, rec.split(/,\s*/).includes(p), true);
-  eq(`lordos Breaks ${p} (<< its version)`, brk.includes(`${p} (<< $VERSION)`), true);
+for (const p of ['murrayos-machines', 'murrayos-databases']) {
+  eq(`murrayos Recommends ${p}`, rec.split(/,\s*/).includes(p), true);
+  eq(`murrayos Breaks ${p} (<< its version)`, brk.includes(`${p} (<< $VERSION)`), true);
 }
 // the images never install them (they install no Recommends and name their packages)
 for (const f of ['tools/iso/build.sh', 'tools/rpi/build-img.sh']) {
   const src = fs.readFileSync(path.join(root, f), 'utf8');
   const installs = src.split('\n').filter((l) => /apt-get install/.test(l));
-  eq(`${f} installs neither`, installs.some((l) => /lordos-(machines|databases)/.test(l)), false);
+  eq(`${f} installs neither`, installs.some((l) => /murrayos-(machines|databases)/.test(l)), false);
 }
 
 console.log(`optional-apps-test: ${n} checks, ${bad} failures`);

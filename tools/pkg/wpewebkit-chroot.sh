@@ -2,7 +2,7 @@
 # wpewebkit-chroot.sh — the part of tools/pkg/build-wpewebkit.sh that runs INSIDE a clean Debian 13 chroot made by
 # mmdebstrap (docs/WPEWEBKIT.md). Never run it on a real system: it installs packages and adds a user.
 #
-#   build <debian-version> <lordos-version>   verify Debian's source, make the LordOS backport, build it
+#   build <debian-version> <murrayos-version>   verify Debian's source, make the MurrayOS backport, build it
 #                                            (source + every binary), lintian; reads /build/in, writes /build/out
 #   test                                     install /build/debs/*.deb, check pkg-config, the ABI against
 #                                            trixie's 2.48 and render a page with WPEPlatform's headless backend
@@ -17,7 +17,7 @@ die() { echo "wpewebkit-chroot: $*" >&2; exit 1; }
 # The keys that sign WebKitGTK and WPE WebKit releases (https://wpewebkit.org/release/verify/). Debian ships them in
 # debian/upstream/signing-key.asc; a signature by any other key in that file is refused.
 UPSTREAM_FPRS="5AA3BC334FD7E3369E7C77B291C559DBE4C9123B 013A0127AC9C65B34FFA62526C1009B693975393"
-DEBEMAIL_LORDOS="LordOS <lord.basex@gmail.com>"
+DEBEMAIL_MURRAYOS="MurrayOS <lord.basex@gmail.com>"
 
 # the .dsc is signed by a Debian Developer (debian-keyring) and every file matches its checksums; the upstream
 # tarball's own signature verifies with one of the pinned release keys, and wpewebkit.org's copy of that signature is
@@ -41,13 +41,13 @@ verify_source() {
     rm -rf "$t"
 }
 
-# the LordOS changes to Debian's packaging
+# the MurrayOS changes to Debian's packaging
 backport() {
     newver=$1
     # 1. WPEPlatform (wpe-platform-2.0 with its headless and Wayland backends) and the legacy libwpe API both on,
     #    explicitly: they are upstream's defaults today, and a default that changes must stop the build, not ship.
     #    WPEPlatform's DRM backend off (maintainer's decision, 2026-11-24): it is the only part that links libinput and
-    #    libudev, which LordOS's policy keeps out (ARCHITECTURE.md), and lord-web never drives DRM itself
+    #    libudev, which MurrayOS's policy keeps out (ARCHITECTURE.md), and lord-web never drives DRM itself
     grep -q '^	   -DUSE_LIBBACKTRACE=OFF$' debian/rules || die "debian/rules changed: the cmake flags anchor is gone"
     sed -i 's/^	   -DUSE_LIBBACKTRACE=OFF$/	   -DUSE_LIBBACKTRACE=OFF \\\
 	   -DENABLE_WPE_PLATFORM=ON \\\
@@ -66,7 +66,7 @@ backport() {
     #    VP8 and Opus (plugins-good and -base), H.264 through OpenH264 (plugins-bad). ICE with librice (+4, maintainer's
     #    decision of 2026-11-25): WebKit then runs ICE and its UDP and TCP sockets in its network process, which has the
     #    network already, and the web process keeps none (bubblewrap's --unshare-net, unchanged). librice isn't in
-    #    Debian 13: LordOS builds it (tools/pkg/build-librice.sh) and this build installs it from EXTRA_DEBS
+    #    Debian 13: MurrayOS builds it (tools/pkg/build-librice.sh) and this build installs it from EXTRA_DEBS
     grep -q '^               libgstreamer-plugins-bad1.0-dev,$' debian/control || die "debian/control changed: the Build-Depends anchor is gone"
     sed -i 's/^               libgstreamer-plugins-bad1.0-dev,$/               libgstreamer-plugins-bad1.0-dev,\
                libssl-dev,\
@@ -80,13 +80,13 @@ backport() {
     #    its Cocoa launcher turns SharedArrayBuffer on there; this does the same in the GLib launcher (JSC's
     #    useSharedArrayBuffer in that process's environment, and removed from every other's). A messaging web app's
     #    calls need it (docs/WEBAPPS.md "Calls")
-    cat > debian/patches/lordos-sharedarraybuffer-coi.patch <<'PATCH'
+    cat > debian/patches/murrayos-sharedarraybuffer-coi.patch <<'PATCH'
 Description: SharedArrayBuffer in cross-origin-isolated web processes only
  WebProcessProxy::shouldEnableSharedArrayBuffer() is true for a web process made for a cross-origin-isolated browsing
  context group (COOP same-origin and COEP require-corp). The Cocoa process launcher turns SharedArrayBuffer on in such
  a process; the GLib one ignored it, so SharedArrayBuffer was never available. Set JSC's useSharedArrayBuffer in that
  process's environment only, and remove it from every other process's.
-Author: LordOS <lord.basex@gmail.com>
+Author: MurrayOS <lord.basex@gmail.com>
 Forwarded: no
 Last-Update: 2026-11-25
 
@@ -96,7 +96,7 @@ Last-Update: 2026-11-25
      int webkitClientSocketValue = webkitSocketPair.client.release();
      g_subprocess_launcher_take_fd(launcher.get(), webkitClientSocketValue, webkitClientSocketValue);
  
-+    // LordOS: SharedArrayBuffer only in a web process made for cross-origin-isolated documents (COOP same-origin and
++    // MurrayOS: SharedArrayBuffer only in a web process made for cross-origin-isolated documents (COOP same-origin and
 +    // COEP require-corp: WebProcessProxy's CrossOriginMode::Isolated), as WebKit's Cocoa ports do; never in any other
 +    // process, whatever the embedder's environment says.
 +    if (m_launchOptions.processType == ProcessLauncher::ProcessType::Web && m_client && m_client->shouldEnableSharedArrayBuffer())
@@ -108,17 +108,17 @@ Last-Update: 2026-11-25
      UnixFileDescriptor sysprofFd;
  
 PATCH
-    echo lordos-sharedarraybuffer-coi.patch >> debian/patches/series
+    echo murrayos-sharedarraybuffer-coi.patch >> debian/patches/series
     #    TURN URLs with RFC 7065's transport query (turn:host:443?transport=tcp, as a video meeting site and others hand
     #    out) were refused with a SyntaxError by RTCPeerConnection's check, which is inverted: the GStreamer ICE agent
     #    reads that query, so the check now accepts exactly transport=udp and transport=tcp (+4)
-    cat > debian/patches/lordos-turn-transport-query.patch <<'PATCH'
+    cat > debian/patches/murrayos-turn-transport-query.patch <<'PATCH'
 Description: accept TURN URLs with ?transport=udp|tcp in RTCPeerConnection
  RTCPeerConnection::iceServersFromConfiguration refused every TURN URL that has a query: URL::query() has no "?",
  so findIgnoringASCIICase("?transport=") is notFound, and !!notFound is true. Sites hand out
  "turn:host:443?transport=tcp" (RFC 7065), and the GStreamer ICE agent reads that parameter. Accept exactly
  transport=udp and transport=tcp; any other query is still a SyntaxError.
-Author: LordOS <lord.basex@gmail.com>
+Author: MurrayOS <lord.basex@gmail.com>
 Forwarded: no
 Last-Update: 2026-11-26
 
@@ -129,20 +129,20 @@ Last-Update: 2026-11-26
                  return Exception { ExceptionCode::SyntaxError, "STUN/TURN URL should be opaque-path"_s };
              if (serverURL.protocolIs("turn"_s) || serverURL.protocolIs("turns"_s)) {
 -                if (serverURL.hasQuery() && !!serverURL.query().findIgnoringASCIICase("?transport="_s))
-+                // LordOS: RFC 7065's only query, "transport=udp" or "transport=tcp" (the ICE agent reads it). The check
++                // MurrayOS: RFC 7065's only query, "transport=udp" or "transport=tcp" (the ICE agent reads it). The check
 +                // before refused every TURN URL with a query: query() has no "?", so find() was notFound, which is true.
 +                if (serverURL.hasQuery() && !equalLettersIgnoringASCIICase(serverURL.query(), "transport=udp"_s) && !equalLettersIgnoringASCIICase(serverURL.query(), "transport=tcp"_s))
                      return Exception { ExceptionCode::SyntaxError, "Invalid TURN URL query string"_s };
                  if (server.credential.isNull() || server.username.isNull())
                      return Exception { ExceptionCode::InvalidAccessError, "TURN/TURNS server requires both username and credential"_s };
 PATCH
-    echo lordos-turn-transport-query.patch >> debian/patches/series
+    echo murrayos-turn-transport-query.patch >> debian/patches/series
     #    Document-Isolation-Policy (+4.1): a messaging web app makes itself cross-origin isolated with DIP
     #    "isolate-and-require-corp" and COEP require-corp next to COOP same-origin-allow-popups, which Chrome honours and
     #    WebKit doesn't know, so it had no SharedArrayBuffer and offered no calls. Such a document (DIP isolate-and-*, an
     #    enforced COEP require-corp, COOP unsafe-none or same-origin-allow-popups) is treated as COOP same-origin + COEP:
     #    WebKit's own isolation, an isolated browsing context group in a web process of its own (docs/WPEWEBKIT.md)
-    cat > debian/patches/lordos-document-isolation-policy.patch <<'PATCH'
+    cat > debian/patches/murrayos-document-isolation-policy.patch <<'PATCH'
 Description: Document-Isolation-Policy makes a COEP require-corp document cross-origin isolated
  WebKit doesn't implement Document-Isolation-Policy, so a site that relies on it for cross-origin isolation (DIP
  isolate-and-require-corp with COOP same-origin-allow-popups) never gets SharedArrayBuffer. A response with DIP
@@ -150,7 +150,7 @@ Description: Document-Isolation-Policy makes a COEP require-corp document cross-
  same-origin-allow-popups gets the effective COOP same-origin + COEP: WebKit's own cross-origin isolation, a new
  isolated browsing context group in a web process of its own. Its COOP only becomes stricter (popups to other
  origins lose their opener); COEP and CORP enforcement of subresources is unchanged.
-Author: LordOS <lord.basex@gmail.com>
+Author: MurrayOS <lord.basex@gmail.com>
 Forwarded: no
 Last-Update: 2026-11-26
 
@@ -160,7 +160,7 @@ Last-Update: 2026-11-26
      return newCOOPEnforcementResult;
  }
  
-+// LordOS: Document-Isolation-Policy (https://github.com/explainers-by-googlers/document-isolation-policy), which
++// MurrayOS: Document-Isolation-Policy (https://github.com/explainers-by-googlers/document-isolation-policy), which
 +// WebKit doesn't implement: true when the response asks for its document to be isolated ("isolate-and-require-corp" or
 +// "isolate-and-credentialless"; "none", a report-only header or anything else is not).
 +static bool documentIsolationPolicyIsolates(const ResourceResponse& response)
@@ -180,7 +180,7 @@ Last-Update: 2026-11-26
      parseCOOP(HTTPHeaderName::CrossOriginOpenerPolicy, policy.value, policy.reportingEndpoint);
      parseCOOP(HTTPHeaderName::CrossOriginOpenerPolicyReportOnly, policy.reportOnlyValue, policy.reportOnlyReportingEndpoint);
 +
-+    // LordOS: a document that asks for isolation with Document-Isolation-Policy and is itself served with an enforced
++    // MurrayOS: a document that asks for isolation with Document-Isolation-Policy and is itself served with an enforced
 +    // COEP of require-corp (WebKit's only enforcing COEP: "credentialless" isn't implemented, so it never qualifies)
 +    // is treated as COOP same-origin + COEP, WebKit's own cross-origin isolation: the navigation switches to a new,
 +    // isolated browsing context group in a web process of its own (CrossOriginMode::Isolated, the only process where
@@ -195,15 +195,15 @@ Last-Update: 2026-11-26
  }
  
 PATCH
-    echo lordos-document-isolation-policy.patch >> debian/patches/series
+    echo murrayos-document-isolation-policy.patch >> debian/patches/series
     #    A service worker's notifications (+4.2, maintainer's request of 2026-11-26): registration.showNotification has no
     #    page, so WebKit's GLib port sent it to org.freedesktop.Notifications itself and the application never saw it (no
     #    sound rule, no silent, no window brought forward). Now it goes to the show-notification signal of a view of the
     #    worker's network session that has the worker's origin, like a page's notification, and a click or close there
     #    reaches the worker (notificationclick, notificationclose); with no such view, WebKit's D-Bus path as before. And a
-    #    worker's clients.focus() reaches the application as the view's lordos-focus-from-service-worker signal
+    #    worker's clients.focus() reaches the application as the view's murrayos-focus-from-service-worker signal
     #    (docs/WPEWEBKIT.md, "Service-worker notifications")
-    cat > debian/patches/lordos-sw-notifications.patch <<'PATCH'
+    cat > debian/patches/murrayos-sw-notifications.patch <<'PATCH'
 Description: a service worker's notifications reach a web view's show-notification; clients.focus() reaches the view
  WebKitNotificationProvider::show() had no page for a persistent notification (ServiceWorkerRegistration.showNotification)
  and sent it to org.freedesktop.Notifications from the UI process, so the application never saw it. Such a notification
@@ -213,9 +213,9 @@ Description: a service worker's notifications reach a web view's show-notificati
  WebNotificationManagerProxy. Without such a view, or when no handler takes it, the D-Bus notification as before. A tag
  replaces only a notification of the same origin.
  WebPageProxy::focusFromServiceWorker (clients.focus(), WindowClient.focus()) did nothing in the GLib port: the view
- now emits lordos-focus-from-service-worker, for the application to bring its window forward; the worker's promise is
+ now emits murrayos-focus-from-service-worker, for the application to bring its window forward; the worker's promise is
  answered at once, as before.
-Author: LordOS <lord.basex@gmail.com>
+Author: MurrayOS <lord.basex@gmail.com>
 Forwarded: no
 Last-Update: 2026-11-26
 
@@ -245,9 +245,9 @@ Last-Update: 2026-11-26
  }
  
 -void WebKitNotificationProvider::withdrawAnyPreviousAPINotificationMatchingTag(const CString& tag)
-+// LordOS: the origin a notification given to a view came from (a tag replaces only a notification of the same origin:
++// MurrayOS: the origin a notification given to a view came from (a tag replaces only a notification of the same origin:
 +// the service workers' provider holds every origin's)
-+static const char* lordosNotificationOriginKey = "lordos-notification-origin";
++static const char* murrayosNotificationOriginKey = "murrayos-notification-origin";
 +
 +void WebKitNotificationProvider::withdrawAnyPreviousAPINotificationMatchingTag(const CString& tag, const String& origin)
  {
@@ -257,7 +257,7 @@ Last-Update: 2026-11-26
 +    auto originUTF8 = origin.utf8();
      for (auto& notification : m_apiNotifications.values()) {
 -        if (tag == webkit_notification_get_tag(notification.get())) {
-+        auto* notificationOrigin = static_cast<const char*>(g_object_get_data(G_OBJECT(notification.get()), lordosNotificationOriginKey));
++        auto* notificationOrigin = static_cast<const char*>(g_object_get_data(G_OBJECT(notification.get()), murrayosNotificationOriginKey));
 +        if (tag == webkit_notification_get_tag(notification.get()) && notificationOrigin && originUTF8 == notificationOrigin) {
              closeAPINotification(WebNotificationIdentifier { webkit_notification_get_id(notification.get()) });
              break;
@@ -274,7 +274,7 @@ Last-Update: 2026-11-26
  {
 -    if (!page || !m_webContext) {
 -        // FIXME: glib API needs to find their own solution to handling pageless notifications.
-+    // LordOS: a service worker's notification (registration.showNotification: persistent, no page) goes to the
++    // MurrayOS: a service worker's notification (registration.showNotification: persistent, no page) goes to the
 +    // show-notification signal of a view of the worker's network session that has the worker's origin, like a page's;
 +    // the application's handler shows it, and webkit_notification_clicked() and webkit_notification_close() reach the
 +    // worker as notificationclick and notificationclose (WebNotificationManagerProxy, as from D-Bus). Without such a
@@ -296,7 +296,7 @@ Last-Update: 2026-11-26
 +        auto origin = webNotification.origin().securityOrigin().toString();
 +        withdrawAnyPreviousAPINotificationMatchingTag(webNotification.tag().utf8(), origin);
          notification = adoptGRef(webkitNotificationCreate(webNotification));
-+        g_object_set_data_full(G_OBJECT(notification.get()), lordosNotificationOriginKey, g_strdup(origin.utf8().data()), g_free);
++        g_object_set_data_full(G_OBJECT(notification.get()), murrayosNotificationOriginKey, g_strdup(origin.utf8().data()), g_free);
          g_signal_connect(notification.get(), "closed", G_CALLBACK(apiNotificationCloseCallback), this);
          g_signal_connect(notification.get(), "clicked", G_CALLBACK(apiNotificationClickedCallback), this);
          m_apiNotifications.set(webNotification.identifier(), notification);
@@ -309,7 +309,7 @@ Last-Update: 2026-11-26
          m_notificationManager->providerDidShowNotification(webNotification.identifier());
      else {
          g_signal_handlers_disconnect_by_data(notification.get(), this);
-+        // LordOS: not left in the map, so a later same-tag notification can't close it
++        // MurrayOS: not left in the map, so a later same-tag notification can't close it
 +        m_apiNotifications.remove(webNotification.identifier());
          show(webNotification, resources);
      }
@@ -355,7 +355,7 @@ Last-Update: 2026-11-26
      return *context->priv->processPool;
  }
  
-+// LordOS: every web view of every context, in creation order: a service worker's notification has no page, and is shown
++// MurrayOS: every web view of every context, in creation order: a service worker's notification has no page, and is shown
 +// by a view of its network session that has its origin (webkitWebContextGetWebViewForServiceWorkerNotification)
 +static ListHashSet<WebKitWebView*>& allWebViews()
 +{
@@ -384,7 +384,7 @@ Last-Update: 2026-11-26
      return page ? context->priv->webViews.get(page->identifier()) : nullptr;
  }
 +
-+// LordOS: the view that shows a service worker's notification (registration.showNotification, which has no page): one
++// MurrayOS: the view that shows a service worker's notification (registration.showNotification, which has no page): one
 +// of the same network session (the worker's website data store) whose page has the worker's origin, a visible one
 +// first; none (nullptr) keeps WebKit's own D-Bus notification
 +WebKitWebView* webkitWebContextGetWebViewForServiceWorkerNotification(PAL::SessionID sessionID, const WebCore::SecurityOriginData& origin)
@@ -421,7 +421,7 @@ Last-Update: 2026-11-26
  
      QUERY_PERMISSION_STATE,
  
-+    LORDOS_FOCUS_FROM_SERVICE_WORKER,
++    MURRAYOS_FOCUS_FROM_SERVICE_WORKER,
 +
      LAST_SIGNAL
  };
@@ -430,12 +430,12 @@ Last-Update: 2026-11-26
          G_TYPE_BOOLEAN, 1,
          WEBKIT_TYPE_NOTIFICATION);
  
-+    // LordOS (not WebKit's API): WebKitWebView::lordos-focus-from-service-worker, emitted when a service worker asks
++    // MurrayOS (not WebKit's API): WebKitWebView::murrayos-focus-from-service-worker, emitted when a service worker asks
 +    // for this view's page to be focused (clients.focus(), WindowClient.focus(): only while the worker handles a user
 +    // gesture such as notificationclick). The application brings the view's window forward; the worker's promise
 +    // resolves whatever it does.
-+    signals[LORDOS_FOCUS_FROM_SERVICE_WORKER] = g_signal_new(
-+        "lordos-focus-from-service-worker",
++    signals[MURRAYOS_FOCUS_FROM_SERVICE_WORKER] = g_signal_new(
++        "murrayos-focus-from-service-worker",
 +        G_TYPE_FROM_CLASS(gObjectClass),
 +        G_SIGNAL_RUN_LAST,
 +        0, nullptr, nullptr,
@@ -451,7 +451,7 @@ Last-Update: 2026-11-26
  
 +void webkitWebViewFocusFromServiceWorker(WebKitWebView* webView)
 +{
-+    g_signal_emit(webView, signals[LORDOS_FOCUS_FROM_SERVICE_WORKER], 0);
++    g_signal_emit(webView, signals[MURRAYOS_FOCUS_FROM_SERVICE_WORKER], 0);
 +}
 +
  #if PLATFORM(GTK)
@@ -463,8 +463,8 @@ Last-Update: 2026-11-26
          webkitWebViewReadyToShowPage(m_webView);
      }
  
-+    // LordOS: a service worker's clients.focus() (WebPageProxy::focusFromServiceWorker) reaches the application as
-+    // WebKitWebView::lordos-focus-from-service-worker. False: WebKit answers the worker at once, as before, instead of
++    // MurrayOS: a service worker's clients.focus() (WebPageProxy::focusFromServiceWorker) reaches the application as
++    // WebKitWebView::murrayos-focus-from-service-worker. False: WebKit answers the worker at once, as before, instead of
 +    // waiting for the view to become visible (which an application that doesn't bring it forward would never do)
 +    bool focusFromServiceWorker(WebPageProxy&) final
 +    {
@@ -476,20 +476,20 @@ Last-Update: 2026-11-26
      {
          webkitWebViewClosePage(m_webView);
 PATCH
-    echo lordos-sw-notifications.patch >> debian/patches/series
+    echo murrayos-sw-notifications.patch >> debian/patches/series
     #    A call's videos (+4.3, 2026-11-28): the GStreamer player took a MediaStream player for a file player while it
     #    created its pipeline (isMediaStreamPlayer() reads m_url and m_source, both set later), so a muted MediaStream
     #    <video> not laid out yet was suspended and never resumed (no frame at all: a call window's own camera tile and
     #    the other side's video stayed empty), and its video sink got file playback's QoS and max-lateness. WebKit's
     #    own fix, 327013@main (docs/WPEWEBKIT.md, "A call's videos (since +4.3)")
-    cat > debian/patches/lordos-mediastream-player-suspend.patch <<'PATCH'
+    cat > debian/patches/murrayos-mediastream-player-suspend.patch <<'PATCH'
 Description: [GStreamer] MediaStream players are not detected as such while their pipeline is created
  isMediaStreamPlayer() relies on m_source or m_url, but both are set only after createGSTPlayBin(). During pipeline
  creation a MediaStream player was thus handled as a regular one: createVideoSink() enabled QoS on its video sink,
  which halves the frame rate of capture tracks, and managePlayerSuspend() suspended a muted player not yet visible in
  the viewport, which is never resumed. Check m_streamPrivate as well, load(MediaStreamPrivate&) sets it first.
  In a web app's call this left the call window's own camera tile and the other side's video without a frame.
-Author: LordOS <lord.basex@gmail.com>
+Author: MurrayOS <lord.basex@gmail.com>
 Origin: upstream, https://commits.webkit.org/327013@main (149aa30da8b4, https://bugs.webkit.org/show_bug.cgi?id=331962)
 Forwarded: not-needed
 Last-Update: 2026-11-28
@@ -507,7 +507,7 @@ Last-Update: 2026-11-28
          return WEBKIT_IS_MEDIA_STREAM_SRC(m_source.get());
  #endif
 PATCH
-    echo lordos-mediastream-player-suspend.patch >> debian/patches/series
+    echo murrayos-mediastream-player-suspend.patch >> debian/patches/series
     #    The DRM backend's own API (WPEDisplayDRM, WPEScreenDRM, WPEToplevelDRM, WPEViewDRM: wpe_display_drm_* and the
     #    _get_type of the others) isn't in the library then, so it leaves Debian's symbols file too; WPEPlatform's core
     #    DRM device API (wpe_drm_device_*, used for dmabuf) stays
@@ -515,26 +515,26 @@ PATCH
     [ "${n:-0}" -gt 0 ] || die "debian/libwpewebkit-2.0-1.symbols has no DRM backend symbols: check what changed"
     sed -i -E '/^ wpe_(display|screen|toplevel|view)_drm_/d' debian/libwpewebkit-2.0-1.symbols
     echo "symbols file: $n symbols of the DRM backend removed"
-    # 2. LordOS maintains this build: bugs come to LordOS, not to Debian's WebKit team, who stay credited in the
+    # 2. MurrayOS maintains this build: bugs come to MurrayOS, not to Debian's WebKit team, who stay credited in the
     #    changelog and debian/copyright (no XSBC-Original-Maintainer: Debian's lintian doesn't know the field)
     grep -q '^Maintainer: ' debian/control || die "debian/control has no Maintainer"
-    sed -i "s/^Maintainer: .*$/Maintainer: $DEBEMAIL_LORDOS/; /^Uploaders:/d" debian/control
+    sed -i "s/^Maintainer: .*$/Maintainer: $DEBEMAIL_MURRAYOS/; /^Uploaders:/d" debian/control
     # 3. the changelog entry, dated one second after Debian's own entry it follows (a later date, as Debian policy
     #    asks, but a fixed one): the date is SOURCE_DATE_EPOCH for the build, so the same version built again gives
     #    the same .debian.tar.xz (and the same binaries, as far as WebKit's build allows)
     debdate=$(TZ=UTC date -R -d "@$(( $(dpkg-parsechangelog -S Timestamp) + 1 ))")
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --force-bad-version --newversion "$newver" --distribution trixie --force-distribution \
-        "Backport to Debian 13 (trixie) for LordOS (docs/WPEWEBKIT.md in the LordOS repository)."
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --append "Build WPEPlatform (wpe-platform-2.0: headless, Wayland) and keep the legacy libwpe API, both explicitly."
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --append "Don't build WPEPlatform's DRM backend, so libinput and libudev aren't linked; its symbols leave debian/libwpewebkit-2.0-1.symbols."
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --append "Build WebRTC with WebKit's GStreamer backend (webrtcbin) and MediaStream; Build-Depends on libssl-dev, Recommends the GStreamer plugins WebRTC uses (libnice, bad, good, base)."
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --append "lordos-turn-transport-query.patch: TURN URLs with ?transport=udp or ?transport=tcp are accepted."
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --append "ICE with librice (USE_LIBRICE) in the network process, so the web process keeps no network; Build-Depends on librice-dev (LordOS's package)."
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --append "lordos-sharedarraybuffer-coi.patch: SharedArrayBuffer in cross-origin-isolated web processes only, as on Cocoa."
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --append "lordos-document-isolation-policy.patch: Document-Isolation-Policy with COEP require-corp gives WebKit's cross-origin isolation (COOP same-origin + COEP)."
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --append "lordos-sw-notifications.patch: a service worker's notifications go to a web view's show-notification (same network session and origin), D-Bus otherwise; clients.focus() emits lordos-focus-from-service-worker."
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --append "lordos-mediastream-player-suspend.patch (WebKit 327013@main): a MediaStream player is one while its pipeline is created, so a muted <video> of a call is never suspended and its video sink has no QoS."
-    DEBEMAIL=$DEBEMAIL_LORDOS dch --append "Maintainer: LordOS (the packaging is the Debian WebKit Maintainers')."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --force-bad-version --newversion "$newver" --distribution trixie --force-distribution \
+        "Backport to Debian 13 (trixie) for MurrayOS (docs/WPEWEBKIT.md in the MurrayOS repository)."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --append "Build WPEPlatform (wpe-platform-2.0: headless, Wayland) and keep the legacy libwpe API, both explicitly."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --append "Don't build WPEPlatform's DRM backend, so libinput and libudev aren't linked; its symbols leave debian/libwpewebkit-2.0-1.symbols."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --append "Build WebRTC with WebKit's GStreamer backend (webrtcbin) and MediaStream; Build-Depends on libssl-dev, Recommends the GStreamer plugins WebRTC uses (libnice, bad, good, base)."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --append "murrayos-turn-transport-query.patch: TURN URLs with ?transport=udp or ?transport=tcp are accepted."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --append "ICE with librice (USE_LIBRICE) in the network process, so the web process keeps no network; Build-Depends on librice-dev (MurrayOS's package)."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --append "murrayos-sharedarraybuffer-coi.patch: SharedArrayBuffer in cross-origin-isolated web processes only, as on Cocoa."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --append "murrayos-document-isolation-policy.patch: Document-Isolation-Policy with COEP require-corp gives WebKit's cross-origin isolation (COOP same-origin + COEP)."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --append "murrayos-sw-notifications.patch: a service worker's notifications go to a web view's show-notification (same network session and origin), D-Bus otherwise; clients.focus() emits murrayos-focus-from-service-worker."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --append "murrayos-mediastream-player-suspend.patch (WebKit 327013@main): a MediaStream player is one while its pipeline is created, so a muted <video> of a call is never suspended and its video sink has no QoS."
+    DEBEMAIL=$DEBEMAIL_MURRAYOS dch --append "Maintainer: MurrayOS (the packaging is the Debian WebKit Maintainers')."
     sed -i "0,/^ -- /s/^\( -- .*>  \).*$/\1$debdate/" debian/changelog
     [ "$(dpkg-parsechangelog -S Date)" = "$debdate" ] || die "could not date the changelog entry"
 }
@@ -551,7 +551,7 @@ cmd_build() {
     dpkg-source --no-check -x "$dsc" /build/work/wpewebkit-$up
     if [ "${WEBRTC_BACKEND:-gstreamer}" = libwebrtc ]; then
         # WebKit's own libwebrtc (+5): the source package's libwebrtc component, made outside from WebKit's git
-        # (tools/pkg/wpewebkit-libwebrtc-source.sh) and checked here against the SHA-256 pinned in the LordOS tree
+        # (tools/pkg/wpewebkit-libwebrtc-source.sh) and checked here against the SHA-256 pinned in the MurrayOS tree
         comp=wpewebkit_$up.orig-libwebrtc.tar.xz
         want=$(awk -v u="$up" '$1 == "upstream" && $2 != u { exit 1 } $1 == "sha256" { print $2 }' /build/wpewebkit-libwebrtc.sums) ||
             die "wpewebkit-libwebrtc.sums doesn't pin libwebrtc for $up"
@@ -563,7 +563,7 @@ cmd_build() {
     cd /build/work/wpewebkit-$up
     backport "$newver"
     [ "${WEBRTC_BACKEND:-gstreamer}" != libwebrtc ] || sh /build/wpewebkit-libwebrtc/backport.sh /build/wpewebkit-libwebrtc
-    # LordOS's own build dependencies (librice: tools/pkg/build-librice.sh), from /build/extra, then the rest from trixie
+    # MurrayOS's own build dependencies (librice: tools/pkg/build-librice.sh), from /build/extra, then the rest from trixie
     # only (a missing one stops here and is named)
     if ls /build/extra/*.deb >/dev/null 2>&1; then apt-get install -y --no-install-recommends /build/extra/*.deb; fi
     mk-build-deps --install --remove --tool 'apt-get -y --no-install-recommends' debian/control
@@ -663,7 +663,7 @@ cmd_test() {
         tail -n 5 "$out/report.txt"
     fi
     rm -rf "$out/old/root"
-    [ ! -f /build/lordos-src.tar ] || lordweb_check
+    [ ! -f /build/murrayos-src.tar ] || lordweb_check
 }
 
 # today's lord-web against this WebKit, on both of its view backends (WPEPlatform and the legacy libwpe one): built
@@ -671,9 +671,9 @@ cmd_test() {
 # scale, visibility, cursor) and its probe test (server/tests/web_probe_test.py), both with WebKit's sandbox on
 lordweb_check() {
     out=/build/test
-    rm -rf /build/src && mkdir -p /build/src && tar -xf /build/lordos-src.tar -C /build/src
+    rm -rf /build/src && mkdir -p /build/src && tar -xf /build/murrayos-src.tar -C /build/src
     chown -R tester: /build/src
-    echo "== lord-web (LordOS $(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' /build/src/package.json | head -1))" >> "$out/report.txt"
+    echo "== lord-web (MurrayOS $(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' /build/src/package.json | head -1))" >> "$out/report.txt"
     for b in platform legacy; do
         runuser -u tester -- make -C /build/src/server -j"$(nproc)" LORD_WEB_BACKEND=$b build/lord-web build/web-backend-test \
             > "$out/lord-web-$b.log" 2>&1 || { tail -n 30 "$out/lord-web-$b.log"; die "lord-web ($b) does not build"; }
@@ -689,12 +689,12 @@ lordweb_check() {
         echo "lord-web ($b backend): builds without warnings, web-backend-test and web_probe_test pass" | tee -a "$out/report.txt"
     done
     # WebRTC (maintainer's decision, 2026-11-25): on WPEPlatform, the call checks against this engine: Chrome's identity,
-    # SharedArrayBuffer only when cross-origin isolated (lordos-sharedarraybuffer-coi.patch), and two peer connections in
+    # SharedArrayBuffer only when cross-origin isolated (murrayos-sharedarraybuffer-coi.patch), and two peer connections in
     # one page exchanging audio and video (Opus, VP8 and H.264), with WebKit's sandbox on (ICE in the network process,
     # librice: the loopback must connect), and a page with a messaging web app's Document-Isolation-Policy headers
-    # cross-origin isolated (lordos-document-isolation-policy.patch, --dip); a service worker's notifications reach the
+    # cross-origin isolated (murrayos-document-isolation-policy.patch, --dip); a service worker's notifications reach the
     # view's show-notification, a click there its notificationclick, clients.focus() the view's signal, and with no view
-    # of its origin they still go to D-Bus (lordos-sw-notifications.patch, --swnotify: a session bus of its own)
+    # of its origin they still go to D-Bus (murrayos-sw-notifications.patch, --swnotify: a session bus of its own)
     if [ -z "${EMULATED:-}" ]; then
         runuser -u tester -- make -C /build/src/server -j"$(nproc)" LORD_WEB_BACKEND=platform build/webcalls-check > "$out/webcalls-build.log" 2>&1 ||
             { tail -n 30 "$out/webcalls-build.log"; die "webcalls-check does not build"; }
@@ -709,5 +709,5 @@ lordweb_check() {
 case "${1:-}" in
     build) shift; cmd_build "$@" ;;
     test) cmd_test ;;
-    *) die "usage: wpewebkit-chroot.sh build <debian-version> <lordos-version> | test" ;;
+    *) die "usage: wpewebkit-chroot.sh build <debian-version> <murrayos-version> | test" ;;
 esac

@@ -5,9 +5,9 @@
  * user-dirs.dirs and the opened file. A file opened from any other folder could be written in place only, and apps that
  * save by writing a temporary file next to it and renaming it over it (LibreOffice: also its ".~lock.<name>#" file)
  * opened it read-only. Bind-mounting the file alone breaks that rename too (EBUSY on a mount point). So, as Flatpak's
- * document portal does, the app gets a COPY in a folder of its own, and LordOS puts the app's version back:
+ * document portal does, the app gets a COPY in a folder of its own, and MurrayOS puts the app's version back:
  *
- *   - lord-server makes ~/.var/app/<id>/lordos-lent/<token>/<name> (each step opened with no link on the way, owned by
+ *   - lord-server makes ~/.var/app/<id>/murrayos-lent/<token>/<name> (each step opened with no link on the way, owned by
  *     the person; the token is 128 random bits) and copies the original there; the app is started with that path and
  *     never sees the original's folder or its siblings.
  *   - the copy's folder is watched (inotify). Shortly after the app writes or renames over the copy's name (FPLENT_SETTLE_MS
@@ -19,14 +19,14 @@
  *     version is saved next to it as "<name> (from <App>)<.ext>" (the template comes from the desktop's language,
  *     fplent_set_label), never over another file, and the person is told (event "flatpak-lent", state "conflict").
  *     Later saves go to that file.
- *   - the app has exited when its root-owned app-lordos-fp-<id>.scope is empty (the cgroup's cgroup.events says
+ *   - the app has exited when its root-owned app-murrayos-fp-<id>.scope is empty (the cgroup's cgroup.events says
  *     "populated 0", watched with inotify): every instance of the app (LibreOffice's second launch hands the file to the
  *     first instance and exits) is in that scope. Never process names.
  *   - then the lent folder (the copy, lock files, temporary files the app left) is removed. A copy that could not be
  *     put back stays, with its record, and is offered for recovery (fplent_pending_json): also at the next login when
  *     lord-server stopped before the app did.
- *   - records live in ~/.local/share/lordos/lent/<token> (fsops_protected: no app writes them; Flatpak apps never see
- *     ~/.local/share/lordos). A record never decides more than the checks above allow: the original's path is checked
+ *   - records live in ~/.local/share/murrayos/lent/<token> (fsops_protected: no app writes them; Flatpak apps never see
+ *     ~/.local/share/murrayos). A record never decides more than the checks above allow: the original's path is checked
  *     again (canonical, apps_grant_ok, not protected, not hidden) before anything is written.
  *   - refused (the app opens the file as before, read-only for such apps, and the person is told why): a file on a
  *     network or cloud mount (NFS, SMB, FUSE such as rclone, 9p…: the put-back couldn't be atomic there), one larger than
@@ -45,7 +45,7 @@
 #define FPLENT_COPY_MAX (256ull << 20)          /* bytes: larger files are opened as before */
 #define FPLENT_SETTLE_MS 1500.0                 /* quiet time after the app's last write before it is put back */
 #define FPLENT_WAIT_MS 60000.0                  /* the app's scope must have had a process by then */
-#define FPLENT_DIR "lordos-lent"                /* in ~/.var/app/<id> */
+#define FPLENT_DIR "murrayos-lent"                /* in ~/.var/app/<id> */
 #define FPLENT_LABEL_MAX 96
 
 /* lord-server (hw.c): the "flatpak-lent" event to the desktop ({ state, app, name, … }, sdk/flatpaklent.js) */
@@ -56,7 +56,7 @@ void fplent_on_event(FplentEmit fn);
  * scopes (the parent of lord-server's own cgroup), or NULL when there are none (no exit detection: a copy is then put
  * back on every save and removed at the next start). Reads the records left by an earlier run (recovery). 0 or -1. */
 int fplent_init(const char *home, const char *records, const char *cgroup_base);
-/* lord-server: fplent_init from $HOME, ~/.local/share/lordos/lent and cgroup_self() */
+/* lord-server: fplent_init from $HOME, ~/.local/share/murrayos/lent and cgroup_self() */
 int fplent_start(void);
 
 /* The template of a kept version's name: "{name}" and "{app}" exactly once each, printable, no '/' (sdk/flatpaklent.js

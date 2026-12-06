@@ -7,7 +7,7 @@
  *     multi-device one, by /sys/fs/btrfs/<UUID>);
  *   - something sits on top of it (/sys/class/block/<p>/holders: LUKS, LVM, RAID, bcache…);
  *   - it is an active swap (/proc/swaps).
- * A partition of the system disk is also refused when its partition table entry is one LordOS or Windows
+ * A partition of the system disk is also refused when its partition table entry is one MurrayOS or Windows
  * keeps for itself (disk_part_type_reserved) or when that entry is unknown (fail closed).
  *
  * Inputs come only from the kernel (sysfs, /proc) and the udev database (/run/udev/data, written by root's

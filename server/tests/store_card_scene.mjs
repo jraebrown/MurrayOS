@@ -4,7 +4,7 @@
 // tests/store_rankings_headless.sh, 2026-11-22: "Utilities · Ronnie Nis"), like the name above them. Prints "ok <name>"
 // or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { Card } from '../../apps/store/ui.js';
 

@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
     if (!xml || !have) return 3;
     close(0);
     SandboxHelperCfg cfg = {
-        .name = "lordos-appstream",
+        .name = "murrayos-appstream",
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

@@ -27,7 +27,7 @@ static int nrows;
 static char file_path[PATH_MAX];
 static int loaded;
 
-const char *perm_file_suffix(void) { return "/.config/lordos/permisos.json"; }
+const char *perm_file_suffix(void) { return "/.config/murrayos/permisos.json"; }
 
 static Row *find(const char *app, int create) {
     for (int i = 0; i < nrows; i++) if (rows[i].used && !strcmp(rows[i].app, app)) return &rows[i];
@@ -79,7 +79,7 @@ PermState perm_get(const char *app_id, Perm p) {
  * "screen", because pressing its key or shortcut is the person asking for the capture. Nothing is written for it: with no
  * saved decision it is allowed, and a decision the person saves in Settings → Privacy (deny) wins. Only the built-in
  * contexts read this (js_media.c's permitted, lord.perms.get in the desktop's own JS); the broker never does, and no
- * package may take the id "screenshots" (js_sys.c lpk_reserved: it is a namespace of LordOS's locales). */
+ * package may take the id "screenshots" (js_sys.c lpk_reserved: it is a namespace of MurrayOS's locales). */
 PermState perm_builtin_default(const char *app_id, Perm p) {
     return app_id && p == PERM_SCREEN && !strcmp(app_id, "screenshots") ? PERM_ALLOW : PERM_ASK;
 }

@@ -104,7 +104,7 @@ static void arrow(Shape *s, float ox, float oy) {
 }
 
 /* The accent arrow (a theme's own pointer, cursor_set_accent): a tip with no tail and a notch at its back, its corners
- * rounded, drawn in the theme's accent colour. Only the default pointer; the other shapes keep LordOS's. */
+ * rounded, drawn in the theme's accent colour. Only the default pointer; the other shapes keep MurrayOS's. */
 static void tip(Shape *s, float ox, float oy) {
     static const float a[4][2] = { { 0.8f, 0.8f }, { 17.6f, 7.4f }, { 10.4f, 10.4f }, { 7.4f, 17.6f } };
     float t[4][2];
@@ -115,7 +115,7 @@ static void tip(Shape *s, float ox, float oy) {
     s->hy = oy;
 }
 
-static uint32_t accent_rgb;     /* 0 = LordOS's black arrow, else 0x01RRGGBB (the 0x01 marks it set) */
+static uint32_t accent_rgb;     /* 0 = MurrayOS's black arrow, else 0x01RRGGBB (the 0x01 marks it set) */
 /* A theme's pointer colours (cursor_set_scheme): every shape's fill and outline. Off: black and white. */
 static int scheme_on;
 static uint32_t scheme_fill, scheme_outline = 0xFFFFFF;

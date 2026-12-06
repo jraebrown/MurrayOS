@@ -5,7 +5,7 @@
 import {
   View, cleaner, wm, windows, useStore, useAppWindow, useSettings, useWindowButtons, themes, userDirs, t as tr, formatBytes, spacing,
  Tooltip, SkinHeader, appName, getApp,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Label, Sky, Tints, Tile, Orb, Enter, Pill, GlassButton, PalProvider, usePal, tween, useRail, PAD } from './ui.jsx';
 import { Dashboard, MODULES, moduleResult } from './dashboard.jsx';

@@ -1,13 +1,13 @@
-/* js_guestwin.c — lord.guestwin: apps mode's guest side when LordOS itself runs inside a Machines guest
+/* js_guestwin.c — lord.guestwin: apps mode's guest side when MurrayOS itself runs inside a Machines guest
  * (docs/VIRTUALIZATION.md 7.2; the wire format is server/src/vm/vmagent.h's LAG_*).
  *
- * The host shows each window of the guest as its own LordOS window. Inside the guest, lordos-guest (tools/guest) holds
- * org.lordos.agent; it asks the guest's own lord-server for the windows through this endpoint, and relays both ways.
+ * The host shows each window of the guest as its own MurrayOS window. Inside the guest, murrayos-guest (tools/guest) holds
+ * org.murrayos.agent; it asks the guest's own lord-server for the windows through this endpoint, and relays both ways.
  *
- * The endpoint: an AF_UNIX stream socket, $XDG_RUNTIME_DIR/lordos-guestwin.sock, mode 0600, made only when this
- * lord-server runs inside a Machines guest (/dev/virtio-ports/org.lordos.agent exists) or LORD_GUESTWIN=1 (tests).
+ * The endpoint: an AF_UNIX stream socket, $XDG_RUNTIME_DIR/murrayos-guestwin.sock, mode 0600, made only when this
+ * lord-server runs inside a Machines guest (/dev/virtio-ports/org.murrayos.agent exists) or LORD_GUESTWIN=1 (tests).
  * A peer is accepted only if SO_PEERCRED says it runs as this lord-server's own uid; one peer at a time (a new one
- * replaces the old). Frames as on org.lordos.agent (ag_frame_head / ag_frame_next), at most GW_IN_MAX bytes each way in.
+ * replaces the old). Frames as on org.murrayos.agent (ag_frame_head / ag_frame_next), at most GW_IN_MAX bytes each way in.
  *   lord-server → peer   AGK_HELLO "lord-server 1 windows"; LAG_WINDOWS on every change (serial + 1); LAG_WINICON once
  *                        per window whose app has an icon file (PNG or SVG, at most 64 × 64); LAG_APPLIST (the
  *                        launcher's apps: name and launcher id)
@@ -20,9 +20,9 @@
  * titles, app names, places and icons.
  *
  *
- * The clipboard (docs/VIRTUALIZATION.md 6.8, "LordOS as a guest"): lord-server has no data-control protocol and its X
- * selection is offered only to a focused X window, so lordos-guest can't use wl-paste or xclip here. When both hellos
- * say "clipboard" (lordos-guest's: "lordos-guest <v> clipboard"), lord-server sends the clipboard's text as AGK_CLIP
+ * The clipboard (docs/VIRTUALIZATION.md 6.8, "MurrayOS as a guest"): lord-server has no data-control protocol and its X
+ * selection is offered only to a focused X window, so murrayos-guest can't use wl-paste or xclip here. When both hellos
+ * say "clipboard" (murrayos-guest's: "murrayos-guest <v> clipboard"), lord-server sends the clipboard's text as AGK_CLIP
  * after each change (never a secret: term_clipboard_sensitive) and takes the peer's AGK_CLIP (valid UTF-8, at most
  * AG_TEXT_MAX) as the clipboard's new text, marked as coming from "machines". Only a peer that holds the agent port itself
  * (it passes the port's descriptor with its hello, SCM_RIGHTS: a character device with the port's device number, open
@@ -156,7 +156,7 @@ static int holds_port(int fd) {
     struct stat port, st;
     /* tests (LORD_GUESTWIN=1 only): LORD_GUESTWIN_PORT names another character device as the port */
     const char *force = getenv("LORD_GUESTWIN"), *alt = getenv("LORD_GUESTWIN_PORT");
-    const char *path = force && !strcmp(force, "1") && alt && alt[0] == '/' ? alt : "/dev/virtio-ports/org.lordos.agent";
+    const char *path = force && !strcmp(force, "1") && alt && alt[0] == '/' ? alt : "/dev/virtio-ports/org.murrayos.agent";
     if (fd < 0 || stat(path, &port) || !S_ISCHR(port.st_mode)) return 0;
     int fl = fcntl(fd, F_GETFL);
     return !fstat(fd, &st) && S_ISCHR(st.st_mode) && st.st_rdev == port.st_rdev && fl >= 0 && (fl & O_ACCMODE) == O_RDWR;
@@ -186,9 +186,9 @@ static void hello(void) {
 static void setup(void) {
     tried = 1;
     const char *force = getenv("LORD_GUESTWIN");
-    if (!(force && !strcmp(force, "1")) && access("/dev/virtio-ports/org.lordos.agent", F_OK)) return;
+    if (!(force && !strcmp(force, "1")) && access("/dev/virtio-ports/org.murrayos.agent", F_OK)) return;
     const char *rt = getenv("XDG_RUNTIME_DIR");
-    if (!rt || rt[0] != '/' || snprintf(sock_path, sizeof sock_path, "%s/lordos-guestwin.sock", rt) >= (int)sizeof sock_path) return;
+    if (!rt || rt[0] != '/' || snprintf(sock_path, sizeof sock_path, "%s/murrayos-guestwin.sock", rt) >= (int)sizeof sock_path) return;
     struct stat st;
     if (!lstat(sock_path, &st)) { if (!S_ISSOCK(st.st_mode)) return; unlink(sock_path); }
     int s = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
@@ -225,7 +225,7 @@ static int listed(uint32_t id) {
 
 static void read_peer(void) {
     while (cfd >= 0) {
-        /* recvmsg: lordos-guest passes the agent port's descriptor with its hello; any other descriptor is closed */
+        /* recvmsg: murrayos-guest passes the agent port's descriptor with its hello; any other descriptor is closed */
         union { struct cmsghdr c; char b[CMSG_SPACE(4 * sizeof(int))]; } u;
         struct iovec io = { in_buf + in_n, sizeof in_buf - in_n };
         struct msghdr mh = { .msg_iov = &io, .msg_iovlen = 1, .msg_control = u.b, .msg_controllen = sizeof u.b };
@@ -255,13 +255,13 @@ static void read_peer(void) {
             GwEvent e;
             memset(&e, 0, sizeof e);
             if (f.kind == AGK_HELLO && f.len < 200 && !peer_clip) {
-                /* "lordos-guest <v> clipboard": the clipboard, only for the program that holds the agent port */
+                /* "murrayos-guest <v> clipboard": the clipboard, only for the program that holds the agent port */
                 int words = (ag_hello_caps(f.data, f.len) & AG_HELLO_CLIPBOARD) != 0;
                 if (words && holds_port(peer_port)) { peer_clip = 1; send_clip(); }
                 else if (words) fprintf(stderr, "guestwin: a peer asked for the clipboard without holding the agent port: refused\n");
                 if (peer_port >= 0) { close(peer_port); peer_port = -1; }
             } else if (f.kind == AGK_CLIP && peer_clip && f.len && f.len <= AG_TEXT_MAX && ag_utf8_ok(f.data, f.len)) {
-                /* the host's text, through lordos-guest: the clipboard's new text (and not sent back) */
+                /* the host's text, through murrayos-guest: the clipboard's new text (and not sent back) */
                 char *t = malloc(f.len + 1);
                 if (t) {
                     memcpy(t, f.data, f.len);

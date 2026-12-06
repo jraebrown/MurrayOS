@@ -1,6 +1,6 @@
 # Fans and cooling
 
-LordOS drives the fans by temperature from the first boot, before anyone logs in, and keeps doing
+MurrayOS drives the fans by temperature from the first boot, before anyone logs in, and keeps doing
 it if a session crashes. A small root service, `lord-fand`, reads the CPU temperature every two
 seconds and writes each fan's duty from a profile. **Settings → Cooling** picks the profile, edits a
 custom curve and runs the fans at full speed for a while; **Monitor → Cooling** shows the same
@@ -53,11 +53,11 @@ kernel trip 4: 75000 mC (/sys/class/thermal/thermal_zone0)
 - **Desktop motherboards** with `nct67xx`/`nct6687` (the `nct6775`/`nct6683` drivers) or ITE
   `it87xx` (`it87`, often out of tree) chips expose `pwmN` + `pwmN_enable`; mode 1 is manual on all
   of them. The driver must be loaded (some boards need `acpi_enforce_resources=lax` for `nct6775`);
-  LordOS does not load modules or change kernel parameters. Covered by the fake-sysfs test only:
+  MurrayOS does not load modules or change kernel parameters. Covered by the fake-sysfs test only:
   **not tried on a real motherboard yet.**
-- Some headers drive a pump or are wired in DC mode; LordOS drives all allow-listed channels with
+- Some headers drive a pump or are wired in DC mode; MurrayOS drives all allow-listed channels with
   the same curve. That is why a PC starts with the **System** profile (the motherboard firmware
-  keeps control) and LordOS only takes over when the user picks a profile. The Raspberry Pi starts
+  keeps control) and MurrayOS only takes over when the user picks a profile. The Raspberry Pi starts
   with **Balanced**.
 - **Laptops** usually have no writable PWM (the embedded controller owns the fan), or a vendor
   driver with its own semantics: they show "Fans managed by the firmware" with the RPM, and are
@@ -97,7 +97,7 @@ cooling device to four active trip points of `cpu-thermal` (50, 60, 67.5 and 75 
    number of steps is fixed too.
 2. **Write `pwm1` directly** and keep the kernel out of the way.
 
-LordOS does (2), with the kernel as a **backstop**: while `lord-fand` drives the fan it moves the
+MurrayOS does (2), with the kernel as a **backstop**: while `lord-fand` drives the fan it moves the
 four active trips to 78, 80, 82 and 84 °C (the critical 110 °C trip is never touched). Below that
 the kernel's `step_wise` governor leaves `pwm1` alone; if `lord-fand` ever hangs and the board gets
 hot, the kernel still spins the fan up by itself (the firmware throttles at 85 °C). Each tick the
@@ -111,7 +111,7 @@ temperature, so there is no gap. This happens:
 
 - on `SIGTERM`/`SIGINT` (stop, shutdown, package removal);
 - in `lord-fand --restore`, the unit's `ExecStopPost`, which also runs after `SIGKILL` or a crash.
-  Before taking a fan the daemon writes what it is about to change to `/run/lordos/fand.restore`
+  Before taking a fan the daemon writes what it is about to change to `/run/murrayos/fand.restore`
   (`trip <index> <m°C>`, `enable <channel> <value> <device path>`); `--restore` rescans, applies only
   values that match a fan the scan found (range-checked) and deletes the file;
 - at start, if that file exists (a previous run died): restore first, then scan, so the raised
@@ -121,7 +121,7 @@ A motherboard channel gets its original `pwmN_enable` (usually 2 or 5, the chip'
 
 ## Configuration and protocol
 
-`/etc/lordos/fan.json` is written only by `lord-fand` (temporary file, `fsync`, `rename`), and read
+`/etc/murrayos/fan.json` is written only by `lord-fand` (temporary file, `fsync`, `rename`), and read
 only if it is a root-owned regular file nobody else can write. Strict reader (`sec/json.c`):
 unknown keys, wrong types or an invalid curve make it fall back to the defaults.
 
@@ -129,7 +129,7 @@ unknown keys, wrong types or an invalid curve make it fall back to the defaults.
 {"version":1,"profile":"balanced","hyst":3,"custom":[[55,30],[60,55],[65,100]],"force":"off","forceUntil":0}
 ```
 
-`/run/lordos/fand.sock` (0666), one line per connection, at most 255 bytes, printable ASCII:
+`/run/murrayos/fand.sock` (0666), one line per connection, at most 255 bytes, printable ASCII:
 
 | Request | Who | Answer |
 |---|---|---|
@@ -162,7 +162,7 @@ only inside `lord-fand`, never in `lord-server`, and only `amdgpu`.
   give the range (0–255 otherwise). Clients name the card by its index in that scan, never a path or a raw PWM value.
 - **By hand:** `GPUFAN <n> <pct>` from an administrator: the percentage is clamped to **30–100 %** (`fan_gpu_pct`), and
   refused while the card is at 85 °C or more. Before the first write, `pwm1_enable` and `pwm1` go into
-  `/run/lordos/fand.restore` (`gpufan <enable> <pwm> <device>`), then `pwm1_enable=1` and the duty. The curve's own
+  `/run/murrayos/fand.restore` (`gpufan <enable> <pwm> <device>`), then `pwm1_enable=1` and the duty. The curve's own
   notes stay in the same file while it drives the case fans.
 - **Back to automatic** (`pwm1_enable=2`, the card's own fan table) when asked (`GPUFAN <n> auto`), and by itself:
   above **85 °C** on any of the card's sensors (edge, junction, memory), after **3 ticks** in a row (6 s) that couldn't
@@ -192,20 +192,20 @@ no controllable fans
 
 ## The service
 
-`lord-fand.service` starts early (`sysinit.target`, before `lordos.service`), `Restart=always`,
+`lord-fand.service` starts early (`sysinit.target`, before `murrayos.service`), `Restart=always`,
 and is enabled by the package's `postinst` (also in the ISO and Raspberry Pi image chroots). It is
 hardened like `lord-netperm.service`, and more:
 
 - no capabilities at all (`CapabilityBoundingSet=` empty: root owns the sysfs files it writes);
 - `RestrictAddressFamilies=AF_UNIX`, `PrivateNetwork=yes`, `IPAddressDeny=any`;
-- `ProtectSystem=strict` with only `/etc/lordos`, `/run/lordos`, `/var/log/lordos` (since 0.8.8.8,
-  `LogsDirectory=lordos`, mode 0755), `/sys/devices/platform`, `/sys/devices/virtual/thermal` and
+- `ProtectSystem=strict` with only `/etc/murrayos`, `/run/murrayos`, `/var/log/murrayos` (since 0.8.8.8,
+  `LogsDirectory=murrayos`, mode 0755), `/sys/devices/platform`, `/sys/devices/virtual/thermal` and
   `/sys/devices/pci0000:00` writable; `ProtectHome=yes`,
   `PrivateDevices=yes` (it uses no device node);
 - `SystemCallFilter=@system-service` minus `@privileged @resources @mount @clock @debug @module
   @reboot @swap @raw-io`, `MemoryDenyWriteExecute`, `NoNewPrivileges`.
 
-It logs to `/var/log/lordos/lord-fand.log` (root's, 0640; rotated daily by `/etc/logrotate.d/lordos`,
+It logs to `/var/log/murrayos/lord-fand.log` (root's, 0640; rotated daily by `/etc/logrotate.d/murrayos`,
 7 compressed copies) and still sends the same lines to the journal (`docs/SYSTEM.md`, "Log files").
 
 It executes nothing and links only libc. Cost: one sysfs read and at most one write every 2 s; 0.0 %
@@ -266,7 +266,7 @@ into a scratch folder and read; **none of them was executed**.
   down, raises any duty below 25 % to 25 %, kicks the fan at 100 % first, and its default curve is
   55 °C → 30 %, 60 °C → 55 %, 65 °C → 100 % (our Balanced). The power button reaches the board as
   pulses on GPIO 4 (20–30 ms = reboot, 40–50 ms = shut down), read with libgpiod, and the IR receiver
-  uses `dtoverlay=gpio-ir,gpio_pin=23` with LIRC. LordOS implements none of this because the V5 has
+  uses `dtoverlay=gpio-ir,gpio_pin=23` with LIRC. MurrayOS implements none of this because the V5 has
   none of it, and blindly writing to address 0x1a could hit an audio codec on another board.
 - **Its board's extras:** an HDMI-USB2-audio board adds two front USB 2.0 ports (an FE1.1s hub) and
   a microphone and headphone DAC (HS100B, USB audio). Both sit on the Raspberry Pi 5's USB-C
@@ -276,18 +276,18 @@ into a scratch folder and read; **none of them was executed**.
 
 **Detection.** The case has no EEPROM or I2C device, and its USB hub and DAC only appear after the USB-C controller is a host. So on a Raspberry Pi 5 with no case chosen, once, the Store's suggestions run the admin action `rpi-case-detect`: it loads the `dwc2` overlay until the next restart, writes nothing to the boot partition, and looks on that controller for the hub 1a86:8091 and the audio chip 0d8c:0014, as read on one Argon ONE V5. Found, the overlay stays, so the ports and sound work at once, and a card offers keeping them on. Not found, it is removed. A later unit with other chips isn't found, and is still chosen by hand. Settings → Cooling on a
 Raspberry Pi 5 shows **Case: None or another case / Argon ONE V5 case**; choosing the Argon runs
-the admin action `rpi-case argon-one-v5`, which writes `/boot/firmware/lordos-case.txt` (fixed
+the admin action `rpi-case argon-one-v5`, which writes `/boot/firmware/murrayos-case.txt` (fixed
 text, included at the end of `config.txt` by the image) and takes effect after a restart. Any other
 case gets nothing Argon-specific. The illustration shows the Argon only after it is chosen.
 
-| The vendor script | LordOS |
+| The vendor script | MurrayOS |
 |---|---|
 | Fan daemon (Python, I2C or GPIO) | `lord-fand` (C, root, hardened); the V5's fan is on the fan header |
-| Fan curve config `/etc/argononed.conf` | Settings → Cooling, `/etc/lordos/fan.json` |
-| `dtoverlay=dwc2,dr_mode=host` (front USB, audio) | `rpi-case argon-one-v5` → `lordos-case.txt` |
-| `dtparam=nvme`, `pciex1_gen=3` | already in the LordOS image's `config.txt` |
+| Fan curve config `/etc/argononed.conf` | Settings → Cooling, `/etc/murrayos/fan.json` |
+| `dtoverlay=dwc2,dr_mode=host` (front USB, audio) | `rpi-case argon-one-v5` → `murrayos-case.txt` |
+| `dtparam=nvme`, `pciex1_gen=3` | already in the MurrayOS image's `config.txt` |
 | `usb_max_current_enable=1` | **not set**: it lets the board draw 1.6 A for USB, which is only safe with a 5 A supply; documented here instead |
-| `PSU_MAX_CURRENT=5000` in the bootloader EEPROM | **not done**: LordOS does not change the bootloader configuration (Settings → Board firmware, 0.8.4.1, only applies Raspberry Pi's bootloader updates, never `rpi-eeprom-config`) |
+| `PSU_MAX_CURRENT=5000` in the bootloader EEPROM | **not done**: MurrayOS does not change the bootloader configuration (Settings → Board firmware, 0.8.4.1, only applies Raspberry Pi's bootloader updates, never `rpi-eeprom-config`) |
 | Power button daemon (GPIO 4 pulses) | not needed on the V5: the Raspberry Pi 5's own power button is handled by systemd-logind (Settings → Energy) |
 | IR remote (LIRC, `gpio-ir` on GPIO 23) | not on the V5 (not in its feature list); left for a case that has it |
 | OLED module, ZigBee module (optional add-ons) | not supported |
@@ -308,7 +308,7 @@ case gets nothing Argon-specific. The illustration shows the Argon only after it
   which uid has a session.
   `build/fan-test mkfake DIR pi5|pc|none` builds a tree for manual runs and screenshots.
 - On the Raspberry Pi 5 in the Argon ONE V5 case (as root from the build folder, temporary config
-  and socket under `/run/lordos-test`): detection; Balanced kept the fan off at 50–53 °C during a
+  and socket under `/run/murrayos-test`): detection; Balanced kept the fan off at 50–53 °C during a
   4-thread `yes` load (the aluminium case is a large heatsink); test curves drove it to 55 % (4 500
   RPM) and full speed (7 400 RPM); `FORCE 30` and `FORCE off`; `PROFILE turbo` and garbage refused;
   `SIGTERM` and `kill -9` + `--restore` gave the trips back (50/60/67.5/75 °C, kernel state 1 at

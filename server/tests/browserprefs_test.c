@@ -1,4 +1,4 @@
-/* browserprefs_test.c — LordOS's initial preferences for the Chromium-based browsers from the Store
+/* browserprefs_test.c — MurrayOS's initial preferences for the Chromium-based browsers from the Store
  * (src/pkg/browserprefs.c): the merge rule over vendor files and the file handling in fixture roots.
  * With --root <dir> it does what lord-browser-prefs (src/pkg/browserprefs_tool.c) does on /, in <dir>, for
  * tests/migration_chromium_family_test.sh. */
@@ -189,7 +189,7 @@ static void test_files(void) {
     CHECK(access(p, F_OK) != 0, "nothing written through the symlink");
 
     /* no temporary files left */
-    snprintf(p, sizeof p, "find %s -name '.*lordos-tmp' | grep -q .", root);
+    snprintf(p, sizeof p, "find %s -name '.*murrayos-tmp' | grep -q .", root);
     CHECK(system(p) != 0, "no temporary files");
     snprintf(p, sizeof p, "rm -rf %s", root);
     if (system(p)) {}

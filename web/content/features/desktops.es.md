@@ -2,7 +2,7 @@
 
 **Workspaces es nuevo en la 0.8.9, publicada el 18 de noviembre de 2026.**
 
-LordOS no tiene un escritorio: tiene cuatro, y elegís vos. **Flow** tiene una barra de menús arriba y un Dock abajo. **Classic** pone todo en una barra de tareas con menú de inicio. **Workspaces** organiza tu trabajo por actividades, con una disposición para cada pantalla y widgets en el escritorio. **Luna** es un homenaje a los escritorios de 2001.
+MurrayOS no tiene un escritorio: tiene cuatro, y elegís vos. **Flow** tiene una barra de menús arriba y un Dock abajo. **Classic** pone todo en una barra de tareas con menú de inicio. **Workspaces** organiza tu trabajo por actividades, con una disposición para cada pantalla y widgets en el escritorio. **Luna** es un homenaje a los escritorios de 2001.
 
 Los cuatro corren sobre el mismo servidor gráfico, el mismo motor de interfaz y las mismas apps. Archivos, Ajustes, Correo, la Terminal y tus apps de Linux son iguales en todos. Lo que cambia es cómo llegás a ellas, y lo podés cambiar cuando quieras, en vivo, sin cerrar sesión.
 
@@ -14,8 +14,8 @@ Los cuatro corren sobre el mismo servidor gráfico, el mismo motor de interfaz y
 - **La barra de menús** tiene los menús de la app, los ítems de estado y el reloj; el **Centro de control** junta red, sonido, brillo, No molestar y el resto.
 - **El lanzador de apps** muestra todas las apps, y la Búsqueda encuentra apps, ajustes y archivos.
 - **Acomodá ventanas** arrastrándolas a los bordes: media pantalla, un cuarto o la pantalla entera (en Flow desde la 0.8.9).
-- **Apps de Linux: una sola barra de menús** (desde la 0.8.9.6.3, en todos los escritorios de LordOS). LibreOffice, GIMP o cualquier otra app de Linux conserva solo sus propios menús: ya no hay una segunda fila de LordOS debajo de la barra de título. Las opciones de la ventana están en su **menú de la ventana**, que se abre desde el ícono de la app en la barra de título, con clic derecho en la barra de título, con **Alt+Espacio** o desde la barra de título propia de la app (una barra de encabezado de GNOME, las pestañas de Chrome); en Flow, el nombre de la app y un solo menú Ventana en la barra de arriba. *Mostrar la fila de menús de LordOS en esta app* trae la fila de vuelta para una app que la necesite.
-- **Siempre encima** en el menú de la ventana deja una ventana sobre las demás mientras escribís en otra (desde la 0.8.9.5, en todos los escritorios de LordOS; las apps X11 también pueden pedirlo).
+- **Apps de Linux: una sola barra de menús** (desde la 0.8.9.6.3, en todos los escritorios de MurrayOS). LibreOffice, GIMP o cualquier otra app de Linux conserva solo sus propios menús: ya no hay una segunda fila de MurrayOS debajo de la barra de título. Las opciones de la ventana están en su **menú de la ventana**, que se abre desde el ícono de la app en la barra de título, con clic derecho en la barra de título, con **Alt+Espacio** o desde la barra de título propia de la app (una barra de encabezado de GNOME, las pestañas de Chrome); en Flow, el nombre de la app y un solo menú Ventana en la barra de arriba. *Mostrar la fila de menús de MurrayOS en esta app* trae la fila de vuelta para una app que la necesite.
+- **Siempre encima** en el menú de la ventana deja una ventana sobre las demás mientras escribís en otra (desde la 0.8.9.5, en todos los escritorios de MurrayOS; las apps X11 también pueden pedirlo).
 - **Escritorios** con una Vista general, desde la 0.8.7, y un selector de apps con ❖Tab.
 
 **Para quién es:** quien quiere ponerse a trabajar sin aprender nada nuevo.
@@ -46,7 +46,7 @@ Los cuatro corren sobre el mismo servidor gráfico, el mismo motor de interfaz y
 - **El Control Atlas**: claro u oscuro, alto contraste, el estilo de efectos (Opaco, Translúcido o Cristal), el color de acento, el fondo, la disposición y tus actividades, en un solo lugar.
 - **Widgets**: 21, en seis grupos, sobre una grilla de cada pantalla. Todos leen de un mismo canal compartido, y solo mientras los ves: un widget detrás de una ventana, en una pantalla apagada o con la sesión bloqueada no lee nada.
 - **Su propio estilo**: un acento rosa y los fondos de Cyberpunk City HD de fábrica, una presentación de fondos opcional y un puntero relleno con tu color de acento.
-- **La barra de cada pantalla (desde la 0.8.9.6)** muestra las ventanas de la actividad en esa pantalla, abiertas y minimizadas, y un clic devuelve una a su lugar. Una ventana que abrís desde una pantalla va a esa pantalla y a esa actividad, en su lugar, aunque mientras tanto hayas cambiado. Chrome, Chromium, Brave y Edge abren en el perfil que usás en esa actividad, y Guardar como de Chrome usa el diálogo de archivos propio de LordOS.
+- **La barra de cada pantalla (desde la 0.8.9.6)** muestra las ventanas de la actividad en esa pantalla, abiertas y minimizadas, y un clic devuelve una a su lugar. Una ventana que abrís desde una pantalla va a esa pantalla y a esa actividad, en su lugar, aunque mientras tanto hayas cambiado. Chrome, Chromium, Brave y Edge abren en el perfil que usás en esa actividad, y Guardar como de Chrome usa el diálogo de archivos propio de MurrayOS.
 
 **Para quién es:** quien trabaja con muchas ventanas, o con dos o tres monitores.
 
@@ -56,19 +56,19 @@ Los cuatro corren sobre el mismo servidor gráfico, el mismo motor de interfaz y
 
 Desde la 0.8.9.6.2: un homenaje a los escritorios de 2001, con arte dibujado por nosotros en ese estilo. Barras de título azules brillantes con la parte de arriba redondeada, un botón de inicio verde en una barra de tareas azul con inicio rápido y un botón por cada ventana, y Archivos como el explorador de esa época: botones grandes de Atrás, Adelante y Subir, una barra de dirección con Ir, y un panel de tareas con "Tareas de archivo y carpeta", "Otros sitios" y "Detalles".
 
-También es el primer escritorio que trae un **paquete de estilo** y **apariencias de apps**: sus propios iconos, punteros blancos, unos sonidos cortos y su propio tipo de letra, y la barra de herramientas, la barra lateral, los elementos y la barra de estado de Archivos dibujados a su manera. Archivos sigue haciendo cada acción él mismo, con sus comprobaciones de siempre. En **Ajustes → Apariencia → De este estilo** podés apagar cada parte, por ejemplo para quedarte con sus marcos y usar los iconos propios de LordOS.
+También es el primer escritorio que trae un **paquete de estilo** y **apariencias de apps**: sus propios iconos, punteros blancos, unos sonidos cortos y su propio tipo de letra, y la barra de herramientas, la barra lateral, los elementos y la barra de estado de Archivos dibujados a su manera. Archivos sigue haciendo cada acción él mismo, con sus comprobaciones de siempre. En **Ajustes → Apariencia → De este estilo** podés apagar cada parte, por ejemplo para quedarte con sus marcos y usar los iconos propios de MurrayOS.
 
 ## Celeste (un estilo de la comunidad desde la 0.8.9.6.3)
 
-*Desde la 0.8.9.6.3.* Celeste lo hizo el usuario de Reddit u/ExcuseOutside4981, inspirado en Caelestia Shell, y lo adaptó nuestro equipo para LordOS; vino con LordOS de la 0.8.9.5 a la 0.8.9.6.2, y por error figuraba como nuestro. Ahora está en [LordOS-themes-community](https://github.com/lordbasex/LordOS-themes-community) con el nombre de su autor, y se instala desde su .zip con **Ajustes → Apariencia → Instalar desde un archivo…** Como estilo de la comunidad corre con una API restringida: muestra Bluetooth, sonido, brillo, batería, lo que suena y tus notificaciones, y sus botones abren Ajustes para cambiarlos; no tiene ícono de Wi-Fi. Si usabas Celeste, la actualización te deja en Flow con tu fondo y el resto de tus ajustes, y una notificación te dice dónde está Celeste.
+*Desde la 0.8.9.6.3.* Celeste lo hizo el usuario de Reddit u/ExcuseOutside4981, inspirado en Caelestia Shell, y lo adaptó nuestro equipo para MurrayOS; vino con MurrayOS de la 0.8.9.5 a la 0.8.9.6.2, y por error figuraba como nuestro. Ahora está en [MurrayOS-themes-community](https://github.com/lordbasex/LordOS-themes-community) con el nombre de su autor, y se instala desde su .zip con **Ajustes → Apariencia → Instalar desde un archivo…** Como estilo de la comunidad corre con una API restringida: muestra Bluetooth, sonido, brillo, batería, lo que suena y tus notificaciones, y sus botones abren Ajustes para cambiarlos; no tiene ícono de Wi-Fi. Si usabas Celeste, la actualización te deja en Flow con tu fondo y el resto de tus ajustes, y una notificación te dice dónde está Celeste.
 
 Dibuja un marco alrededor de cada pantalla con una barra en su lado grueso y cajones que salen de sus bordes: el panel, el lanzador, el menú de sesión y una barra lateral con tus notificaciones, en cinco esquemas de color y cuatro superficies.
 
 ## Nombres propios, y su propio repositorio (desde la 0.8.9.6.2)
 
-Desde la 0.8.9.6.2, los escritorios sacaron "Lord" de sus nombres: Lord Flow, Lord Classic, Lord Workspaces y Lord Celeste ahora son **Flow**, **Classic**, **Workspaces** y **Celeste**, en todos los idiomas. Para vos no cambia nada: LordOS conserva tu elección, porque siempre se guardó con un id que no cambió. Cada escritorio ahora nombra a su autor en Ajustes → Apariencia (los nuestros: Federico Pereira, IPERFEX).
+Desde la 0.8.9.6.2, los escritorios sacaron "Lord" de sus nombres: Lord Flow, Lord Classic, Lord Workspaces y Lord Celeste ahora son **Flow**, **Classic**, **Workspaces** y **Celeste**, en todos los idiomas. Para vos no cambia nada: MurrayOS conserva tu elección, porque siempre se guardó con un id que no cambió. Cada escritorio ahora nombra a su autor en Ajustes → Apariencia (los nuestros: Federico Pereira, IPERFEX).
 
-Los escritorios oficiales (Flow, Classic, Workspaces y Luna) ahora se desarrollan en su propio repositorio, **LordOS-themes-official** (LordOS-themes hasta el 28 de noviembre de 2026), como los fondos de pantalla: una carpeta por escritorio con su código, capturas, un README, su licencia y su procedencia, y un catálogo con el SHA-256 de cada archivo. LordOS se construye desde una copia verificada de una versión fijada, así que compilar LordOS sigue sin necesitar red, y cada archivo tiene que coincidir con el catálogo antes de copiarse. Para hacer el tuyo, empezá con [lordos-theme-kit](https://github.com/lordbasex/lordos-theme-kit).
+Los escritorios oficiales (Flow, Classic, Workspaces y Luna) ahora se desarrollan en su propio repositorio, **MurrayOS-themes-official** (MurrayOS-themes hasta el 28 de noviembre de 2026), como los fondos de pantalla: una carpeta por escritorio con su código, capturas, un README, su licencia y su procedencia, y un catálogo con el SHA-256 de cada archivo. MurrayOS se construye desde una copia verificada de una versión fijada, así que compilar MurrayOS sigue sin necesitar red, y cada archivo tiene que coincidir con el catálogo antes de copiarse. Para hacer el tuyo, empezá con [murrayos-theme-kit](https://github.com/lordbasex/lordos-theme-kit).
 
 ## Cómo cambiar
 
@@ -78,21 +78,21 @@ Algunas cosas son de cada escritorio. Workspaces arranca con un acento rosa; Flo
 
 ## El primer inicio
 
-En una instalación nueva, la primera vez que entra una cuenta nueva, LordOS te pregunta qué escritorio querés:
+En una instalación nueva, la primera vez que entra una cuenta nueva, MurrayOS te pregunta qué escritorio querés:
 
 1. **Elegí tu escritorio.** Tres tarjetas iguales, cada una con una imagen real. Aparecen en un orden al azar cada vez, ninguna viene elegida y ninguna está marcada como recomendada.
 2. **Miralo en vivo.** El escritorio que elegiste se aplica de verdad. Un recuadro chico te deja cambiar entre los tres, en vivo, hasta que uno te cierre.
 3. **Cambialo cuando quieras.** Una imagen de Ajustes → Apariencia te muestra dónde cambiarlo después.
 
-Nunca aparece en el sistema live, en la pantalla de inicio de sesión ni a quien ya usó LordOS.
+Nunca aparece en el sistema live, en la pantalla de inicio de sesión ni a quien ya usó MurrayOS.
 
 ## Por qué podemos tener muchos
 
-En LordOS, un escritorio es un tema sobre un motor. El servidor gráfico, el compositor y el motor de interfaz son de LordOS, escritos para él, y un tema es todo el escritorio encima: las barras, los paneles, los menús y cada marco de ventana, escritos en React y dibujados por ese motor. Por eso Workspaces no necesitó un fork del sistema, un toolkit nuevo ni una cadena de plugins, y por eso se cambia en vivo.
+En MurrayOS, un escritorio es un tema sobre un motor. El servidor gráfico, el compositor y el motor de interfaz son de MurrayOS, escritos para él, y un tema es todo el escritorio encima: las barras, los paneles, los menús y cada marco de ventana, escritos en React y dibujados por ese motor. Por eso Workspaces no necesitó un fork del sistema, un toolkit nuevo ni una cadena de plugins, y por eso se cambia en vivo.
 
 En otros escritorios, como GNOME o KDE, un escritorio que funcione como Workspaces significaría apilar extensiones: una para acomodar ventanas en mosaico, otra para espacios de trabajo por monitor, una tercera para una barra de tareas en cada pantalla, cada una con su propio calendario de versiones. Acá es el escritorio mismo.
 
-Por eso también van a venir más. Si tenés una idea para el próximo, [contanos en GitHub](https://github.com/lordbasex/LordOS/issues/new?template=feature_request.yml).
+Por eso también van a venir más. Si tenés una idea para el próximo, [contanos en GitHub](https://github.com/jraebrown/MurrayOS/issues/new?template=feature_request.yml).
 
 ## Límites honestos
 
@@ -100,5 +100,5 @@ Por eso también van a venir más. Si tenés una idea para el próximo, [contano
 - **Todavía no está en Workspaces:** miniaturas en vivo de las actividades ocultas (la Vista general muestra marcos con el ícono de cada app), vidrio esmerilado real sobre apps de Linux por GPU, y una actividad distinta en cada monitor.
 - **La presentación de fondos** se comprobó solo en pantallas de prueba, no en monitores reales ni por GPU.
 - **El selector del primer inicio** tiene pruebas automáticas en los tres escritorios, pero todavía no se vio en un primer inicio real.
-- **Un tema que hagas vos** por ahora solo corre en una versión de desarrollo de LordOS: una versión publicada solo carga código que está en el manifiesto firmado de LordOS.
+- **Un tema que hagas vos** por ahora solo corre en una versión de desarrollo de MurrayOS: una versión publicada solo carga código que está en el manifiesto firmado de MurrayOS.
 - **Luna** y las apariencias de apps se comprobaron con pruebas automáticas y capturas sin pantalla, en claro y oscuro; todavía no en una sesión real. Todas las apps nativas que corren en el proceso del escritorio admiten apariencias; Mail y Calendario, que corren como procesos aislados, solo toman los colores.

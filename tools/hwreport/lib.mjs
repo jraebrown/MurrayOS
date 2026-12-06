@@ -17,7 +17,7 @@ export const MAX_BYTES = 512 * 1024;
 export const MAX_DEPTH = 12;
 export const MAX_NODES = 40000;
 export const MAX_ATTACHMENTS = 3;
-export const MARKER = '<!-- lordos-hwreport-check -->';
+export const MARKER = '<!-- murrayos-hwreport-check -->';
 
 // ---- the attachment ----
 
@@ -37,13 +37,13 @@ export function findAttachments(body, repo) {
   return out.sort((a, b) => (a.endsWith('.json') ? 0 : 1) - (b.endsWith('.json') ? 0 : 1));
 }
 
-// The version the issue form's "LordOS version" field holds (.github/ISSUE_TEMPLATE/hardware-report.yml), or '':
+// The version the issue form's "MurrayOS version" field holds (.github/ISSUE_TEMPLATE/hardware-report.yml), or '':
 // the first line under its heading, when it starts like a version. System Information fills it in with the version
 // it runs; a file attached from an older report then says another one (issue #224: the form 0.8.9.4, the file a
 // 0.8.8.9 report). Only compared with the file's version, never shown as it is.
 export function formVersion(body) {
   const lines = String(body || '').slice(0, 65536).split(/\r?\n/);
-  const at = lines.findIndex((l) => /^###\s+LordOS version\s*$/.test(l));
+  const at = lines.findIndex((l) => /^###\s+MurrayOS version\s*$/.test(l));
   if (at < 0) return '';
   for (const l of lines.slice(at + 1, at + 6)) {
     const t = l.trim();
@@ -56,10 +56,10 @@ export function formVersion(body) {
 }
 
 // The report a System Information page carries (apps/sysinfo/share.js embedReport): the text of its one
-// <script type="application/json" id="lordos-hwreport"> block, or null. The JSON is then checked like any attached one.
+// <script type="application/json" id="murrayos-hwreport"> block, or null. The JSON is then checked like any attached one.
 export function embeddedReport(html) {
   const s = String(html || '');
-  const open = '<script type="application/json" id="lordos-hwreport">';
+  const open = '<script type="application/json" id="murrayos-hwreport">';
   const a = s.indexOf(open);
   if (a < 0 || s.indexOf(open, a + 1) >= 0) return null;          // none, or more than one: not System Information's page
   const b = s.indexOf('</script>', a + open.length);
@@ -151,7 +151,7 @@ const PRIVATE = [
   ['ipv6', /\b(?:[0-9a-f]{1,4}:){4,7}[0-9a-f]{1,4}\b/i],
 ];
 const IPV4 = /\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b/;
-const VERSION_KEYS = new Set(['lordos', 'version', 'kernel', 'osVersion', 'biosVersion', 'biosDate', 'microcode']);
+const VERSION_KEYS = new Set(['murrayos', 'version', 'kernel', 'osVersion', 'biosVersion', 'biosDate', 'microcode']);
 export function privacyScan(v) {
   const found = [];
   (function walk(x, key, path) {
@@ -181,16 +181,16 @@ export function plausibility(rep, { today = new Date().toISOString().slice(0, 10
   const kb = s.memory && s.memory.totalKB;
   if (kb != null && (kb < 256 * 1024 || kb > 64 * 1024 * 1024 * 1024)) flag('memory-size', kb);
   if (rep.createdAt > today) flag('date-future', rep.createdAt);
-  if (s.software && s.software.lordos && !sameVersion(s.software.lordos, rep.lordos)) flag('version-mismatch', `${s.software.lordos} / ${rep.lordos}`);
+  if (s.software && s.software.murrayos && !sameVersion(s.software.murrayos, rep.murrayos)) flag('version-mismatch', `${s.software.murrayos} / ${rep.murrayos}`);
   // the issue's form names another version than the file: an older report attached again (issue #224)
-  if (form && !sameVersion(form, rep.lordos)) flags.push({ id: 'form-version', detail: `form ${form} / file ${rep.lordos}`, form, file: String(rep.lordos || '') });
+  if (form && !sameVersion(form, rep.murrayos)) flags.push({ id: 'form-version', detail: `form ${form} / file ${rep.murrayos}`, form, file: String(rep.murrayos || '') });
   // the boot medium (0.8.7): a copy to memory only exists in a live session, a link speed only for USB
   const boot = bootInfo(rep);
   if (boot.toRam && rep.live !== true) flag('boot-mismatch', 'toram, installed');
   if (boot.mbps && boot.medium !== 'usb') flag('boot-mismatch', `${boot.mbps} Mbps, ${boot.medium || 'unknown'}`);
   for (const [which, b] of [['bench', rep.bench], ['desktop', rep.desktop]]) {
     if (!b) continue;
-    if (b.lordos && !sameVersion(b.lordos, rep.lordos)) flag('bench-version', `${which}: ${b.lordos}`);
+    if (b.murrayos && !sameVersion(b.murrayos, rep.murrayos)) flag('bench-version', `${which}: ${b.murrayos}`);
     if (b.live === true && rep.live !== true) flag('live-mismatch', which);
     if (b.arch && s.cpu && s.cpu.arch && b.arch !== s.cpu.arch) flag('arch-mismatch', `${which}: ${b.arch} / ${s.cpu.arch}`);
     if (b.cpus && threads && b.cpus !== threads) flag('cpu-mismatch', `${which}: ${b.cpus} / ${threads}`);
@@ -263,7 +263,7 @@ function summaryOf(rep) {
   const s = rep.system || {};
   const g = mainGpu(s);
   return {
-    machine: machineLabel(rep), kind: reportKind(rep), lordos: rep.lordos, live: rep.live, boot: bootInfo(rep).medium,
+    machine: machineLabel(rep), kind: reportKind(rep), murrayos: rep.murrayos, live: rep.live, boot: bootInfo(rep).medium,
     cpu: (s.cpu && s.cpu.model) || '', threads: (s.cpu && s.cpu.threads) || 0,
     gpu: g ? `${[g.vendor, g.device].filter(Boolean).join(' ')}${g.driver ? ` (${g.driver})` : ''}` : '',
     compat: (rep.compatibility || []).filter((c) => c.state !== 'absent').map((c) => `${c.id}: ${c.state}`),
@@ -285,17 +285,17 @@ const STATUS_TEXT = {
   valid: '✅ **The report is valid.** Thanks! A maintainer will review it and add it to the tested-hardware catalogue.',
   check: '🔎 **The report is valid, but some numbers look unusual for this hardware.** A maintainer will look at them before it is added to the catalogue.',
   invalid: '❌ **The report could not be accepted as it is.** Please create it again with System Information → Report → Share on GitHub, and attach the `.json` file it saved, unchanged.',
-  missing: '📎 **No report file was found.** Please attach the `lordos-hwreport-….json` file that System Information saved (drag it into the “Report file” box when you edit the issue).',
+  missing: '📎 **No report file was found.** Please attach the `murrayos-hwreport-….json` file that System Information saved (drag it into the “Report file” box when you edit the issue).',
 };
 
 export function commentBody(result, { fileName = '' } = {}) {
-  const L = [MARKER, '### LordOS hardware report check', '', STATUS_TEXT[result.status] || STATUS_TEXT.invalid, ''];
+  const L = [MARKER, '### MurrayOS hardware report check', '', STATUS_TEXT[result.status] || STATUS_TEXT.invalid, ''];
   if (fileName) L.push(`File: ${code(fileName)}`, '');
   if (result.summary) {
     const s = result.summary;
     L.push('| | |', '|---|---|',
       `| Machine | ${code(s.machine)} (${code(s.kind)}) |`,
-      `| LordOS | ${code(s.lordos)}${s.live ? ' — live session' : ''}${s.boot ? ` — started from ${code(s.boot)}` : ''} |`,
+      `| MurrayOS | ${code(s.murrayos)}${s.live ? ' — live session' : ''}${s.boot ? ` — started from ${code(s.boot)}` : ''} |`,
       `| CPU | ${code(s.cpu)}${s.threads ? ` — ${s.threads} threads` : ''} |`,
       `| GPU | ${code(s.gpu)} |`,
       `| Compatibility | ${s.compat.length ? s.compat.slice(0, 12).map(code).join(' ') : '—'} |`,
@@ -314,7 +314,7 @@ export function commentBody(result, { fileName = '' } = {}) {
   }
   const form = (result.flags || []).find((f) => f.id === 'form-version');
   if (form) {
-    L.push(`**The form says LordOS ${code(form.form)}, but the attached file was made on ${code(form.file)}.** It may be an older report. If you made a new one on ${code(form.form)}, attach the new \`.json\` file (its name carries the day it was made); otherwise a maintainer will file this one under ${code(form.file)}.`, '');
+    L.push(`**The form says MurrayOS ${code(form.form)}, but the attached file was made on ${code(form.file)}.** It may be an older report. If you made a new one on ${code(form.form)}, attach the new \`.json\` file (its name carries the day it was made); otherwise a maintainer will file this one under ${code(form.file)}.`, '');
   }
   if (result.flags && result.flags.length) {
     L.push('**Numbers to look at:**', '');

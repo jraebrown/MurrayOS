@@ -145,8 +145,8 @@ export function duplicate(d, list, copyName) {
 // what the remote side receives from the pointer: the left and right buttons swapped if asked (bit 1 left, 4 right)
 export const swapButtons = (b, on) => (!on ? b : (b & ~5) | ((b & 1) << 2) | ((b & 4) >> 2));
 
-// ~/.local/share/lordos/remote-desk/thumbs/<id>.png, with its version so a new picture is loaded again (ui/image.c)
-export const thumbPath = (home, d) => (d.shot && idOk(d.id) ? `${home}/.local/share/lordos/remote-desk/thumbs/${d.id}.png#${d.shot}` : '');
+// ~/.local/share/murrayos/remote-desk/thumbs/<id>.png, with its version so a new picture is loaded again (ui/image.c)
+export const thumbPath = (home, d) => (d.shot && idOk(d.id) ? `${home}/.local/share/murrayos/remote-desk/thumbs/${d.id}.png#${d.shot}` : '');
 
 // ---- .rdp files (the connection files remote desktop clients exchange): "key:type:value" lines ----
 // bytes → text: these files are often UTF-16 with a byte order mark

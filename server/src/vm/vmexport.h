@@ -1,5 +1,5 @@
 /* vmexport.h — Export and its import check (docs/VIRTUALIZATION.md 3.6, "Moving a machine", and 6.4): the manifest of
- * a `.lordvm` copy, the OVF descriptor and `.mf` of an OVA, and the tar writer that packs the OVA. libc and LordOS's
+ * a `.lordvm` copy, the OVF descriptor and `.mf` of an OVA, and the tar writer that packs the OVA. libc and MurrayOS's
  * own SHA-256 (pkg/crypto.c) and JSON reader (sec/json.c) only.
  *
  * A `.lordvm` copy holds the machine's files plus manifest.json: the SHA-256 and size of every other file. An import

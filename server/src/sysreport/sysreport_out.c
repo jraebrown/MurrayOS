@@ -178,7 +178,7 @@ char *sysreport_json(const SysReport *r) {
     const SrSoftware *s = &r->sw;
     jkey(&b, &f, "software"); hb_printf(&b, "{"); g = 1;
     js(&b, &g, "os", s->os); js(&b, &g, "osId", s->os_id); js(&b, &g, "osVersion", s->os_version);
-    js(&b, &g, "kernel", s->kernel); js(&b, &g, "lordos", s->lordos); js(&b, &g, "lsm", s->lsm);
+    js(&b, &g, "kernel", s->kernel); js(&b, &g, "murrayos", s->murrayos); js(&b, &g, "lsm", s->lsm);
     jn(&b, &g, "landlockAbi", s->landlock_abi, -1); jb(&b, &g, "bpfLsm", s->bpf_lsm); jb(&b, &g, "cgroup2", s->cgroup2);
     jb(&b, &g, "live", s->live);
     js(&b, &g, "bootMedium", s->boot_medium); jn(&b, &g, "bootLinkMbps", s->boot_link_mbps, -1);
@@ -231,7 +231,7 @@ char *sysreport_markdown(const SysReport *r) {
     char t[256], u[64];
     const SrMachine *m = &r->machine;
     hb_printf(&b, "# System report\n\n");
-    hb_printf(&b, "Made on %s by LordOS's System Information (schema %d). It lists the hardware and what the system made of it; it holds no serial numbers, addresses, host or user names.\n\n", r->date, r->schema);
+    hb_printf(&b, "Made on %s by MurrayOS's System Information (schema %d). It lists the hardware and what the system made of it; it holds no serial numbers, addresses, host or user names.\n\n", r->date, r->schema);
 
     hb_printf(&b, "## Overview\n\n| | |\n|---|---|\n");
     two(t, sizeof t, m->vendor, m->product);
@@ -246,7 +246,7 @@ char *sysreport_markdown(const SysReport *r) {
     hb_printf(&b, "| Secure Boot |"); cell(&b, m->secure_boot < 0 ? "" : m->secure_boot ? "on" : "off"); hb_printf(&b, "\n");
     hb_printf(&b, "| System |"); cell(&b, r->sw.os); hb_printf(&b, "\n");
     hb_printf(&b, "| Kernel |"); cell(&b, r->sw.kernel); hb_printf(&b, "\n");
-    hb_printf(&b, "| LordOS |"); cell(&b, r->sw.lordos); hb_printf(&b, "\n");
+    hb_printf(&b, "| MurrayOS |"); cell(&b, r->sw.murrayos); hb_printf(&b, "\n");
     if (r->sw.live || r->sw.boot_medium[0]) {
         static const char *const media[][2] = {
             { "internal", "an internal disk" }, { "usb", "a USB drive" }, { "sd", "an SD card" },
@@ -402,7 +402,7 @@ char *sysreport_markdown(const SysReport *r) {
     }
 
     const SrSoftware *s = &r->sw;
-    hb_printf(&b, "## Kernel features LordOS uses\n\n| | |\n|---|---|\n");
+    hb_printf(&b, "## Kernel features MurrayOS uses\n\n| | |\n|---|---|\n");
     hb_printf(&b, "| Security modules |"); cell(&b, s->lsm); hb_printf(&b, "\n");
     if (s->landlock_abi >= 0) { snprintf(t, sizeof t, "%d", s->landlock_abi); hb_printf(&b, "| Landlock ABI |"); cell(&b, s->landlock_abi ? t : "unavailable"); hb_printf(&b, "\n"); }
     hb_printf(&b, "| cgroup v2 |"); cell(&b, s->cgroup2 ? "yes" : "no"); hb_printf(&b, "\n");

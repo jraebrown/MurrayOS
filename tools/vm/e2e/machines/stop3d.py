@@ -4,7 +4,7 @@
 # (private namespaces, like boot-matrix.py). Then, with lord-vm's own reading of each end (run.json's reason):
 #   1. no guest tools: the guest powers itself off after 30 s of running   → stopped, qemu-3d-stop (or guest-shutdown
 #                                                                             when QEMU didn't abort)
-#   2. this build's lordos-guest and its systemd-shutdown hook installed:
+#   2. this build's murrayos-guest and its systemd-shutdown hook installed:
 #      a restart after 30 s                                                 → stopped, reset
 #      a power-off after 30 s                                               → stopped, guest-shutdown
 # Test only: nothing here ships.   python3 -I tools/vm/e2e/machines/stop3d.py [--render-node /dev/dri/renderDN]
@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mh  # noqa: E402
 from targets import Lib  # noqa: E402
 
-AGENT = os.path.join(mh.BUILD, "lordos-guest")
+AGENT = os.path.join(mh.BUILD, "murrayos-guest")
 
 
 def end_of(L, M, timeout=120):
@@ -79,19 +79,19 @@ def main():
             print("   | " + l)
         r.t("1. no tools: stopped, qemu-3d-stop or guest-shutdown (%s)" % st.get("reason"),
             st.get("state") == "stopped" and st.get("reason") in ("qemu-3d-stop", "guest-shutdown"))
-        # 2. this build's lordos-guest and its hook
+        # 2. this build's murrayos-guest and its hook
         L.boot(M, "--render-node", node)
         con = L.console(M)
         b64 = base64.b64encode(open(AGENT, "rb").read()).decode()
         con.run("rm -f /tmp/lg.b64", 10)
         for i in range(0, len(b64), 3000):
             con.run("printf %%s '%s' >> /tmp/lg.b64" % b64[i:i + 3000], 20)
-        o, _ = con.run("base64 -d /tmp/lg.b64 > /usr/local/bin/lordos-guest && chmod 755 /usr/local/bin/lordos-guest && "
+        o, _ = con.run("base64 -d /tmp/lg.b64 > /usr/local/bin/murrayos-guest && chmod 755 /usr/local/bin/murrayos-guest && "
                        "install -d -m 755 /usr/lib/systemd/system-shutdown && printf '%s\\n' '#!/bin/sh' "
-                       "'exec /usr/local/bin/lordos-guest --stopping \"$1\"' > /usr/lib/systemd/system-shutdown/lordos-guest-local && "
-                       "chmod 755 /usr/lib/systemd/system-shutdown/lordos-guest-local && sha256sum /usr/local/bin/lordos-guest", 60)
+                       "'exec /usr/local/bin/murrayos-guest --stopping \"$1\"' > /usr/lib/systemd/system-shutdown/murrayos-guest-local && "
+                       "chmod 755 /usr/lib/systemd/system-shutdown/murrayos-guest-local && sha256sum /usr/local/bin/murrayos-guest", 60)
         import hashlib
-        r.t("lordos-guest and its hook are in the guest", hashlib.sha256(open(AGENT, "rb").read()).hexdigest() in o)
+        r.t("murrayos-guest and its hook are in the guest", hashlib.sha256(open(AGENT, "rb").read()).hexdigest() in o)
         time.sleep(35)
         con.run("systemctl reboot", 5)
         con.close()

@@ -1,21 +1,21 @@
 #!/bin/sh
-# build-wpewebkit.sh — LordOS's backport of Debian's WPE WebKit to Debian 13 (trixie), with WPEPlatform on
+# build-wpewebkit.sh — MurrayOS's backport of Debian's WPE WebKit to Debian 13 (trixie), with WPEPlatform on
 # (docs/WPEWEBKIT.md). Redo it for every WebKit Security Advisory (WSA) and Debian security update.
 #
-#   tools/pkg/build-wpewebkit.sh <debian-version> [lordos-revision]
-#   tools/pkg/build-wpewebkit.sh 2.54.3-1          ->  wpewebkit 2.54.3-1~lordos13+1
+#   tools/pkg/build-wpewebkit.sh <debian-version> [murrayos-revision]
+#   tools/pkg/build-wpewebkit.sh 2.54.3-1          ->  wpewebkit 2.54.3-1~murrayos13+1
 #
 # 1. fetch    Debian's source package (.dsc, .orig.tar.xz and its .asc, .debian.tar.xz) from deb.debian.org's pool,
 #             or from snapshot.debian.org once the pool has moved on, and wpewebkit.org's signature of the tarball
 # 2. build    in a clean trixie chroot (mmdebstrap --variant=buildd): dscverify against debian-keyring (the
 #             uploader's signature and every checksum), the upstream signature against the pinned WebKit release
-#             keys, LordOS's changes (tools/pkg/wpewebkit-chroot.sh, backport()), the build dependencies from trixie
+#             keys, MurrayOS's changes (tools/pkg/wpewebkit-chroot.sh, backport()), the build dependencies from trixie
 #             only, dpkg-buildpackage -sa (source package + every binary package), lintian
 # 3. test     in a second clean trixie chroot: install the .debs, pkg-config of wpe-webkit-2.0, wpe-platform-2.0 (+ drm,
 #             headless, wayland), wpe-1.0 and wpebackend-fdo-1.0, SONAME and exported symbols against trixie's 2.48,
 #             the copyright files, and a WPEPlatform headless program that renders a page into a buffer
 #
-# Output: $LORDOS_WPE_WORK/<version>/out/ (default /var/tmp/lordos-wpewebkit): the .debs, the source package (.dsc,
+# Output: $MURRAYOS_WPE_WORK/<version>/out/ (default /var/tmp/murrayos-wpewebkit): the .debs, the source package (.dsc,
 # .orig.tar.xz, .orig.tar.xz.asc, .debian.tar.xz — publish it next to the binaries, LGPL-2.1+), .changes, .buildinfo,
 # build-time.txt, lintian.txt, lintian-summary.txt; out/test/ has the test report and the rendered frame.
 # Nothing is signed or published here: the maintainer adds the packages with tools/release/apt-repo.sh.
@@ -34,7 +34,7 @@
 # ARCH=amd64|arm64 (default: this machine's). Another architecture than the machine's runs under qemu-user (its binfmt
 # handler must be registered with the F flag, as Debian's qemu-user-static does): slow, but the same chroots, checks and
 # tests (docs/WPEWEBKIT.md "arm64").
-# EXTRA_DEBS=<folder> (since +4): LordOS's own packages the build needs that trixie lacks (librice0 and librice-dev,
+# EXTRA_DEBS=<folder> (since +4): MurrayOS's own packages the build needs that trixie lacks (librice0 and librice-dev,
 # tools/pkg/build-librice.sh), installed in the build chroot before the build dependencies and in the test chroot with
 # the new packages; never anything else (the folder's *.deb only, no -dbgsym).
 # WEBRTC_BACKEND=gstreamer|libwebrtc (default gstreamer; libwebrtc since +5, maintainer's decision of 2026-11-26):
@@ -42,27 +42,27 @@
 # release tarball leaves out) added as the source package's libwebrtc component, wpewebkit_<upstream>.orig-libwebrtc.tar.xz,
 # made from WebKit's git by tools/pkg/wpewebkit-libwebrtc-source.sh and pinned in tools/pkg/wpewebkit-libwebrtc.sums;
 # the packaging changes are tools/pkg/wpewebkit-libwebrtc/. No EXTRA_DEBS (no librice).
-# LORDOS_SRC=<LordOS tree> (default: the tree this script is in) adds lord-web to the test: built on both of its view
-# backends (WPEPlatform and legacy) against the new packages, then its web-backend-test and probe test; LORDOS_SRC=none
+# MURRAYOS_SRC=<MurrayOS tree> (default: the tree this script is in) adds lord-web to the test: built on both of its view
+# backends (WPEPlatform and legacy) against the new packages, then its web-backend-test and probe test; MURRAYOS_SRC=none
 # skips it.
 set -eu
 
-DVER=${1:?usage: build-wpewebkit.sh <debian-version, e.g. 2.54.3-1> [lordos-revision]}
+DVER=${1:?usage: build-wpewebkit.sh <debian-version, e.g. 2.54.3-1> [murrayos-revision]}
 REV=${2:-1}
 case "$DVER" in *[!0-9.a-z+~-]*|*-*-*|[!0-9]*) echo "build-wpewebkit.sh: bad Debian version $DVER" >&2; exit 1 ;; esac
 case "$DVER" in *-*) ;; *) echo "build-wpewebkit.sh: $DVER has no Debian revision (2.54.3-1)" >&2; exit 1 ;; esac
 # a number, or number.number for a revision between two others (4.1 sorts after +4 and before +5)
-case "$REV" in *[!0-9.]*|''|.*|*.|*.*.*) echo "build-wpewebkit.sh: the LordOS revision is a number (or n.m)" >&2; exit 1 ;; esac
+case "$REV" in *[!0-9.]*|''|.*|*.|*.*.*) echo "build-wpewebkit.sh: the MurrayOS revision is a number (or n.m)" >&2; exit 1 ;; esac
 UP=${DVER%-*}
-NEWVER="$DVER~lordos13+$REV"
+NEWVER="$DVER~murrayos13+$REV"
 HERE=$(cd "$(dirname "$0")" && pwd)
 ARCH=${ARCH:-$(dpkg --print-architecture)}
 case "$ARCH" in amd64|arm64) ;; *) echo "build-wpewebkit.sh: ARCH is amd64 or arm64, not $ARCH" >&2; exit 1 ;; esac
-WORK=${LORDOS_WPE_WORK:-/var/tmp/lordos-wpewebkit}/$NEWVER/$ARCH
+WORK=${MURRAYOS_WPE_WORK:-/var/tmp/murrayos-wpewebkit}/$NEWVER/$ARCH
 MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
 SECURITY=${DEBIAN_SECURITY:-http://security.debian.org/debian-security}
 SUITE=trixie
-# both chroots read trixie with its point-release updates and its security archive, like an installed LordOS
+# both chroots read trixie with its point-release updates and its security archive, like an installed MurrayOS
 SOURCES1="deb $MIRROR $SUITE main"
 SOURCES2="deb $MIRROR $SUITE-updates main"
 SOURCES3="deb $SECURITY $SUITE-security main"
@@ -80,8 +80,8 @@ if [ "$ARCH" != "$(dpkg --print-architecture)" ]; then
         die "building $ARCH here needs qemu-user's binfmt handler for $q with the F flag (apt-get install qemu-user-static)"
 fi
 EMULATED=; [ "$ARCH" = "$(dpkg --print-architecture)" ] || EMULATED=1
-LORDOS_SRC=${LORDOS_SRC:-$(cd "$HERE/../.." && pwd)}
-[ "$LORDOS_SRC" = none ] || [ -f "$LORDOS_SRC/server/mk/web.mk" ] || die "LORDOS_SRC=$LORDOS_SRC is not a LordOS tree (or say none)"
+MURRAYOS_SRC=${MURRAYOS_SRC:-$(cd "$HERE/../.." && pwd)}
+[ "$MURRAYOS_SRC" = none ] || [ -f "$MURRAYOS_SRC/server/mk/web.mk" ] || die "MURRAYOS_SRC=$MURRAYOS_SRC is not a MurrayOS tree (or say none)"
 TMPFS=${TMPFS:-}
 WEBRTC_BACKEND=${WEBRTC_BACKEND:-gstreamer}
 case "$WEBRTC_BACKEND" in gstreamer|libwebrtc) ;; *) die "WEBRTC_BACKEND is gstreamer or libwebrtc" ;; esac
@@ -100,7 +100,7 @@ drop_dir() {
 fresh_dir() {
     drop_dir "$1"
     mkdir -p "$1"
-    [ -z "$TMPFS" ] || $SUDO mount -t tmpfs -o "size=$TMPFS,mode=0755" lordos-wpewebkit "$1"
+    [ -z "$TMPFS" ] || $SUDO mount -t tmpfs -o "size=$TMPFS,mode=0755" murrayos-wpewebkit "$1"
 }
 
 EXTRA_DEBS=${EXTRA_DEBS:-}
@@ -180,12 +180,12 @@ cp "$WORK/out/"*.deb "$WORK/debs/"
 cp "$WORK/extra/"*.deb "$WORK/debs/" 2>/dev/null || true
 rm -f "$WORK/debs/"*-dbgsym_*.deb "$WORK/debs/libwpewebkit-doc_"*.deb
 fresh_dir "$WORK/test-chroot"
-rm -f "$WORK/lordos-src.tar"
+rm -f "$WORK/murrayos-src.tar"
 SRC_HOOK=true
-if [ "$LORDOS_SRC" != none ]; then
+if [ "$MURRAYOS_SRC" != none ]; then
     # the tree as it is on disk (its own build output left out)
-    tar -C "$LORDOS_SRC" --exclude=server/build -cf "$WORK/lordos-src.tar" server third_party package.json
-    SRC_HOOK="upload $WORK/lordos-src.tar /build/lordos-src.tar"
+    tar -C "$MURRAYOS_SRC" --exclude=server/build -cf "$WORK/murrayos-src.tar" server third_party package.json
+    SRC_HOOK="upload $WORK/murrayos-src.tar /build/murrayos-src.tar"
 fi
 $SUDO $LOW mmdebstrap --variant=apt --mode=root --architectures="$ARCH" --dpkgopt=force-unsafe-io \
     --include=ca-certificates,gcc,libc6-dev,pkgconf,binutils,libegl-mesa0,libgl1-mesa-dri,libwpebackend-fdo-1.0-dev,passwd,make,libwayland-dev,wayland-protocols,libxkbcommon-dev,libegl-dev,python3,mount,dbus-daemon,gstreamer1.0-nice,gstreamer1.0-plugins-base,gstreamer1.0-plugins-good,gstreamer1.0-plugins-bad \

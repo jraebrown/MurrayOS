@@ -1,5 +1,5 @@
 /* weblang.c — the few words lord-web shows itself (the tray menu, download notifications, the file chooser's title),
- * from LordOS's catalogs: assets/locales/<lang>/webruntime.json next to the binary (/usr/lib/lordos/assets, or the
+ * from MurrayOS's catalogs: assets/locales/<lang>/webruntime.json next to the binary (/usr/lib/murrayos/assets, or the
  * source tree's assets/ for a development build), in the language of LC_ALL, LC_MESSAGES or LANG, English for a key
  * the language doesn't have (the folder: weblangid.h). */
 #include "web.h"

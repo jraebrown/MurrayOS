@@ -1,6 +1,6 @@
-# Flatpak and Flathub in LordOS: design review
+# Flatpak and Flathub in MurrayOS: design review
 
-**Status (2026-11-20): phase 1 released in LordOS 0.8.9.4** (x86-64 PCs; lordos.org/features/flatpak). Approved on 2026-11-19, built on branch `feat/flatpak`. On 2026-11-19 the maintainer approved
+**Status (2026-11-20): phase 1 released in MurrayOS 0.8.9.4** (x86-64 PCs; lordos.org/features/flatpak). Approved on 2026-11-19, built on branch `feat/flatpak`. On 2026-11-19 the maintainer approved
 the seven exceptions E1–E7 below (recorded in `AGENTS.md`, "Flatpak as an app source") and decided: phase 1 on x86-64
 PCs only (the Raspberry Pi 5 in phase 2); Flathub's `verified` subset by default, the rest behind a Store setting; apps
 that need Flatpak's sub-sandboxes (Chromium/Electron through zypak) were marked "not yet supported" and run since 0.8.9.5 ("Sub-sandboxes" below); open question 11 as decided there (every Flatpak app in the view). No compatibility with any Flathub app is claimed until
@@ -17,26 +17,26 @@ app's own Spawn helper, forked inside its view and Landlock domain ("Sub-sandbox
 the app's user and PID namespaces as Chromium (QtWebEngine, CEF, the Chromium browser) and zypak (Electron) ask.
 Checked on this machine with Whatsie (QtWebEngine), Chromium and FreeTube (Electron): `server/tests/fwflatpak/spawn.sh`.
 
-**Earlier status (2026-10-27, rechecked 2026-11-19 against LordOS 0.8.9.1 and Debian 13's current packages): design review kept for the future; not planned for any release.** On 2026-10-27 the
+**Earlier status (2026-10-27, rechecked 2026-11-19 against MurrayOS 0.8.9.1 and Debian 13's current packages): design review kept for the future; not planned for any release.** On 2026-10-27 the
 maintainer decided not to implement Flatpak for now, to keep the system stable and avoid the complexity and
 future problems it would add; this document stays as the reference if that is ever reconsidered (2026-11-15, GitHub #164: it may be looked at for 1.0.0, not before). No Flathub or Flatpak launcher integration has been built. Since 0.8.8.8 lord-server does recognise
 Flatpak clients (security contexts, and the `/.flatpak-info` identity used for the shortcuts permission and for
 drag and drop) and serves the portals listed below; that code is shipped but not yet checked with a real Flatpak. The roadmap item ([ROADMAP.md](ROADMAP.md), "Flatpak and Flathub (future, undecided; not planned for
 any release)"; when it was written it was planned for 0.8.6) asks for a Flathub section in the
-Store without giving up LordOS's security model. This document goes through the four problems the
+Store without giving up MurrayOS's security model. This document goes through the four problems the
 roadmap lists, gives the options for each with their trade-offs against `AGENTS.md`, recommends
 one, and lists exactly which new exceptions the maintainer has to approve before any code is
 written. Every statement is marked as one of:
 
 - **Checked** — read on 2026-10-27 from Flatpak's source at the tag Debian 13 ships (1.16.6), from
-  Debian 13's package metadata, from Flathub's live repository, or from LordOS's own code and docs.
+  Debian 13's package metadata, from Flathub's live repository, or from MurrayOS's own code and docs.
   Not run.
 - **Design** — a proposal, not built.
 - **Unverified** — an assumption that the test plan has to confirm on a VM before it can be claimed.
 
 ## What changed since 2026-10-27 (recheck of 2026-11-19)
 
-Read again from Debian's security tracker and package metadata, Flatpak's and Flathub's live sources, and LordOS 0.8.9.1's
+Read again from Debian's security tracker and package metadata, Flatpak's and Flathub's live sources, and MurrayOS 0.8.9.1's
 code. Nothing was run. The design below still holds; these are the corrections and the new facts, each also written
 into its section:
 
@@ -47,28 +47,28 @@ into its section:
   (security-tracker.debian.org).
 - **Two fixes in `deb13u3` bear on the launcher** (Problem 2): exported `.desktop` and D-Bus `.service` files now go
   through an allowlist of fields (before, `SystemdService=` in an exported service file could start a host unit), and a
-  sandboxed app could signal its parent's process group. LordOS's launcher starts `flatpak run` in its own session
+  sandboxed app could signal its parent's process group. MurrayOS's launcher starts `flatpak run` in its own session
   (`setsid()`) whatever the version, and never reads `exports/share/dbus-1/services` itself; the user bus does, through
   `XDG_DATA_DIRS`, which is why E5's masks and the session-bus rules matter.
 - **Upstream moved to 1.18** (1.18.4, 2026-09-28); Debian 13 stays on 1.16.6 with backported fixes. Nothing here may
   rely on 1.17/1.18 features (conditional permissions such as `--device-if`, `--clear-env`, JSON output).
-- **polkit is now on every LordOS image** (`polkitd` and `pkexec` since 0.8.8, GitHub #4; lord-server is the
-  authentication agent, [PRIVACY.md](PRIVACY.md)). The earlier "LordOS doesn't install polkit" was wrong from then on:
+- **polkit is now on every MurrayOS image** (`polkitd` and `pkexec` since 0.8.8, GitHub #4; lord-server is the
+  authentication agent, [PRIVACY.md](PRIVACY.md)). The earlier "MurrayOS doesn't install polkit" was wrong from then on:
   `flatpak-system-helper`'s polkit actions would be reachable, so E5's mask is now required, not only explicit.
 - **lord-server already serves more portals** than the Settings portal: FileChooser v2, OpenURI v3, Inhibit and
   GlobalShortcuts v1, ScreenCast v4 and `org.freedesktop.ScreenSaver` (`server/src/ui/portal.c`); ScreenCast is checked
   on the VM with a browser ([DESKTOP-PARITY.md](DESKTOP-PARITY.md)). None identifies a Flatpak app yet (a caller under
   `user@` stays anonymous). The old argument against a ScreenCast frontend ("would break the no-screen-copy claim")
-  no longer applies: LordOS hands screen streams to Linux apps itself, through its own chooser and the PipeWire guard.
-- **bubblewrap already runs under a LordOS exception:** lord-web (0.8.8.8) runs WebKit's bubblewrap and xdg-dbus-proxy
-  inside the root-owned `app-lordos-lordos-web-<app>.scope` under Landlock *scoping* only; with Landlock file rules
+  no longer applies: MurrayOS hands screen streams to Linux apps itself, through its own chooser and the PipeWire guard.
+- **bubblewrap already runs under a MurrayOS exception:** lord-web (0.8.8.8) runs WebKit's bubblewrap and xdg-dbus-proxy
+  inside the root-owned `app-murrayos-murrayos-web-<app>.scope` under Landlock *scoping* only; with Landlock file rules
   bubblewrap fails ("Failed to make / slave", [WEBAPPS.md](WEBAPPS.md), checked on kernel 6.12, 2026-11-10). That
   confirms part of "Why scoping-only Landlock" (Problem 1) and is the precedent E4's wording builds on.
 - **A new conflict with the launcher's view (Problem 1, option B).** The `/.flatpak-info` identity lord-server added in
   0.8.8.8 (`flatpak_host_ok`, `server/src/wl/kbinhibit.c`) reads `$XDG_RUNTIME_DIR/.flatpak/<instance>/` from
   lord-server's own runtime folder and checks `child-pid` in lord-server's pid namespace, and the security-context
   manager is offered only to clients in lord-server's namespaces (`may_secctx`, `server/src/wl/wl.c`). A `flatpak run`
-  inside LordOS's private view (own user, mount and pid namespaces, private runtime folder) would get neither. Phase 1
+  inside MurrayOS's private view (own user, mount and pid namespaces, private runtime folder) would get neither. Phase 1
   has to either run Flatpak apps without the private view when unrestricted, or teach both checks the view (a new
   open question, 11).
 - **`flatpak:<id>` already exists as an identity** for the shortcuts permission (`permisos.json`,
@@ -90,7 +90,7 @@ into its section:
   installs `flatpak` without Recommends. The engine already parses DEP-11 AppStream (`server/src/pkg/idx.c`), a
   starting point for E7.
 - **Raspberry Pi 5:** still 16 KB pages; third-party reports show Chromium/Electron apps and jemalloc crashing on 16 KB
-  kernels (**Unverified** for Flathub runtimes). User namespaces are on (`CONFIG_USER_NS=y`) and nothing in LordOS
+  kernels (**Unverified** for Flathub runtimes). User namespaces are on (`CONFIG_USER_NS=y`) and nothing in MurrayOS
   restricts them.
 
 Nothing here has been run on a VM. No compatibility with any Flathub app is claimed.
@@ -101,28 +101,28 @@ Nothing here has been run on a VM. No compatibility with any Flathub app is clai
 
 - **Flatpak stays optional.** The Debian `flatpak` package is installed only when the user turns
   Flathub on in the Store, through the existing package engine (`pkg-install`, without Recommends),
-  like Chrome or Spotify. LordOS never links libflatpak, libostree or bubblewrap. Its own isolation
+  like Chrome or Spotify. MurrayOS never links libflatpak, libostree or bubblewrap. Its own isolation
   stays its own code: the root-owned app scope, `lord-netperm`'s kernel programs and the launcher's
   view. Flatpak's sandbox (bubblewrap) is an extra layer inside it, never the only one.
-- **Identity:** a Flatpak app is started only by LordOS's launcher, in a root-owned
-  `app-lordos-fp-<id>.scope`, which the firewall, the Monitor, the PipeWire guard and the
+- **Identity:** a Flatpak app is started only by MurrayOS's launcher, in a root-owned
+  `app-murrayos-fp-<id>.scope`, which the firewall, the Monitor, the PipeWire guard and the
   notification server read as the app `flatpak:<id>`. `flatpak run` can't move itself out (its
   transient-scope call needs `/run/user/<uid>/systemd/private`, which the launcher's view doesn't
   contain; the call failing is not fatal in Flatpak). No identity is ever taken from a unit name
   under `user@`.
 - **Launching:** the launcher never runs the `Exec` line of a Flatpak export. It takes a validated
   Flatpak app id of an installed app and builds the `flatpak run` command line itself in C: a fixed
-  set of options plus LordOS's restrictions and a fixed list of things LordOS never grants. The
+  set of options plus MurrayOS's restrictions and a fixed list of things MurrayOS never grants. The
   command-line options win over the app's metadata and over the user's override files.
-- **Permissions:** the Store shows what the app declares (its `[Context]`) and what LordOS changes.
-  LordOS's existing restrictions (Settings → Privacy) apply to Flatpak apps through the same
+- **Permissions:** the Store shows what the app declares (its `[Context]`) and what MurrayOS changes.
+  MurrayOS's existing restrictions (Settings → Privacy) apply to Flatpak apps through the same
   kernel paths as to Linux apps. lord-server already serves Settings, FileChooser, OpenURI, Inhibit,
   GlobalShortcuts and ScreenCast to Linux apps, but none of them identifies a Flatpak app yet; doing that
   (identity by cgroup) is a later phase with its own review (E8).
 - **Installing:** per user (`flatpak --user`), no root and no new admin action. The Flathub remote
-  comes from a `.flatpakrepo` file LordOS ships (its GPG key pinned), the catalog is Flathub's
+  comes from a `.flatpakrepo` file MurrayOS ships (its GPG key pinned), the catalog is Flathub's
   signed appstream data that `flatpak` itself verifies, and every `flatpak` command lord-server runs
-  is one of a closed list, run in its own firewall component `lordos:flathub`.
+  is one of a closed list, run in its own firewall component `murrayos:flathub`.
 - **Seven approvals are needed** (see "Exceptions to approve"): the Flatpak launch path, the
   `flatpak:<id>` identity and scope name, the closed list of `flatpak` management commands with
   network, the dependency-policy wording, masking two Flatpak services, the `lord.fs` deny list,
@@ -151,14 +151,14 @@ The `flatpak` package also installs (file list from packages.debian.org):
   system-wide installs;
 - `/etc/profile.d/flatpak.sh`, `/etc/X11/Xsession.d/20flatpak` and
   `/usr/lib/systemd/user-environment-generators/60-flatpak`: add the export folders to
-  `XDG_DATA_DIRS`. LordOS's launcher reads two fixed folders and ignores `XDG_DATA_DIRS`, so these
+  `XDG_DATA_DIRS`. MurrayOS's launcher reads two fixed folders and ignores `XDG_DATA_DIRS`, so these
   change nothing there.
 
-LordOS's package engine installs Recommends only when asked (`pkg-install … --recommends`,
+MurrayOS's package engine installs Recommends only when asked (`pkg-install … --recommends`,
 [PACKAGES.md](PACKAGES.md)), so turning Flathub on would not pull `xdg-desktop-portal` in. That
 matters: lord-server already owns `org.freedesktop.portal.Desktop` on the session bus for the
 Settings portal and its other frontends (`server/src/ui/portal.c`), and `tests/fwlinux/screen.sh` depends on no other
-screen-cast portal being installed (LordOS serves its own ScreenCast).
+screen-cast portal being installed (MurrayOS serves its own ScreenCast).
 
 ## Problem 1: identity and the firewall
 
@@ -170,15 +170,15 @@ screen-cast portal being installed (LordOS serves its own ScreenCast).
   `app-flatpak-<escaped id>-<instance id>.scope` with its own pid. If the socket isn't there or the
   call fails, it logs "Failed to run in transient scope" at info level and **goes on**: "nothing
   really depends on it".
-- **Checked (LordOS).** The user manager has PID 1 do that move, which only checks the uid
+- **Checked (MurrayOS).** The user manager has PID 1 do that move, which only checks the uid
   ([FIREWALL.md](FIREWALL.md), "Escape via `systemd-run --user`"). So a `flatpak run` started inside
-  `app-lordos-<id>.scope` would leave it for `user@<uid>.service/app.slice/…`. There
+  `app-murrayos-<id>.scope` would leave it for `user@<uid>.service/app.slice/…`. There
   `lord-netperm` finds no app scope and applies the per-user union: restriction-only, so not a
   hole, but the app loses its own rules, its counters in the Monitor and its device restrictions,
   and its traffic isn't attributed.
 - **Checked (flatpak-portal.c).** `flatpak-portal` (D-Bus activated, under `user@`) runs
   sub-sandboxes as its own children with `flatpak run --parent-pid=…`; they land under `user@` the
-  same way, whatever LordOS does with the parent.
+  same way, whatever MurrayOS does with the parent.
 - **Checked (flatpak-run.c).** bubblewrap is started with `--unshare-user --disable-userns` (when
   unprivileged) and `--unshare-pid`. A process's cgroup doesn't change across namespaces, so
   `lord-netperm`'s programs (`bpf_get_current_ancestor_cgroup_id`) and `sec/appid.c` find a
@@ -193,16 +193,16 @@ which `AGENTS.md` forbids. The user (and any unsandboxed app of theirs) controls
 process another app's rules and take it out of the union. Two such attempts were already beaten
 (`docs/SECURITY-REVIEW-0.8.0.md` #15 and #37).
 
-**B. Start Flatpak apps in a root-owned LordOS scope, in a view without the systemd user socket.**
-The launcher's child enters `app-lordos-fp-<id>.scope` through `lord-sessiond`'s placement service
-(as every Linux app does today), then builds a view with LordOS's own code
+**B. Start Flatpak apps in a root-owned MurrayOS scope, in a view without the systemd user socket.**
+The launcher's child enters `app-murrayos-fp-<id>.scope` through `lord-sessiond`'s placement service
+(as every Linux app does today), then builds a view with MurrayOS's own code
 (`sandbox_files_isolate`: user, mount, PID and IPC namespaces) whose runtime folder contains only
 the sockets Flatpak is meant to use, never `systemd/`. `flatpak run`'s transient-scope call fails,
 and the app, its D-Bus proxy and every process it forks stay in the root-owned scope, where the
 user can't move them (every `cgroup.procs` there is root's). *Trade-offs:* every Flatpak launch
 needs unprivileged namespaces and the view (the launcher already requires them for restricted
-Linux apps); bubblewrap then nests its own user namespace inside LordOS's (allowed by the kernel,
-**Unverified** under LordOS's view); a private runtime folder per launch means Flatpak's per-app
+Linux apps); bubblewrap then nests its own user namespace inside MurrayOS's (allowed by the kernel,
+**Unverified** under MurrayOS's view); a private runtime folder per launch means Flatpak's per-app
 `$XDG_RUNTIME_DIR/.flatpak/<id>` state (shared `/tmp` between instances, `flatpak ps`) isn't seen
 from outside, unless the launcher binds a per-app folder into the view (open question 4).
 
@@ -213,9 +213,9 @@ pids, and the app runs under `user@` until it is moved back.
 
 **Recommendation: B.** The firewall id is `flatpak:<id>`; `fw_app_canon`, `lord-netperm`'s scope
 scan (`netperm.c`), `sec/appid.c`, the PipeWire guard (`sec/pwguard.c`), the Monitor
-(`ui/js_monitor.c`) learn the `app-lordos-fp-` prefix (identity comes from `fw_app_canon` and `appid.c`; `sec/restrict.c` doesn't parse scope names) the way they learned
-`app-lordos-lpk-`. The launcher's `valid_id` already refuses desktop ids starting with `lpk-`, and `app_scope_reserved`
-(`sec/cgroup.h`) reserves `lpk-`, `lordos-vm*`, `lordos-web*` and the Cloud and remote-desktop names; `fp-` would join
+(`ui/js_monitor.c`) learn the `app-murrayos-fp-` prefix (identity comes from `fw_app_canon` and `appid.c`; `sec/restrict.c` doesn't parse scope names) the way they learned
+`app-murrayos-lpk-`. The launcher's `valid_id` already refuses desktop ids starting with `lpk-`, and `app_scope_reserved`
+(`sec/cgroup.h`) reserves `lpk-`, `murrayos-vm*`, `murrayos-web*` and the Cloud and remote-desktop names; `fp-` would join
 that list, so no `.desktop` can take a Flatpak app's identity.
 
 The view (Design) for a Flatpak app:
@@ -230,12 +230,12 @@ The view (Design) for a Flatpak app:
 | X display | only if the app declares `x11`/`fallback-x11` and isn't restricted | none | none |
 
 While a Flatpak app is connected to the X display, no X app's drag of files reaches Files: the window
-manager checks every X client's pid (X-Resource) before an X drag may hand LordOS paths, and one sandboxed
+manager checks every X client's pid (X-Resource) before an X drag may hand MurrayOS paths, and one sandboxed
 client is enough to refuse, since any X client can stand in for another's selection (`WAYLAND.md`, "Drag
 and drop"). Drags between X and Wayland windows are unchanged.
 
 Giving the session bus to an unrestricted app's `flatpak run` is safe only because the app itself
-reaches it through Flatpak's filtering proxy (`xdg-dbus-proxy`), never directly: LordOS always adds
+reaches it through Flatpak's filtering proxy (`xdg-dbus-proxy`), never directly: MurrayOS always adds
 `--nosocket=session-bus` (see "Never granted"). A restricted app has no bus, so `flatpak run` starts
 no proxy (Checked: `flatpak_run_add_session_dbus_args` returns without one when there is no bus
 socket), and the app has no portals, notifications or other D-Bus services, exactly the cost Linux
@@ -254,7 +254,7 @@ the session bus; `/run/user/<uid>/systemd/private` is hidden inside; the runtime
 
 **`flatpak run` in the view, Checked on 2026-11-19** (the build VM: Debian 13, kernel 6.12.117, flatpak
 `1.16.6-1~deb13u3`, xdg-dbus-proxy `0.1.6-1+deb13u3`, Flathub's `org.freedesktop.Platform//25.08` run with `--command=sh`;
-no LordOS session and no app scope, so it shows the mechanics, not the identity):
+no MurrayOS session and no app scope, so it shows the mechanics, not the identity):
 
 | Run | Result |
 |---|---|
@@ -270,8 +270,8 @@ home with `flatpak override --user --filesystem=home` to stand for an app that d
 
 | Restriction | What the app saw |
 |---|---|
-| none | its processes (bubblewrap, the app, its D-Bus proxy) stayed in the cgroup they were launched in; `~/Documents` readable (the grant); `~/.config/lordos` hidden; `~/.bashrc` readable but not writable (the override's home grant counts as well as the metadata's) |
-| no-files | `~/Documents`, `~/.config/lordos` and `~/.bashrc` absent |
+| none | its processes (bubblewrap, the app, its D-Bus proxy) stayed in the cgroup they were launched in; `~/Documents` readable (the grant); `~/.config/murrayos` hidden; `~/.bashrc` readable but not writable (the override's home grant counts as well as the metadata's) |
+| no-files | `~/Documents`, `~/.config/murrayos` and `~/.bashrc` absent |
 | no-mic (a device restriction) | no session bus in its runtime folder and no D-Bus proxy |
 
 With the read-only home (same VM, the app given the whole home by an override, tried from inside its namespaces with
@@ -279,20 +279,20 @@ With the read-only home (same VM, the app given the whole home by an override, t
 folder that is a link to `~/.config`, and creating a file in the home's root were all refused; its `~/.var/app/<id>`
 and the Documents folder of `user-dirs.dirs` were writable; the home stayed readable.
 
-**In a LordOS session, Checked on 2026-11-19 (VM 127,** LordOS `0.8.9.2~ws72`, flatpak `1.16.6-1~deb13u3`): the real
+**In a MurrayOS session, Checked on 2026-11-19 (VM 127,** MurrayOS `0.8.9.2~ws72`, flatpak `1.16.6-1~deb13u3`): the real
 launcher run from the session's `server` leaf asked lord-sessiond for the scope, and bubblewrap, `com.voxdsp.Tuxocide`
 and its D-Bus proxy all ran in
-`/system.slice/lordos.service/lordos-session-1000/app-lordos-fp-com.voxdsp.Tuxocide.scope`; the window opened on the
-desktop with LordOS's frame and menu bar. Two writes of `flatpak run` itself needed the read-only home to keep them
+`/system.slice/murrayos.service/murrayos-session-1000/app-murrayos-fp-com.voxdsp.Tuxocide.scope`; the window opened on the
+desktop with MurrayOS's frame and menu bar. Two writes of `flatpak run` itself needed the read-only home to keep them
 writable: the user's installation `~/.local/share/flatpak` (OSTree locks) and its cache `~/.cache/flatpak` (created on
 first use); `strace` found the second. Both are hidden inside the sandbox (`--nofilesystem`, a tmpfs over them): an app
-given the whole home saw them empty, and a file it wrote there never reached the real cache (checked the same day). lord-sessiond places only processes whose executable is in LordOS's bin folder,
+given the whole home saw them empty, and a file it wrote there never reached the real cache (checked the same day). lord-sessiond places only processes whose executable is in MurrayOS's bin folder,
 so the test tool was copied there for the run and removed after.
 
 **From the desktop, Checked the same night (VM 127, `0.8.9.3~ws77`):** search (❖Space) found Tuxocide by name with its
 icon and summary (`lord.apps.flatpak`), Enter opened it through `lord.apps.launchFlatpak` in its scope, its window
 showed its own icon (lord-server names the window from the client's scope: the game's own `app_id` isn't its Flatpak
-id), and Monitor → Processes listed `tuxocide`, three `bwrap`, `xdg-dbus-proxy` and `lordos-view` under "Tuxocide". Not
+id), and Monitor → Processes listed `tuxocide`, three `bwrap`, `xdg-dbus-proxy` and `murrayos-view` under "Tuxocide". Not
 yet seen: a Flatpak app in Monitor → Network with traffic (the VM's firewall wasn't active).
 
 So the launcher needs the view for every Flatpak app (open question 11) **and** `flatpak-session-helper.service`
@@ -308,7 +308,7 @@ extensions took 2.0 GB.
   `~/.local/share/flatpak/exports/share/applications` (user) or
   `/var/lib/flatpak/exports/share/applications` (system). Its `Exec` is `/usr/bin/flatpak run
   --branch=… --arch=… --command=… [--file-forwarding] <id> [@@ %f @@]`.
-- **Checked.** LordOS's launcher (`server/src/apps.c`) lists `.desktop` files only from
+- **Checked.** MurrayOS's launcher (`server/src/apps.c`) lists `.desktop` files only from
   `~/.local/share/applications` and `/usr/share/applications`, runs their `Exec` without a shell,
   and refuses files written from JS (`lord.fs` denies those folders). The user's export folder is
   in the home folder: anything running as the user can write a file there with any `Exec`.
@@ -321,7 +321,7 @@ extensions took 2.0 GB.
 
 **A. Add the two export folders to the launcher's list and run their `Exec` lines.** Smallest
 change. *Rejected:* a third and fourth folder whose `Exec` is run as is, one of them user-writable
-and unknown to `lord.fs`'s deny list; the command line would be whatever the file says, so LordOS's
+and unknown to `lord.fs`'s deny list; the command line would be whatever the file says, so MurrayOS's
 arguments (identity, restrictions, never-granted permissions) couldn't be guaranteed.
 
 **B. A Flatpak launch path that takes only an app id and builds the command line in C.**
@@ -329,7 +329,7 @@ arguments (identity, restrictions, never-granted permissions) couldn't be guaran
 id must:
 
 - pass Flatpak's own name rules (at least three dot-separated elements of `[A-Za-z0-9_-]`, not
-  starting with a digit, at most 255 bytes) and LordOS's scope name limit (`cgroup_scope_name_ok`:
+  starting with a digit, at most 255 bytes) and MurrayOS's scope name limit (`cgroup_scope_name_ok`:
   62 bytes for the id part; see open question 1);
 - be an installed app: `~/.local/share/flatpak/app/<id>/current/active/metadata` (user) or
   `/var/lib/flatpak/app/<id>/current/active/metadata` (system, read-only use), opened without
@@ -337,14 +337,14 @@ id must:
 
 The argv is fixed in C: `/usr/bin/flatpak` (root-owned, not writable by others, as the Xwayland
 rule), `run`, `--arch=<native>`, `--branch=<the active branch read from the installation>`,
-LordOS's generated context options (next sections), the id, and with "Open with" one path after
+MurrayOS's generated context options (next sections), the id, and with "Open with" one path after
 it. The `.desktop` export is read only for the name, icon, `MimeType` and `Categories`, never for
 `Exec`. "Open with" follows `launchWith`'s rules (realpath in the home folder or the user's
 mounts, only apps with `MimeType`) and, instead of the document portal, adds
 `--filesystem=<that real path>` so the sandbox sees exactly that file (**Checked** on VM 127 on
 2026-11-19 for a single file: GNOME's Audio Player, which declares no filesystem, opened from Files' "Open with" saw
 in its home only `Documents/` holding that one file). Desktop actions are not offered in
-phase 1 (their `Exec` lines are app arguments LordOS would have to validate).
+phase 1 (their `Exec` lines are app arguments MurrayOS would have to validate).
 
 **C. Run Flatpak apps from the Store only (no launcher, no Dock).** *Rejected:* the Dock, search
 and "Open with" are where apps are opened; a second launch path just for the Store would be the
@@ -386,7 +386,7 @@ An app's `metadata` `[Context]` group declares:
   `--device`, `--nodevice`, `--allow`, `--disallow`, `--filesystem`, `--nofilesystem`,
   `--talk-name`, `--no-talk-name`, `--own-name`, `--system-talk-name`, `--system-no-talk-name`,
   `--env`, `--unset-env`…). `flatpak_run_app` merges the metadata, then the system and user
-  override files, then **the command line last**: LordOS's options win over everything, including
+  override files, then **the command line last**: MurrayOS's options win over everything, including
   `~/.local/share/flatpak/overrides/<id>`, which any unsandboxed process of the user can write.
 - `--nofilesystem=<path>` for a path not granted becomes a tmpfs over it
   (`flatpak_exports_add_path_expose_or_hide`, mode NONE), so a folder can be hidden inside a
@@ -394,7 +394,7 @@ An app's `metadata` `[Context]` group declares:
   `~/.var/app/*`.
 - Every app may call any `org.freedesktop.portal.*` name through its proxy
   (`--call=org.freedesktop.portal.*=*` in `flatpak-run-dbus.c`). Whether `--no-talk-name` overrides
-  that wildcard is **Unverified**; LordOS doesn't rely on it.
+  that wildcard is **Unverified**; MurrayOS doesn't rely on it.
 - The Wayland side: Flatpak creates a `wp_security_context_v1` listener when the compositor
   offers it, and lord-server does (0.8.8.8: `server/src/wl/secctx.c`, see
   "Security contexts" in `WAYLAND.md`). A Flatpak app then connects through a socket of its own,
@@ -403,7 +403,7 @@ An app's `metadata` `[Context]` group declares:
   launcher lord-server can't tell is unsandboxed, falls back to the normal socket, where the
   `/.flatpak-info` check still applies.
 
-### What LordOS never grants (Design, fixed in C)
+### What MurrayOS never grants (Design, fixed in C)
 
 Whatever the app declares, the launcher always adds:
 
@@ -412,12 +412,12 @@ Whatever the app declares, the launcher always adds:
 | `--nosocket=session-bus` | the unfiltered bus reaches the systemd user manager (`systemd-run --user`) and the session helper |
 | `--no-talk-name=org.freedesktop.Flatpak` | `flatpak-spawn --host`: any command, unsandboxed, outside the scope |
 | `--no-talk-name=org.freedesktop.systemd1` | units and transient scopes outside the scope |
-| no `--own-name` of a name lord-server serves (`org.freedesktop.Notifications`, `org.freedesktop.portal.Desktop`, `org.freedesktop.ScreenSaver`, `org.kde.StatusNotifierWatcher`, `org.freedesktop.secrets`) | impersonating LordOS's services |
-| `--nofilesystem` (hide) for `~/.config/lordos`, `~/.local/share/lordos`, `~/.cache/lordos`, `~/.local/share/applications`, `~/.config/autostart`, `~/.config/systemd`, `~/.config/environment.d`, `~/.local/bin` | the folders `fsops_protected()` and the launcher's grant rules keep from every app: rules, permissions, launchers, autostart, units |
+| no `--own-name` of a name lord-server serves (`org.freedesktop.Notifications`, `org.freedesktop.portal.Desktop`, `org.freedesktop.ScreenSaver`, `org.kde.StatusNotifierWatcher`, `org.freedesktop.secrets`) | impersonating MurrayOS's services |
+| `--nofilesystem` (hide) for `~/.config/murrayos`, `~/.local/share/murrayos`, `~/.cache/murrayos`, `~/.local/share/applications`, `~/.config/autostart`, `~/.config/systemd`, `~/.config/environment.d`, `~/.local/bin` | the folders `fsops_protected()` and the launcher's grant rules keep from every app: rules, permissions, launchers, autostart, units |
 | **the home folder is read-only in the launcher's view** (decided by the maintainer on 2026-11-19 after a security review): writable only `~/.var/app/<id>`, the person's folders from `~/.config/user-dirs.dirs` (real folders, not links, not protected) and an opened path `grant_ok` allows; whatever Flatpak grants (metadata, override files, `~/.bashrc` asked for by name), nothing can write, create or rename a file of the home elsewhere. The metadata is never parsed for this. "Open with" never lends the home folder itself or a folder holding a protected one, and lends a sensitive path read-only | startup files, keys and autostart entries run outside any sandbox at the next login. Protecting them one by one (a first version) could be sidestepped by renaming their folder, by creating a file that didn't exist yet, or through a link; `--nofilesystem=<file>` doesn't hide a single file inside a granted home (checked) |
 
 `org.freedesktop.portal.Flatpak` (sub-sandboxes) can't be refused reliably by an option, so in
-phase 1 LordOS masks `flatpak-portal.service` (see "Exceptions to approve", E5). Since 2026-11-20 lord-server owns that
+phase 1 MurrayOS masks `flatpak-portal.service` (see "Exceptions to approve", E5). Since 2026-11-20 lord-server owns that
 name itself and runs a Spawn inside the caller's own scope and view (E9, "Sub-sandboxes"); the name is in the talk-only
 list, so no app can own it. A user who unmasks Flatpak's portal in their own manager changes nothing while lord-server
 holds the name.
@@ -425,13 +425,13 @@ holds the name.
 The table is **Design**: whether each hidden path really disappears inside a sandbox granted
 `home` or `host` is part of the test plan.
 
-### LordOS's restrictions on a Flatpak app (Design)
+### MurrayOS's restrictions on a Flatpak app (Design)
 
 The existing restrictions of Settings → Privacy apply to `flatpak:<id>` with the same enforcement
-as for Linux apps, because the app stays in its scope. Where Flatpak has a matching option LordOS
+as for Linux apps, because the app stays in its scope. Where Flatpak has a matching option MurrayOS
 adds it as well, as defence in depth (the kernel path is the boundary, not bubblewrap):
 
-| Restriction | Enforced by (unchanged LordOS code) | Also added to `flatpak run` |
+| Restriction | Enforced by (unchanged MurrayOS code) | Also added to `flatpak run` |
 |---|---|---|
 | network rules, no-internet, no-LAN, no-network | `lord-netperm` cgroup programs on the scope | `--unshare=network` for no-network |
 | no camera | `cgroup/dev` (V4L2) + PipeWire guard | — |
@@ -440,14 +440,14 @@ adds it as well, as defence in depth (the kernel path is the boundary, not bubbl
 | no microphone | `cgroup/dev` (ALSA capture nodes) + PipeWire guard | — (`--nosocket=pulseaudio` would also take the sound output) |
 | no screen capture | no capture protocol; the ScreenCast portal refuses the app and the PipeWire guard hides every shared screen from it; `/dev/fb*` denied | — |
 | no notifications | `hw/notifyd.c`: the caller's pid is the app's `xdg-dbus-proxy`, which `flatpak run` starts inside the scope, so its cgroup is the app's | — |
-| no access to your files | LordOS's view (home is a tmpfs with only `~/.var/app/<id>`), see Problem 1 | `--nofilesystem=home --nofilesystem=host` |
+| no access to your files | MurrayOS's view (home is a tmpfs with only `~/.var/app/<id>`), see Problem 1 | `--nofilesystem=home --nofilesystem=host` |
 | no incoming connections | `lord-netperm` on the scope | — |
 | no clipboard | enforced today only for `.lpk` apps (the broker); for Flatpak and Linux apps it needs the compositor to know the client's app, which the view conflict above affects | — |
 
 **No access to your files is the one restriction whose enforcement changes.** For a Linux app it
 is the view plus Landlock's file rules; for a Flatpak app Landlock's file rules can't be used
 (bubblewrap must mount), so it is the view alone: a mount namespace whose home is an empty tmpfs,
-built by LordOS's code, plus Flatpak's own options inside. Paths outside the home (`/media`,
+built by MurrayOS's code, plus Flatpak's own options inside. Paths outside the home (`/media`,
 `/run/media`, other users' homes, `/mnt`) are also hidden in the view by tmpfs mounts (Design),
 because without Landlock nothing else would deny them. This is weaker than the Linux-app version
 in one respect: Landlock would also have denied files reachable through an fd passed in or a bind
@@ -464,40 +464,40 @@ way. To measure on the VM (test 9).
 
 ### Portals
 
-LordOS runs no `xdg-desktop-portal`; lord-server serves these interfaces itself, on the
+MurrayOS runs no `xdg-desktop-portal`; lord-server serves these interfaces itself, on the
 `org.freedesktop.portal.Desktop` name (`server/src/ui/portal.c`, Checked against the code). Today their
 callers are Linux apps outside Flatpak; none of them identifies a Flatpak app yet (that is option B below).
 
-| Interface | Status | What it does in LordOS |
+| Interface | Status | What it does in MurrayOS |
 |---|---|---|
 | `org.freedesktop.portal.Settings` | served (0.8.6) | dark or light mode, accent, contrast, title bar buttons, GTK 3 theme, fonts and their antialiasing (since 0.8.9.5, "Fonts" below); `SettingChanged` live |
 | `org.freedesktop.portal.FileChooser` | served (version 3 since 0.8.9.6; 2 until 0.8.9.5-beta) | `OpenFile`, `SaveFile`: the shell's own file dialog, the answer only to the app that asked |
-| `org.freedesktop.portal.OpenURI` | served (version 3; 0.8.8.8) | `OpenURI` (http and https to the default browser, only an address every URL parser reads the same way: printable ASCII, no backslash, no user info, no `%` in the host, a numeric host only as a dotted IPv4, so the question names the host the browser goes to; a `file://` address like `OpenFile`), `OpenFile` and `OpenDirectory` with the file as an fd, used only for its name: it must still name the same file, inside the home folder or the user's disks, outside `fsops_protected`, and opening never takes an executable or a `.desktop` file. Its device, inode and type are kept and checked again right before it opens (`portalcheck.c`), so a file swapped while the question was up is refused. Opened the way LordOS opens everything else (`sdk/sysopen.js`); an app that is not the one with the keyboard (the bus's pid against the focused Wayland client's, or the same app scope) makes the person confirm it first |
+| `org.freedesktop.portal.OpenURI` | served (version 3; 0.8.8.8) | `OpenURI` (http and https to the default browser, only an address every URL parser reads the same way: printable ASCII, no backslash, no user info, no `%` in the host, a numeric host only as a dotted IPv4, so the question names the host the browser goes to; a `file://` address like `OpenFile`), `OpenFile` and `OpenDirectory` with the file as an fd, used only for its name: it must still name the same file, inside the home folder or the user's disks, outside `fsops_protected`, and opening never takes an executable or a `.desktop` file. Its device, inode and type are kept and checked again right before it opens (`portalcheck.c`), so a file swapped while the question was up is refused. Opened the way MurrayOS opens everything else (`sdk/sysopen.js`); an app that is not the one with the keyboard (the bus's pid against the focused Wayland client's, or the same app scope) makes the person confirm it first |
 | `org.freedesktop.portal.Inhibit` | served (version 1; 0.8.8.8) | `Inhibit` with the idle or suspend flag counts as the compositor's idle inhibition (`wl_idle_inhibited()`, the screen-off, lock and sleep timers); released by `Request.Close` or when the caller leaves the bus. Logout and user-switch flags are accepted and do nothing; no `CreateMonitor` |
-| `org.freedesktop.portal.GlobalShortcuts` | served (version 1; 0.8.8.8) | `CreateSession`, `BindShortcuts`, `ListShortcuts`; `Activated` and `Deactivated` (press and release, for push-to-talk) and `ShortcutsChanged`, sent only to the connection that opened the session and only while it is bound. Nothing is bound until the person answers LordOS's own sheet; never a ❖ combination or a key LordOS keeps; a bound key goes only to that app. Decisions kept per app scope in `~/.config/lordos/global-shortcuts.json` (`fsops_protected`), changed or forgotten in Settings → Keyboard ([SHORTCUTS.md](SHORTCUTS.md), "Linux apps' global shortcuts") |
+| `org.freedesktop.portal.GlobalShortcuts` | served (version 1; 0.8.8.8) | `CreateSession`, `BindShortcuts`, `ListShortcuts`; `Activated` and `Deactivated` (press and release, for push-to-talk) and `ShortcutsChanged`, sent only to the connection that opened the session and only while it is bound. Nothing is bound until the person answers MurrayOS's own sheet; never a ❖ combination or a key MurrayOS keeps; a bound key goes only to that app. Decisions kept per app scope in `~/.config/murrayos/global-shortcuts.json` (`fsops_protected`), changed or forgotten in Settings → Keyboard ([SHORTCUTS.md](SHORTCUTS.md), "Linux apps' global shortcuts") |
 | `org.freedesktop.ScreenSaver` (own bus name) | served (0.8.8.8) | `Inhibit`/`UnInhibit` with a cookie, the same hold, and `GetActive`; released when the caller leaves the bus |
-| `org.freedesktop.portal.Notification` | served (version 1; 0.8.9.6.2, approved by the maintainer 2026-11-27 with limits) | For Flatpak apps only (native apps use `org.freedesktop.Notifications`, `server/src/hw/notifyd.c`): `AddNotification` and `RemoveNotification`. The caller is known only by its root-owned `app-lordos-fp-<id>.scope`; any other caller, and an app with "no notifications", is not shown. The banner is the Notifications server's (same shell code, Settings → Notifications, Do Not Disturb), named and drawn with the icon of the app's own installed export; the `icon` it sends is read past. Title and body as plain text; at most three buttons as plain labels; their action names stay in lord-server and come back only as `ActionInvoked(app_id, id, action, [target])` to the connection that added it. Each button may carry one string `target` (0.8.9.6.3, approved 2026-11-28; GNOME Clocks' alarm Stop): at most 256 bytes of valid UTF-8 without control characters, else the button is dropped; never shown, never in the shell's event, only in that app's `ActionInvoked`. No default-action targets, sounds, categories or other methods |
-| `org.freedesktop.portal.ScreenCast` | served (version 4; 0.8.8.8) | `CreateSession`, `SelectSources` (monitor and window, one or several, the pointer hidden or drawn into the picture; the cursor as metadata isn't offered), `Start` and `OpenPipeWireRemote`, and the `Session` object (`Close`, `Closed`). `Start` shows LordOS's own chooser: the displays and the open windows with a picture of each and the name of the app asking; nothing is shared until the person picks, Cancel answers 1, and an app with "no screen capture" is answered 2 without a question. `persist_mode` gives an app LordOS verified a restore token kept only in memory, valid 10 s and once, revoked by Stop or a lock ("Screenshots and the screen-share token", below); nothing is ever written. The streams come from the sandboxed `lord-screencast` (`server/src/cast/`); the fd `OpenPipeWireRemote` returns is a PipeWire connection that can see only the session's streams. While it runs, the sharing indicator shows it with a Stop; Stop, a lock, the app's `Close` or the app leaving the bus end it. See `WAYLAND.md`, "Sharing a screen or a window" |
+| `org.freedesktop.portal.Notification` | served (version 1; 0.8.9.6.2, approved by the maintainer 2026-11-27 with limits) | For Flatpak apps only (native apps use `org.freedesktop.Notifications`, `server/src/hw/notifyd.c`): `AddNotification` and `RemoveNotification`. The caller is known only by its root-owned `app-murrayos-fp-<id>.scope`; any other caller, and an app with "no notifications", is not shown. The banner is the Notifications server's (same shell code, Settings → Notifications, Do Not Disturb), named and drawn with the icon of the app's own installed export; the `icon` it sends is read past. Title and body as plain text; at most three buttons as plain labels; their action names stay in lord-server and come back only as `ActionInvoked(app_id, id, action, [target])` to the connection that added it. Each button may carry one string `target` (0.8.9.6.3, approved 2026-11-28; GNOME Clocks' alarm Stop): at most 256 bytes of valid UTF-8 without control characters, else the button is dropped; never shown, never in the shell's event, only in that app's `ActionInvoked`. No default-action targets, sounds, categories or other methods |
+| `org.freedesktop.portal.ScreenCast` | served (version 4; 0.8.8.8) | `CreateSession`, `SelectSources` (monitor and window, one or several, the pointer hidden or drawn into the picture; the cursor as metadata isn't offered), `Start` and `OpenPipeWireRemote`, and the `Session` object (`Close`, `Closed`). `Start` shows MurrayOS's own chooser: the displays and the open windows with a picture of each and the name of the app asking; nothing is shared until the person picks, Cancel answers 1, and an app with "no screen capture" is answered 2 without a question. `persist_mode` gives an app MurrayOS verified a restore token kept only in memory, valid 10 s and once, revoked by Stop or a lock ("Screenshots and the screen-share token", below); nothing is ever written. The streams come from the sandboxed `lord-screencast` (`server/src/cast/`); the fd `OpenPipeWireRemote` returns is a PipeWire connection that can see only the session's streams. While it runs, the sharing indicator shows it with a Stop; Stop, a lock, the app's `Close` or the app leaving the bus end it. See `WAYLAND.md`, "Sharing a screen or a window" |
 | Documents, Flatpak (sub-sandboxes) | not served | see below and E5 |
 | Screenshot, Camera | never offered | they would hand out the screen or the camera (see A) |
 
-**A. Install `xdg-desktop-portal` and write a LordOS backend** (`org.freedesktop.impl.portal.*`:
+**A. Install `xdg-desktop-portal` and write a MurrayOS backend** (`org.freedesktop.impl.portal.*`:
 FileChooser, Screenshot, ScreenCast, Camera…). The frontend identifies Flatpak apps (from
 `/.flatpak-info` of the caller), keeps the permission store and runs the document portal.
-*Trade-offs:* a large GLib daemon under `user@` (outside any LordOS scope) that decides app
+*Trade-offs:* a large GLib daemon under `user@` (outside any MurrayOS scope) that decides app
 identity and brokers files; it wants the `org.freedesktop.portal.Desktop` name lord-server holds
 (the Settings portal would move to a backend). (2026-10-27 this also said its ScreenCast frontend would break the "no
-Linux app can copy the screen" claim; since 0.8.8 LordOS hands screen streams to Linux apps itself, through its own
+Linux app can copy the screen" claim; since 0.8.8 MurrayOS hands screen streams to Linux apps itself, through its own
 chooser and the PipeWire guard, so that argument is gone. The others stand.)
 
 **B. Serve the needed frontend interfaces in lord-server, on the name it already owns.**
-FileChooser (LordOS's own dialog, `fs.openFile`-style), OpenURI, Notification, Inhibit, next to
+FileChooser (MurrayOS's own dialog, `fs.openFile`-style), OpenURI, Notification, Inhibit, next to
 Settings. The caller is identified as notifyd does it today: the bus's
 `GetConnectionUnixProcessID`, then that pid's cgroup (the proxy's scope), never a file the app can
 write. ScreenCast, Screenshot and Camera are not offered. *Trade-offs:* a new D-Bus surface in
 lord-server with untrusted callers; FileChooser for a sandboxed app needs a way to expose the
 chosen file after start, which is the document portal's FUSE file system (Debian's
-`xdg-document-portal` is part of the `xdg-desktop-portal` package) or a LordOS equivalent.
+`xdg-document-portal` is part of the `xdg-desktop-portal` package) or a MurrayOS equivalent.
 
 **C. No new portals in phase 1.** Apps reach the portals lord-server already serves to Linux apps (Settings, and
 FileChooser, OpenURI, Inhibit, GlobalShortcuts and ScreenCast, all anonymous for a Flatpak caller until E8).
@@ -512,13 +512,13 @@ FileChooser).
 
 - **Before installing**, an app's page lists its declared `[Context]` in plain language (network,
   your files: home / whole computer / specific folders, devices: GPU / all devices / USB / webcam via
-  `all`, sound, X11, D-Bus names grouped as "talks to other apps"), and next to each one what LordOS
-  changes ("never granted on LordOS", "hidden: LordOS settings and launchers"). The metadata comes
+  `all`, sound, X11, D-Bus names grouped as "talks to other apps"), and next to each one what MurrayOS
+  changes ("never granted on MurrayOS", "hidden: MurrayOS settings and launchers"). The metadata comes
   from `flatpak remote-info --show-metadata` (one of the closed commands below), parsed in C with a
   strict key-file reader into a fixed set of flags; unknown keys are shown as "other".
 - Flathub's `verified` flag and licence come from the appstream data (see Problem 4). An app that
   asks for `org.freedesktop.Flatpak`, the unfiltered session bus or `host` says so in red before
-  install, and that LordOS removes it (so it may not work).
+  install, and that MurrayOS removes it (so it may not work).
 - **Settings → Privacy** lists Flatpak apps with the same restrictions as Linux apps, labelled
   "Flatpak". A per-app editor for Flatpak's own permissions (turning a declared one off) is a later
   phase: it would add options from a validated table, never free text.
@@ -529,21 +529,21 @@ FileChooser).
 metadata is parsed in **JS** (`flathubmodel.parseMetadata`), not in C as planned above: it only feeds what the page
 shows, and the launch never reads it (`fpak_argv` sets the never-granted options and the restrictions whatever an app
 declares), so a parser bug can mislabel a row but never widen what an app gets. Each row is a permission key with its
-LordOS change: never (session or system bus, `org.freedesktop.Flatpak` / `portal.Flatpak`, `systemd1`, `secrets`),
-limited (home or host: read-only but for the person's folders, LordOS's folders hidden; X11 off under any restriction;
+MurrayOS change: never (session or system bus, `org.freedesktop.Flatpak` / `portal.Flatpak`, `systemd1`, `secrets`),
+limited (home or host: read-only but for the person's folders, MurrayOS's folders hidden; X11 off under any restriction;
 other bus names cut off under a device restriction) or blockable in Monitor → Firewall (network, microphone, camera,
 USB, Bluetooth: restrictions are set there, not in Settings → Privacy). Unknown sockets, devices and features are
 listed as "other". Until 2026-11-22 an app whose `[Application] base=` was `org.electronjs.Electron2.BaseApp`,
 `org.chromium.Chromium.BaseApp` or `io.atom.electron.BaseApp` was "Not yet supported" and its Install disabled (open
 question 2); since the Spawn helper ("Sub-sandboxes") they install like any other app.
-`org.freedesktop.portal.Flatpak` is not a "never" row any more: it is LordOS's own Spawn, which only starts the same
+`org.freedesktop.portal.Flatpak` is not a "never" row any more: it is MurrayOS's own Spawn, which only starts the same
 app in a sub-sandbox. Checked on VM 127 with GNOME Calculator and MarkText.
 
 **Display and toolkit (since 0.8.9.5; `apps/store/fhlook.js`, `flathubmodel.displayOf`/`toolkitOf`):**
 an app's page also says, from the same metadata and before it is installed, how the app shows its windows and what it
 is built with. Display follows Flatpak 1.16's own rule (Debian 13's; `common/flatpak-run-sockets.c`: with
 `fallback-x11`, X11 only when the app got no Wayland): `wayland` alone is **Wayland**; `wayland` with `fallback-x11` is
-**Wayland (X11 only without Wayland)**, and since LordOS always gives a Flatpak app its Wayland socket such an app gets
+**Wayland (X11 only without Wayland)**, and since MurrayOS always gives a Flatpak app its Wayland socket such an app gets
 no X11 at all (Spotify's case under "Results"); `wayland` with `x11` gets **both** and its toolkit chooses; `x11` alone
 (or `fallback-x11` without `wayland`) is **X11, through Xwayland**, and the page says it gets no X11, so no windows,
 while its files or a device are blocked for it (the "X display" row of Problem 1's table). The toolkit comes from the
@@ -572,23 +572,23 @@ Tested in `server/tests/flathub_model_test.mjs` with the real metadata samples t
   remote's keys: Flathub can roll its key forward through a summary signed with the current one.
 - **Checked.** OSTree's summary and commits are GPG-signed (detached OpenPGP signatures inside
   GVariant), objects are content-addressed by SHA-256. Flatpak verifies them through libostree and
-  GPGME. LordOS's package engine has its own OpenPGP and RSA code (`pkg/pgp.c`, `pkg/crypto.c`) for
+  GPGME. MurrayOS's package engine has its own OpenPGP and RSA code (`pkg/pgp.c`, `pkg/crypto.c`) for
   clear-signed `InRelease` files, but no GVariant or OSTree reader.
 - **Checked.** `flatpak --user` installs into `~/.local/share/flatpak` with no root and no system
-  helper. The system helper (root, polkit) is used only for `--system`. (2026-10-27 this said LordOS doesn't install
+  helper. The system helper (root, polkit) is used only for `--system`. (2026-10-27 this said MurrayOS doesn't install
   polkit; since 0.8.8 it does, so the helper must be masked, E5.)
 
 ### Options
 
 **A. lord-server runs `flatpak --user` for a closed list of commands, in its own firewall
 component.** Flatpak does the network, TLS, OSTree and signature checks itself (libostree +
-GPGME). LordOS controls which commands run, their arguments, their scope and what it reads back.
+GPGME). MurrayOS controls which commands run, their arguments, their scope and what it reads back.
 *Trade-offs:* a third-party program doing network and parsing as the user, not inside
 `sandbox_apply_helper` (it must write `~/.local/share/flatpak` and runs bubblewrap for
 `apply_extra` and triggers); its trust store (`~/.local/share/flatpak/repo/flathub.trustedkeys.gpg`)
 is user-writable, as is everything else in the home folder.
 
-**B. LordOS's own OSTree client in a sandboxed helper** (GVariant parser, detached OpenPGP
+**B. MurrayOS's own OSTree client in a sandboxed helper** (GVariant parser, detached OpenPGP
 signatures in `pgp.c`, object fetch and checkout), Flatpak used only to run. *Trade-offs:* the
 strongest control and no third-party network code, but several weeks of work, and installing
 still has to produce a layout `flatpak run` accepts. Not for 0.8.6.
@@ -602,7 +602,7 @@ minimal environment, stdin `/dev/null`, output to a log or parsed strictly):
 
 | Command | Arguments from the UI |
 |---|---|
-| `remote-add --if-not-exists --from flathub /usr/lib/lordos/assets/flatpak/flathub.flatpakrepo` | none (the file ships in the `lordos` package, root-owned) |
+| `remote-add --if-not-exists --from flathub /usr/lib/murrayos/assets/flatpak/flathub.flatpakrepo` | none (the file ships in the `murrayos` package, root-owned) |
 | `update --appstream flathub` | none |
 | `remote-info --show-metadata flathub <ref>` | a ref |
 | `install flathub <ref>` | a ref |
@@ -614,10 +614,10 @@ A ref is validated in C: `app/<id>/<native arch>/<branch>`, the id as in Problem
 `[A-Za-z0-9._-]{1,64}`. Runtimes are never named by the UI; Flatpak resolves them.
 
 Each command is started like a connector: lord-server forks, the child enters a root-owned
-`lordos-net-flathub.scope` (the firewall component `lordos:flathub`, added to
+`murrayos-net-flathub.scope` (the firewall component `murrayos:flathub`, added to
 `fw_component_scope`'s fixed list) and execs `/usr/bin/flatpak`. In the Monitor its traffic is
 "Flathub", with its own rules, and blocking it says that no Flatpak update arrives meanwhile (as
-`lordos:store`). Downloads of `extra-data` (proprietary apps that fetch from their vendor during
+`murrayos:store`). Downloads of `extra-data` (proprietary apps that fetch from their vendor during
 install) go through the same scope.
 
 The scope's `memory.max` is 4096 MB (`NC_FLATHUB_MEM_MAX_MB` in `server/src/sec/netconn.h`), written the same by the
@@ -629,16 +629,16 @@ its scope, not the session.
 **Built and checked on 2026-11-19** (`server/src/fpak.c` `fpak_cmd_argv`, `server/src/fpakrun.c`, `lord.flatpak` in
 `server/src/ui/js_flatpak.c`; the shipped file is Flathub's own, keys `6E5C…7CAE` and subkey `54A6…7EE8` checked): on
 VM 127, from the session's `server` leaf, remote-add, list, install (`cc.nift.nsm`), info and uninstall exited 0, the
-running `flatpak` was in `lordos-net-flathub.scope`, and a ref ending in `--no-gpg-verify` was refused before anything
+running `flatpak` was in `murrayos-net-flathub.scope`, and a ref ending in `--no-gpg-verify` was refused before anything
 ran. Commands run one at a time. No subset is set on the remote: the maintainer's "verified by default" is a filter of
 the catalog (phase 1 step 4), so the setting can show the rest without changing the remote.
 
-**The pinned key.** The `.flatpakrepo` shipped by LordOS holds Flathub's key above. Because the
-key expires on 2027-06-14 and Flathub can roll it through `xa.gpg-keys`, LordOS also ships a new
-`.flatpakrepo` in a `lordos` update when Flathub publishes one, with a migration that runs
+**The pinned key.** The `.flatpakrepo` shipped by MurrayOS holds Flathub's key above. Because the
+key expires on 2027-06-14 and Flathub can roll it through `xa.gpg-keys`, MurrayOS also ships a new
+`.flatpakrepo` in a `murrayos` update when Flathub publishes one, with a migration that runs
 `remote-modify --gpg-import` for users who have the remote (a per-user `MIGRATIONS` entry in
 `sdk/settings.js`; never by hand). Whether to accept key updates delivered by the summary or only
-LordOS's is open question 6.
+MurrayOS's is open question 6.
 
 **Which subset.** Design: the default is the whole of Flathub, and the Store marks apps that are
 neither verified nor free software. Offering `verified_floss` as a setting is open question 7.
@@ -731,7 +731,7 @@ Bazaar's Popular, Trending, Recently added and the app of the day/week come from
 `collection/category/<cat>[/subcategories?subcategory=<sub>]`, `app-picks/app-of-the-day/<date>`,
 `app-picks/apps-of-the-week/<date>`; checked on 2026-11-22: a collection is a search result of up to 250 hits a page
 with `app_id`, `installs_last_month`, `trending`, `added_at`, `updated_at` and the app's texts; a pick is
-`{"app_id", "day"}` or `{"apps": [{"app_id", "position", …}]}`). Before E10 nothing in LordOS could reach that API:
+`{"app_id", "day"}` or `{"apps": [{"app_id", "position", …}]}`). Before E10 nothing in MurrayOS could reach that API:
 lord-server has no HTTP client of its own, and `lord-fetch` had only its two approved jobs. The maintainer approved a
 third `lord-fetch` job, E10, in this exact shape:
 
@@ -742,8 +742,8 @@ third `lord-fetch` job, E10, in this exact shape:
   another key or no socket is `bad-request`. Flathub's `verified` and category collections are not in the list (the
   signed catalog already says which apps are verified and their categories).
 - **One host, through its own connector:** lord-server connects to `flathub.org:443` only (`FH_HOST`) through the
-  `flathub` connector (`sec/netconn.h`, `NC_FLATHUB`: `lordos-net-flathub.scope`, the firewall component
-  `lordos:flathub` that Flatpak's own downloads already use, so one row in the Firewall and Monitor → Network blocks or
+  `flathub` connector (`sec/netconn.h`, `NC_FLATHUB`: `murrayos-net-flathub.scope`, the firewall component
+  `murrayos:flathub` that Flatpak's own downloads already use, so one row in the Firewall and Monitor → Network blocks or
   shows both) and hands the connected socket to `lord-fetch`, which speaks TLS 1.2+ with the certificate checked against
   the system CA store and the host name (the same `conn_tls` as the other jobs, never relaxed). One GET, **no redirect
   followed** (any 3xx is the failure `redirect`), at most **1 MB** read (`FH_ANSWER_MAX`; a larger Content-Length,
@@ -757,7 +757,7 @@ third `lord-fetch` job, E10, in this exact shape:
   nothing but `ids`, every id through `fpak_id_ok`, more than 250 refused).
 - **At most once a day per list** (`server/src/fetch/fhsvc.c`): a list is fetched when its last good copy is from another
   UTC day; a failure waits 15 minutes, doubled after each failure in a row, at most a day. The lists are kept in
-  `~/.cache/lordos/flathub/<list>.json` (`{"at", "tried", "fails", "ids"}`; each folder made `0700` and checked to be the
+  `~/.cache/murrayos/flathub/<list>.json` (`{"at", "tried", "fails", "ids"}`; each folder made `0700` and checked to be the
   user's own, no link followed, written to a new file and renamed), read back with every id checked again. A copy from
   an earlier day is still shown until the new one comes.
 - **The Store** (`apps/store/flathubpages.js`, `sdk/flathub.js`, `sdk/flathubmodel.js`): `lord.flatpak.rankRequest()`
@@ -806,28 +806,28 @@ or on Refresh, instead of the hourly blocklist check. The page says an open app 
 ## Dependency policy
 
 `AGENTS.md` and [ARCHITECTURE.md](ARCHITECTURE.md) forbid "bubblewrap, flatpak, firejail or
-libseccomp for isolation", and `.lpk` isolation must stay LordOS's own code. Since 0.8.8.8 one exception already lets
-bubblewrap run: lord-web, where WebKit starts it (and xdg-dbus-proxy) inside a root-owned LordOS scope; E4 would be the
-second, worded the same way (a third party's sandbox inside LordOS's, never instead of it). The argument for
+libseccomp for isolation", and `.lpk` isolation must stay MurrayOS's own code. Since 0.8.8.8 one exception already lets
+bubblewrap run: lord-web, where WebKit starts it (and xdg-dbus-proxy) inside a root-owned MurrayOS scope; E4 would be the
+second, worded the same way (a third party's sandbox inside MurrayOS's, never instead of it). The argument for
 allowing Flatpak as an **app source**:
 
-1. LordOS doesn't link it: no libflatpak, libostree or bubblewrap code in any LordOS binary.
+1. MurrayOS doesn't link it: no libflatpak, libostree or bubblewrap code in any MurrayOS binary.
    lord-server only executes `/usr/bin/flatpak` with fixed argv (E1, E3).
 2. It isn't installed by default; it arrives as a Debian package the user chooses in the Store,
    like the Commercial apps, and the page says what it adds (about the size: **Unverified**,
    measured in test 1; Flathub runtimes add hundreds of MB each).
-3. LordOS's boundaries for a Flatpak app are LordOS's: the root-owned scope, `lord-netperm`'s
+3. MurrayOS's boundaries for a Flatpak app are MurrayOS's: the root-owned scope, `lord-netperm`'s
    programs, the PipeWire guard, notifyd and the launcher's view. If bubblewrap failed open, the app
-   would still be held by every LordOS restriction the owner set, exactly like an unsandboxed Linux
-   app. Flatpak's sandbox adds to that; LordOS's guarantees don't depend on it.
+   would still be held by every MurrayOS restriction the owner set, exactly like an unsandboxed Linux
+   app. Flatpak's sandbox adds to that; MurrayOS's guarantees don't depend on it.
 4. `.lpk` apps, sysapps and helpers keep `sec/sandbox.c` and nothing changes for them.
 
 What it costs that the policy was protecting: a large amount of third-party C (Flatpak, OSTree,
 GPGME/GnuPG, xdg-dbus-proxy, bubblewrap) runs as the user when Flathub is on, and Flatpak's network
-code runs outside LordOS's helper sandbox (Problem 4). The wording to approve is E4.
+code runs outside MurrayOS's helper sandbox (Problem 4). The wording to approve is E4.
 
-The root parts of the package are not used: LordOS masks `flatpak-system-helper.service` (E5), so
-installing Flathub adds no root service and no polkit actions are reachable. polkitd is installed on LordOS since 0.8.8,
+The root parts of the package are not used: MurrayOS masks `flatpak-system-helper.service` (E5), so
+installing Flathub adds no root service and no polkit actions are reachable. polkitd is installed on MurrayOS since 0.8.8,
 so the mask is what keeps the helper's actions out of reach.
 
 ## Exceptions to approve
@@ -838,27 +838,27 @@ network exceptions:
 - **E1. The Flatpak launch path** (Problem 2, option B). `lord.apps.launchFlatpak(id)` /
   `launchFlatpakWith(id, path)`: only a validated id of an installed Flatpak app (user or system
   installation), only `/usr/bin/flatpak` (root-owned, not writable by others), argv built in C
-  from a fixed set (`run`, `--arch`, `--branch` read from the installation, LordOS's restriction and
+  from a fixed set (`run`, `--arch`, `--branch` read from the installation, MurrayOS's restriction and
   never-granted options from fixed tables, the id, and for `With` one real path in the home folder
   or the user's mounts with its `--filesystem` grant). Never an `Exec` line from an export, never
   caller arguments, no shell. The child enters its scope and builds the view (E2) before exec;
   failing either, it doesn't launch.
-- **E2. The identity `flatpak:<id>` and the scope name `app-lordos-fp-<id>.scope`**, created by the
+- **E2. The identity `flatpak:<id>` and the scope name `app-murrayos-fp-<id>.scope`**, created by the
   existing placement request (no new request type), and a launcher view variant that keeps the
   session bus socket (for unrestricted Flatpak apps only) and never contains `systemd/`. Desktop
   ids starting with `fp-` are refused.
 - **E3. The closed list of `flatpak --user` management commands with network** (Problem 4,
-  option A) in `lordos-net-flathub.scope` (`lordos:flathub`): the table above and nothing else; refs
+  option A) in `murrayos-net-flathub.scope` (`murrayos:flathub`): the table above and nothing else; refs
   validated in C; no URL, remote name, key, file or option from the UI. Flatpak's own TLS and
   signature checks are not relaxed by any option (no `--no-gpg-verify`, no `--from` other than the
   shipped file).
 - **E4. Dependency policy wording.** "Flatpak (and with it bubblewrap, OSTree and
   xdg-dbus-proxy) may be installed from the Store as an app source and is run only through E1 and
-  E3; it is never linked, never installed by default and never used for LordOS's own isolation."
-- **E5. Masking Flatpak's services**: the `lordos` package ships `/etc/systemd/system/
+  E3; it is never linked, never installed by default and never used for MurrayOS's own isolation."
+- **E5. Masking Flatpak's services**: the `murrayos` package ships `/etc/systemd/system/
   flatpak-system-helper.service` and `/etc/systemd/user/flatpak-portal.service` as links to
   `/dev/null` (harmless while Flatpak isn't installed). This is a packaging change with a
-  migration (`packaging/migrations/`), not an admin action. Since 0.8.8 polkitd is on every LordOS image, so this mask
+  migration (`packaging/migrations/`), not an admin action. Since 0.8.8 polkitd is on every MurrayOS image, so this mask
   is what keeps the system helper's polkit actions unreachable.
 - **E5b (approved by the maintainer on 2026-11-19, after the test above). Mask `flatpak-session-helper.service`** (user) too, in the same
   way as E5: without it `flatpak run` can't start inside the view when the app has the session bus, and it is the
@@ -870,13 +870,13 @@ network exceptions:
   sealed memfd back, validated again in lord-server), whichever binary hosts it.
 - **E10 (approved by the maintainer on 2026-11-22). A third `lord-fetch` job, `FQ_FLATHUB`, for the Store's rankings**:
   a number from a closed list of six paths on `flathub.org:443` only, through the `flathub` connector
-  (`lordos-net-flathub.scope`, `lordos:flathub`), no redirect, 1 MB, once a day per list, only app ids back
+  (`murrayos-net-flathub.scope`, `murrayos:flathub`), no redirect, 1 MB, once a day per list, only app ids back
   ("Rankings from Flathub's API" above).
 - **E11 (approved by the maintainer on 2026-11-29). Folders an app may change**: per app, folders outside the person's
   own ones that its read-only home view binds writable at launch (and `--filesystem=<folder>`; also for a Spawn of the
   app, never for a sub-sandbox started with `flatpak-spawn --sandbox`, which gets no folder at all), asked the first time in
   Files ("Open with", "Let a Flatpak App Save Here…") or added in Settings → Flatpak, kept in
-  `~/.config/lordos/flatpak-folders.json` (protected, written only by lord-server from the person's own answers, every
+  `~/.config/murrayos/flatpak-folders.json` (protected, written only by lord-server from the person's own answers, every
   field checked again when read); never the home, a hidden, protected or sensitive folder or an ancestor of one, never a
   link ("Folders an app may change" below).
 
@@ -907,18 +907,18 @@ library.
 1. Store → "Flathub" switch: installs `flatpak` (no Recommends), runs `remote-add` from the shipped
    file. Masks per E5. x86-64 only.
 2. Catalog: `update --appstream`, the sandboxed parser, a Flathub section in Discover and search,
-   app pages with declared permissions and LordOS's changes.
+   app pages with declared permissions and MurrayOS's changes.
 3. Install, uninstall, update for user installations; Flathub in Store → Installed (with a Flathub filter), in the
    Flathub section's own Installed (since 2026-11-23) and in Updates.
-4. The launch path (E1) with the scope and view (E2), the never-granted table, LordOS's restrictions
+4. The launch path (E1) with the scope and view (E2), the never-granted table, MurrayOS's restrictions
    mapped as above; Dock, search, launcher grid and "Open with".
-5. Firewall, Monitor, Settings → Privacy for `flatpak:<id>` and `lordos:flathub`.
+5. Firewall, Monitor, Settings → Privacy for `flatpak:<id>` and `murrayos:flathub`.
 6. The test plan below, with a list of apps actually tried and how they behaved: only those are
    named on the website and in the paper.
 
 **Phase 2 (0.8.7 or later):**
 
-- LordOS's portal frontends (E8) for Flatpak apps: FileChooser with a document store, Notification;
+- MurrayOS's portal frontends (E8) for Flatpak apps: FileChooser with a document store, Notification;
   identity by cgroup. OpenURI and Inhibit are already served for Linux apps (see "Portals").
 - Sub-sandboxes: served since 2026-11-20 (E9); Chromium's and zypak's EXPOSE_PIDS / SHARE_PIDS since 2026-11-22
   (the app's Spawn helper). Left: `sandbox-expose-fd(-ro)` (see "Sub-sandboxes").
@@ -928,9 +928,9 @@ library.
 - `wp_security_context_v1` in the compositor, so Wayland clients from Flatpak are known by
   their sandbox engine and app id (shipped in 0.8.8.8, not yet checked with a real Flatpak).
 - aarch64 / Raspberry Pi 5 (16 KB pages: some runtimes or apps may not run; **Unverified**).
-- Option B of Problem 4 (LordOS's own signed summary and appstream reader).
+- Option B of Problem 4 (MurrayOS's own signed summary and appstream reader).
 
-## Test plan (VM, x86-64 Debian 13 with LordOS)
+## Test plan (VM, x86-64 Debian 13 with MurrayOS)
 
 Each step records the commands, the output and a screenshot (`screendump`) before anything is
 claimed; packages installed for it go into `VM-SETUP.md`. The VM runs Debian 13's security-patched versions or newer:
@@ -940,18 +940,18 @@ flatpak `1.16.6-1~deb13u3` and xdg-dbus-proxy `0.1.6-1+deb13u3` (2026-11-19).
    `xdg-desktop-portal` was not installed and `screen.sh`'s portal check still passes; the two masked
    units show as masked.
 2. `remote-add` from the shipped file: the remote's key fingerprint equals the pinned one;
-   `update --appstream` runs in `lordos-net-flathub.scope` (its row in Monitor → Network); blocking
-   `lordos:flathub` makes it fail with a firewall denial.
-3. Bubblewrap under LordOS's view: `flatpak run` of a small app (e.g. a GTK 4 app from Flathub)
+   `update --appstream` runs in `murrayos-net-flathub.scope` (its row in Monitor → Network); blocking
+   `murrayos:flathub` makes it fail with a firewall denial.
+3. Bubblewrap under MurrayOS's view: `flatpak run` of a small app (e.g. a GTK 4 app from Flathub)
    inside the view with scoping-only Landlock starts; the same with `sandbox_apply_files` fails (to
    confirm the reasoning in Problem 1).
 4. Identity: after launch, `/proc/<pid>/cgroup` of the app, its `xdg-dbus-proxy` and its children
-   is `…/app-lordos-fp-<id>.scope`; `flatpak run --verbose` logs the failed transient scope; nothing
+   is `…/app-murrayos-fp-<id>.scope`; `flatpak run --verbose` logs the failed transient scope; nothing
    appears under `user@<uid>.service/app.slice/app-flatpak-*`.
 5. Firewall: "no internet" on `flatpak:<id>` blocks the app's connections (`denied out tcp …`),
    per-domain rules apply, the Monitor shows its bytes; an escape attempt from inside the app
    (`systemd-run --user`, `flatpak-spawn --host`, `gdbus call` to `org.freedesktop.systemd1`) fails.
-6. Never-granted: an app declaring `home` can't read `~/.config/lordos/firewall.json`, can't write
+6. Never-granted: an app declaring `home` can't read `~/.config/murrayos/firewall.json`, can't write
    `~/.local/share/applications` or `~/.config/autostart`, and sees `~/.bashrc` read-only; an app
    declaring `host` likewise. A user override file granting `session-bus` has no effect.
 7. no-files: the app sees only `~/.var/app/<id>`; `/media/$USER` and other homes aren't visible;
@@ -973,24 +973,24 @@ flatpak `1.16.6-1~deb13u3` and xdg-dbus-proxy `0.1.6-1+deb13u3` (2026-11-19).
 
 ### Results (VM 127, 2026-11-20)
 
-LordOS `0.8.9.3~ws81` with a `lord-netperm` rebuilt with its BPF programs (see the first row), flatpak
+MurrayOS `0.8.9.3~ws81` with a `lord-netperm` rebuilt with its BPF programs (see the first row), flatpak
 `1.16.6-1~deb13u3`, kernel 6.12.116. The installs and updates ran through `build/fpak-cli`, the same closed commands
-in `lordos-net-flathub.scope` that the Store runs; the launches through `build/launch-cli` (the real
+in `murrayos-net-flathub.scope` that the Store runs; the launches through `build/launch-cli` (the real
 `apps_launch_flatpak`) from the session's `server` leaf, and from desktop search where noted. The probes inside an
 app ran with `nsenter` into its namespaces after moving the probe into the app's scope, so the firewall and the
 devices program see the app; Landlock isn't inherited that way, which doesn't change these results (Flatpak apps
-get only Landlock's scoping, never file rules). The two test tools were copied to LordOS's bin folder for the run and
+get only Landlock's scoping, never file rules). The two test tools were copied to MurrayOS's bin folder for the run and
 removed after.
 
 | Step | Result |
 |---|---|
 | — | **The firewall enforced nothing.** The VM's `lord-netperm`, like every release package from 0.8.8.6 to 0.8.9.2, was built without clang and so without BPF (`fw.bpfNotBuilt`). Fixed on its own branch (`fix/netperm-bpf`: `mkdeb.sh` refuses such a binary); the rows below used one built with BPF (11 programs attached). |
 | 1 | `flatpak` brought `libappstream5`, `libmalcontent-0-0` and `libostree-1-1` (bubblewrap and xdg-dbus-proxy were already there): 10.3 MB. No `xdg-desktop-portal`. `flatpak-portal` and `flatpak-session-helper` are masked in `/etc/systemd/user`. |
-| 2 | Flathub's key in the user's remote: `6E5C 05D9 79C7 6DAF 93C0 8135 4184 DD4D 907A 7CAE`. `update --appstream` ran in `lordos-net-flathub.scope`; Monitor → Network showed "Flathub" (311 MB after the installs). With `lordos:flathub` set to no internet: `denied out udp 8.8.8.8:53 (restricted no-internet)` and the fetch failed; lifted, it worked. Flatpak's message for that failure is "No such ref 'appstream2/x86_64'", which the Store shows as it is. |
+| 2 | Flathub's key in the user's remote: `6E5C 05D9 79C7 6DAF 93C0 8135 4184 DD4D 907A 7CAE`. `update --appstream` ran in `murrayos-net-flathub.scope`; Monitor → Network showed "Flathub" (311 MB after the installs). With `murrayos:flathub` set to no internet: `denied out udp 8.8.8.8:53 (restricted no-internet)` and the fetch failed; lifted, it worked. Flatpak's message for that failure is "No such ref 'appstream2/x86_64'", which the Store shows as it is. |
 | 3 | Checked on 2026-11-19 (above). |
-| 4 | Every app launched in this run ran in its `app-lordos-fp-<id>.scope` with its `xdg-dbus-proxy`; nothing under `user@1000.service/app.slice/app-flatpak-*`. |
+| 4 | Every app launched in this run ran in its `app-murrayos-fp-<id>.scope` with its `xdg-dbus-proxy`; nothing under `user@1000.service/app.slice/app-flatpak-*`. |
 | 5 | Shortwave with no internet: `denied out udp 8.8.8.8:53` and `denied in udp` for its device discovery, "Unable to find radio-browser.info server"; Monitor → Network: 185 denied. From inside it: `org.freedesktop.systemd1`, `org.freedesktop.Flatpak` (`flatpak-spawn --host`: "ServiceUnknown") and `org.freedesktop.secrets` unknown through the proxy, no `$XDG_RUNTIME_DIR/systemd`, no system bus socket, no `systemd-run`. Per-domain rule (`*.radio-browser.info`, deny, out): DNS answered, then `denied out tcp 91.98.4.78:443 (rule)` and the same for its IPv6 address; Shortwave said "Unable to connect to de1.api.radio-browser.info". |
-| 6 | Text Editor given `host`, `session-bus`, `system-bus` and `--talk-name=org.freedesktop.systemd1` by a user override: `~/.config/lordos`, `~/.local/share/applications`, `~/.local/share/lordos` and `~/.cache/lordos` are empty tmpfs (a file written there never reached the home); `~/.config/autostart` can't be created (`~/.config` read-only); `~/.bashrc` readable, not writable; Documents writable; the session bus is still only the proxy (`systemd1` unknown, the same filtered names on both socket paths); no system bus. The overrides had no effect beyond `host`. |
+| 6 | Text Editor given `host`, `session-bus`, `system-bus` and `--talk-name=org.freedesktop.systemd1` by a user override: `~/.config/murrayos`, `~/.local/share/applications`, `~/.local/share/murrayos` and `~/.cache/murrayos` are empty tmpfs (a file written there never reached the home); `~/.config/autostart` can't be created (`~/.config` read-only); `~/.bashrc` readable, not writable; Documents writable; the session bus is still only the proxy (`systemd1` unknown, the same filtered names on both socket paths); no system bus. The overrides had no effect beyond `host`. |
 | 7 | Text Editor with no-files: its root is a tmpfs and only `~/.var/app/org.gnome.TextEditor` is real; no Documents, `~/.ssh`, `/media/alex` or other homes; no session bus. "Open with" lending exactly one file: checked on 2026-11-19 (Decibels). |
 | 8 | Firefox (declares `devices=all`) with no camera, USB and Bluetooth: `open("/dev/bus/usb/001/00x")` → `EPERM` and `socket(AF_BLUETOOTH)` → `EPERM` inside its scope; the same namespaces outside the scope opened both. Camera, with `v4l2loopback` (`/dev/video9`): `EPERM` with no camera (`denied opening device 81:0 (no-camera)`), opened at once when lifted. |
 | 9 | Playback: Decibels on 2026-11-19. The VM has no sound card, so a PipeWire virtual source stood in for a microphone. **Problem (fixed the same day, see "Fixes after the test plan"):** an unrestricted Flatpak app (Shortwave) didn't see it either, and the PipeWire guard logged `pwguard:  is restricted (no-mic): its capture stream … was closed` with an empty app. A Flatpak app's PulseAudio client reports a pid from the app's own pid namespace, so the guard can't verify it and treats it as restricted while any no-mic app runs ("unverified", `sec/pwguard.c`), and "runs" (`appid_running`) also counts an app scope that is empty after the app has exited, which stays until the session ends. So after one no-mic app has run, no Flatpak app can record until the next login. It fails closed (no restricted app gets a microphone) but it is wrong. ALSA capture: not tried (no card). |
@@ -1003,12 +1003,12 @@ removed after.
 |---|---|
 | GNOME Text Editor (GTK 4, libadwaita) | works: Dock, "Open with", the rows above |
 | Decibels (GTK 4, GJS; sound) | works (2026-11-19) |
-| Shortwave (GTK 4, Rust; network, sound) | the window and the station directory work; station covers didn't load until the sub-sandbox (glycin, below); playback fails with "Stream doesn't contain enough data", the same with a plain `flatpak run` outside LordOS, so not LordOS's |
-| KCalc (Qt 6, KDE 6.11) | works, with LordOS's frame |
+| Shortwave (GTK 4, Rust; network, sound) | the window and the station directory work; station covers didn't load until the sub-sandbox (glycin, below); playback fails with "Stream doesn't contain enough data", the same with a plain `flatpak run` outside MurrayOS, so not MurrayOS's |
+| KCalc (Qt 6, KDE 6.11) | works, with MurrayOS's frame |
 | Firefox (its own sandbox inside Flatpak; `devices=all`) | works, restricted or not |
-| Meld (GTK 3; declares `host`) | works since E9 (2026-11-20); before it **crashed at start**: GTK asks gdk-pixbuf for an SVG, gdk-pixbuf asks glycin, and glycin runs its loader through `flatpak-spawn --sandbox`, a sub-sandbox that needs `flatpak-portal`, which LordOS masks; GTK aborts when the icon can't load |
-| Emacs (X11 only) | works since 2026-11-20, through Xwayland with LordOS's frame (it can't create `~/.emacs.d`: the home is read-only); before it **didn't start** ("standard input is not a tty"), from the launcher and from search: the launcher never keeps X11 for a Flatpak app (`.x11 = 0` in `apps_launch_flatpak`, the view's `/tmp` has no X socket), although the table under Problem 1 and the Store's "Old-style X11 windows" row say it does when the app isn't restricted |
-| Spotify (`extra-data`; declares `fallback-x11` and `wayland`) | installs (its extra data downloaded in the Flathub scope); exits at once with status 1 and nothing in its log. Found 2026-11-20, the same with a plain `flatpak run` outside LordOS: with a Wayland socket, Flatpak gives a `fallback-x11` app no X display, and Spotify's CEF starts on X11 only. With `--enable-features=UseOzonePlatform --ozone-platform=wayland` it showed its login page (on VM 127 also `--disable-gpu`, which has no GPU). A person can put those flags in `~/.var/app/com.spotify.Client/config/spotify-flags.conf`, which Spotify's own launcher reads; LordOS doesn't patch apps one by one |
+| Meld (GTK 3; declares `host`) | works since E9 (2026-11-20); before it **crashed at start**: GTK asks gdk-pixbuf for an SVG, gdk-pixbuf asks glycin, and glycin runs its loader through `flatpak-spawn --sandbox`, a sub-sandbox that needs `flatpak-portal`, which MurrayOS masks; GTK aborts when the icon can't load |
+| Emacs (X11 only) | works since 2026-11-20, through Xwayland with MurrayOS's frame (it can't create `~/.emacs.d`: the home is read-only); before it **didn't start** ("standard input is not a tty"), from the launcher and from search: the launcher never keeps X11 for a Flatpak app (`.x11 = 0` in `apps_launch_flatpak`, the view's `/tmp` has no X socket), although the table under Problem 1 and the Store's "Old-style X11 windows" row say it does when the app isn't restricted |
+| Spotify (`extra-data`; declares `fallback-x11` and `wayland`) | installs (its extra data downloaded in the Flathub scope); exits at once with status 1 and nothing in its log. Found 2026-11-20, the same with a plain `flatpak run` outside MurrayOS: with a Wayland socket, Flatpak gives a `fallback-x11` app no X display, and Spotify's CEF starts on X11 only. With `--enable-features=UseOzonePlatform --ozone-platform=wayland` it showed its login page (on VM 127 also `--disable-gpu`, which has no GPU). A person can put those flags in `~/.var/app/com.spotify.Client/config/spotify-flags.conf`, which Spotify's own launcher reads; MurrayOS doesn't patch apps one by one |
 | MarkText (Electron) | fails as expected: zypak needs `flatpak-portal` ("Unit flatpak-portal.service is masked"), then "Missing X server or $DISPLAY"; the Store already marks it. With E9 its Spawn reaches lord-server, and bubblewrap then stops: "creation of new user namespaces was not disabled as requested" (not looked into further) |
 
 Smaller things seen: after an app closes, Monitor → Network names it by its raw id (`flatpak:de.haeckerfelix.Shortwave`)
@@ -1019,7 +1019,7 @@ terminal while those lists were open (a Store install refreshes them); fixed any
 
 Checked on VM 127 with `0.8.9.3~ws82` and lord-server rebuilt from this branch:
 
-- **The Store says when the Firewall stopped Flathub** (`apps/store/flathub.js`): with `lordos:flathub` blocked (no
+- **The Store says when the Firewall stopped Flathub** (`apps/store/flathub.js`): with `murrayos:flathub` blocked (no
   internet, no network, or an app rule "deny") it says so and where to allow it; with a connection a rule denied since
   the job started, it names the host. A catalog refresh that failed used to keep the last catalog without a word; now it
   says the catalog couldn't be updated.
@@ -1097,7 +1097,7 @@ automated plan 31/31, Meld's glycin sub-sandboxes):
   longer served (`fpak_spawn_ok` refuses it; glycin doesn't use it).
 - **MEDIUM — wildcard bus names.** The never-granted names were cleared by exact name only; xdg-dbus-proxy has no deny
   rule, so an app declaring `org.freedesktop.*` (or `org.freedesktop.secrets.*`) would still have reached the Secret
-  Service. Every wildcard of two or more elements that covers a never-granted or LordOS-served name is now cleared as
+  Service. Every wildcard of two or more elements that covers a never-granted or MurrayOS-served name is now cleared as
   well (`org.freedesktop.*`, `org.freedesktop.secrets.*`, `org.kde.*`…; `org.*` is no valid name to Flatpak, neither as
   an option nor in metadata). The first version cleared `org.*` and Flatpak refused to start any app: the automated plan
   caught it.
@@ -1110,18 +1110,18 @@ automated plan 31/31, Meld's glycin sub-sandboxes):
 ### Sub-sandboxes (E9, built 2026-11-20)
 
 Flatpak's `flatpak-portal` serves `org.freedesktop.portal.Flatpak.Spawn` from the user's service manager, so what it
-starts leaves the app's scope, its firewall rules and its view; LordOS masks it (E5). GNOME 49+ runtimes need it even
+starts leaves the app's scope, its firewall rules and its view; MurrayOS masks it (E5). GNOME 49+ runtimes need it even
 for ordinary apps: GTK asks gdk-pixbuf for an image, gdk-pixbuf asks glycin, and glycin runs each image loader as
 `flatpak-spawn --sandbox`. Without it Meld crashed at start and Shortwave showed no images.
 
 lord-server serves the name itself (`server/src/fpspawn.c`, the argument rules in `fpak.c`, `fpak_spawn_argv`):
 
-- **Who**: the bus gives the caller's pid; it must be in a root-owned `app-lordos-fp-<id>.scope` (a Flatpak app's
+- **Who**: the bus gives the caller's pid; it must be in a root-owned `app-murrayos-fp-<id>.scope` (a Flatpak app's
   proxy runs there), and that process's `/.flatpak-info` must name the same app. Anything else is refused. The name
   is talk-only for apps (`--talk-name`), so no app can own it.
 - **What**: `flatpak run` of the same app id, with the app's command and arguments after the id (never read as
   flatpak options), its environment as `--env=` (names checked), `--sandbox` and the sandbox flags as flatpak-portal
-  maps them, `--die-with-parent`, and then LordOS's never-granted options and current restrictions, so they win.
+  maps them, `--die-with-parent`, and then MurrayOS's never-granted options and current restrictions, so they win.
   `usr-fd`, `app-fd` (but for Steam since 2026-11-22, see "Steam" below) and `sandbox-expose`/`sandbox-expose-ro` are
   refused (the last two since the security review below: the path is in a folder the app writes, and Flatpak follows a
   link there). `sandbox-expose-fd(-ro)` is read
@@ -1159,7 +1159,7 @@ only `/dev/null`-class devices and an empty home. Electron (MarkText) reaches th
 "creation of new user namespaces was not disabled as requested" when it joins the caller's namespaces
 (`--parent-pid` with `--parent-expose-pids`); left for later, so Electron apps stay marked.
 
-Fixed on 2026-11-22 with the app's Spawn helper (above). Checked on the maintainer's PC (LordOS 0.8.9.4, Debian 13,
+Fixed on 2026-11-22 with the app's Spawn helper (above). Checked on the maintainer's PC (MurrayOS 0.8.9.4, Debian 13,
 kernel 6.12) with the branch's launcher and Spawn portal (`build/fpspawn-cli` on a private bus,
 `server/tests/fwflatpak/spawn.sh`, 18 checks): Whatsie 6.2.0 (QtWebEngine 6.11.3), Chromium (org.chromium.Chromium) and
 FreeTube (Electron, zypak) each start their zygote in a sandbox nested in the app's PID namespace, SpawnStarted gives
@@ -1170,10 +1170,10 @@ died at every start (`trap int3` in libQt6WebEngineCore).
 
 Open question 4, decided by the maintainer: a second launch of a running Flatpak app shares its runtime folders. Flatpak
 gives all instances of an app the same `$XDG_RUNTIME_DIR/.flatpak/<id>` (its per-app `/tmp`, `tmp/` in it) and
-`$XDG_RUNTIME_DIR/app/<id>` (bound as the app's `/run/user/<uid>`); in LordOS both were in each view's own tmpfs, so a
+`$XDG_RUNTIME_DIR/app/<id>` (bound as the app's `/run/user/<uid>`); in MurrayOS both were in each view's own tmpfs, so a
 second launch (Open with, the Launcher, a Dock "New Window") couldn't reach the first instance's single-instance socket.
 
-The launcher (`flatpak_share` in `apps.c`) makes `$XDG_RUNTIME_DIR/lordos/fpshare/<id>.<restrictions>/flatpak` and
+The launcher (`flatpak_share` in `apps.c`) makes `$XDG_RUNTIME_DIR/murrayos/fpshare/<id>.<restrictions>/flatpak` and
 `.../app` (the user's, 0700, each step a real folder) and the view binds them at `.flatpak/<id>` and `app/<id>` of its
 runtime folder (`share_src`/`share_dst` of `sandbox_files_isolate`, opened again there with no link on the way). Only
 views of the same app id, the same user and the same restrictions (the hex mask of `FW_R_*` in the name) share them: a
@@ -1182,8 +1182,8 @@ own instance folders (`.flatpak/<number>`) stay in each view.
 
 ### Lending a chosen file (decided 2026-11-22)
 
-LordOS's equivalent of the document portal, without FUSE (`server/src/fplend.c`; the view's side is `lend_one` in
-`sec/sandbox.c`). When a Flatpak app with the session bus gets a file from LordOS's file dialog
+MurrayOS's equivalent of the document portal, without FUSE (`server/src/fplend.c`; the view's side is `lend_one` in
+`sec/sandbox.c`). When a Flatpak app with the session bus gets a file from MurrayOS's file dialog
 (`org.freedesktop.portal.FileChooser`), or a picture from the Screenshot portal, it gets
 `/run/flatpak/app/<id>/doc/<grant>/<name>` instead of the real path (Flatpak 1.16 binds `$XDG_RUNTIME_DIR/app/<id>` there
 in every instance), and exactly that is mounted in its running view:
@@ -1195,11 +1195,11 @@ in every instance), and exactly that is mounted in its running view:
 | Save | only the chosen file, writable (lord-server makes it empty first); nothing else of its folder |
 
 - **How it reaches the running app.** The view's PID 1 (the only process with the view's user namespace's capabilities)
-  mounts a small tmpfs at `$XDG_RUNTIME_DIR/.lordos-lend`, makes it shared and binds it read-only at
+  mounts a small tmpfs at `$XDG_RUNTIME_DIR/.murrayos-lend`, makes it shared and binds it read-only at
   `app/<id>/doc` before `flatpak run`. bubblewrap binds `app/<id>` (with what is mounted under it) at
   `/run/flatpak/app/<id>`, as a slave, so a grant PID 1 mounts later in its tmpfs appears in the running app. The app can't
   write where grants go (a read-only bind); another view of the same app has its own tmpfs.
-- **Who asks.** The D-Bus caller's pid (the app's xdg-dbus-proxy) must be in a root-owned `app-lordos-fp-<id>.scope`;
+- **Who asks.** The D-Bus caller's pid (the app's xdg-dbus-proxy) must be in a root-owned `app-murrayos-fp-<id>.scope`;
   its view is the one whose PID 1 is that process's topmost ancestor in the scope, and lord-server talks to that PID 1
   only over the socket pair the launcher gave it (`FPLEND_FD`, closed in the app; PID 1 says hello with its pidfd).
 - **What is lent.** Only a path written the canonical way (no empty, `.` or `..` element, no `/` at the end:
@@ -1216,7 +1216,7 @@ in every instance), and exactly that is mounted in its running view:
   nothing else, so the app never sees the rest of the folder it pointed the dialog at (Claude Security F5, 2026-11-22;
   before, the whole folder was lent read-only). The name must pass `apps_grant_ok` (never a protected or sensitive path,
   a startup file, or a file with another name); the folder itself isn't checked, since nothing of it is lent.
-- **Sensitive folders**: the launcher's (`sensitive` in `apps.c`: keys, startup, autostart and LordOS's folders) and, for
+- **Sensitive folders**: the launcher's (`sensitive` in `apps.c`: keys, startup, autostart and MurrayOS's folders) and, for
   lending only (`lend_sensitive`), credential stores, browser and mail profiles and other Flatpak apps' data: `~/.aws`,
   `~/.kube`, `~/.password-store`, `~/.local/share/keyrings`, `~/.docker`, `~/.netrc`, `~/.pki`, `~/.mozilla`,
   `~/.thunderbird`, `~/.config/google-chrome`, `~/.config/chromium`, `~/.config/BraveSoftware`,
@@ -1226,7 +1226,7 @@ in every instance), and exactly that is mounted in its running view:
   `~/.config/git/…`, many of which run code later): never a save, never lent writable; a dot-file or hidden folder the
   person opens is lent read-only (`hidden_path` in `fplend.c`, 2026-11-22).
 - **Revoked** with the view: when the app's last process leaves, its mount namespace and every grant go.
-- A caller that isn't a Flatpak app LordOS started gets the real path, as before. A lend that fails is logged and the
+- A caller that isn't a Flatpak app MurrayOS started gets the real path, as before. A lend that fails is logged and the
   app gets the real path (which its own Flatpak permissions decide).
 - Limit: an app that saves only by writing a temporary file next to the target and renaming it over it can't save
   there: the grant folder is read-only and holds no room for a temporary file, and the target is a mount point (a rename
@@ -1256,7 +1256,7 @@ line in `fpak.c` (`FpakRun.lent`):
   not protected, not sensitive, no hidden segment), owned by the person, with one name and at most 256 MB. Anything
   else opens as before: a file in a writable folder in place, outside the home as Flatpak grants, one lent read-only
   read-only.
-- **The copy.** `lord-server` makes `~/.var/app/<id>/lordos-lent/<token>/<name>` (the token 128 random bits; each step
+- **The copy.** `lord-server` makes `~/.var/app/<id>/murrayos-lent/<token>/<name>` (the token 128 random bits; each step
   opened with `openat2` and no link on the way, owned by the person; the copy `O_EXCL`, 0600, the original's times) and
   starts `flatpak run … <id> <that path>` with no `--filesystem` grant at all: Flatpak always gives the app its own
   `~/.var/app/<id>`. The app never sees the original's folder or a sibling. A second "Open with" of the same file to the
@@ -1264,7 +1264,7 @@ line in `fpak.c` (`FpakRun.lent`):
   (the same real folder in every view of the app).
 - **Putting it back.** The copy's folder is watched with inotify (`IN_CLOSE_WRITE`, `IN_MOVED_TO` on the copy's name).
   1.5 s after the app's last write, and once more when it exits, the copy is put back: the original's folder is opened
-  again with no link on the way and the policy checked again on its canonical path; a new file `.lordos-lent-<random>.tmp`
+  again with no link on the way and the policy checked again on its canonical path; a new file `.murrayos-lent-<random>.tmp`
   is written there (`copy_file_range`), given the original's mode and group and `fsync`'d, then exchanged with the
   original in one `renameat2(RENAME_EXCHANGE)`, and the old file is unlinked only if it is the very one lent (device,
   inode, size, modification time); otherwise they are exchanged back. Where the exchange isn't supported (vfat) the
@@ -1274,7 +1274,7 @@ line in `fpak.c` (`FpakRun.lent`):
 - **The original changed meanwhile, or is gone:** both are kept. The app's version is saved next to it as
   `<name> (from <App>)<.ext>` (`flathub.lent.keptName`, in the person's language; numbered when taken, never over a
   file: `RENAME_NOREPLACE`), the person gets a notification with **Show**, and the app's later saves go to that file.
-- **When the app exits.** Every instance of a Flatpak app runs in its root-owned `app-lordos-fp-<id>.scope`; the app has
+- **When the app exits.** Every instance of a Flatpak app runs in its root-owned `app-murrayos-fp-<id>.scope`; the app has
   exited when that cgroup's `cgroup.events` says `populated 0` (watched with inotify; never process names). A scope that
   never had a process 60 s after the launch counts as exited. Then the copy, the app's lock and temporary files and the
   folder are removed (no link followed), and the record.
@@ -1289,8 +1289,8 @@ line in `fpak.c` (`FpakRun.lent`):
   streak, the copy stays, and the next save tries again. At exit such a copy is kept and offered in a sticky
   notification: **Recover** (put it back with the same rules, a kept version when the original changed) or **Move to
   Trash** (the copy, never deleted outright).
-- **Records and crashes.** Each lent copy has a record in `~/.local/share/lordos/lent/<token>` (in `fsops_protected`:
-  no app writes it; Flatpak apps never see `~/.local/share/lordos`): the app, the original's path and what it was, the
+- **Records and crashes.** Each lent copy has a record in `~/.local/share/murrayos/lent/<token>` (in `fsops_protected`:
+  no app writes it; Flatpak apps never see `~/.local/share/murrayos`): the app, the original's path and what it was, the
   copy as last put back. At the next start a record whose copy has nothing new (or the same text as the original) is
   removed silently; the others are offered for recovery as above. A record is checked like anything from outside: the
   app id, canonical paths under the home, the kept version always in the original's own folder.
@@ -1326,9 +1326,9 @@ folder of the home outside `user-dirs.dirs` failed with "access denied". Not a p
 `GtkFileChooserNative` or `org.freedesktop.portal.FileChooser` (no reference to either in any of its libraries), so it
 browses its own view and writes there directly, and in the view the home is read-only (`home_ro`, E2) but for
 `~/.var/app/<id>`, the person's folders and an opened path: `touch` in such a folder inside the running app's mount
-namespace gave `EROFS`. LordOS sees no request it could answer with a lend.
+namespace gave `EROFS`. MurrayOS sees no request it could answer with a lend.
 
-So the person may let **one app change one more folder**, asked where LordOS does see the intent, and kept in a list
+So the person may let **one app change one more folder**, asked where MurrayOS does see the intent, and kept in a list
 only the person edits (`server/src/fpfolders.c`, `sdk/flatpakfolders.jsx`):
 
 - **"Open with"** (Files, `openWithFlatpak`): a file whose folder is read-only in the app's view (the case that lends a
@@ -1337,11 +1337,11 @@ only the person edits (`server/src/fpfolders.c`, `sdk/flatpakfolders.jsx`):
   so it isn't asked again), **Allow the Folder** (added to the list; the app is then launched with the folder bound
   writable and opens the file in place, no copy) and Cancel. While the app is already running, a new launch hands the
   file to the running instance, whose view was built without the folder: the file goes through the lent copy first,
-  the folder is added after, and a notification says it applies the next time the app starts. LordOS never restarts the
+  the folder is added after, and a notification says it applies the next time the app starts. MurrayOS never restarts the
   app itself: it can't tell whether a document in it is unsaved.
 - **Files → right click on a folder, or on the background of a folder's view → "Let a Flatpak App Save Here…"**: pick the
   app (a person-only sheet with the installed Flatpak apps), then the same confirmation (`grantFolder`).
-- **Settings → Flatpak → Apps → the app's page**: "Folders this app may change", with **Add…** (LordOS's own folder
+- **Settings → Flatpak → Apps → the app's page**: "Folders this app may change", with **Add…** (MurrayOS's own folder
   picker) and **Remove** (confirmed), each folder that is no longer usable marked "Not available … skipped", and the
   folders answered with "Only this file", each with **Ask Again**. The whole Flatpak page is person-only and never lent
   to an AI agent (`sdk/handsdeny.js`: `handsDeny` true).
@@ -1355,9 +1355,9 @@ protected path resolved) and allowed by the launcher's grant rules (`apps_grant_
 `lend_sensitive` lists, which also refuse every ancestor of those). Why a folder was refused is told to the person
 (`flathub.folders.why.*`).
 
-**The list.** `~/.config/lordos/flatpak-folders.json`
+**The list.** `~/.config/murrayos/flatpak-folders.json`
 (`{"version":1,"apps":{"<id>":{"allow":[…],"only":[…]}}}`; at most 16 folders and 64 "Only this file" answers per app),
-in `fsops_protected` with its `.tmp` (no `lord.fs` write; `~/.config/lordos` is hidden from every Flatpak app and
+in `fsops_protected` with its `.tmp` (no `lord.fs` write; `~/.config/murrayos` is hidden from every Flatpak app and
 read-only in its view), written only by lord-server: a new file (`O_EXCL`, `O_NOFOLLOW`, 0600), fsync'd, renamed over
 the old one, in a folder opened with no link that is the person's and nobody else's to write. A file that is a link,
 another user's, group- or world-writable, too large or not JSON is not read and nothing is written over it. Every field
@@ -1401,11 +1401,11 @@ sub-sandbox with its own `/usr` and `/app` (`usr-fd`, `app-fd`, with SHARE_PIDS)
   those folders, opened by lord-server with no link on the way;
 - lord-server places them like the app's own fds and adds `--usr-fd=N`/`--app-fd=M` (`fpak_spawn_argv`; never with an
   empty `/app` too) to `flatpak run` of Steam itself, which the Spawn helper starts in Steam's view and Landlock domain,
-  with LordOS's never-granted options and restrictions after what Steam asked: the child never has more than Steam.
+  with MurrayOS's never-granted options and restrictions after what Steam asked: the child never has more than Steam.
 
 ### Screenshots and the screen-share token (decided 2026-11-22)
 
-- **ScreenCast restore token.** A session that asked to persist (`persist_mode` 1 or 2) of an app LordOS verified gets
+- **ScreenCast restore token.** A session that asked to persist (`persist_mode` 1 or 2) of an app MurrayOS verified gets
   `restore_token` and `persist_mode` 1 in Start's answer: kept only in lord-server's memory, for the sources the person
   picked, valid 10 s from when it was given and once (`csm_token_issue`/`csm_token_take`). The same app's next session
   with it, within that time, starts on those sources without the chooser (Chromium asks twice for one share; OBS restarts
@@ -1447,7 +1447,7 @@ before, Steam, ksnip and what they brought installed for the run and removed aft
 
 ### Fonts (fixed 2026-11-22)
 
-GTK apps from Flathub looked out of place: their text was bigger, wider and softer than LordOS's. Checked offline with
+GTK apps from Flathub looked out of place: their text was bigger, wider and softer than MurrayOS's. Checked offline with
 CPU-X (`io.github.thetumultuousunicornofdarkness.cpu-x`, GTK 3.24.50 in `org.freedesktop.Platform//25.08`), nothing
 shown on screen:
 
@@ -1457,30 +1457,30 @@ shown on screen:
   `font-antialiasing`, `font-hinting`, `font-rgba-order`, `text-scaling-factor`, `icon-theme` and `cursor-*` from
   `org.gnome.desktop.interface` (older GTKs read the first three from `org.gnome.settings-daemon.plugins.xsettings`).
 - `fc-match "Adwaita Sans"` and `fc-match sans` in the sandbox both give `DejaVu Sans`: the app drew DejaVu Sans 11
-  (14.7 px), where LordOS draws Inter at 12–13 px. The sandbox sees the host's `/usr/share/fonts` (as
-  `/run/host/fonts`), never `/usr/lib/lordos/assets/fonts`, so Inter wasn't there to ask for.
+  (14.7 px), where MurrayOS draws Inter at 12–13 px. The sandbox sees the host's `/usr/share/fonts` (as
+  `/run/host/fonts`), never `/usr/lib/murrayos/assets/fonts`, so Inter wasn't there to ask for.
 
 What changed:
 
 - **The settings portal serves the text keys** (`server/src/ui/portal.c`), in `org.gnome.desktop.interface`:
   `font-name` and `document-font-name` `Inter 10` (13.3 px at 96 dpi), `monospace-font-name` `JetBrains Mono 10`,
-  `font-antialiasing` `grayscale` (LordOS's own text is grayscale coverage, `ui/text.c`), `font-hinting` `slight`,
+  `font-antialiasing` `grayscale` (MurrayOS's own text is grayscale coverage, `ui/text.c`), `font-hinting` `slight`,
   `font-rgba-order` `rgb`, `text-scaling-factor` `1.0` and `icon-theme` `Adwaita`; and the same three antialiasing keys
   in `org.gnome.settings-daemon.plugins.xsettings` for older runtimes. When Inter or JetBrains Mono isn't in
-  `/usr/share/fonts/truetype/lordos`, the names are fontconfig's `Sans 10` and `Monospace 10`; a change is sent with
+  `/usr/share/fonts/truetype/murrayos`, the names are fontconfig's `Sans 10` and `Monospace 10`; a change is sent with
   `SettingChanged`. The same keys go to the GSettings keyfile, for GTK 3 apps outside Flatpak (Debian's schema
-  default, `Adwaita Sans 11`, isn't installed on LordOS either).
-- **The lordos package installs Inter and JetBrains Mono in `/usr/share/fonts/truetype/lordos`** as well as in
-  `/usr/lib/lordos/assets/fonts` (`tools/iso/mkdeb.sh`): copies, since a link to `/usr/lib/lordos` would not resolve in
+  default, `Adwaita Sans 11`, isn't installed on MurrayOS either).
+- **The murrayos package installs Inter and JetBrains Mono in `/usr/share/fonts/truetype/murrayos`** as well as in
+  `/usr/lib/murrayos/assets/fonts` (`tools/iso/mkdeb.sh`): copies, since a link to `/usr/lib/murrayos` would not resolve in
   the sandbox. fontconfig's dpkg trigger refreshes the cache. New files, no migration.
 - **Not served:** `cursor-theme` and `cursor-size`. GTK 3.24.50 and GTK 4 ask for cursors by shape
-  (`cursor-shape-v1`), and LordOS draws them itself (`cursor.c`); it has no Xcursor theme to name.
+  (`cursor-shape-v1`), and MurrayOS draws them itself (`cursor.c`); it has no Xcursor theme to name.
 - **Display scale** reaches GTK through the Wayland output, so `text-scaling-factor` stays 1 (more would scale the text
-  twice). LordOS has no separate text-size setting today; if one is added, it goes here.
+  twice). MurrayOS has no separate text-size setting today; if one is added, it goes here.
 
 Tests: `build/portal-gs-test` reads every key with `ReadOne` and `ReadAll("org.gnome.*")` and checks the keyfile;
 `tests/gtk_defaults_test.mjs` checks the font folder against `mkdeb.sh` and the three values against Debian's schema
-enums. Still to check in a real session: CPU-X's text next to LordOS's, after installing the package that carries the
+enums. Still to check in a real session: CPU-X's text next to MurrayOS's, after installing the package that carries the
 fonts.
 
 ## Open questions
@@ -1490,7 +1490,7 @@ fonts.
    name the scope by a hash and keep a root-readable map?
 2. **Sub-sandboxes.** Masking `flatpak-portal` likely breaks most Chromium/Electron apps (zypak).
    Accept that in phase 1 and mark them in the Store, or ship phase 2's own Spawn implementation
-   first? **Decided 2026-11-19: mark them; 2026-11-20: LordOS's own Spawn built (E9) because glycin needs it;
+   first? **Decided 2026-11-19: mark them; 2026-11-20: MurrayOS's own Spawn built (E9) because glycin needs it;
    2026-11-22: the maintainer asked for every Chromium/Electron app to install and work: the app's Spawn helper, the
    marking removed.**
 3. **`~/.ssh`, `~/.gnupg` and the `ssh-auth`/`gpg-agent` sockets.** Hide them from Flatpak apps that
@@ -1500,7 +1500,7 @@ fonts.
    view (shared `/tmp` between an app's instances, `flatpak ps`), or keep it private per launch?
    **Measured 2026-11-22 (Flathub compatibility run):** private per launch breaks every app with a single-instance lock.
    Flatpak binds `$XDG_RUNTIME_DIR/.flatpak/<id>/tmp` as `/tmp` and `$XDG_RUNTIME_DIR/app/<id>` for all instances of an
-   app; in LordOS both sit in the view's own tmpfs, so a second launch (Open with, the Launcher, a Dock "New Window")
+   app; in MurrayOS both sit in the view's own tmpfs, so a second launch (Open with, the Launcher, a Dock "New Window")
    can't reach the first instance's socket and runs as a second copy on the same profile: Chromium showed "Profile
    error occurred" and its databases were locked, four VS Code copies corrupted `argv.json`. Session restore now
    launches a Flatpak app once (`launchesOnce`); the rest needs this decision. **Decided by the maintainer 2026-11-22:
@@ -1508,28 +1508,28 @@ fonts.
 5. **Which binary parses appstream** (E7): a mode of `lord-doc` (which already decodes untrusted
    files), or a small new helper?
 6. **Key roll-over.** Accept Flathub's key updates delivered in its signed summary (`xa.gpg-keys`,
-   Flatpak's default behaviour), or pin strictly to the key LordOS ships and update it only in
-   LordOS releases? The current key expires on 2027-06-14.
+   Flatpak's default behaviour), or pin strictly to the key MurrayOS ships and update it only in
+   MurrayOS releases? The current key expires on 2027-06-14.
 7. **Subsets.** Whole Flathub by default, or `verified_floss` by default with the rest behind a
    setting?
-8. **Update detection.** One more closed command (`remote-ls --updates`) or LordOS's own comparison
+8. **Update detection.** One more closed command (`remote-ls --updates`) or MurrayOS's own comparison
    of installed commits against the appstream data?
 9. **Disk use on low-end machines.** Runtimes are large; should the Store warn below a free-space
    threshold, and should Flathub be offered at all on the Raspberry Pi in phase 1?
 10. **Flatpak's own seccomp filter** (Flatpak installs one in every sandbox; Debian's build links libseccomp for it,
-    **Checked** 2026-11-19: `libseccomp-dev (>= 2.5.2)` in Build-Depends): it is Flatpak's, inside the app, and LordOS
+    **Checked** 2026-11-19: `libseccomp-dev (>= 2.5.2)` in Build-Depends): it is Flatpak's, inside the app, and MurrayOS
     never uses it; confirm the wording of E4 covers it.
 11. **The launcher's view and lord-server's Flatpak checks** (new 2026-11-19). The `/.flatpak-info` identity
     (`flatpak_host_ok`) and the security-context manager (`may_secctx`) both assume the client shares lord-server's
-    runtime folder and namespaces; inside LordOS's private view neither works. Run unrestricted Flatpak apps without
+    runtime folder and namespaces; inside MurrayOS's private view neither works. Run unrestricted Flatpak apps without
     the view (as unrestricted Linux apps run today) and keep the view for restricted ones with the checks taught to
     follow it, or change how the view handles `$XDG_RUNTIME_DIR/.flatpak`?
     **Decided by the maintainer (2026-11-19, corrected the same day):** every Flatpak app runs in the view, restricted or
     not. A first answer ran unrestricted apps without it, but then `flatpak run` reaches the user manager's socket and
-    has it move the app into `app-flatpak-<id>-*.scope` under `user@` (Problem 1, Facts), out of its LordOS scope, its
+    has it move the app into `app-flatpak-<id>-*.scope` under `user@` (Problem 1, Facts), out of its MurrayOS scope, its
     firewall rules and its Monitor row; only the view, which never contains `systemd/`, stops that. Unrestricted apps
     keep the session bus (reached only through Flatpak's filtering proxy), Wayland and sound in their view. lord-server
-    knows a Flatpak client by its root-owned scope (`app-lordos-fp-<id>.scope`, read from the client's pid) instead of
+    knows a Flatpak client by its root-owned scope (`app-murrayos-fp-<id>.scope`, read from the client's pid) instead of
     `/.flatpak-info` and the runtime folder, and offers the security-context manager to clients of those scopes.
 
 ## References
@@ -1545,7 +1545,7 @@ fonts.
   of `flatpak` (trixie, amd64).
 - Flathub: `https://dl.flathub.org/repo/flathub.flatpakrepo`, `summary`, `summary.idx`
   (fetched 2026-10-27, again 2026-11-19).
-- LordOS: [FIREWALL.md](FIREWALL.md) ("Linux apps", "Escape via `systemd-run --user`", "LordOS
+- MurrayOS: [FIREWALL.md](FIREWALL.md) ("Linux apps", "Escape via `systemd-run --user`", "MurrayOS
   components in their own scopes", "Blocklists"), [PRIVACY.md](PRIVACY.md) ("What is isolated
   today", "Root-owned app scopes"), [WAYLAND.md](WAYLAND.md) ("The launcher"),
   [PACKAGES.md](PACKAGES.md), [ARCHITECTURE.md](ARCHITECTURE.md) (dependencies),

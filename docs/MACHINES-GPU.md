@@ -42,7 +42,7 @@ Not useful (checked or known): virtio-gpu `blob=true` with udmabuf (viogpudo has
   script as SYSTEM through qemu-guest-agent (`PTR_PS`) that sets `HWCursor` on each present `VioGpuDod` adapter's
   driver key and restarts only an adapter whose value changed (`pnputil /restart-device`). The tools run as the person
   and can't write that key, so the write is lord-vm's (AGENTS.md's guest-tools entry records it). lord-server draws the
-  handed-over shape and drops `cursor_guest_draws` once one arrives. Configure → Display → *Pointer drawn by*: LordOS
+  handed-over shape and drops `cursor_guest_draws` once one arrives. Configure → Display → *Pointer drawn by*: MurrayOS
   (faster, default) / The machine (machine.json schema 10 `"pointer": "guest"`, HWCursor 0, applied at the next start).
 - **Step 6, Monitor.** `monitor.processes` no longer reads `/proc/<pid>/cgroup` on the screen's thread (the monitor's
   thread reads each process's scope once) and no longer parses JSON: the thread hands over rows (`MonProcs`) and the
@@ -94,7 +94,7 @@ PR #943, a Mesa branch) gives OpenGL only, is test-signed (Secure Boot off) and 
 A real GPU is the way. Two modes, both in the same "GPU for the machine" setting, which only lists GPUs that are not
 showing this desktop:
 
-### Mode A — shared (Intel GVT-g), the picture inside LordOS
+### Mode A — shared (Intel GVT-g), the picture inside MurrayOS
 
 For computers with an Intel iGPU of the generations GVT-g supports (Broadwell to Comet Lake) that the desktop doesn't
 use, like the maintainer's (i9-10900, UHD 630, RX 580 as the main card, Z590).
@@ -110,7 +110,7 @@ use, like the maintainer's (i9-10900, UHD 630, RX 580 as the main card, Z590).
   suspended or moved (Suspend becomes Shut Down, as for 3D today). A host i915/GVT bug can hang the iGPU.
 - **What the person does:** enable the iGPU in the firmware while keeping the add-in card as the main display ("iGPU
   Multi-Monitor" / "Integrated Graphics" / "IGD"; primary display PEG/PCIe), and a large aperture/DVMT if offered.
-- **What LordOS needs (each item for review):**
+- **What MurrayOS needs (each item for review):**
   - a root migration: `i915.enable_gvt=1` (and `enable_guc=0`) in modprobe.d plus initramfs, `kvmgt` in
     modules-load;
   - closed `admin.c` actions: create an mdev of one of the listed types for a machine's UUID
@@ -124,7 +124,7 @@ use, like the maintainer's (i9-10900, UHD 630, RX 580 as the main card, Z590).
     node imports and reads them back (as `db_read` does today), or Part 1's step 5 draws them as textures;
   - Machines: "Intel GPU (experimental)" under Display → Graphics, offered only when the mdev types exist, with a
     driver note for Windows.
-- **First, a feasibility test by hand (about one day), outside LordOS:** iGPU on in the firmware → `enable_gvt=1` and
+- **First, a feasibility test by hand (about one day), outside MurrayOS:** iGPU on in the firmware → `enable_gvt=1` and
   `kvmgt` → create the largest mdev by hand → start a copy of the Windows test machine with QEMU by hand → install the
   older Intel driver → `dxdiag` shows D3D12, a day of use is stable, and the RX 580 stays the desktop's main card. Only
   if it passes are the admin actions and AGENTS.md entries proposed. Integration after that: about 2–3 weeks with
@@ -136,7 +136,7 @@ For computers with a second AMD or NVIDIA card kept only for machines.
 
 - **What the guest gets:** the card itself: native D3D12, OpenGL and Vulkan at full speed; the most stable option for
   games.
-- **The picture** comes out of that card's own monitor outputs. Showing it inside LordOS needs a Looking-Glass-style
+- **The picture** comes out of that card's own monitor outputs. Showing it inside MurrayOS needs a Looking-Glass-style
   shared-memory client (IVSHMEM + a guest capture program), a large piece of work kept for later.
 - **What it needs:** the card in its own IOMMU group (on the maintainer's board the free bridges are 00:1b.0, alone,
   and 00:1c.0, which shares a group with 1c.4), `vfio-pci` bound at boot (root: kernel parameters or a modprobe rule),
@@ -172,14 +172,14 @@ For computers with a second AMD or NVIDIA card kept only for machines.
 
 ### Decisions of 2026-11-21 (maintainer)
 
-- **Intel (Mode A):** the next step is our own GVT-g UEFI GOP option ROM (now built: LordOS's own driver, below, as
-  i915ovmfPkg has no license), signed with a LordOS key enrolled in each machine's Secure Boot db (Secure Boot stays
-  on), so the vGPU's own display works and the picture reaches LordOS as a dmabuf. One mechanism for both uses:
+- **Intel (Mode A):** the next step is our own GVT-g UEFI GOP option ROM (now built: MurrayOS's own driver, below, as
+  i915ovmfPkg has no license), signed with a MurrayOS key enrolled in each machine's Secure Boot db (Secure Boot stays
+  on), so the vGPU's own display works and the picture reaches MurrayOS as a dmabuf. One mechanism for both uses:
   **exclusive** (the largest mdev type for one machine; a larger iGPU aperture in the firmware exposes larger types) and
   **shared** (smaller types, one per running machine — rare, but kept). The hybrid/render-only mode stays as the
   fallback.
 - **AMD/NVIDIA (Mode B), first stage:** full passthrough with the card's own ROM and **its own monitor** — the best,
-  near-native performance. Showing a dedicated card's picture inside LordOS (an IddCx virtual monitor + capture) is
+  near-native performance. Showing a dedicated card's picture inside MurrayOS (an IddCx virtual monitor + capture) is
   done only if people ask to use their usual monitors.
 
 ### Mode A — our own option ROM, hands-on (2026-11-21)
@@ -204,16 +204,16 @@ For computers with a second AMD or NVIDIA card kept only for machines.
   one is refused — and QEMU's unsigned iPXE ROMs would be refused too. Enrolling a db certificate on an existing
   machine changes PCR7 (BitLocker recovery), so it belongs at machine creation.
 - **License:** i915ovmfPkg and the project it was forked from carry **no license** (the upstream is archived, 2023), so
-  it can't ship. It was used only for this measurement; LordOS's own driver (next section) replaces it with the same
+  it can't ship. It was used only for this measurement; MurrayOS's own driver (next section) replaces it with the same
   results.
-- **What LordOS needs besides Mode A's list above:** accept Y-tiled modifiers and cache dmabuf imports (GVT hands a
+- **What MurrayOS needs besides Mode A's list above:** accept Y-tiled modifiers and cache dmabuf imports (GVT hands a
   new dmabuf on each flip), expect refused messages during resizes, QEMU's 30 ms display poll caps the picture at
   ~33 fps (raise it), ignore i915 hotplugs from a machine start, and choose the signing model (stock OVMF + the
   ROM's integrity from our signed package, or our own OVMF with policy 0x04 plus signed NIC ROMs).
 
 ### Our own GVT-g GOP driver (2026-11-21)
 
-LordOS's own UEFI GOP option ROM for GVT-g vGPUs, `firmware/gvt-gop` (MIT), written from public, licensed sources
+MurrayOS's own UEFI GOP option ROM for GVT-g vGPUs, `firmware/gvt-gop` (MIT), written from public, licensed sources
 only: the MIT-licensed Linux i915 and GVT-g files, QEMU's `igd-assign.txt` and `fw_cfg.rst`, the UEFI specification and
 EDK2, VESA EDID/CVT/DisplayPort (the list, file by file, is in `firmware/gvt-gop/NOTICE.md`). No i915ovmfPkg code was
 read. Built by `tools/firmware/build-gvt-gop.sh` against `edk2-stable202502` (tarball hash and commit checked), X64
@@ -229,7 +229,7 @@ RELEASE and DEBUG, reproducible (the same bytes from two work folders). Not wire
   lines); the RELEASE driver is 13,952 bytes, the compressed ROM 8,704 bytes.
 - **Results** (same computer, Windows image and driver as above, the old ROM measured again the same afternoon):
 
-| | i915ovmfPkg (test only) | LordOS GVT-g GOP |
+| | i915ovmfPkg (test only) | MurrayOS GVT-g GOP |
 |---|---|---|
 | License | none | MIT |
 | UEFI screen | 1280×720, fixed | the EDID's preferred mode, 1920×1080; SetMode works for all 6 listed modes (each one a linear `XR24` dmabuf of the right size and stride) |
@@ -265,14 +265,14 @@ Approved by the maintainer on 2026-11-21 with its four closed admin actions and,
 | Piece | What it does | Where |
 |---|---|---|
 | GPU list | Every PCI class 0x03 device: ids, driver, IOMMU group, `boot_vga`, card and render node, GVT-g family (Broadwell, Skylake, Kaby/Amber Lake, Coffee/Whiskey Lake, Comet Lake, Broxton by device id), GVT on (it lists `mdev_supported_types`), each type's sizes, largest resolution, weight and free instances. The desktop's GPU is the card lord-server holds open (root reads it from lord-server's descriptors); with none held, the firmware's primary display | `server/src/vm/vmgpu.c`, `lord.vm.gpus()` |
-| `gpu-role` | Machines (shared): writes `/etc/modprobe.d/lordos-gpu.conf` and `/etc/modules-load.d/lordos-gpu.conf` (fixed text), adopts the hand-written `i915-gvt.conf` and `kvmgt.conf` of the feasibility test when they say exactly the same (removed, so no option is said twice), runs `update-initramfs -u`. Unused removes them. Dedicated and AI answer `gpu.roleNotYet` | `server/src/vm/vmgpu_admin.c` |
-| `vm-gvt-create` / `vm-gvt-remove` | The mdev named after the machine's UUID, of a listed type with an instance free; root notes the caller in `/run/lordos/vm-gvt/<id>`; `/dev/vfio/<group>` to the caller 0600. Removal: only the caller's, never while a process holds the group. The helper sweeps the caller's leftovers when it starts and ends | same |
-| `gpu-min-freq` | `rps_min_freq_mhz` within RPn..RP0 while the caller has a vGPU; the first value is kept in `/run/lordos/vm-gvt/minfreq-<address>` and comes back with "default" once no vGPU is left. lord-server asks for two thirds of RP0 (800 MHz on the UHD 630) while a vGPU machine runs | same, `js_vm.c` (`gvt_freq`) |
-| `vm-memlock`, `gpu-memlock-cap` | Maintainer's decision 2026-11-21, instead of raising the session's limit: lord-server asks `vm-memlock <qemu pid>` (from run.json) while a vGPU machine starts; root checks the pid is the caller's `/usr/bin/qemu-system-*` whose parent is the installed `/usr/lib/lordos/bin/lord-vm`, whose `-uuid` and `sysfsdev` name a vGPU the caller made and which holds that vGPU's `/dev/vfio/<group>` open; one grant per vGPU (its own record `grant-<id>` with pid and start time, written under an exclusive flock before the prlimit and taken back if it fails, the checks repeated once the lock is held, the same lock taken by every removal of a vGPU's note; another refused while that process lives; the limit back to 8 MB when the vGPU goes while it lives); QEMU's seccomp allows threads only (no fork, vfork or process-making clone), so nothing inherits the limit; it sets that one process's RLIMIT_MEMLOCK to its `-m` + 512 MB, refused when the live grants of every vGPU together would pass "Memory machines may lock" (`/etc/lordos/gpu-memlock.conf`, default total − max(4 GB, 25 %) to a whole GB, 2 GB to total − 2 GB) | `vmgpu_admin.c`, `js_vm.c` (`gvt_memlock`) |
+| `gpu-role` | Machines (shared): writes `/etc/modprobe.d/murrayos-gpu.conf` and `/etc/modules-load.d/murrayos-gpu.conf` (fixed text), adopts the hand-written `i915-gvt.conf` and `kvmgt.conf` of the feasibility test when they say exactly the same (removed, so no option is said twice), runs `update-initramfs -u`. Unused removes them. Dedicated and AI answer `gpu.roleNotYet` | `server/src/vm/vmgpu_admin.c` |
+| `vm-gvt-create` / `vm-gvt-remove` | The mdev named after the machine's UUID, of a listed type with an instance free; root notes the caller in `/run/murrayos/vm-gvt/<id>`; `/dev/vfio/<group>` to the caller 0600. Removal: only the caller's, never while a process holds the group. The helper sweeps the caller's leftovers when it starts and ends | same |
+| `gpu-min-freq` | `rps_min_freq_mhz` within RPn..RP0 while the caller has a vGPU; the first value is kept in `/run/murrayos/vm-gvt/minfreq-<address>` and comes back with "default" once no vGPU is left. lord-server asks for two thirds of RP0 (800 MHz on the UHD 630) while a vGPU machine runs | same, `js_vm.c` (`gvt_freq`) |
+| `vm-memlock`, `gpu-memlock-cap` | Maintainer's decision 2026-11-21, instead of raising the session's limit: lord-server asks `vm-memlock <qemu pid>` (from run.json) while a vGPU machine starts; root checks the pid is the caller's `/usr/bin/qemu-system-*` whose parent is the installed `/usr/lib/murrayos/bin/lord-vm`, whose `-uuid` and `sysfsdev` name a vGPU the caller made and which holds that vGPU's `/dev/vfio/<group>` open; one grant per vGPU (its own record `grant-<id>` with pid and start time, written under an exclusive flock before the prlimit and taken back if it fails, the checks repeated once the lock is held, the same lock taken by every removal of a vGPU's note; another refused while that process lives; the limit back to 8 MB when the vGPU goes while it lives); QEMU's seccomp allows threads only (no fork, vfork or process-making clone), so nothing inherits the limit; it sets that one process's RLIMIT_MEMLOCK to its `-m` + 512 MB, refused when the live grants of every vGPU together would pass "Memory machines may lock" (`/etc/murrayos/gpu-memlock.conf`, default total − max(4 GB, 25 %) to a whole GB, 2 GB to total − 2 GB) | `vmgpu_admin.c`, `js_vm.c` (`gvt_memlock`) |
 | Settings → Graphics cards | Shown with any GPU (before 0.8.9.5's compatibility report, only with more than one). NVIDIA cards marked experimental with their planned roles, and "Send a compatibility report" for every computer (`docs/NVIDIA-PLAN.md`). Memory machines may lock, all together (a stepper in GB, the recommended value marked). The desktop's card fixed; Unused / Machines (shared) for a GVT-g iGPU; a suggestion when such an iGPU is unused; "Machines: dedicated — coming in a later version" as a note for other cards; restart notice | `apps/settings/Gpus.jsx` |
 | Configure → Display → Graphics card | None / Whole (the largest type) / Shared (the smallest type that shows the machine's resolution; 1920×1080 when it follows the window), free instances shown, a choice with none free disabled; a card replaces 3D graphics. machine.json schema 11 `"gpu"` | `apps/machines/configure.jsx`, `model.js` (`gvtType`) |
 | Start | Machines asks `vm-gvt-create` before the start (`startPrep`, with the bridged network's `vm-net-bridge`) | `apps/machines/ui.jsx` |
-| lord-vm | `vfio-pci-nohotplug,id=video0,sysfsdev=…,display=on,x-igd-opregion=on,xres,yres,romfile=/usr/lib/lordos/firmware/lordos-gvt-gop.rom,addr=0x4` as the only display; `-display dbus,gl=on,rendernode=<the iGPU's>`; `-action reboot=shutdown`, and every reset (the guest's, Restart's) ends with reason `reset`, which the machine's window starts again (the first boot's OVMF reset included); no suspend, no snapshot with memory. QEMU starts with its vCPUs held (`-S`) until its locked-memory limit is the machine's memory + 512 MB (`vgpu_memlock_tick`; 30 s, then the start ends saying why) | `server/src/vm/lordvm.c` (`decide_vgpu`) |
+| lord-vm | `vfio-pci-nohotplug,id=video0,sysfsdev=…,display=on,x-igd-opregion=on,xres,yres,romfile=/usr/lib/murrayos/firmware/murrayos-gvt-gop.rom,addr=0x4` as the only display; `-display dbus,gl=on,rendernode=<the iGPU's>`; `-action reboot=shutdown`, and every reset (the guest's, Restart's) ends with reason `reset`, which the machine's window starts again (the first boot's OVMF reset included); no suspend, no snapshot with memory. QEMU starts with its vCPUs held (`-S`) until its locked-memory limit is the machine's memory + 512 MB (`vgpu_memlock_tick`; 30 s, then the start ends saying why) | `server/src/vm/lordvm.c` (`decide_vgpu`) |
 | QEMU's sandbox | Landlock adds `/dev/vfio/vfio` and that vGPU's `/dev/vfio/<group>` (read, write, ioctl), the mdev's real sysfs folder (read) and the ROM (read; under `/usr` in the package). Our seccomp is a denylist that already allows the VFIO ioctls. A vGPU machine doesn't start unless those Landlock rules applied | `server/src/vm/vmsandbox.c` |
 | lord-server's picture | Intel-tiled dmabufs are imported on the iGPU's render node in a second EGL context (`dmaread.c`, surfaceless GLES2, its own GBM device) and read back as BGRX, one import per buffer kept; it works with the desktop on another GPU or on the CPU path. drm hotplug uevents from another card than the desktop's are ignored | `server/src/gpu/dmaread.c`, `js_vm.c`, `server/src/hw/uevent.c` |
 | Guest tools w6 | With a vGPU, one fixed SYSTEM script (`GVTWIN_PS`): hibernation and Fast Startup off; Intel's 27.20.100.8681 from the vendor catalog (fixed URL, SHA-256 `b5db0c71…21a0`, INF version, the catalog's WHCP signature and `igdkmd64.sys`'s Intel signature checked) only when the device lacks it; then a device installation restriction (DenyDeviceIDs, not retroactive) for that one device id | `server/src/vm/vmgvtwin.c` |
@@ -423,15 +423,15 @@ The person never runs a command: a computer's GPUs are managed from **Settings �
 - A GPU nobody uses is suggested: "You have a graphics card that isn't used. Use it for Machines or for AI?"
 - Roles for a spare GPU: **Unused** · **Machines: shared** (Mode A, Intel GVT-g where the hardware allows it) ·
   **Machines: dedicated** (Mode B, the whole card for one machine) · **AI** (local models use this card instead of the
-  desktop's; second stage: which stack each vendor needs — Vulkan, ROCm, CUDA — and which LordOS AI features use it).
+  desktop's; second stage: which stack each vendor needs — Vulkan, ROCm, CUDA — and which MurrayOS AI features use it).
   A role the hardware can't take is shown disabled with the reason. Each role says what it gains and what it costs
   (for example: a machine with a GPU can't be suspended).
 - Changing a role needs a restart, said plainly; "Unused" always undoes it.
 - Underneath: closed `admin.c` actions (built: `gpu-role`, `vm-gvt-create`, `vm-gvt-remove`, `gpu-min-freq`, `vm-memlock`,
   `gpu-memlock-cap` in `vmgpu_admin.c`, tested by `vmgpu-test`; the table above), e.g.
   `gpu-role <pci address> <unused|machines-shared|machines-dedicated|ai>`. Root validates the address against the GPUs
-  it detects itself, refuses the desktop's GPU, writes only fixed files (`/etc/modprobe.d/lordos-gpu.conf`,
-  `/etc/modules-load.d/lordos-gpu.conf`, the vfio-pci binding for a dedicated card) and runs `update-initramfs`; no
+  it detects itself, refuses the desktop's GPU, writes only fixed files (`/etc/modprobe.d/murrayos-gpu.conf`,
+  `/etc/modules-load.d/murrayos-gpu.conf`, the vfio-pci binding for a dedicated card) and runs `update-initramfs`; no
   free-form options. The mdev create/remove and `/dev/vfio` access for a running machine are separate closed actions
   (Mode A above).
 - Order: Mode A's feasibility test by hand on the maintainer's computer first (the three fixed lines this action will
@@ -446,6 +446,6 @@ Mode B later.
 - Intel GVT support table; intel/gvt-linux "GVTg_Setup_Guide"; Arch wiki "Intel GVT-g"; NixOS wiki "IGVT-g"; Proxmox
   forum on GVT-g Windows drivers; Linux v6.12 `drivers/gpu/drm/i915/intel_gvt.c` (`is_supported_device` accepts
   Comet Lake).
-- For LordOS's own GVT-g GOP driver: `firmware/gvt-gop/NOTICE.md` (Linux v6.12.57 i915/GVT-g files, MIT; QEMU
+- For MurrayOS's own GVT-g GOP driver: `firmware/gvt-gop/NOTICE.md` (Linux v6.12.57 i915/GVT-g files, MIT; QEMU
   `docs/igd-assign.txt` and `docs/specs/fw_cfg.rst`; UEFI 2.10; EDK2 edk2-stable202502; VESA E-EDID 1.4, CVT 1.2, DMT,
   DisplayPort 1.2).

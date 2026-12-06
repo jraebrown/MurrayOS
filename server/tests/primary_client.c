@@ -1,5 +1,5 @@
 /* primary_client.c — a Wayland client that checks the primary selection (zwp_primary_selection_v1, wl.c;
- * docs/WAYLAND.md, "Clipboard and primary selection"): run inside a LordOS session, it maps a window,
+ * docs/WAYLAND.md, "Clipboard and primary selection"): run inside a MurrayOS session, it maps a window,
  * waits for the keyboard and then
  *
  *   - sets a selection with a made-up serial: the compositor ignores it (its source is never asked for data);

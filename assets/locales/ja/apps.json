@@ -1,5 +1,5 @@
 {
-  "about": "LordOS について",
+  "about": "MurrayOS について",
   "appabout": "アプリについて",
   "backup": "バックアップ",
   "calculator": "計算機",
@@ -15,8 +15,8 @@
   "fonts": "フォント",
   "forcequit": "強制終了",
   "help": "ヘルプ",
-  "imager": "LordOS Imager",
-  "installer": "LordOS をインストール",
+  "imager": "MurrayOS Imager",
+  "installer": "MurrayOS をインストール",
   "logs": "ログ",
   "machines": "仮想マシン",
   "mail": "メール",
@@ -36,5 +36,5 @@
   "sysprobe": "サンドボックステスト",
   "terminal": "ターミナル",
   "databases": "データベース",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

@@ -3,7 +3,7 @@
 // lord-server to move it along a figure of eight (wm.scriptMove: the drag's own path in C, one step per
 // frame, no JS per frame), while one element inside it turns through lord.setStyle (no React render per
 // frame). lord-server records its own frame times meanwhile (bench/lbframes.c); nothing here measures.
-import { View, Text, useTheme, useLocale, spacing, typeScale, wm, workArea } from '@lordos/sdk';
+import { View, Text, useTheme, useLocale, spacing, typeScale, wm, workArea } from '@murrayos/sdk';
 import { useEffect, useRef } from 'react';
 
 export const SCENE_INSTANCE = 'lordbench-scene';

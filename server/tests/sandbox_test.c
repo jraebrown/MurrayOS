@@ -37,11 +37,11 @@ static const char *home;
 
 static int app_mode(int network) {
     char pkg[512], data[512], ssh[512], settings[512], parent[512];
-    snprintf(pkg, sizeof pkg, "%s/.local/share/lordos/apps/evil", home);
-    snprintf(parent, sizeof parent, "%s/.local/share/lordos/appdata", home);
-    snprintf(data, sizeof data, "%s/.local/share/lordos/appdata/evil", home);
+    snprintf(pkg, sizeof pkg, "%s/.local/share/murrayos/apps/evil", home);
+    snprintf(parent, sizeof parent, "%s/.local/share/murrayos/appdata", home);
+    snprintf(data, sizeof data, "%s/.local/share/murrayos/appdata/evil", home);
     snprintf(ssh, sizeof ssh, "%s/.ssh", home);
-    snprintf(settings, sizeof settings, "%s/.config/lordos/settings.json", home);
+    snprintf(settings, sizeof settings, "%s/.config/murrayos/settings.json", home);
     mkdir(parent, 0755);
     mkdir(data, 0755);
     int pre = socket(AF_UNIX, SOCK_STREAM, 0);          /* like the Wayland one: opened BEFORE */
@@ -102,7 +102,7 @@ static void *early_fn(void *a) {
 static int helper_mode(void) {
     /* work folder passed as an fd (as lord-server does with lord-doc) */
     char work[512], outside[512];
-    snprintf(work, sizeof work, "%s/.cache/lordos-helper-test", home);
+    snprintf(work, sizeof work, "%s/.cache/murrayos-helper-test", home);
     snprintf(outside, sizeof outside, "%s/.cache", home);
     mkdir(outside, 0700);
     mkdir(work, 0700);
@@ -118,7 +118,7 @@ static int helper_mode(void) {
         -1 };
     int rw[] = { wfd, -1 };
     const char *ro[] = { "/usr/share/fonts", NULL };
-    SandboxHelperCfg cfg = { .name = "lordos-helper-test", .ro_paths = ro, .extra_syscalls = extra,
+    SandboxHelperCfg cfg = { .name = "murrayos-helper-test", .ro_paths = ro, .extra_syscalls = extra,
                              .allow_ioctl_classes = 0, .mem_max_mb = 256, .ro_dir_fds = NULL, .rw_dir_fds = rw };
     printf("mask=0x%x\n", sandbox_apply_helper(&cfg));
 
@@ -175,7 +175,7 @@ static int helper_mode(void) {
 static int helper_net_mode(void) {
     const char *ro[] = { "/usr/share/fonts", "/etc/resolv.conf", NULL };
     int extra[] = { -1 };
-    SandboxHelperCfg cfg = { .name = "lordos-helper-net-test", .ro_paths = ro, .extra_syscalls = extra, .mem_max_mb = 256, .network = 1 };
+    SandboxHelperCfg cfg = { .name = "murrayos-helper-net-test", .ro_paths = ro, .extra_syscalls = extra, .mem_max_mb = 256, .network = 1 };
     printf("mask=0x%x\n", sandbox_apply_helper(&cfg));
     int s4 = socket(AF_INET, SOCK_STREAM, 0), s6 = socket(AF_INET6, SOCK_DGRAM, 0);
     OK(s4 >= 0 && s6 >= 0, "internet sockets work (%s)", s4 < 0 || s6 < 0 ? strerror(errno) : "ok");

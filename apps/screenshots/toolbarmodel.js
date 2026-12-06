@@ -20,7 +20,7 @@ export const MODES = [...CAPTURE_MODES, ...RECORD_MODES];
 export const SAVE_TO = ['desktop', 'documents', 'pictures', 'clipboard', 'mail', 'editor', 'other'];
 export const TIMERS = [0, 5, 10];
 // What the Print Screen key does (GitHub #202): the whole screen (as before), an area, a window, the toolbar, or nothing
-// (the key then goes to the app in front, as any key LordOS doesn't take).
+// (the key then goes to the app in front, as any key MurrayOS doesn't take).
 export const PRINT_KEY = ['full', 'area', 'window', 'toolbar', 'none'];
 
 export const OPTION_DEFAULTS = Object.freeze({

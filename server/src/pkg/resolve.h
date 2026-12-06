@@ -34,7 +34,7 @@ typedef struct {
     int cascade;                        /* when removing, also remove what depends on it */
     int upgrade_all;                    /* upgrade everything upgradable */
     int orphans;                        /* also remove what was installed as a dependency and is no longer needed */
-    const char *const *autos;           /* those installed as a dependency (/var/lib/lordos/pkg/auto) */
+    const char *const *autos;           /* those installed as a dependency (/var/lib/murrayos/pkg/auto) */
     int nautos;
 } PlanOpts;
 

@@ -4,7 +4,7 @@
 // "sas de más de 50 ms" in a fixed 118 px column), wrapped its longest word fits, and the box stays inside its row and
 // the row inside the list. Lines start with "APP-SCENE" in the shell log; a screenshot of each size.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

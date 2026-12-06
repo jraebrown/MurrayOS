@@ -23,7 +23,7 @@
 #define OUT_SCALE_STEP 25
 /* Below 100 % (0.8.8.10, GitHub #158): only these two, chosen in Settings → Displays and never recommended or reached by
  * rounding (out_scale_round stays at 100 and above). 75 % of 1280 × 800 is a 1707 × 1067 desktop. Wayland clients
- * are asked for 100 % (wl.c set_pref_scale) and X for 100 % (xwscale.c), and drawn smaller by LordOS; the pointer
+ * are asked for 100 % (wl.c set_pref_scale) and X for 100 % (xwscale.c), and drawn smaller by MurrayOS; the pointer
  * stays at its own size (cursor.c). */
 #define OUT_SCALE_SMALL_A 75
 #define OUT_SCALE_SMALL_B 80

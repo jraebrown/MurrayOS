@@ -4,7 +4,7 @@
 // move up only on the next render). The menu's box is read on each frame after the click, from the first frame it is
 // drawn (visible) on. Lines start with "APP-SCENE" in the shell log; screenshots are taken with the menu open.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

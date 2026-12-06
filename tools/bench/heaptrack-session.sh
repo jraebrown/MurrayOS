@@ -6,7 +6,7 @@
 #   tools/bench/heaptrack-session.sh restore
 #
 # install: moves nothing away. It copies the given binary (build/lord-server, NOT stripped: heaptrack needs
-# its symbols to name the lines) to /usr/lib/lordos/bin/lord-server.real, keeps the installed binary as
+# its symbols to name the lines) to /usr/lib/murrayos/bin/lord-server.real, keeps the installed binary as
 # lord-server.orig, and puts a small sh wrapper in its place. lord-sessiond starts every lord-server through
 # that path; the wrapper starts heaptrack only for the first session of <user> (`--headless … --user <user>`)
 # and runs the binary directly for everything else (the login screen, other users, a second login). If the
@@ -22,10 +22,10 @@
 #  - the helpers lord-server starts re-execute /proc/self/exe, which is lord-server.real: they don't go through
 #    the wrapper, and heaptrack's preload library clears LD_PRELOAD so child programs are not traced.
 set -eu
-BIN=${LORDOS_BIN:-/usr/lib/lordos/bin}     # (LORDOS_BIN: only to test this script)
+BIN=${MURRAYOS_BIN:-/usr/lib/murrayos/bin}     # (MURRAYOS_BIN: only to test this script)
 case "${1:-}" in
 install)
-    U=${2:?user}; SRC=${3:?lord-server binary with symbols}; OUT=${4:-/var/tmp/lordos-heaptrack}
+    U=${2:?user}; SRC=${3:?lord-server binary with symbols}; OUT=${4:-/var/tmp/murrayos-heaptrack}
     command -v heaptrack >/dev/null || { echo "heaptrack is not installed (apt install heaptrack)" >&2; exit 1; }
     file "$SRC" | grep -q 'not stripped' || echo "warning: $SRC is stripped; heaptrack will show addresses, not lines" >&2
     case "$U" in *[!a-z0-9_-]*|'') echo "bad user name" >&2; exit 1 ;; esac

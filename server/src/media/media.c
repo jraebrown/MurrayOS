@@ -152,11 +152,11 @@ int media_spawn_stream(int kind, const char *params, const int *fds, int nfds, p
     if (checked < 0) return -1;
     return spawn_bin("lord-stream", path, kind, params, fds, nfds, pid);
 }
-/* lord-studio (LordOS Studio, mstudio.c): the camera job only */
+/* lord-studio (MurrayOS Studio, mstudio.c): the camera job only */
 int media_spawn_studio(const char *params, const int *fds, int nfds, pid_t *pid) {
     static char path[PATH_MAX];
     static int checked;
-    if (!checked) { checked = helper_path_of("lord-studio", path, sizeof path) ? -1 : 1; if (checked < 0) fprintf(stderr, "media: lord-studio is missing (no LordOS Studio)\n"); }
+    if (!checked) { checked = helper_path_of("lord-studio", path, sizeof path) ? -1 : 1; if (checked < 0) fprintf(stderr, "media: lord-studio is missing (no MurrayOS Studio)\n"); }
     if (checked < 0) return -1;
     return spawn_bin("lord-studio", path, MK_CAMERA, params, fds, nfds, pid);
 }
@@ -313,7 +313,7 @@ int media_open_input(const char *path, char *real, size_t n) {
     else snprintf(full, sizeof full, "%s/%s", media_home(), path);
     if (!realpath(full, r)) return -1;
     /* the system's moving wallpapers are readable by anyone, the login screen too (docs/WALLPAPERS.md) */
-    if (strncmp(r, "/var/lib/lordos/wallpapers/", 27) && strncmp(r, "/usr/share/backgrounds/lordos/motion/", 37) && !fsops_allowed(r)) return -1;
+    if (strncmp(r, "/var/lib/murrayos/wallpapers/", 27) && strncmp(r, "/usr/share/backgrounds/murrayos/motion/", 37) && !fsops_allowed(r)) return -1;
     int fd = open(r, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
     struct stat st;
     if (fd < 0 || fstat(fd, &st) || !S_ISREG(st.st_mode)) { if (fd >= 0) close(fd); return -1; }
@@ -333,7 +333,7 @@ int media_open_output(const char *path, char *tmp, size_t tn, char *dst, size_t 
     *slash = 0;
     static unsigned seq;
     for (int i = 0; i < 20; i++) {
-        snprintf(tmp, tn, "%s/.lordos-media-%d-%u.part", dir, (int)getpid(), ++seq);
+        snprintf(tmp, tn, "%s/.murrayos-media-%d-%u.part", dir, (int)getpid(), ++seq);
         int fd = open(tmp, O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0644);
         if (fd >= 0) return fd;
         if (errno != EEXIST) return -1;
@@ -948,7 +948,7 @@ static void worker_overdue(double t) {
 void media_reap(void) {
     if (workers[0].deadline || workers[1].deadline) worker_overdue(now_ms());
     if (nzombies) reap();
-    mstudio_tick();                             /* LordOS Studio's loopback: its lord-studio, the camera, the readers */
+    mstudio_tick();                             /* MurrayOS Studio's loopback: its lord-studio, the camera, the readers */
 }
 double media_reap_timeout(void) {
     double d = nzombies ? 100 : -1, t = now_ms();
@@ -1024,7 +1024,7 @@ static void worker_dispatch(int bg) {
     worker_kick(bg);
 }
 
-/* ---- thumbnails: ~/.cache/lordos/thumbs/<sha256>.png ---- */
+/* ---- thumbnails: ~/.cache/murrayos/thumbs/<sha256>.png ---- */
 
 #define THUMB_TRACK 4096
 static uint64_t thumb_keys[THUMB_TRACK];        /* requested or failed (not retried) */
@@ -1059,7 +1059,7 @@ const char *media_thumb(const char *path, int size, char *out, size_t n) {
     uint8_t h[32];
     sha256(key, strlen(key), h);
     char dir[PATH_MAX];
-    snprintf(dir, sizeof dir, "%s/.cache/lordos/thumbs", media_home());
+    snprintf(dir, sizeof dir, "%s/.cache/murrayos/thumbs", media_home());
     char hex[33];
     for (int i = 0; i < 16; i++) snprintf(hex + i * 2, 3, "%02x", h[i]);
     snprintf(out, n, "%s/%s.png", dir, hex);
@@ -1083,7 +1083,7 @@ const char *media_thumb(const char *path, int size, char *out, size_t n) {
 
 /* ---- cameras ---- */
 
-/* The real cameras as JSON objects separated by commas, from json[o] (no brackets, no LordOS Studio entry): opens every
+/* The real cameras as JSON objects separated by commas, from json[o] (no brackets, no MurrayOS Studio entry): opens every
  * /dev/video* and asks VIDIOC_QUERYCAP (60-70 ms with two webcams: a USB camera wakes up to answer). Touches no
  * lord-server state, so media_cameras_async runs it on a worker. Returns the new length; *any: one was written. */
 static size_t scan_cameras(char *json, size_t n, size_t o, int *any) {
@@ -1097,7 +1097,7 @@ static size_t scan_cameras(char *json, size_t n, size_t o, int *any) {
         memset(&cap, 0, sizeof cap);
         if (ioctl(fd, VIDIOC_QUERYCAP, &cap) == 0) {
             uint32_t caps = (cap.capabilities & V4L2_CAP_DEVICE_CAPS) ? cap.device_caps : cap.capabilities;
-            /* LordOS Studio's own loopback is its "studio" entry, never a real camera */
+            /* MurrayOS Studio's own loopback is its "studio" entry, never a real camera */
             if ((caps & V4L2_CAP_VIDEO_CAPTURE) && (caps & V4L2_CAP_STREAMING) && !mstudio_is_loopback_card((const char *)cap.card)) {
                 char name[80], bus[80];
                 media_json_str(name, sizeof name, (const char *)cap.card);
@@ -1117,13 +1117,13 @@ int media_cameras(char *json, size_t n) {
     int any = 0;
     o += (size_t)snprintf(json + o, n - o, "[");
     o = scan_cameras(json, n, o, &any);
-    /* LordOS Studio: one more camera, over the real ones (docs/CAMERA-STUDIO-PLAN.md) */
+    /* MurrayOS Studio: one more camera, over the real ones (docs/CAMERA-STUDIO-PLAN.md) */
     if (any && o + 200 < n) { mstudio_camera_entry(json + o, n - o, 0); o += strlen(json + o); }
     snprintf(json + o, n - o, "]");
     return 0;
 }
 
-/* on an fsasync worker: { "cameras": [ ...as media_cameras ] }; studio: LordOS Studio's entry, made on the main thread
+/* on an fsasync worker: { "cameras": [ ...as media_cameras ] }; studio: MurrayOS Studio's entry, made on the main thread
  * (mstudio's state is the main thread's), "" for none */
 #define CAMERAS_JSON 8192
 static char *cameras_job(const char *studio) {

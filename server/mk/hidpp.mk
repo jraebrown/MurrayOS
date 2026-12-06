@@ -1,5 +1,5 @@
 # Logitech batteries (docs/DEVICES.md; maintainer's approval 2026-11-17, battery reads only): lord-hidpp, the
-# setgid helper that alone may open a Logitech device's hidraw node (packaging/udev/72-lordos-hidpp.rules), asks
+# setgid helper that alone may open a Logitech device's hidraw node (packaging/udev/72-murrayos-hidpp.rules), asks
 # HID++ for the battery and prints numbers only; lord-server's side runs it at most once a minute (lord.hidpp).
 HIDPP_SRV_SRC := src/hw/hidppsvc.c
 HIDPP_SRV_OBJ := $(HIDPP_SRV_SRC:src/%.c=build/obj/%.o)

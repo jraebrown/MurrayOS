@@ -3,7 +3,7 @@
 // and adapters (lord.monitor.voltage(), world-readable sysfs read on the Monitor's thread). The tab only exists on
 // machines with something to show (the sample's "volt"). It is read about every 2 s, only while this view is mounted
 // and its window is not minimized.
-import { View, Text, admin, monitor, useAppWindow, useLocale, useStore, useTheme, useWindowHidden, formatNumber } from '@lordos/sdk';
+import { View, Text, admin, monitor, useAppWindow, useLocale, useStore, useTheme, useWindowHidden, formatNumber } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { Card, Big, Stat, StatRow, useCardStyle } from './index.jsx';
 import { Chart } from './Chart.jsx';

@@ -21,7 +21,7 @@ Pense em esvaziar uma casa com cuidado. Alguém percorre tudo e faz uma lista, s
 - **Duplicados** encontra cópias exatas nas pastas que você escolher e, se você pedir, imagens parecidas. Nada é selecionado por você.
 - **Atividade** registra o que foi executado: quantidades e tamanhos, nunca um caminho.
 
-Uma coisa fica no disco com nomes dentro: o mapa de armazenamento é guardado entre sessões, em `~/.cache/lordos/cleaner-map.txt`, legível só pelo seu usuário. Ele tem nomes e tamanhos de pastas, e fica neste computador. Vem ativado: desligue em Ajustes ou remova com Apagar em Atividade. Um mapa guardado não tem nada sobre o que se possa agir; para limpar, analise de novo.
+Uma coisa fica no disco com nomes dentro: o mapa de armazenamento é guardado entre sessões, em `~/.cache/murrayos/cleaner-map.txt`, legível só pelo seu usuário. Ele tem nomes e tamanhos de pastas, e fica neste computador. Vem ativado: desligue em Ajustes ou remova com Apagar em Atividade. Um mapa guardado não tem nada sobre o que se possa agir; para limpar, analise de novo.
 
 [[shot:1]]
 
@@ -37,7 +37,7 @@ Arquivos de cache regeneráveis sob pastas fixas podem ser apagados de verdade, 
 
 ## O que seu movimento custa
 
-O app vem em três visuais (um deles, Noche, segue o modo claro e escuro) e funciona em todos os idiomas do LordOS: inglês, espanhol, português, francês, italiano e lituano, e, desde a 0.8.8.9, mais 29. Seu layout se inverte para idiomas da direita para a esquerda, verificado por enquanto com um idioma de teste com texto em inglês. Seu movimento só roda com a janela em primeiro plano e para por completo com Reduzir movimento. As partes que se movem ficam em quadros separados para que a tela seja repintada o mínimo possível; os números estão em `docs/CLEANER-TESTS.md`. Foram medidos numa máquina virtual e num Raspberry Pi 5 com seu monitor, onde a sessão usou 4,5–7,2 % de um núcleo com a tela inicial parada, 12,2–18,0 % analisando e 0,1 % com o app fechado.
+O app vem em três visuais (um deles, Noche, segue o modo claro e escuro) e funciona em todos os idiomas do MurrayOS: inglês, espanhol, português, francês, italiano e lituano, e, desde a 0.8.8.9, mais 29. Seu layout se inverte para idiomas da direita para a esquerda, verificado por enquanto com um idioma de teste com texto em inglês. Seu movimento só roda com a janela em primeiro plano e para por completo com Reduzir movimento. As partes que se movem ficam em quadros separados para que a tela seja repintada o mínimo possível; os números estão em `docs/CLEANER-TESTS.md`. Foram medidos numa máquina virtual e num Raspberry Pi 5 com seu monitor, onde a sessão usou 4,5–7,2 % de um núcleo com a tela inicial parada, 12,2–18,0 % analisando e 0,1 % com o app fechado.
 
 [[shot:2]]
 

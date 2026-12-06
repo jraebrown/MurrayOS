@@ -12,7 +12,7 @@ Which apps are in the Dock, and in which order, is up to you: see "Customizing t
 
 In the Classic theme, the same section chooses the taskbar position: bottom, top, left or right.
 Everything is applied live, without restarting, and is saved in
-`~/.config/lordos/settings.json`.
+`~/.config/murrayos/settings.json`.
 
 | | |
 |---|---|
@@ -46,9 +46,9 @@ The SDK records recent apps in `dockRecentApps` every time an app opens a window
 
 ## Customizing the Dock (0.8.1)
 
-Every app can go in the Dock: LordOS apps, installed `.lpk` packages and Linux apps from their
+Every app can go in the Dock: MurrayOS apps, installed `.lpk` packages and Linux apps from their
 `.desktop` files (Firefox, Chromium, GTK and Qt apps). The arrangement is saved per user in
-`~/.config/lordos/settings.json` → `dockPinned`.
+`~/.config/murrayos/settings.json` → `dockPinned`.
 
 | | |
 |---|---|
@@ -104,7 +104,7 @@ an unpinned running item until it quits.
 
 | Id | What | Opened with |
 |---|---|---|
-| `app:<id>` | a LordOS app bundled with the theme | `wm.open` (`launchApp`) |
+| `app:<id>` | a MurrayOS app bundled with the theme | `wm.open` (`launchApp`) |
 | `lpk:<id>` | an installed `.lpk` package | `lord.apps.launchPackage(id)` |
 | `desktop:<desktop id>` | a Linux app's `.desktop` | `lord.apps.launch(id)` |
 | `shell:launcher` | the theme's app launcher | the theme |
@@ -134,17 +134,17 @@ launcher item isn't shown there). The model is tested by `server/tests/dock_mode
 
 ### Web apps (0.8.8.8)
 
-A web app's windows (app id `lordos-web.<app>.<profile>`) group under its `web:<app>` item; clicking it
+A web app's windows (app id `murrayos-web.<app>.<profile>`) group under its `web:<app>` item; clicking it
 opens the first profile. Its menu adds **New window: <profile>** for each other profile, and its window
 list shows "<title> — <profile>" with the profile's color as a dot (`sdk/dock.js`, `profileMenu` in
 `sdk/webappsmodel.js`).
 
-- **Unread badge.** A site's unread count (`org.lordos.WebApps1.SetBadge`) shows as a red badge on the
+- **Unread badge.** A site's unread count (`org.murrayos.WebApps1.SetBadge`) shows as a red badge on the
   icon: the sum of the app's profiles, the number up to 99 and then "99+" (`badgeLabel`). Its size
   follows the Dock's (`dockBadgeMetrics`: 18 px high at the usual sizes, down to 12 px on a small Dock).
   On by default, with a switch per app in Settings → Web apps (`settings.webAppPrefs[app].badge`).
 - **Each profile has its own Dock icon.** Off by default (`dockPerProfile`). When on, a profile other than
-  the first gets an icon of its own while it has windows (`linux:lordos-web.<app>.<profile>`, `webDockId`),
+  the first gets an icon of its own while it has windows (`linux:murrayos-web.<app>.<profile>`, `webDockId`),
   with that profile's own unread count.
 
 ## The Dock's menu: quick actions
@@ -245,14 +245,14 @@ already worked this way: its state belongs to the Dock component.
 
 Settings → Desktop & Dock → **Hide the Dock** has three choices: **Never**, **When covered** and
 **Always**. They are stored as two booleans (`dockAutohide`, `dockIntellihide`; `dockHideMode()` and
-`dockHideSettings()` in `sdk/dockmodel.js`), so an older LordOS reading the file just hides the Dock,
+`dockHideSettings()` in `sdk/dockmodel.js`), so an older MurrayOS reading the file just hides the Dock,
 and ❖⌥D (which flips `dockAutohide`) goes back to the mode that was chosen.
 
 With **When covered** the Dock stays in view while no window is where it rests and slides away 300 ms
 after one gets there. `dockCovered()` (`sdk/dockmodel.js`, tested in `server/tests/dock_model_test.mjs`)
 decides it from the window list: windows on the desktop in view, not minimized, not picture-in-picture,
 with the frame they are drawn at (`wm.frame`: a maximized window fills its work area), and a fullscreen
-window covering its whole display. LordOS apps and Linux windows (Wayland and X11) are in the same list.
+window covering its whole display. MurrayOS apps and Linux windows (Wayland and X11) are in the same list.
 The Dock is only on the main display, so a window on another display never covers it. The pointer at
 the edge still brings it over the windows, and it goes again 500 ms after the pointer leaves. A window
 moved by the mouse is moved by lord-server with no JS per frame, so the Dock answers when it is dropped.

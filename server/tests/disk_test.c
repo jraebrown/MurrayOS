@@ -151,7 +151,7 @@ static void uses(void) {
     USE("sda2", 1, DISK_USE_RESERVED);
     USE("sda3", 1, DISK_USE_RESERVED);
     USE("sda4", 1, DISK_USE_RESERVED);
-    USE("sdb1", 1, DISK_USE_UNKNOWN);          /* a table LordOS doesn't classify: refused on the system disk */
+    USE("sdb1", 1, DISK_USE_UNKNOWN);          /* a table MurrayOS doesn't classify: refused on the system disk */
     /* off the system disk only "in use" counts: another disk's ESP stays mountable as before */
     USE("nvme0n1p1", 0, DISK_USE_FREE);
     USE("nvme0n1p9", 0, DISK_USE_FREE);

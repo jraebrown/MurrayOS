@@ -4,7 +4,7 @@
 // stays its identifier).
 // lumo is the URL of the 3D mascot waving (build.mjs LUMO.wave: a WebP of the 512 px render of
 // assets/brand/mascot/png/lumo-wave-1024.png). Its raised paw is open, so it cannot hold anything: a small Argentine
-// flag on a stick stands planted on the steps at Lumo's side, the side it waves to, a nod to where LordOS is made.
+// flag on a stick stands planted on the steps at Lumo's side, the side it waves to, a nod to where MurrayOS is made.
 // The flag sways from the stick's foot and waves from the stick (site.css, .lg-hand and .lg-ar).
 
 const W = 56, H = 36;   // one flag

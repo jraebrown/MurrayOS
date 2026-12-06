@@ -33,17 +33,17 @@ export const INPUT_WARN_FRAMES = 3;     // pointer-to-screen p99 above this many
 
 export { REFERENCES };
 
-// the measurements that time LordOS's own engine code (layout, paint, shaping) with the machine: a reference
-// value of one carries the LordOS version it was measured with ("lordos"), and is used only for a result of that
+// the measurements that time MurrayOS's own engine code (layout, paint, shaping) with the machine: a reference
+// value of one carries the MurrayOS version it was measured with ("murrayos"), and is used only for a result of that
 // same version, so an engine change (or a new interface font) never shows up as a faster or slower machine
 export const ENGINE_IDS = ['cpu.ui.1', 'cpu.ui.n', 'cpu.shape.1', 'cpu.shape.n'];
 
 // ×N of the reference for one measurement (latency: the reference's time over ours); null if either
-// is missing, or if the reference value belongs to another LordOS version (ENGINE_IDS)
+// is missing, or if the reference value belongs to another MurrayOS version (ENGINE_IDS)
 export function ratio(res, ref, id) {
   const a = res && res.results && res.results[id], b = ref && ref.results && ref.results[id];
   if (!a || !b || !(a.value > 0) || !(b.value > 0)) return null;
-  if (b.lordos != null && b.lordos !== res.lordos) return null;
+  if (b.murrayos != null && b.murrayos !== res.murrayos) return null;
   return a.lowerBetter ? b.value / a.value : a.value / b.value;
 }
 
@@ -170,7 +170,7 @@ export function conditionDiffs(a, b) {
   if (!a || !b) return [];
   const pick = (r) => ({
     power: r.before && r.before.power, governor: r.before && r.before.governor, profile: r.before && r.before.platformProfile,
-    gpuKind: r.gpuKind, storage: r.storage && r.storage.kind, threads: r.threads, live: r.live, lordos: r.lordos, kernel: r.kernel,
+    gpuKind: r.gpuKind, storage: r.storage && r.storage.kind, threads: r.threads, live: r.live, murrayos: r.murrayos, kernel: r.kernel,
     composition: r.session && r.session.composition,
   });
   const x = pick(a), y = pick(b);

@@ -11,7 +11,7 @@
 set -u
 BIN=$(cd "$1" && pwd) || exit 2
 IMG=$2
-W=${TMPDIR:-/var/tmp}/lordos-m100-bridge.$$
+W=${TMPDIR:-/var/tmp}/murrayos-m100-bridge.$$
 D=$W/m.lordvm
 VM="$BIN/lord-vm"
 DUMMY=lordtest0
@@ -65,15 +65,15 @@ sudo -n ip -n "$NS" link set "$PEER" up
 
 OUT=$(sudo -n "$BIN/vm-net-cli" vm-net-bridge "$ID $DUMMY $MAC" 2>&1)
 t "the real check refuses a dummy (no device behind it)" 'echo "$OUT" | grep -q "vm.bridgeNotWired"' "$OUT"
-t "and made nothing" '! ip -o link | grep -q "lordos-vm $(id -u) $ID"'
+t "and made nothing" '! ip -o link | grep -q "murrayos-vm $(id -u) $ID"'
 OUT=$(sudo -n "$BIN/vm-net-cli-dummy" vm-net-bridge "$ID $DUMMY $MAC" 2>&1)
 t "vm-net-bridge: ready" 'echo "$OUT" | grep -q "vm.bridgeReady"' "$OUT"
 NAME=$(echo "$OUT" | sed -n 's/.*"name":"\([^"]*\)".*/\1/p')
-[ -n "$NAME" ] || NAME=$(ip -o link | awk -F': ' '/lordos-vm/ {print $2}' | cut -d@ -f1 | head -n1)
+[ -n "$NAME" ] || NAME=$(ip -o link | awk -F': ' '/murrayos-vm/ {print $2}' | cut -d@ -f1 | head -n1)
 IDX=$(cat "/sys/class/net/$NAME/ifindex" 2>/dev/null)
 echo "      $(ip -d link show "$NAME" | tr '\n' ' ' | tr -s ' ' | cut -c1-260)"
 t "the macvtap is on $DUMMY, bridge mode, with the machine's MAC" 'ip -d link show "$NAME" | grep -q "macvtap mode bridge" && [ -e "/sys/class/net/$NAME/lower_$DUMMY" ] && [ "$(cat /sys/class/net/$NAME/address)" = "$MAC" ]'
-t "its alias names this person and the machine" '[ "$(cat /sys/class/net/$NAME/ifalias)" = "lordos-vm $(id -u) $ID" ]'
+t "its alias names this person and the machine" '[ "$(cat /sys/class/net/$NAME/ifalias)" = "murrayos-vm $(id -u) $ID" ]'
 t "no address of this computer's on it (no IPv6 link-local either)" '[ -z "$(ip -o addr show dev "$NAME")" ]'
 t "/dev/tap$IDX is the person's, 0600" '[ "$(stat -c "%u %a" "/dev/tap$IDX")" = "$(id -u) 600" ]'
 

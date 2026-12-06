@@ -36,7 +36,7 @@ void iconfind_roots(IconRoots *r, const char *home, const char *prefix) {
     r->npng = r->nthemes;
     snprintf(r->themes[r->nthemes++], PATH_MAX, "%s/usr/share/icons/Adwaita", prefix);
     snprintf(r->pixmaps, PATH_MAX, "%s/usr/share/pixmaps", prefix);
-    snprintf(r->appstream, PATH_MAX, "%s/var/lib/lordos/pkg/icons/64", prefix);
+    snprintf(r->appstream, PATH_MAX, "%s/var/lib/murrayos/pkg/icons/64", prefix);
 }
 
 /* the SVGs of a name in these kinds of folder: every theme's scalable/ first, then /usr/share/pixmaps */
@@ -112,14 +112,14 @@ int iconfind_status(const IconRoots *r, const char *name, char *out, size_t n) {
 
 int iconfind_svg_allowed(const char *real, const char *home) {
     /* a Flatpak app's exported icon is a link into its deployment (app/<id>/<arch>/<branch>/<commit>/export/share/) */
-    /* LordOS's own assets (root's, from the package): Machines' symbols and the systems' logos */
+    /* MurrayOS's own assets (root's, from the package): Machines' symbols and the systems' logos */
     static const char *const sys[] = { "/usr/share/", "/usr/local/share/", "/opt/", "/var/lib/flatpak/exports/share/",
-                                       "/var/lib/flatpak/app/", "/usr/lib/lordos/assets/", NULL };
+                                       "/var/lib/flatpak/app/", "/usr/lib/murrayos/assets/", NULL };
     /* a web app's icon: the site's own, fetched into the cache (ui/webicon.c), or the registry's (sdk/apps.js
      * webAppIcon); left out, a site's SVG icon was never drawn (QA ws174: WhatsApp's row stayed blank) */
     static const char *const own[] = { "/.local/share/icons/", "/.icons/", "/.local/share/flatpak/exports/share/",
-                                       "/.local/share/flatpak/app/", "/.cache/lordos/web/icons/",
-                                       "/.config/lordos/web/icons/", NULL };
+                                       "/.local/share/flatpak/app/", "/.cache/murrayos/web/icons/",
+                                       "/.config/murrayos/web/icons/", NULL };
     if (!real || real[0] != '/' || !ends_with(real, ".svg") || strstr(real, "/../")) return 0;
     for (int i = 0; sys[i]; i++) if (!strncmp(real, sys[i], strlen(sys[i]))) return 1;
     size_t hl = home ? strlen(home) : 0;

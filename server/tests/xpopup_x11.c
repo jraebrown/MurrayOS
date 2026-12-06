@@ -46,7 +46,7 @@ static int th(const char *fmt, ...) {
     va_end(ap);
     const char *rt = getenv("XDG_RUNTIME_DIR");
     struct sockaddr_un a = { .sun_family = AF_UNIX };
-    if (!rt || (size_t)snprintf(a.sun_path, sizeof a.sun_path, "%s/lordos-test-hooks.sock", rt) >= sizeof a.sun_path) return -1;
+    if (!rt || (size_t)snprintf(a.sun_path, sizeof a.sun_path, "%s/murrayos-test-hooks.sock", rt) >= sizeof a.sun_path) return -1;
     int s = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
     if (s < 0) return -1;
     char buf[64];
@@ -90,7 +90,7 @@ static long pixel(int x, int y) {
     if (th("frame output")) return -1;
     char path[512];
     const char *rt = getenv("XDG_RUNTIME_DIR");
-    if (!rt || (size_t)snprintf(path, sizeof path, "%s/lordos-test-frame-output.ppm", rt) >= sizeof path) return -1;
+    if (!rt || (size_t)snprintf(path, sizeof path, "%s/murrayos-test-frame-output.ppm", rt) >= sizeof path) return -1;
     FILE *f = fopen(path, "rb");
     if (!f) return -1;
     int w = 0, h = 0, max = 0;

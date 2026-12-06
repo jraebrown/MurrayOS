@@ -1,4 +1,4 @@
-/* dndgate_test.c — who may drop files on LordOS (src/wl/dndgate.c): a sandboxed root, and a drop claimed only
+/* dndgate_test.c — who may drop files on MurrayOS (src/wl/dndgate.c): a sandboxed root, and a drop claimed only
  * during the release that made it. */
 #include "../src/wl/dndgate.h"
 #include <fcntl.h>

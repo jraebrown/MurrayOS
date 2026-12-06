@@ -9,7 +9,7 @@
 //   useVisitHistory(cur, go) the buttons walk the places a window showed (Settings' sections, Help's articles): go(place)
 //   visitNote(h, cur) / visitStep(h, d)   its pure steps over { back: [], fwd: [], cur }
 import { useEffect, useRef } from 'react';
-import { addListener } from '@lordos/runtime';
+import { addListener } from '@murrayos/runtime';
 import { useAppWindow } from './components.jsx';
 import { shellLayers } from './layers.js';
 import { navFor, visitNote, visitStep } from './navmodel.js';

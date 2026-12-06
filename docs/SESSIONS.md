@@ -1,6 +1,6 @@
 # Sessions, login screen and fast user switching (M8)
 
-LordOS has its own session manager, `lord-sessiond`. It does the same as GDM or any other
+MurrayOS has its own session manager, `lord-sessiond`. It does the same as GDM or any other
 "display manager":
 
 - it shows the login screen on the monitor;
@@ -14,12 +14,12 @@ LordOS has its own session manager, `lord-sessiond`. It does the same as GDM or 
 ## Pieces
 
 ```
-lordos.service (root)
+murrayos.service (root)
 └── lord-sessiond                     main: config, session list, passwords, monitor
     ├── lord-netd (netsup.c)          the system network, from boot (NETWORK.md); restarted if it exits
     ├── web connections (conn.c)      one child per browser; becomes the user (REMOTE.md)
     └── workers                       short-lived children: verify password, create the session
-lord-server --greeter --user lordos-greeter   login screen (theme themes/greeter)
+lord-server --greeter --user murrayos-greeter   login screen (theme themes/greeter)
 lord-server --user lord               one session per user, alive in the background
 lord-server --user bob
 ```
@@ -45,7 +45,7 @@ A locked session is still a session that draws for anyone watching `remote.sock`
 reach. The screen-sharing API keeps its own lock state for this reason ([SCREEN-SHARING.md](SCREEN-SHARING.md)).
 
 **The same user is the same session.** Everyone connects to its socket
-`$XDG_RUNTIME_DIR/lordos/remote.sock`: lord-sessiond, which lends it the monitor, and the
+`$XDG_RUNTIME_DIR/murrayos/remote.sock`: lord-sessiond, which lends it the monitor, and the
 browsers, which watch it (REMOTE.md). That's why the monitor and the web show the same thing, and
 both drive the mouse and keyboard. Different users have different sessions, which work in
 parallel.
@@ -55,7 +55,7 @@ long as that connection lasts (the image has to be in memory to send it). When n
 watching, it goes back to the GPU on its own. It was like that in M7 too.
 
 - **Creation:** when creating a session, the monitor and the network take a per-user lock
-  (`/run/lordos/spawn-<uid>.lock`). So two sessions of the same user are never created.
+  (`/run/murrayos/spawn-<uid>.lock`). So two sessions of the same user are never created.
 - **`/run/user/<uid>`:** if it doesn't exist, `user@<uid>.service` is started, which also starts
   its PipeWire. Since 0.8.5 `lord-sessiond` starts `user@<uid>` and waits for the user's session bus
   socket (up to 5 s) before starting the session: with automatic login the session used to start a
@@ -63,9 +63,9 @@ watching, it goes back to the GPU on its own. It was like that in M7 too.
   server never got on it (`PASSWORDS.md`).
 - **GPU:**
   - by default, each session uses it while it's on the monitor;
-  - with `lordos.gpu=0` on the kernel line (grub's safe mode) or `LORD_GPU=0` in the service
-    (`systemctl edit lordos.service`, `Environment=LORD_GPU=0`), lord-sessiond passes `LORD_GPU=0` to
-    all of them; `lordos.swcursor=1` or `LORD_SW_CURSOR=1` keeps the GPU but draws the pointer in the
+  - with `murrayos.gpu=0` on the kernel line (grub's safe mode) or `LORD_GPU=0` in the service
+    (`systemctl edit murrayos.service`, `Environment=LORD_GPU=0`), lord-sessiond passes `LORD_GPU=0` to
+    all of them; `murrayos.swcursor=1` or `LORD_SW_CURSOR=1` keeps the GPU but draws the pointer in the
     composition. A session already open keeps what it started with (the service's restart keeps it):
     log out first (`GPU.md`, "Where to set them");
   - `LORD_GPU=1` forces the GPU, even in software (llvmpipe).
@@ -157,36 +157,36 @@ The keyboard is the session's (`EVIOCGRAB`), so the kernel never sees Ctrl+Alt+F
   login screen comes up locked for that user; the session behind it never stopped.
 - **Text consoles exist as before:** `getty@tty2…6` start when they are first shown (logind's autovt).
 
-### Text mode, and startlordos (as startx)
+### Text mode, and startmurrayos (as startx)
 
 For those who boot to a text console and start the desktop by hand:
 
-- **Once:** the boot menu's **LordOS (text mode)** entry, which the package adds (`/etc/grub.d/11_lordos_text`: the
-  system's first entry with `lordos.text=1` and the console's cursor back; `update-grub` runs on install and remove).
-  On a Raspberry Pi, add `lordos.text=1` to the line in `/boot/firmware/cmdline.txt`.
+- **Once:** the boot menu's **MurrayOS (text mode)** entry, which the package adds (`/etc/grub.d/11_murrayos_text`: the
+  system's first entry with `murrayos.text=1` and the console's cursor back; `update-grub` runs on install and remove).
+  On a Raspberry Pi, add `murrayos.text=1` to the line in `/boot/firmware/cmdline.txt`.
 - **Every start:** Settings → Users & Login → **Start in text mode** (administrators only): the closed action
-  `boot-text on|off` writes or removes `/etc/lordos/text-mode`. By hand: `sudo touch /etc/lordos/text-mode`, and
-  `sudo rm /etc/lordos/text-mode` to go back.
+  `boot-text on|off` writes or removes `/etc/murrayos/text-mode`. By hand: `sudo touch /etc/murrayos/text-mode`, and
+  `sudo rm /etc/murrayos/text-mode` to go back.
 - **What changes then:** lord-sessiond leaves the monitor alone (it says so in its log: "text mode"); the network,
-  remote desktop and Sharing go on as usual. `lordos-text-login.service` puts a login prompt on tty1 (as
-  `getty@tty1`, which LordOS masks).
-- **startlordos:** log in on a console and type `startlordos`. With lord-sessiond running (text mode), it asks for
-  the **login screen**: `lord-sessiond --start-login` connects to `/run/lordos/start.sock` (made only in text mode,
+  remote desktop and Sharing go on as usual. `murrayos-text-login.service` puts a login prompt on tty1 (as
+  `getty@tty1`, which MurrayOS masks).
+- **startmurrayos:** log in on a console and type `startmurrayos`. With lord-sessiond running (text mode), it asks for
+  the **login screen**: `lord-sessiond --start-login` connects to `/run/murrayos/start.sock` (made only in text mode,
   removed once used), and lord-sessiond reads the caller from the socket itself (`SO_PEERCRED`), its controlling
   terminal from `/proc/<pid>/stat`, the console in front (`VT_GETSTATE`) and that console's owner, and accepts only
   someone logged in on the console in front, typing there (`startlogin.h`, tested by `tests/startlogin_test.c`): never
   a terminal window, ssh, a cron job or another console; and tty1 must be the caller's or nobody's, never someone
-  else's console session. Then it stops `lordos-text-login.service` (its agetty,
+  else's console session. Then it stops `murrayos-text-login.service` (its agetty,
   restarting, would reset tty1 to text; a console session on tty1 ends with it), takes the monitor, brings tty1 to the
   front and shows the login screen with that user chosen. You sign in with your password and get the whole session:
   administrator's actions, the keyring unlocked, Lock Screen, the apps' cgroups and firewall. The next boot is text
   mode again while the choice stays.
-- **Without lord-sessiond** (`lordos.service` stopped or disabled), or with `startlordos --standalone`, lord-server runs
-  as you on that console (log: `~/.cache/lordos/startlordos.log`); Log Out or Ctrl+Alt+Backspace brings the console
+- **Without lord-sessiond** (`murrayos.service` stopped or disabled), or with `startmurrayos --standalone`, lord-server runs
+  as you on that console (log: `~/.cache/murrayos/startmurrayos.log`); Log Out or Ctrl+Alt+Backspace brings the console
   back, and Ctrl+Alt+F1…F12 work (lord-server keeps its own console in `VT_PROCESS` mode). With no lord-sessiond behind
   it there is no Lock Screen, no Switch User, no administrator's actions and no per-app cgroups; Settings → Users says
-  how to leave text mode then (`sudo rm /etc/lordos/text-mode`).
-- Those who want the name `startx`: `alias startx=startlordos` in `~/.bashrc` (a `startx` from the xinit package
+  how to leave text mode then (`sudo rm /etc/murrayos/text-mode`).
+- Those who want the name `startx`: `alias startx=startmurrayos` in `~/.bashrc` (a `startx` from the xinit package
   would be X11's).
 
 ### No usable display driver
@@ -194,17 +194,17 @@ For those who boot to a text console and start the desktop by hand:
 `sd_mon_open` (`remote/monitor.c`) waits up to 30 s for a card with KMS, a connector and a CRTC
 (`drmcard.h`). A card that opens but has none of that, such as a render-only GPU, counts as no card:
 lord-server could not start on it. lord-sessiond logs `no usable display driver`, creates
-`/run/lordos/no-display`, writes what happened on tty1 (`tell_no_display`) and keeps running with no
-monitor, so remote desktop still works if it is on. `lordos.service` stays active for that reason: read
-the journal, not the unit's state. Once the driver is fixed, `systemctl restart lordos.service` picks the
+`/run/murrayos/no-display`, writes what happened on tty1 (`tell_no_display`) and keeps running with no
+monitor, so remote desktop still works if it is on. `murrayos.service` stays active for that reason: read
+the journal, not the unit's state. Once the driver is fixed, `systemctl restart murrayos.service` picks the
 display up; a driver that loads later than the wait is not picked up by itself.
 
 ### Boot splash
 
-The boot splash (Plymouth, theme `lordos`; see `ISO.md` and `RASPBERRY.md`, "Boot splash") hands
-the screen to LordOS without a black frame or a flash of the text console:
+The boot splash (Plymouth, theme `murrayos`; see `ISO.md` and `RASPBERRY.md`, "Boot splash") hands
+the screen to MurrayOS without a black frame or a flash of the text console:
 
-1. **`lordos.service` → `lordos-splash deactivate`**, the last `ExecStartPre` (on the Raspberry Pi
+1. **`murrayos.service` → `murrayos-splash deactivate`**, the last `ExecStartPre` (on the Raspberry Pi
    after `wait-kms`): Plymouth stops drawing and drops DRM master, but its last frame stays on the
    screen. The unit has `TTYReset=no`: systemd's terminal reset switches tty1 back to text mode
    before every `Exec*` line, and with nobody holding DRM master the console would be drawn on top
@@ -212,36 +212,36 @@ the screen to LordOS without a black frame or a flash of the text console:
 2. **lord-sessiond** opens the card, becomes DRM master (`SET_MASTER` works because Plymouth
    dropped it) and lends it to the login screen, or the autologin session, with
    **`RP_DISPLAY_KEEP`** (a flags byte after the fd count in `RP_DISPLAY`). The flag is only sent while
-   `/run/lordos/first-frame` doesn't exist, that is, before the first frame of this boot: later the
+   `/run/murrayos/first-frame` doesn't exist, that is, before the first frame of this boot: later the
    screen may hold another user's session, which must never stay visible.
 3. **The session** (`kms_attach(..., keep)`) skips the black first modeset: `modeset_pending`
    makes the first `kms_flip` (CPU path) or `kms_set_fb`/`kms_flip_fb` (GPU path, direct scanout)
    do the `SETCRTC` with a real frame. Until then the splash is what the screen shows. Then it sends
    **`RP_SHOWN`** to lord-sessiond.
-4. **lord-sessiond** creates `/run/lordos/first-frame` (also at once when there is no monitor).
-5. **`lordos-splash-quit.service`** (wanted by `lordos.service`) waits for that file and runs
+4. **lord-sessiond** creates `/run/murrayos/first-frame` (also at once when there is no monitor).
+5. **`murrayos-splash-quit.service`** (wanted by `murrayos.service`) waits for that file and runs
    `plymouth quit --retain-splash`: Plymouth closes its card without touching the screen, which
-   already shows LordOS. Without the file after 35 s it ends Plymouth anyway. With no usable display
+   already shows MurrayOS. Without the file after 35 s it ends Plymouth anyway. With no usable display
    (below) it ends Plymouth without `--retain-splash`, so the console shows.
 6. Plymouth's own `plymouth-quit.service` (a plain `plymouth quit`) is ordered after it by
-   `plymouth-quit.service.d/lordos.conf`, so it can't end the splash early. There is no
+   `plymouth-quit.service.d/murrayos.conf`, so it can't end the splash early. There is no
    `Conflicts=` with it (the display-manager way): starting `plymouth-quit.service` by hand would
-   then stop LordOS.
+   then stop MurrayOS.
 
 lord-sessiond runs nothing new for this: Plymouth is only called from the units, with fixed
-arguments (`/usr/lib/lordos/lordos-splash`). Without Plymouth installed or running, both steps do
+arguments (`/usr/lib/murrayos/murrayos-splash`). Without Plymouth installed or running, both steps do
 nothing and the boot is the same as before (the first frame is then black, as always).
 
 ### The login screen (greeter)
 
-It's a `lord-server --headless --greeter` running as `lordos-greeter`, unprivileged and without
-an admin helper. Its runtime is in `/run/lordos/greeter` and its home in
-`/var/lib/lordos-greeter`. It loads the special theme `themes/greeter` (React, the same engine):
+It's a `lord-server --headless --greeter` running as `murrayos-greeter`, unprivileged and without
+an admin helper. Its runtime is in `/run/murrayos/greeter` and its home in
+`/var/lib/murrayos-greeter`. It loads the special theme `themes/greeter` (React, the same engine):
 
 - the date and a large clock;
 - the chosen user's avatar with the «Password» field (→). When the screen is shown it preselects
   the locked user, otherwise the last user whose session was on the monitor (`last` in the `hello`
-  reply, kept in `/var/lib/lordos/last-user` across reboots), then a user with an open session, then
+  reply, kept in `/var/lib/murrayos/last-user` across reboots), then a user with an open session, then
   the first one. An avatar the person clicks always wins over a later `hello` reply;
 - the other users below; a green dot marks those with an open session;
 - bottom left, the machine's IP;
@@ -252,7 +252,7 @@ an admin helper. Its runtime is in `/run/lordos/greeter` and its home in
 - A wrong password shakes the field. After many attempts, it asks you to wait.
 - **Its scale (#242, since 0.8.9.6):** each display opens at its recommended scale, except the one
   an administrator chose in Settings → Displays → "Use this scale on the login screen", which opens at that scale for
-  every user (`/var/lib/lordos/greeter-scale`, `LORD_MAIN_SCALE`; only an administrator's session may change it, checked
+  every user (`/var/lib/murrayos/greeter-scale`, `LORD_MAIN_SCALE`; only an administrator's session may change it, checked
   by lord-sessiond as root; see `docs/DISPLAYS.md`, "The login screen's scale"). The lock screen is this same login
   screen, so it follows too.
 - **Several displays (0.8.5):** the clock, the user and the password field go on the main display
@@ -286,15 +286,15 @@ after that the wait is 1, 2, 4… seconds, up to 5 minutes.
 ### Boot time
 
 When the first frame of a boot reaches the monitor, `lord-sessiond` logs the seconds since the kernel
-started (`CLOCK_BOOTTIME`) with the LordOS version and build, and appends the same as one JSON line to
-`/var/lib/lordos/boot-times.jsonl` (`record_boot_time`: root's, 0644, written whole and renamed, the last
-200 boots, no user or host names). About LordOS shows this boot's line, found by the kernel's boot id
+started (`CLOCK_BOOTTIME`) with the MurrayOS version and build, and appends the same as one JSON line to
+`/var/lib/murrayos/boot-times.jsonl` (`record_boot_time`: root's, 0644, written whole and renamed, the last
+200 boots, no user or host names). About MurrayOS shows this boot's line, found by the kernel's boot id
 (`boot_time_load` in `ui/js_sys.c`: the file must be root's and not writable by others). The boot splash
-shows its own timer (`tools/boot/plymouth/lordos/lordos.script`). How to check and compare boots:
+shows its own timer (`tools/boot/plymouth/murrayos/murrayos.script`). How to check and compare boots:
 [RESULTS.md](RESULTS.md), "Boot time: check it yourself".
 
 **Boot time test (0.8.6, LordBench).** System Information → Performance can measure N boots in a row (2 to
-10). The admin action `boot-test <n>` writes `/var/lib/lordos/boot-test` (root's, a fixed format:
+10). The admin action `boot-test <n>` writes `/var/lib/murrayos/boot-test` (root's, a fixed format:
 `bench/boottest.c`) and the session restarts as usual. At each boot's first frame lord-sessiond records the
 boot with `"test":k,"testOf":n` and, while boots are left, writes the file again and restarts 30 s later
 (`boot_test_tick`). The login screen shows which boot it was and the countdown, with **Stop the test**; a login
@@ -358,18 +358,18 @@ after the screen went dark`.
     screen;
   - `lord-netd` keeps running too and the new `lord-sessiond` adopts it: the network is not cut;
   - the login screen does **not** survive: it keeps no state, so `lord-sessiond` stops every
-    process of `lordos-greeter` when it stops, and any left over (after a crash) when it starts,
+    process of `murrayos-greeter` when it stops, and any left over (after a crash) when it starts,
     and starts a fresh one on demand. Before 0.8.0-beta the old greeter stayed ("remains running
     after unit stopped") and, after a package upgrade, kept the old binary;
-  - `lordos.service` has `DelegateSubgroup=supervisor`: without it, systemd couldn't start the new
+  - `murrayos.service` has `DelegateSubgroup=supervisor`: without it, systemd couldn't start the new
     main process while live processes remained in the delegated tree ("Device or resource busy");
   - since systemd 258 that is no longer enough: the new main process is started in the unit's root
     cgroup and only then moved to `supervisor`, and a cgroup with controllers in its
     `cgroup.subtree_control` takes no process. `ExecStartPre=-…/lord-sessiond --release-cgroups`
-    therefore notes the sessions' limits in `/run/lordos/cgroup-limits` and turns the controllers off
+    therefore notes the sessions' limits in `/run/murrayos/cgroup-limits` and turns the controllers off
     (each session, then the root); the new `lord-sessiond` turns them on again and puts the limits back
     (`cgroup_release_at`/`cgroup_restore_at`, GitHub #140). Works the same on 257 (Debian 13);
-  - autologin is applied only once per machine boot (`/run/lordos/autologin-done`), so a service
+  - autologin is applied only once per machine boot (`/run/murrayos/autologin-done`), so a service
     restart doesn't unlock a locked session.
 - **Linux app windows across a lock or a switch:** leaving the monitor tears the session's GPU
   context down and coming back makes a new one. Every window is imported again in the new context
@@ -387,7 +387,7 @@ User… and Log Out; the Classic theme has them behind a **Power** button at the
 menu. Before, they were only on the login screen. Sleep is not in the menu; the computer sleeps from the lid, the power
 button (a tap on tablets, since 0.8.8.9) and the idle timers in Settings → Energy. A laptop that went to sleep with
 the lid open has its lid's ACPI wake source off until it wakes, so the firmware can't wake it a second later
-(0.8.8.10, GitHub #172; the systemd-sleep hook `lordos-lid-wake`, [SETTINGS.md](SETTINGS.md), "Power button and
+(0.8.8.10, GitHub #172; the systemd-sleep hook `murrayos-lid-wake`, [SETTINGS.md](SETTINGS.md), "Power button and
 lid"). Suspend and resume
 is unchecked in every hardware report; the only report after waking is #14's Wi-Fi on a laptop, handled since 0.8.8.3
 ([HARDWARE-REPORT.md](HARDWARE-REPORT.md)).
@@ -448,7 +448,7 @@ changed) in `settings.sessionSaved`, in `settings.json`, which is already on `lo
 That write and the logout's are `lord.settings.save(text, true)`: fsynced, file and folder, because they must
 survive the power cut they are for. Each entry is a typed Dock id (`dockIdOfWindow`), a frame, maximized,
 minimized and the snap zone; never an Exec line, argv, environment, pid, title or a Linux app's document. A
-LordOS app's `args` are kept only for the fields listed per app in `sdk/sessionmodel.js`, without `nonce`. Left
+MurrayOS app's `args` are kept only for the fields listed per app in `sdk/sessionmodel.js`, without `nonce`. Left
 out: windows with no `.desktop`, hidden apps, Force Quit, About This App, the installer, the sandbox probe,
 Screenshots' editor, picture-in-picture. The file can be written by any program the user runs, so the list is
 validated again when it is read, the same rules (`server/tests/session_model_test.mjs`).
@@ -465,7 +465,7 @@ without leaving the loop (seen on VM 125: gone in under 300 ms, nothing written)
 the main thread's signalfd, so every signal stop runs the normal end of a session, including `term_shutdown`.
 
 **Coming back.** Up to 12 windows, 450 ms apart, through the Dock's own path (`launchDockItem`: `launchApp`,
-`lord.apps.launchPackage`, `lord.apps.launch(desktop id)`). A LordOS app opens with `wm.open` and its frame. A
+`lord.apps.launchPackage`, `lord.apps.launch(desktop id)`). A MurrayOS app opens with `wm.open` and its frame. A
 Linux window is a new process, so its saved frame waits by Dock id and the first new window of that app takes it
 (90 s at most). What is already open is not opened twice (Open at Login, the Terminal's live sessions). The
 window that was in front ends in front. Nothing runs on a live system, the login screen or in an isolated app.
@@ -475,12 +475,12 @@ waits up to 3 s for those apps to leave, before `wl_stop()`. Without it a browse
 doesn't answer (seen with a stopped one: 3.4 s in all) or asks something back is cut as before.
 
 **Browsers.** Settings → Session → **Browser tabs** runs the closed action `browser-restore on|off`
-(`hw_admin.c`), which writes fixed text only: `/etc/chromium/policies/recommended/lordos-session.json`
+(`hw_admin.c`), which writes fixed text only: `/etc/chromium/policies/recommended/murrayos-session.json`
 (`RestoreOnStartup: 1`, recommended, so the user can still change it in the browser) and
-`/etc/firefox-esr/lordos-session.js` (`browser.startup.page` 3); `off` removes both, and so does `postrm`.
+`/etc/firefox-esr/murrayos-session.js` (`browser.startup.page` 3); `off` removes both, and so does `postrm`.
 These are machine-wide: the last session to apply its setting wins. On VM 125, Chromium and Firefox ESR
 brought their pages back after a logout and a reboot with no crash notice. After a forced power-off Firefox
-came back alone; Chromium shows its own "Restore pages?" and its button brought the tab back: LordOS can't
+came back alone; Chromium shows its own "Restore pages?" and its button brought the tab back: MurrayOS can't
 answer that for it, and an app with no such feature loses what it had open (only the window returns).
 
 What doesn't come back: the state inside a Linux app, a Files window's current folder when it wasn't the one it
@@ -492,16 +492,16 @@ Each app in a session goes into its own cgroup v2 (a «scope») so monitoring ca
 and hardware and so limits can be applied (see [PRIVACY.md](PRIVACY.md)). `lord-server` runs
 without root, so `lord-sessiond` **delegates** a subtree to it:
 
-- `lordos.service` has `Delegate=yes`. At startup, `lord-sessiond` moves itself to the
+- `murrayos.service` has `Delegate=yes`. At startup, `lord-sessiond` moves itself to the
   `supervisor` leaf (`cgroup_service_init`, `server/src/sec/cgroup.c`), so the service root has
   no processes and can enable `cpu memory pids` for its children.
 - When a user's session is created (`spawn` in `sess.c`), the child —still root, before
   `lord-server`'s `execve`— calls `cgroup_delegate_session(uid, gid)`: it creates
-  `lordos-session-<uid>/server`, moves itself there and hands the subtree to the user (`chown`).
+  `murrayos-session-<uid>/server`, moves itself there and hands the subtree to the user (`chown`).
 - `lord-server` creates its apps' scopes as siblings of `server`, without root:
-  `app-lordos-lpk-<id>.scope` (isolated `.lpk` apps) and `app-lordos-<id>.scope` (Linux apps).
+  `app-murrayos-lpk-<id>.scope` (isolated `.lpk` apps) and `app-murrayos-<id>.scope` (Linux apps).
 - **Update (root-owned scopes):** the subtree is no longer chowned to the user. The scopes are
-  created by `lord-sessiond` (a root child on `/run/lordos/cgroup.sock`, `remote/cgsup.c`) when
+  created by `lord-sessiond` (a root child on `/run/murrayos/cgroup.sock`, `remote/cgsup.c`) when
   `lord-server`, or a child it forked right before exec, asks to be placed; all of them, and
   every `cgroup.procs`, are root's. After a restart the new `lord-sessiond` hardens the subtrees
   of the sessions that survived. See `PRIVACY.md`, «Root-owned app scopes».
@@ -522,18 +522,18 @@ without root, so `lord-sessiond` **delegates** a subtree to it:
   unit itself not yet on systemd 258 or later.
 
 ```
-lordos.service
+murrayos.service
 ├─supervisor                 lord-sessiond, login screen, web connections
-├─lordos-session-1000        (lord's)
+├─murrayos-session-1000        (lord's)
 │ ├─server                   its lord-server and its helper
-│ ├─app-lordos-lpk-evil.scope
-│ └─app-lordos-featherpad.scope
-└─lordos-session-1001        (bob's)
+│ ├─app-murrayos-lpk-evil.scope
+│ └─app-murrayos-featherpad.scope
+└─murrayos-session-1001        (bob's)
   └─server
 ```
 
 Tested in VM 122: `lord` on the monitor, `bob` logging in through the browser (new session in
-`lordos-session-1001`) and `lord` through the browser (the same session as the monitor); fast
+`murrayos-session-1001`) and `lord` through the browser (the same session as the monitor); fast
 user switching from `lord` to `bob` and back, with `lord`'s apps (FeatherPad and an isolated app)
 alive. With `KillMode=process`, a service restart leaves the sessions in their subtrees.
 
@@ -542,14 +542,14 @@ works as before: apps run without a scope and a warning goes to the log.
 
 ## Autologin
 
-It's configured in `/etc/lordos/session.conf`: `AUTOLOGIN=user`, or empty to use the login
+It's configured in `/etc/murrayos/session.conf`: `AUTOLOGIN=user`, or empty to use the login
 screen.
 
 - **Installed system:** the installer writes an empty `AUTOLOGIN=`. You log in through the login
   screen.
 - **Settings → Users → «Automatic login»:** off by default; it's changed by the
   `user-autologin` action.
-- **Live ISO:** `AUTOLOGIN=lordos`. The `lordos` user has no password, so after locking you get
+- **Live ISO:** `AUTOLOGIN=murrayos`. The `murrayos` user has no password, so after locking you get
   back in with the field empty. This only applies:
   - on the monitor;
   - to the autologin user;
@@ -577,7 +577,7 @@ session. Everything that changes something goes through closed `admin.c` actions
   supplementary one, by the system's files right now. It's one closed list, fixed in
   `server/src/users/admingroups.h` and never configurable from JS or any input, used by every
   root-side check: `admin.c` (who may run the administrator actions), `user-add`, `user-del`,
-  `user-admin`, the admin rescue, `lordos-firstrun`, `lord-sessiond` (the login screen's list and
+  `user-admin`, the admin rescue, `murrayos-firstrun`, `lord-sessiond` (the login screen's list and
   who may restart or shut down with other sessions open) and `lord-fand` (who may change the fans);
   lord-server's `lord.users.list()` and `lord.sys.info().admin` show it from the same list (the
   latter by the session's own groups). No other file keeps its own copy of the list.
@@ -600,14 +600,14 @@ session. Everything that changes something goes through closed `admin.c` actions
   - it must be a path in the requester's home folder;
   - it's read with their permissions (`setfsuid`), so root reads nothing the user couldn't read;
   - PNG or JPEG only, up to 4 MB.
-- **Avatars:** they're kept in `/var/lib/lordos/users/<u>.json` (the color) and `<u>.png` (the
+- **Avatars:** they're kept in `/var/lib/murrayos/users/<u>.json` (the color) and `<u>.png` (the
   image). The login screen can read them; each user's home, it can't.
 - **New user:**
   - it is created with the common folders in the system language (Escritorio, Documentos,
     Descargas, Música, Imágenes and Videos; in English or Portuguese if that is the language), its
     `~/.config/user-dirs.dirs` and `user-dirs.locale` (xdg-user-dirs), plus `settings.json` and
     `locale.conf`. The list lives in one place, `server/src/users/homedirs.c`, which the installer
-    uses too; it matches `lordos-live-prep`. Test: `build/homedirs-test`;
+    uses too; it matches `murrayos-live-prep`. Test: `build/homedirs-test`;
     ![new user ana, created with her folders](system-new-user.png)
   - the username is suggested from the full name;
   - it joins `pipewire` and `plugdev`, and `audio`, `video` and `render` when those groups exist:
@@ -621,7 +621,7 @@ session. Everything that changes something goes through closed `admin.c` actions
 |-----------------------------------|-----------------|------------------------------------------------------------------|
 | `lord-sessiond` (main)            | root            | reads shadow, opens and lends the card and input, creates sessions, reboots or shuts down (login screen, or the monitor's session under the rule above); doesn't read pixels |
 | `lord-netd`                       | root            | only the `net-*` actions of `admin.c` (NETWORK.md); talks only to the sessions' root helpers (`netd.sock` 0600) |
-| login screen                      | `lordos-greeter` | draw and request; no admin helper and no access to homes        |
+| login screen                      | `murrayos-greeter` | draw and request; no admin helper and no access to homes        |
 | session                           | the user        | the usual (the `admin.c` helper with its closed list); the card and input only while it's on the monitor |
 | web connection                    | root → user     | drops root as soon as it knows whose session it is (REMOTE.md)   |
 
@@ -629,7 +629,7 @@ session. Everything that changes something goes through closed `admin.c` actions
   screen. It only reads short JSON of up to 4 KB and skips everything else without interpreting
   it. Screen rectangles are processed by the web bridge, which already runs as the user.
 - **Binaries:** sessions are only created with a `lord-server` owned by root that nobody else can
-  write. `insecure_dev=1` in `/etc/lordos/remote/config` allows it in a development VM.
+  write. `insecure_dev=1` in `/etc/murrayos/remote/config` allows it in a development VM.
 - **Locking really takes the session off the monitor:** it isn't a layer on top of the desktop.
   If the user's session hangs, the login screen keeps working.
 
@@ -645,18 +645,18 @@ session. Everything that changes something goes through closed `admin.c` actions
 | `server/src/users/users_admin.c`       | `user-*` actions                                          |
 | `server/src/users/homedirs.c`          | common folders and `user-dirs.dirs` (Users and the installer) |
 | `server/src/remote/netsup.c`           | starts, supervises and adopts `lord-netd` (NETWORK.md)       |
-| `/run/lordos/netd.sock`, `netd.pid`, `netd.enabled` | the system network (NETWORK.md)                 |
+| `/run/murrayos/netd.sock`, `netd.pid`, `netd.enabled` | the system network (NETWORK.md)                 |
 | `server/src/sec/cgroup.c`              | per-session cgroup subtree and per-app scopes (`Delegate=yes`) |
 | `themes/greeter/`                      | the login screen                                          |
 | `apps/settings/Users.jsx`              | Settings → Users                                          |
-| `/run/lordos/status.json`              | sessions, who's on the monitor and who's connected over the network |
-| `/run/lordos/first-frame`              | the first session frame of this boot is on the monitor (boot splash hand-off) |
-| `/run/lordos/no-display`               | no usable display: the boot splash ends without keeping its frame |
-| `tools/boot/lordos-splash`, `tools/boot/systemd/` | the boot splash hand-off: `deactivate`, `quit` and the units |
-| `/etc/lordos/session.conf`             | `AUTOLOGIN=`                                              |
+| `/run/murrayos/status.json`              | sessions, who's on the monitor and who's connected over the network |
+| `/run/murrayos/first-frame`              | the first session frame of this boot is on the monitor (boot splash hand-off) |
+| `/run/murrayos/no-display`               | no usable display: the boot splash ends without keeping its frame |
+| `tools/boot/murrayos-splash`, `tools/boot/systemd/` | the boot splash hand-off: `deactivate`, `quit` and the units |
+| `/etc/murrayos/session.conf`             | `AUTOLOGIN=`                                              |
 | `server/src/lordlog.c`                 | the log folders and the `lord-log` child that stamps lord-sessiond's lines (0.8.8.8) |
-| `/var/log/lordos/lord-sessiond.log`    | lord-sessiond's log (root, 0640; also still in the journal)  |
-| `/var/log/lordos/users/<user>/`        | each user's log folder, made by lord-sessiond at each login before the session starts (SYSTEM.md, "Log files") |
+| `/var/log/murrayos/lord-sessiond.log`    | lord-sessiond's log (root, 0640; also still in the journal)  |
+| `/var/log/murrayos/users/<user>/`        | each user's log folder, made by lord-sessiond at each login before the session starts (SYSTEM.md, "Log files") |
 
 ## Screenshots
 
@@ -681,7 +681,7 @@ session. Everything that changes something goes through closed `admin.c` actions
   with an external monitor, two monitors at 120 Hz (RX 7800 XT), an NVIDIA RTX 3060 on the proprietary driver, drawn
   with the CPU, a GTX 1070 on the proprietary driver, composed on the GPU, and an RTX 5070 Ti on NVIDIA's open kernel modules. Untested: nouveau and NVK, AMD integrated graphics,
   Intel between Whiskey Lake and Raptor Lake and newer, DisplayPort MST hubs.
-- **Text consoles:** Ctrl+Alt+F2 doesn't switch consoles while LordOS is running, as before.
+- **Text consoles:** Ctrl+Alt+F2 doesn't switch consoles while MurrayOS is running, as before.
 - **Choosing the avatar image:** today it's a hand-typed path; the file picker is missing.
 - **Testing with more real cards:** in the VMs the GPU is tested only with `LORD_GPU=1` and llvmpipe; on
   real hardware see [HARDWARE-REPORT.md](HARDWARE-REPORT.md) (14 Intel, 4 AMD, 0 NVIDIA; a live USB on one laptop).

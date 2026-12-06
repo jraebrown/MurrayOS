@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=MurrayOS-dark
+Comment=MurrayOS para GTK 3
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=MurrayOS-dark

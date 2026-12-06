@@ -15,11 +15,11 @@
  *     only that token to lord.term.create({ app }), whose tab starts the user's login shell as always
  *     and has lord-server type the line, each argument single-quoted in C, into it once. An app with
  *     restrictions (Settings → Privacy) is refused: in a Terminal tab it would run without them;
- *   - JS cannot create .desktop files: lord.fs is read-only and LordOS app packages are installed
- *     in another folder (~/.local/share/lordos/apps), so a command cannot be
+ *   - JS cannot create .desktop files: lord.fs is read-only and MurrayOS app packages are installed
+ *     in another folder (~/.local/share/murrayos/apps), so a command cannot be
  *     invented from the UI.
- * App output goes to apps/<id>.log in the user's log folder (lordlog.h: /var/log/lordos/users/<user>,
- * or ~/.cache/lordos), after a stamped "started" line; capped there and rotated by logrotate.
+ * App output goes to apps/<id>.log in the user's log folder (lordlog.h: /var/log/murrayos/users/<user>,
+ * or ~/.cache/murrayos), after a stamped "started" line; capped there and rotated by logrotate.
  *
  * An app the owner restricted with "no access to your files" (Settings → Privacy, firewall id
  * desktop:<id>, sec/restrict.h) starts under Landlock (sandbox_apply_files): only its own config,
@@ -146,7 +146,7 @@ static int split_kv(char *line, char **k, char **loc, char **v) {
         *br = 0; *loc = br + 1;
         char *cb = strchr(*loc, ']'); if (cb) *cb = 0;
         char *dot = strchr(*loc, '.'); if (dot) *dot = 0;
-        /* "en@shaw", "sr@latin": a modifier matches only a language that has it, and LordOS's never do (GNOME's
+        /* "en@shaw", "sr@latin": a modifier matches only a language that has it, and MurrayOS's never do (GNOME's
          * .desktop files carry Name[en@shaw], in the Shavian alphabet, which used to win over the plain Name) */
         static char never[] = "@";
         if (strchr(*loc, '@')) *loc = never;
@@ -338,7 +338,7 @@ void apps_status_icon(const char *name, char *out, size_t n) {
 /* ---- list ---- */
 
 /* A desktop id the launcher can run: it must also make a valid app scope name
- * ("app-lordos-<id>.scope", cgroup_scope_name_ok: no '+', at most 62 characters, no "..") and
+ * ("app-murrayos-<id>.scope", cgroup_scope_name_ok: no '+', at most 62 characters, no "..") and
  * never one that reads as a .lpk package's scope ("lpk-...": that would be lpk:<rest>'s identity,
  * rules and restrictions) or a Flatpak app's ("fp-...": flatpak:<rest>, docs/FLATPAK.md E2). */
 #define APP_ID_MAX 62
@@ -386,8 +386,8 @@ int apps_list(const char *lang, const DesktopApp **out) {
             size_t len = strlen(de->d_name);
             if (len < 9 || strcmp(de->d_name + len - 8, ".desktop")) continue;
             /* the id is the file name without .desktop, with any character outside [A-Za-z0-9._-] made
-             * '-' ("LordOS Imager.desktop" → "LordOS-Imager"): packages name their files freely, but the
-             * id also names the app's scope (app-lordos-<id>.scope); the real file is kept in a->file */
+             * '-' ("MurrayOS Imager.desktop" → "MurrayOS-Imager"): packages name their files freely, but the
+             * id also names the app's scope (app-murrayos-<id>.scope); the real file is kept in a->file */
             char id[160];
             snprintf(id, sizeof id, "%.*s", (int)(len - 8), de->d_name);
             for (char *q = id; *q; q++) if (!isalnum((unsigned char)*q) && !strchr("._-", *q)) *q = '-';
@@ -397,8 +397,8 @@ int apps_list(const char *lang, const DesktopApp **out) {
             int flen = snprintf(file, sizeof file, "%s/%s", dirs[d], de->d_name);
             if (flen < 0 || flen >= PATH_MAX || parse_desktop(file, lang, e)) continue;
             if (!e->is_app || e->hidden || e->nodisplay || !e->has_name || !e->exec[0]) continue;
-            if (e->only[0] && !list_has(e->only, "LordOS")) continue;
-            if (e->not_[0] && list_has(e->not_, "LordOS")) continue;
+            if (e->only[0] && !list_has(e->only, "MurrayOS")) continue;
+            if (e->not_[0] && list_has(e->not_, "MurrayOS")) continue;
             char prog[PATH_MAX];
             if (e->tryexec[0] && find_program(e->tryexec, d == 0, prog, sizeof prog)) continue;
             /* a terminal app is typed into a shell: its program must be one the launcher would find */
@@ -559,7 +559,7 @@ static void plan_add(FilesPlan *p, int rw, const char *fmt, const char *a, const
  * the only name used: Exec, StartupWMClass and Name are free text of the .desktop file. */
 static int own_dir_ok(const char *id) {
     /* folders another program reads to run something, or that hold someone else's keys or data */
-    static const char *const deny[] = { "lordos", "ssh", "gnupg", "autostart", "applications", "systemd", "environment.d",
+    static const char *const deny[] = { "murrayos", "ssh", "gnupg", "autostart", "applications", "systemd", "environment.d",
                                         "keyrings", "dconf", "git", "trash", "mime", "fontconfig", "pulse", "pipewire",
                                         "wireplumber", "user-dirs.dirs", "mimeapps.list", "gtk-3.0", "gtk-4.0", "fish",
                                         "bash", "zsh", "nvim", "vim", "emacs", "nano", "mc", "flatpak", "containers",
@@ -573,7 +573,7 @@ static int own_dir_ok(const char *id) {
     size_t n = strlen(id);
     if (!n || n > 100 || id[0] == '.' || id[0] == '-') return 0;
     for (const char *q = id; *q; q++) if (!isalnum((unsigned char)*q) && !strchr("._-+", *q)) return 0;
-    if (!strncasecmp(id, "lordos", 6)) return 0;
+    if (!strncasecmp(id, "murrayos", 6)) return 0;
     for (int i = 0; deny[i]; i++) if (!strcasecmp(id, deny[i])) return 0;
     return 1;
 }
@@ -586,7 +586,7 @@ static int own_dir_ok(const char *id) {
 static const char *const sensitive[] = { "/.ssh", "/.gnupg", "/.config/systemd", "/.local/share/systemd",
                                          "/.local/share/dbus-1", "/.config/environment.d", "/.config/user-tmpfiles.d",
                                          "/.local/bin", "/bin", "/.config/autostart", "/.local/share/applications",
-                                         "/.config/lordos", "/.local/share/lordos", "/.config/fish", "/.bin",
+                                         "/.config/murrayos", "/.local/share/murrayos", "/.config/fish", "/.bin",
                                          "/.local/share/flatpak", "/.config/dbus-1", NULL };
 /* What a Flatpak app is never lent writable, as a folder or as a save (fplend.c), besides those: credential stores and
  * browser and mail profiles (Claude Security F5, 2026-11-22). Not in sensitive[]: an isolated Firefox keeps ~/.mozilla
@@ -656,7 +656,7 @@ static FilesPlan *files_plan(const DesktopApp *a, const char *file, const char *
     }
     p->cfg.runtime_dir = p->runtime;
     /* the only sockets of the session it keeps: the display and the sound server's normal ones
-     * (never pipewire-0-manager, the bus, systemd's, agents' or LordOS's own) */
+     * (never pipewire-0-manager, the bus, systemd's, agents' or MurrayOS's own) */
     const char *wd = getenv("WAYLAND_DISPLAY");
     int ns = 0;
     if (wd && wd[0] && !strchr(wd, '/') && strlen(wd) < sizeof p->wayland) { snprintf(p->wayland, sizeof p->wayland, "%s", wd); p->cfg.sockets[ns++] = p->wayland; }
@@ -928,11 +928,11 @@ int apps_launch_with(const char *id, const char *path) {
     if (!path || !realpath(path, real) || !fsops_allowed(real) || stat(real, &st) || !(S_ISREG(st.st_mode) || S_ISDIR(st.st_mode))) return -1;
     /* id "" = the default app for the file's type (apps_default_for: the user's choice in Settings →
      * Default Apps, else the system's default, else the first installed app that declares the type);
-     * -1 if that is one of LordOS's own apps (the theme opens those) or there is none */
+     * -1 if that is one of MurrayOS's own apps (the theme opens those) or there is none */
     char mime[MIME_MAX], def[DESKTOP_ID_MAX];
     if (id && !id[0]) {
         if (defaults_guess(real, mime, sizeof mime) || apps_default_for(mime, def, sizeof def) <= 0) return -1;
-        if (!strncmp(def, "lordos-", 7)) return -1;     /* one of ours: the theme opens it */
+        if (!strncmp(def, "murrayos-", 7)) return -1;     /* one of ours: the theme opens it */
         def[strlen(def) - 8] = 0;                       /* without ".desktop" */
         id = def;
     }
@@ -941,7 +941,7 @@ int apps_launch_with(const char *id, const char *path) {
 
 /* ---- Flatpak apps (docs/FLATPAK.md; AGENTS.md "Flatpak as an app source", E1 and E2) ----
  * Only an id: the installation is read here, the command line is built by fpak_argv from fixed tables, never an
- * export's Exec line. Every Flatpak app runs in its root-owned app-lordos-fp-<id>.scope and in the launcher's view
+ * export's Exec line. Every Flatpak app runs in its root-owned app-murrayos-fp-<id>.scope and in the launcher's view
  * (never systemd/ in it: otherwise `flatpak run` has the user manager move it out of the scope). Phase 1: x86-64. */
 
 /* /usr/bin/flatpak root's and not writable by anyone else */
@@ -951,7 +951,7 @@ static int flatpak_binary_ok(void) {
     return !lstat(FPAK_FLATPAK, &st) && S_ISREG(st.st_mode) && st.st_uid == 0 && !(st.st_mode & 022) && (st.st_mode & 0111);
 }
 
-/* the user's installation first, then the system's (read only: LordOS never installs there) */
+/* the user's installation first, then the system's (read only: MurrayOS never installs there) */
 static int flatpak_find(const char *id, char *arch, size_t an, char *branch, size_t bn, char *md, size_t mn) {
     const char *h = getenv("HOME");
     char root[PATH_MAX];
@@ -1102,14 +1102,14 @@ static int own_rt_dir(const char *path) {
 }
 
 /* The runtime folders every view of this app shares (docs/FLATPAK.md, "Shared runtime folders"; approved by the
- * maintainer 2026-11-22): $XDG_RUNTIME_DIR/lordos/fpshare/<id>.<restrictions>/{flatpak,app}, bound in the view at
+ * maintainer 2026-11-22): $XDG_RUNTIME_DIR/murrayos/fpshare/<id>.<restrictions>/{flatpak,app}, bound in the view at
  * .flatpak/<id> (Flatpak's per-app /tmp) and app/<id> (the app's $XDG_RUNTIME_DIR), so a second launch reaches the first
  * instance's single-instance socket and lock. Only views of the same app id, the same user and the same restrictions
  * share them (a restriction added later never shares a folder with an instance started without it). lend: the folder
  * lent files appear in (fplend.h), inside app/<id>. Nothing is shared when a folder can't be made as it must be. */
 static void flatpak_share(FilesPlan *p, const char *id, uint32_t restricted, int lend) {
     char base[PATH_MAX], sub[PATH_MAX];
-    if (snprintf(base, sizeof base, "%s/lordos", p->runtime) >= (int)sizeof base || own_rt_dir(base)) return;
+    if (snprintf(base, sizeof base, "%s/murrayos", p->runtime) >= (int)sizeof base || own_rt_dir(base)) return;
     strcat(base, "/fpshare");
     if (own_rt_dir(base) || snprintf(sub, sizeof sub, "%s/%s.%x", base, id, (unsigned)restricted) >= (int)sizeof sub ||
         own_rt_dir(sub))
@@ -1286,7 +1286,7 @@ static int launch_flatpak(const char *id, const char *opened, const char *lent, 
         const char *home = getenv("HOME");
         if (home && chdir(home)) {}
         /* its root-owned scope (not app_scope_reserved: "fp-" is reserved for this path alone) */
-        if (app_scope_enter(scope) && getenv("LORDOS_SESSIOND")) {
+        if (app_scope_enter(scope) && getenv("MURRAYOS_SESSIOND")) {
             static const char msg[] = "apps: could not place the Flatpak app in its own scope: not launched\n";
             if (write(2, msg, sizeof msg - 1) < 0) {}
             _exit(126);
@@ -1562,11 +1562,11 @@ int apps_default_for(const char *mime, char *out, size_t n) {
     char id[DESKTOP_ID_MAX];
     int r = 0;
     /* 1. [Default Applications], file by file: the first entry that is installed (the user's own
-     *    files first; LordOS's own "lordos-<app>.desktop" counts only there, the theme opens it) */
+     *    files first; MurrayOS's own "murrayos-<app>.desktop" counts only there, the theme opens it) */
     for (int i = 0; i < f.n && !r; i++)
         for (int k = 0; !r && mimeapps_entry(f.text[i], "Default Applications", mime, k, id, sizeof id) == 0; k++) {
             if (defaults_removed(&f, i, mime, id)) continue;
-            if (f.user[i] && !strncmp(id, "lordos-", 7)) r = APPS_DEFAULT_USER;
+            if (f.user[i] && !strncmp(id, "murrayos-", 7)) r = APPS_DEFAULT_USER;
             else if (opens_files(id, mime, 0)) r = f.user[i] ? APPS_DEFAULT_USER : APPS_DEFAULT_LISTED;
         }
     /* 2. [Added Associations], in the same file order */
@@ -1629,7 +1629,7 @@ static int lv_put(int fd, const char *k, const char *v) {
 
 /* In the launcher's child, after its scope and environment: never returns on success. */
 static void apps_view_exec(const SandboxFilesCfg *cfg, int file_rules, const char *prog, char *const argv[], int spawner) {
-    int fd = memfd_create("lordos-launch-view", MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-launch-view", MFD_ALLOW_SEALING);
     if (fd < 0) return;
     char num[32];
     int bad = lv_put(fd, "home", cfg->home) || lv_put(fd, "runtime", cfg->runtime_dir) || lv_put(fd, "cwd", cfg->cwd) ||
@@ -1671,7 +1671,7 @@ static int lend_dir_ok(const char *v) {
 
 int apps_launch_view_main(void) {
     static const char fail[] = "apps: the app's view could not be built: not launched\n";
-    prctl(PR_SET_NAME, "lordos-view");          /* not "exe" (/proc/self/exe) in the Monitor; the app it execs gets its own */
+    prctl(PR_SET_NAME, "murrayos-view");          /* not "exe" (/proc/self/exe) in the Monitor; the app it execs gets its own */
     char *buf = malloc(LV_MAX + 2);
     size_t got = 0;
     for (ssize_t r; buf && got < LV_MAX && (r = read(LV_FD, buf + got, LV_MAX - got)) != 0;) {
@@ -1819,10 +1819,10 @@ static int launch(const char *id, const char *file, const char *action, const ch
         nofile_restore();                           /* the usual 1024, now that there is room under it (nofile.h, #251) */
         const char *home = getenv("HOME");
         if (!cwd[0] || chdir(cwd)) { if (home && chdir(home)) {} }
-        /* its own app-lordos-<id>.scope cgroup: the firewall, the Monitor, the PipeWire guard and
-         * the notification server know the app only by it. In a LordOS session a launch that can't
+        /* its own app-murrayos-<id>.scope cgroup: the firewall, the Monitor, the PipeWire guard and
+         * the notification server know the app only by it. In a MurrayOS session a launch that can't
          * be placed there never runs (it would run as lord-server itself, with none of its rules). */
-        if (app_scope_reserved(id) || (app_scope_enter(id) && getenv("LORDOS_SESSIOND"))) {
+        if (app_scope_reserved(id) || (app_scope_enter(id) && getenv("MURRAYOS_SESSIOND"))) {
             static const char msg[] = "apps: could not place the app in its own scope: not launched\n";
             if (write(2, msg, sizeof msg - 1) < 0) {}
             _exit(126);
@@ -1841,7 +1841,7 @@ static int launch(const char *id, const char *file, const char *action, const ch
             _exit(126);
         }
         /* the session's polkit agent answers for this process, the app it is about to become (hw/pkagent.c, approved
-         * 2026-11-29): an app asking polkit over D-Bus gets LordOS's prompt. Not for a restricted app (above: its view has
+         * 2026-11-29): an app asking polkit over D-Bus gets MurrayOS's prompt. Not for a restricted app (above: its view has
          * no session sockets) nor a Flatpak one. Without an answer within a second the app starts anyway */
         (void)pkclient_ask(getpid(), 1, 1000);
         execve(prog, argv, environ);

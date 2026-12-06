@@ -17,7 +17,7 @@
 import {
   notify, updateNotification, enhanceImage, upscaleModels, imageMenu, media, imageEdit, fs, wm, t, errorText, settings,
   addWallpaperImage, wallpaperPatch, slideshowStop, openFileWithApps,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 
 const APP = 'files';
 const MAX_WALLPAPER_IMAGES = 12;          // Settings → Wallpaper keeps this many of your own pictures (WallpaperGallery.jsx)

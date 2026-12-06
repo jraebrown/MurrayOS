@@ -1,10 +1,10 @@
 // store_trademark_scene.mjs — a scene of tests/textfield_menu_test.mjs (not run by itself): the trademark notice of the
 // Store's Web apps section and of each web app's page (apps/store/trademark.js, 0.8.8.9) over the English webapps
 // catalog: it shows the catalog's text, which says the names, logos and icons belong to their owners and only identify
-// the services, that LordOS is not affiliated with, endorsed or sponsored by them, and that it runs the sites unmodified;
+// the services, that MurrayOS is not affiliated with, endorsed or sponsored by them, and that it runs the sites unmodified;
 // it follows the reading direction (textAlign 'start'). Prints "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { TrademarkNote } from '../../apps/store/trademark.js';
 import webappsEn from '../../assets/locales/en/webapps.json';

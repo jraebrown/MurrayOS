@@ -1,6 +1,6 @@
 # Text Editor
 
-LordOS's own code editor, TextMate-style (`apps/editor`). It is a native LordOS app in React on
+MurrayOS's own code editor, TextMate-style (`apps/editor`). It is a native MurrayOS app in React on
 top of the SDK: it doesn't use CodeMirror or Monaco, nor vendored TextMate grammars.
 
 | | |
@@ -10,7 +10,7 @@ top of the SDK: it doesn't use CodeMirror or Monaco, nor vendored TextMate gramm
 | ![cursors](editor-multiple-cursors.png) | ![replace](editor-replace.png) |
 | Several cursors with ❖D: one word edited on several lines at once | Find and replace all (case-sensitive): «Map» → «Registry» |
 | ![go to file](editor-go-to-file.png) | ![japanese](editor-japanese.png) |
-| ❖T: open a project file by letters in order («wjs» → windows.js) | Japanese with LordOS's input method: 日本語を書きます |
+| ❖T: open a project file by letters in order («wjs» → windows.js) | Japanese with MurrayOS's input method: 日本語を書きます |
 | ![python](editor-python.png) | ![light](editor-light.png) |
 | Python: comment, duplicate and move line; Indic scripts use the font fallback | Light mode (classic IDE-style palette) |
 | ![close](editor-save-changes.png) | ![files](editor-open-from-files.png) |
@@ -148,7 +148,7 @@ For the editor, these were added to the system:
     permissions;
   - up to 32 MB;
   - they can't touch `~/.local/share/applications`, `~/.config/autostart`,
-    `~/.local/share/lordos/apps` or `~/.config/lordos/settings.json` (nor the other protected
+    `~/.local/share/murrayos/apps` or `~/.config/murrayos/settings.json` (nor the other protected
     files and folders added since, `FILES.md`), not even through a symlink (tested): JS can't create a `.desktop` file, which is the only thing `lord.apps.launch` runs.
 
 ## Performance (measured)

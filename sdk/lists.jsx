@@ -10,7 +10,7 @@
 // goes to the next row whose text starts with it (type-to-find). Enter and a double click call onActivate(row).
 // The row the keys move to comes into sight inside a ScrollView. The columns of a Table and the rows' contents follow
 // the reading direction (a row is laid out from the right in right to left).
-import { View, Text } from '@lordos/runtime';
+import { View, Text } from '@murrayos/runtime';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTheme } from './theme.js';
 import { useAppWindow } from './components.jsx';

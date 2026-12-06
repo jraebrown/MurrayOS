@@ -9,7 +9,7 @@
 // to it (the safe triangle) and opens on the side with room, the reading direction's first. The field that had
 // the keyboard gets it back when the menu closes.
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, addListener } from '@lordos/runtime';
+import { View, Text, addListener } from '@murrayos/runtime';
 import { useTheme } from './theme.js';
 import { direction } from './i18n.js';
 import { takeTextFocus, releaseTextFocus, focusToken, restoreFocus, textFocusOwner } from './components.jsx';

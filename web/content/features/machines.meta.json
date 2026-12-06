@@ -63,11 +63,11 @@
       }
     },
     {
-      "path": "tools/guest-win/lordos-guest-win.c",
+      "path": "tools/guest-win/murrayos-guest-win.c",
       "what": {
-        "en": "The LordOS tools for Windows",
-        "es": "Las herramientas de LordOS para Windows",
-        "pt": "As ferramentas do LordOS para Windows"
+        "en": "The MurrayOS tools for Windows",
+        "es": "Las herramientas de MurrayOS para Windows",
+        "pt": "As ferramentas do MurrayOS para Windows"
       }
     },
     {

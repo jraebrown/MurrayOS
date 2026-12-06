@@ -10,7 +10,7 @@
 // The look (2026-11-20, the maintainer): hypervisaur's "See where your space goes" (kit.jsx): the volume on a card with
 // its bar, each machine a row with its system's mark, who it shares disk data with and a small bar of its size, and for
 // the one chosen three tiles (takes up, frees if deleted, shared) and what it's made of.
-import { View, Text, ScrollView, ConfirmDialog, Toggle, useAppWindow, wm, fs, admin, useNarrow, t as tr } from '@lordos/sdk';
+import { View, Text, ScrollView, ConfirmDialog, Toggle, useAppWindow, wm, fs, admin, useNarrow, t as tr } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { storageRows, storageBar, stateView, systemOf, oldSnapshots, unusedImages } from './model.js';
 import { usePal, has, bytes, Btn, Sheet, OsMark } from './ui.jsx';

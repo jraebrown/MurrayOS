@@ -1,5 +1,5 @@
 /* webtray.c — the tray icon of a web app that keeps running in the background (docs/WEBAPPS.md, "background"): an
- * org.kde.StatusNotifierItem with the app's icon (its PNG as IconPixmap: LordOS's tray never reads icon paths) and a
+ * org.kde.StatusNotifierItem with the app's icon (its PNG as IconPixmap: MurrayOS's tray never reads icon paths) and a
  * com.canonical.dbusmenu menu with Open and Quit, registered with lord-server's StatusNotifierWatcher (ui/sni.c).
  * A click on the icon opens the window. */
 #include "web.h"

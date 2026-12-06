@@ -1,4 +1,4 @@
-/* ui.h — LordOS interface engine: node tree, styles, layout, painting. */
+/* ui.h — MurrayOS interface engine: node tree, styles, layout, painting. */
 #ifndef LORD_UI_H
 #define LORD_UI_H
 
@@ -262,7 +262,7 @@ int   text_init_mem(const unsigned char *data, size_t size);
 /* Weight + TEXT_MONO picks the monospaced font (JetBrains Mono) in text_measure/text_draw and in
  * lord.measureText: this way the font travels with the weight without changing the signatures. */
 #define TEXT_MONO 1000.0f
-/* Weight + TEXT_BRAND: the brand face of the LordOS wordmark (Plus Jakarta Sans, docs/brand/README.md). */
+/* Weight + TEXT_BRAND: the brand face of the MurrayOS wordmark (Plus Jakarta Sans, docs/brand/README.md). */
 #define TEXT_BRAND 2000.0f
 /* Weight + TEXT_THEME: the theme's font (fontFamily: 'theme', a style pack's installed family: text_set_theme_font);
  * Inter while the theme has none. */

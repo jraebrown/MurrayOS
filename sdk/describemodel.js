@@ -10,8 +10,8 @@ const base = (exe) => exePath(exe).split('/').pop();
 // whose files an app or the person's other programs could name to borrow a trusted description
 const SYSTEM_DIRS = ['/usr/', '/bin/', '/sbin/', '/lib/', '/lib64/'];
 const inSystem = (exe) => SYSTEM_DIRS.some((d) => exePath(exe).startsWith(d));
-// LordOS's own programs live only here (the package's fixed paths)
-const LORDOS_EXE = /^\/usr\/(lib\/lordos\/bin|bin)\/lord-[a-z0-9-]+$/;
+// MurrayOS's own programs live only here (the package's fixed paths)
+const MURRAYOS_EXE = /^\/usr\/(lib\/murrayos\/bin|bin)\/lord-[a-z0-9-]+$/;
 // a process inside an app's sandbox sees its own file tree: its executable's path is the app's to choose
 const sandboxed = (p) => /^(flatpak|lpk):/.test(String(p.app || ''));
 const KEYS = Object.keys(DESC.kernel).sort((a, b) => b.length - a.length);
@@ -27,14 +27,14 @@ export function kernelText(name) {
   return k ? DESC.kernel[k] : null;
 }
 
-// LordOS's own programs and the well-known ones: by the executable's file name, for a program in a system folder (or
-// LordOS's development build), never by a process's name alone
+// MurrayOS's own programs and the well-known ones: by the executable's file name, for a program in a system folder (or
+// MurrayOS's development build), never by a process's name alone
 export function curatedText(p) {
   const exe = exePath(p.exe);
   const b = base(exe) || '';
-  if (/^lord-/.test(b) && DESC.lordos[b] && !sandboxed(p) && LORDOS_EXE.test(exe)) return { src: 'lordos', text: DESC.lordos[b] };
-  // another user's process whose program can't be read: its name, for LordOS's services (the root ones)
-  if (!exe && DESC.lordos[p.name] && p.prot) return { src: 'lordos', text: DESC.lordos[p.name] };
+  if (/^lord-/.test(b) && DESC.murrayos[b] && !sandboxed(p) && MURRAYOS_EXE.test(exe)) return { src: 'murrayos', text: DESC.murrayos[b] };
+  // another user's process whose program can't be read: its name, for MurrayOS's services (the root ones)
+  if (!exe && DESC.murrayos[p.name] && p.prot) return { src: 'murrayos', text: DESC.murrayos[p.name] };
   if (b && DESC.programs[b] && !sandboxed(p) && inSystem(exe)) return { src: 'program', text: DESC.programs[b] };
   // another user's (root's) process whose program can't be read: the well-known ones by their name
   if (!exe && p.name && DESC.programs[p.name] && p.prot !== 'kernel') return { src: 'program', text: DESC.programs[p.name] };
@@ -42,7 +42,7 @@ export function curatedText(p) {
 }
 // the key a description is translated and kept by: where it came from and what it describes
 export const translationKey = (d) => (d && d.src && d.of ? `${d.src}:${d.of}` : null);
-export const lordosHelpers = () => Object.keys(DESC.lordos);
+export const murrayosHelpers = () => Object.keys(DESC.murrayos);
 export const curatedPrograms = () => Object.keys(DESC.programs);
 
 // ---- Lumo's translations, kept per language ----
@@ -86,7 +86,7 @@ function finish(d, lang) {
 
 // p: { name, exe, app, prot, pkg (the owner, if known: lord.monitor.exeOwners), unit (from Get Info's cgroup) }
 // apps: the launcher's entries (useLauncherApps), to find a .desktop or Flatpak app's Comment.
-// The sources in order: LordOS's own programs; the app (a LordOS app's manifest, a web app, a .desktop or Flatpak
+// The sources in order: MurrayOS's own programs; the app (a MurrayOS app's manifest, a web app, a .desktop or Flatpak
 // Comment); the well-known programs (programdesc.json); the manual page; the service's Description=; the package. The
 // first one in the person's language wins; with none in it, the first one (English, marked). more: some lookup is still
 // running (ask again a moment later).
@@ -106,14 +106,14 @@ function describeProgram(p, { lang = 'en', apps = [] } = {}) {
     return r && r.text ? r : null;
   };
   const c = curatedText(p);
-  if (c && c.src === 'lordos') return finish({ ...c, of: base(p.exe) || p.name, lang: 'en' }, lang);
+  if (c && c.src === 'murrayos') return finish({ ...c, of: base(p.exe) || p.name, lang: 'en' }, lang);
   const app = String(p.app || '');
   let m;
   if ((m = /^lpk:(.+)$/.exec(app))) {
     const a = getApp(m[1]);
     if (a && a.description) found.push({ src: 'app', of: m[1], text: a.description, lang: 'en' });
   }
-  if ((m = /^desktop:lordos-web-(.+)$/.exec(app))) {
+  if ((m = /^desktop:murrayos-web-(.+)$/.exec(app))) {
     const e = webAppEntry(m[1]);
     if (e && (e.description || e.name)) found.push({ src: 'web', of: m[1], text: e.description || e.name, lang: e.description ? 'en' : lang });
   }
@@ -135,10 +135,10 @@ function describeProgram(p, { lang = 'en', apps = [] } = {}) {
   return { ...finish(out, lang), more: waiting };
 }
 
-// An app of the launcher or the Store: a LordOS app's manifest, a Linux or Flatpak app's Comment, a web app's site.
+// An app of the launcher or the Store: a MurrayOS app's manifest, a Linux or Flatpak app's Comment, a web app's site.
 function describeApp(item, { lang = 'en' } = {}) {
   const it = typeof item === 'string' ? { id: item } : item || {};
-  const a = it.kind === 'lordos' || !it.kind ? getApp(it.id) : null;
+  const a = it.kind === 'murrayos' || !it.kind ? getApp(it.id) : null;
   if (a && a.description) return finish({ src: 'app', of: a.id, text: a.description, lang: 'en' }, lang);
   if (it.comment) return finish({ src: it.kind === 'flatpak' ? 'flatpak' : it.kind === 'web' ? 'web' : 'desktop', of: it.id, text: it.comment, lang: it.kind === 'web' || it.commentLocal ? lang : 'en' }, lang);
   return { unknown: true };

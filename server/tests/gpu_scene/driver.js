@@ -1,7 +1,7 @@
 // driver.js — goes after the theme bundle in tests/gpu_headless.sh: opens Monitor on GPU (pre.js's made-up cards) and
 // saves screenshots in the home folder: the RX 580 alone ("One"), then Side by side. Lines start with "GPU-SCENE".
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__gpuScene;
   const L = globalThis.GPU_L || {};
   const log = (s) => lord.log(`GPU-SCENE ${s}`);

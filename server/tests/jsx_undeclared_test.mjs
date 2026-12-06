@@ -32,10 +32,10 @@ export function undeclaredTags(src) {
 }
 
 // the checker itself
-const bad = `import { View, Text } from '@lordos/sdk';
+const bad = `import { View, Text } from '@murrayos/sdk';
 // <Button> in a comment is not a use
 export function A() { return <View><Text>x</Text>{ok ? <Button small /> : null}</View>; }`;
-const good = `import { View, Button as Btn } from '@lordos/sdk';
+const good = `import { View, Button as Btn } from '@murrayos/sdk';
 function Row({ icon: Icon }) { return <View><Icon /><Btn /></View>; }
 const Ctx = makeCtx(); export const B = () => <Ctx.Provider value={1}><Row /></Ctx.Provider>;`;
 if (JSON.stringify(undeclaredTags(bad)) !== '["Button"]') fail(`checker: expected ["Button"], got ${JSON.stringify(undeclaredTags(bad))}`);
@@ -43,7 +43,7 @@ if (undeclaredTags(good).length) fail(`checker: false positive ${JSON.stringify(
 // the 0.8.8.9 Disks import line, without Button, is caught
 const disks0889 = `import {
   partMountable, View, Text, Toolbar as Bar, GroupBox,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 export function Detail({ msg }) { return <View>{msg?.formats ? <View><Button small label="x" /></View> : null}<GroupBox /><Bar /></View>; }`;
 if (JSON.stringify(undeclaredTags(disks0889)) !== '["Button"]') fail('checker misses the Disks case of #174');
 

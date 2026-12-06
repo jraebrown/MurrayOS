@@ -1,5 +1,5 @@
 #!/bin/sh
-# wpewebkit-libwebrtc-source.sh — the libwebrtc component of LordOS's WPE WebKit source package (docs/WPEWEBKIT.md,
+# wpewebkit-libwebrtc-source.sh — the libwebrtc component of MurrayOS's WPE WebKit source package (docs/WPEWEBKIT.md,
 # "LibWebRTC (+5)"): WebKit's own copy of Google's libwebrtc, Source/ThirdParty/libwebrtc, which WebKit's release
 # tarballs leave out. Made from WebKit's git at the release tag and pinned in tools/pkg/wpewebkit-libwebrtc.sums.
 #

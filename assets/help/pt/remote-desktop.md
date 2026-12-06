@@ -6,7 +6,7 @@ keywords: remoto, acesso remoto, navegador, compartilhar tela, lan
 ---
 # Desktop remoto
 
-De outro computador da sua rede você pode usar o LordOS com um navegador, sem instalar nada.
+De outro computador da sua rede você pode usar o MurrayOS com um navegador, sem instalar nada.
 
 1. Ligue em [Ajustes → Compartilhar](settings:sharing) → “Permitir o acesso pela rede”. Vem
    **desligado**.
@@ -17,7 +17,7 @@ De outro computador da sua rede você pode usar o LordOS com um navegador, sem i
 
 - Com **o mesmo usuário** você vê e controla a mesma sessão que está no monitor.
 - Com **outro usuário**, essa pessoa tem a própria área de trabalho, ao mesmo tempo.
-- Nos Ajustes você escolhe quem pode entrar (todos ou só o grupo `lordos-remote`) e vê quem está
+- Nos Ajustes você escolhe quem pode entrar (todos ou só o grupo `murrayos-remote`) e vê quem está
   conectado, com um botão para desconectar.
 
 Funciona antes de alguém entrar no computador. As tentativas erradas esperam cada vez mais. As

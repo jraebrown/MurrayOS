@@ -1,4 +1,4 @@
-// voiceplayer.jsx — the small player while LordOS reads aloud (docs/VOICE.md), and the dialog that asks where to save
+// voiceplayer.jsx — the small player while MurrayOS reads aloud (docs/VOICE.md), and the dialog that asks where to save
 // a text as a sound file. sdk/index.js mounts both in their layers; the player shows when a reading starts (unless
 // Settings → AI → Voice turns it off) and goes a few seconds after it ends, or at once with ✕.
 //
@@ -8,7 +8,7 @@
 // The wave is lord.voice.levels(): how loud each band of what is heard now is, so it moves with the voice and stands
 // still in a pause. Its bars' heights are set on their nodes (lord.setStyle), not by a React render per frame.
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, addListener, displays, displayAt } from '@lordos/runtime';
+import { View, Text, addListener, displays, displayAt } from '@murrayos/runtime';
 import { useStore } from './store.js';
 import { ThemeContext, DEFAULT_TOKENS, shellTokens } from './theme.js';
 import { t } from './i18n.js';

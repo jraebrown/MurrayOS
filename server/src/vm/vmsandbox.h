@@ -54,7 +54,7 @@ typedef struct {
                                  * as QEMU will have it: Landlock's rule is made from this descriptor, so it names the very
                                  * device lord-vm checked (no path looked up again), and QEMU opens it as
                                  * rendernode=/proc/self/fd/<n>. 0..2: none (render's path is used, as before) */
-    const char *venus_shim;     /* Vulkan through venus (6.10): lordos-venus-shim.so, which QEMU preloads (read only);
+    const char *venus_shim;     /* Vulkan through venus (6.10): murrayos-venus-shim.so, which QEMU preloads (read only);
                                  * QEMU gets the render server's connection from lord-vm and never forks or execs */
 } VmQemuJail;
 
@@ -80,7 +80,7 @@ int vm_jail_venus(const VmVenusJail *j);
 /* virglrenderer's render server (Debian's virgl-server package), which lord-vm starts for a venus machine */
 #define VM_VENUS_SERVER "/usr/libexec/virgl_render_server"
 /* the library QEMU preloads to take the render server's connection from lord-vm (venusshim.c) */
-#define VM_VENUS_SHIM "/usr/lib/lordos/lib/lordos-venus-shim.so"
+#define VM_VENUS_SHIM "/usr/lib/murrayos/lib/murrayos-venus-shim.so"
 /* the BAR venus maps the guest's host-visible Vulkan memory through (QEMU's hostmem) */
 #define VM_VENUS_HOSTMEM_MB 4096
 

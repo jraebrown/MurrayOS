@@ -57,45 +57,45 @@ static const char *who(unsigned pid) {
 
 static void lineage_tests(void) {
     unsigned u = (unsigned)getuid();
-    snprintf(cg_sess, sizeof cg_sess, "/system.slice/lordos.service/lordos-session-%u", u);
+    snprintf(cg_sess, sizeof cg_sess, "/system.slice/murrayos.service/murrayos-session-%u", u);
     snprintf(cg_user, sizeof cg_user, "/user.slice/user-%u.slice/user@%u.service", u, u);
     char other_sess[128];
-    snprintf(other_sess, sizeof other_sess, "/system.slice/lordos.service/lordos-session-%u", u + 1);
+    snprintf(other_sess, sizeof other_sess, "/system.slice/murrayos.service/murrayos-session-%u", u + 1);
     nfx = 0;
-    /* Chrome launched by LordOS: its zygote stays in the app's scope, the browser process moved itself into the user's
+    /* Chrome launched by MurrayOS: its zygote stays in the app's scope, the browser process moved itself into the user's
      * manager (Chromium's own systemd scope), and the audio service it started afterwards is there too */
     fx_add(1168, 1, cg_user, "/app.slice/app-com.google.Chrome-1168.scope", 0);
-    fx_add(1192, 1168, cg_sess, "/app-lordos-google-chrome.scope", 0);
-    fx_add(1193, 1168, cg_sess, "/app-lordos-google-chrome.scope", 0);
+    fx_add(1192, 1168, cg_sess, "/app-murrayos-google-chrome.scope", 0);
+    fx_add(1193, 1168, cg_sess, "/app-murrayos-google-chrome.scope", 0);
     fx_add(2514, 1168, cg_user, "/app.slice/app-com.google.Chrome-1168.scope", 0);
     /* the user's manager and a process it runs (systemd-run --user, D-Bus activation) */
     fx_add(900, 1, cg_user, "/init.scope", 0);
     fx_add(901, 900, cg_user, "/app.slice/run-u12.service", 0);
     /* a unit of the user's own named like an app's scope: never an app */
-    fx_add(902, 900, cg_user, "/app.slice/app-lordos-google-chrome.scope", 0);
-    fx_add(903, 902, cg_user, "/app.slice/app-lordos-google-chrome.scope", 0);
+    fx_add(902, 900, cg_user, "/app.slice/app-murrayos-google-chrome.scope", 0);
+    fx_add(903, 902, cg_user, "/app.slice/app-murrayos-google-chrome.scope", 0);
     /* a process that left OBS's scope while its parent stayed */
-    fx_add(1300, 1, cg_sess, "/app-lordos-com.obsproject.Studio.scope", 0);
+    fx_add(1300, 1, cg_sess, "/app-murrayos-com.obsproject.Studio.scope", 0);
     fx_add(1301, 1300, cg_user, "/app.slice/obs-helper.scope", 0);
     /* a process with children in two apps' scopes: can't be told */
     fx_add(1400, 1, cg_user, "/app.slice/x.scope", 0);
-    fx_add(1401, 1400, cg_sess, "/app-lordos-a.scope", 0);
-    fx_add(1402, 1400, cg_sess, "/app-lordos-b.scope", 0);
+    fx_add(1401, 1400, cg_sess, "/app-murrayos-a.scope", 0);
+    fx_add(1402, 1400, cg_sess, "/app-murrayos-b.scope", 0);
     /* lord-server, its own helper's scope, the Terminal, a machine's QEMU */
     fx_add(1078, 1, cg_sess, "/server", 0);
-    fx_add(1079, 1078, cg_sess, "/lordos-screencast.scope", 0);
-    fx_add(1766, 1078, cg_sess, "/lordos-net-terminal.scope", 0);
-    fx_add(6250, 1078, cg_sess, "/app-lordos-lordos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2.scope", 0);
-    /* an app process that left its scope at once: its parent is lord-server, never "LordOS" for it */
+    fx_add(1079, 1078, cg_sess, "/murrayos-screencast.scope", 0);
+    fx_add(1766, 1078, cg_sess, "/murrayos-net-terminal.scope", 0);
+    fx_add(6250, 1078, cg_sess, "/app-murrayos-murrayos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2.scope", 0);
+    /* an app process that left its scope at once: its parent is lord-server, never "MurrayOS" for it */
     fx_add(1500, 1078, cg_user, "/app.slice/quick.scope", 0);
     /* Chrome started from the Terminal: its browser process moved out, its zygote stayed in the Terminal's scope */
     fx_add(1600, 1766, cg_user, "/app.slice/app-com.google.Chrome-1600.scope", 0);
-    fx_add(1601, 1600, cg_sess, "/lordos-net-terminal.scope", 0);
+    fx_add(1601, 1600, cg_sess, "/murrayos-net-terminal.scope", 0);
     /* another user's process, another session's scope */
     fx_add(1700, 1, cg_user, "/app.slice/y.scope", 1);
-    fx_add(1701, 1700, cg_sess, "/app-lordos-c.scope", 0);
+    fx_add(1701, 1700, cg_sess, "/app-murrayos-c.scope", 0);
     fx_add(1800, 1, cg_user, "/app.slice/z.scope", 0);
-    fx_add(1801, 1800, other_sess, "/app-lordos-d.scope", 0);
+    fx_add(1801, 1800, other_sess, "/app-murrayos-d.scope", 0);
     /* a parent loop (a table that lies) ends */
     fx_add(1900, 1900, cg_user, "/app.slice/loop.scope", 0);
 
@@ -107,12 +107,12 @@ static void lineage_tests(void) {
     CHECK(!strcmp(who(903), "-"));                               /* a name under user@ is never trusted */
     CHECK(!strcmp(who(1301), "desktop:com.obsproject.Studio"));  /* its parent's scope */
     CHECK(!strcmp(who(1400), "-"));                              /* children in two apps */
-    CHECK(!strcmp(who(1078), "lordos"));                         /* lord-server itself */
-    CHECK(!strcmp(who(1079), "lordos"));                         /* its helper's scope */
-    CHECK(!strcmp(who(1766), "lordos:terminal"));                /* the Terminal's scope */
-    CHECK(!strcmp(who(6250), "desktop:lordos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2"));   /* a machine */
-    CHECK(!strcmp(who(1500), "-"));                              /* never LordOS through a parent */
-    CHECK(!strcmp(who(1600), "lordos:terminal"));                /* started from the Terminal */
+    CHECK(!strcmp(who(1078), "murrayos"));                         /* lord-server itself */
+    CHECK(!strcmp(who(1079), "murrayos"));                         /* its helper's scope */
+    CHECK(!strcmp(who(1766), "murrayos:terminal"));                /* the Terminal's scope */
+    CHECK(!strcmp(who(6250), "desktop:murrayos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2"));   /* a machine */
+    CHECK(!strcmp(who(1500), "-"));                              /* never MurrayOS through a parent */
+    CHECK(!strcmp(who(1600), "murrayos:terminal"));                /* started from the Terminal */
     CHECK(!strcmp(who(1700), "-"));                              /* another user's process */
     CHECK(!strcmp(who(1801), "-") && !strcmp(who(1800), "-"));   /* another session's scope is nobody's here */
     CHECK(!strcmp(who(1900), "-"));                              /* a loop ends */
@@ -123,28 +123,28 @@ static void lineage_tests(void) {
 
     /* the owner of a session cgroup */
     char o[128], p[256];
-    snprintf(p, sizeof p, "%s/app-lordos-lpk-com.x.scope", cg_sess);
+    snprintf(p, sizeof p, "%s/app-murrayos-lpk-com.x.scope", cg_sess);
     CHECK(appid_session_owner(p, o, sizeof o) == 0 && !strcmp(o, "lpk:com.x"));
-    snprintf(p, sizeof p, "%s/lordos-net-nothing.scope", cg_sess);
-    CHECK(appid_session_owner(p, o, sizeof o) == 2 && !strcmp(o, "lordos"));     /* not a component: LordOS's own */
-    snprintf(p, sizeof p, "%s/app-lordos-bad id.scope", cg_sess);
-    CHECK(appid_session_owner(p, o, sizeof o) == -1);                             /* an app-lordos-* that isn't an app */
+    snprintf(p, sizeof p, "%s/murrayos-net-nothing.scope", cg_sess);
+    CHECK(appid_session_owner(p, o, sizeof o) == 2 && !strcmp(o, "murrayos"));     /* not a component: MurrayOS's own */
+    snprintf(p, sizeof p, "%s/app-murrayos-bad id.scope", cg_sess);
+    CHECK(appid_session_owner(p, o, sizeof o) == -1);                             /* an app-murrayos-* that isn't an app */
     snprintf(p, sizeof p, "%sX/server", cg_sess);
     CHECK(appid_session_owner(p, o, sizeof o) == -1);                             /* another session's name, longer */
     CHECK(appid_session_owner(cg_user, o, sizeof o) == -1);
     /* (3.7) the machines' slice: a machine's scope in it (and its leaves) is that machine's; nothing else in it is an app */
-    snprintf(p, sizeof p, "%s/lordos-machines.slice/app-lordos-lordos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2.scope/qemu", cg_sess);
-    CHECK(appid_session_owner(p, o, sizeof o) == 0 && !strcmp(o, "desktop:lordos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2"));
-    snprintf(p, sizeof p, "%s/lordos-machines.slice/app-lordos-lordos-vm-tor-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2.scope", cg_sess);
-    CHECK(appid_session_owner(p, o, sizeof o) == 0 && !strcmp(o, "desktop:lordos-vm-tor-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2"));
-    snprintf(p, sizeof p, "%s/lordos-machines.slice/app-lordos-firefox.scope", cg_sess);
+    snprintf(p, sizeof p, "%s/murrayos-machines.slice/app-murrayos-murrayos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2.scope/qemu", cg_sess);
+    CHECK(appid_session_owner(p, o, sizeof o) == 0 && !strcmp(o, "desktop:murrayos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2"));
+    snprintf(p, sizeof p, "%s/murrayos-machines.slice/app-murrayos-murrayos-vm-tor-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2.scope", cg_sess);
+    CHECK(appid_session_owner(p, o, sizeof o) == 0 && !strcmp(o, "desktop:murrayos-vm-tor-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2"));
+    snprintf(p, sizeof p, "%s/murrayos-machines.slice/app-murrayos-firefox.scope", cg_sess);
     CHECK(appid_session_owner(p, o, sizeof o) == -1);                             /* an app's name in the slice: nobody's */
-    snprintf(p, sizeof p, "%s/lordos-machines.slice", cg_sess);
+    snprintf(p, sizeof p, "%s/murrayos-machines.slice", cg_sess);
     CHECK(appid_session_owner(p, o, sizeof o) == -1);                             /* the slice itself */
-    snprintf(p, sizeof p, "%s/lordos-machines.slice/lordos-net-mail.scope", cg_sess);
+    snprintf(p, sizeof p, "%s/murrayos-machines.slice/murrayos-net-mail.scope", cg_sess);
     CHECK(appid_session_owner(p, o, sizeof o) == -1);                             /* a component's name in it */
-    snprintf(p, sizeof p, "%s/lordos-machines.sliceX/app-lordos-lordos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2.scope", cg_sess);
-    CHECK(appid_session_owner(p, o, sizeof o) == 2);     /* a lookalike slice is no slice: like any other root-made folder, LordOS's own, never the machine's */
+    snprintf(p, sizeof p, "%s/murrayos-machines.sliceX/app-murrayos-murrayos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2.scope", cg_sess);
+    CHECK(appid_session_owner(p, o, sizeof o) == 2);     /* a lookalike slice is no slice: like any other root-made folder, MurrayOS's own, never the machine's */
 
     /* the executable's name */
     char e[32];
@@ -193,21 +193,21 @@ int main(void) {
     CHECK(pwguard_stream_flag("Stream/Input/Video") == FW_R_NO_CAMERA);
     CHECK(pwguard_stream_flag("Stream/Output/Audio") == 0);
     /* a shared screen or window (lord-screencast) is hidden from no-screen apps, not from no-camera ones */
-    CHECK(pwguard_node_flag("Video/Source", "Screen", "lordos-screencast-0") == FW_R_NO_SCREEN);
-    CHECK(pwguard_node_flag("Video/Source", NULL, "lordos-screencast-1") == FW_R_NO_SCREEN);
+    CHECK(pwguard_node_flag("Video/Source", "Screen", "murrayos-screencast-0") == FW_R_NO_SCREEN);
+    CHECK(pwguard_node_flag("Video/Source", NULL, "murrayos-screencast-1") == FW_R_NO_SCREEN);
     CHECK(pwguard_node_flag("Video/Source", "Screen", NULL) == FW_R_NO_SCREEN);
     CHECK(pwguard_node_flag("Video/Source", "Camera", "v4l2_input.pci") == FW_R_NO_CAMERA);
     CHECK(pwguard_node_flag("Video/Source", NULL, NULL) == FW_R_NO_CAMERA);
-    CHECK(pwguard_node_flag("Audio/Source", "Screen", "lordos-screencast-0") == FW_R_NO_MIC);   /* only a video source is a screen */
+    CHECK(pwguard_node_flag("Audio/Source", "Screen", "murrayos-screencast-0") == FW_R_NO_MIC);   /* only a video source is a screen */
     CHECK(pwguard_node_flag("Audio/Sink", NULL, NULL) == 0);
-    /* LordOS Studio's Noise Reduction: only its audio capture stream, by that exact name (and pwguard.c also requires
+    /* MurrayOS Studio's Noise Reduction: only its audio capture stream, by that exact name (and pwguard.c also requires
      * the daemon's own client); its source is an ordinary microphone, hidden from no-mic apps and counted when read */
-    CHECK(pwguard_voice_capture("Stream/Input/Audio", "lordos_voice_capture") == 1);
-    CHECK(pwguard_voice_capture("Stream/Input/Audio", "lordos_voice_capture2") == 0);
-    CHECK(pwguard_voice_capture("Stream/Input/Video", "lordos_voice_capture") == 0);
-    CHECK(pwguard_voice_capture("Audio/Source", "lordos_voice_capture") == 0);
-    CHECK(pwguard_voice_capture(NULL, "lordos_voice_capture") == 0 && pwguard_voice_capture("Stream/Input/Audio", NULL) == 0);
-    CHECK(pwguard_node_flag("Audio/Source", NULL, "lordos_voice_isolation") == FW_R_NO_MIC);
+    CHECK(pwguard_voice_capture("Stream/Input/Audio", "murrayos_voice_capture") == 1);
+    CHECK(pwguard_voice_capture("Stream/Input/Audio", "murrayos_voice_capture2") == 0);
+    CHECK(pwguard_voice_capture("Stream/Input/Video", "murrayos_voice_capture") == 0);
+    CHECK(pwguard_voice_capture("Audio/Source", "murrayos_voice_capture") == 0);
+    CHECK(pwguard_voice_capture(NULL, "murrayos_voice_capture") == 0 && pwguard_voice_capture("Stream/Input/Audio", NULL) == 0);
+    CHECK(pwguard_node_flag("Audio/Source", NULL, "murrayos_voice_isolation") == FW_R_NO_MIC);
 
     /* the capture indicator's list: one entry per app, its flags merged; "" an unknown program; a non-plain id refused */
     {
@@ -236,15 +236,15 @@ int main(void) {
      * one app's processes with that inner pid hold as many connections to pipewire-pulse as clients claim them */
     {
         char app[128];
-        PwCand one[1] = { { "desktop:lordos-web-whatsapp", 1 } };
-        CHECK(pwguard_sandbox_pick(one, 1, 1, app, sizeof app) == 0 && !strcmp(app, "desktop:lordos-web-whatsapp"));
+        PwCand one[1] = { { "desktop:murrayos-web-whatsapp", 1 } };
+        CHECK(pwguard_sandbox_pick(one, 1, 1, app, sizeof app) == 0 && !strcmp(app, "desktop:murrayos-web-whatsapp"));
         CHECK(pwguard_sandbox_pick(one, 1, 2, app, sizeof app) == -1 && !app[0]);        /* more claims than connections */
         CHECK(pwguard_sandbox_pick(one, 1, 0, app, sizeof app) == -1);                   /* nobody claims: nothing to name */
-        PwCand two[2] = { { "desktop:lordos-web-whatsapp", 1 }, { "desktop:lordos-web-gmail", 2 } };
+        PwCand two[2] = { { "desktop:murrayos-web-whatsapp", 1 }, { "desktop:murrayos-web-gmail", 2 } };
         CHECK(pwguard_sandbox_pick(two, 2, 1, app, sizeof app) == -1);                   /* two apps could be it */
-        CHECK(pwguard_sandbox_pick(two, 2, 2, app, sizeof app) == 0 && !strcmp(app, "desktop:lordos-web-gmail"));
-        PwCand same[2] = { { "desktop:lordos-web-gmail", 1 }, { "desktop:lordos-web-gmail", 1 } };
-        CHECK(pwguard_sandbox_pick(same, 2, 1, app, sizeof app) == 0 && !strcmp(app, "desktop:lordos-web-gmail"));
+        CHECK(pwguard_sandbox_pick(two, 2, 2, app, sizeof app) == 0 && !strcmp(app, "desktop:murrayos-web-gmail"));
+        PwCand same[2] = { { "desktop:murrayos-web-gmail", 1 }, { "desktop:murrayos-web-gmail", 1 } };
+        CHECK(pwguard_sandbox_pick(same, 2, 1, app, sizeof app) == 0 && !strcmp(app, "desktop:murrayos-web-gmail"));
         CHECK(pwguard_sandbox_pick(NULL, 0, 1, app, sizeof app) == -1);
     }
 

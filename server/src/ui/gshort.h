@@ -11,7 +11,7 @@
 typedef struct { unsigned char mods; char letter; unsigned short code; } GsKey;
 
 /* A trigger as the spec writes it ("CTRL+SHIFT+a", "LOGO+space", "ALT+F9") or as sdk/shortcuts.js does
- * ("Ctrl+Shift+A"): modifiers and one key, joined by '+', in any case. 0 ok, -1 not one LordOS takes
+ * ("Ctrl+Shift+A"): modifiers and one key, joined by '+', in any case. 0 ok, -1 not one MurrayOS takes
  * (unknown key or modifier, a modifier twice, NUM, nothing after the last '+', over 63 bytes). */
 int  gs_parse(const char *text, GsKey *k);
 /* The form sdk/shortcuts.js reads, modifiers in the order Ctrl, Alt, Shift, Meta: "Ctrl+Shift+A", "F9" */
@@ -20,7 +20,7 @@ int  gs_same(const GsKey *a, const GsKey *b);
 /* This key, pressed with exactly these modifiers, is k */
 int  gs_match(const GsKey *k, int code, char letter, unsigned mods);
 
-/* Why LordOS keeps a combination from apps, or GS_FREE. GS_LOGO: every ❖ combination is the desktop's.
+/* Why MurrayOS keeps a combination from apps, or GS_FREE. GS_LOGO: every ❖ combination is the desktop's.
  * GS_SYSTEM: the media row, Print Screen, Tab and Esc (the switcher, menus, ending a share), ⌃⌥ with
  * F1..F12, Backspace or Delete. GS_TYPING: with neither Ctrl nor Alt only F1..F24, Pause and Scroll Lock,
  * so a binding never takes a key used to type or move. GS_THEME: in the theme's table of kept keys
@@ -41,7 +41,7 @@ int  gs_id_valid(const char *id);
 /* A description cut to n - 1 bytes on a character boundary, control characters left out */
 void gs_text(char *out, size_t n, const char *in);
 
-/* ---- what the person decided, per app: ~/.config/lordos/global-shortcuts.json ----
+/* ---- what the person decided, per app: ~/.config/murrayos/global-shortcuts.json ----
  * {"apps":{"desktop:<id>":{"<shortcut id>":{"description":"…","trigger":"Ctrl+Shift+R"},…},…}}
  * An empty trigger is a shortcut the person left unassigned: decided too, so the app is not asked again. */
 #define GS_MAX_ENTRIES 256
@@ -52,7 +52,7 @@ typedef struct { char app[GS_APP_MAX], id[GS_ID_MAX], desc[GS_DESC_MAX]; GsKey k
 typedef struct { GsEntry e[GS_MAX_ENTRIES]; int n; } GsStore;
 
 /* Reads the file's text into s (emptied first). Entries that are not valid are left out, and so is a
- * trigger LordOS keeps (gs_kept) or a second app's binding of the same combination. 0 ok, -1 not JSON. */
+ * trigger MurrayOS keeps (gs_kept) or a second app's binding of the same combination. 0 ok, -1 not JSON. */
 int  gs_store_load(GsStore *s, const char *text, size_t len);
 /* The file's text (malloc), or NULL on out-of-memory */
 char *gs_store_json(const GsStore *s);

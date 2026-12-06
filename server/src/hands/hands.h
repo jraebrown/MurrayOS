@@ -1,8 +1,8 @@
-/* hands.h — "Hands" (Manos): an AI agent uses the LordOS desktop through lord-server (docs/HANDS.md). Approved by the
+/* hands.h — "Hands" (Manos): an AI agent uses the MurrayOS desktop through lord-server (docs/HANDS.md). Approved by the
  * maintainer on 2026-11-26 (AGENTS.md).
  *
  * The agent is a program of the person's own (Claude Code, Lumo) talking to the session's lord-server over the session
- * bus (org.lordos.Hands1, ui/handsbus.c), most often through /usr/bin/lordos-mcp (cli/lordosmcp.c). lord-server never
+ * bus (org.murrayos.Hands1, ui/handsbus.c), most often through /usr/bin/murrayos-mcp (cli/murrayosmcp.c). lord-server never
  * runs a command for it. What it can do is a closed list (see HandsReq): read the windows and their UI tree, press,
  * type and scroll through lord-server's own input path, take a screenshot, open an app or a file through the shell's
  * existing paths, read an app's log. Every rule below is checked here, in C, before anything happens:
@@ -42,9 +42,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define HANDS_BUS_NAME  "org.lordos.Hands1"
-#define HANDS_BUS_PATH  "/org/lordos/Hands1"
-#define HANDS_BUS_IFACE "org.lordos.Hands1"
+#define HANDS_BUS_NAME  "org.murrayos.Hands1"
+#define HANDS_BUS_PATH  "/org/murrayos/Hands1"
+#define HANDS_BUS_IFACE "org.murrayos.Hands1"
 
 #define HANDS_CLIENTS     8         /* bus connections at once */
 #define HANDS_EXE_MAX     256       /* the program the bus vouched for, shown in the prompt */
@@ -58,13 +58,13 @@
 #define HANDS_ALLOW_MAX   16        /* apps in the allowlist */
 #define HANDS_YIELD_MS    3000      /* the person's input wins for this long */
 #define HANDS_SHOT_MAXDIM 1568      /* a screenshot's longest side by default (and at most 2560) */
-#define HANDS_SHOT_NATIVE 65535u     /* Screenshot's maxdim for the capture at its own resolution (lordos-mcp's save) */
+#define HANDS_SHOT_NATIVE 65535u     /* Screenshot's maxdim for the capture at its own resolution (murrayos-mcp's save) */
 #define HANDS_DEPTH_MAX   60
 #define HANDS_REPEAT_MAX  20
 #define HANDS_SCROLL_MAX  30
 #define HANDS_LOG_MAX     400       /* AppLog lines */
 /* Handoff (docs/HANDS.md "Passing the turn"): the agent's message to the person, how long the turn lasts at most and how
- * long one Handoff call waits before it answers "waiting" (lordos-mcp calls it again until the turn ends) */
+ * long one Handoff call waits before it answers "waiting" (murrayos-mcp calls it again until the turn ends) */
 #define HANDS_TURN_MSG_MAX    240       /* bytes of the agent's message, one line, plain text */
 #define HANDS_TURN_DEFAULT_S  600
 #define HANDS_TURN_MAX_S      3600
@@ -91,17 +91,17 @@
 #define HANDS_GRANT_KEY_MAX   256       /* what person-only surfaces it shows (the shell's "grant" key) */
 
 /* D-Bus error names (handsbus.c); their message is one closed word */
-#define HANDS_ERR_OFF      "org.lordos.Hands1.Error.Off"         /* Settings → AI → Hands is off */
-#define HANDS_ERR_ASKING   "org.lordos.Hands1.Error.Asking"      /* the person hasn't answered the prompt yet */
-#define HANDS_ERR_DENIED   "org.lordos.Hands1.Error.Denied"      /* the person said Deny */
-#define HANDS_ERR_STOPPED  "org.lordos.Hands1.Error.Stopped"     /* Stop, the panic key, the lock, the switch */
-#define HANDS_ERR_ACTIVE   "org.lordos.Hands1.Error.UserActive"  /* the person is using the computer */
-#define HANDS_ERR_REFUSED  "org.lordos.Hands1.Error.Refused"     /* a place or a field the agent never reaches */
-#define HANDS_ERR_RATE     "org.lordos.Hands1.Error.RateLimited"
-#define HANDS_ERR_NOTFOUND "org.lordos.Hands1.Error.NotFound"    /* no such window or ref (any more) */
-#define HANDS_ERR_FAILED   "org.lordos.Hands1.Error.Failed"
-#define HANDS_ERR_BUSY     "org.lordos.Hands1.Error.Busy"        /* too many clients */
-#define HANDS_ERR_TURN     "org.lordos.Hands1.Error.PersonsTurn" /* an agent handed the turn to the person: only wait */
+#define HANDS_ERR_OFF      "org.murrayos.Hands1.Error.Off"         /* Settings → AI → Hands is off */
+#define HANDS_ERR_ASKING   "org.murrayos.Hands1.Error.Asking"      /* the person hasn't answered the prompt yet */
+#define HANDS_ERR_DENIED   "org.murrayos.Hands1.Error.Denied"      /* the person said Deny */
+#define HANDS_ERR_STOPPED  "org.murrayos.Hands1.Error.Stopped"     /* Stop, the panic key, the lock, the switch */
+#define HANDS_ERR_ACTIVE   "org.murrayos.Hands1.Error.UserActive"  /* the person is using the computer */
+#define HANDS_ERR_REFUSED  "org.murrayos.Hands1.Error.Refused"     /* a place or a field the agent never reaches */
+#define HANDS_ERR_RATE     "org.murrayos.Hands1.Error.RateLimited"
+#define HANDS_ERR_NOTFOUND "org.murrayos.Hands1.Error.NotFound"    /* no such window or ref (any more) */
+#define HANDS_ERR_FAILED   "org.murrayos.Hands1.Error.Failed"
+#define HANDS_ERR_BUSY     "org.murrayos.Hands1.Error.Busy"        /* too many clients */
+#define HANDS_ERR_TURN     "org.murrayos.Hands1.Error.PersonsTurn" /* an agent handed the turn to the person: only wait */
 #define HANDS_ERR_ACCESS   "org.freedesktop.DBus.Error.AccessDenied"
 #define HANDS_ERR_ARGS     "org.freedesktop.DBus.Error.InvalidArgs"
 
@@ -155,7 +155,7 @@ int hands_direction(const char *s);
  * to the target (Fitts's law, a slight curve, eased), hovers, then acts; text is typed at a person's pace and a scroll
  * comes in steps. Machine: at once, as before, the cursor only flashing where the action lands. The live desktop's
  * default is Settings → AI → Hands → Agent motion (human); the QA desktop's is machine; a client may choose its own
- * (SetMode: lordos-mcp's hands_mode tool and the mode of one computer or set_value call). */
+ * (SetMode: murrayos-mcp's hands_mode tool and the mode of one computer or set_value call). */
 enum { HANDS_MODE_DEFAULT = 0, HANDS_MODE_HUMAN, HANDS_MODE_MACHINE };
 int hands_mode_of(const char *s);           /* "human", "machine", "default" or ""; -1 otherwise */
 const char *hands_mode_word(int mode);

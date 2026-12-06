@@ -1,8 +1,8 @@
 #!/usr/bin/python3 -I
-# x11.py: the plain X11 harness of "lordos-testbench --toolkits" (installed as /usr/lib/lordos/toolkit-audit/x11.py).
+# x11.py: the plain X11 harness of "murrayos-testbench --toolkits" (installed as /usr/lib/murrayos/toolkit-audit/x11.py).
 #
 # A plain X client under Xwayland, written against the X11 core protocol itself (Python 3 standard library only:
-# socket and struct). LordOS links neither libX11 nor libxcb (docs/ARCHITECTURE.md, "Xwayland"; the window manager in
+# socket and struct). MurrayOS links neither libX11 nor libxcb (docs/ARCHITECTURE.md, "Xwayland"; the window manager in
 # server/src/wl/xwm.c and tools/guest/x11clip.c speak the protocol by hand the same way), so this harness needs no
 # python3-xlib and nothing to be installed.
 #
@@ -16,11 +16,11 @@
 # Measurement uses no test hooks, only what any X client can see. Results carry only names, versions, numbers and check
 # ids: no user names, paths, host names or window titles. Only the local Unix socket of $DISPLAY is used, never TCP.
 #
-# Show mode (--show, or LORDOS_TOOLKIT_AUDIT_SHOW=1; the test bench's Frameworks screen): the same checks and the same
+# Show mode (--show, or MURRAYOS_TOOLKIT_AUDIT_SHOW=1; the test bench's Frameworks screen): the same checks and the same
 # line, slowed down so a person can follow them (each popup held open about 0.9 s, the text typed one character at a
 # time, fullscreen held on and off), the current step's id drawn on the window (a check id in a small built-in
 # bitmap font: no X font, never translated), and before the line one progress line per step and per check on stdout:
-# "#lordos-ta step <id>" and "#lordos-ta check <id> pass|fail|skip". The budget is then 14.6 s (SIGALRM at 15 s; the
+# "#murrayos-ta step <id>" and "#murrayos-ta check <id> pass|fail|skip". The budget is then 14.6 s (SIGALRM at 15 s; the
 # orchestrator kills at 20 s).
 import json
 import os
@@ -35,7 +35,7 @@ import sys
 import time
 
 T0 = time.monotonic()
-SHOW = "--show" in sys.argv[1:] or os.environ.get("LORDOS_TOOLKIT_AUDIT_SHOW") == "1"
+SHOW = "--show" in sys.argv[1:] or os.environ.get("MURRAYOS_TOOLKIT_AUDIT_SHOW") == "1"
 BUDGET = 14.6 if SHOW else 4.6
 DEADLINE = T0 + BUDGET       # every wait is clipped to this; SIGALRM at 5 s (15 s) prints what is done and exits
 HOLD = 0.9 if SHOW else 0.0  # show mode: how long a step stays on screen once decided
@@ -54,7 +54,7 @@ def ms_since(t):
 def progress(line):
     """Show mode: one progress line on stdout (never after the JSON line)."""
     if SHOW and not printed:
-        sys.stdout.write("#lordos-ta " + line + "\n")
+        sys.stdout.write("#murrayos-ta " + line + "\n")
         sys.stdout.flush()
 
 
@@ -109,7 +109,7 @@ ATOMS = ("WM_PROTOCOLS", "WM_DELETE_WINDOW", "_NET_WM_NAME", "UTF8_STRING", "_NE
          "_NET_WM_WINDOW_TYPE", "_NET_WM_WINDOW_TYPE_NORMAL", "_NET_WM_WINDOW_TYPE_DROPDOWN_MENU",
          "_NET_WM_WINDOW_TYPE_COMBO", "_NET_WM_WINDOW_TYPE_TOOLTIP", "CLIPBOARD", "TARGETS", "XdndAware",
          "XdndSelection", "XdndEnter", "XdndPosition", "XdndStatus", "XdndDrop", "XdndFinished", "XdndLeave",
-         "XdndActionCopy", "text/plain;charset=utf-8", "_LORDOS_TA_TIME", "_LORDOS_TA_CLIP", "_LORDOS_TA_DND")
+         "XdndActionCopy", "text/plain;charset=utf-8", "_MURRAYOS_TA_TIME", "_MURRAYOS_TA_CLIP", "_MURRAYOS_TA_DND")
 
 
 class XError(Exception):
@@ -140,7 +140,7 @@ class X:
             raise XError("no local $DISPLAY" if not disp else "only a local display is tested")
         self.dnum = int(m.group(1))
         path = "/tmp/.X11-unix/X%d" % self.dnum
-        # Only the filesystem socket, and only when it is a socket of this user's: LordOS's Xwayland serves no abstract
+        # Only the filesystem socket, and only when it is a socket of this user's: MurrayOS's Xwayland serves no abstract
         # socket (server/src/wl/xwayland.c), and any user can bind an abstract name first and collect the cookie sent
         # below; a file in the sticky /tmp/.X11-unix that another user made is refused the same way.
         try:
@@ -559,10 +559,10 @@ class Harness:
         x, a = self.x, self.a
         self.top = x.create_window(x.root, 0, 0, REQ_W, REQ_H, x.pixel(self.colors["window"]),
                                    EM_EXPOSURE | EM_STRUCTURE | EM_PROPERTY | EM_FOCUS | EM_KEYPRESS)
-        title = os.environ.get("LORDOS_TA_TITLE", "X11")[:64].encode("utf-8", "replace")
+        title = os.environ.get("MURRAYOS_TA_TITLE", "X11")[:64].encode("utf-8", "replace")
         x.change_prop(self.top, XA_WM_NAME, XA_STRING, 8, title)
         x.change_prop(self.top, a["_NET_WM_NAME"], a["UTF8_STRING"], 8, title)
-        x.change_prop(self.top, XA_WM_CLASS, XA_STRING, 8, b"lordos-toolkit-audit\0LordOS-toolkit-audit\0")
+        x.change_prop(self.top, XA_WM_CLASS, XA_STRING, 8, b"murrayos-toolkit-audit\0MurrayOS-toolkit-audit\0")
         x.change_prop(self.top, a["WM_PROTOCOLS"], XA_ATOM, 32, [a["WM_DELETE_WINDOW"]])
         x.change_prop(self.top, a["_NET_WM_WINDOW_TYPE"], XA_ATOM, 32, [a["_NET_WM_WINDOW_TYPE_NORMAL"]])
         x.change_prop(self.top, XA_WM_NORMAL_HINTS, XA_WM_SIZE_HINTS, 32, [0x2 | 0x8, 0, 0, REQ_W, REQ_H] + [0] * 13)
@@ -598,9 +598,9 @@ class Harness:
     def get_time(self):
         """A server timestamp: an empty append to our own property and its PropertyNotify."""
         x, a = self.x, self.a
-        x.change_prop(self.top, a["_LORDOS_TA_TIME"], XA_STRING, 8, b"", mode=2)
+        x.change_prop(self.top, a["_MURRAYOS_TA_TIME"], XA_STRING, 8, b"", mode=2)
         e = x.wait(lambda e: ev_code(e) == PropertyNotify and u32(e, 4) == self.top
-                   and u32(e, 8) == a["_LORDOS_TA_TIME"], 0.5)
+                   and u32(e, 8) == a["_MURRAYOS_TA_TIME"], 0.5)
         if e:
             self.server_time = u32(e, 12)
         return self.server_time
@@ -778,7 +778,7 @@ class Harness:
     def check_text(self):
         """Typed text reaches the entry: synthetic KeyPress events (SendEvent) from this client to its own entry."""
         x = self.x
-        word = "lordos"
+        word = "murrayos"
         codes = [self.kcodes.get(ord(ch)) for ch in word]
         if None in codes:
             return skip("text", "the keymap has no plain latin letters")
@@ -814,12 +814,12 @@ class Harness:
         if left() < 0.3:
             return skip("clipboard", "out of time")
         t = time.monotonic()
-        token = ("lordos-ta-%08x" % (os.getpid() * 2654435761 & 0xFFFFFFFF)).encode()
+        token = ("murrayos-ta-%08x" % (os.getpid() * 2654435761 & 0xFFFFFFFF)).encode()
         ts = self.get_time()
         x.set_owner(self.top, a["CLIPBOARD"], ts)
         if x.get_owner(a["CLIPBOARD"]) != self.top:
             return check("clipboard", False, ms_since(t), "could not own CLIPBOARD")
-        x.convert(self.top, a["CLIPBOARD"], a["UTF8_STRING"], a["_LORDOS_TA_CLIP"], ts)
+        x.convert(self.top, a["CLIPBOARD"], a["UTF8_STRING"], a["_MURRAYOS_TA_CLIP"], ts)
         got = None
         end = time.monotonic() + 1.0
         while time.monotonic() < end:
@@ -830,7 +830,7 @@ class Harness:
                 self.serve_selection(e, {a["CLIPBOARD"]: token})
             elif u32(e, 8) == self.top and u32(e, 12) == a["CLIPBOARD"]:
                 if u32(e, 20):
-                    got = x.get_prop(self.top, a["_LORDOS_TA_CLIP"], delete=True)[2]
+                    got = x.get_prop(self.top, a["_MURRAYOS_TA_CLIP"], delete=True)[2]
                 break
         if got is None:
             return check("clipboard", False, ms_since(t), "no data came back")
@@ -842,7 +842,7 @@ class Harness:
         if left() < 0.3:
             return skip("dnd", "out of time")
         t = time.monotonic()
-        token = b"lordos-ta-dnd"
+        token = b"murrayos-ta-dnd"
         src = x.create_window(self.top, 0, 0, 1, 1, 0, EM_PROPERTY, input_only=True)
         ts = self.get_time()
         x.set_owner(src, a["XdndSelection"], ts)
@@ -875,7 +875,7 @@ class Harness:
             if c == SelectionNotify:
                 if u32(e, 12) == a["XdndSelection"]:
                     if u32(e, 20):
-                        got = x.get_prop(tgt, a["_LORDOS_TA_DND"], delete=True)[2]
+                        got = x.get_prop(tgt, a["_MURRAYOS_TA_DND"], delete=True)[2]
                     x.client_message(src, src, a["XdndFinished"], [tgt, 1 if got == token else 0,
                                                                    a["XdndActionCopy"] if got == token else 0])
                 continue
@@ -890,7 +890,7 @@ class Harness:
                     x.client_message(tgt, tgt, a["XdndDrop"], [src, 0, ts])
             elif mtype == a["XdndDrop"] and d[0] == src:          # the target asks for the data
                 stage = "dropped"
-                x.convert(tgt, a["XdndSelection"], a["UTF8_STRING"], a["_LORDOS_TA_DND"], d[2] or ts)
+                x.convert(tgt, a["XdndSelection"], a["UTF8_STRING"], a["_MURRAYOS_TA_DND"], d[2] or ts)
             elif mtype == a["XdndFinished"] and d[0] == tgt:
                 finished = bool(d[1] & 1)
                 stage = "finished"

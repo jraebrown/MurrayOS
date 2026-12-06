@@ -3,7 +3,7 @@
 // Debian's dictionaries to install (pkg-install, an administrator, only the names of SPELL_PACKAGES), and the
 // person's dictionary (the words added with "Add to dictionary", shared with the web apps).
 import { View, Text, useTheme, useSettings, useLocale, useStore, Toggle, Button, Checkbox, admin, errorText, formatBytes, tOptional, spacing, typeScale,
-  spellVersion, spellInstalled, spellDefaults, spellWordsList, spellRemoveWord, SPELL_PACKAGES, spellPackageOk, packageInstalled, toggleLang, spellLanguages } from '@lordos/sdk';
+  spellVersion, spellInstalled, spellDefaults, spellWordsList, spellRemoveWord, SPELL_PACKAGES, spellPackageOk, packageInstalled, toggleLang, spellLanguages } from '@murrayos/sdk';
 import { useState } from 'react';
 import { Section, SettingRow, Note, Actions } from './ui.jsx';
 

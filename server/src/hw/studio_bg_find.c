@@ -1,4 +1,4 @@
-/* studio_bg_find.c — one file of LordOS Studio's background catalog (see studio_bg_find.h). */
+/* studio_bg_find.c — one file of MurrayOS Studio's background catalog (see studio_bg_find.h). */
 #include "studio_bg_find.h"
 #include "../sec/json.h"
 

@@ -158,7 +158,7 @@ static void test_collect(const char *root) {
     r->session = 1;
     snprintf(r->composition, sizeof r->composition, "cpu");
     snprintf(r->gpu_init, sizeof r->gpu_init, "no-gbm");
-    snprintf(r->lordos, sizeof r->lordos, "0.8.10-beta");
+    snprintf(r->murrayos, sizeof r->murrayos, "0.8.10-beta");
     char *text = gpureport_text(r), *json = gpureport_json(r);
     char *red = gpureport_redacted(text, "secretuser", "secrethost", "/home/secretuser");
     CHECK(text && json && red, "text and JSON made");

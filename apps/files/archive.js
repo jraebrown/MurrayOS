@@ -3,7 +3,7 @@
 // the confined helper lord-doc (libarchive), which never writes outside the destination folder
 // (see docs/DOCUMENTS.md).
 //   location: { type: 'archive', path: '/…/photos.zip', inner: 'folder/sub' }
-import { archive, createStore, fs } from '@lordos/sdk';
+import { archive, createStore, fs } from '@murrayos/sdk';
 import { bump, freeName } from './ops.js';
 
 const lists = new Map();            // path → { mtime, state: 'loading' | 'ok' | 'error', dirs, info, error }
@@ -47,8 +47,8 @@ function cacheDir(file) {
   let h = 2166136261;
   const key = `${file}|${lists.get(file)?.mtime || 0}`;
   for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-  for (const p of ['.cache', '.cache/lordos', '.cache/lordos/archives']) { try { fs.mkdir(p); } catch (e) { /* already there */ } }
-  const dir = `${fs.home()}/.cache/lordos/archives/${h.toString(16)}`;
+  for (const p of ['.cache', '.cache/murrayos', '.cache/murrayos/archives']) { try { fs.mkdir(p); } catch (e) { /* already there */ } }
+  const dir = `${fs.home()}/.cache/murrayos/archives/${h.toString(16)}`;
   try { fs.mkdir(dir); } catch (e) { /* already there */ }
   return dir;
 }

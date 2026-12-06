@@ -1,7 +1,7 @@
 // ui.jsx — small pieces of Passwords: category and item icons, sheets (dialogs), the strength
 // bar, a QR code image, a multi-line field, a file picker and pop-up menus. Spacing, type and
 // controls follow docs/DESIGN.md; icons are drawn (glyphs.jsx), never color emoji.
-import { View, Text, Image, useTheme, useStore, createStore, Button, ScrollView, TextInput, ToolbarButton, takeTextFocus, releaseTextFocus, fs, t, Overlay, FilePicker as SysFilePicker } from '@lordos/sdk';
+import { View, Text, Image, useTheme, useStore, createStore, Button, ScrollView, TextInput, ToolbarButton, takeTextFocus, releaseTextFocus, fs, t, Overlay, FilePicker as SysFilePicker } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { builtinById } from './templates.js';
 import { appMode } from './api.js';

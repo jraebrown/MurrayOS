@@ -25,7 +25,7 @@ static struct { int active; unsigned done; char power[16]; int anim; } ps = { 0,
 void perf_buses(const char *system_bus, const char *session_bus) { sys_bus = system_bus; ses_bus = session_bus; }
 int perf_active(void) { return ps.active; }
 
-static void say(const char *what) { fprintf(stderr, "lordos-guest: performance profile: %s\n", what); }
+static void say(const char *what) { fprintf(stderr, "murrayos-guest: performance profile: %s\n", what); }
 
 /* ---- the record ---- */
 
@@ -33,12 +33,12 @@ static int profile_ok(const char *p) { return !strcmp(p, "power-saver") || !strc
 
 int perf_record_write(char *out, int cap, const char *power, int anim) {
     if (!power || (power[0] && (!profile_ok(power) || !strcmp(power, "performance"))) || anim < -1 || anim > 1) return 0;
-    int n = snprintf(out, (size_t)cap, "lordos-guest perf 1\npower %s\nanim %s\n", power[0] ? power : "-", anim < 0 ? "-" : anim ? "1" : "0");
+    int n = snprintf(out, (size_t)cap, "murrayos-guest perf 1\npower %s\nanim %s\n", power[0] ? power : "-", anim < 0 ? "-" : anim ? "1" : "0");
     return n > 0 && n < cap ? n : 0;
 }
 
 int perf_record_parse(const char *s, int n, char *power, int cap, int *anim) {
-    static const char head[] = "lordos-guest perf 1\npower ";
+    static const char head[] = "murrayos-guest perf 1\npower ";
     if (!s || n <= 0 || n > 128 || memchr(s, 0, (size_t)n) || n < (int)sizeof head - 1 || memcmp(s, head, sizeof head - 1)) return -1;
     const char *p = s + sizeof head - 1, *end = s + n, *nl = memchr(p, '\n', (size_t)(end - p));
     if (!nl) return -1;
@@ -58,12 +58,12 @@ int perf_record_parse(const char *s, int n, char *power, int cap, int *anim) {
     return 0;
 }
 
-/* ~/.local/state/lordos-guest/perf: "" when there's no home */
+/* ~/.local/state/murrayos-guest/perf: "" when there's no home */
 static void record_path(char *out, size_t cap, int dir_only) {
     const char *h = getenv("HOME");
     out[0] = 0;
     if (!h || h[0] != '/') return;
-    if ((size_t)snprintf(out, cap, "%s/.local/state/lordos-guest%s", h, dir_only ? "" : "/perf") >= cap) out[0] = 0;
+    if ((size_t)snprintf(out, cap, "%s/.local/state/murrayos-guest%s", h, dir_only ? "" : "/perf") >= cap) out[0] = 0;
 }
 
 static void record_save(void) {
@@ -122,7 +122,7 @@ static int ppd_set(Db *b, int which, const char *profile) {
     dbw_variant_str(&w, profile);
     if (w.bad) return -1;
     int c = db_call(b, PPD[which].name, PPD[which].path, "org.freedesktop.DBus.Properties", "Set", "ssv", body, w.n, &r, CALL_MS);
-    if (c == 1) fprintf(stderr, "lordos-guest: performance profile: the power profile: %s\n", r.err);
+    if (c == 1) fprintf(stderr, "murrayos-guest: performance profile: the power profile: %s\n", r.err);
     return c ? -1 : 0;
 }
 
@@ -174,7 +174,7 @@ static int anim_set(Db *b, int v) {
     dbw_bytes(&w, cs, n);
     if (!n || w.bad) return -1;
     int c = db_call(b, "ca.desrt.dconf", "/ca/desrt/dconf/Writer/user", "ca.desrt.dconf.Writer", "Change", "ay", body, w.n, &r, PORTAL_MS);
-    if (c == 1) fprintf(stderr, "lordos-guest: performance profile: the animations: %s\n", r.err);
+    if (c == 1) fprintf(stderr, "murrayos-guest: performance profile: the animations: %s\n", r.err);
     return c ? -1 : 0;
 }
 
@@ -199,7 +199,7 @@ static void apply(unsigned *done, unsigned *failed) {
             snprintf(ps.power, sizeof ps.power, "%s", was_power);
             say(was_power[0] ? "the power profile is performance since an earlier run" : "the power profile is performance already");
         } else if (ppd_set(&bus, which, "performance")) { *failed |= AGPF_POWER; say("the performance power profile was refused"); }
-        else { snprintf(ps.power, sizeof ps.power, "%s", cur); *done |= AGPF_POWER; fprintf(stderr, "lordos-guest: performance profile: power profile %s -> performance\n", cur); }
+        else { snprintf(ps.power, sizeof ps.power, "%s", cur); *done |= AGPF_POWER; fprintf(stderr, "murrayos-guest: performance profile: power profile %s -> performance\n", cur); }
         db_close(&bus);
     }
     char sp[256];
@@ -230,7 +230,7 @@ static void restore(unsigned *done, unsigned *failed) {
         if (db_open(&bus, sys_bus ? sys_bus : SYSTEM_BUS, CALL_MS) || ppd_get(&bus, &which, cur, sizeof cur)) *failed |= AGPF_POWER;
         else if (strcmp(cur, "performance")) { ps.power[0] = 0; say("the power profile was changed since: it stays"); }
         else if (ppd_set(&bus, which, ps.power)) *failed |= AGPF_POWER;
-        else { *done |= AGPF_POWER; fprintf(stderr, "lordos-guest: performance profile: power profile back to %s\n", ps.power); ps.power[0] = 0; }
+        else { *done |= AGPF_POWER; fprintf(stderr, "murrayos-guest: performance profile: power profile back to %s\n", ps.power); ps.power[0] = 0; }
         db_close(&bus);
     }
     if (ps.anim >= 0) {

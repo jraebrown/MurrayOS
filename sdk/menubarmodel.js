@@ -38,7 +38,7 @@ export const MENUBAR_DEFAULTS = {
   ccBluetooth: true,    //   the Bluetooth tile (only with an adapter)
   ccDnd: true,          //   (issue #114) the Do Not Disturb tile
   ccNight: true,        //   the Night Light tile
-  ccBrightness: true,   //   the brightness slider (only with a screen whose backlight LordOS can set)
+  ccBrightness: true,   //   the brightness slider (only with a screen whose backlight MurrayOS can set)
   ccLogout: true,       //   the Log Out button (the L menu has it too)
   ccMedia: true,        //   (issue #295) Now Playing: what an app plays (sdk/mprismodel.js leaves out short sounds);
                         //   NowPlayingTile (sdk/media.js) reads it, so it holds in every theme's panel
@@ -96,7 +96,7 @@ export function wifiBars(dbm) {
 // stands for (the connected one, else one that is on, else the first) as { name, on, connected, ssid, bars, canSwitch }.
 // on: the radio is up (the tile is the accent's color, like Bluetooth's); connected: it has an IPv4 address; ssid: the
 // network's name (lord-server reads it from nl80211; null when connected without one, an older lord-server); bars: the
-// signal's bars, 0 when not connected; canSwitch: LordOS may turn it on and off with net-up / net-down, as the switch
+// signal's bars, 0 when not connected; canSwitch: MurrayOS may turn it on and off with net-up / net-down, as the switch
 // on its page in Settings → Network does (not one the system's own network service manages).
 const hasIPv4 = (i) => (Array.isArray(i.addresses) ? i.addresses : []).some((a) => a && a.scope === 'global' && a.family === 4);
 export function wifiTile(ifs) {
@@ -125,7 +125,7 @@ export function wifiTileView(w, want = null) {
   return { on, busy, ssid, key, bars: connected ? w.bars : 0, dim: !connected };
 }
 
-// The brightness slider of the Control Center and Quick Settings (issue #114): the first screen whose backlight LordOS
+// The brightness slider of the Control Center and Quick Settings (issue #114): the first screen whose backlight MurrayOS
 // can set (lord.display.list().backlight, a laptop's or tablet's own panel), or null, and then there is no slider.
 export function backlightOf(list) {
   const b = (list && Array.isArray(list.backlight) ? list.backlight : []).find((x) => x && x.name && x.max > 0);

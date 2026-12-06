@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build LordOS Studio's background loops (the videos of assets/studio/backgrounds.json) from tools/studio/bg-sources.json.
+"""Build MurrayOS Studio's background loops (the videos of assets/studio/backgrounds.json) from tools/studio/bg-sources.json.
 
 The catalog's pictures are AI-generated since 2026-11-22 and are made by tools/studio/build-ai-backgrounds.py.
 
@@ -194,14 +194,14 @@ def described(it):
 
 
 def readme(items, stage):
-    L = ["# LordOS Studio background loops", "",
-         "The loops of the LordOS Studio camera backgrounds. LordOS downloads these files on demand; the catalog is",
-         "`assets/studio/backgrounds.json` in the LordOS repository, and `tools/studio/bg-sources.json` records where each",
+    L = ["# MurrayOS Studio background loops", "",
+         "The loops of the MurrayOS Studio camera backgrounds. MurrayOS downloads these files on demand; the catalog is",
+         "`assets/studio/backgrounds.json` in the MurrayOS repository, and `tools/studio/bg-sources.json` records where each",
          "file came from and how it was made (`tools/studio/build-backgrounds.py` rebuilds them from the originals).", "",
          "Every file keeps the license of its source. Every loop comes in two sizes, 3840x2160 (`.2160.`) and 1920x1080",
          "(`.1080.`), both made from an original at least 3840x2160; nothing is upscaled. They are H.264 (High profile) MP4",
          "without audio, closed into a seamless loop (the part after the clip's end is crossfaded over its first seconds,",
-         "from a start where the two ends look alike: `tools/studio/pick-loop-start.py`). Our own renders (author LordOS) are",
+         "from a start where the two ends look alike: `tools/studio/pick-loop-start.py`). Our own renders (author MurrayOS) are",
          "MIT licensed and made by `tools/studio/gen-studio-loops.py`. `MANIFEST.txt` lists the size and SHA-256 of every file.", "",
          "| Files | Title | Author | License | Source | Original | What we did |", "|---|---|---|---|---|---|---|"]
     for it in items:
@@ -218,7 +218,7 @@ def readme(items, stage):
 
 
 def manifest(items, stage):
-    L = ["# size sha256 file (LordOS Studio background loops; the catalog is assets/studio/backgrounds.json)"]
+    L = ["# size sha256 file (MurrayOS Studio background loops; the catalog is assets/studio/backgrounds.json)"]
     total = n = 0
     for it in items:
         for v in it["variants"]:

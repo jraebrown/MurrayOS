@@ -1,0 +1,10 @@
+/* MurrayOS's GTK 4 theme (MurrayOS-dark): GTK 4's own dark style. The MurrayOS portal names this theme (gtk-theme) in dark
+ * mode; without a gtk-4.0 folder here GTK 4 fell back to its light default, and a plain GTK 4 app stayed light on a dark
+ * desktop (BUG-29 of the ws170 QA). libadwaita apps ignore gtk-theme and follow the portal's color-scheme by themselves.
+ * The accent stays GTK 4's: it reads the portal's accent-color on its own. */
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");
+
+/* Maximized and tiled windows keep their corners, as MurrayOS's own frames do in every style but fullscreen (GTK 4
+ * squares them); MurrayOS also clips the window to the running style's radius. Fullscreen stays square. */
+window.csd.maximized, window.csd.tiled, window.csd.tiled-top, window.csd.tiled-left, window.csd.tiled-right,
+window.csd.tiled-bottom { border-radius: 8px 8px 0 0; }

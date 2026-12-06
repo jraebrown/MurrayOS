@@ -84,12 +84,12 @@ int webalive_reply(const DMsg *m) { (void)m; return 0; }
 void webask_gone(const char *name) { (void)name; }
 void webask_appeared(const char *name) { (void)name; }
 void webask_lost(void) {}
-/* lumo's org.lordos.Writing1 (ui/writebus.c) is not under test here */
+/* lumo's org.murrayos.Writing1 (ui/writebus.c) is not under test here */
 void writebus_call(DConn *c, const DMsg *m) { (void)c; (void)m; }
 int writebus_reply(DConn *c, const DMsg *m) { (void)c; (void)m; return 0; }
 void writebus_gone(const char *name) { (void)name; }
 void writebus_lost(void) {}
-/* Hands' org.lordos.Hands1 (ui/handsbus.c) is not under test here */
+/* Hands' org.murrayos.Hands1 (ui/handsbus.c) is not under test here */
 void handsbus_call(DConn *c, const DMsg *m) { (void)c; (void)m; }
 int handsbus_reply(DConn *c, const DMsg *m) { (void)c; (void)m; return 0; }
 void handsbus_gone(const char *name) { (void)name; }

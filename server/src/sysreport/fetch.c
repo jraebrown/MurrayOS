@@ -1,5 +1,5 @@
-/* fetch.c — `lordos-fetch` (see fetch.h). The crown is pixel art drawn two pixels per character
- * cell with half blocks (▀ ▄), in the brand colors (docs/LORDOS-BRAND.md); without color it is plain
+/* fetch.c — `murrayos-fetch` (see fetch.h). The crown is pixel art drawn two pixels per character
+ * cell with half blocks (▀ ▄), in the brand colors (docs/MURRAYOS-BRAND.md); without color it is plain
  * ASCII. */
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
@@ -277,7 +277,7 @@ unsigned long long fetch_status_rss(const char *status) {
 void fetch_terminal_pick(const char *term_program, const char *term_version, int ssh, const char *tty,
                          const char *const *ancestors, int nanc, char *out, size_t n) {
     out[0] = 0;
-    if (term_program && !strcmp(term_program, "LordTerminal")) snprintf(out, n, "LordOS Terminal");
+    if (term_program && !strcmp(term_program, "LordTerminal")) snprintf(out, n, "MurrayOS Terminal");
     else if (term_program && *term_program)
         snprintf(out, n, "%.40s%s%.16s", term_program, term_version && *term_version ? " " : "", term_version ? term_version : "");
     else if (ssh) snprintf(out, n, "SSH");
@@ -285,7 +285,7 @@ void fetch_terminal_pick(const char *term_program, const char *term_version, int
     else {
         static const char *const skip[] = { "sh", "bash", "zsh", "fish", "dash", "ksh", "mksh", "tcsh", "csh", "nu", "elvish",
                                             "sudo", "su", "doas", "run0", "login", "env", "script", "timeout", "nohup", "strace",
-                                            "watch", "time", "xargs", "make", "lordos-fetch", "lordos-sysreport", "fastfetch",
+                                            "watch", "time", "xargs", "make", "murrayos-fetch", "murrayos-sysreport", "fastfetch",
                                             "neofetch", NULL };
         for (int i = 0; i < nanc && !out[0]; i++) {
             const char *a = ancestors[i];
@@ -362,13 +362,13 @@ static void scan_procs(FetchLive *l, int *xwayland) {
     closedir(d);
 }
 
-/* The LordOS desktop in use (settings.json's theme, named by its theme.json: next to this binary when installed,
- * /usr/lib/lordos/bin/../themes, or in the repository for a development build) and the interface language. */
+/* The MurrayOS desktop in use (settings.json's theme, named by its theme.json: next to this binary when installed,
+ * /usr/lib/murrayos/bin/../themes, or in the repository for a development build) and the interface language. */
 static void desktop(FetchLive *l, char *lang, size_t ln) {
     char p[PATH_MAX + 64], theme[72];
     struct passwd *pw = getpwuid(getuid());
     char *t = NULL;
-    if (pw && pw->pw_dir && (size_t)snprintf(p, sizeof p, "%s/.config/lordos/settings.json", pw->pw_dir) < sizeof p)
+    if (pw && pw->pw_dir && (size_t)snprintf(p, sizeof p, "%s/.config/murrayos/settings.json", pw->pw_dir) < sizeof p)
         t = slurp(p, 4u << 20);
     fetch_settings(t, theme, sizeof theme, lang, ln);   /* "default" without the file */
     free(t);
@@ -382,7 +382,7 @@ static void desktop(FetchLive *l, char *lang, size_t ln) {
         char q[PATH_MAX + 128];
         if (up[i] && !exe[0]) continue;
         if (up[i]) snprintf(q, sizeof q, "%.*s%s/themes/%s/theme.json", PATH_MAX, exe, up[i], theme);
-        else snprintf(q, sizeof q, "/usr/lib/lordos/themes/%s/theme.json", theme);
+        else snprintf(q, sizeof q, "/usr/lib/murrayos/themes/%s/theme.json", theme);
         t = slurp(q, 256 * 1024);
         fetch_theme_name(t, l->desktop, sizeof l->desktop);
         free(t);
@@ -456,7 +456,7 @@ void fetch_live(FetchLive *l, const char *root, int share) {
     char bid[64];
     snprintf(p, sizeof p, "%s/proc/sys/kernel/random/boot_id", root);
     read_line(p, bid, sizeof bid);
-    snprintf(p, sizeof p, "%s/var/lib/lordos/boot-times.jsonl", root);
+    snprintf(p, sizeof p, "%s/var/lib/murrayos/boot-times.jsonl", root);
     int fd = open(p, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
     struct stat st;
     if (fd >= 0 && !fstat(fd, &st) && S_ISREG(st.st_mode) && (root[0] || st.st_uid == 0) && !(st.st_mode & 022) &&
@@ -538,7 +538,7 @@ char *fetch_render(const SysReport *r, const FetchLive *l, FetchColor c) {
     int n = 0;
     char v[256], a[96], b2[96];
 
-    snprintf(v, sizeof v, "LordOS %s%s%s%s", r->sw.lordos, r->sw.os[0] ? " (" : "", r->sw.os, r->sw.os[0] ? ")" : "");
+    snprintf(v, sizeof v, "MurrayOS %s%s%s%s", r->sw.murrayos, r->sw.os[0] ? " (" : "", r->sw.os, r->sw.os[0] ? ")" : "");
     n = add(ls, n, "OS", v);
     const SrMachine *m = &r->machine;
     snprintf(v, sizeof v, "%s%s%s", m->vendor, m->vendor[0] && m->product[0] ? " " : "", m->product);
@@ -615,7 +615,7 @@ char *fetch_render(const SysReport *r, const FetchLive *l, FetchColor c) {
     }
     n = add(ls, n, "Local IP", l->ip);
     n = add(ls, n, "Locale", l->locale);
-    /* LordOS itself, as About shows it */
+    /* MurrayOS itself, as About shows it */
     n = add(ls, n, "UI engine", l->engine);
     n = add(ls, n, "Build", l->build);
     if (l->boot_s > 0) {
@@ -638,7 +638,7 @@ char *fetch_render(const SysReport *r, const FetchLive *l, FetchColor c) {
     /* the title: user@host (or the product) and a rule under it */
     char title[160];
     if (l->user[0] && l->host[0]) snprintf(title, sizeof title, "%s@%s", l->user, l->host);
-    else snprintf(title, sizeof title, "LordOS");
+    else snprintf(title, sizeof title, "MurrayOS");
     /* title, rule, the lines, and with color a blank line and the palette; at least the crown's height */
     int rows = n + (c == FETCH_PLAIN ? 2 : 4);
     if (rows < (CROWN_H + 1) / 2) rows = (CROWN_H + 1) / 2;

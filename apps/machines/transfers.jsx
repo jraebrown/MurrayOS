@@ -1,9 +1,9 @@
 // transfers.jsx — the machine window's file copy panel (docs/VIRTUALIZATION.md 6.21): along the bottom of the window,
-// every file on its way into the guest (drops) and from it ("Send to LordOS"), each with its name, size, a bar, the
+// every file on its way into the guest (drops) and from it ("Send to MurrayOS"), each with its name, size, a bar, the
 // speed, the time left and Cancel. It hides once all are done. A file from the guest, once kept in the machine's
 // quarantine folder, can be shown in Files or dragged out onto a Files window (a folder there, or another app that takes
 // files): it is copied there with lord.fs, its marks kept, still never executable. Nothing here opens or runs it.
-import { View, Text, addListener, fs, revealPath, openFolder, t as tr, formatBytes } from '@lordos/sdk';
+import { View, Text, addListener, fs, revealPath, openFolder, t as tr, formatBytes } from '@murrayos/sdk';
 import { useRef, useState } from 'react';
 import { usePal, Btn, TONE } from './ui.jsx';
 import { midName } from './model.js';

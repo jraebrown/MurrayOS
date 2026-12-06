@@ -63,7 +63,7 @@ export function setBacklight(name, value) {
   }, 120);
 }
 
-// null without a backlight LordOS can set (a desktop's monitor, a virtual machine): then there is no slider. Else
+// null without a backlight MurrayOS can set (a desktop's monitor, a virtual machine): then there is no slider. Else
 // { name, fraction, set(fraction) }; while it moves (and a moment after) it shows its own position, not the file's.
 export function useBacklight() {
   const list = useStore(displays);

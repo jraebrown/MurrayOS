@@ -41,7 +41,7 @@ export function nameAt(before, after) {
   return name && goodName(name) ? { name, dir: false } : null;
 }
 
-// Where that `ls` ran, for a server whose shell doesn't report its directory (no OSC 7: no LordOS integration there).
+// Where that `ls` ran, for a server whose shell doesn't report its directory (no OSC 7: no MurrayOS integration there).
 // The usual prompt says it, "user@host:~/dir$ " or "root@host:/etc# " (a "(venv) " before it is allowed): the nearest
 // prompt above the clicked line in the screen's lines. Debian's and Ubuntu's .bashrc also put "user@host: dir" in the
 // title. Either gives "~", "~/…" or an absolute path, or '' when none is there.

@@ -8,7 +8,7 @@
 //   - to the theme's own function component (realm 2): the function as it is (theme code calling theme code, under the
 //     theme's policy either way: its frame is on the stack); to a facade component the same, since the facade's
 //     wrapper sanitizes its own props again (themeProps: wrapped for a component, dropped for a host node);
-//   - to any other component that takes children (a memo or forwardRef of the theme's, LordOS's own): wrapped as every
+//   - to any other component that takes children (a memo or forwardRef of the theme's, MurrayOS's own): wrapped as every
 //     other function prop is (wrap: called tainted, its arguments handed to the theme as copies, what it returns
 //     sanitized as a node);
 //   - to a host element: never; a host element's children stay nodes only (the caller cleans them, a function is

@@ -6,9 +6,9 @@
  *    window that had it before, in the same loop iteration (wl.c focus_back): the wl_keyboard.enter must be there by
  *    the next roundtrip, and the menu, a grabbing xdg_popup opened right after the close, must not be dismissed.
  * 2. A late read of an older selection never overwrites a newer one. The app copies twice: the first source answers
- *    its send late, the second at once. The first text used to land in LordOS's clipboard after the second, so what
- *    LordOS offered afterwards (and the X CLIPBOARD, taken back from an X app that had just copied) was the older text.
- *    After the second source is gone, a new window's offer (LordOS's copy) must be the second text.
+ *    its send late, the second at once. The first text used to land in MurrayOS's clipboard after the second, so what
+ *    MurrayOS offered afterwards (and the X CLIPBOARD, taken back from an X app that had just copied) was the older text.
+ *    After the second source is gone, a new window's offer (MurrayOS's copy) must be the second text.
  *
  *   tests/popup_headless.sh focusback-client     (run by tests/run_suites.sh; or WAYLAND_DISPLAY=... build/focusback-client)
  * Prints ok/FAIL per check, exit 1 on a failure. */
@@ -275,7 +275,7 @@ int main(void) {
     struct timespec ts = { 0, 200 * 1000000L };
     nanosleep(&ts, NULL);
     wl_display_roundtrip(dpy);
-    wl_data_source_destroy(ds2);                        /* the app's copy goes: LordOS's own copy is what is offered */
+    wl_data_source_destroy(ds2);                        /* the app's copy goes: MurrayOS's own copy is what is offered */
     wl_data_source_destroy(ds1);
     wl_display_roundtrip(dpy);
     int before = sel_events;
@@ -287,7 +287,7 @@ int main(void) {
     wl_display_roundtrip(dpy);
     char *got = sel_events > before ? read_offer(sel_offer) : NULL;
     snprintf(why, sizeof why, "got \"%s\"", got ? got : "(no offer)");
-    check("LordOS kept the newer copy", got && !strcmp(got, "focusback-newer"), why);
+    check("MurrayOS kept the newer copy", got && !strcmp(got, "focusback-newer"), why);
     win_close(&c);
     win_close(&a);
     wl_display_roundtrip(dpy);

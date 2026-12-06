@@ -1,5 +1,5 @@
 # Machines' systems added by the person (docs/VIRTUALIZATION.md 5.6.1; maintainer's approval 2026-11-22):
-# lord-pgpv, the sandboxed checker of their OpenPGP signatures (LordOS's own pkg/pgp.c, libc only; no network, no
+# lord-pgpv, the sandboxed checker of their OpenPGP signatures (MurrayOS's own pkg/pgp.c, libc only; no network, no
 # files: three sealed memfds from lord-server), and the address rules of the admin action vm-image-get-user.
 LORD_PGPV_SRC := src/vm/lordpgpv.c src/vm/vmsig.c src/pkg/pgp.c src/pkg/crypto.c src/sec/sandbox.c src/sec/cgroup.c src/sec/json.c
 build/lord-pgpv: $(LORD_PGPV_SRC) src/vm/vmsig.h src/pkg/pgp.h src/pkg/crypto.h src/sec/sandbox.h src/sec/cgroup.h

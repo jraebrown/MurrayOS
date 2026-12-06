@@ -1,6 +1,6 @@
 /* backup.c — the backup scheduler and worker thread (see backup.h).
  *
- *   ~/.config/lordos/backup.json   the configuration: destination, schedule, exclusions, battery.
+ *   ~/.config/murrayos/backup.json   the configuration: destination, schedule, exclusions, battery.
  *                                  Only backup_configure writes it (lord.fs cannot: it decides
  *                                  where the data goes; it is in fsops_protected).
  *
@@ -46,8 +46,8 @@
 #define RETRY_NODEST 300                /* s before checking again whether the disk is back */
 #define BATTERY_RECHECK 60
 
-static const char *const default_excl[] = { ".cache", ".local/share/Trash", ".local/share/lordos/apps",
-                                            ".local/share/lordos/trash", ".thumbnails", NULL };
+static const char *const default_excl[] = { ".cache", ".local/share/Trash", ".local/share/murrayos/apps",
+                                            ".local/share/murrayos/trash", ".thumbnails", NULL };
 
 typedef enum { S_IDLE, S_RUNNING, S_PAUSED, S_NODEST, S_RESTORING, S_DELETING, S_LOCKED, S_UNLOCKING } State;
 static const char *const state_names[] = { "idle", "running", "paused", "nodest", "restoring", "deleting", "locked", "unlocking" };
@@ -621,13 +621,13 @@ static void *thread_main(void *arg) {
 int backup_start(const char *h, const char *u) {
     if (started || !h || !h[0] || !u) return -1;
     if (!realpath(h, home)) return -1;
-    /* the snapshots' folder's name, <host>-<user>: the same rules as the lordos-backup command reading it (bkcli.h) */
+    /* the snapshots' folder's name, <host>-<user>: the same rules as the murrayos-backup command reading it (bkcli.h) */
     bkcli_user_part(u, user, sizeof user);
-    char hn[64] = "lordos";
+    char hn[64] = "murrayos";
     gethostname(hn, sizeof hn - 1);
     hn[sizeof hn - 1] = 0;
     bkcli_host_part(hn, host, sizeof host);
-    if (pathf(cfg_path, sizeof cfg_path, "%s/.config/lordos/backup.json", home)) return -1;
+    if (pathf(cfg_path, sizeof cfg_path, "%s/.config/murrayos/backup.json", home)) return -1;
     pthread_condattr_t ca;
     pthread_condattr_init(&ca);
     pthread_cond_init(&cv, &ca);        /* CLOCK_REALTIME: backups follow wall-clock time */

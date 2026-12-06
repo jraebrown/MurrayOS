@@ -2,19 +2,19 @@
 // allow, style (none / banners / alerts), sound and lock screen. Packages (.lpk) use the sandbox's
 // "notifications" permission for "allow", the same switch as Privacy & Security. Linux apps notify
 // through org.freedesktop.Notifications (server/src/hw/notifyd.c). See docs/SETTINGS.md.
-// Sound: Default, None or one of LordOS's sounds (sdk/notifytones.js), heard when chosen. A web app's row
-// (lordos-web.<app>) shows its Notification sound from Settings → Web apps (the registry's notifySound, one choice for
-// both pages) and, when LordOS's sound plays, which one.
+// Sound: Default, None or one of MurrayOS's sounds (sdk/notifytones.js), heard when chosen. A web app's row
+// (murrayos-web.<app>) shows its Notification sound from Settings → Web apps (the registry's notifySound, one choice for
+// both pages) and, when MurrayOS's sound plays, which one.
 import {
   View, Text, useTheme, useLocale, useSettings, Toggle, Segmented, Button, useStore, permsRev, packages, getApp, appName, useLauncherApps,
   notifyPrefs, appNotifyPrefs, setAppNotifyPrefs, dndActive, notify, direction,
   useWebApps, webAppIcon, webAppCall, webAppsModel as M, notifyTones as N, sound, errorText,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useState } from 'react';
 import { GroupBox, SettingRow, PopUp, Note, Stack, TimeField } from './ui.jsx';
 import { compareNames } from '../../sdk/collate.js';
 
-// Apps that can notify: the ones that already did, LordOS apps that use notifications and packages
+// Apps that can notify: the ones that already did, MurrayOS apps that use notifications and packages
 // that declare the permission.
 const BUILTIN = ['settings', 'backup', 'clock', 'terminal', 'store', 'mail', 'passwords', 'recorder', 'screenshots'];
 
@@ -32,7 +32,7 @@ function AppRow({ id, name, app, linux, web, tr }) {
   useStore(permsRev);
   const [open, setOpen] = useState(false);
   const p = appNotifyPrefs(id, s);
-  // whose sound: a web app's own choice (registry), then LordOS's sound when it plays one
+  // whose sound: a web app's own choice (registry), then MurrayOS's sound when it plays one
   const webSound = web ? M.notifySoundOf(web) : null;
   const lordSound = !web || webSound === 'auto' || webSound === 'system';
   const tone = N.toneChoice(p.sound);

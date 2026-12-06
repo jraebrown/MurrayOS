@@ -1,6 +1,6 @@
 // icons.jsx — ícono de la app y glifos chicos de los encabezados del Monitor, dibujados con
 // View (sin fuentes de íconos) o en píxeles.
-import { View, Image } from '@lordos/sdk';
+import { View, Image } from '@murrayos/sdk';
 import { canvas, pack, dot } from './draw.js';
 
 // Ícono de la app: fondo oscuro con un gráfico verde de actividad (como el de TangoOS).
@@ -139,7 +139,7 @@ export function Glyph({ name, color, size = 13 }) {
           <View style={{ position: 'absolute', left: s * 0.06, right: s * 0.06, top: s * 0.48, height: b, backgroundColor: color }} />
         </View>
       );
-    // (0.8.5) LordOS's own components and the system services (Monitor → Network rows)
+    // (0.8.5) MurrayOS's own components and the system services (Monitor → Network rows)
     case 'printer':
       return (
         <View style={box}>

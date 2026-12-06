@@ -92,7 +92,7 @@ typedef struct {
     int due_allday;
     int priority;               /* 0 none, 1 high … 9 low */
     int64_t completed;          /* 0 = not completed */
-    int flagged;                /* X-LORDOS-FLAGGED / X-APPLE-FLAGGED? (local extension) */
+    int flagged;                /* X-MURRAYOS-FLAGGED / X-APPLE-FLAGGED? (local extension) */
     char parent_uid[256];       /* RELATED-TO (subtasks) */
 } IcEvent;
 

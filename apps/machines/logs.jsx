@@ -5,7 +5,7 @@
 // lines, Clear view, Copy, Save. The guest's lines are shown in this computer's local time, its own zone named in the
 // footer when it differs (diag.js journalLine). Read again every second; at most
 // the last 256 KB of a log and 50 000 lines are kept, and guest text has its escape sequences removed (lord.vm.log).
-import { View, Text, TextInput, ScrollView, Segmented, useAppWindow, wm, fs, clipboard, revealPath, useNarrow, t as tr } from '@lordos/sdk';
+import { View, Text, TextInput, ScrollView, Segmented, useAppWindow, wm, fs, clipboard, revealPath, useNarrow, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { usePal, Btn, has } from './ui.jsx';
 import { Sym, ToolPill, ToolGlyph } from './kit.jsx';

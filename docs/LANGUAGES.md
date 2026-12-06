@@ -1,6 +1,6 @@
-# Language and region in LordOS
+# Language and region in MurrayOS
 
-LordOS handles language across the whole system, not just in the interface. It ships complete in
+MurrayOS handles language across the whole system, not just in the interface. It ships complete in
 **English, Spanish, Portuguese, French, Italian and Lithuanian**, and, since 0.8.8.9-beta, in 29 more
 languages, each one complete too (every one of the 12,486 keys; see "26 languages from lordos.org's visitors" and
 "Catalan, Filipino and Swahili":
@@ -12,16 +12,16 @@ release or pre-release. More languages are added with packs, without touching co
 
 **Settings → Language & Region → Preferred languages** lists English, Español and Português by
 default. **+** adds another one (any of the other 32 bundled languages, such as Français, Deutsch or 日本語, or an installed pack); it goes first and becomes
-LordOS's language. **−** removes the selected one and **↑ ↓** reorder them. The first language is the one of
-LordOS and its apps (the login screen keeps the one chosen on it); when a text isn't translated the next ones are tried in
+MurrayOS's language. **−** removes the selected one and **↑ ↓** reorder them. The first language is the one of
+MurrayOS and its apps (the login screen keeps the one chosen on it); when a text isn't translated the next ones are tried in
 order, then English (`settings.languages`, `sdk/i18n.js`). The **+** list also names the languages
-LordOS isn't translated into yet (`sdk/langnames.js`): picking one says so and where to ask for it.
+MurrayOS isn't translated into yet (`sdk/langnames.js`): picking one says so and where to ask for it.
 The login screen's language button (a globe and the language's name) shows English, Español and
-Português first and then the other languages LordOS ships.
+Português first and then the other languages MurrayOS ships.
 
 | Layer | What it does | Where |
 |---|---|---|
-| LordOS interface | Theme, app and SDK text with `t('key')`; plurals; dates and numbers | `sdk/i18n.js`, `assets/locales/` |
+| MurrayOS interface | Theme, app and SDK text with `t('key')`; plurals; dates and numbers | `sdk/i18n.js`, `assets/locales/` |
 | User region | `LANG`/`LC_*` in `~/.config/locale.conf`; inherited by shells (and by Linux apps in M6) | `server/src/ui/js_sys.c` |
 | glibc regions | generates `es_AR.UTF-8`, `pt_BR.UTF-8`… (`locale-gen`), system default region | helper `server/src/admin.c` |
 | Program messages | Debian's translations (gettext): `ls`, `date`, `man`… come out in the chosen language | Debian |
@@ -57,7 +57,7 @@ Run it again with the newest Node.js when a language is added.
 ## Interface text
 
 ```js
-import { t, useLocale, formatDate, formatTime, formatNumber } from '@lordos/sdk';
+import { t, useLocale, formatDate, formatTime, formatNumber } from '@murrayos/sdk';
 
 t('files.items', { count: 3 })     // "3 elementos" / "3 items" / "3 itens"
 t('about.version', { v: '0.5.0', m: 'M5' })
@@ -75,7 +75,7 @@ formatNumber(1234.5, 2)            // "1.234,50" (es_AR) / "1,234.50" (en_US)
 - App names come from `apps.json` (`appName(app)`); if there is no translation, from
   `manifest.json` (whose `name` and `description` are English).
 - **English is the default language** and the fallback: a new user, the greeter, the live system
-  (unless GRUB's Español, Português or Français entry passes `lordos.lang`; Italian is chosen in Settings, the boot menu has no room for another entry) and the installer start in English.
+  (unless GRUB's Español, Português or Français entry passes `murrayos.lang`; Italian is chosen in Settings, the boot menu has no room for another entry) and the installer start in English.
   A language saved in `settings.json` is always kept.
 - Changing the language remounts the whole interface. Windows, tabs and sessions live in stores
   and are kept. That's why lists containing text can't be module-level constants: they are built
@@ -152,18 +152,18 @@ assets/locales/pt/meta.json   { "id": "pt", "name": "Português", "english": "Po
                                 "plural": "zero-one-other", "region": "pt_BR", "direction": "ltr" }
 ```
 
-The ones shipped with LordOS are in `assets/locales/`; the user's in
-`~/.local/share/lordos/locales/` (they don't need root and win if both exist).
+The ones shipped with MurrayOS are in `assets/locales/`; the user's in
+`~/.local/share/murrayos/locales/` (they don't need root and win if both exist).
 
 To create one:
 
 ```sh
-node tools/i18n-pack.mjs new it "Italiano" Italian one-other it_IT    # lordos-lang-it.json, in English
+node tools/i18n-pack.mjs new it "Italiano" Italian one-other it_IT    # murrayos-lang-it.json, in English
 # translate the file's strings…
-node tools/i18n-check.mjs lordos-lang-it.json                           # missing keys and variables
+node tools/i18n-check.mjs murrayos-lang-it.json                           # missing keys and variables
 ```
 
-Then copy `lordos-lang-it.json` to your Downloads folder and use **Settings → Language & Region →
+Then copy `murrayos-lang-it.json` to your Downloads folder and use **Settings → Language & Region →
 Add**. Available plural rules (`sdk/plurals.js`, CLDR 45 for whole numbers, tested in `server/tests/locales_test.mjs`):
 
 | Rule | Forms | Languages |
@@ -184,17 +184,17 @@ Add**. Available plural rules (`sdk/plurals.js`, CLDR 45 for whole numbers, test
 `node tools/i18n-check.mjs` with no arguments checks every bundled language and also the keys the
 code uses (`t('…')` in apps, themes and SDK) that don't exist in English. Today (0.8.8.9-beta): 12,486 keys, complete in all 35 languages (en, es, pt, fr, it, lt, the 26 new ones and ca, fil and sw, since 2026-11-15), and 583 error codes from the server (earlier: 2026-11-15, 12,436 keys and 577 codes; 2026-11-12, 12,415 keys with 26 partial languages; 0.8.5, 8,002 keys and 496 codes; 0.8.8.2, 9,342 keys; 0.8.8.6, 11,075 keys, lt partial with 961, and 574 codes; 0.8.8.7, 11,909 keys). It also runs `tools/brand-check.mjs`, which fails when a third-party
 brand or product name (another system, its apps or features) shows up in the catalogs,
-the Help articles, the app manifests, README.md or CHANGELOG.md: LordOS uses its own names
+the Help articles, the app manifests, README.md or CHANGELOG.md: MurrayOS uses its own names
 (Search, Apps, Night Light, Quick Preview…) and generic wording. Real exceptions go in its
 `ALLOW` list.
 
 ### Partial languages
 
 A language ships only when it is complete: that is the project's rule, and every bundled language is complete
-today. `"partial"` is how a **new** language gets there: it lets a translator try the work on LordOS, and the
+today. `"partial"` is how a **new** language gets there: it lets a translator try the work on MurrayOS, and the
 check pass, while the translation is still under way. It is dropped before the language is released.
 
-A language that translates only part of LordOS says so in its `meta.json` with `"partial": true`. Its
+A language that translates only part of MurrayOS says so in its `meta.json` with `"partial": true`. Its
 missing texts are shown in the next preferred language or in English, Settings lists it as "partly
 translated", and `node tools/i18n-check.mjs` prints its coverage (complete namespaces and the started
 ones) instead of failing on the missing keys; its `{x}` variables must still match English.
@@ -273,8 +273,8 @@ maintainer's rule that a language ships complete, and `"partial"` was dropped: e
   every Urdu letter; Noto Nastaliq Urdu is shaped like HarfBuzz but is not the interface font (its tall
   cascades don't fit the interface's line heights; pending a check on the VM).
 - **What a translator needs to know** (the translators' guide on lordos.org repeats it): keep every `{variable}`
-  exactly; write the plural forms of the language's rule (the table above); keep LordOS's own names in English
-  where the language keeps product names (LordOS, Flow, Classic, Lumo) and use generic words for the
+  exactly; write the plural forms of the language's rule (the table above); keep MurrayOS's own names in English
+  where the language keeps product names (MurrayOS, Flow, Classic, Lumo) and use generic words for the
   rest, never another system's brand (`tools/brand-check.mjs`); `textAlign: 'start'` is already handled by the
   code, so a right-to-left translation needs nothing special; and run `node tools/i18n-check.mjs <id>`.
 
@@ -305,13 +305,13 @@ Same folder as the others: `meta.json`, `format.json` (glibc 2.41 and CLDR 45), 
 #### Languages that already meet the rule (later)
 
 With lordos.org's visits up to 2026-11-15 (people only; the statistics start on 2026-11-11), 96 countries had at
-least 5 distinct visitors, and 16 of them speak a main language LordOS doesn't have yet: Norway (`nb`, 21), Czechia
+least 5 distinct visitors, and 16 of them speak a main language MurrayOS doesn't have yet: Norway (`nb`, 21), Czechia
 (`cs`, 18), Sri Lanka (`si`, 16, and Tamil), Israel (`he`, 15), Serbia (`sr`, 13), Slovakia (`sk`, 10), Nepal (`ne`,
 9), Myanmar (`my`, 8), Croatia (`hr`, 8), Rwanda (`rw`, 8), Cambodia (`km`, 7), Slovenia (`sl`, 7), Denmark (`da`, 6),
 Estonia (`et`, 6), Uzbekistan (`uz`, 6) and Kazakhstan (`kk`, 5). Tamil (`ta`) is spoken in India, Sri Lanka and
 Singapore. The maintainer's decision (2026-11-15): the 35 languages already done stay as they are, and these 17 are
 added when people ask for them or in coming pre-releases, comparing the countries that visit with the languages
-LordOS has, each one complete (`ROADMAP.md`). The Languages page on lordos.org lists every visiting country and
+MurrayOS has, each one complete (`ROADMAP.md`). The Languages page on lordos.org lists every visiting country and
 says more languages come that way. Hebrew is right to left; Burmese, Khmer, Sinhala and Tamil need their script,
 font and shaping checked first.
 
@@ -399,7 +399,7 @@ Arabic) and invisibles (ZWJ, direction marks) are hidden.
 | ![files](files-use-scripts.png) | ![terminal](terminal-use-scripts.png) |
 | In the interface (file names in Files): Sinhala, Tibetan, Myanmar, Khmer, Mongolian, Tai Tham, Sundanese, Balinese and Javanese | In the Terminal, with Thai at the end (`docs/packs/escrituras-m5b.txt`) |
 
-For the remaining scripts of South and Southeast Asia, LordOS follows HarfBuzz's other three
+For the remaining scripts of South and Southeast Asia, MurrayOS follows HarfBuzz's other three
 shapers:
 
 | Shaper | Scripts | What it does |
@@ -529,7 +529,7 @@ sources in **Settings → Keyboard → Input Methods**; the bar button (한, あ
 | Simplified Chinese (pinyin) | letters → candidates by frequency: the whole phrase, **initial-letter abbreviations** (`zg` → 这个/中国, `bjdx` → 北京大学, also `zhg`), phrases that start with what was typed (`zhongg` → 中国, 中国人) and those covering the beginning (the rest stays in composition); 1–9 or Space pick; − = turn the page; Enter leaves the letters | `rime-data-pinyin-simp` (65,000 characters and phrases) |
 
 The Debian language pack for Japanese or Chinese also installs its dictionary (and the CJK
-fonts). A custom dictionary can be put in `~/.local/share/lordos/ime/`.
+fonts). A custom dictionary can be put in `~/.local/share/murrayos/ime/`.
 
 Composition only happens when a text field or a terminal has focus: otherwise keys pass through
 as-is and app shortcuts keep working. With Ctrl/Alt/❖ whatever is pending is committed and the
@@ -597,7 +597,7 @@ can drop).
 | ![phrase](ime-japanese-phrase.png) | |
 | Phrase conversion: 私は日本語を勉強しています, with the 私は segment focused | |
 
-The Arabic pack in the screenshots is a test pack (`docs/packs/lordos-lang-ar.json`): it
+The Arabic pack in the screenshots is a test pack (`docs/packs/murrayos-lang-ar.json`): it
 translates the desktop, Settings, Files, About and the Calculator; the Terminal stays in English.
 
 ## Pending
@@ -620,7 +620,7 @@ translates the desktop, Settings, Files, About and the Calculator; the Terminal 
 - The home folders (Desktop, Documents, Downloads…) are named in English for every language but es, pt, fr and
   it (`server/src/users/homedirs.c`).
 - Formats the 29 new languages still lack: the Solar Hijri calendar for Persian and the Buddhist era for Thai
-  (dates are Gregorian), Indian digit grouping for Hindi and Bengali («12,34,567»; LordOS groups by three), and
+  (dates are Gregorian), Indian digit grouping for Hindi and Bengali («12,34,567»; MurrayOS groups by three), and
   Finnish's «21.05» clock (the clock always uses «:»).
 
 ## Packages in the VM (M5b)
@@ -628,5 +628,5 @@ translates the desktop, Settings, Files, About and the Calculator; the Terminal 
 | Package | What for |
 |---|---|
 | `libthai-data` | dictionary for Thai word breaking (it was already installed as a dependency; the `th` language pack installs it too) |
-| `libthai-dev` | only for the `tests/thbrk_compare.sh` test (compares with libthai); LordOS doesn't use it |
+| `libthai-dev` | only for the `tests/thbrk_compare.sh` test (compares with libthai); MurrayOS doesn't use it |
 | `fonts-noto-core` | already installed: provides Noto Sans Khmer, Myanmar, Sinhala, Balinese, Javanese, Mongolian…, Noto Serif Tibetan (the km, my, bo, si, mn, jv… language packs require it) |

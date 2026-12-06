@@ -8,7 +8,7 @@
 //                 where a rule can be written, its switch; "N more…" folds long lists
 import {
   View, Text, SearchField, Overlay, useTheme, useLocale, useSettings, formatBytes, formatNumber, tOptional, direction, firewall, fwRule, netModel, addListener, Disclosure,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { C, AppGlyph } from './index.jsx';
 

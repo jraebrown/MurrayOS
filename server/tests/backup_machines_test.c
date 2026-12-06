@@ -36,8 +36,8 @@
 static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL %s:%d: ", __FILE__, __LINE__); fprintf(stderr, __VA_ARGS__); fputc('\n', stderr); } } while (0)
 
-#define ROOT "/var/tmp/lordos-backupvm-test"
-static const char *H = ROOT "/home", *M = ROOT "/dest/LordOS-Backups/test-user";
+#define ROOT "/var/tmp/murrayos-backupvm-test"
+static const char *H = ROOT "/home", *M = ROOT "/dest/MurrayOS-Backups/test-user";
 
 static void put(const char *rel, const char *text) {
     char p[PATH_MAX];

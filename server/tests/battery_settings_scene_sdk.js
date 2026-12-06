@@ -1,6 +1,6 @@
-// battery_settings_scene's '@lordos/sdk': the SDK modules Settings → Battery (apps/settings/Battery.jsx, ui.jsx) uses
+// battery_settings_scene's '@murrayos/sdk': the SDK modules Settings → Battery (apps/settings/Battery.jsx, ui.jsx) uses
 import './battery_settings_scene_stubs.js';
-export { View, Text, screen, addListener } from '@lordos/runtime';
+export { View, Text, screen, addListener } from '@murrayos/runtime';
 export { createStore, useStore } from '../../sdk/store.js';
 export { settings, useSettings } from '../../sdk/settings.js';
 export { useTheme } from '../../sdk/theme.js';

@@ -1,5 +1,5 @@
 /** @file
-  LordOS GVT-g GOP driver: read the virtual monitor's EDID over I2C-over-AUX
+  MurrayOS GVT-g GOP driver: read the virtual monitor's EDID over I2C-over-AUX
   and turn it into the GOP mode list.
 
   EDID layout: VESA E-EDID 1.4. Generated timings: VESA CVT 1.2 reduced

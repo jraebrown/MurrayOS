@@ -9,7 +9,7 @@
 //
 // ✨ AI goes through the shell's panel (writing.jsx WritingPanel): the app renders it with the job openWriting gave and
 // gets the text back only in onReplace, after the person's click.
-import { View } from '@lordos/runtime';
+import { View } from '@murrayos/runtime';
 import { useSpellRanges, spellSuggest, spellAddWord, spellIgnore } from './spell.js';
 import { spellMenuItems, rangeAt, toUtf16 } from './spellmodel.js';
 import { writingMenuFor } from './writing.jsx';

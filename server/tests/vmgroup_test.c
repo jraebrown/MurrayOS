@@ -178,7 +178,7 @@ static void test_machine(void) {
     CHECK(mvariant("\"agent\": false", "\"agent\": false, \"disk_serial\": \"X1\"") != VM_OK, "locked: disk serial");
     CHECK(mvariant("\"agent\": false", "\"agent\": false, \"ports\": [{\"proto\": \"tcp\", \"host\": 2222, \"guest\": 22, \"open\": \"this-computer\"}]") != VM_OK, "tor: ports");
     CHECK(mvariant("\"agent\": false", "\"agent\": false, \"shares\": [{\"tag\": \"a\", \"path\": \"/home/u/a\", \"writable\": false}]") != VM_OK, "locked: shares");
-    CHECK(mvariant("\"profile_lock\": \"anonymity\", ", "") == VM_OK, "unlocked member (not made by LordOS, but valid)");
+    CHECK(mvariant("\"profile_lock\": \"anonymity\", ", "") == VM_OK, "unlocked member (not made by MurrayOS, but valid)");
     CHECK(mvariant("\"network\": \"shared\"", "\"network\": \"link\"") != VM_OK, "a gateway on the link only");
     CHECK(mvariant("\"link_mac\": \"52:54:00:65:43:21\"", "\"link_mac\": \"52:54:00:12:34:56\"") != VM_OK, "link_mac = mac");
     CHECK(mvariant("\"uplink\": \"tor\"", "\"uplink\": \"vpn\"") != VM_OK, "unknown uplink");

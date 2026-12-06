@@ -1,4 +1,4 @@
-/* idx.h — LordOS's compact package index (/var/lib/lordos/pkg/index.bin).
+/* idx.h — MurrayOS's compact package index (/var/lib/murrayos/pkg/index.bin).
  *
  * The root helper builds it in pkg-update from the already verified Packages, Translation-en and
  * DEP-11; lord-server (no root) opens it with mmap: nothing is copied into memory until it's
@@ -14,8 +14,8 @@
 #include <stdint.h>
 
 #define IDX_MAGIC "LPKIDX4"
-#define PKG_DIR "/var/lib/lordos/pkg"
-#define PKG_CACHE "/var/cache/lordos/pkg"
+#define PKG_DIR "/var/lib/murrayos/pkg"
+#define PKG_CACHE "/var/cache/murrayos/pkg"
 
 enum { IF_ESSENTIAL = 1, IF_PROTECTED = 2, IF_MA_SAME = 4, IF_MA_FOREIGN = 8, IF_MA_ALLOWED = 16 };
 enum { PRIO_UNKNOWN, PRIO_REQUIRED, PRIO_IMPORTANT, PRIO_STANDARD, PRIO_OPTIONAL, PRIO_EXTRA };

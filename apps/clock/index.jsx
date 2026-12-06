@@ -7,7 +7,7 @@ import {
   Segmented, Toggle, Button, Stepper, TextInput, ScrollView, clockAlarms, clockTimer, timerStart, timerPause, timerResume,
   timerReset, timerLeft, stopwatch, swStart, swStop, swLap, swReset, swElapsed, nextFire,
   Toolbar, ToolbarButton, EmptyState, Hairline, spacing, typeScale, SkinRegion, useSkinned, commandBar, pickCommand,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 // ---- analog face without rotations: the hands are dots along the radius ----

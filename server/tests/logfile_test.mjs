@@ -1,4 +1,4 @@
-// LordOS's own log files in the Logs app (sdk/logfile.js): the stamped lines lord-log writes
+// MurrayOS's own log files in the Logs app (sdk/logfile.js): the stamped lines lord-log writes
 // (server/src/lordlog.c), old unstamped ones, and the sidebar's order. node server/tests/logfile_test.mjs
 import { parseLordLog, sortFiles, fileGroup, fileLabel, isPrevious, isOlder, levelMatch, LEVEL_MAX, cloudAccounts, inRange, rowText, exportLine, SOURCE_GROUPS, toggleGroup } from '../../sdk/logfile.js';
 
@@ -54,7 +54,7 @@ eq('order', sortFiles(names.map((name) => ({ name }))).map((f) => f.name),
   ['compositor.log', 'compositor.log.prev', 'shell.log', 'shell.log.prev', 'cloud.log', 'xwayland.log', 'apps/a.log', 'apps/z.log', 'web/b.log', 'cache/session.log']);
 // #183: rclone's own lines in cloud.log: their time (local) and level, a multi-line error as one row
 const p2 = (n) => String(n).padStart(2, '0');
-// a LordOS stamp in this machine's zone (as lord-log writes it) for a local time
+// a MurrayOS stamp in this machine's zone (as lord-log writes it) for a local time
 const stamp = (h, m, s, ms) => {
   const o = -new Date(2026, 10, 17, h, m, s).getTimezoneOffset(), a = Math.abs(o);
   return `2026-11-17T${p2(h)}:${p2(m)}:${p2(s)}.${String(ms).padStart(3, '0')}${o < 0 ? '-' : '+'}${p2(Math.floor(a / 60))}:${p2(a % 60)}`;
@@ -86,7 +86,7 @@ eq('rclone id', [cr[1].id, cr[2].id, cr[0].id], ['rclone', 'rclone', 'cloud']);
 eq('rclone message', cr[1].m, 'Personal Vault: will not be listed');
 eq('a multi-line error is one row', cr[2].m.split('\n').length, 5);
 eq('microseconds', cr[6].t, new Date(2026, 10, 17, 10, 13, 31, 250).getTime() * 1000);
-eq('a LordOS line ends rclone\'s', parseLordLog(`2026/11/17 10:12:59 ERROR : x\n${stamp(10, 0, 0, 0)} INFO  cloud: y\nplain`, 'cloud.log').map((x) => x.m), ['x', 'y', 'plain']);
+eq('a MurrayOS line ends rclone\'s', parseLordLog(`2026/11/17 10:12:59 ERROR : x\n${stamp(10, 0, 0, 0)} INFO  cloud: y\nplain`, 'cloud.log').map((x) => x.m), ['x', 'y', 'plain']);
 eq('a Linux app\'s lines stay rows of their own', parseLordLog('a\nb', 'apps/x.log').length, 2);
 
 // the level filter: that level only

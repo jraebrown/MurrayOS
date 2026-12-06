@@ -253,9 +253,9 @@ int main(void) {
         if (mkdtemp(d)) {
             snprintf(f, sizeof f, "%s/cgroup", d);
             const char *cases[][2] = {
-                { "0::/system.slice/lordos.service/lordos-session-%u/app-lordos-fp-org.gnome.Calculator.scope\n", "flatpak:org.gnome.Calculator" },
-                { "0::/user.slice/user-%u.slice/user@%u.service/app.slice/app-lordos-fp-org.gnome.Calculator.scope\n", "" },
-                { "0::/system.slice/lordos.service/lordos-session-%u/app-lordos-org.gnome.Calculator.scope\n", "" },
+                { "0::/system.slice/murrayos.service/murrayos-session-%u/app-murrayos-fp-org.gnome.Calculator.scope\n", "flatpak:org.gnome.Calculator" },
+                { "0::/user.slice/user-%u.slice/user@%u.service/app.slice/app-murrayos-fp-org.gnome.Calculator.scope\n", "" },
+                { "0::/system.slice/murrayos.service/murrayos-session-%u/app-murrayos-org.gnome.Calculator.scope\n", "" },
             };
             for (int i = 0; i < 3; i++) {
                 FILE *w = fopen(f, "w");
@@ -322,7 +322,7 @@ int main(void) {
 
     /* allowed: active once; ❖Esc off and back on; revoked: inactive, and ❖Esc does nothing */
     KbiState s = { 0 };
-    CHECK(kbi_toggle(&s) == KBI_SAME && !s.active);                  /* not allowed: ❖Esc is LordOS's */
+    CHECK(kbi_toggle(&s) == KBI_SAME && !s.active);                  /* not allowed: ❖Esc is MurrayOS's */
     CHECK(kbi_set_allowed(&s, 1) == KBI_ACTIVE && s.active);
     CHECK(kbi_set_allowed(&s, 1) == KBI_SAME);
     CHECK(kbi_toggle(&s) == KBI_INACTIVE && !s.active && s.off);
@@ -350,7 +350,7 @@ int main(void) {
     CHECK(kbi_route(KEY_ESC, 0, 0, 1) == KBI_KEY_APP);
     CHECK(kbi_route(KEY_A, 'a', 0, 1) == KBI_KEY_APP);
     CHECK(kbi_route(KEY_F2, 0, KG_META | KG_CTRL | KG_ALT, 1) == KBI_KEY_APP);
-    /* …but ❖Esc, the lock, the console switch and the media row stay LordOS's */
+    /* …but ❖Esc, the lock, the console switch and the media row stay MurrayOS's */
     CHECK(kbi_route(KEY_ESC, 0, KG_META, 1) == KBI_KEY_TOGGLE);
     CHECK(kbi_route(KEY_L, 'l', KG_META, 1) == KBI_KEY_LORD);
     CHECK(kbi_route(KEY_Q, 'q', KG_META | KG_CTRL, 1) == KBI_KEY_LORD);

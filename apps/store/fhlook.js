@@ -2,7 +2,7 @@
 // built with, before it is installed. Both come from the metadata the page already fetched (F.info: `flatpak
 // remote-info --show-metadata`), read by sdk/flathubmodel.js displayOf and toolkitOf (docs/FLATPAK.md, "Showing them").
 import { createElement as h } from 'react';
-import { View, Text, GroupBox, useTheme, flathubModel as M, typeScale, spacing, t } from '@lordos/sdk';
+import { View, Text, GroupBox, useTheme, flathubModel as M, typeScale, spacing, t } from '@murrayos/sdk';
 
 function Row({ th, label, value, hint }) {
   return h(View, { style: { flexDirection: 'row', gap: spacing.m, paddingVertical: spacing.s + 2, alignItems: 'flex-start' } },

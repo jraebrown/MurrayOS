@@ -264,14 +264,14 @@ static int end_process(int pid, unsigned long long start) {
 
 static int cmp_seen(const void *a, const void *b) { const Seen *x = a, *y = b; return x->pid < y->pid ? -1 : x->pid > y->pid; }
 
-/* LordOS's own programs, an interpreter itself and the system's core never go on the list */
+/* MurrayOS's own programs, an interpreter itself and the system's core never go on the list */
 static int refused(const char *exe, const char *pkg) {
     const char *b = strrchr(exe, '/');
     b = b ? b + 1 : exe;
-    if (!strncmp(b, "lord-", 5) || !strncmp(exe, "/usr/lib/lordos/", 16)) return 1;
-    static const char *const core[] = { "lordos", "libc-bin", "libc6", "coreutils", "bash", "dash", "util-linux", "systemd", "systemd-sysv", "dbus",
+    if (!strncmp(b, "lord-", 5) || !strncmp(exe, "/usr/lib/murrayos/", 16)) return 1;
+    static const char *const core[] = { "murrayos", "libc-bin", "libc6", "coreutils", "bash", "dash", "util-linux", "systemd", "systemd-sysv", "dbus",
                                         "dbus-daemon", "dbus-broker", "login", "passwd", "sudo", "pipewire-bin", "wireplumber", "xwayland", "procps", NULL };
-    if (pkg && pkg[0] && !strncmp(pkg, "lordos-", 7)) return 1;
+    if (pkg && pkg[0] && !strncmp(pkg, "murrayos-", 7)) return 1;
     for (const char *const *c = core; *c && pkg && pkg[0]; c++) if (!strcmp(pkg, *c)) return 1;
     return 0;
 }
@@ -297,7 +297,7 @@ static int scan_with(const Entry *list, int n) {
         Seen *old = B.seen && B.nseen ? bsearch(&key, B.seen, (size_t)B.nseen, sizeof *B.seen, cmp_seen) : NULL;
         if (old && old->start == st) continue;          /* looked at already */
         const Entry *e = match(pid, list, n);
-        /* a program with the same bytes as one of the system's core programs or LordOS's own (a copy of it): never ended
+        /* a program with the same bytes as one of the system's core programs or MurrayOS's own (a copy of it): never ended
          * (a script entry matches the script, whatever its interpreter is) */
         if (e && !strcmp(e->kind, "binary")) {
             char xp[64], exe[PATH_MAX], own[128] = "";
@@ -473,7 +473,7 @@ void blockwatch_init(const char *path) {
     if (path) snprintf(B.path, sizeof B.path, "%s", path);
     else {
         const char *home = getenv("HOME");
-        snprintf(B.path, sizeof B.path, "%s/.config/lordos/sentinela/blocked.json", home && home[0] == '/' ? home : "/nonexistent");
+        snprintf(B.path, sizeof B.path, "%s/.config/murrayos/sentinela/blocked.json", home && home[0] == '/' ? home : "/nonexistent");
     }
     note_self();
     load();

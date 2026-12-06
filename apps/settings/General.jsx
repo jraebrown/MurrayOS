@@ -1,8 +1,8 @@
-// Settings → General (machine and software details) and Updates (Debian and LordOS).
+// Settings → General (machine and software details) and Updates (Debian and MurrayOS).
 import {
-  View, Text, Button, useTheme, useLocale, useSystemInfo, useServerStats, memUsedKB, lordosVersion, screen, formatBytes, formatDuration, formatNumber,
-  admin, wm, LordOSLogo, LordOSWordmark, spacing, typeScale,
-} from '@lordos/sdk';
+  View, Text, Button, useTheme, useLocale, useSystemInfo, useServerStats, memUsedKB, murrayosVersion, screen, formatBytes, formatDuration, formatNumber,
+  admin, wm, MurrayOSLogo, MurrayOSWordmark, spacing, typeScale,
+} from '@murrayos/sdk';
 import { useState, version as reactVersion } from 'react';
 import { Stack, Section, ValueRow, Note, Message, Actions } from './ui.jsx';
 
@@ -21,12 +21,12 @@ export function General() {
   const info = useSystemInfo(5000);
   const st = useServerStats(3000);
   const cpu = info.cpu.replace(/\(R\)|\(TM\)|CPU|Processor/g, '').replace(/\s+/g, ' ').trim();
-  const ver = lordosVersion(info);
+  const ver = murrayosVersion(info);
   return (
     <Stack>
       <View style={{ alignItems: 'center', gap: spacing.xs, paddingTop: spacing.xs }}>
-        <LordOSLogo size={72} />
-        <View style={{ marginTop: spacing.s }}><LordOSWordmark size={typeScale.largeTitle} crown={false} /></View>
+        <MurrayOSLogo size={72} />
+        <View style={{ marginTop: spacing.s }}><MurrayOSWordmark size={typeScale.largeTitle} crown={false} /></View>
         <Text style={{ fontSize: typeScale.callout, color: t.textDim }}>{ver.channel ? tr('about.versionChannel', { v: ver.version, channel: ver.channel }) : tr('about.version', { v: ver.version })}</Text>
         <Text style={{ fontSize: typeScale.caption, color: t.textDim }}>{`${info.hostname} · ${info.os}`}</Text>
       </View>
@@ -39,7 +39,7 @@ export function General() {
         [tr('about.uptime'), formatDuration(info.uptime)],
       ]} />
       <Card title={tr('settings.general.software')} rows={[
-        ['LordOS', ver.channel ? `${ver.version} ${ver.channel}` : ver.version],
+        ['MurrayOS', ver.channel ? `${ver.version} ${ver.channel}` : ver.version],
         ver.build ? [tr('about.buildLabel'), ver.build] : null,
         [tr('about.os'), info.os],
         [tr('about.kernel'), `${info.kernel} (${info.arch})`],

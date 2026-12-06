@@ -1,6 +1,6 @@
 /* np_torgw_test.c — the Tor gateway's built-in restriction (FW_R_TOR_UPLINK, docs/FIREWALL.md "The Tor gateway") in the
  * real kernel: lord-netperm's own programs (build/gen/np_bpf.h) with private maps, attached ONLY to a throwaway cgroup
- * this test makes (/sys/fs/cgroup/lordos-fwtest-<pid>, its app leaf at level 2), never to lordos.service, user@ or the
+ * this test makes (/sys/fs/cgroup/murrayos-fwtest-<pid>, its app leaf at level 2), never to murrayos.service, user@ or the
  * running lord-netperm's maps. Removed again at the end, with whatever still runs in it.
  *
  *   sudo build/np-torgw-test                      probes from a process in the gateway's policy: UDP and ICMP sockets,
@@ -79,7 +79,7 @@ static int setup(void) {
 #define NP_MKMAP(n, t, k, v, m, f) map_names[nmaps] = #n; maps[nmaps] = bpfs_map_create(t, k, v, m, f, #n); if (maps[nmaps] < 0) { perror(#n); return -1; } nmaps++;
     NP_MAPS(NP_MKMAP)
 #undef NP_MKMAP
-    snprintf(cgroot, sizeof cgroot, "/sys/fs/cgroup/lordos-fwtest-%d", (int)getpid());
+    snprintf(cgroot, sizeof cgroot, "/sys/fs/cgroup/murrayos-fwtest-%d", (int)getpid());
     snprintf(cgapp, sizeof cgapp, "%s/app", cgroot);
     if (mkdir(cgroot, 0755) || mkdir(cgapp, 0755)) { perror("the test's cgroup"); return -1; }
     int rfd = open(cgroot, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
@@ -100,13 +100,13 @@ static int setup(void) {
         links[nlinks++] = l;
     }
     close(rfd);
-    /* exactly what lord-netperm writes for a scope of lordos:tor-gateway with no rules of the owner */
+    /* exactly what lord-netperm writes for a scope of murrayos:tor-gateway with no rules of the owner */
     FwStore *s = fw_store_new();
     NpCompiled c;
     if (!s || np_compile_app(s, FW_APP_TOR_GATEWAY, 1, NULL, NULL, 0, &c)) return -1;
     if (!(c.app.flags & NP_R_TOR_UPLINK) || !c.app.can_deny) { fprintf(stderr, "the gateway's app has no built-in restriction\n"); return -1; }
     uint32_t zero = 0;
-    NpCfg cfg = { 2, 1, 0, 0, 0 };                  /* lordos-fwtest-<pid>/app */
+    NpCfg cfg = { 2, 1, 0, 0, 0 };                  /* murrayos-fwtest-<pid>/app */
     NpCount z = { 0, 0, 0, 0, 0 };
     if (bpfs_map_update(map_fd("np_apps"), &app_cg, &c.app, BPF_ANY) || bpfs_map_update(map_fd("np_counts"), &app_cg, &z, BPF_ANY) ||
         bpfs_map_update(map_fd("np_cfg"), &zero, &cfg, BPF_ANY)) { perror("maps"); return -1; }

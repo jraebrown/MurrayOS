@@ -42,11 +42,11 @@ static char *print(const char *fmt, const char *a, const char *key, const char *
 
 char *webscheme_script(const char *js, const char *key, int scheme) {
     if (!js || !key_ok(key) || !webscheme_name(scheme)) return NULL;
-    return print("%s(\"__lordosScheme%s\", %s);\n", js, key, scheme == WEBSCHEME_DARK ? "true" : "false");
+    return print("%s(\"__murrayosScheme%s\", %s);\n", js, key, scheme == WEBSCHEME_DARK ? "true" : "false");
 }
 
 char *webscheme_call(const char *key, int scheme) {
     if (!key_ok(key) || !webscheme_name(scheme)) return NULL;
-    return print("%s(function () { var f = window.__lordosScheme%s; if (typeof f === 'function') f(%s); })();", "", key,
+    return print("%s(function () { var f = window.__murrayosScheme%s; if (typeof f === 'function') f(%s); })();", "", key,
                  scheme == WEBSCHEME_DARK ? "true" : "false");
 }

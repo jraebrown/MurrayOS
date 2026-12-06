@@ -21,7 +21,7 @@
 set -u
 BIN=$(cd "${1:-}" 2>/dev/null && pwd) || { echo "usage: vm_multihead.sh BUILD_DIR GUEST_IMAGE [WORK_DIR]"; exit 2; }
 IMG=${2:-}
-W=${3:-/var/tmp/lordos-multihead/run.$$}
+W=${3:-/var/tmp/murrayos-multihead/run.$$}
 [ -f "$IMG" ] || { echo "skipped: needs a Debian 13 nocloud qcow2"; exit 77; }
 [ -x "$BIN/lord-vm" ] && [ -x "$BIN/lord-vmdisplay" ] && [ -x "$BIN/lordvm-dev" ] || { echo "skipped: needs lord-vm, lord-vmdisplay and lordvm-dev"; exit 77; }
 [ -r /dev/kvm ] && command -v qemu-system-x86_64 >/dev/null 2>&1 && command -v unshare >/dev/null 2>&1 || { echo "skipped: needs KVM, QEMU and unshare"; exit 77; }
@@ -32,7 +32,7 @@ if [ -z "${MH_INNER:-}" ]; then
     mkdir -p "$W/home" "$W/run" "$W/fake" && chmod 700 "$W/home" "$W/run" || exit 2
     REALHOME=$(getent passwd "$(id -u)" | cut -d: -f6)
     RT=/run/user/$(id -u)
-    unshare -Urm sh -c "mount --bind '$W/fake' '$REALHOME' && { [ -d '$RT' ] && mount -t tmpfs -o mode=700 tmpfs '$RT' || true; } && exec unshare --user --map-user=$(id -u) --map-group=$(id -g) env -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS -u WAYLAND_DISPLAY -u DISPLAY MH_INNER=1 HOME='$W/home' XDG_RUNTIME_DIR='$W/run' sh '$0' '$BIN' '$IMG' '$W'"
+    unshare -Urm sh -c "mount --bind '$W/fake' '$REALHOME' && { [ -d '$RT' ] && mount -t tmpfs -o mode=700 tmpfs '$RT' || true; } && exec unshare --user --map-user=$(id -u) --map-group=$(id -g) env -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS -u WAYLAND_DISPLAY -u DISPLAY MH_INNER=1 HOME='$W/home' XDG_RUNTIME_DIR='$W/run' sh '$0' '$BIN' '$IMG' '$W'"
     rc=$?
     [ "${KEEP:-}" = 1 ] || rm -rf "$W"
     exit $rc

@@ -1,5 +1,5 @@
 // notes_store_test.mjs — Notes' storage and what a note's links may reach (apps/notes/store.js, links.js; GitHub
-// #238), over a real temporary home: store.js is bundled with esbuild and '@lordos/sdk' replaced by a stub whose fs
+// #238), over a real temporary home: store.js is bundled with esbuild and '@murrayos/sdk' replaced by a stub whose fs
 // works on that folder the way lord.fs does (a link is listed and stated as a link; a copy copies the link itself), so
 // links, folders and odd names are real files here. Nothing outside the temporary folder is read or written.
 //
@@ -29,7 +29,7 @@ fs.mkdirSync(home); fs.mkdirSync(outside);
 fs.writeFileSync(path.join(outside, 'secret.txt'), 'top secret');
 fs.writeFileSync(path.join(outside, 'pic.png'), 'png');
 
-// The stub: what store.js uses of '@lordos/sdk'. Every write is recorded with its real path.
+// The stub: what store.js uses of '@murrayos/sdk'. Every write is recorded with its real path.
 const STUB = `
 import nfs from 'node:fs';
 import npath from 'node:path';
@@ -96,7 +96,7 @@ export { writes, HOME, widgets, watches, setFailWrites, setAsyncDelay, publishCo
 const out = path.join(tmp, 'bundle.mjs');
 await esbuild.build({
   entryPoints: [entry], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent',
-  plugins: [{ name: 'sdk', setup(b) { b.onResolve({ filter: /^@lordos\/sdk$/ }, () => ({ path: stubFile })); } }],
+  plugins: [{ name: 'sdk', setup(b) { b.onResolve({ filter: /^@murrayos\/sdk$/ }, () => ({ path: stubFile })); } }],
 });
 globalThis.lord = { clipboard: {} };
 const S = await import(pathToFileURL(out).href);

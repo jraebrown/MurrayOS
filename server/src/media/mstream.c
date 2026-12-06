@@ -113,7 +113,7 @@ static int start(Enc *e, int codec) {
     /* H.264: the compositor's render node first, and the others after it, for the first that encodes H.264
      * (lm_stream.c); the sound ring takes one of the MP_MAX_FDS */
     int ring = -1, fds[MP_MAX_FDS] = { -1, -1, -1, -1 }, nrender = codec == 1 ? media_render_fds(fds + 1, MP_MAX_FDS - 1) : 0;
-    if (e->audio) s->mic = maudio_open(1, "LordOS", "Remote desktop", "@DEFAULT_MONITOR@", &ring);
+    if (e->audio) s->mic = maudio_open(1, "MurrayOS", "Remote desktop", "@DEFAULT_MONITOR@", &ring);
     fds[0] = ring;
     char params[200];
     snprintf(params, sizeof params, "codec=%s\nwidth=%d\nheight=%d\nfps=%d\nkbps=%u\nhw=%d\nhwaccel=%s\naudio=%d\nrender=%d\n",
@@ -125,7 +125,7 @@ static int start(Enc *e, int codec) {
     /* input slots: lord-server writes, lord-media only reads */
     int slots = 3;
     size_t n = (size_t)fw * fh * 4 * slots;
-    int fd = memfd_create("lordos-remote", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-remote", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     void *m = MAP_FAILED;
     if (fd >= 0 && !ftruncate(fd, (off_t)n) && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL))
         m = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);

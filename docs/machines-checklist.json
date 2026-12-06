@@ -72,7 +72,7 @@
    "item": "Render node by descriptor; one slice for all machines (3.3, 3.7)",
    "status": "✅",
    "pct": 100,
-   "file": "`lordvm.c` (`render_open`, `rendernode=/proc/self/fd/N`), `vmsandbox.c` (`render_rules`, `rule_fd`); `sec/cgroup.c` `cgroup_machines_slice` (lordos-machines.slice)",
+   "file": "`lordvm.c` (`render_open`, `rendernode=/proc/self/fd/N`), `vmsandbox.c` (`render_rules`, `rule_fd`); `sec/cgroup.c` `cgroup_machines_slice` (murrayos-machines.slice)",
    "note": "*In development*: lord-vm opens and checks the render node itself (DRM, minor 128–255, its sysfs name) and QEMU gets that descriptor; QEMU's `rendernode=` takes only a path (`util/drm.c` open()s it), so it reopens `/proc/self/fd/N`, and Landlock's rule is made from the same descriptor, so the device checked is the one QEMU may open. Checked with real 3D, venus and vGPU starts on 2026-11-24 (QEMU's fd 12 is renderD129). The slice by the app agent (the Resource budget row, 3.7) (was 50)"
   },
   {
@@ -81,7 +81,7 @@
    "status": "✅",
    "pct": 100,
    "file": "`machine.c` `vm_budget_used_mb`, `vm_budget_fits`; `js_vm.c` `budget_ok` (`start`, `startDetached`), `lord.vm.budget`; `cli/machines.c`; `model.js` `budgetPlan`, `budgetLine`; `vmwindow.jsx`, `library.jsx`; `sec/cgroup.c` `cgroup_machines_slice`, `cgroup_netperm_current`; `np.bpf.c` `scope_id`; `netperm.c` `scan_slice`; `vm-test`, `vm_model_test.mjs`, `machines_app_headless.sh`, `cgslice-test`, `np-slice-test`, `cgroup-restart-test`",
-   "note": "*In development*: one check in lord-server for every start path (the window, Start Without Window, `machines start` through the session and without one, a group's members, a disposable session's share counted); the window offers Suspend <another> or Start with less memory; the status line shows memory for machines and a PSI warning. One parent, `lordos-machines.slice`, made by lord-sessiond with `cpu.weight` 50 and `io.weight` 50 against the session's 100 per app and 1000 for the compositor (each machine keeps its own `memory.max` and `cpu.max`); lord-netperm, Monitor, Sentinela and the process owner follow the machines into it. Checked with a real Debian 13 guest booted by this build's lord-vm and placed by lord-sessiond's own code on a throwaway cgroup tree (`tests/vm_slice.sh`, 12 checks, both the slice and the fallback beside the server leaf), and lord-netperm's programs in the real kernel (`np-slice-test`)"
+   "note": "*In development*: one check in lord-server for every start path (the window, Start Without Window, `machines start` through the session and without one, a group's members, a disposable session's share counted); the window offers Suspend <another> or Start with less memory; the status line shows memory for machines and a PSI warning. One parent, `murrayos-machines.slice`, made by lord-sessiond with `cpu.weight` 50 and `io.weight` 50 against the session's 100 per app and 1000 for the compositor (each machine keeps its own `memory.max` and `cpu.max`); lord-netperm, Monitor, Sentinela and the process owner follow the machines into it. Checked with a real Debian 13 guest booted by this build's lord-vm and placed by lord-sessiond's own code on a throwaway cgroup tree (`tests/vm_slice.sh`, 12 checks, both the slice and the fallback beside the server leaf), and lord-netperm's programs in the real kernel (`np-slice-test`)"
   },
   {
    "area": "A",
@@ -136,7 +136,7 @@
    "item": "A 3D guest's stop named (`qemu-3d-stop`, `qemu-3d-crash`), unattended starts in 2D (3.2, 6.10)",
    "status": "🧪",
    "pct": 95,
-   "file": "`vmlog.c`, `lordos-guest --stopping`; `guest_stop_test.sh`",
+   "file": "`vmlog.c`, `murrayos-guest --stopping`; `guest_stop_test.sh`",
    "note": "*In development*; a real Debian 13 guest with kernel 6.12.118 and Graphics 3D on the RX 580 (2026-11-24): `systemctl poweroff` ends cleanly (QEMU status 0, guest-shutdown; the guest's kernel warns in `virtio_gpu_queue_fenced_ctrl_buffer` after \"Power down\") and `systemctl reboot` resets and boots again: no abort here, so the naming itself still only seen with made-up logs (was 90)"
   },
   {
@@ -181,7 +181,7 @@
   },
   {
    "area": "B",
-   "item": "Cards LordOS, Debian, Ubuntu, Fedora, Kali per architecture; Windows on amd64 (4.1, 5.2)",
+   "item": "Cards MurrayOS, Debian, Ubuntu, Fedora, Kali per architecture; Windows on amd64 (4.1, 5.2)",
    "status": "✅",
    "pct": 100,
    "file": "`assets/machines/systems.json`, `catalog.js`, `vmunattend.c` (`kali`); `vmcatalog-test`, `vm_catalog_test.mjs`, `vmunattend-test`",
@@ -201,7 +201,7 @@
    "status": "✅",
    "pct": 95,
    "file": "`vm/vmiso.c` (run only in `lord-vm --iso-probe`, seccomp strict mode), `vm/vmisoans.c` (`vmiso_run`, `vmiso_answer_decode`), `js_vm.c` `isoInfo`, `model.js` `isoArch`, `assistant.jsx` (the ISO tile's drop); `vmiso-test` (ASan, UBSan, fuzz; out of process, strict mode, the answer's decoder fuzzed), `vm_model_test.mjs`",
-   "note": "*In development*: the hostile ISO is parsed out of lord-server, in `lord-vm --iso-probe` under seccomp strict mode, and only a fixed 64-byte answer comes back (2026-11-24; the same answers out of process for LordOS 0.8.8 amd64 and arm64, virtio-win 0.1.271 and an install-disc ISO; the Detect step seen headless through it, `machines_app2_headless.sh`). The architecture from the UEFI boot files' PE headers (ISO 9660, UDF, the El Torito ESP), install discs by `sources/install.*`, the name only when they say nothing (`archFrom`); an `.iso` dropped on Use an ISO picks it. Checked with real ISOs (Alpine aarch64 named `mysystem.iso`, Ubuntu Server 26.04.1, LordOS 0.8.9, an install-disc evaluation ISO). The drop has no end-to-end UI test (was 85: only the 32-byte label was read)"
+   "note": "*In development*: the hostile ISO is parsed out of lord-server, in `lord-vm --iso-probe` under seccomp strict mode, and only a fixed 64-byte answer comes back (2026-11-24; the same answers out of process for MurrayOS 0.8.8 amd64 and arm64, virtio-win 0.1.271 and an install-disc ISO; the Detect step seen headless through it, `machines_app2_headless.sh`). The architecture from the UEFI boot files' PE headers (ISO 9660, UDF, the El Torito ESP), install discs by `sources/install.*`, the name only when they say nothing (`archFrom`); an `.iso` dropped on Use an ISO picks it. Checked with real ISOs (Alpine aarch64 named `mysystem.iso`, Ubuntu Server 26.04.1, MurrayOS 0.8.9, an install-disc evaluation ISO). The drop has no end-to-end UI test (was 85: only the 32-byte label was read)"
   },
   {
    "area": "B",
@@ -217,14 +217,14 @@
    "status": "✅",
    "pct": 95,
    "file": "`vmunattend.c` (`VMU_KICKSTART`, `xconfig`, `custom-environment`), `systems.json` (arm64 `append`), `catalog.js` `unattendedOf`; `vmunattend-test`, `vm_catalog_test.mjs`",
-   "note": "Fedora 45 Workstation to GDM and GNOME (21 min 47 s) and Ubuntu 26.04.1 console to login (10 min 40 s) on amd64; Debian 13.8, Fedora 45 and Kali consoles and LordOS on the Pi 5, 2026-11-24, each from its card's verified download. Fixed on the way: Fedora's desktop booted to a text login, Fedora's console install stopped (an environment renamed), arm64 installers showed only on the serial port. Not run for lack of space on the Pi: the arm64 desktops and Ubuntu arm64 (was 🟡 60)"
+   "note": "Fedora 45 Workstation to GDM and GNOME (21 min 47 s) and Ubuntu 26.04.1 console to login (10 min 40 s) on amd64; Debian 13.8, Fedora 45 and Kali consoles and MurrayOS on the Pi 5, 2026-11-24, each from its card's verified download. Fixed on the way: Fedora's desktop booted to a text login, Fedora's console install stopped (an environment renamed), arm64 installers showed only on the serial port. Not run for lack of space on the Pi: the arm64 desktops and Ubuntu arm64 (was 🟡 60)"
   },
   {
    "area": "B",
-   "item": "LordOS card, `lordos-auto.conf`; its signed list read from lordos.org first, GitHub second (3.9, 4.1)",
+   "item": "MurrayOS card, `murrayos-auto.conf`; its signed list read from lordos.org first, GitHub second (3.9, 4.1)",
    "status": "✅",
    "pct": 95,
-   "file": "`vmunattend.c` (`VMU_LORDOS`), `vmcatalog.c` (`LIST_MIRROR`, `vmcat_list_source`), `vmimage_admin.c`; `vmcatalog-test` (the real list and signature)",
+   "file": "`vmunattend.c` (`VMU_MURRAYOS`), `vmcatalog.c` (`LIST_MIRROR`, `vmcat_list_source`), `vmimage_admin.c`; `vmcatalog-test` (the real list and signature)",
    "note": "Run from the card end to end on 2026-11-24: on amd64 the list from lordos.org (HTTP 200), the 0.8.9 image, the install in 1 min 19 s with 3D, the greeter and the desktop; on the Pi 5 in 2 min 2 s to the greeter and the desktop. The guest agent and apps mode on first boot wait for an ISO newer than 0.8.9 (was 🧪 85)"
   },
   {
@@ -265,7 +265,7 @@
    "status": "✅",
    "pct": 95,
    "file": "`library.jsx` `Requirements` (`sys`), `model.js` `reqRows`, `missingFor`, `assistant.jsx` (What's Missing with the chosen system), `js_vm.c` `host().guestTools`, `vm-enable`; `vm_model_test.mjs`, `machines_see_headless.sh`",
-   "note": "*In development* (2026-11-24): the Review's What's Missing opens *What ‹system› needs*: only that system's parts, the TPM for a virtio-win guest, its drivers and WinFsp *At Create*, the LordOS guest tools, an unattended install's answers *Built in*; seen headless for the virtio-win card (rows and statuses). Packages through `vm-enable` (the package engine with the Store's signed sources), not the Store's window: decided 2026-11-24. Not run: an install of a missing part from this page on screen (was 80)"
+   "note": "*In development* (2026-11-24): the Review's What's Missing opens *What ‹system› needs*: only that system's parts, the TPM for a virtio-win guest, its drivers and WinFsp *At Create*, the MurrayOS guest tools, an unattended install's answers *Built in*; seen headless for the virtio-win card (rows and statuses). Packages through `vm-enable` (the package engine with the Store's signed sources), not the Store's window: decided 2026-11-24. Not run: an install of a missing part from this page on screen (was 80)"
   },
   {
    "area": "B",
@@ -385,7 +385,7 @@
    "status": "✅",
    "pct": 95,
    "file": "`lordvm.c` (`tpm_snap`, `snap_settings_keep`, `snap_settings_back`, `snap_hw_copy`), `vmops.c` (`vm_snap_note_valid`), `snapshots.jsx`, `js_vm.c` (`snapNote`), `model.js` (`toolsAutoStep` 'snapshot', `toolsSnapOk`), `vmops.h`; `vm_snap_store_test.sh`, `vm-test`, `vm_model_test.mjs`",
-   "note": "*In development* (2026-11-24): each snapshot keeps `machine.json` as it was (`snapshots/<tag>.json`; a running machine's: the hardware it runs with), going back puts its hardware back and keeps every other choice, a disk added since refuses going back before anything changes (real QEMU/KVM, 21 checks); a note of the person's own (`snapshots/<tag>.note`); a snapshot with memory before the LordOS tools update themselves. No `fsfreeze`, decided: a snapshot is either taken with the machine off (clean) or with its memory (exact), so a freeze would add nothing and a memory snapshot taken frozen would come back frozen (6.2). The notes and the settings line not seen on screen (was 85)"
+   "note": "*In development* (2026-11-24): each snapshot keeps `machine.json` as it was (`snapshots/<tag>.json`; a running machine's: the hardware it runs with), going back puts its hardware back and keeps every other choice, a disk added since refuses going back before anything changes (real QEMU/KVM, 21 checks); a note of the person's own (`snapshots/<tag>.note`); a snapshot with memory before the MurrayOS tools update themselves. No `fsfreeze`, decided: a snapshot is either taken with the machine off (clean) or with its memory (exact), so a freeze would add nothing and a memory snapshot taken frozen would come back frozen (6.2). The notes and the settings line not seen on screen (was 85)"
   },
   {
    "area": "D",
@@ -441,7 +441,7 @@
    "status": "✅",
    "pct": 100,
    "file": "`vmnet_admin.c`, `vmnet.c`, `lordvm.c`; `vm_nic_boot.sh`, `vm_bridge_dummy.sh`, `build/vm-net-cli-dummy`",
-   "note": "Host only checked in a real KVM guest (2026-11-24, `vm_nic_boot.sh`): the guest reached a listener on this computer's loopback through 10.0.2.2 and, on a second card, 10.0.3.2. **Bridged run on 2026-11-24** (`vm_bridge_dummy.sh`, 23 of 23; root only through `sudo -n` for a scratch dummy `lordtest0`, a macvlan peer in a scratch network namespace, all deleted after; the real wired card and the firewall untouched): the real `vm-net-bridge` refuses the dummy (`vm.bridgeNotWired`: no device behind it) and makes nothing; the admin helper's own code with only the wired-card check told the dummy is one (`vm-net-cli-dummy`, `vmnet_card` wrapped at link time, test only) makes the macvtap in bridge mode on it with the machine's MAC, the alias `lordos-vm <uid> <id>`, no address of this computer's (no IPv6 link-local either), `/dev/tapN` the person's 0600; lord-vm opens it and gives QEMU the descriptor; a Debian 13 guest under KVM has the machine's MAC and pings the peer, which sees that MAC; the cable pulled and plugged in (VM_NETCABLE) is seen by the guest and the ping works again; `vm-net-unbridge` refuses while the machine runs (`vm.bridgeInUse`) and removes the macvtap once it is off. `vhost=off`, no `vhost-net` (was 🧪 95)"
+   "note": "Host only checked in a real KVM guest (2026-11-24, `vm_nic_boot.sh`): the guest reached a listener on this computer's loopback through 10.0.2.2 and, on a second card, 10.0.3.2. **Bridged run on 2026-11-24** (`vm_bridge_dummy.sh`, 23 of 23; root only through `sudo -n` for a scratch dummy `lordtest0`, a macvlan peer in a scratch network namespace, all deleted after; the real wired card and the firewall untouched): the real `vm-net-bridge` refuses the dummy (`vm.bridgeNotWired`: no device behind it) and makes nothing; the admin helper's own code with only the wired-card check told the dummy is one (`vm-net-cli-dummy`, `vmnet_card` wrapped at link time, test only) makes the macvtap in bridge mode on it with the machine's MAC, the alias `murrayos-vm <uid> <id>`, no address of this computer's (no IPv6 link-local either), `/dev/tapN` the person's 0600; lord-vm opens it and gives QEMU the descriptor; a Debian 13 guest under KVM has the machine's MAC and pings the peer, which sees that MAC; the cable pulled and plugged in (VM_NETCABLE) is seen by the guest and the ping works again; `vm-net-unbridge` refuses while the machine runs (`vm.bridgeInUse`) and removes the macvtap once it is off. `vhost=off`, no `vhost-net` (was 🧪 95)"
   },
   {
    "area": "E",
@@ -449,7 +449,7 @@
    "status": "🧪",
    "pct": 95,
    "file": "`fw/rules.c` (`fw_vm_app`, `fw_app_parent`, `fw_effective_restricted`, `fw_effective_trusted`, `fw_decide`), `netperm/npcompile.c` (`load_rules`), `sdk/netmodel.js` (`vmIdOf`, `componentOf`, `componentLabel`, `forwardedRules`), `apps/monitor/Network.jsx`, `FwRules.jsx`, `Firewall.jsx`, `apps/machines/configure.jsx` (Network → Firewall); `fw-rules-test` (`test_machine_inherits`), `npcompile-test` (random rounds with a machine and Machines against `fw_decide`), `netmodel_test.mjs`",
-   "note": "*In development*: each machine is its own firewall app and row, `lordos:vm-<id>`, which inherits the rules, restrictions and trust of `lordos:machines` (nothing a Machines rule denies is allowed by the split); Monitor names the row after the machine and lists its forwarded ports as its own incoming lines; Settings' rule and restriction lists offer each machine; Configure → Network opens its rules. Not yet run through a live lord-netperm with a running machine (the kernel path is the same compile, tested against `fw_decide`)"
+   "note": "*In development*: each machine is its own firewall app and row, `murrayos:vm-<id>`, which inherits the rules, restrictions and trust of `murrayos:machines` (nothing a Machines rule denies is allowed by the split); Monitor names the row after the machine and lists its forwarded ports as its own incoming lines; Settings' rule and restriction lists offer each machine; Configure → Network opens its rules. Not yet run through a live lord-netperm with a running machine (the kernel path is the same compile, tested against `fw_decide`)"
   },
   {
    "area": "E",
@@ -513,7 +513,7 @@
    "status": "✅",
    "pct": 100,
    "file": "`machine.h` (`VM_XFER_*`), `lordvm.c`, `configure.jsx`, `vm_share_boot.sh`, `flows.py` (`s3window`, `s3links`, `s3send`, `s3shell`, `s3agentlost`; 41 of 41 on 2026-11-24)",
-   "note": "Real runs on 2026-11-24: a real lord-server session (headless) with a Debian 13 guest under KVM, where the guest's agent mounted it at /mnt/LordOS and this build's tools came in through it (`s3guest`); `vm_share_boot.sh` on the PC and on the Pi (200 MB out in 0.44 s on NVMe, 14.8 s on the Pi's SD card). In a Windows 11 guest (`win-agent.py`, 2026-11-24): WinFsp from the image store installed by lord-vm through the agent, the VirtIO-FS service started, the drive labelled LordOS read what this computer put there and what the guest wrote was here at once. (was 🧪 90)"
+   "note": "Real runs on 2026-11-24: a real lord-server session (headless) with a Debian 13 guest under KVM, where the guest's agent mounted it at /mnt/MurrayOS and this build's tools came in through it (`s3guest`); `vm_share_boot.sh` on the PC and on the Pi (200 MB out in 0.44 s on NVMe, 14.8 s on the Pi's SD card). In a Windows 11 guest (`win-agent.py`, 2026-11-24): WinFsp from the image store installed by lord-vm through the agent, the VirtIO-FS service started, the drive labelled MurrayOS read what this computer put there and what the guest wrote was here at once. (was 🧪 90)"
   },
   {
    "area": "G",
@@ -528,16 +528,16 @@
    "item": "Files dropped on a machine or an apps-mode window (6.21, 7.2.1)",
    "status": "✅",
    "pct": 100,
-   "file": "`lordvm.c` (`.lordos-drop-*.part`), `AGK_PLACE`",
+   "file": "`lordvm.c` (`.murrayos-drop-*.part`), `AGK_PLACE`",
    "note": ""
   },
   {
    "area": "G",
-   "item": "File copy panel, flow control, resume, drag out, Send to LordOS, quarantine (6.21)",
+   "item": "File copy panel, flow control, resume, drag out, Send to MurrayOS, quarantine (6.21)",
    "status": "🟡",
    "pct": 95,
-   "file": "`vmagent.c` (`ag_send_*`), `lordvm.c` (`rx_*`, `VM_FILE_CANCEL`), `vmrecv.c`, `js_vm.c` (`received`, `receiveCancel`, `fileCancel`), `transfers.jsx`, `xfer.js`, `tools/guest/gsend.c`, `lordos-guest-win.c` w13, `fsops.c` (marks), `apps/files/quarantine.js`; `vm-test`, `guest_send_test.sh`, `fsops-test`, `vm_xfer_test.mjs`, a KVM guest (6.21), `flows.py` (`s3window`, `s3links`, `s3send`, `s3shell`, `s3agentlost`; 41 of 41 on 2026-11-24)",
-   "note": "*In development*: Send to LordOS from a real Debian 13 guest through the real lord-vm and `lordvm-dev` (48 MB whole, a resume after the guest's tools were killed mid-file, quarantine folder 0700, files 0600 and marked, names never hidden or replaced). Not built: dragging straight out of a guest's or apps-mode window (only out of the panel). (was ❌ 10, then 85) **On screen on 2026-11-24** (`s3send`): a 24 MB Send to LordOS from a Debian 13 guest in a real lord-server session: the window's file copies panel (\"mh-send.bin · from MH Debian\", Received, Show in Files, Open Received Folder), the \"arrived\" notification, the file whole in `<library>/Received/<name>` 0600 in a 0700 folder, marked. Send to LordOS from a Windows 11 guest with w13 (`win-agent.py`): the file whole, 0600, marked. Still not built: dragging straight out of a guest's window (was 85)."
+   "file": "`vmagent.c` (`ag_send_*`), `lordvm.c` (`rx_*`, `VM_FILE_CANCEL`), `vmrecv.c`, `js_vm.c` (`received`, `receiveCancel`, `fileCancel`), `transfers.jsx`, `xfer.js`, `tools/guest/gsend.c`, `murrayos-guest-win.c` w13, `fsops.c` (marks), `apps/files/quarantine.js`; `vm-test`, `guest_send_test.sh`, `fsops-test`, `vm_xfer_test.mjs`, a KVM guest (6.21), `flows.py` (`s3window`, `s3links`, `s3send`, `s3shell`, `s3agentlost`; 41 of 41 on 2026-11-24)",
+   "note": "*In development*: Send to MurrayOS from a real Debian 13 guest through the real lord-vm and `lordvm-dev` (48 MB whole, a resume after the guest's tools were killed mid-file, quarantine folder 0700, files 0600 and marked, names never hidden or replaced). Not built: dragging straight out of a guest's or apps-mode window (only out of the panel). (was ❌ 10, then 85) **On screen on 2026-11-24** (`s3send`): a 24 MB Send to MurrayOS from a Debian 13 guest in a real lord-server session: the window's file copies panel (\"mh-send.bin · from MH Debian\", Received, Show in Files, Open Received Folder), the \"arrived\" notification, the file whole in `<library>/Received/<name>` 0600 in a 0700 folder, marked. Send to MurrayOS from a Windows 11 guest with w13 (`win-agent.py`): the file whole, 0600, marked. Still not built: dragging straight out of a guest's window (was 85)."
   },
   {
    "area": "G",
@@ -549,7 +549,7 @@
   },
   {
    "area": "G",
-   "item": "Apps mode: Windows and LordOS guests (7.2)",
+   "item": "Apps mode: Windows and MurrayOS guests (7.2)",
    "status": "✅",
    "pct": 90,
    "file": "`appsmode.jsx`, `appsstatus.jsx`, `js_guestwin.c`; `guestwin_headless.sh`",
@@ -568,8 +568,8 @@
    "item": "Guest → host links and notifications (6.12)",
    "status": "✅",
    "pct": 95,
-   "file": "`vmagent.c` (`ag_link_ok`, `ag_note_parse`, `ag_rate_take`), `lordvm.c` (`guest_note`), `js_vm.c` (`guestLinkAnswer`), `vmwindow.jsx`, `configure.jsx`, `tools/guest/gshell.c`, `gnotes.c`, `dbusmin.c` (`db_notify_body`, `db_note_plain`), `lordos-send-to-host.desktop`, `lordos-guest-win.c` w13 (Send To); `vm-test`, `guest_shell_test.sh`, `guest-dbus-test`, a KVM guest (6.18, 6.21), `flows.py` (`s3window`, `s3links`, `s3send`, `s3shell`, `s3agentlost`; 41 of 41 on 2026-11-24)",
-   "note": "*In development*: off by default (machine.json schema 15), http and https only, a link opens only from the bar's Open, notifications shown as from the machine, both rate-limited; the Linux guest desktop's own notifications (a session-bus monitor for `Notify` only) checked in a real Debian 13 guest; Send to LordOS entries in the guest (Open With, Dolphin, Send To). Not buildable cleanly: a Windows guest's own notifications (needs package identity). (was 🟡 75, then 85) **On screen on 2026-11-24** (`s3links`): a link from the guest's tools shows in the window's bar (\"MH Debian wants to open a link on this computer\", the address, Open and Ignore; Ignore takes it away and nothing opens) and a notification shows as from the machine. From a Windows 11 guest with w13 (`--open-on-host`, `--notify-host`) both reached this computer's side (`win-agent.py`). A Windows guest's own notifications still not buildable cleanly (package identity)."
+   "file": "`vmagent.c` (`ag_link_ok`, `ag_note_parse`, `ag_rate_take`), `lordvm.c` (`guest_note`), `js_vm.c` (`guestLinkAnswer`), `vmwindow.jsx`, `configure.jsx`, `tools/guest/gshell.c`, `gnotes.c`, `dbusmin.c` (`db_notify_body`, `db_note_plain`), `murrayos-send-to-host.desktop`, `murrayos-guest-win.c` w13 (Send To); `vm-test`, `guest_shell_test.sh`, `guest-dbus-test`, a KVM guest (6.18, 6.21), `flows.py` (`s3window`, `s3links`, `s3send`, `s3shell`, `s3agentlost`; 41 of 41 on 2026-11-24)",
+   "note": "*In development*: off by default (machine.json schema 15), http and https only, a link opens only from the bar's Open, notifications shown as from the machine, both rate-limited; the Linux guest desktop's own notifications (a session-bus monitor for `Notify` only) checked in a real Debian 13 guest; Send to MurrayOS entries in the guest (Open With, Dolphin, Send To). Not buildable cleanly: a Windows guest's own notifications (needs package identity). (was 🟡 75, then 85) **On screen on 2026-11-24** (`s3links`): a link from the guest's tools shows in the window's bar (\"MH Debian wants to open a link on this computer\", the address, Open and Ignore; Ignore takes it away and nothing opens) and a notification shows as from the machine. From a Windows 11 guest with w13 (`--open-on-host`, `--notify-host`) both reached this computer's side (`win-agent.py`). A Windows guest's own notifications still not buildable cleanly (package identity)."
   },
   {
    "area": "H",
@@ -637,27 +637,27 @@
   },
   {
    "area": "I",
-   "item": "`lordos-guest` 10: clipboard (also through a LordOS guest's own lord-server), apps-mode relay, `--stopping`, `perf` over D-Bus, the agent's shell, links and notifications, Send to LordOS, the desktop's own notifications (6.12, 6.17, 6.18, 6.21, 7, 7.1.4)",
+   "item": "`murrayos-guest` 10: clipboard (also through a MurrayOS guest's own lord-server), apps-mode relay, `--stopping`, `perf` over D-Bus, the agent's shell, links and notifications, Send to MurrayOS, the desktop's own notifications (6.12, 6.17, 6.18, 6.21, 7, 7.1.4)",
    "status": "✅",
    "pct": 95,
-   "file": "`tools/guest/lordos-guest.c` (`VERSION \"10\"`), `gsend.c`, `gnotes.c`, `gshell.c`, `perf.c`, `dbusmin.c`, `js_guestwin.c` (`holds_port`); `guest-dbus-test`, `guest_perf_test.sh`, `guest_shell_test.sh`, `guestwin_headless.sh` (`--clip`)",
-   "note": "10 (*in development*) adds Send to LordOS and the desktop's own notifications, and writes every frame whole (a virtio-serial port takes 32 KiB a call), checked in a running Debian 13 guest on 2026-11-24 (6.21); 9 (*in development*; 8 from two branches, joined) adds the shell (the person's own login shell in a pty, never root) and the links and notifications socket, both checked in a running Debian 13 guest on 2026-11-24, and a LordOS desktop's clipboard through its lord-server (only the port's holder, the installed helper; checked on a headless lord-server with a pseudo-terminal as the port, the helper's hello in an installed LordOS 0.8.9 guest under KVM); the helper is non-dumpable; `perf` (7) still not checked in a running guest"
+   "file": "`tools/guest/murrayos-guest.c` (`VERSION \"10\"`), `gsend.c`, `gnotes.c`, `gshell.c`, `perf.c`, `dbusmin.c`, `js_guestwin.c` (`holds_port`); `guest-dbus-test`, `guest_perf_test.sh`, `guest_shell_test.sh`, `guestwin_headless.sh` (`--clip`)",
+   "note": "10 (*in development*) adds Send to MurrayOS and the desktop's own notifications, and writes every frame whole (a virtio-serial port takes 32 KiB a call), checked in a running Debian 13 guest on 2026-11-24 (6.21); 9 (*in development*; 8 from two branches, joined) adds the shell (the person's own login shell in a pty, never root) and the links and notifications socket, both checked in a running Debian 13 guest on 2026-11-24, and a MurrayOS desktop's clipboard through its lord-server (only the port's holder, the installed helper; checked on a headless lord-server with a pseudo-terminal as the port, the helper's hello in an installed MurrayOS 0.8.9 guest under KVM); the helper is non-dumpable; `perf` (7) still not checked in a running guest"
   },
   {
    "area": "I",
-   "item": "`lordos-guest-win` w13: clipboard, display, apps, open, place, pointer, gvt, extra display, tablet, perf, shell, links, notify, send (6.12, 6.18, 6.21, 7.1.2, 7.1.4)",
+   "item": "`murrayos-guest-win` w13: clipboard, display, apps, open, place, pointer, gvt, extra display, tablet, perf, shell, links, notify, send (6.12, 6.18, 6.21, 7.1.2, 7.1.4)",
    "status": "✅",
    "pct": 100,
-   "file": "`tools/guest-win/lordos-guest-win.c` (`VERSION \"w13\"`); `vm-test` (`AGK_PERF`, the shell's and links' frames), `win-agent.py`",
-   "note": "w12 (*in development*) adds PowerShell in a pseudo console (never elevated) and `--open-on-host`/`--notify-host` by `WM_COPYDATA`; w13 adds Send to LordOS (Send To, `--send-to-host`, flow control and resume); cross-built with mingw-w64 (w11 was 100, `perf` checked in the maintainer's guest on 2026-11-23) **Run in a Windows 11 Enterprise Evaluation guest on 2026-11-24** (`win-agent.py`, the `windows` flow's install: Setup 19.6 min): Install LordOS Tools replaced w12 with this build's w13, which said hello; its PowerShell (not elevated), links, notifications, Send to LordOS, apps mode (the window list and 73 programs) worked."
+   "file": "`tools/guest-win/murrayos-guest-win.c` (`VERSION \"w13\"`); `vm-test` (`AGK_PERF`, the shell's and links' frames), `win-agent.py`",
+   "note": "w12 (*in development*) adds PowerShell in a pseudo console (never elevated) and `--open-on-host`/`--notify-host` by `WM_COPYDATA`; w13 adds Send to MurrayOS (Send To, `--send-to-host`, flow control and resume); cross-built with mingw-w64 (w11 was 100, `perf` checked in the maintainer's guest on 2026-11-23) **Run in a Windows 11 Enterprise Evaluation guest on 2026-11-24** (`win-agent.py`, the `windows` flow's install: Setup 19.6 min): Install MurrayOS Tools replaced w12 with this build's w13, which said hello; its PowerShell (not elevated), links, notifications, Send to MurrayOS, apps mode (the window list and 73 programs) worked."
   },
   {
    "area": "I",
-   "item": "Install Agent through qemu-guest-agent, or without it from the LordOS Guest Tools disc; tools updated by themselves (6.17, 7.1.3)",
+   "item": "Install Agent through qemu-guest-agent, or without it from the MurrayOS Guest Tools disc; tools updated by themselves (6.17, 7.1.3)",
    "status": "✅",
    "pct": 95,
    "file": "`lordvm.c` (`guest-file-write`, `gt_request`), `tools/guest/mkguestiso.c`, `tools/guest/install.sh`, `model.js` (`discOffer`, `TOOLS_SHIPPED`, `toolsAutoStep`); `guesttools-test`, `guest_tools_install_test.sh`, `vm_guest_tools_e2e.sh`",
-   "note": "The disc (*in development*) checked under KVM on 2026-11-24: Debian 13 (no agent → disc → `install.sh` on its console → qemu-guest-agent connected, disc out by itself → Install through qemu-guest-agent) and an installed LordOS 0.8.9 (6.17); Fedora, openSUSE, Arch and Alpine only through `install.sh --plan`; no guest with older tools tried (was 90)"
+   "note": "The disc (*in development*) checked under KVM on 2026-11-24: Debian 13 (no agent → disc → `install.sh` on its console → qemu-guest-agent connected, disc out by itself → Install through qemu-guest-agent) and an installed MurrayOS 0.8.9 (6.17); Fedora, openSUSE, Arch and Alpine only through `install.sh --plan`; no guest with older tools tried (was 90)"
   },
   {
    "area": "I",
@@ -672,7 +672,7 @@
    "item": "Shell over the agent as the signed-in user (6.18)",
    "status": "✅",
    "pct": 95,
-   "file": "`tools/guest/gshell.c`, `lordos-guest-win.c` (ConPTY), `lordvm.c` (`shell_*`), `js_vm.c` (`shell`), `vmwindow.jsx`, `apps/terminal/state.js` (`guestTab`), `js_term.c` (`guest`); `guest_shell_test.sh`, `vm-test`, a KVM guest, `flows.py` (`s3window`, `s3links`, `s3send`, `s3shell`, `s3agentlost`; 41 of 41 on 2026-11-24), `win-agent.py`",
+   "file": "`tools/guest/gshell.c`, `murrayos-guest-win.c` (ConPTY), `lordvm.c` (`shell_*`), `js_vm.c` (`shell`), `vmwindow.jsx`, `apps/terminal/state.js` (`guestTab`), `js_term.c` (`guest`); `guest_shell_test.sh`, `vm-test`, a KVM guest, `flows.py` (`s3window`, `s3links`, `s3send`, `s3shell`, `s3agentlost`; 41 of 41 on 2026-11-24), `win-agent.py`",
    "note": "*In development*: the signed-in person's own shell (PowerShell in virtio-win guests), flow control both ways, checked in a real Debian 13 guest through `lordvm-dev` (2026-11-24); Open in Terminal moves it into a Terminal tab marked as the machine's. No root or administrator switch; `lordvm exec` belongs to the command line's package (6.15) (was 🟡 80) **On screen on 2026-11-24** (`s3shell`): the toolbar's Shell opened the pane with the guest person's own bash (GUEST badge), what was typed ran as `tester`, not root; Open in Terminal moved it into a Terminal tab \"Shell inside MH Debian\" with the GUEST mark. In a Windows 11 guest with w13 (`win-agent.py`): PowerShell as `mh-win\\tester`, not elevated (Administrators: False). Still no root or administrator switch, on purpose (was 🟡 85)."
   },
   {
@@ -729,7 +729,7 @@
    "status": "🧪",
    "pct": 95,
    "file": "`sdk/sentinelavm.js`, `vmwatch.h` (`vmwatch_procs_*`, `vmwatch_cg_lordvm`, `SO_PEERPIDFD`), `js_vm.c` (`stats`: lord-vm asked over its socket, `SO_PEERCRED`, `vm_vouched`; a pidfd kept by `start` and, through `lord-vm --pidfd-to`, by `startDetached`), `monitor/conn.c` (`conn_machines`); `sentinela_vm_test.mjs`, `vmwatch-test`, `sentinela_vm_live.sh`",
-   "note": "*In development*; off by default; counts only. **Run live on 2026-11-24** (`sentinela_vm_live.sh`: a real KVM machine under a headless session, Sentinela on, screenshots): it first found a false alert (lord-vm is non-dumpable, so `/proc/<lord-vm>/exe` can't be read and nothing was verified); fixed the same day with pidfds lord-server keeps of every lord-vm it starts (adopting one after its own restart only from `SO_PEERPIDFD` in the machine's own scope). Run again: verified on every read, no unverified alert, vmSandbox names only the cgroup a headless run lacks. Not run: a real LordOS session with scopes, the adoption after a lord-server restart (unit-tested only)"
+   "note": "*In development*; off by default; counts only. **Run live on 2026-11-24** (`sentinela_vm_live.sh`: a real KVM machine under a headless session, Sentinela on, screenshots): it first found a false alert (lord-vm is non-dumpable, so `/proc/<lord-vm>/exe` can't be read and nothing was verified); fixed the same day with pidfds lord-server keeps of every lord-vm it starts (adopting one after its own restart only from `SO_PEERPIDFD` in the machine's own scope). Run again: verified on every read, no unverified alert, vmSandbox names only the cgroup a headless run lacks. Not run: a real MurrayOS session with scopes, the adoption after a lord-server restart (unit-tested only)"
   },
   {
    "area": "L",
@@ -745,7 +745,7 @@
    "status": "✅",
    "pct": 100,
    "file": "`logclean.h`, `vmdisplay.c` (`qtext`); `vm-test` fuzz passes, `vmimport-test` mutations, `vmdisplay-fuzz`, `guest-fuzz`, `agent-fuzz-test`, `guest-dbus-test` (mutation pass)",
-   "note": "*In development* (2026-11-24): lord-vmdisplay's D-Bus side against a hostile QEMU (about 12,000 seeded calls a run: every listener, map and sound call with edge values, wrong signatures, pipes and short or shrunk descriptors; the helper under ASan and UBSan in its own sandbox: every call answered, none past QEMU's 1 s, no report); `lordos-guest` against a hostile host, guest lord-server, X display, buses and local programs at once (ASan, UBSan, as a user namespace's root where no shell opens; every frame it sends the host must parse); every agent parser of both ends under structured mutation (500,000 checks). Found and fixed: QEMU's words (a console's label, its refusals) went into the session's log raw (new lines, escapes); an X display that kept sending events held lordos-guest in its setup for ever (one 3 s limit now); a `unix:/path` display wasn't reached. Each harness caught a bounds check taken out on purpose (was 90: no fuzz of lord-vmdisplay's D-Bus side or of `lordos-guest`)"
+   "note": "*In development* (2026-11-24): lord-vmdisplay's D-Bus side against a hostile QEMU (about 12,000 seeded calls a run: every listener, map and sound call with edge values, wrong signatures, pipes and short or shrunk descriptors; the helper under ASan and UBSan in its own sandbox: every call answered, none past QEMU's 1 s, no report); `murrayos-guest` against a hostile host, guest lord-server, X display, buses and local programs at once (ASan, UBSan, as a user namespace's root where no shell opens; every frame it sends the host must parse); every agent parser of both ends under structured mutation (500,000 checks). Found and fixed: QEMU's words (a console's label, its refusals) went into the session's log raw (new lines, escapes); an X display that kept sending events held murrayos-guest in its setup for ever (one 3 s limit now); a `unix:/path` display wasn't reached. Each harness caught a bounds check taken out on purpose (was 90: no fuzz of lord-vmdisplay's D-Bus side or of `murrayos-guest`)"
   },
   {
    "area": "L",
@@ -808,7 +808,7 @@
    "item": "2. Huge pages for guest RAM",
    "status": "✅",
    "pct": 100,
-   "file": "`vmmem.h`, `lordvm.c` (`mem_backing`), `tools/iso/mkdeb.sh` (`lordos-thp.conf`), migration 011; `vmmem-test`, `migration_shmem_huge_test.sh`",
+   "file": "`vmmem.h`, `lordvm.c` (`mem_backing`), `tools/iso/mkdeb.sh` (`murrayos-thp.conf`), migration 011; `vmmem-test`, `migration_shmem_huge_test.sh`",
    "note": "*In development*; private memory gets THP, shared memory (shared folders, the transfer folder) too since `memory-backend-ram,share=on` and `shmem_enabled=advise` (approved 2026-11-23; a running guest's memory seen as `ShmemPmdMapped`, 3.7.2); hugetlb only when the administrator reserved pages: run 2026-11-24 with 600 pages reserved, \"1024 MB in 2 MB hugetlb pages\", a Debian 13 guest booted and worked under the allowlist (was 95)"
   },
   {
@@ -832,7 +832,7 @@
    "item": "5. Guest-side performance profile through the guest tools",
    "status": "🧪",
    "pct": 85,
-   "file": "`lordvm.c` (`AGK_PERF`), `vmperfwin.c`, `configure.jsx`, `lordos-guest-win.c` w11, `tools/guest/perf.c` (`lordos-guest` 7); `vm-test`, `guest-dbus-test`, `guest_perf_test.sh`, `perf_linux.py`",
+   "file": "`lordvm.c` (`AGK_PERF`), `vmperfwin.c`, `configure.jsx`, `murrayos-guest-win.c` w11, `tools/guest/perf.c` (`murrayos-guest` 7); `vm-test`, `guest-dbus-test`, `guest_perf_test.sh`, `perf_linux.py`",
    "note": "*In development*; Windows guests: power plan, effects, transparency (checked in the maintainer's guest) and Windows Search paused (lord-vm's fixed script as SYSTEM); Linux guests: power-profiles-daemon and GNOME's animations over D-Bus (KDE and others refused). Run in a real Debian 13 guest on the i9 on 2026-11-24 (`perf_linux.py`): power-profiles-daemon in a KVM guest has only its placeholder driver (no performance profile), so the tools said it was refused and left balanced, and lord-vm heard it; without a desktop portal the animations stayed, and the tools said why. Not checked: a GNOME guest, the Search scripts"
   },
   {
@@ -865,7 +865,7 @@
    "status": "✅",
    "pct": 95,
    "file": "`tools/vm/e2e/machines/` (`mh.py`, `probe.js`, `flows.py`, README), `make -C server e2e-machines`",
-   "note": "*In development*: a headless lord-server-test with the real theme in private user and mount namespaces, a scratch library, a real Debian guest; the assistant to first boot, Shut Down, Configure, start, the agent and its install, the clipboard both ways, a file drop, kill tests, snapshots, clone, storage, a group's card, checked on screen and on disk: run on the i9 on 2026-11-24. Input through the test hooks, the remote desktop's own injection (`remote.sock` takes only root). Not scripted: apps mode (needs a LordOS guest) and USB; not in `make test` (KVM, minutes) (was 50)"
+   "note": "*In development*: a headless lord-server-test with the real theme in private user and mount namespaces, a scratch library, a real Debian guest; the assistant to first boot, Shut Down, Configure, start, the agent and its install, the clipboard both ways, a file drop, kill tests, snapshots, clone, storage, a group's card, checked on screen and on disk: run on the i9 on 2026-11-24. Input through the test hooks, the remote desktop's own injection (`remote.sock` takes only root). Not scripted: apps mode (needs a MurrayOS guest) and USB; not in `make test` (KVM, minutes) (was 50)"
   },
   {
    "area": "N",

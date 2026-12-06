@@ -9,7 +9,7 @@ const eq = (label, got, want) => {
 };
 
 const names = { 'desktop:com.obsproject.Studio': 'OBS Studio', 'flatpak:us.zoom.Zoom': 'Zoom', camera: 'Camera', 'lpk:meet': 'Meet', meet: 'Meet', recorder: 'Voice Memos' };
-const opts = { name: (id) => names[id] || id, enforceable: (id) => /^(desktop|flatpak|lpk|lordos):/.test(id) };
+const opts = { name: (id) => names[id] || id, enforceable: (id) => /^(desktop|flatpak|lpk|murrayos):/.test(id) };
 const rows = (src) => captureRows(src, opts);
 const glyph = (src) => captureGlyph(rows(src));
 
@@ -88,10 +88,10 @@ eq('junk is ignored', rows({ casts: [null, { id: 'x' }], devices: [{ app: 'a', k
 
 // ---- what used to be "an unknown program" (2026-11-22): what lord-server tells from the kernel, only to show it ----
 // the indicator's own rule for Turn off (sdk/capturestatus.jsx restrictable): an app's firewall restriction, never a
-// machine's scope, a LordOS component or LordOS itself
-const shown = { ...names, 'desktop:google-chrome': 'Google Chrome', 'desktop:lordos-web-whatsapp': 'WhatsApp', 'lordos:terminal': 'Terminal',
-  'desktop:lordos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2': 'Machines — Windows 11 Pro (prueba)', machines: 'Machines' };
-const real = { name: (id) => shown[id] || id, enforceable: (id) => /^(desktop|flatpak|lpk):/.test(id) && !/^desktop:lordos-vm-/.test(id) };
+// machine's scope, a MurrayOS component or MurrayOS itself
+const shown = { ...names, 'desktop:google-chrome': 'Google Chrome', 'desktop:murrayos-web-whatsapp': 'WhatsApp', 'murrayos:terminal': 'Terminal',
+  'desktop:murrayos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2': 'Machines — Windows 11 Pro (prueba)', machines: 'Machines' };
+const real = { name: (id) => shown[id] || id, enforceable: (id) => /^(desktop|flatpak|lpk):/.test(id) && !/^desktop:murrayos-vm-/.test(id) };
 const live = (src) => captureRows(src, real);
 {
   // the maintainer's popover: Chrome sharing the screen (Meet) and recording the microphone; its browser process and
@@ -111,8 +111,8 @@ const live = (src) => captureRows(src, real);
   eq('unnamed share: its own row, its Stop', [r[0].key, r[0].app, r[0].name, rowStops(r[0]).screen], ['cast#5', '', 'An unknown program (obs)', [{ kind: 'cast', id: 5 }]]);
 }
 {
-  // a LordOS web app's WebKit, a pulse client in its own sandbox: named by its app
-  const r = live({ linux: [{ app: 'desktop:lordos-web-whatsapp', name: 'WhatsApp', mic: 1, camera: 1, screen: 0 }] });
+  // a MurrayOS web app's WebKit, a pulse client in its own sandbox: named by its app
+  const r = live({ linux: [{ app: 'desktop:murrayos-web-whatsapp', name: 'WhatsApp', mic: 1, camera: 1, screen: 0 }] });
   eq('web app: named, turned off by its restrictions', [r[0].name, rowStops(r[0]).off.flags], ['WhatsApp', ['no-camera', 'no-mic']]);
 }
 {
@@ -127,10 +127,10 @@ const live = (src) => captureRows(src, real);
   eq('an app\'s entry ignores sys and exe', live({ linux: [{ app: 'desktop:google-chrome', sys: 'sound', exe: 'chrome', mic: 1 }] }).map((x) => [x.key, x.sys]), [['desktop:google-chrome', '']]);
 }
 {
-  // started from the Terminal (a LordOS component): named, but the firewall's restrictions aren't the Terminal's to turn off
-  const r = live({ linux: [{ app: 'lordos:terminal', mic: 1 }] });
+  // started from the Terminal (a MurrayOS component): named, but the firewall's restrictions aren't the Terminal's to turn off
+  const r = live({ linux: [{ app: 'murrayos:terminal', mic: 1 }] });
   eq('Terminal: named, no Turn off', [r[0].name, rowStops(r[0]).off], ['Terminal', null]);
-  const m = live({ linux: [{ app: 'desktop:lordos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2', mic: 1 }] });
+  const m = live({ linux: [{ app: 'desktop:murrayos-vm-1b2b4eb6-77dd-42a8-933c-3cf7eac71aa2', mic: 1 }] });
   eq('a machine\'s QEMU: Machines and the machine, no firewall Turn off', [m[0].name, rowStops(m[0]).off], ['Machines — Windows 11 Pro (prueba)', null]);
 }
 {
@@ -144,14 +144,14 @@ const live = (src) => captureRows(src, real);
 eq('no row: no stops', rowStops(null), { screen: [], off: null });
 
 // ---- a camera opened directly (server/src/hw/camuse.c, "camera-use"): a web app's web process, a V4L2 Linux app ----
-eq('camera-use: the event\'s list', cameraUseOf({ apps: ['desktop:lordos-web-whatsapp', '', 'desktop:lordos-web-whatsapp', 7, null, 'x'.repeat(300)] }),
-  ['desktop:lordos-web-whatsapp', '']);
+eq('camera-use: the event\'s list', cameraUseOf({ apps: ['desktop:murrayos-web-whatsapp', '', 'desktop:murrayos-web-whatsapp', 7, null, 'x'.repeat(300)] }),
+  ['desktop:murrayos-web-whatsapp', '']);
 eq('camera-use: nonsense is nobody', [cameraUseOf(null), cameraUseOf('x'), cameraUseOf({ apps: 'x' })], [[], [], []]);
-eq('a web app\'s camera: the camera glyph', glyph({ cameras: ['desktop:lordos-web-whatsapp'] }), 'camera');
+eq('a web app\'s camera: the camera glyph', glyph({ cameras: ['desktop:murrayos-web-whatsapp'] }), 'camera');
 {
   // its microphone comes from the PipeWire guard: one row for the app, camera and microphone
-  const r = rows({ cameras: ['desktop:lordos-web-whatsapp'], linux: [{ app: 'desktop:lordos-web-whatsapp', mic: 1, camera: 0, screen: 0 }] });
-  eq('a web app\'s camera and microphone: one row', r.map((x) => [x.key, x.camera, x.mic]), [['desktop:lordos-web-whatsapp', true, true]]);
+  const r = rows({ cameras: ['desktop:murrayos-web-whatsapp'], linux: [{ app: 'desktop:murrayos-web-whatsapp', mic: 1, camera: 0, screen: 0 }] });
+  eq('a web app\'s camera and microphone: one row', r.map((x) => [x.key, x.camera, x.mic]), [['desktop:murrayos-web-whatsapp', true, true]]);
   eq('camera-use: no Turn off for the camera (nothing to act on), the microphone\'s stays', rowStops(r[0]).off.flags, ['no-mic']);
   const u = rows({ cameras: [''] });
   eq('an unknown program\'s camera: one unnamed row', u.map((x) => [x.key, x.name, x.camera]), [['unknown', '', true]]);

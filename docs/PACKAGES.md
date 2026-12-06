@@ -1,6 +1,6 @@
-# Debian packages in LordOS
+# Debian packages in MurrayOS
 
-LordOS installs and removes Debian packages with its own code: it reads the apt sources,
+MurrayOS installs and removes Debian packages with its own code: it reads the apt sources,
 downloads and verifies the signed indexes, resolves dependencies and downloads the `.deb` files.
 **dpkg** does only the last step: unpacking and configuring. It doesn't use apt or libapt,
 gpgv/sqv, curl, zlib or liblzma. The dpkg database (`/var/lib/dpkg`) is still written only by
@@ -19,7 +19,7 @@ The code is in `server/src/pkg/`:
 | `resolve.c` | Dependency resolver and installation order |
 | `pin.c` | apt's preferences and priorities (0.8.5, see "How it resolves") |
 | `http.c` | HTTP/1.1 client, with a child process that runs as `nobody`; HTTPS through `lord-tls` (0.8.5, see "HTTPS") |
-| `sources_admin.c` | `pkg-source-add`/`pkg-source-remove`: vendor repositories from LordOS's catalog (0.8.5) |
+| `sources_admin.c` | `pkg-source-add`/`pkg-source-remove`: vendor repositories from MurrayOS's catalog (0.8.5) |
 | `pkg.c` | Privileged helper actions (update, install, remove, local `.deb`) |
 | `../ui/js_pkg.c` | `lord.pkg`, the queries for the UI (without root) |
 
@@ -38,7 +38,7 @@ The code is in `server/src/pkg/`:
   given in the signed index. Only then is it stored, read or passed to dpkg.
 - **Keyring.** It is taken as trusted, as gpgv does: it is a root-owned file installed by
   `debian-archive-keyring`.
-- **HTTPS since 0.8.5.** Until 0.8.4 LordOS had no TLS of its own and downloaded `https://` sources
+- **HTTPS since 0.8.5.** Until 0.8.4 MurrayOS had no TLS of its own and downloaded `https://` sources
   over `http://`, with the same path; since 0.8.5 they are downloaded over HTTPS through the sandboxed
   `lord-tls` helper (see "HTTPS" below), and `http://` sources as before. Either way security comes
   from the signatures and the SHA-256 hashes, as with apt; HTTPS adds privacy (someone watching the
@@ -49,19 +49,19 @@ The code is in `server/src/pkg/`:
   `file:` method) is read by the same unprivileged child, as `nobody`: only world-readable files,
   checked exactly like a download. An HTTP redirect can never lead to a `file:` URL.
 - **Its own firewall app** (0.8.5): before dropping root the download child moves itself into
-  `lordos-net-store.scope` (`cgroup_enter_root`), so the Store and the updates are "Store and
-  updates" (`lordos:store`) in Monitor → Network, with their own rules; blocking them asks first,
-  because no security update arrives while they are blocked (`FIREWALL.md`, "LordOS components in
+  `murrayos-net-store.scope` (`cgroup_enter_root`), so the Store and the updates are "Store and
+  updates" (`murrayos:store`) in Monitor → Network, with their own rules; blocking them asks first,
+  because no security update arrives while they are blocked (`FIREWALL.md`, "MurrayOS components in
   their own scopes").
 - **Downloads without root.** The process that talks to the network drops privileges before
   connecting: it becomes `nobody`, with no groups, with `no_new_privs` and no way back to root.
   It passes the bytes to the root process through a pipe. The root process only writes them into
   its folder, counts the size and computes the SHA-256: it doesn't interpret anything it
   receives.
-- **Locks.** While dpkg works, LordOS takes dpkg's frontend lock
+- **Locks.** While dpkg works, MurrayOS takes dpkg's frontend lock
   (`/var/lib/dpkg/lock-frontend`, same as apt) and passes it `DPKG_FRONTEND_LOCKED=1`. If apt is
-  running, LordOS waits its turn: they don't step on each other. LordOS operations among
-  themselves are queued (`/var/lib/lordos/pkg/lock`).
+  running, MurrayOS waits its turn: they don't step on each other. MurrayOS operations among
+  themselves are queued (`/var/lib/murrayos/pkg/lock`).
 - **Local `.deb`** (`pkg-install-file`):
   - the file must be in the user's folder;
   - it is opened with that user's permissions (`setfsuid`), walking the path component by
@@ -76,14 +76,14 @@ The code is in `server/src/pkg/`:
 
 | Path | Contents |
 |---|---|
-| `/var/lib/lordos/pkg/index.bin` | Index (packages, "provides", AppStream apps, sources, texts and long descriptions); world-readable |
-| `/var/lib/lordos/pkg/lists/` | Verified `InRelease` files and the compressed indexes, named by their SHA-256 (what didn't change isn't downloaded again) |
-| `/var/lib/lordos/pkg/icons/64/` | 64×64 icons of the desktop apps (DEP-11) |
-| `/var/lib/lordos/pkg/auto` | Packages LordOS installed as dependencies |
-| `/var/lib/lordos/pkg/sources` | SHA-256 of the list files the index was built from: when a component or source is added or removed, the next `pkg-update` rebuilds the index even if no signed release file changed |
-| `/var/lib/lordos/pkg/notes` | The verified `main/notes/ReleaseNotes` of every source that has one (LordOS's; [UPDATES.md](UPDATES.md)); world-readable |
-| `/var/cache/lordos/pkg/` | `.deb` files while they're being installed (deleted when done) |
-| `/opt/google/chrome/initial_preferences` and the others of "Browser defaults" | LordOS's initial preferences for a Chromium-based browser, merged into the vendor's file if it ships one (0.8.8.9) |
+| `/var/lib/murrayos/pkg/index.bin` | Index (packages, "provides", AppStream apps, sources, texts and long descriptions); world-readable |
+| `/var/lib/murrayos/pkg/lists/` | Verified `InRelease` files and the compressed indexes, named by their SHA-256 (what didn't change isn't downloaded again) |
+| `/var/lib/murrayos/pkg/icons/64/` | 64×64 icons of the desktop apps (DEP-11) |
+| `/var/lib/murrayos/pkg/auto` | Packages MurrayOS installed as dependencies |
+| `/var/lib/murrayos/pkg/sources` | SHA-256 of the list files the index was built from: when a component or source is added or removed, the next `pkg-update` rebuilds the index even if no signed release file changed |
+| `/var/lib/murrayos/pkg/notes` | The verified `main/notes/ReleaseNotes` of every source that has one (MurrayOS's; [UPDATES.md](UPDATES.md)); world-readable |
+| `/var/cache/murrayos/pkg/` | `.deb` files while they're being installed (deleted when done) |
+| `/opt/google/chrome/initial_preferences` and the others of "Browser defaults" | MurrayOS's initial preferences for a Chromium-based browser, merged into the vendor's file if it ships one (0.8.8.9) |
 
 ## Helper actions (`admin.run`)
 
@@ -103,11 +103,11 @@ All of them run in a separate process (`A_FORK`) and require an administrator us
 
 **Vendor repositories (0.8.5, `sources_admin.c`).** Store → Artificial Intelligence and Store →
 Commercial add a maker's signed APT repository only when one of its apps is installed. Only the id comes
-from the caller: the entry is read from LordOS's catalog (`<LordOS dir>/apt/catalog.json` and
-`apt/keys/`, shipped root-owned by the lordos package), must be `"type": "apt", "delivery": "direct"`,
+from the caller: the entry is read from MurrayOS's catalog (`<MurrayOS dir>/apt/catalog.json` and
+`apt/keys/`, shipped root-owned by the murrayos package), must be `"type": "apt", "delivery": "direct"`,
 every field passes a strict character set, and the key file must hold a primary key with exactly the
-catalog's fingerprint. The action writes `/etc/apt/sources.list.d/lordos-<id>.sources` (Signed-By that
-key) and `/usr/share/keyrings/lordos-<id>.asc` as fixed-format files. A package that always writes its
+catalog's fingerprint. The action writes `/etc/apt/sources.list.d/murrayos-<id>.sources` (Signed-By that
+key) and `/usr/share/keyrings/murrayos-<id>.asc` as fixed-format files. A package that always writes its
 own source (Cursor, Chrome, Edge) gets the vendor's own file names from the catalog's `files`, with the
 same text, so the package's write changes nothing (two entries for one repository with different
 Signed-By would make apt refuse every source); for Spotify, whose package adds `spotify.list` unless that
@@ -118,18 +118,18 @@ repository removes that repository.
 **A vendor package that owns its own source (0.8.8.9; Steam).** Valve's `steam-launcher` ships its
 source as one of its own files: the conffile `/etc/apt/sources.list.d/steam-stable.list`
 (`deb [arch=amd64,i386 signed-by=/usr/share/keyrings/steam.gpg] https://repo.steampowered.com/steam/ stable steam`) and
-the keyring `/usr/share/keyrings/steam.gpg`. LordOS can't write those names first (dpkg would find files it doesn't own),
+the keyring `/usr/share/keyrings/steam.gpg`. MurrayOS can't write those names first (dpkg would find files it doesn't own),
 so the catalog entry says the package owns them: `"files": {"list": "steam-stable.list", "keyring": "steam.gpg",
-"ownedBy": "steam-launcher"}`. `pkg-source-add steam` writes the usual `lordos-steam.sources` and `lordos-steam.asc`
+"ownedBy": "steam-launcher"}`. `pkg-source-add steam` writes the usual `murrayos-steam.sources` and `murrayos-steam.asc`
 as a bootstrap for the first installation (or nothing, when the package is already installed with its own source).
 After every `dpkg` run of the engine and before `pkg-update` reads the sources, `pkg_sources_handover()`
-(`sources_admin.c`) removes LordOS's two bootstrap files once, and only once, the owning package is installed, its list
+(`sources_admin.c`) removes MurrayOS's two bootstrap files once, and only once, the owning package is installed, its list
 is a root-owned file not writable by others with an active `deb` line for the catalog's URL and suite, and its keyring
 holds a primary key with the catalog's fingerprint; so apt never sees two entries for one repository with different
 `Signed-By`. `pkg-source-remove steam` removes the bootstrap files if they are still there, and the vendor's list only
 when the package is gone (dpkg keeps a removed package's conffile while its keyring goes with it) and the list names
 nothing but that repository. Every name and field comes from the root-owned catalog and is checked root-side
-(`good_listname`: `[a-z0-9._-]`, ending in `.list`, never `lordos*`; the keyring as for `files`; the package a Debian
+(`good_listname`: `[a-z0-9._-]`, ending in `.list`, never `murrayos*`; the keyring as for `files`; the package a Debian
 name); nothing comes from the caller but the id. A catalog source may also say `"multiarch": ["i386"]` (the only value,
 only for an amd64-only entry): its `.sources` then lists `Architectures: amd64 i386`. One-line `.list` files are now
 read with `strtok_r`, so options after `arch=` (`signed-by=` in Valve's line) are no longer lost. The catalog itself is described in `UPDATES.md`, "Mirrored apps
@@ -137,13 +137,13 @@ read with `strtok_r`, so options after `arch=` (`signed-by=` in Valve's line) ar
 
 ### Browser defaults (0.8.8.9)
 
-Debian's Chromium starts new profiles with its own bar and the GTK theme because LordOS writes
+Debian's Chromium starts new profiles with its own bar and the GTK theme because MurrayOS writes
 `/etc/chromium/master_preferences` (WAYLAND.md, "The browsers by default"). The Chromium-based browsers
 from the Store and the vendors' repositories don't read `/etc/chromium`: Chromium looks for its initial
 preferences only next to its binary (`InitialPreferences::Path`: `<binary's directory>/initial_preferences`,
 or `master_preferences` when that one isn't readable), and there is no `/etc` location and no policy for the
 GTK theme. So after `dpkg` installs or upgrades one of them, the same `pkg-install`, `pkg-upgrade` or
-`pkg-install-file` action writes LordOS's two keys there (`server/src/pkg/browserprefs.c`, called from
+`pkg-install-file` action writes MurrayOS's two keys there (`server/src/pkg/browserprefs.c`, called from
 `apply_plan` in `pkg.c`):
 
 | Package | Directory |
@@ -158,15 +158,15 @@ GTK theme. So after `dpkg` installs or upgrades one of them, the same `pkg-insta
 - **What is written.** `"browser": {"custom_chrome_frame": true}` and
   `"extensions": {"theme": {"system_theme": 1}}` (1 = GTK), the same as Chromium's file. With no file, a new
   `initial_preferences` (0644) with exactly those keys. A file the vendor ships (`initial_preferences`, or
-  `master_preferences` when that is the one the browser reads, so LordOS never creates a file that would
+  `master_preferences` when that is the one the browser reads, so MurrayOS never creates a file that would
   hide it) is **merged**: it must be a JSON object (`json_parse`), the vendor's keys and values stay, and
-  each of LordOS's keys is inserted as text only where it is absent; a key the vendor already sets, or a
+  each of MurrayOS's keys is inserted as text only where it is absent; a key the vendor already sets, or a
   parent that isn't an object, is the vendor's and is kept. A file that isn't JSON, a symlink or any other
   type is left alone, and so is a directory that is a symlink or doesn't exist (the browser isn't
   installed: nothing is created). The write is a temporary file in the same directory renamed over the
   old one; running it again changes nothing.
 - **Why after every upgrade.** A file the package doesn't own survives upgrades, but a vendor may start
-  shipping one, which dpkg would put back without LordOS's keys.
+  shipping one, which dpkg would put back without MurrayOS's keys.
 - **Never fails an installation.** A file left alone or a failed write is a line in the helper's log
   (`pkg: <package>: …`), not an error.
 - **Only new profiles.** These are initial preferences: Chrome, Brave and Edge copy them into a profile
@@ -174,8 +174,8 @@ GTK theme. So after `dpkg` installs or upgrades one of them, the same `pkg-insta
   Settings → Appearance → Theme → GTK (and «Use system title bar and borders» off). Settings → Appearance's
   browser switch (`hw/brframe.c`) writes Chromium's and Brave's profiles, not Chrome's or Edge's.
 - **Already installed.** Migration `009-0.8.8.9-chromium-family` runs the same code once for every browser
-  of the list that is installed, as root from the lordos package's postinst, through
-  `/usr/lib/lordos/bin/lord-browser-prefs` (`src/pkg/browserprefs_tool.c`): a separate tool built from
+  of the list that is installed, as root from the murrayos package's postinst, through
+  `/usr/lib/murrayos/bin/lord-browser-prefs` (`src/pkg/browserprefs_tool.c`): a separate tool built from
   `browserprefs.c` and `sec/json.c` only (libc), with no arguments (it refuses any), no environment, nothing
   executed; it always exits 0. lord-server, which runs without root, has no entry point for it.
 - **Tests.** `build/browserprefs-test` (the merge rule over vendor files, and the files in a fixture root:
@@ -192,7 +192,7 @@ GTK theme. So after `dpkg` installs or upgrades one of them, the same `pkg-insta
 - (0.8.8.7) **An upgrade brings the Recommends the new version adds**, as apt's full upgrade does. This holds for
   Update All (`pkg-upgrade`) and for upgrading one package. A group is added only if none of its names were
   recommended by the installed version, so a recommended package the user removed stays removed. They are optional:
-  one that can't be installed doesn't stop the upgrade. This is how `whiptail` and `zstd`, added to the lordos
+  one that can't be installed doesn't stop the upgrade. This is how `whiptail` and `zstd`, added to the murrayos
   package's Recommends in 0.8.8.7, reach systems that are already installed.
 - If a request forces removing something that wasn't asked for, the action fails with
   `ERR pkg.removeAlso names=a,b` ("these must also be removed"). For example:
@@ -201,8 +201,8 @@ GTK theme. So after `dpkg` installs or upgrades one of them, the same `pkg-insta
 
   The UI shows the plan (`lord.pkg.plan`) and, if the user accepts, repeats the request with
   `--allow-remove` (when installing) or `--cascade` (when removing).
-- **Orphans.** When removing, the dependencies LordOS installed (recorded in
-  `/var/lib/lordos/pkg/auto`) that nobody uses anymore after that change are removed too, as
+- **Orphans.** When removing, the dependencies MurrayOS installed (recorded in
+  `/var/lib/murrayos/pkg/auto`) that nobody uses anymore after that change are removed too, as
   `apt autoremove` would do afterwards. They appear in the plan with `reason: 'auto'` and do
   **not** need `--cascade`. `--keep-orphans` keeps them. `pkg-autoremove` cleans up the ones that
   were already left over.
@@ -251,56 +251,56 @@ progress. "Updates" lists what can be upgraded and upgrades everything together.
 
 **The Store since 0.8.5.** A sidebar in three groups (Store: Discover, For this computer, Installed,
 Updates; Categories: Artificial Intelligence, Web apps (0.8.8.8), Commercial, Remote access and
-Third-party apps when the catalog has any, and Debian's ten categories, each with its count; LordOS
+Third-party apps when the catalog has any, and Debian's ten categories, each with its count; MurrayOS
 apps), the page's title, a back button and the search in a toolbar, and apps as cards in a grid (icon,
 name, category, two lines of summary, the download size and a Get, Open or View button). Discover opens
 with a featured banner, then the AI shelf and a shelf per category; an app's page has a row of facts
 (version, size, category, distribution). The hardware suggestions moved to their own page, **For this
-computer** (below). Store → Installed shows each native LordOS app's own version.
+computer** (below). Store → Installed shows each native MurrayOS app's own version.
 
 **The origins' shape (since 0.8.9.6; asked by the maintainer on 2026-11-23).** Every
-package system's section (GNU/Linux apps (Debian), Flathub apps, Web apps (PWA), LordOS apps: one name each, in the
+package system's section (GNU/Linux apps (Debian), Flathub apps, Web apps (PWA), MurrayOS apps: one name each, in the
 sidebar, the titles, the search fields and Installed's filters) opens on its shop with nothing above it. Its second
 column is **Installed** (that system's installed apps), **Settings** (`apps/store/sectionsettings.js` and each system's
 own: what the system is, its switches, turning it off, the package lists' last check with Check for updates and the
 automatic check) and its **Categories**. The title bar has an update icon next to the search where there is something
-to fetch (Flathub's catalog; the package lists for GNU/Linux apps and LordOS apps), and the search field searches only
+to fetch (Flathub's catalog; the package lists for GNU/Linux apps and MurrayOS apps), and the search field searches only
 that section ("Search Flathub apps"); Discover and Installed search every system, and the other Store pages send a
-search to Discover. Sections are `src:debian`, `src:flathub`, `src:web` and `src:lordos`, with `sub` null (the shop),
+search to Discover. Sections are `src:debian`, `src:flathub`, `src:web` and `src:murrayos`, with `sub` null (the shop),
 a category, `installed` or `settings` (`apps/store/installedmodel.js`).
 
-**LordOS apps, LordOS's own store (since 0.8.9.6).** Its shop lists LordOS's own
-installable apps and components as cards, from `assets/store/lordos-apps.json` (`apps/store/lordosmodel.js` reads and
+**MurrayOS apps, MurrayOS's own store (since 0.8.9.6).** Its shop lists MurrayOS's own
+installable apps and components as cards, from `assets/store/murrayos-apps.json` (`apps/store/murrayosmodel.js` reads and
 checks it: a known `kind`, an id, a package name, an `open` that is an app id or a Store page; a new native app is an
 entry and its two texts, `store.native.<id>.name` and `.summary`, in every language). Kinds: `deb` (a package of
-LordOS's repository: the usual package page, the plan and `pkg-install`), `catalog` (an `apt/catalog.json` item with its
+MurrayOS's repository: the usual package page, the plan and `pkg-install`), `catalog` (an `apt/catalog.json` item with its
 own page: Disk Formats, licenses first) and `settings` (installed from Settings: the voices). The first four:
-`lordos-studio-camera`, `lordos-disk-formats`, `lordos-web` and the `lordos-voice-*` models. Studio Camera stays a
+`murrayos-studio-camera`, `murrayos-disk-formats`, `murrayos-web` and the `murrayos-voice-*` models. Studio Camera stays a
 hardware suggestion in For this computer, and Disk Formats stays in Commercial; hardware drivers (NVIDIA and the rest)
-stay in For this computer only, and `lordos-rclone` and `lordos-hwdata` aren't offered (every install has them), nor `lordos-themes` (it comes with `lordos` as a recommendation). Since 0.8.9.6.3 the first two cards are Machines (`lordos-machines`) and Databases (`lordos-databases`), the optional apps (below). Its
+stay in For this computer only, and `murrayos-rclone` and `murrayos-hwdata` aren't offered (every install has them), nor `murrayos-themes` (it comes with `murrayos` as a recommendation). Since 0.8.9.6.3 the first two cards are Machines (`murrayos-machines`) and Databases (`murrayos-databases`), the optional apps (below). Its
 Installed lists the installed items (View, Open) and the installed `.lpk` apps (trust, Restore, Share, Remove, Open);
 the `.lpk` files in the home folder are listed under the shop's cards. Store → Installed lists the items too, under
-the LordOS apps filter. Links open an item's page with `{ page: 'lordos', native: '<id>' }`.
+the MurrayOS apps filter. Links open an item's page with `{ page: 'murrayos', native: '<id>' }`.
 
-### Optional LordOS apps
+### Optional MurrayOS apps
 
 (Since 0.8.9.6.3. Approved by the maintainer on 2026-11-29.) **Machines** and
-**Databases** are optional: a new system from the ISO or the Raspberry Pi image doesn't have them, and Store → LordOS
+**Databases** are optional: a new system from the ISO or the Raspberry Pi image doesn't have them, and Store → MurrayOS
 apps offers each as a card (its own icon, Install, Open, Remove) at the top of the shop.
 
 - **What is optional is the programs, not the app.** `apps/machines` and `apps/databases` stay in every desktop's
-  bundle, verified with `code-manifest.json` like every native app. Their programs are two packages of LordOS's
-  repository: `lordos-machines` (`tools/iso/mkdeb-machines.sh`: `lord-vm`, `lord-vmdisplay`, `lord-vmunpack`,
-  `lord-pgpv`, the `machines`/`lordvm` command and its bash completion, `lord-vm-usb.so`, `lordos-venus-shim.so`, the
+  bundle, verified with `code-manifest.json` like every native app. Their programs are two packages of MurrayOS's
+  repository: `murrayos-machines` (`tools/iso/mkdeb-machines.sh`: `lord-vm`, `lord-vmdisplay`, `lord-vmunpack`,
+  `lord-pgpv`, the `machines`/`lordvm` command and its bash completion, `lord-vm-usb.so`, `murrayos-venus-shim.so`, the
   Guest Tools disc, the Windows guest tools and the GVT-g ROM on amd64, `assets/machines` with the makers' keys, and
-  the logind and tmpfiles settings) and `lordos-databases` (`tools/iso/mkdeb-databases.sh`: `lord-sql`). They are the
-  same files at the same paths `lordos` installed until 0.8.9.6.2; nothing about how they run changed (AGENTS.md:
-  the same helpers, sandboxes, admin actions and checks). `lordos-guest` stays in `lordos`: LordOS as a Machines guest
+  the logind and tmpfiles settings) and `murrayos-databases` (`tools/iso/mkdeb-databases.sh`: `lord-sql`). They are the
+  same files at the same paths `murrayos` installed until 0.8.9.6.2; nothing about how they run changed (AGENTS.md:
+  the same helpers, sandboxes, admin actions and checks). `murrayos-guest` stays in `murrayos`: MurrayOS as a Machines guest
   needs it. They carry no JavaScript, so neither has a code manifest; the root parts of Machines (lord-sessiond's
-  scopes, the admin helper's closed `vm-*` and `gpu-*` actions, the firewall's `lordos:machines`) stay in `lordos`, and
+  scopes, the admin helper's closed `vm-*` and `gpu-*` actions, the firewall's `murrayos:machines`) stay in `murrayos`, and
   an action that needs one of the package's files (the download catalog) refuses without it.
-- **The manifest says so:** `"optional": { "package": "lordos-machines", "store": "machines" }` (`store`: its card in
-  `assets/store/lordos-apps.json`), and the app's `index.jsx` exports `available()`: `lord.vm.available()` (lord-vm and
+- **The manifest says so:** `"optional": { "package": "murrayos-machines", "store": "machines" }` (`store`: its card in
+  `assets/store/murrayos-apps.json`), and the app's `index.jsx` exports `available()`: `lord.vm.available()` (lord-vm and
   lord-vmdisplay next to lord-server, with `bin_path`'s checks) or `lord.sql.available()` (lord-sql, `sql_available`).
 - **Not installed** (`sdk/optionalapps.js`, rules in `sdk/optionalappsmodel.js`): out of the launcher, the Dock (a pin
   stays and comes back with the package), Hands' `open_app` and session restore; search lists it under Store as
@@ -310,31 +310,31 @@ apps offers each as a card (its own icon, Install, Open, Remove) at the top of t
   background work (the `machines` command's channel, start with the session, search of the machines, the guests' apps
   in the launcher, Files' "Open with" a machine) starts only once the package is installed, also when the Store installs
   it during the session: the Store's job ends with `refreshApps()`, which probes the optional apps again.
-- **Upgrades keep them.** `lordos` `Recommends: lordos-machines, lordos-databases` and `Breaks` their older versions;
-  each `Depends: lordos (= <version>)` and `Replaces`/`Breaks: lordos (<< <version>)`, so dpkg moves the files in either
+- **Upgrades keep them.** `murrayos` `Recommends: murrayos-machines, murrayos-databases` and `Breaks` their older versions;
+  each `Depends: murrayos (= <version>)` and `Replaces`/`Breaks: murrayos (<< <version>)`, so dpkg moves the files in either
   unpack order. The Store's update installs the Recommends a new version adds (`server/src/pkg/resolve.c`
   `enqueue_new_recommends`), as apt does: every system updated from 0.8.9.6.2 or older gets both, a person who removes
-  one keeps it removed (the next `lordos` recommends it already), and a new system never gets them by an update. The
+  one keeps it removed (the next `murrayos` recommends it already), and a new system never gets them by an update. The
   images install no Recommends and don't name them. `install.sh` on Debian (installer version 2, 2026-11-30) installs
-  both with `lordos` on a first install, from the same release and checked against its signed `SHA256SUMS`, and on an
-  upgrade follows the same rule as the Store (installed ones move with `lordos`, a removed one stays out;
+  both with `murrayos` on a first install, from the same release and checked against its signed `SHA256SUMS`, and on an
+  upgrade follows the same rule as the Store (installed ones move with `murrayos`, a removed one stays out;
   [INSTALL-DEBIAN.md](INSTALL-DEBIAN.md)). No migration: no file changes meaning, only owner.
 - **Removing** (the item's page, Remove): refused while a machine runs (the page says why; `prerm` refuses too, for
-  apt). `lordos-machines`' `postrm` deletes root's cache of downloaded installer images and checksum lists
-  (`/var/lib/lordos/machines`) and the kvm udev rule only while it says what LordOS writes, and reloads logind. It never
+  apt). `murrayos-machines`' `postrm` deletes root's cache of downloaded installer images and checksum lists
+  (`/var/lib/murrayos/machines`) and the kvm udev rule only while it says what MurrayOS writes, and reloads logind. It never
   touches a home folder: the machines in `~/Machines`, their settings and keys stay and come back with the package. A
   graphics card given to Machines in Settings → Graphics cards keeps its role until it is changed there (it needs a
-  restart, so a package removal doesn't change it). Removing `lordos-databases` keeps the favorites
-  (`~/.config/lordos/databases`) and their passwords in the keyring.
+  restart, so a package removal doesn't change it). Removing `murrayos-databases` keeps the favorites
+  (`~/.config/murrayos/databases`) and their passwords in the keyring.
 - Tests: `server/tests/mkdeb_optional_test.sh` (the three packages from the tree: no file in two, the control fields,
   dpkg's upgrade in a scratch root, `--check-code` with both unpacked, the maintainer scripts on a fake root),
-  `optional_apps_test.mjs`, `optional_apps_scene.mjs` (Flow, Classic, Workspaces) and `store_lordos_test.mjs`.
+  `optional_apps_test.mjs`, `optional_apps_scene.mjs` (Flow, Classic, Workspaces) and `store_murrayos_test.mjs`.
 
 **Web apps in the Store (0.8.8.8).** The Web apps section lists the web app catalog
 (`assets/webapps/catalog.json`, 37 apps), and Discover shows a web apps banner and shelf after the AI
 shelf; search and each category's page show the matching web apps too. Every card has a "Web app" tag.
-The first web app installed also installs `lordos-web` (the LordOS Web Runtime) through the Store's own
-package job; an app's page shows the version, the day LordOS tested it, its data and memory, the
+The first web app installed also installs `murrayos-web` (the MurrayOS Web Runtime) through the Store's own
+package job; an app's page shows the version, the day MurrayOS tested it, its data and memory, the
 permissions and the profiles. Details in [WEBAPPS.md](WEBAPPS.md), "The catalog" and "The Store:
 Discover, the first install and an app's page".
 
@@ -348,10 +348,10 @@ Discover, the first install and an app's page".
   name (VLC) can be removed too. The button opens the same plan sheet as a package's page: what else
   would be removed and how much space comes back, then Remove (`pkg-remove`, the existing action; an
   administrator only). It is never offered for an Essential, Protected or `Priority: required`
-  package, and when the plan would remove the `lordos` package itself the sheet says so and has no
+  package, and when the plan would remove the `murrayos` package itself the sheet says so and has no
   Remove button (and the app's button goes for the rest of the session).
-- *Deactivating a LordOS app.* A built-in app LordOS can do without has **Deactivate** (and, once
-  deactivated, **Activate**); the core keeps "System app — part of LordOS". The lists are in
+- *Deactivating a MurrayOS app.* A built-in app MurrayOS can do without has **Deactivate** (and, once
+  deactivated, **Activate**); the core keeps "System app — part of MurrayOS". The lists are in
   `sdk/appsoffmodel.js` (tested by `server/tests/apps_off_model_test.mjs`, which also checks that every
   app in `apps/` is in exactly one of them):
 
@@ -361,7 +361,7 @@ Discover, the first install and an app's page".
 
   The choice is per user, in `settings.json` → `appsOff` (a new key with a default: no migration;
   only deactivatable ids are ever read from it). A deactivated app stays installed and verified with the
-  `lordos` package, but: it leaves the launcher, the start menu, the Dock (unpinned; pinned again on
+  `murrayos` package, but: it leaves the launcher, the start menu, the Dock (unpinned; pinned again on
   Activate), Spotlight (Notes' notes too), Files' "Open With" and Settings → Default Apps. A file type
   whose default is a deactivated app opens with the next capable app; a file only that app opens gives
   the notice instead. `launchApp` and `wm.open` refuse it (`setOpenGate` in `sdk/windows.js`) and show
@@ -380,45 +380,45 @@ Discover, the first install and an app's page".
     running VM is never stopped by this.
   - The others only work in their window, which is closed first (one with unsaved changes stops it).
 
-- **Artificial Intelligence** lists LordOS's catalog of AI apps (`UPDATES.md`, "Mirrored apps
+- **Artificial Intelligence** lists MurrayOS's catalog of AI apps (`UPDATES.md`, "Mirrored apps
   (catalog)"), each with its kind, vendor and licence, dimmed on an architecture it doesn't support. An
   app from its vendor's repository first says whose repository it adds and its key fingerprint, then
-  adds it (`pkg-source-add`) and fetches the lists; an app LordOS builds that the lists don't have yet
+  adds it (`pkg-source-add`) and fetches the lists; an app MurrayOS builds that the lists don't have yet
   offers to fetch them again.
 - **Commercial** lists free-of-charge apps whose source code isn't public (Google Chrome, Microsoft
-  Edge, Spotify), from their makers' signed repositories with the key LordOS pins. The page says before
-  anything is installed that LordOS can't review or fix what they do. Tested on the VMware machine:
+  Edge, Spotify), from their makers' signed repositories with the key MurrayOS pins. The page says before
+  anything is installed that MurrayOS can't review or fix what they do. Tested on the VMware machine:
   the three sources added, the three apps installed, `apt update` and the engine's update clean
   afterwards. **Steam** (0.8.8.9; amd64) comes from Valve's signed repository
   (`https://repo.steampowered.com/steam`, suite `stable`, component `steam`) with Valve's 2025 key pinned
   (`DB23 C56B F0F3 77FD 0297 0A2A 8470 6F31 879D 59CB`, `apt/keys/steam.asc`). Its client is 32-bit, so its page first
-  says that it needs 32-bit system libraries and that LordOS will enable them; **Enable and continue** runs
+  says that it needs 32-bit system libraries and that MurrayOS will enable them; **Enable and continue** runs
   `pkg-foreign-arch i386`, `pkg-source-add steam` and `pkg-update`, and the usual plan then installs `steam-launcher`,
   `steam-libs-amd64` and `steam-libs-i386:i386` (about 70 i386 libraries from Debian 13) together, with Debian's
   `mesa-vulkan-drivers:i386`, `libasound2-plugins:i386` and `mesa-vulkan-drivers` (see "Steam's 32-bit Vulkan
   drivers" under "Multiarch"); removing Steam removes them all but the amd64 `mesa-vulkan-drivers` (the catalog's
   `"keep"`: the system's own Vulkan driver). Steam's entry also says `"categories": ["Game"]`, so Store → Games lists it (and counts it) next
-  to Debian's games. Tried on one LordOS system so far, the maintainer's PC (Intel Core i9-10900, AMD Radeon RX 580, Vulkan through RADV, Mesa 25.0.7), with 0.8.8.9 test builds
+  to Debian's games. Tried on one MurrayOS system so far, the maintainer's PC (Intel Core i9-10900, AMD Radeon RX 580, Vulkan through RADV, Mesa 25.0.7), with 0.8.8.9 test builds
   (see "Multiarch").
 - **Third-party apps** (until 0.8.8.3 "Third-party suites") lists open source apps and suites from
   other projects: ArtCraft (0.8.8.1, its maker's `.deb` with a pinned SHA-256), and since 0.8.8.4
   VSCodium (#38) and Brave Browser (#39), both from their makers' signed repositories (amd64 and arm64)
-  with the key LordOS pins, added the same way as the AI apps' (`UPDATES.md`, "Mirrored apps (catalog)").
+  with the key MurrayOS pins, added the same way as the AI apps' (`UPDATES.md`, "Mirrored apps (catalog)").
   Tested on VM 116 (amd64): both sources added, verified and installed by the engine.
 - **Remote access** (0.8.8.6) lists third-party remote access apps: Tailscale (#68, from Tailscale's
-  signed repository with the key LordOS pins), amd64 and arm64. It installs a system service that
+  signed repository with the key MurrayOS pins), amd64 and arm64. It installs a system service that
   starts with the computer and isn't held to the per-app firewall; the page says so. What it does
-  on LordOS, and what it can't do: `UPDATES.md`, "Remote access: Tailscale". Not installed on a
-  LordOS system yet. RustDesk (#66) was offered here from 0.8.8.6 and is removed from the catalog in
-  0.8.8.9: LordOS doesn't redistribute it; people who want it can get it from its maker.
-- **Disk Formats** (0.8.7, `lordos-disk-formats`, `tools/iso/mkdeb-diskformats.sh`) is one item in the Commercial group,
-  from the LordOS repository: it depends on `ntfs-3g`, `exfatprogs` and `dosfstools`, and on amd64 suggests `apfs-dkms`,
+  on MurrayOS, and what it can't do: `UPDATES.md`, "Remote access: Tailscale". Not installed on a
+  MurrayOS system yet. RustDesk (#66) was offered here from 0.8.8.6 and is removed from the catalog in
+  0.8.8.9: MurrayOS doesn't redistribute it; people who want it can get it from its maker.
+- **Disk Formats** (0.8.7, `murrayos-disk-formats`, `tools/iso/mkdeb-diskformats.sh`) is one item in the Commercial group,
+  from the MurrayOS repository: it depends on `ntfs-3g`, `exfatprogs` and `dosfstools`, and on amd64 suggests `apfs-dkms`,
   offered as a switch on its page. Those drivers are free software ([FILES.md](FILES.md), "Disks' file systems").
-- **The featured banner** comes from the LordOS repository (`apt/featured/featured.json` and
+- **The featured banner** comes from the MurrayOS repository (`apt/featured/featured.json` and
   `banner.png`, published under `main/featured/` and listed in the signed InRelease). The engine takes
-  them only from a source whose signed Release says `Origin: LordOS`, checks their hashes, that the
+  them only from a source whose signed Release says `Origin: MurrayOS`, checks their hashes, that the
   JSON is an object of at most 64 KB and that the PNG has a PNG signature and at most 2 MB, and keeps
-  them in `/var/lib/lordos/pkg/` (`lord.pkg.featured()`, read-only). Until the picture is there the
+  them in `/var/lib/murrayos/pkg/` (`lord.pkg.featured()`, read-only). Until the picture is there the
   Store draws a skeleton of the banner (it pulses, unless Reduce motion is on); a repository without a banner shows
   a catalog app instead.
 
@@ -431,12 +431,12 @@ more, packages with only some of them follow, after all of those, when one of th
 of their name (`vs code` also lists `code-aster`); a word only in a summary isn't enough.
 `lord.pkg.search` does this in C (`server/src/pkg/match.c`, tested in `build/pkg-test`), and the
 Store's own lists in JS with the same rules (`apps/store/search.js`, tested in
-`server/tests/store_search_test.mjs`). While searching, Discover first shows **From the LordOS
+`server/tests/store_search_test.mjs`). While searching, Discover first shows **From the MurrayOS
 catalog**: the catalog apps that match (`apt/catalog.json`, every section), which aren't in the package
 lists until their maker's repository is added; they match by name, id, package name, the catalog's
 `keywords` (`"vscode"`, `"vs code"`, nicknames) and, with less weight, the summary in the user's
 language and in English, the vendor and the kind. The same search filters the catalog pages,
-categories, Installed and LordOS apps. Spotlight asks for `every: true`: only the packages with every
+categories, Installed and MurrayOS apps. Spotlight asks for `every: true`: only the packages with every
 word. On VM 116 (Debian 13, 75,016 packages) a search takes 24–33 ms, the same as before (24–31 ms with
 the old substring search, measured with the same queries).
 
@@ -445,18 +445,18 @@ the old substring search, measured with the same queries).
 *"vs code": Visual Studio Code first, then VSCodium and Cursor (VS Code in their keywords or summary), then
 the catalog apps with only "code", then the packages.*
 
-**What `lordos` depends on since 0.8.7.** `lordos-hwdata`, the signed tested-hardware snapshot
+**What `murrayos` depends on since 0.8.7.** `murrayos-hwdata`, the signed tested-hardware snapshot
 ([UPDATES.md](UPDATES.md), "The tested-hardware snapshot"); `libfreerdp3-3`, `libfreerdp-client3-3` and `libwinpr3-3` for
 Remote Desk; `rclone`, `fuse3` and `openssh-client` for Connect to Server; `openssl`. An update brings them in.
-Since 0.8.8.5 `lordos-rclone` (rclone's official release binary v1.75.2, unmodified, at `/usr/lib/lordos/rclone/rclone`; `tools/iso/mkdeb-rclone.sh`
+Since 0.8.8.5 `murrayos-rclone` (rclone's official release binary v1.75.2, unmodified, at `/usr/lib/murrayos/rclone/rclone`; `tools/iso/mkdeb-rclone.sh`
 checks the release's signed `SHA256SUMS` against rclone's pinned release key and the zip's hash, one package per architecture,
-published in LordOS's own apt repository with each release since rclone has none) replaces Debian's `rclone` as the dependency: Cloud needs a newer rclone than Debian 13's 1.60, and
+published in MurrayOS's own apt repository with each release since rclone has none) replaces Debian's `rclone` as the dependency: Cloud needs a newer rclone than Debian 13's 1.60, and
 Connect to Server runs the same binary (Debian's only if ours is missing). Debian's `rclone` stays installed on an upgrade; nothing runs it.
 
 ## Suggested for your computer
 
 Store → **For this computer** (until 0.8.5 the top of Discover) shows **Suggested for your computer**: Debian packages for the hardware
-LordOS finds, each card saying why it appears, what it installs and, for software that isn't free,
+MurrayOS finds, each card saying why it appears, what it installs and, for software that isn't free,
 that it isn't (with an orange label; such cards never have a highlighted button, and the plan
 repeats the notice). **Install** shows the usual plan and runs `pkg-install` through the admin
 helper; **Don't suggest again** stores the card's id in `settings.json` (`suggestions.dismissed`).
@@ -481,14 +481,14 @@ needs `contrib` as well as `non-free`), is never offered as installable.
 
 | Detected | How | Suggests | Notes |
 |---|---|---|---|
-| VMware virtual machine | DMI `sys_vendor` "VMware, Inc." or a PCI device of vendor `15ad` | `open-vm-tools` | Preinstalled since 0.8.1, so it normally shows as installed. `open-vm-tools-desktop` is not suggested: LordOS doesn't start its `vmware-user` agent (no XDG autostart), and only part of its clipboard works through Xwayland (`WAYLAND.md`, "VMware Tools"); resize was not tested |
-| QEMU/KVM guest with a guest agent channel | a virtio port named `org.qemu.guest_agent.0` (only present when the host enabled the agent) | `qemu-guest-agent` | Clean shutdown from the host, frozen disks for backups, the guest's address. Preinstalled in the live ISO from the next image build (0.8.9.5 had no new images; then a LordOS machine in Machines has its agent from the first boot, `ISO.md`), so it normally shows as installed there |
+| VMware virtual machine | DMI `sys_vendor` "VMware, Inc." or a PCI device of vendor `15ad` | `open-vm-tools` | Preinstalled since 0.8.1, so it normally shows as installed. `open-vm-tools-desktop` is not suggested: MurrayOS doesn't start its `vmware-user` agent (no XDG autostart), and only part of its clipboard works through Xwayland (`WAYLAND.md`, "VMware Tools"); resize was not tested |
+| QEMU/KVM guest with a guest agent channel | a virtio port named `org.qemu.guest_agent.0` (only present when the host enabled the agent) | `qemu-guest-agent` | Clean shutdown from the host, frozen disks for backups, the guest's address. Preinstalled in the live ISO from the next image build (0.8.9.5 had no new images; then a MurrayOS machine in Machines has its agent from the first boot, `ISO.md`), so it normally shows as installed there |
 | VirtualBox virtual machine | DMI product "VirtualBox" or PCI `80ee:cafe` | `virtualbox-guest-utils` | **Not in Debian 13** (main, contrib or backports): the card explains that, and that the kernel already has the guest drivers (display with VMSVGA, shared folders) |
-| NVIDIA graphics card (x86_64) | PCI vendor `10de`, class `0300`/`0302`/`0380` | `linux-headers-amd64`, `nvidia-driver`, `firmware-misc-nonfree` | **non-free**. The card says the free `nouveau` driver is in use and stays the default; what changes: DKMS builds the module for each kernel, Secure Boot needs its key enrolled at the next restart, cards older than about 2014 need the free driver, and the LordOS desktop hasn't been tested with this driver yet. `nvidia-driver` also depends on packages in `contrib` (`nvidia-installer-cleanup`): without both components in the sources the card explains that instead (the LordOS ISO enables both) |
+| NVIDIA graphics card (x86_64) | PCI vendor `10de`, class `0300`/`0302`/`0380` | `linux-headers-amd64`, `nvidia-driver`, `firmware-misc-nonfree` | **non-free**. The card says the free `nouveau` driver is in use and stays the default; what changes: DKMS builds the module for each kernel, Secure Boot needs its key enrolled at the next restart, cards older than about 2014 need the free driver, and the MurrayOS desktop hasn't been tested with this driver yet. `nvidia-driver` also depends on packages in `contrib` (`nvidia-installer-cleanup`): without both components in the sources the card explains that instead (the MurrayOS ISO enables both) |
 | USB printer | an interface of class `07`, by USB vendor ID: HP `03f0` → `hplip`, Epson `04b8` → `printer-driver-escpr`, Brother `04f9` → `printer-driver-brlaser`, Samsung `04e8` → `printer-driver-splix`, Canon `04a9` → `printer-driver-gutenprint` | the vendor's Debian driver | Vendors not in the table get nothing: most printers work driverless with CUPS |
 | USB printer with IPP over USB | interface `07/01/04` | `ipp-usb` | Driverless printing and scanning: the device shows up like a network printer |
 | USB scanner | udev's `libsane_matched=yes` for the device (`/run/udev/data/c189:N`; needs libsane's udev rules installed), by vendor: HP → `libsane-hpaio` | the vendor's SANE backend | Other vendors' backends are already in `libsane1` |
-| Raspberry Pi 5 (and 500, CM5) | device tree `compatible` | `rpi-eeprom`, `raspi-utils`, `gpiod` (those that exist) | `rpi-eeprom` and `raspi-utils` come from the Raspberry Pi archive the LordOS image configures, and since 0.8.4.1 also from the LordOS repository (`UPDATES.md`, "Raspberry Pi firmware packages"); `gpiod` from Debian |
+| Raspberry Pi 5 (and 500, CM5) | device tree `compatible` | `rpi-eeprom`, `raspi-utils`, `gpiod` (those that exist) | `rpi-eeprom` and `raspi-utils` come from the Raspberry Pi archive the MurrayOS image configures, and since 0.8.4.1 also from the MurrayOS repository (`UPDATES.md`, "Raspberry Pi firmware packages"); `gpiod` from Debian |
 | A device that asked for missing firmware | the firmware loader's "Direct firmware load for X failed" / "firmware: failed to load X" lines in the kernel log, minus files present now | the package that ships X (`iwlwifi-*`, `intel/ibt-*` → `firmware-iwlwifi`; `rtl_bt/`, `rtw88/`, `rtw89/`, `rtlwifi/`, `rtl_nic/` → `firmware-realtek`; `ath*k/`, `ar3k/`, `qca/`, `htc_*` → `firmware-atheros`; `brcm/brcmfmac*` → `firmware-brcm80211`; `brcm/BCM*` → `bluez-firmware`; `mediatek/`, `mt76*` → `firmware-mediatek`; `mrvl/`, `libertas/` → `firmware-libertas`; `amdgpu/`, `radeon/` → `firmware-amd-graphics`; `i915/`, `xe/` → `firmware-intel-graphics`; `nvidia/` → `firmware-nvidia-graphics`) | **non-free-firmware**, one card per package (Wi-Fi, Bluetooth, network adapter, graphics). The prefixes were checked against trixie's `non-free-firmware` Contents. If the package is installed and a file is still missing, nothing is offered. Files no prefix matches (e.g. `regulatory.db`, which a VM without Wi-Fi also asks for) get no card |
 
 Cards are ordered: installable, then explained (not available), then installed.
@@ -504,7 +504,7 @@ udev's database entry of each USB device (only the `libsane_matched` flag) and `
 are reduced to hex IDs and printable ASCII before they reach JS. Nothing runs, nothing is written,
 nothing goes over the network.
 
-The kernel log is readable by the session only with `kernel.dmesg_restrict=0` (as on the LordOS
+The kernel log is readable by the session only with `kernel.dmesg_restrict=0` (as on the MurrayOS
 Raspberry Pi kernel). With Debian's default (`1`) the Store asks the admin helper's fixed action
 **`hw-firmware-missing`**: no arguments, any user, read-only; it reads `/dev/kmsg` as root and returns
 only `LOG fw <file> <driver>` lines whose file name passes `hwscan_fw_name_valid()` (`[A-Za-z0-9._+,/-]`,
@@ -542,7 +542,7 @@ prints the facts of the machine it runs on.
   engine gives one card, `rpi5Tools`, as installed (the Store itself wasn't run on the board).
 
 **Needs real hardware:** an NVIDIA card (the driver install, DKMS, Secure Boot enrollment and the
-LordOS desktop on it), a USB printer and scanner of each vendor in the table, Wi-Fi and Bluetooth
+MurrayOS desktop on it), a USB printer and scanner of each vendor in the table, Wi-Fi and Bluetooth
 adapters without firmware (that the miss is logged as expected and the device works after the
 install), and VMware and VirtualBox guests.
 
@@ -573,7 +573,7 @@ lord.pkg.apps({ category, type = 'desktop-application', limit = 100, offset = 0,
 lord.pkg.categories()           // { AudioVideo: 210, Development: 180, … } (desktop apps)
 lord.pkg.icon(name)             // path of the 64×64 PNG or null
 lord.pkg.releaseNotes(name, version)   // Markdown release notes a source published for that version, or null
-lord.pkg.featured()             // (0.8.5) the Store's banner from the signed LordOS repository, or null
+lord.pkg.featured()             // (0.8.5) the Store's banner from the signed MurrayOS repository, or null
 lord.pkg.rebootRequired()       // null, or the packages that asked for a restart (/run/reboot-required.pkgs)
 lord.pkg.multiarch()            // (0.8.8.9) { native, supported (amd64), i386 (enabled in dpkg's list) }; read-only
 lord.pkg.ownerOfApp(desktopId)  // (0.8.8.8) { name, essential } | null: the installed package whose files include
@@ -630,7 +630,7 @@ await admin.run('pkg-install', 'featherpad', (line) => …)    // line: "progres
 - **Orphans.** Marking starts from the roots: what was installed manually, what is essential and
   what is being installed now. `Pre-Depends`, `Depends` and `Recommends` are followed, because apt
   also counts recommended packages, and so are all present alternatives or providers. Whatever in
-  `auto` is left unmarked is removed. Only dependencies LordOS installed are touched: what apt
+  `auto` is left unmarked is removed. Only dependencies MurrayOS installed are touched: what apt
   installed as automatic is not included.
 - **Neighbors.** When something is upgraded or removed, it rechecks what depended on it.
   Installed packages left without what they need are first upgraded, and if that isn't possible
@@ -641,19 +641,19 @@ await admin.run('pkg-install', 'featherpad', (line) => …)    // line: "progres
 - **Breaks inside one run (0.8.8.9).** dpkg unpacks a run's archives in the order given and checks each
   `Breaks` and `Conflicts` when it unpacks, against what is installed at that moment; `Depends` wait for the
   configure step, after every unpack. So inside a batch, a package whose installed version another one in the
-  batch breaks is unpacked first, even when it depends on that one. `lordos` has
-  `Breaks: lordos-web (<< its version)` and `lordos-web` has `Depends: lordos (= its version)`
-  (`tools/iso/mkdeb.sh`, `mkdeb-web.sh`): dependency order alone put `lordos` first, and dpkg refused it
-  ("installing lordos would break lordos-web, and deconfiguration is not permitted"), leaving `lordos-web`
-  unpacked and unconfigured. Updating `lordos` alone brings `lordos-web` (the conflict rule above), and Update all
-  does the same. With no newer `lordos-web` published, updating `lordos` asks to remove `lordos-web` and Update all
-  holds `lordos` back: never a half-configured `lordos-web`.
+  batch breaks is unpacked first, even when it depends on that one. `murrayos` has
+  `Breaks: murrayos-web (<< its version)` and `murrayos-web` has `Depends: murrayos (= its version)`
+  (`tools/iso/mkdeb.sh`, `mkdeb-web.sh`): dependency order alone put `murrayos` first, and dpkg refused it
+  ("installing murrayos would break murrayos-web, and deconfiguration is not permitted"), leaving `murrayos-web`
+  unpacked and unconfigured. Updating `murrayos` alone brings `murrayos-web` (the conflict rule above), and Update all
+  does the same. With no newer `murrayos-web` published, updating `murrayos` asks to remove `murrayos-web` and Update all
+  holds `murrayos` back: never a half-configured `murrayos-web`.
   The batches also pass `--auto-deconfigure`, as apt does: a cycle, or a package broken by one in an earlier
   batch, is deconfigured and configured again with its new version. A local `.deb` installs without it, so
-  `lordos` from a file over an older `lordos-web` is refused with nothing changed.
-  By hand: `sudo dpkg -i lordos-web_V.deb lordos_V.deb` (lordos-web first) or
-  `sudo dpkg --auto-deconfigure -i lordos_V.deb lordos-web_V.deb`; `dpkg -i lordos_V.deb` alone over an older
-  `lordos-web` is refused before anything changes. Tested in `pkg-test` and `tests/pkg_breaks_dpkg_test.sh`
+  `murrayos` from a file over an older `murrayos-web` is refused with nothing changed.
+  By hand: `sudo dpkg -i murrayos-web_V.deb murrayos_V.deb` (murrayos-web first) or
+  `sudo dpkg --auto-deconfigure -i murrayos_V.deb murrayos-web_V.deb`; `dpkg -i murrayos_V.deb` alone over an older
+  `murrayos-web` is refused before anything changes. Tested in `pkg-test` and `tests/pkg_breaks_dpkg_test.sh`
   (two dummy packages with the build scripts' relationships, against the real dpkg in a throwaway
   `dpkg --root`).
 
@@ -665,7 +665,7 @@ build/pkg-test                         # unit tests: versions, deb822, SHA, RSA,
                                        # index and resolver over a toy repository, dpkg_owner over a
                                        # fake /var/lib/dpkg/info (exact matches, architectures, cache)
 build/pkg-test pgp /usr/share/keyrings/debian-archive-keyring.gpg InRelease
-build/pkg-test plan /var/lib/lordos/pkg /var/lib/dpkg/status gimp     # the plan, without installing
+build/pkg-test plan /var/lib/murrayos/pkg /var/lib/dpkg/status gimp     # the plan, without installing
 sudo build/pkg-test run pkg-update     # the real actions, without lord-server
 sudo build/pkg-test run pkg-install "cowsay sl"
 ```
@@ -684,7 +684,7 @@ sudo build/pkg-test run pkg-install "cowsay sl"
   | First time | 11 indexes, 29 MB | 4.9 s | 122 MB, in the child process that lives as long as the action |
   | No changes in the lists (304 responses) | nothing | 0.12 s | 3 MB |
 
-  Result: 74,362 packages and 2,100 icons. On disk, `/var/lib/lordos/pkg` takes 98 MB:
+  Result: 74,362 packages and 2,100 icons. On disk, `/var/lib/murrayos/pkg` takes 98 MB:
   60 MB of index and 29 MB of compressed lists.
 - **Plans against `apt-get -s install --no-install-recommends`:**
 
@@ -819,14 +819,14 @@ Steam's client is 32-bit, so the engine installs i386 packages next to the amd64
   `mesa-vulkan-drivers:i386`, `libasound2-plugins:i386` and their i386 dependencies with the `mesa-vulkan-drivers` and
   `libvulkan1` pairs at one version and `libc6` untouched, Update All leaves an old Steam without them, and asking for
   the missing ones (the Store's Update) adds them with the amd64 driver moved up to the same version. Valve's real `InRelease` verifies with
-  `apt/keys/steam.asc`. **Tried on one LordOS system**, the maintainer's PC (Intel Core i9-10900, AMD Radeon RX 580, Vulkan through RADV, Mesa 25.0.7), with 0.8.8.9 test builds (2026-11-15): i386
+  `apt/keys/steam.asc`. **Tried on one MurrayOS system**, the maintainer's PC (Intel Core i9-10900, AMD Radeon RX 580, Vulkan through RADV, Mesa 25.0.7), with 0.8.8.9 test builds (2026-11-15): i386
   enabled from the Store, Steam installed from the Store, and Lost Ark, a Windows game, running through Proton. No
   other machine has run it, and Update All moving the pair and removing Steam have not been reported on it.
 
 ## HTTPS (0.8.5)
 
 The engine downloads `https://` sources over TLS and `http://` ones as before. The download child (nobody,
-in `lordos-net-store.scope`) resolves and connects the TCP socket itself; for `https://` it starts
+in `murrayos-net-store.scope`) resolves and connects the TCP socket itself; for `https://` it starts
 `lord-tls` (`server/src/tls/tlsproxy.c`, next to `lord-server`, root's) with the socket on fd 3 and a
 socketpair on fd 4. lord-tls loads the system's CA bundle, takes the helpers' sandbox (no sockets, no exec,
 no files), does a TLS 1.2+ handshake with SNI, checks the chain and the host name, answers `1` (or `0`,

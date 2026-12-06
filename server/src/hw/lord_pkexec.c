@@ -1,9 +1,9 @@
-/* lord_pkexec.c — /usr/bin/pkexec on LordOS (a link; the real one is /usr/bin/pkexec.distrib, by
+/* lord_pkexec.c — /usr/bin/pkexec on MurrayOS (a link; the real one is /usr/bin/pkexec.distrib, by
  * dpkg-divert). It has no privilege and sees no secret: it asks the session's agent to answer for the
  * process that called it (hw/pkagent.c says why) and becomes the real pkexec, same pid, arguments and
  * environment. If anything fails it still does, and pkexec reports what it always did. From a terminal
  * it asks nothing, as pkexec's own text prompt works there, unless that prompt was turned off with
- * --disable-internal-agent: then LordOS's prompt answers, or nothing would (issue #293; pkexecargs.h). */
+ * --disable-internal-agent: then MurrayOS's prompt answers, or nothing would (issue #293; pkexecargs.h). */
 #include "pkclient.h"
 #include "pkexecargs.h"
 

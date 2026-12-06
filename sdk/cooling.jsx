@@ -16,7 +16,7 @@
 // while the fan turns and the window is visible, at 20 frames per second, and never with
 // Appearance → Reduce motion.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, addListener } from '@lordos/runtime';
+import { View, Text, addListener } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { settings } from './settings.js';
 import { useTheme } from './theme.js';

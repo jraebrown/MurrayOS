@@ -1,12 +1,12 @@
 # NOTICE: sources and provenance
 
-The LordOS GVT-g GOP driver (`firmware/gvt-gop`) was written for LordOS in November 2026 and is licensed under
+The MurrayOS GVT-g GOP driver (`firmware/gvt-gop`) was written for MurrayOS in November 2026 and is licensed under
 the MIT license in the repository's `LICENSE` ("Copyright (c) 2026 iPERFEX and the LordOS contributors").
 
 ## Clean-room rule
 
 It was written without looking at i915ovmfPkg or any of its forks (patmagauran/i915ovmfPkg, i915-ovmf and
-others). Those projects carry no license, so their code cannot be used or adapted. The earlier LordOS test that
+others). Those projects carry no license, so their code cannot be used or adapted. The earlier MurrayOS test that
 ran an i915ovmfPkg build contributed only its measurements (what worked, which QEMU options it needed, frame
 rates), never code.
 

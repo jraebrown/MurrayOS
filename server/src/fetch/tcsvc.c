@@ -38,7 +38,7 @@ typedef struct {
 static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
 static int inited, busy, want_catalog, checking;
 static uint8_t key[32];
-static char lordos_ver[48], fetch_bin[PATH_MAX], home_dir[PATH_MAX];
+static char murrayos_ver[48], fetch_bin[PATH_MAX], home_dir[PATH_MAX];
 static TcCatalog *cat;                      /* the verified catalog in use, or NULL */
 static char *cat_text;
 static size_t cat_n;
@@ -63,10 +63,10 @@ static void hexsha(const uint8_t *data, size_t n, char out[65]) {
     hex_encode(d, 32, out);
 }
 
-/* ---- the folder: ~/.local, ~/.local/share, ~/.local/share/lordos, …/themes-catalog[/shots], each ours, no link ---- */
+/* ---- the folder: ~/.local, ~/.local/share, ~/.local/share/murrayos, …/themes-catalog[/shots], each ours, no link ---- */
 
 static int cache_dir(char *out, size_t n, int make, int shots_too) {
-    static const char *const parts[] = { ".local", ".local/share", ".local/share/lordos", TCS_DIR, TCS_DIR "/shots" };
+    static const char *const parts[] = { ".local", ".local/share", ".local/share/murrayos", TCS_DIR, TCS_DIR "/shots" };
     size_t count = shots_too ? 5 : 4;
     for (size_t i = 0; i < count; i++) {
         if (snprintf(out, n, "%s/%s", home_dir, parts[i]) >= (int)n) return -1;
@@ -154,7 +154,7 @@ static void load_cache(void) {
     free(sig);
 }
 
-int tcs_init(const char *bindir, const char *home, const uint8_t k[32], const char *lordos) {
+int tcs_init(const char *bindir, const char *home, const uint8_t k[32], const char *murrayos) {
     pthread_mutex_lock(&mu);
     int rc = 0;
     if (!inited) {
@@ -162,7 +162,7 @@ int tcs_init(const char *bindir, const char *home, const uint8_t k[32], const ch
             snprintf(home_dir, sizeof home_dir, "%s", home) >= (int)sizeof home_dir) rc = -1;
         else {
             memcpy(key, k, 32);
-            snprintf(lordos_ver, sizeof lordos_ver, "%s", lordos ? lordos : "");
+            snprintf(murrayos_ver, sizeof murrayos_ver, "%s", murrayos ? murrayos : "");
             load_cache();
             inited = 1;
         }
@@ -538,7 +538,7 @@ void tcs_status(TcsStatus *s) {
 
 char *tcs_clean(void) {
     pthread_mutex_lock(&mu);
-    char *r = cat ? tc_clean_json(cat_text, cat_n, cat, clock_fn(), lordos_ver) : NULL;
+    char *r = cat ? tc_clean_json(cat_text, cat_n, cat, clock_fn(), murrayos_ver) : NULL;
     pthread_mutex_unlock(&mu);
     return r;
 }
@@ -613,7 +613,7 @@ int tcs_zip_start(const char *id, char *err, size_t errlen) {
     if (!t) snprintf(err, errlen, "unknown");
     else if (t->official || !t->zip.have) snprintf(err, errlen, "official");
     else if (tc_revoked(cat, id, t->zip.sha256)) snprintf(err, errlen, "revoked");
-    else if (lordos_ver[0] && tc_version_cmp(t->min_lordos, lordos_ver) > 0) snprintf(err, errlen, "newer");
+    else if (murrayos_ver[0] && tc_version_cmp(t->min_murrayos, murrayos_ver) > 0) snprintf(err, errlen, "newer");
     else {
         for (int i = 0; i < TCS_ZIPS && !job; i++) if (!zips[i].used) job = i + 1;
         if (!job) snprintf(err, errlen, "busy");

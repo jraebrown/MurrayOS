@@ -4,8 +4,8 @@
 // t and Space were lost in Flow), and with nothing typed it lists the recent files. Screenshots' selection that kept c, t
 // and Space after its overlays were closed is tests/screenshots_overlay_close_scene.mjs. Prints "ok <name>" or "FAIL <name> <detail>".
 const React = (await import('react')).default;
-const rt = await import('@lordos/runtime');
-const sdk = await import('@lordos/sdk');
+const rt = await import('@murrayos/runtime');
+const sdk = await import('@murrayos/sdk');
 const { SpotlightPanel } = await import('../../sdk/spotlight.js');
 const { Layer } = await import('../../sdk/layers.js');
 const theme = globalThis.__themeUnderTest;
@@ -35,7 +35,7 @@ const NOW = Date.now();
 lord.fs = { home: () => '/home/qa', search: () => [], listAsync: async () => [], list: () => [], read: () => '',
   recent: () => [{ name: 'documento-qa.odt', path: '/home/qa/Descargas/documento-qa.odt', mtime: NOW - 60000 },
     { name: 'informe.txt', path: '/home/qa/informe.txt', mtime: NOW - 3600000 }] };
-const D = { id: 1, name: 'LordOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
+const D = { id: 1, name: 'MurrayOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
 lord.screen.displays = [D]; lord.screen.width = 1920; lord.screen.height = 1080; globalThis.__lordScreen();
 sdk.settings.set({ welcomeShown: true });
 // the shim keeps the theme's element only: the search panel goes in its layer as startShell's LocaleRoot puts it

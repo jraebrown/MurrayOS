@@ -1,7 +1,7 @@
 // ForwardsPanel.jsx — the tab's port forwards (forwards.js): each "server port → 127.0.0.1:port" with its state, Open
 // (in the browser), Copy and Close, and a row to add one for this connection only. Opened from the badge on the tab or
 // the footer; a click outside closes it. A fixed local port that is taken says so and offers a free one (fwdports.js).
-import { View, Text, TextInput, Button, useStore, clipboard, openUrl, t as tr } from '@lordos/sdk';
+import { View, Text, TextInput, Button, useStore, clipboard, openUrl, t as tr } from '@murrayos/sdk';
 import { useState } from 'react';
 import { patchWin, leaves } from './state.js';
 import { forwards, forwardsOf, forwardLabel, localUrl, addForward, closeForward, useFreePort } from './forwards.js';

@@ -1,4 +1,4 @@
-/* net.h — LordOS's own networking and VPN (see docs/NETWORK.md).
+/* net.h — MurrayOS's own networking and VPN (see docs/NETWORK.md).
  *
  * Two sides:
  *  - lord-server (no root): reads the state with rtnetlink (interfaces, addresses, routes,
@@ -23,7 +23,7 @@ void net_dispatch(void (*fn)(const char *what));
 char *net_interfaces_json(void);
 char *net_routes_json(void);
 char *net_dns_json(void);
-char *net_vpn_list_json(void);          /* public metadata from /etc/lordos/net/vpn */
+char *net_vpn_list_json(void);          /* public metadata from /etc/murrayos/net/vpn */
 char *net_wifi_known_json(void);
 /* [{type, available, optional, package, insecure}] of the VPN types */
 char *net_vpn_types_json(void);

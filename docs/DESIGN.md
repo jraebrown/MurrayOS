@@ -1,6 +1,6 @@
-# Design guide for LordOS apps
+# Design guide for MurrayOS apps
 
-LordOS apps follow our design guide, modeled on widely used desktop human-interface conventions: generous whitespace, a small type scale,
+MurrayOS apps follow our design guide, modeled on widely used desktop human-interface conventions: generous whitespace, a small type scale,
 consistent control heights and one accent-colored action per view. This guide is the reference
 for every polish pass, so all apps share the same spacing, type and controls. The shared building
 blocks are in `sdk/controls.jsx` and `sdk/components.jsx`, and the tokens below are exported from
@@ -104,7 +104,7 @@ in a `Text` for this.
   For an outcome worth a little warmth (an error or an unavailable service, "everything is up to
   date") pass `mascot` instead of the icon: `mascot="confused"`, `"celebrate"`, `"shield"` or
   `"wave"` draws the 3D Lumo at 112 px (`sdk/mascot.js` picks the 128 or 256 px render for the
-  display scale; docs/LORDOS-BRAND.md). Not in "nothing selected" panes, and never more than one Lumo
+  display scale; docs/MURRAYOS-BRAND.md). Not in "nothing selected" panes, and never more than one Lumo
   per view; under 48 px use the avatar, not a pose.
 - **Dialogs and sheets:** 20 px padding, title 15/600, body 13 with `lineHeight: 1.4`, buttons at
   the end of the last row with 12 px above them. The default action is `primary`.
@@ -195,7 +195,7 @@ when the user switches.
 
 The second full appearance (0.8.3), for people used to a taskbar layout. Same apps, same SDK; only
 the frame, the shell and the tokens above change. Our own design: drawn icons (`themes/classic/glyphs.jsx`),
-Inter, the LordOS wallpapers and LordOS names, no assets or names from any other system.
+Inter, the MurrayOS wallpapers and MurrayOS names, no assets or names from any other system.
 
 | | |
 |---|---|
@@ -236,7 +236,7 @@ Inter, the LordOS wallpapers and LordOS names, no assets or names from any other
 - **Quick settings tiles:** 48 px high, accent fill when on, a chevron segment that opens the
   matching Settings page. The glyphs (moon, sun, contrast, layers, Bluetooth, signal bars) are the SDK's
   (`sdk/quickglyphs.jsx`), shared with Flow's Control Center (issue #114). A brightness row appears above the
-  volume when LordOS can set a backlight.
+  volume when MurrayOS can set a backlight.
 - **Shortcuts:** Super alone opens the start menu; Super+arrows snap the window in front; Super+Tab
   is the Overview; Super+A quick settings; Super+N notifications; Alt+F4 closes the window in front.
 
@@ -362,7 +362,7 @@ popover's focus through the runtime).
 Check every pass on the VM with:
 
 - **light and dark** mode;
-- **RTL** (Arabic test pack `docs/packs/lordos-lang-ar.json`). The engine mirrors rows. Content
+- **RTL** (Arabic test pack `docs/packs/murrayos-lang-ar.json`). The engine mirrors rows. Content
   that is itself left to right keeps `direction: 'ltr'` (calculator keypad, code, sliders, page
   geometry), and user text follows its own direction with `textDirection(text)` (a Spanish note in
   an Arabic UI still reads left to right);

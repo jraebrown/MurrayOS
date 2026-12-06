@@ -25,7 +25,7 @@ int testhooks_start(const TestHooks *h) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     struct stat st;
     if (!h || !rt || !*rt || lstat(rt, &st) || !S_ISDIR(st.st_mode) || st.st_uid != getuid()) return -1;
-    if ((size_t)snprintf(sock_path, sizeof sock_path, "%s/lordos-test-hooks.sock", rt) >= sizeof sock_path) return -1;
+    if ((size_t)snprintf(sock_path, sizeof sock_path, "%s/murrayos-test-hooks.sock", rt) >= sizeof sock_path) return -1;
     host = *h;
     lfd = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
     if (lfd < 0) return -1;

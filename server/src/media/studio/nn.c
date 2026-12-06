@@ -1,4 +1,4 @@
-/* nn.c — LordOS Studio's inference (see nn.h and docs/CAMERA-STUDIO-PLAN.md 4.2).
+/* nn.c — MurrayOS Studio's inference (see nn.h and docs/CAMERA-STUDIO-PLAN.md 4.2).
  *
  * Loading: the file is checked field by field (nn.h's limits), every operator's shapes are recomputed from its inputs
  * and must equal the shapes the file declares, weights are widened to float32 and repacked for the kernels, and the

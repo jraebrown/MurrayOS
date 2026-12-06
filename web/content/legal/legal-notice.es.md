@@ -1,8 +1,8 @@
 ## Quién administra este sitio
 
-lordos.org es el sitio de **LordOS**, una distribución GNU/Linux libre basada en Debian, con un entorno de escritorio propio.
+lordos.org es el sitio de **MurrayOS**, una distribución GNU/Linux libre basada en Debian, con un entorno de escritorio propio.
 
-- **Proyecto:** LordOS, del grupo iPERFEX
+- **Proyecto:** MurrayOS, del grupo iPERFEX
 - **Autores:** Pablo Miranda y Federico Pereira
 - **Responsable:** iPERFEX (Pablo Miranda y Federico Pereira)
 - **País:** Argentina
@@ -19,7 +19,7 @@ Escribimos el contenido de este sitio con cuidado, pero no podemos garantizar qu
 
 ## Derechos de autor
 
-Los textos, las imágenes y el código de este sitio son parte del proyecto LordOS y, salvo que se indique otra cosa, se publican bajo la [licencia MIT](https://github.com/lordbasex/LordOS/blob/main/LICENSE). El nombre LordOS, el logo de la corona y Lumo están cubiertos por la [Política de marca](/legal/trademark/).
+Los textos, las imágenes y el código de este sitio son parte del proyecto MurrayOS y, salvo que se indique otra cosa, se publican bajo la [licencia MIT](https://github.com/jraebrown/MurrayOS/blob/main/LICENSE). El nombre MurrayOS, el logo de la corona y Lumo están cubiertos por la [Política de marca](/legal/trademark/).
 
 ## Otras páginas legales
 

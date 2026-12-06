@@ -12,7 +12,7 @@
 #   1. restored-hidden: session restore launches the app and its window goes to desktop 2 while desktop 1 shows;
 #   2. relaunch-shows: launching it again (sdk launchApp, the launcher's and the Dock's path) activates that window:
 #      desktop 2 comes into view and the window has the keyboard;
-#   3. unlaunched-attention: the same handoff with no launch by the person (run from here, no LordOS token) only asks for
+#   3. unlaunched-attention: the same handoff with no launch by the person (run from here, no MurrayOS token) only asks for
 #      attention: the desktop in view stays;
 #   4. windowless-maps: a copy that closed its last window and keeps running maps a new one when launched again, and it
 #      is in front.
@@ -34,9 +34,9 @@ run_theme() {
     echo "== $th"
     D=$(mktemp -d "${TMPDIR:-/tmp}/lho.XXXXXX") || exit 1
     chmod 700 "$D"
-    mkdir -p "$D/home/.config/lordos" "$D/home/.local/share/applications"
+    mkdir -p "$D/home/.config/murrayos" "$D/home/.local/share/applications"
     printf '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true, "desktopCount": 2, "sessionRestore": "always",\n "sessionSaved": {"clean": true, "active": 0, "windows": [{"id": "desktop:handoff-test", "f": {"x": 60, "y": 60, "w": 400, "h": 300}, "desk": 1}]}}\n' \
-        >"$D/home/.config/lordos/settings.json"
+        >"$D/home/.config/murrayos/settings.json"
     for id in handoff-test handoff-bg; do
         extra=''
         [ $id = handoff-bg ] && extra=' --windowless'
@@ -45,7 +45,7 @@ run_theme() {
     cp "$THEME" "$D/theme.js"
     cat >>"$D/theme.js" <<'EOF'
 ;(() => {
-  const sdk = () => globalThis.__lordos.require('@lordos/sdk');
+  const sdk = () => globalThis.__murrayos.require('@murrayos/sdk');
   const say = (ok, what, detail) => console.log(`HANDOFF ${ok ? 'ok' : 'FAIL'} ${what}${ok ? '' : ': ' + detail}`);
   const desk = (w) => sdk().desktopList.get().indexOf(w.desktop);
   const shown = () => sdk().desktopList.get().indexOf(sdk().activeDesktop.get());
@@ -108,24 +108,24 @@ run_theme() {
   later(500, restored);
 })();
 EOF
-    env -u WAYLAND_DISPLAY -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS -u XDG_ACTIVATION_TOKEN \
+    env -u WAYLAND_DISPLAY -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS -u XDG_ACTIVATION_TOKEN \
         XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 ${HANDOFF_DEBUG:+LORD_WL_DEBUG=1} LANG=en_US.UTF-8 \
         ./build/lord-server --headless 1280x800 --theme "$D/theme.js" --timeout 90 >"$D/server.log" 2>&1 &
     P=$!
-    L="$D/home/.cache/lordos/shell.log"
+    L="$D/home/.cache/murrayos/shell.log"
     i=0 handed=0
     while [ $i -lt 400 ]; do
         sleep 0.25
         i=$((i + 1))
         if [ $handed = 0 ] && grep -q 'HANDOFF ready-unlaunched' "$L" 2>/dev/null; then
-            # a handoff nobody asked LordOS for: no launch, no token
+            # a handoff nobody asked MurrayOS for: no launch, no token
             XDG_RUNTIME_DIR="$D" ./build/handoff-client handoff-test >/dev/null
             handed=1
         fi
         grep -q 'HANDOFF done' "$L" 2>/dev/null && break
         kill -0 $P 2>/dev/null || break
     done
-    [ -n "$HANDOFF_DEBUG" ] && { tail -40 "$D/home/.cache/lordos/compositor.log"; cat "$D/home/.cache/lordos/apps/"*.log 2>/dev/null; }
+    [ -n "$HANDOFF_DEBUG" ] && { tail -40 "$D/home/.cache/murrayos/compositor.log"; cat "$D/home/.cache/murrayos/apps/"*.log 2>/dev/null; }
     grep -h 'HANDOFF ok\|HANDOFF FAIL' "$L" 2>/dev/null | sed 's/.*HANDOFF /  /'
     n_ok=$(grep -c 'HANDOFF ok' "$L" 2>/dev/null)
     n_bad=$(grep -c 'HANDOFF FAIL' "$L" 2>/dev/null)

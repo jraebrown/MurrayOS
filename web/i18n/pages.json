@@ -22,7 +22,7 @@
     "connections": "Connections",
     "anchorLabel": "Link to this section",
     "paper": {
-      "metaDescription": "How LordOS works inside: the paper behind the free GNU/Linux distribution based on Debian with its own desktop environment, display server and Wayland compositor.",
+      "metaDescription": "How MurrayOS works inside: the paper behind the free GNU/Linux distribution based on Debian with its own desktop environment, display server and Wayland compositor.",
       "toc": "Contents",
       "pdf": "Download PDF",
       "version": "Version",
@@ -38,18 +38,18 @@
       "nav": "Legal",
       "updated": "Last updated",
       "indexTitle": "Legal and trust",
-      "indexLead": "The terms, policies and notices for lordos.org and LordOS, and how we handle security and trust.",
+      "indexLead": "The terms, policies and notices for lordos.org and MurrayOS, and how we handle security and trust.",
       "groups": {
         "legal": "Legal",
         "trust": "Trust & security"
       },
       "all": "All legal pages",
       "moved": "This page has moved to",
-      "metaIndex": "Terms, privacy, licenses, trademark, security and trust policies for LordOS and lordos.org."
+      "metaIndex": "Terms, privacy, licenses, trademark, security and trust policies for MurrayOS and lordos.org."
     },
     "faq": {
       "title": "Frequently asked questions",
-      "lead": "Short answers about LordOS, downloads, hardware, privacy and the project.",
+      "lead": "Short answers about MurrayOS, downloads, hardware, privacy and the project.",
       "search": "Search the questions",
       "categories": "Categories",
       "empty": "No question matches your search.",
@@ -58,11 +58,11 @@
     "navFaq": "FAQ",
     "theme": "Theme",
     "about": {
-      "metaTitle": "About · Made by iPERFEX · LordOS",
-      "metaDescription": "LordOS is created and maintained by iPERFEX, a technology company from Argentina led by Pablo Miranda and Federico Pereira.",
+      "metaTitle": "About · Made by iPERFEX · MurrayOS",
+      "metaDescription": "MurrayOS is created and maintained by iPERFEX, a technology company from Argentina led by Pablo Miranda and Federico Pereira.",
       "kicker": "About",
       "title": "Made by iPERFEX",
-      "lead": "LordOS is created and maintained by iPERFEX, a technology company from Argentina, led by Pablo Miranda and Federico Pereira.",
+      "lead": "MurrayOS is created and maintained by iPERFEX, a technology company from Argentina, led by Pablo Miranda and Federico Pereira.",
       "site": "Visit iperfex.com",
       "linkedin": "iPERFEX on LinkedIn",
       "creatorsTitle": "The creators",
@@ -71,32 +71,32 @@
       "photoOf": "Photo of {name}",
       "initialsOf": "Initials of {name}",
       "workTitle": "Work with iPERFEX",
-      "workLead": "The team that builds LordOS can help your organisation use it.",
+      "workLead": "The team that builds MurrayOS can help your organisation use it.",
       "work": [
         [
           "Sponsorship",
-          "Sponsor LordOS and help fund new features, hardware for testing and the release infrastructure."
+          "Sponsor MurrayOS and help fund new features, hardware for testing and the release infrastructure."
         ],
         [
           "Collaborations and partnerships",
-          "Work with us on joint projects, integrations or hardware partnerships around LordOS."
+          "Work with us on joint projects, integrations or hardware partnerships around MurrayOS."
         ],
         [
-          "Custom apps for LordOS",
-          "Native apps built on the LordOS interface engine, packaged as .lpk, and integrations with your systems."
+          "Custom apps for MurrayOS",
+          "Native apps built on the MurrayOS interface engine, packaged as .lpk, and integrations with your systems."
         ],
         [
           "Support for companies",
-          "Help with deployments, Raspberry Pi 5 fleets and custom LordOS images for your devices."
+          "Help with deployments, Raspberry Pi 5 fleets and custom MurrayOS images for your devices."
         ],
         [
           "Training",
-          "Training for teams that deploy, manage or build apps for LordOS."
+          "Training for teams that deploy, manage or build apps for MurrayOS."
         ]
       ],
       "contact": "Contact iPERFEX",
       "supportTitle": "Support the project",
-      "supportText": "LordOS is free software. You can help with a donation or by following the project.",
+      "supportText": "MurrayOS is free software. You can help with a donation or by following the project.",
       "donate": "Donate",
       "github": "Follow the project on GitHub"
     },
@@ -106,8 +106,8 @@
         "Boots in 16 s",
         "Signed releases · Ed25519"
       ],
-      "alt": "The LordOS desktop with Calendar, Files, Photos and Player open",
-      "carousel": "Screens of LordOS",
+      "alt": "The MurrayOS desktop with Calendar, Files, Photos and Player open",
+      "carousel": "Screens of MurrayOS",
       "pause": "Pause the slideshow",
       "play": "Play the slideshow",
       "choose": "Choose a screen",
@@ -118,7 +118,7 @@
     },
     "darkMode": "Dark mode",
     "copyright": "Copyright © 2026 {co} — All rights reserved.",
-    "mitLine": "LordOS is free software under the MIT license",
+    "mitLine": "MurrayOS is free software under the MIT license",
     "menu": "Menu",
     "closeMenu": "Close menu",
     "contact": "Contact",
@@ -126,14 +126,14 @@
     "hardware": {
       "kicker": "Hardware",
       "title": "Tested hardware",
-      "lead": "Computers, boards and graphics cards LordOS has run on, what worked on each and how fast it was, from reports people share with System Information and from the project's own reference machines. It holds the project's two reference machines and 14 accepted community reports.",
+      "lead": "Computers, boards and graphics cards MurrayOS has run on, what worked on each and how fast it was, from reports people share with System Information and from the project's own reference machines. It holds the project's two reference machines and 14 accepted community reports.",
       "compareText": "Every machine reported on GitHub, accepted here or not (27 physical machines so far: 16 with Intel graphics, 5 with AMD, 2 with NVIDIA), is compared in",
       "compareLink": "the hardware reports",
       "machinesTitle": "Machines",
       "gpusTitle": "Graphics cards and drivers",
       "problemsTitle": "Known problems",
       "shareTitle": "Add your computer",
-      "shareText": "Open System Information → Report → Share on GitHub. It saves a report with no serial numbers, addresses or names, and a page that opens GitHub's form; you attach the file and submit it with your own account. LordOS sends nothing by itself. To check a computer without installing, start the LordOS USB stick and choose Check this computer in the boot menu.",
+      "shareText": "Open System Information → Report → Share on GitHub. It saves a report with no serial numbers, addresses or names, and a page that opens GitHub's form; you attach the file and submit it with your own account. MurrayOS sends nothing by itself. To check a computer without installing, start the MurrayOS USB stick and choose Check this computer in the boot menu.",
       "shareLink": "The hardware report form on GitHub",
       "reference": "Reference machine",
       "live": "live session",
@@ -146,10 +146,10 @@
       "machine": "Machine",
       "stateHead": "State",
       "componentHead": "Component",
-      "versions": "LordOS versions",
+      "versions": "MurrayOS versions",
       "reportedIn": "Reported with",
       "fixedIn": "Fixed in",
-      "toolkits": { "title": "Linux toolkits (lordos-testbench --toolkits)", "fatal": { "timeout": "timed out", "crash": "crashed", "protocol-error": "protocol error", "connection-lost": "lost its connection", "egl": "EGL error", "vulkan": "Vulkan error", "platform-plugin": "no platform plugin", "no-result": "no result" } },
+      "toolkits": { "title": "Linux toolkits (murrayos-testbench --toolkits)", "fatal": { "timeout": "timed out", "crash": "crashed", "protocol-error": "protocol error", "connection-lost": "lost its connection", "egl": "EGL error", "vulkan": "Vulkan error", "platform-plugin": "no platform plugin", "no-result": "no result" } },
       "noProblems": "No problems reported yet.",
       "state": {
         "works": "Works",
@@ -214,43 +214,43 @@
       }
     },
     "language": {
-      "metaTitle": "Languages · LordOS",
-      "metaDescription": "The languages LordOS speaks, every one of them complete, how new ones are chosen, and how to request your language or help translate it.",
+      "metaTitle": "Languages · MurrayOS",
+      "metaDescription": "The languages MurrayOS speaks, every one of them complete, how new ones are chosen, and how to request your language or help translate it.",
       "kicker": "Languages",
-      "title": "LordOS speaks your language",
-      "welcome": "Welcome to the LordOS embassy. People from {countries} countries have already visited us, and we want LordOS to speak their language: from {next} it ships {count} languages, complete.",
-      "lead": "LordOS translates its whole interface, not just a few menus: every app, window and message, with the plurals, dates and numbers of each language. Here are the languages it ships, how new ones are chosen, and how you can bring yours.",
-      "figAlt": "Lumo, the LordOS mascot, waving in front of an embassy with the flags of several countries",
+      "title": "MurrayOS speaks your language",
+      "welcome": "Welcome to the MurrayOS embassy. People from {countries} countries have already visited us, and we want MurrayOS to speak their language: from {next} it ships {count} languages, complete.",
+      "lead": "MurrayOS translates its whole interface, not just a few menus: every app, window and message, with the plurals, dates and numbers of each language. Here are the languages it ships, how new ones are chosen, and how you can bring yours.",
+      "figAlt": "Lumo, the MurrayOS mascot, waving in front of an embassy with the flags of several countries",
       "status": "{next} is in development, the next pre-release. The latest release is {release}.",
-      "siteOnly": "These are the languages of LordOS, the system. This website, lordos.org, is only in English, Spanish and Portuguese.",
+      "siteOnly": "These are the languages of MurrayOS, the system. This website, lordos.org, is only in English, Spanish and Portuguese.",
       "visitsTitle": "Where our visitors come from",
-      "visitsThanks": "Thank you to the communities forming in each of these countries: they are the reason LordOS speaks their language.",
+      "visitsThanks": "Thank you to the communities forming in each of these countries: they are the reason MurrayOS speaks their language.",
       "visitsTotal": "visitors",
       "visitsOther": "Other countries ({n})",
       "visitsAria": "Visitors of lordos.org by country, {total} in all: {top}, and {n} more countries.",
       "visitsSource": "lordos.org's own statistics: visitors are distinct addresses (a rough count of people), bots excluded, {dates}.",
       "visitsAll": "All {n} countries, by visitors",
       "request": "Request a language",
-      "translate": "Translate LordOS",
+      "translate": "Translate MurrayOS",
       "completeTitle": "{count} complete languages",
-      "completeText": "Every language LordOS ships is complete: every app, menu, window and message, about 12,400 texts, with the language's own plurals, dates and numbers. You pick the language on the boot menu, in the installer, on the login screen or in Settings → Language & Region. The Help articles are in English, Spanish and Portuguese.",
+      "completeText": "Every language MurrayOS ships is complete: every app, menu, window and message, about 12,400 texts, with the language's own plurals, dates and numbers. You pick the language on the boot menu, in the installer, on the login screen or in Settings → Language & Region. The Help articles are in English, Spanish and Portuguese.",
       "default": "default",
       "newTag": "new in {next}",
       "reviewShipped": "The 29 languages new in {next} were translated quickly and native speakers haven't reviewed them yet: if you speak one, please confirm it reads well or report what's wrong in a translation review issue on GitHub.",
       "reviewText": "The languages marked new arrive with {next}, the next pre-release. They were translated quickly and native speakers haven't reviewed them yet: if you speak one, please confirm it reads well or report what's wrong in a translation review issue on GitHub.",
       "newTitle": "New in {next}, the next pre-release",
-      "newText": "29 more languages, as complete as the ones above: every text of LordOS, with each language's own plurals, dates and numbers, native digits for Arabic, Persian and Bengali, and right-to-left layout for Arabic, Persian and Urdu. They were translated quickly and native speakers haven't reviewed them yet: if you speak one, please confirm it reads well or report what's wrong in a translation review issue on GitHub.",
+      "newText": "29 more languages, as complete as the ones above: every text of MurrayOS, with each language's own plurals, dates and numbers, native digits for Arabic, Persian and Bengali, and right-to-left layout for Arabic, Persian and Urdu. They were translated quickly and native speakers haven't reviewed them yet: if you speak one, please confirm it reads well or report what's wrong in a translation review issue on GitHub.",
       "rtl": "right to left",
-      "nameNote": "Each language is shown by its own name, which is what identifies it. A language is not a country: each card's flag is the one of the country whose regional settings LordOS uses first for that language (Argentina for Spanish, Brazil for Portuguese, Spain for Catalan) and, like the flags in the picture, it is only decoration.",
+      "nameNote": "Each language is shown by its own name, which is what identifies it. A language is not a country: each card's flag is the one of the country whose regional settings MurrayOS uses first for that language (Argentina for Spanish, Brazil for Portuguese, Spain for Catalan) and, like the flags in the picture, it is only decoration.",
       "chooseTitle": "How new languages are chosen",
       "chooseText": "A language is added when at least 5 people from a country where it is spoken visit lordos.org within 30 days, or when the community asks for it. The counts come from the website's private visit statistics, which use no cookies and are never published: {stats}.",
-      "chooseText2": "The 29 new languages are the first ones chosen this way: 26 from the visits of the 30 days to 12 November 2026, and Catalan, Filipino and Swahili (Spain, the Philippines and Kenya) on 15 November 2026. A language ships only when it is complete, and every change to LordOS's texts reaches every language in the same release. More languages will be added when people ask for them, or in coming pre-releases, by comparing the countries that visit lordos.org with the languages LordOS already has.",
+      "chooseText2": "The 29 new languages are the first ones chosen this way: 26 from the visits of the 30 days to 12 November 2026, and Catalan, Filipino and Swahili (Spain, the Philippines and Kenya) on 15 November 2026. A language ships only when it is complete, and every change to MurrayOS's texts reaches every language in the same release. More languages will be added when people ask for them, or in coming pre-releases, by comparing the countries that visit lordos.org with the languages MurrayOS already has.",
       "statsLink": "Cookies and statistics",
       "requestTitle": "Ask for your language",
       "requestText": "Is your language missing? Open a request on GitHub with the language, the country, how many people would use it and whether you can help translate. Requests are public and need a GitHub account.",
       "requestLink": "Request a language on GitHub",
       "reviewLink": "Review a translation on GitHub",
-      "helpTitle": "Translate LordOS",
+      "helpTitle": "Translate MurrayOS",
       "helpText": "The best translations come from people who speak the language every day, and pull requests are welcome. You don't need to write code: the texts are plain JSON files.",
       "steps": [
         [
@@ -275,38 +275,38 @@
       "menuMore": "More languages"
     },
     "wayland": {
-      "metaTitle": "Wayland protocols: LordOS, KDE and GNOME · LordOS",
-      "metaDescription": "Every Wayland protocol and which ones LordOS, KDE (KWin) and GNOME (Mutter) offer to apps, with versions, and why LordOS leaves some out on purpose.",
+      "metaTitle": "Wayland protocols: MurrayOS, KDE and GNOME · MurrayOS",
+      "metaDescription": "Every Wayland protocol and which ones MurrayOS, KDE (KWin) and GNOME (Mutter) offer to apps, with versions, and why MurrayOS leaves some out on purpose.",
       "kicker": "Wayland",
-      "title": "Wayland protocols: LordOS, KDE and GNOME",
-      "lead": "LordOS draws Linux apps with its own Wayland compositor, part of lord-server. This table lists every Wayland protocol, the version LordOS, KDE Plasma and GNOME offer to apps, and why LordOS doesn't offer some: a few are left out on purpose, because they would let one program read or control the rest of the session.",
+      "title": "Wayland protocols: MurrayOS, KDE and GNOME",
+      "lead": "MurrayOS draws Linux apps with its own Wayland compositor, part of lord-server. This table lists every Wayland protocol, the version MurrayOS, KDE Plasma and GNOME offer to apps, and why MurrayOS doesn't offer some: a few are left out on purpose, because they would let one program read or control the rest of the session.",
       "metaDate": "Compared on",
       "kde": "KDE Plasma",
       "gnome": "GNOME",
       "metaSource": "KDE and GNOME data",
-      "lordosVer": "{release} (latest release) and the code in development",
+      "murrayosVer": "{release} (latest release) and the code in development",
       "devCount": "{n} in development",
       "sourceDates": "(their lists of {kwin} and {mutter})",
       "tileBoth": "of the protocols both KDE and GNOME offer",
-      "tileLordos": "protocols LordOS offers",
+      "tileMurrayos": "protocols MurrayOS offers",
       "tilePurpose": "left out on purpose, each with its reason",
       "tileTotal": "protocols compared",
-      "summary": "LordOS offers {lordos} of the {total} protocols listed, KDE {kwin} and GNOME {mutter}. Of the {both} that both KDE and GNOME offer, LordOS offers {lordosOfBoth}; of the {either} that at least one of them offers, {lordosOfEither}. {onPurpose} are left out on purpose and {missing} aren't offered yet or aren't needed.",
+      "summary": "MurrayOS offers {murrayos} of the {total} protocols listed, KDE {kwin} and GNOME {mutter}. Of the {both} that both KDE and GNOME offer, MurrayOS offers {murrayosOfBoth}; of the {either} that at least one of them offers, {murrayosOfEither}. {onPurpose} are left out on purpose and {missing} aren't offered yet or aren't needed.",
       "tableTitle": "Every protocol",
       "search": "Search the protocols",
       "searchPlaceholder": "Name, interface or description",
       "catLabel": "Category",
       "catAll": "All categories",
-      "statusLabel": "In LordOS",
+      "statusLabel": "In MurrayOS",
       "statusAll": "Any",
       "compLabel": "Offered by",
       "compAll": "Anyone or no one",
       "comp": {
-        "lordos": "LordOS",
+        "murrayos": "MurrayOS",
         "kwin": "KDE (KWin)",
         "mutter": "GNOME (Mutter)",
         "both": "Both KDE and GNOME",
-        "gap": "Both KDE and GNOME, not LordOS"
+        "gap": "Both KDE and GNOME, not MurrayOS"
       },
       "shown": "{n} of {total} protocols",
       "empty": "No protocol matches.",
@@ -316,7 +316,7 @@
       "version": "v",
       "since": "since {v}",
       "inDev": "In development",
-      "inDevNote": "In LordOS's code for the version after {release}; not in a release yet.",
+      "inDevNote": "In MurrayOS's code for the version after {release}; not in a release yet.",
       "deprecated": "deprecated",
       "notOffered": "not offered",
       "notOfferedText": "Not offered to apps.",
@@ -328,9 +328,9 @@
         "missing": "Not offered"
       },
       "statusText": {
-        "supported": "LordOS offers it to apps, at the version shown.",
-        "partial": "LordOS offers it, with part of the protocol left out; the note says which.",
-        "on-purpose": "LordOS doesn't offer it, by decision: it would let a program read or control what belongs to the person or the desktop. The note says why and what LordOS does instead.",
+        "supported": "MurrayOS offers it to apps, at the version shown.",
+        "partial": "MurrayOS offers it, with part of the protocol left out; the note says which.",
+        "on-purpose": "MurrayOS doesn't offer it, by decision: it would let a program read or control what belongs to the person or the desktop. The note says why and what MurrayOS does instead.",
         "missing": "Not offered yet, or not needed; the note says when it is planned."
       },
       "cats": {
@@ -345,11 +345,11 @@
       },
       "legendTitle": "How to read it",
       "versionNote": "The numbers are the version of the protocol's main interface that each desktop announces; a higher one has more of the protocol.",
-      "catNote": "Core is Wayland itself. Stable, staging, unstable and experimental are the stages of the wayland-protocols collection. wlroots and KDE are those projects' own protocols; other covers the rest that KDE, GNOME or LordOS offer.",
+      "catNote": "Core is Wayland itself. Stable, staging, unstable and experimental are the stages of the wayland-protocols collection. wlroots and KDE are those projects' own protocols; other covers the rest that KDE, GNOME or MurrayOS offer.",
       "sourceNote": "KDE's and GNOME's columns are what wayland.app lists: the interfaces each announced to an ordinary app. A protocol a desktop keeps for its own trusted programs, such as KDE's Plasma window management, shows there as not offered.",
       "englishNote": "Protocol names, descriptions and notes are in English, like the protocols themselves.",
       "syncTitle": "Where the table comes from",
-      "syncText": "One file in LordOS's repository, docs/wayland-protocols.json, holds the table. A test checks it against the interfaces lord-server really creates, and the same file writes the table in docs/WAYLAND.md, the project's log of its Wayland work, so the page, the log and the code agree.",
+      "syncText": "One file in MurrayOS's repository, docs/wayland-protocols.json, holds the table. A test checks it against the interfaces lord-server really creates, and the same file writes the table in docs/WAYLAND.md, the project's log of its Wayland work, so the page, the log and the code agree.",
       "docsLink": "docs/WAYLAND.md on GitHub",
       "jsonLink": "The table's data (JSON)",
       "conf": {
@@ -361,9 +361,9 @@
         "proofN": "screenshot {n}",
         "points": "{p} of {t} points",
         "skipped": "{n} skipped",
-        "tileShort": "conformance of LordOS's {n} globals ({complete} complete)",
-        "title": "Conformance: how well LordOS follows each protocol",
-        "lead": "Offering a protocol is not the same as following it. A script in LordOS's repository checks lord-server point by point against each protocol's specification: every request has a real handler, every event is sent, every protocol error is raised where the specification names it, and test clients run each protocol's flows against a lord-server started just for the test. It does the same for what X11 apps expect of the window manager. Each item gets a score from 0 to 100 % and a depth, which says how much of that score comes from tests of the protocol itself.",
+        "tileShort": "conformance of MurrayOS's {n} globals ({complete} complete)",
+        "title": "Conformance: how well MurrayOS follows each protocol",
+        "lead": "Offering a protocol is not the same as following it. A script in MurrayOS's repository checks lord-server point by point against each protocol's specification: every request has a real handler, every event is sent, every protocol error is raised where the specification names it, and test clients run each protocol's flows against a lord-server started just for the test. It does the same for what X11 apps expect of the window manager. Each item gets a score from 0 to 100 % and a depth, which says how much of that score comes from tests of the protocol itself.",
         "runDate": "Run on",
         "runTool": "Tool",
         "runCommit": "commit {commit}, report format {schema}",
@@ -371,7 +371,7 @@
         "runEnv": "Versions",
         "runMode": "How",
         "mode": "Reading the source and running test clients, on a lord-server without a screen (CPU drawing)",
-        "tileGlobals": "Wayland interfaces LordOS offers, all scored",
+        "tileGlobals": "Wayland interfaces MurrayOS offers, all scored",
         "tileMean": "mean Wayland score",
         "tileComplete": "complete: tested protocol by protocol, nothing skipped",
         "tileX11": "mean X11 score ({n} items)",
@@ -392,21 +392,21 @@
         "barText": "The bar shows the score in tenths, as the tool prints it in a terminal.",
         "hItem": "X11 item",
         "x11Title": "X11 apps (Xwayland)",
-        "x11Lead": "What LordOS's X11 window manager does for apps that still use X11: the ICCCM and EWMH conventions, Motif decoration hints, XDND drag and drop, the clipboard and primary selection, HiDPI scaling, the cursor and the isolation of Xwayland. The names are the standards' own, in English.",
+        "x11Lead": "What MurrayOS's X11 window manager does for apps that still use X11: the ICCCM and EWMH conventions, Motif decoration hints, XDND drag and drop, the clipboard and primary selection, HiDPI scaling, the cursor and the isolation of Xwayland. The names are the standards' own, in English.",
         "proofsTitle": "Proof with real programs",
         "proofsLead": "Screenshots of real programs on a lord-server started for the test, taken the same day: {wayland} with Wayland apps (terminals, GTK and Qt, Vulkan, OpenGL and Chromium) and {x11} with X11 apps. The Wayland ones were checked in each program's protocol log, with no protocol error; the X11 ones show what xprop and xwininfo read from the windows.",
-        "limits": "Not checked here: Firefox and other programs that weren't installed on the test machine, and real hardware: the graphics tablet and the VR headset in these tests are simulated by the test server (the protocol and LordOS's own handling are real, the device isn't), and there is no touchscreen. The descriptions of the screenshots are in English, like the tool's report.",
+        "limits": "Not checked here: Firefox and other programs that weren't installed on the test machine, and real hardware: the graphics tablet and the VR headset in these tests are simulated by the test server (the protocol and MurrayOS's own handling are real, the device isn't), and there is no touchscreen. The descriptions of the screenshots are in English, like the tool's report.",
         "docsLink": "How the score is made (docs/WAYLAND.md)",
         "jsonLink": "Every check and its result (JSON)"
       }
     },
     "wlconf": {
-      "metaTitle": "Wayland and X11 conformance of LordOS, in full · LordOS",
-      "metaDescription": "Every check of LordOS's Wayland and X11 conformance run, with each result, a comparison with KDE and GNOME, and the steps to run the same tests yourself and check the numbers.",
+      "metaTitle": "Wayland and X11 conformance of MurrayOS, in full · MurrayOS",
+      "metaDescription": "Every check of MurrayOS's Wayland and X11 conformance run, with each result, a comparison with KDE and GNOME, and the steps to run the same tests yourself and check the numbers.",
       "kicker": "Wayland · X11",
       "title": "Wayland and X11 conformance, in full",
-      "lead": "Every check LordOS's conformance tool ran against lord-server, its Wayland compositor, and against the window manager that X11 apps use through Xwayland: each result, how the score is made, a comparison with KDE and GNOME, and the steps to run the same tests on your own machine and check our numbers.",
-      "alsoTable": "Which protocols LordOS, KDE and GNOME offer, one by one:",
+      "lead": "Every check MurrayOS's conformance tool ran against lord-server, its Wayland compositor, and against the window manager that X11 apps use through Xwayland: each result, how the score is made, a comparison with KDE and GNOME, and the steps to run the same tests on your own machine and check our numbers.",
+      "alsoTable": "Which protocols MurrayOS, KDE and GNOME offer, one by one:",
       "fromTable": "Every check of this run, the comparison and how to run the tests yourself:",
       "toc": "On this page",
       "nav": {
@@ -436,10 +436,10 @@
       "cavTitle": "What these numbers mean, and what they don't",
       "cavComplete": "All {n} Wayland globals are complete: tests written for each protocol ran every request, event and error, all of them passed and nothing was skipped.",
       "cavNotComplete": "{n} Wayland globals are not complete; the table below says how deep each one was tested.",
-      "cavPartial": "Complete means the protocol's own checks pass, not that every optional part of it is offered: {list} are complete here but marked “Partly” in the protocol table, because LordOS leaves out optional parts the protocol allows (the table's note says which).",
+      "cavPartial": "Complete means the protocol's own checks pass, not that every optional part of it is offered: {list} are complete here but marked “Partly” in the protocol table, because MurrayOS leaves out optional parts the protocol allows (the table's note says which).",
       "cavHidden": "{list} are never offered to ordinary apps; they were tested through the test server's hooks, which stand in for the device or the connection they need.",
       "cavTiming": "These numbers come from one run, on one machine, without a screen. Some checks measure time (fifo-v1's barriers, commit-timing-v1's target times) or juggle several connections at once (restoring a saved session), so a heavily loaded machine can slow them. The two that failed in some runs on a loaded PC before 0.8.9.5, fifo-v1's barrier and restoring a saved session, were fixed and passed 35 of 35 runs with every core busy. If a check fails, run it again on its own before reporting it, and report it if it keeps failing.",
-      "cavOthers": "The tool checks LordOS's lord-server only. It has not been run against KDE's KWin or GNOME's Mutter, so this page says nothing about how closely they follow each protocol: the comparison below is only about which protocols each one offers.",
+      "cavOthers": "The tool checks MurrayOS's lord-server only. It has not been run against KDE's KWin or GNOME's Mutter, so this page says nothing about how closely they follow each protocol: the comparison below is only about which protocols each one offers.",
       "cavDirty": "The run was recorded at commit {commit} with changes in server/src that weren't committed yet, so that commit alone may score slightly differently.",
       "notesTitle": "Notes from the run",
       "noNotes": "The run left no notes: the test server stayed up to the end and the test clients ended normally.",
@@ -463,7 +463,7 @@
         "static": "Read from the source: every request has a real handler ({request} points), every event is sent ({event}) and every protocol error is raised ({error}). For X11, a pattern in the window manager's source ({x11static}).",
         "flow": "A test client runs the protocol's own flow against the test server: the objects, the events and their order, and each misuse answered with exactly the error the specification names ({flow} points).",
         "generic": "The interface bound at every version up to the one offered, and destroyed at each one, without an error ({generic} point).",
-        "claim": "The version LordOS's protocol table claims is the one offered ({claim} points).",
+        "claim": "The version MurrayOS's protocol table claims is the one offered ({claim} points).",
         "dynamic": "X11: a test client against Xwayland on the test server, and what the desktop got for its windows ({x11dyn} points).",
         "unit": "X11: a unit test of the window manager ({unit} point)."
       },
@@ -498,27 +498,27 @@
       "programsLead": "Besides the scored checks, the run starts the real programs installed on the test machine for six seconds each and reports whether each one opened a window and which globals it bound. They are not scored; programs that weren't installed show as skipped.",
       "hProgram": "Program",
       "hBound": "Globals it bound (version)",
-      "compareLead": "Which protocols each desktop offers to apps: LordOS's own list against what wayland.app lists for KDE Plasma's KWin {kwin} and GNOME's Mutter {mutter} (their data of {kwinDate} and {mutterDate}). This compares what is offered, not how well it's followed: only LordOS was put through the conformance tests. Source:",
+      "compareLead": "Which protocols each desktop offers to apps: MurrayOS's own list against what wayland.app lists for KDE Plasma's KWin {kwin} and GNOME's Mutter {mutter} (their data of {kwinDate} and {mutterDate}). This compares what is offered, not how well it's followed: only MurrayOS was put through the conformance tests. Source:",
       "cTotal": "protocols listed",
-      "cLordos": "offered by LordOS",
+      "cMurrayos": "offered by MurrayOS",
       "cKwin": "offered by KDE (KWin {v})",
       "cMutter": "offered by GNOME (Mutter {v})",
-      "cBoth": "of those both KDE and GNOME offer, offered by LordOS",
+      "cBoth": "of those both KDE and GNOME offer, offered by MurrayOS",
       "catTitle": "By category",
       "hListed": "Listed",
-      "offeredTitle": "The {n} protocols LordOS offers",
-      "offeredLead": "With the version each desktop offers (“—” is not offered) and LordOS's conformance score.",
-      "hConfLordos": "LordOS's conformance",
-      "othersTitle": "Offered by KDE or GNOME and not by LordOS ({n})",
+      "offeredTitle": "The {n} protocols MurrayOS offers",
+      "offeredLead": "With the version each desktop offers (“—” is not offered) and MurrayOS's conformance score.",
+      "hConfMurrayos": "MurrayOS's conformance",
+      "othersTitle": "Offered by KDE or GNOME and not by MurrayOS ({n})",
       "othersLead": "Each one is either left out on purpose or not offered yet; the note says why, in English like the protocol table.",
       "purposeTitle": "Left out on purpose ({n})",
-      "purposeLead": "The protocols LordOS doesn't offer by decision, grouped by reason: each one would let a program read or control what belongs to the person or to the desktop.",
+      "purposeLead": "The protocols MurrayOS doesn't offer by decision, grouped by reason: each one would let a program read or control what belongs to the person or to the desktop.",
       "tableLink": "The full protocol table, with search and filters",
       "reproLead": "The same tool and the same tests, on your machine. The tool never touches a desktop session: it starts its own test server without a screen in a private temporary folder and stops it at the end, and it needs no root. These steps were run on Debian 13 (amd64), with Debian's own Node.js 20, before they were published here.",
       "steps": {
         "pkgs": {
           "title": "Install what the build and the tests need",
-          "text": "On Debian 13 (trixie): a C compiler, Node.js, the Wayland and xkbcommon development files, and Xwayland and xcb for the X11 checks. Nothing of LordOS gets installed on your system: everything stays in the folder you clone.",
+          "text": "On Debian 13 (trixie): a C compiler, Node.js, the Wayland and xkbcommon development files, and Xwayland and xcb for the X11 checks. Nothing of MurrayOS gets installed on your system: everything stays in the folder you clone.",
           "after": "Without xwayland, the X11 checks that need Xwayland are reported as not run. Without Mesa's development files, lord-server is built for the CPU only, which is the path the tests use anyway."
         },
         "apps": {
@@ -528,12 +528,12 @@
         },
         "clone": {
           "title": "Get the code",
-          "text": "Clone LordOS's repository. Our run was recorded at commit {commit}: check it out to test the same code, or stay on the latest code to test what's newest (the comparison will then also show what changed).",
+          "text": "Clone MurrayOS's repository. Our run was recorded at commit {commit}: check it out to test the same code, or stay on the latest code to test what's newest (the comparison will then also show what changed).",
           "afterDirty": "That run had changes in server/src that weren't committed yet, so the commit alone may score slightly differently from the numbers on this page."
         },
         "build": {
           "title": "Build",
-          "text": "npm ci installs the tools that build the desktop bundle, and npm run build makes the bundle the test server loads. make builds lord-server and lord-server-test, the test build with the hooks the run needs: a simulated pointer, graphics tablet and VR headset, and a connection made the way Xwayland's is. The lord-server that LordOS installs never contains those hooks.",
+          "text": "npm ci installs the tools that build the desktop bundle, and npm run build makes the bundle the test server loads. make builds lord-server and lord-server-test, the test build with the hooks the run needs: a simulated pointer, graphics tablet and VR headset, and a connection made the way Xwayland's is. The lord-server that MurrayOS installs never contains those hooks.",
           "after": "It takes a few minutes, and it must finish without a single compiler warning."
         },
         "run": {
@@ -556,8 +556,8 @@
           "after": "--static-only only reads the source, in seconds, without starting anything. Its scores can't be compared with a full run's: no flow runs, so nothing is complete."
         },
         "session": {
-          "title": "On a running LordOS session",
-          "text": "The conformance tool can't be pointed at a running desktop, on purpose: its tests open windows, move a simulated pointer and make test clients fail with protocol errors. Every run starts its own test server. On a LordOS session you can check what it offers to apps: build the repository there as above and run wl-globals in LordOS's Terminal. It prints every global, with its version, as any app sees it; on our test server it lists {n}, since {hidden} are not offered to ordinary apps.",
+          "title": "On a running MurrayOS session",
+          "text": "The conformance tool can't be pointed at a running desktop, on purpose: its tests open windows, move a simulated pointer and make test clients fail with protocol errors. Every run starts its own test server. On a MurrayOS session you can check what it offers to apps: build the repository there as above and run wl-globals in MurrayOS's Terminal. It prints every global, with its version, as any app sees it; on our test server it lists {n}, since {hidden} are not offered to ordinary apps.",
           "after": "Over ssh, set WAYLAND_DISPLAY=wayland-0 and XDG_RUNTIME_DIR=/run/user/$(id -u) first. WAYLAND_DEBUG=1 before an app's command prints its protocol messages, which is how the screenshots on this page were checked for protocol errors."
         },
         "proofs": {
@@ -565,7 +565,7 @@
           "text": "wl-proof.mjs runs the installed real programs on a test server without a screen and saves a screenshot of each one, with what its protocol log held, the way the screenshots on this page were made."
         }
       },
-      "reportText": "If a check fails on your machine and passes on ours, or a number here looks wrong, open an issue on LordOS's GitHub, with:",
+      "reportText": "If a check fails on your machine and passes on ours, or a number here looks wrong, open an issue on MurrayOS's GitHub, with:",
       "reportItems": {
         "compare": "the output of node tools/wl-conformance/compare.mjs;",
         "json": "your server/build/wl-conformance.json;",
@@ -603,7 +603,7 @@
     "connections": "Conexiones",
     "anchorLabel": "Enlace a esta sección",
     "paper": {
-      "metaDescription": "Cómo funciona LordOS por dentro: el paper de la distribución GNU/Linux libre basada en Debian con su propio entorno de escritorio, servidor gráfico y compositor Wayland.",
+      "metaDescription": "Cómo funciona MurrayOS por dentro: el paper de la distribución GNU/Linux libre basada en Debian con su propio entorno de escritorio, servidor gráfico y compositor Wayland.",
       "toc": "Contenido",
       "pdf": "Descargar PDF",
       "version": "Versión",
@@ -619,18 +619,18 @@
       "nav": "Legal",
       "updated": "Última actualización",
       "indexTitle": "Legal y confianza",
-      "indexLead": "Los términos, políticas y avisos de lordos.org y LordOS, y cómo manejamos la seguridad y la confianza.",
+      "indexLead": "Los términos, políticas y avisos de lordos.org y MurrayOS, y cómo manejamos la seguridad y la confianza.",
       "groups": {
         "legal": "Legal",
         "trust": "Confianza y seguridad"
       },
       "all": "Todas las páginas legales",
       "moved": "Esta página se mudó a",
-      "metaIndex": "Términos, privacidad, licencias, marca, seguridad y políticas de confianza de LordOS y lordos.org."
+      "metaIndex": "Términos, privacidad, licencias, marca, seguridad y políticas de confianza de MurrayOS y lordos.org."
     },
     "faq": {
       "title": "Preguntas frecuentes",
-      "lead": "Respuestas cortas sobre LordOS, descargas, hardware, privacidad y el proyecto.",
+      "lead": "Respuestas cortas sobre MurrayOS, descargas, hardware, privacidad y el proyecto.",
       "search": "Buscar en las preguntas",
       "categories": "Categorías",
       "empty": "Ninguna pregunta coincide con tu búsqueda.",
@@ -639,11 +639,11 @@
     "navFaq": "FAQ",
     "theme": "Tema",
     "about": {
-      "metaTitle": "Nosotros · Hecho por iPERFEX · LordOS",
-      "metaDescription": "LordOS es creado y mantenido por iPERFEX, una empresa de tecnología de Argentina liderada por Pablo Miranda y Federico Pereira.",
+      "metaTitle": "Nosotros · Hecho por iPERFEX · MurrayOS",
+      "metaDescription": "MurrayOS es creado y mantenido por iPERFEX, una empresa de tecnología de Argentina liderada por Pablo Miranda y Federico Pereira.",
       "kicker": "Nosotros",
       "title": "Hecho por iPERFEX",
-      "lead": "LordOS es creado y mantenido por iPERFEX, una empresa de tecnología de Argentina, liderada por Pablo Miranda y Federico Pereira.",
+      "lead": "MurrayOS es creado y mantenido por iPERFEX, una empresa de tecnología de Argentina, liderada por Pablo Miranda y Federico Pereira.",
       "site": "Visitá iperfex.com",
       "linkedin": "iPERFEX en LinkedIn",
       "creatorsTitle": "Los creadores",
@@ -652,32 +652,32 @@
       "photoOf": "Foto de {name}",
       "initialsOf": "Iniciales de {name}",
       "workTitle": "Trabajá con iPERFEX",
-      "workLead": "El equipo que construye LordOS puede ayudar a tu organización a usarlo.",
+      "workLead": "El equipo que construye MurrayOS puede ayudar a tu organización a usarlo.",
       "work": [
         [
           "Patrocinio",
-          "Patrociná LordOS y ayudá a financiar nuevas funciones, hardware para pruebas y la infraestructura de publicación."
+          "Patrociná MurrayOS y ayudá a financiar nuevas funciones, hardware para pruebas y la infraestructura de publicación."
         ],
         [
           "Colaboraciones y alianzas",
-          "Trabajá con nosotros en proyectos conjuntos, integraciones o alianzas de hardware alrededor de LordOS."
+          "Trabajá con nosotros en proyectos conjuntos, integraciones o alianzas de hardware alrededor de MurrayOS."
         ],
         [
-          "Apps a medida para LordOS",
-          "Apps nativas sobre el motor de interfaz de LordOS, empaquetadas como .lpk, e integraciones con tus sistemas."
+          "Apps a medida para MurrayOS",
+          "Apps nativas sobre el motor de interfaz de MurrayOS, empaquetadas como .lpk, e integraciones con tus sistemas."
         ],
         [
           "Soporte para empresas",
-          "Ayuda con despliegues, flotas de Raspberry Pi 5 e imágenes de LordOS a medida para tus equipos."
+          "Ayuda con despliegues, flotas de Raspberry Pi 5 e imágenes de MurrayOS a medida para tus equipos."
         ],
         [
           "Capacitación",
-          "Capacitación para equipos que despliegan, administran o desarrollan apps para LordOS."
+          "Capacitación para equipos que despliegan, administran o desarrollan apps para MurrayOS."
         ]
       ],
       "contact": "Contactar a iPERFEX",
       "supportTitle": "Apoyá el proyecto",
-      "supportText": "LordOS es software libre. Podés ayudar con una donación o siguiendo el proyecto.",
+      "supportText": "MurrayOS es software libre. Podés ayudar con una donación o siguiendo el proyecto.",
       "donate": "Donar",
       "github": "Seguí el proyecto en GitHub"
     },
@@ -687,8 +687,8 @@
         "Arranca en 16 s",
         "Versiones firmadas · Ed25519"
       ],
-      "alt": "El escritorio de LordOS con Calendario, Archivos, Fotos y Reproductor abiertos",
-      "carousel": "Pantallas de LordOS",
+      "alt": "El escritorio de MurrayOS con Calendario, Archivos, Fotos y Reproductor abiertos",
+      "carousel": "Pantallas de MurrayOS",
       "pause": "Pausar las imágenes",
       "play": "Reanudar las imágenes",
       "choose": "Elegí una pantalla",
@@ -699,7 +699,7 @@
     },
     "darkMode": "Modo oscuro",
     "copyright": "Copyright © 2026 {co} — Todos los derechos reservados.",
-    "mitLine": "LordOS es software libre con licencia MIT",
+    "mitLine": "MurrayOS es software libre con licencia MIT",
     "menu": "Menú",
     "closeMenu": "Cerrar menú",
     "contact": "Contacto",
@@ -707,14 +707,14 @@
     "hardware": {
       "kicker": "Hardware",
       "title": "Hardware probado",
-      "lead": "Computadoras, placas y tarjetas gráficas en las que corrió LordOS, qué funcionó en cada una y qué tan rápido fue, a partir de los reportes que la gente comparte con Información del Sistema y de las máquinas de referencia del propio proyecto. Tiene las dos máquinas de referencia del proyecto y 14 reportes aceptados de la comunidad.",
+      "lead": "Computadoras, placas y tarjetas gráficas en las que corrió MurrayOS, qué funcionó en cada una y qué tan rápido fue, a partir de los reportes que la gente comparte con Información del Sistema y de las máquinas de referencia del propio proyecto. Tiene las dos máquinas de referencia del proyecto y 14 reportes aceptados de la comunidad.",
       "compareText": "Todas las máquinas reportadas en GitHub, aceptadas acá o no (27 máquinas físicas hasta ahora: 16 con gráficos Intel, 5 con AMD, 2 con NVIDIA), se comparan en",
       "compareLink": "los reportes de hardware",
       "machinesTitle": "Máquinas",
       "gpusTitle": "Tarjetas gráficas y drivers",
       "problemsTitle": "Problemas conocidos",
       "shareTitle": "Sumá tu computadora",
-      "shareText": "Abrí Información del Sistema → Reporte → Compartir en GitHub. Guarda un reporte sin números de serie, direcciones ni nombres, y una página que abre el formulario de GitHub; adjuntás el archivo y lo enviás con tu propia cuenta. LordOS no envía nada por su cuenta. Para revisar una computadora sin instalar, arrancá el pendrive de LordOS y elegí Check this computer en el menú de arranque.",
+      "shareText": "Abrí Información del Sistema → Reporte → Compartir en GitHub. Guarda un reporte sin números de serie, direcciones ni nombres, y una página que abre el formulario de GitHub; adjuntás el archivo y lo enviás con tu propia cuenta. MurrayOS no envía nada por su cuenta. Para revisar una computadora sin instalar, arrancá el pendrive de MurrayOS y elegí Check this computer en el menú de arranque.",
       "shareLink": "El formulario de reporte de hardware en GitHub",
       "reference": "Máquina de referencia",
       "live": "sesión live",
@@ -727,10 +727,10 @@
       "machine": "Máquina",
       "stateHead": "Estado",
       "componentHead": "Componente",
-      "versions": "Versiones de LordOS",
+      "versions": "Versiones de MurrayOS",
       "reportedIn": "Reportado con",
       "fixedIn": "Resuelto en",
-      "toolkits": { "title": "Toolkits de Linux (lordos-testbench --toolkits)", "fatal": { "timeout": "no terminó a tiempo", "crash": "se cerró con un error", "protocol-error": "error de protocolo", "connection-lost": "perdió la conexión", "egl": "error de EGL", "vulkan": "error de Vulkan", "platform-plugin": "sin plugin de plataforma", "no-result": "sin resultado" } },
+      "toolkits": { "title": "Toolkits de Linux (murrayos-testbench --toolkits)", "fatal": { "timeout": "no terminó a tiempo", "crash": "se cerró con un error", "protocol-error": "error de protocolo", "connection-lost": "perdió la conexión", "egl": "error de EGL", "vulkan": "error de Vulkan", "platform-plugin": "sin plugin de plataforma", "no-result": "sin resultado" } },
       "noProblems": "Todavía no hay problemas reportados.",
       "state": {
         "works": "Funciona",
@@ -795,43 +795,43 @@
       }
     },
     "language": {
-      "metaTitle": "Idiomas · LordOS",
-      "metaDescription": "Los idiomas de LordOS, todos completos, cómo se eligen los nuevos y cómo pedir tu idioma o ayudar a traducirlo.",
+      "metaTitle": "Idiomas · MurrayOS",
+      "metaDescription": "Los idiomas de MurrayOS, todos completos, cómo se eligen los nuevos y cómo pedir tu idioma o ayudar a traducirlo.",
       "kicker": "Idiomas",
-      "title": "LordOS habla tu idioma",
-      "welcome": "Bienvenido a la embajada de LordOS. Ya nos visitaron personas de {countries} países, y queremos que LordOS hable su idioma: desde la {next} trae {count} idiomas, completos.",
-      "lead": "LordOS traduce toda su interfaz, no solo algunos menús: cada app, ventana y mensaje, con los plurales, las fechas y los números de cada idioma. Acá están los idiomas que trae, cómo se eligen los nuevos y cómo podés sumar el tuyo.",
-      "figAlt": "Lumo, la mascota de LordOS, saludando frente a una embajada con banderas de varios países",
+      "title": "MurrayOS habla tu idioma",
+      "welcome": "Bienvenido a la embajada de MurrayOS. Ya nos visitaron personas de {countries} países, y queremos que MurrayOS hable su idioma: desde la {next} trae {count} idiomas, completos.",
+      "lead": "MurrayOS traduce toda su interfaz, no solo algunos menús: cada app, ventana y mensaje, con los plurales, las fechas y los números de cada idioma. Acá están los idiomas que trae, cómo se eligen los nuevos y cómo podés sumar el tuyo.",
+      "figAlt": "Lumo, la mascota de MurrayOS, saludando frente a una embajada con banderas de varios países",
       "status": "La {next} está en desarrollo y es la próxima pre-release. La última versión publicada es la {release}.",
-      "siteOnly": "Estos son los idiomas de LordOS, el sistema. Este sitio, lordos.org, está solo en inglés, español y portugués.",
+      "siteOnly": "Estos son los idiomas de MurrayOS, el sistema. Este sitio, lordos.org, está solo en inglés, español y portugués.",
       "visitsTitle": "De dónde nos visitan",
-      "visitsThanks": "Gracias a las comunidades que se están formando en cada uno de estos países: son la razón por la que LordOS habla su idioma.",
+      "visitsThanks": "Gracias a las comunidades que se están formando en cada uno de estos países: son la razón por la que MurrayOS habla su idioma.",
       "visitsTotal": "visitantes",
       "visitsOther": "Otros países ({n})",
       "visitsAria": "Visitantes de lordos.org por país, {total} en total: {top} y {n} países más.",
       "visitsSource": "Estadísticas propias de lordos.org: un visitante es una dirección distinta (una cuenta aproximada de personas), sin bots, {dates}.",
       "visitsAll": "Los {n} países, por visitantes",
       "request": "Pedir un idioma",
-      "translate": "Traducir LordOS",
+      "translate": "Traducir MurrayOS",
       "completeTitle": "{count} idiomas completos",
-      "completeText": "Cada idioma que trae LordOS está completo: cada app, menú, ventana y mensaje, unos 12.400 textos, con los plurales, las fechas y los números propios del idioma. El idioma se elige en el menú de arranque, en el instalador, en la pantalla de inicio de sesión o en Ajustes → Idioma y región. Los artículos de Ayuda están en inglés, español y portugués.",
+      "completeText": "Cada idioma que trae MurrayOS está completo: cada app, menú, ventana y mensaje, unos 12.400 textos, con los plurales, las fechas y los números propios del idioma. El idioma se elige en el menú de arranque, en el instalador, en la pantalla de inicio de sesión o en Ajustes → Idioma y región. Los artículos de Ayuda están en inglés, español y portugués.",
       "default": "predeterminado",
       "newTag": "nuevo en la {next}",
       "reviewShipped": "Los 29 idiomas nuevos de la {next} se tradujeron rápido y todavía no los revisaron hablantes nativos: si hablás alguno, confirmá que se lee bien o contanos qué está mal en un issue de revisión de traducción en GitHub.",
       "reviewText": "Los idiomas marcados como nuevos llegan con la {next}, la próxima pre-release. Se tradujeron rápido y todavía no los revisaron hablantes nativos: si hablás alguno, confirmá que se lee bien o contanos qué está mal en un issue de revisión de traducción en GitHub.",
       "newTitle": "Nuevos en la {next}, la próxima pre-release",
-      "newText": "29 idiomas más, tan completos como los de arriba: todos los textos de LordOS, con los plurales, las fechas y los números de cada idioma, las cifras propias del árabe, el persa y el bengalí, y la escritura de derecha a izquierda del árabe, el persa y el urdu. Se tradujeron rápido y todavía no los revisaron hablantes nativos: si hablás alguno, confirmá que se lee bien o contanos qué está mal en un issue de revisión de traducción en GitHub.",
+      "newText": "29 idiomas más, tan completos como los de arriba: todos los textos de MurrayOS, con los plurales, las fechas y los números de cada idioma, las cifras propias del árabe, el persa y el bengalí, y la escritura de derecha a izquierda del árabe, el persa y el urdu. Se tradujeron rápido y todavía no los revisaron hablantes nativos: si hablás alguno, confirmá que se lee bien o contanos qué está mal en un issue de revisión de traducción en GitHub.",
       "rtl": "de derecha a izquierda",
-      "nameNote": "Cada idioma aparece con su propio nombre, que es lo que lo identifica. Un idioma no es un país: la bandera de cada tarjeta es la del país de la configuración regional que LordOS usa primero para ese idioma (Argentina para el español, Brasil para el portugués, España para el catalán) y, como las del dibujo, es solo decoración.",
+      "nameNote": "Cada idioma aparece con su propio nombre, que es lo que lo identifica. Un idioma no es un país: la bandera de cada tarjeta es la del país de la configuración regional que MurrayOS usa primero para ese idioma (Argentina para el español, Brasil para el portugués, España para el catalán) y, como las del dibujo, es solo decoración.",
       "chooseTitle": "Cómo se eligen los idiomas nuevos",
       "chooseText": "Un idioma se suma cuando al menos 5 personas de un país donde se habla visitan lordos.org en 30 días, o cuando la comunidad lo pide. Los números salen de las estadísticas privadas de visitas del sitio, que no usan cookies y nunca se publican: {stats}.",
-      "chooseText2": "Los 29 idiomas nuevos son los primeros elegidos así: 26 con las visitas de los 30 días hasta el 12 de noviembre de 2026, y el catalán, el filipino y el suajili (España, Filipinas y Kenia) el 15 de noviembre de 2026. Un idioma sale solo cuando está completo, y cada cambio en los textos de LordOS llega a todos los idiomas en la misma versión. Se van a sumar más idiomas cuando la gente los pida, o en las próximas pre-releases, comparando los países que visitan lordos.org con los idiomas que LordOS ya tiene.",
+      "chooseText2": "Los 29 idiomas nuevos son los primeros elegidos así: 26 con las visitas de los 30 días hasta el 12 de noviembre de 2026, y el catalán, el filipino y el suajili (España, Filipinas y Kenia) el 15 de noviembre de 2026. Un idioma sale solo cuando está completo, y cada cambio en los textos de MurrayOS llega a todos los idiomas en la misma versión. Se van a sumar más idiomas cuando la gente los pida, o en las próximas pre-releases, comparando los países que visitan lordos.org con los idiomas que MurrayOS ya tiene.",
       "statsLink": "Cookies y estadísticas",
       "requestTitle": "Pedí tu idioma",
       "requestText": "¿Falta tu idioma? Abrí un pedido en GitHub con el idioma, el país, cuántas personas lo usarían y si podés ayudar a traducir. Los pedidos son públicos y necesitan una cuenta de GitHub.",
       "requestLink": "Pedir un idioma en GitHub",
       "reviewLink": "Revisar una traducción en GitHub",
-      "helpTitle": "Traducí LordOS",
+      "helpTitle": "Traducí MurrayOS",
       "helpText": "Las mejores traducciones las hacen personas que hablan el idioma todos los días, y los pull requests son bienvenidos. No hace falta programar: los textos son archivos JSON simples.",
       "steps": [
         [
@@ -856,38 +856,38 @@
       "menuMore": "Más idiomas"
     },
     "wayland": {
-      "metaTitle": "Protocolos Wayland: LordOS, KDE y GNOME · LordOS",
-      "metaDescription": "Todos los protocolos Wayland y cuáles ofrecen a las apps LordOS, KDE (KWin) y GNOME (Mutter), con sus versiones, y por qué LordOS deja algunos afuera a propósito.",
+      "metaTitle": "Protocolos Wayland: MurrayOS, KDE y GNOME · MurrayOS",
+      "metaDescription": "Todos los protocolos Wayland y cuáles ofrecen a las apps MurrayOS, KDE (KWin) y GNOME (Mutter), con sus versiones, y por qué MurrayOS deja algunos afuera a propósito.",
       "kicker": "Wayland",
-      "title": "Protocolos Wayland: LordOS, KDE y GNOME",
-      "lead": "LordOS dibuja las apps de Linux con su propio compositor Wayland, parte de lord-server. Esta tabla lista todos los protocolos Wayland, la versión que LordOS, KDE Plasma y GNOME ofrecen a las apps, y por qué LordOS no ofrece algunos: unos pocos quedan afuera a propósito, porque dejarían que un programa lea o controle el resto de la sesión.",
+      "title": "Protocolos Wayland: MurrayOS, KDE y GNOME",
+      "lead": "MurrayOS dibuja las apps de Linux con su propio compositor Wayland, parte de lord-server. Esta tabla lista todos los protocolos Wayland, la versión que MurrayOS, KDE Plasma y GNOME ofrecen a las apps, y por qué MurrayOS no ofrece algunos: unos pocos quedan afuera a propósito, porque dejarían que un programa lea o controle el resto de la sesión.",
       "metaDate": "Comparado el",
       "kde": "KDE Plasma",
       "gnome": "GNOME",
       "metaSource": "Datos de KDE y GNOME",
-      "lordosVer": "{release} (última versión publicada) y el código en desarrollo",
+      "murrayosVer": "{release} (última versión publicada) y el código en desarrollo",
       "devCount": "{n} en desarrollo",
       "sourceDates": "(sus listas del {kwin} y del {mutter})",
       "tileBoth": "de los protocolos que ofrecen tanto KDE como GNOME",
-      "tileLordos": "protocolos que ofrece LordOS",
+      "tileMurrayos": "protocolos que ofrece MurrayOS",
       "tilePurpose": "afuera a propósito, cada uno con su motivo",
       "tileTotal": "protocolos comparados",
-      "summary": "LordOS ofrece {lordos} de los {total} protocolos de la lista, KDE {kwin} y GNOME {mutter}. De los {both} que ofrecen tanto KDE como GNOME, LordOS ofrece {lordosOfBoth}; de los {either} que ofrece al menos uno de los dos, {lordosOfEither}. {onPurpose} quedan afuera a propósito y {missing} todavía no se ofrecen o no hacen falta.",
+      "summary": "MurrayOS ofrece {murrayos} de los {total} protocolos de la lista, KDE {kwin} y GNOME {mutter}. De los {both} que ofrecen tanto KDE como GNOME, MurrayOS ofrece {murrayosOfBoth}; de los {either} que ofrece al menos uno de los dos, {murrayosOfEither}. {onPurpose} quedan afuera a propósito y {missing} todavía no se ofrecen o no hacen falta.",
       "tableTitle": "Todos los protocolos",
       "search": "Buscar en los protocolos",
       "searchPlaceholder": "Nombre, interfaz o descripción",
       "catLabel": "Categoría",
       "catAll": "Todas las categorías",
-      "statusLabel": "En LordOS",
+      "statusLabel": "En MurrayOS",
       "statusAll": "Cualquiera",
       "compLabel": "Lo ofrece",
       "compAll": "Cualquiera o ninguno",
       "comp": {
-        "lordos": "LordOS",
+        "murrayos": "MurrayOS",
         "kwin": "KDE (KWin)",
         "mutter": "GNOME (Mutter)",
         "both": "KDE y GNOME",
-        "gap": "KDE y GNOME, no LordOS"
+        "gap": "KDE y GNOME, no MurrayOS"
       },
       "shown": "{n} de {total} protocolos",
       "empty": "Ningún protocolo coincide.",
@@ -897,7 +897,7 @@
       "version": "v",
       "since": "desde {v}",
       "inDev": "En desarrollo",
-      "inDevNote": "En el código de LordOS para la versión siguiente a {release}; todavía no está en una versión publicada.",
+      "inDevNote": "En el código de MurrayOS para la versión siguiente a {release}; todavía no está en una versión publicada.",
       "deprecated": "obsoleto",
       "notOffered": "no se ofrece",
       "notOfferedText": "No se ofrece a las apps.",
@@ -909,9 +909,9 @@
         "missing": "No lo ofrece"
       },
       "statusText": {
-        "supported": "LordOS lo ofrece a las apps, en la versión indicada.",
-        "partial": "LordOS lo ofrece, con una parte del protocolo afuera; la nota dice cuál.",
-        "on-purpose": "LordOS no lo ofrece, por decisión: dejaría que un programa lea o controle lo que es de la persona o del escritorio. La nota dice por qué y qué hace LordOS en su lugar.",
+        "supported": "MurrayOS lo ofrece a las apps, en la versión indicada.",
+        "partial": "MurrayOS lo ofrece, con una parte del protocolo afuera; la nota dice cuál.",
+        "on-purpose": "MurrayOS no lo ofrece, por decisión: dejaría que un programa lea o controle lo que es de la persona o del escritorio. La nota dice por qué y qué hace MurrayOS en su lugar.",
         "missing": "Todavía no se ofrece, o no hace falta; la nota dice cuándo está previsto."
       },
       "cats": {
@@ -926,11 +926,11 @@
       },
       "legendTitle": "Cómo leerla",
       "versionNote": "Los números son la versión de la interfaz principal del protocolo que anuncia cada escritorio; una más alta tiene más del protocolo.",
-      "catNote": "Núcleo es Wayland mismo. Estable, staging, inestable y experimental son las etapas de la colección wayland-protocols. wlroots y KDE son los protocolos propios de esos proyectos; otros reúne el resto que ofrecen KDE, GNOME o LordOS.",
+      "catNote": "Núcleo es Wayland mismo. Estable, staging, inestable y experimental son las etapas de la colección wayland-protocols. wlroots y KDE son los protocolos propios de esos proyectos; otros reúne el resto que ofrecen KDE, GNOME o MurrayOS.",
       "sourceNote": "Las columnas de KDE y GNOME son lo que lista wayland.app: las interfaces que cada uno anunció a una app común. Un protocolo que un escritorio reserva para sus propios programas de confianza, como la gestión de ventanas de Plasma en KDE, figura ahí como no ofrecido.",
       "englishNote": "Los nombres, las descripciones y las notas de los protocolos están en inglés, como los protocolos mismos.",
       "syncTitle": "De dónde sale la tabla",
-      "syncText": "Un solo archivo del repositorio de LordOS, docs/wayland-protocols.json, guarda la tabla. Un test la compara con las interfaces que lord-server crea de verdad, y el mismo archivo escribe la tabla de docs/WAYLAND.md, la bitácora del trabajo de Wayland del proyecto, así la página, la bitácora y el código coinciden.",
+      "syncText": "Un solo archivo del repositorio de MurrayOS, docs/wayland-protocols.json, guarda la tabla. Un test la compara con las interfaces que lord-server crea de verdad, y el mismo archivo escribe la tabla de docs/WAYLAND.md, la bitácora del trabajo de Wayland del proyecto, así la página, la bitácora y el código coinciden.",
       "docsLink": "docs/WAYLAND.md en GitHub",
       "jsonLink": "Los datos de la tabla (JSON)",
       "conf": {
@@ -942,9 +942,9 @@
         "proofN": "captura {n}",
         "points": "{p} de {t} puntos",
         "skipped": "{n} omitido",
-        "tileShort": "conformidad de las {n} interfaces de LordOS ({complete} completas)",
-        "title": "Conformidad: qué tan bien sigue LordOS cada protocolo",
-        "lead": "Ofrecer un protocolo no es lo mismo que cumplirlo. Un script del repositorio de LordOS revisa lord-server punto por punto contra la especificación de cada protocolo: cada pedido tiene un manejador real, cada evento se envía, cada error del protocolo se señala donde la especificación lo nombra, y clientes de prueba ejecutan los flujos de cada protocolo contra un lord-server iniciado solo para la prueba. Hace lo mismo con lo que las apps X11 esperan del gestor de ventanas. Cada ítem recibe un puntaje de 0 a 100 % y una profundidad, que dice cuánto de ese puntaje viene de pruebas del propio protocolo.",
+        "tileShort": "conformidad de las {n} interfaces de MurrayOS ({complete} completas)",
+        "title": "Conformidad: qué tan bien sigue MurrayOS cada protocolo",
+        "lead": "Ofrecer un protocolo no es lo mismo que cumplirlo. Un script del repositorio de MurrayOS revisa lord-server punto por punto contra la especificación de cada protocolo: cada pedido tiene un manejador real, cada evento se envía, cada error del protocolo se señala donde la especificación lo nombra, y clientes de prueba ejecutan los flujos de cada protocolo contra un lord-server iniciado solo para la prueba. Hace lo mismo con lo que las apps X11 esperan del gestor de ventanas. Cada ítem recibe un puntaje de 0 a 100 % y una profundidad, que dice cuánto de ese puntaje viene de pruebas del propio protocolo.",
         "runDate": "Ejecutado el",
         "runTool": "Herramienta",
         "runCommit": "commit {commit}, formato del informe {schema}",
@@ -952,7 +952,7 @@
         "runEnv": "Versiones",
         "runMode": "Cómo",
         "mode": "Leyendo el código fuente y ejecutando clientes de prueba, en un lord-server sin pantalla (dibujo por CPU)",
-        "tileGlobals": "interfaces Wayland que ofrece LordOS, todas con puntaje",
+        "tileGlobals": "interfaces Wayland que ofrece MurrayOS, todas con puntaje",
         "tileMean": "puntaje medio de Wayland",
         "tileComplete": "completas: probadas protocolo por protocolo, sin omitir nada",
         "tileX11": "puntaje medio de X11 ({n} ítems)",
@@ -973,21 +973,21 @@
         "barText": "La barra muestra el puntaje en décimos, como lo imprime la herramienta en una terminal.",
         "hItem": "Ítem de X11",
         "x11Title": "Apps X11 (Xwayland)",
-        "x11Lead": "Lo que hace el gestor de ventanas X11 de LordOS para las apps que todavía usan X11: las convenciones ICCCM y EWMH, las indicaciones de decoración de Motif, arrastrar y soltar XDND, el portapapeles y la selección primaria, el escalado HiDPI, el cursor y el aislamiento de Xwayland. Los nombres son los de los propios estándares, en inglés.",
+        "x11Lead": "Lo que hace el gestor de ventanas X11 de MurrayOS para las apps que todavía usan X11: las convenciones ICCCM y EWMH, las indicaciones de decoración de Motif, arrastrar y soltar XDND, el portapapeles y la selección primaria, el escalado HiDPI, el cursor y el aislamiento de Xwayland. Los nombres son los de los propios estándares, en inglés.",
         "proofsTitle": "Prueba con programas reales",
         "proofsLead": "Capturas de programas reales en un lord-server iniciado para la prueba, tomadas el mismo día: {wayland} con apps Wayland (terminales, GTK y Qt, Vulkan, OpenGL y Chromium) y {x11} con apps X11. Las de Wayland se comprobaron en el registro de protocolo de cada programa, sin ningún error de protocolo; las de X11 muestran lo que xprop y xwininfo leen de las ventanas.",
-        "limits": "No se comprobó acá: Firefox y otros programas que no estaban instalados en la máquina de prueba, y hardware real: la tableta gráfica y el visor de realidad virtual de estas pruebas los simula el servidor de prueba (el protocolo y lo que hace LordOS son reales, el dispositivo no), y no hay pantalla táctil. Las descripciones de las capturas están en inglés, como el informe de la herramienta.",
+        "limits": "No se comprobó acá: Firefox y otros programas que no estaban instalados en la máquina de prueba, y hardware real: la tableta gráfica y el visor de realidad virtual de estas pruebas los simula el servidor de prueba (el protocolo y lo que hace MurrayOS son reales, el dispositivo no), y no hay pantalla táctil. Las descripciones de las capturas están en inglés, como el informe de la herramienta.",
         "docsLink": "Cómo se calcula el puntaje (docs/WAYLAND.md)",
         "jsonLink": "Cada comprobación y su resultado (JSON)"
       }
     },
     "wlconf": {
-      "metaTitle": "Conformidad Wayland y X11 de LordOS, completa · LordOS",
-      "metaDescription": "Cada verificación de la prueba de conformidad Wayland y X11 de LordOS, con su resultado, una comparación con KDE y GNOME, y los pasos para correr las mismas pruebas vos mismo y comprobar los números.",
+      "metaTitle": "Conformidad Wayland y X11 de MurrayOS, completa · MurrayOS",
+      "metaDescription": "Cada verificación de la prueba de conformidad Wayland y X11 de MurrayOS, con su resultado, una comparación con KDE y GNOME, y los pasos para correr las mismas pruebas vos mismo y comprobar los números.",
       "kicker": "Wayland · X11",
       "title": "Conformidad Wayland y X11, completa",
-      "lead": "Cada verificación que la herramienta de conformidad de LordOS corrió contra lord-server, su compositor Wayland, y contra el gestor de ventanas que usan las apps X11 a través de Xwayland: cada resultado, cómo se arma el puntaje, una comparación con KDE y GNOME, y los pasos para correr las mismas pruebas en tu máquina y comprobar nuestros números.",
-      "alsoTable": "Qué protocolos ofrecen LordOS, KDE y GNOME, uno por uno:",
+      "lead": "Cada verificación que la herramienta de conformidad de MurrayOS corrió contra lord-server, su compositor Wayland, y contra el gestor de ventanas que usan las apps X11 a través de Xwayland: cada resultado, cómo se arma el puntaje, una comparación con KDE y GNOME, y los pasos para correr las mismas pruebas en tu máquina y comprobar nuestros números.",
+      "alsoTable": "Qué protocolos ofrecen MurrayOS, KDE y GNOME, uno por uno:",
       "fromTable": "Cada verificación de esta prueba, la comparación y cómo correr las pruebas vos mismo:",
       "toc": "En esta página",
       "nav": {
@@ -1017,10 +1017,10 @@
       "cavTitle": "Qué significan estos números, y qué no",
       "cavComplete": "Los {n} globals Wayland están completos: pruebas escritas para cada protocolo corrieron cada pedido, evento y error, todas pasaron y no se omitió nada.",
       "cavNotComplete": "{n} globals Wayland no están completos; la tabla de abajo dice con qué profundidad se probó cada uno.",
-      "cavPartial": "Completo quiere decir que pasan las verificaciones propias del protocolo, no que se ofrezca cada parte opcional: {list} están completos acá pero marcados «En parte» en la tabla de protocolos, porque LordOS deja afuera partes opcionales que el protocolo permite (la nota de la tabla dice cuáles).",
+      "cavPartial": "Completo quiere decir que pasan las verificaciones propias del protocolo, no que se ofrezca cada parte opcional: {list} están completos acá pero marcados «En parte» en la tabla de protocolos, porque MurrayOS deja afuera partes opcionales que el protocolo permite (la nota de la tabla dice cuáles).",
       "cavHidden": "{list} nunca se ofrecen a las apps comunes; se probaron con los ganchos del servidor de prueba, que hacen las veces del dispositivo o de la conexión que necesitan.",
       "cavTiming": "Estos números salen de una sola prueba, en una sola máquina, sin pantalla. Algunas verificaciones miden tiempo (las barreras de fifo-v1, los tiempos objetivo de commit-timing-v1) o manejan varias conexiones a la vez (restaurar una sesión guardada), así que una máquina muy cargada puede demorarlas. Las dos que fallaban en algunas pruebas en una PC cargada antes de la 0.8.9.5, la barrera de fifo-v1 y restaurar una sesión guardada, se corrigieron y pasaron 35 de 35 pruebas con todos los núcleos ocupados. Si una verificación falla, volvé a correrla sola antes de reportarla, y reportala si sigue fallando.",
-      "cavOthers": "La herramienta verifica solo el lord-server de LordOS. No se corrió contra KWin de KDE ni contra Mutter de GNOME, así que esta página no dice nada sobre qué tan fielmente siguen cada protocolo: la comparación de abajo es solo sobre qué protocolos ofrece cada uno.",
+      "cavOthers": "La herramienta verifica solo el lord-server de MurrayOS. No se corrió contra KWin de KDE ni contra Mutter de GNOME, así que esta página no dice nada sobre qué tan fielmente siguen cada protocolo: la comparación de abajo es solo sobre qué protocolos ofrece cada uno.",
       "cavDirty": "La prueba se registró en el commit {commit} con cambios en server/src que todavía no estaban en un commit, así que ese commit solo puede dar un puntaje un poco distinto.",
       "notesTitle": "Notas de la prueba",
       "noNotes": "La prueba no dejó notas: el servidor de prueba siguió andando hasta el final y los clientes de prueba terminaron normalmente.",
@@ -1044,7 +1044,7 @@
         "static": "Leído del código fuente: cada pedido tiene un manejador real ({request} puntos), cada evento se envía ({event}) y cada error de protocolo se emite ({error}). En X11, un patrón en el código del gestor de ventanas ({x11static}).",
         "flow": "Un cliente de prueba corre el flujo propio del protocolo contra el servidor de prueba: los objetos, los eventos y su orden, y cada mal uso respondido con exactamente el error que nombra la especificación ({flow} puntos).",
         "generic": "La interfaz enlazada en cada versión hasta la ofrecida, y destruida en cada una, sin error ({generic} punto).",
-        "claim": "La versión que dice la tabla de protocolos de LordOS es la que se ofrece ({claim} puntos).",
+        "claim": "La versión que dice la tabla de protocolos de MurrayOS es la que se ofrece ({claim} puntos).",
         "dynamic": "X11: un cliente de prueba contra Xwayland en el servidor de prueba, y lo que recibió el escritorio por sus ventanas ({x11dyn} puntos).",
         "unit": "X11: una prueba unitaria del gestor de ventanas ({unit} punto)."
       },
@@ -1079,27 +1079,27 @@
       "programsLead": "Además de las verificaciones con puntaje, la prueba abre los programas reales instalados en la máquina de prueba durante seis segundos cada uno e informa si cada uno abrió una ventana y qué globals enlazó. No tienen puntaje; los programas que no estaban instalados aparecen como omitidos.",
       "hProgram": "Programa",
       "hBound": "Globals que enlazó (versión)",
-      "compareLead": "Qué protocolos ofrece cada escritorio a las apps: la lista propia de LordOS contra lo que wayland.app lista para KWin {kwin} de KDE Plasma y Mutter {mutter} de GNOME (sus datos del {kwinDate} y del {mutterDate}). Esto compara lo que se ofrece, no qué tan bien se sigue: solo LordOS pasó por las pruebas de conformidad. Fuente:",
+      "compareLead": "Qué protocolos ofrece cada escritorio a las apps: la lista propia de MurrayOS contra lo que wayland.app lista para KWin {kwin} de KDE Plasma y Mutter {mutter} de GNOME (sus datos del {kwinDate} y del {mutterDate}). Esto compara lo que se ofrece, no qué tan bien se sigue: solo MurrayOS pasó por las pruebas de conformidad. Fuente:",
       "cTotal": "protocolos listados",
-      "cLordos": "ofrecidos por LordOS",
+      "cMurrayos": "ofrecidos por MurrayOS",
       "cKwin": "ofrecidos por KDE (KWin {v})",
       "cMutter": "ofrecidos por GNOME (Mutter {v})",
-      "cBoth": "de los que ofrecen tanto KDE como GNOME, ofrecidos por LordOS",
+      "cBoth": "de los que ofrecen tanto KDE como GNOME, ofrecidos por MurrayOS",
       "catTitle": "Por categoría",
       "hListed": "Listados",
-      "offeredTitle": "Los {n} protocolos que ofrece LordOS",
-      "offeredLead": "Con la versión que ofrece cada escritorio («—» es que no lo ofrece) y el puntaje de conformidad de LordOS.",
-      "hConfLordos": "Conformidad de LordOS",
-      "othersTitle": "Ofrecidos por KDE o GNOME y no por LordOS ({n})",
+      "offeredTitle": "Los {n} protocolos que ofrece MurrayOS",
+      "offeredLead": "Con la versión que ofrece cada escritorio («—» es que no lo ofrece) y el puntaje de conformidad de MurrayOS.",
+      "hConfMurrayos": "Conformidad de MurrayOS",
+      "othersTitle": "Ofrecidos por KDE o GNOME y no por MurrayOS ({n})",
       "othersLead": "Cada uno se deja afuera a propósito o todavía no se ofrece; la nota dice por qué, en inglés como la tabla de protocolos.",
       "purposeTitle": "Afuera a propósito ({n})",
-      "purposeLead": "Los protocolos que LordOS no ofrece por decisión, agrupados por motivo: cada uno dejaría que un programa lea o controle lo que es de la persona o del escritorio.",
+      "purposeLead": "Los protocolos que MurrayOS no ofrece por decisión, agrupados por motivo: cada uno dejaría que un programa lea o controle lo que es de la persona o del escritorio.",
       "tableLink": "La tabla de protocolos completa, con búsqueda y filtros",
       "reproLead": "La misma herramienta y las mismas pruebas, en tu máquina. La herramienta nunca toca una sesión de escritorio: inicia su propio servidor de prueba sin pantalla en una carpeta temporal privada y lo detiene al final, y no necesita root. Estos pasos se corrieron en Debian 13 (amd64), con el Node.js 20 del propio Debian, antes de publicarlos acá.",
       "steps": {
         "pkgs": {
           "title": "Instalá lo que necesitan la compilación y las pruebas",
-          "text": "En Debian 13 (trixie): un compilador de C, Node.js, los archivos de desarrollo de Wayland y xkbcommon, y Xwayland y xcb para las verificaciones X11. No se instala nada de LordOS en tu sistema: todo queda en la carpeta que clonás.",
+          "text": "En Debian 13 (trixie): un compilador de C, Node.js, los archivos de desarrollo de Wayland y xkbcommon, y Xwayland y xcb para las verificaciones X11. No se instala nada de MurrayOS en tu sistema: todo queda en la carpeta que clonás.",
           "after": "Sin xwayland, las verificaciones X11 que necesitan Xwayland aparecen como no corridas. Sin los archivos de desarrollo de Mesa, lord-server se compila solo para la CPU, que es el camino que usan las pruebas de todos modos."
         },
         "apps": {
@@ -1109,12 +1109,12 @@
         },
         "clone": {
           "title": "Bajá el código",
-          "text": "Cloná el repositorio de LordOS. Nuestra prueba se registró en el commit {commit}: cambiá a ese commit para probar el mismo código, o quedate en el código más nuevo para probar lo último (la comparación también va a mostrar qué cambió).",
+          "text": "Cloná el repositorio de MurrayOS. Nuestra prueba se registró en el commit {commit}: cambiá a ese commit para probar el mismo código, o quedate en el código más nuevo para probar lo último (la comparación también va a mostrar qué cambió).",
           "afterDirty": "Esa prueba tenía cambios en server/src que todavía no estaban en un commit, así que el commit solo puede dar un puntaje un poco distinto de los números de esta página."
         },
         "build": {
           "title": "Compilá",
-          "text": "npm ci instala las herramientas que arman el paquete del escritorio, y npm run build arma el paquete que carga el servidor de prueba. make compila lord-server y lord-server-test, la compilación de prueba con los ganchos que necesita la prueba: un puntero, una tableta gráfica y un casco de realidad virtual simulados, y una conexión hecha como la de Xwayland. El lord-server que instala LordOS nunca tiene esos ganchos.",
+          "text": "npm ci instala las herramientas que arman el paquete del escritorio, y npm run build arma el paquete que carga el servidor de prueba. make compila lord-server y lord-server-test, la compilación de prueba con los ganchos que necesita la prueba: un puntero, una tableta gráfica y un casco de realidad virtual simulados, y una conexión hecha como la de Xwayland. El lord-server que instala MurrayOS nunca tiene esos ganchos.",
           "after": "Tarda unos minutos, y tiene que terminar sin una sola advertencia del compilador."
         },
         "run": {
@@ -1137,8 +1137,8 @@
           "after": "--static-only solo lee el código, en segundos, sin iniciar nada. Sus puntajes no se pueden comparar con los de una prueba completa: no corre ningún flujo, así que nada queda completo."
         },
         "session": {
-          "title": "En una sesión de LordOS en uso",
-          "text": "La herramienta de conformidad no se puede apuntar a un escritorio en uso, a propósito: sus pruebas abren ventanas, mueven un puntero simulado y hacen fallar clientes de prueba con errores de protocolo. Cada prueba inicia su propio servidor de prueba. En una sesión de LordOS podés comprobar qué ofrece a las apps: compilá el repositorio ahí como arriba y corré wl-globals en la Terminal de LordOS. Imprime cada global, con su versión, como lo ve cualquier app; en nuestro servidor de prueba lista {n}, porque {hidden} no se ofrecen a las apps comunes.",
+          "title": "En una sesión de MurrayOS en uso",
+          "text": "La herramienta de conformidad no se puede apuntar a un escritorio en uso, a propósito: sus pruebas abren ventanas, mueven un puntero simulado y hacen fallar clientes de prueba con errores de protocolo. Cada prueba inicia su propio servidor de prueba. En una sesión de MurrayOS podés comprobar qué ofrece a las apps: compilá el repositorio ahí como arriba y corré wl-globals en la Terminal de MurrayOS. Imprime cada global, con su versión, como lo ve cualquier app; en nuestro servidor de prueba lista {n}, porque {hidden} no se ofrecen a las apps comunes.",
           "after": "Por ssh, primero definí WAYLAND_DISPLAY=wayland-0 y XDG_RUNTIME_DIR=/run/user/$(id -u). WAYLAND_DEBUG=1 antes del comando de una app imprime sus mensajes de protocolo, que es como se comprobó que las capturas de esta página no tuvieran errores de protocolo."
         },
         "proofs": {
@@ -1146,7 +1146,7 @@
           "text": "wl-proof.mjs corre los programas reales instalados en un servidor de prueba sin pantalla y guarda una captura de cada uno, con lo que tenía su registro de protocolo, como se hicieron las capturas de esta página."
         }
       },
-      "reportText": "Si una verificación falla en tu máquina y pasa en la nuestra, o un número de acá parece estar mal, abrí un issue en el GitHub de LordOS, con:",
+      "reportText": "Si una verificación falla en tu máquina y pasa en la nuestra, o un número de acá parece estar mal, abrí un issue en el GitHub de MurrayOS, con:",
       "reportItems": {
         "compare": "la salida de node tools/wl-conformance/compare.mjs;",
         "json": "tu server/build/wl-conformance.json;",
@@ -1184,7 +1184,7 @@
     "connections": "Conexões",
     "anchorLabel": "Link para esta seção",
     "paper": {
-      "metaDescription": "Como o LordOS funciona por dentro: o paper da distribuição GNU/Linux livre baseada no Debian com ambiente de desktop, servidor gráfico e compositor Wayland próprios.",
+      "metaDescription": "Como o MurrayOS funciona por dentro: o paper da distribuição GNU/Linux livre baseada no Debian com ambiente de desktop, servidor gráfico e compositor Wayland próprios.",
       "toc": "Conteúdo",
       "pdf": "Baixar PDF",
       "version": "Versão",
@@ -1200,18 +1200,18 @@
       "nav": "Jurídico",
       "updated": "Última atualização",
       "indexTitle": "Jurídico e confiança",
-      "indexLead": "Os termos, políticas e avisos do lordos.org e do LordOS, e como tratamos segurança e confiança.",
+      "indexLead": "Os termos, políticas e avisos do lordos.org e do MurrayOS, e como tratamos segurança e confiança.",
       "groups": {
         "legal": "Jurídico",
         "trust": "Confiança e segurança"
       },
       "all": "Todas as páginas jurídicas",
       "moved": "Esta página mudou para",
-      "metaIndex": "Termos, privacidade, licenças, marca, segurança e políticas de confiança do LordOS e do lordos.org."
+      "metaIndex": "Termos, privacidade, licenças, marca, segurança e políticas de confiança do MurrayOS e do lordos.org."
     },
     "faq": {
       "title": "Perguntas frequentes",
-      "lead": "Respostas curtas sobre o LordOS, downloads, hardware, privacidade e o projeto.",
+      "lead": "Respostas curtas sobre o MurrayOS, downloads, hardware, privacidade e o projeto.",
       "search": "Buscar nas perguntas",
       "categories": "Categorias",
       "empty": "Nenhuma pergunta corresponde à sua busca.",
@@ -1220,11 +1220,11 @@
     "navFaq": "FAQ",
     "theme": "Tema",
     "about": {
-      "metaTitle": "Sobre · Feito pela iPERFEX · LordOS",
-      "metaDescription": "O LordOS é criado e mantido pela iPERFEX, uma empresa de tecnologia da Argentina liderada por Pablo Miranda e Federico Pereira.",
+      "metaTitle": "Sobre · Feito pela iPERFEX · MurrayOS",
+      "metaDescription": "O MurrayOS é criado e mantido pela iPERFEX, uma empresa de tecnologia da Argentina liderada por Pablo Miranda e Federico Pereira.",
       "kicker": "Sobre",
       "title": "Feito pela iPERFEX",
-      "lead": "O LordOS é criado e mantido pela iPERFEX, uma empresa de tecnologia da Argentina, liderada por Pablo Miranda e Federico Pereira.",
+      "lead": "O MurrayOS é criado e mantido pela iPERFEX, uma empresa de tecnologia da Argentina, liderada por Pablo Miranda e Federico Pereira.",
       "site": "Visite iperfex.com",
       "linkedin": "iPERFEX no LinkedIn",
       "creatorsTitle": "Os criadores",
@@ -1233,32 +1233,32 @@
       "photoOf": "Foto de {name}",
       "initialsOf": "Iniciais de {name}",
       "workTitle": "Trabalhe com a iPERFEX",
-      "workLead": "A equipe que constrói o LordOS pode ajudar a sua organização a usá-lo.",
+      "workLead": "A equipe que constrói o MurrayOS pode ajudar a sua organização a usá-lo.",
       "work": [
         [
           "Patrocínio",
-          "Patrocine o LordOS e ajude a financiar novos recursos, hardware para testes e a infraestrutura de publicação."
+          "Patrocine o MurrayOS e ajude a financiar novos recursos, hardware para testes e a infraestrutura de publicação."
         ],
         [
           "Colaborações e parcerias",
-          "Trabalhe conosco em projetos conjuntos, integrações ou parcerias de hardware em torno do LordOS."
+          "Trabalhe conosco em projetos conjuntos, integrações ou parcerias de hardware em torno do MurrayOS."
         ],
         [
-          "Apps sob medida para o LordOS",
-          "Apps nativos sobre o motor de interface do LordOS, empacotados como .lpk, e integrações com os seus sistemas."
+          "Apps sob medida para o MurrayOS",
+          "Apps nativos sobre o motor de interface do MurrayOS, empacotados como .lpk, e integrações com os seus sistemas."
         ],
         [
           "Suporte para empresas",
-          "Ajuda com implantações, frotas de Raspberry Pi 5 e imagens do LordOS sob medida para os seus equipamentos."
+          "Ajuda com implantações, frotas de Raspberry Pi 5 e imagens do MurrayOS sob medida para os seus equipamentos."
         ],
         [
           "Treinamento",
-          "Treinamento para equipes que implantam, administram ou desenvolvem apps para o LordOS."
+          "Treinamento para equipes que implantam, administram ou desenvolvem apps para o MurrayOS."
         ]
       ],
       "contact": "Contatar a iPERFEX",
       "supportTitle": "Apoie o projeto",
-      "supportText": "O LordOS é software livre. Você pode ajudar com uma doação ou acompanhando o projeto.",
+      "supportText": "O MurrayOS é software livre. Você pode ajudar com uma doação ou acompanhando o projeto.",
       "donate": "Doar",
       "github": "Acompanhe o projeto no GitHub"
     },
@@ -1268,8 +1268,8 @@
         "Inicia em 16 s",
         "Versões assinadas · Ed25519"
       ],
-      "alt": "O desktop do LordOS com Calendário, Arquivos, Fotos e Player abertos",
-      "carousel": "Telas do LordOS",
+      "alt": "O desktop do MurrayOS com Calendário, Arquivos, Fotos e Player abertos",
+      "carousel": "Telas do MurrayOS",
       "pause": "Pausar a apresentação",
       "play": "Retomar a apresentação",
       "choose": "Escolha uma tela",
@@ -1280,7 +1280,7 @@
     },
     "darkMode": "Modo escuro",
     "copyright": "Copyright © 2026 {co} — Todos os direitos reservados.",
-    "mitLine": "LordOS é software livre sob a licença MIT",
+    "mitLine": "MurrayOS é software livre sob a licença MIT",
     "menu": "Menu",
     "closeMenu": "Fechar menu",
     "contact": "Contato",
@@ -1288,14 +1288,14 @@
     "hardware": {
       "kicker": "Hardware",
       "title": "Hardware testado",
-      "lead": "Computadores, placas e placas de vídeo em que o LordOS rodou, o que funcionou em cada um e quão rápido foi, a partir dos relatórios que as pessoas compartilham com as Informações do Sistema e das máquinas de referência do próprio projeto. Tem as duas máquinas de referência do projeto e 14 relatórios aceitos da comunidade.",
+      "lead": "Computadores, placas e placas de vídeo em que o MurrayOS rodou, o que funcionou em cada um e quão rápido foi, a partir dos relatórios que as pessoas compartilham com as Informações do Sistema e das máquinas de referência do próprio projeto. Tem as duas máquinas de referência do projeto e 14 relatórios aceitos da comunidade.",
       "compareText": "Todas as máquinas relatadas no GitHub, aceitas aqui ou não (27 máquinas físicas até agora: 16 com gráficos Intel, 5 com AMD, 2 com NVIDIA), são comparadas",
       "compareLink": "nos relatórios de hardware",
       "machinesTitle": "Máquinas",
       "gpusTitle": "Placas de vídeo e drivers",
       "problemsTitle": "Problemas conhecidos",
       "shareTitle": "Adicione o seu computador",
-      "shareText": "Abra Informações do Sistema → Relatório → Compartilhar no GitHub. Ele salva um relatório sem números de série, endereços nem nomes, e uma página que abre o formulário do GitHub; você anexa o arquivo e envia com a sua própria conta. O LordOS não envia nada por conta própria. Para verificar um computador sem instalar, inicie o pendrive do LordOS e escolha Check this computer no menu de inicialização.",
+      "shareText": "Abra Informações do Sistema → Relatório → Compartilhar no GitHub. Ele salva um relatório sem números de série, endereços nem nomes, e uma página que abre o formulário do GitHub; você anexa o arquivo e envia com a sua própria conta. O MurrayOS não envia nada por conta própria. Para verificar um computador sem instalar, inicie o pendrive do MurrayOS e escolha Check this computer no menu de inicialização.",
       "shareLink": "O formulário de relatório de hardware no GitHub",
       "reference": "Máquina de referência",
       "live": "sessão live",
@@ -1308,10 +1308,10 @@
       "machine": "Máquina",
       "stateHead": "Estado",
       "componentHead": "Componente",
-      "versions": "Versões do LordOS",
+      "versions": "Versões do MurrayOS",
       "reportedIn": "Relatado com",
       "fixedIn": "Resolvido em",
-      "toolkits": { "title": "Toolkits do Linux (lordos-testbench --toolkits)", "fatal": { "timeout": "não terminou a tempo", "crash": "fechou com um erro", "protocol-error": "erro de protocolo", "connection-lost": "perdeu a conexão", "egl": "erro de EGL", "vulkan": "erro de Vulkan", "platform-plugin": "sem plugin de plataforma", "no-result": "sem resultado" } },
+      "toolkits": { "title": "Toolkits do Linux (murrayos-testbench --toolkits)", "fatal": { "timeout": "não terminou a tempo", "crash": "fechou com um erro", "protocol-error": "erro de protocolo", "connection-lost": "perdeu a conexão", "egl": "erro de EGL", "vulkan": "erro de Vulkan", "platform-plugin": "sem plugin de plataforma", "no-result": "sem resultado" } },
       "noProblems": "Ainda não há problemas relatados.",
       "state": {
         "works": "Funciona",
@@ -1376,43 +1376,43 @@
       }
     },
     "language": {
-      "metaTitle": "Idiomas · LordOS",
-      "metaDescription": "Os idiomas do LordOS, todos completos, como os novos são escolhidos e como pedir o seu idioma ou ajudar a traduzi-lo.",
+      "metaTitle": "Idiomas · MurrayOS",
+      "metaDescription": "Os idiomas do MurrayOS, todos completos, como os novos são escolhidos e como pedir o seu idioma ou ajudar a traduzi-lo.",
       "kicker": "Idiomas",
-      "title": "O LordOS fala o seu idioma",
-      "welcome": "Bem-vindo à embaixada do LordOS. Pessoas de {countries} países já nos visitaram, e queremos que o LordOS fale a língua delas: a partir da {next} ele traz {count} idiomas, completos.",
-      "lead": "O LordOS traduz toda a sua interface, não só alguns menus: cada app, janela e mensagem, com os plurais, as datas e os números de cada idioma. Aqui estão os idiomas que ele traz, como os novos são escolhidos e como você pode trazer o seu.",
-      "figAlt": "Lumo, a mascote do LordOS, acenando diante de uma embaixada com bandeiras de vários países",
+      "title": "O MurrayOS fala o seu idioma",
+      "welcome": "Bem-vindo à embaixada do MurrayOS. Pessoas de {countries} países já nos visitaram, e queremos que o MurrayOS fale a língua delas: a partir da {next} ele traz {count} idiomas, completos.",
+      "lead": "O MurrayOS traduz toda a sua interface, não só alguns menus: cada app, janela e mensagem, com os plurais, as datas e os números de cada idioma. Aqui estão os idiomas que ele traz, como os novos são escolhidos e como você pode trazer o seu.",
+      "figAlt": "Lumo, a mascote do MurrayOS, acenando diante de uma embaixada com bandeiras de vários países",
       "status": "A {next} está em desenvolvimento e é o próximo pré-lançamento. A versão mais recente é a {release}.",
-      "siteOnly": "Estes são os idiomas do LordOS, o sistema. Este site, lordos.org, está só em inglês, espanhol e português.",
+      "siteOnly": "Estes são os idiomas do MurrayOS, o sistema. Este site, lordos.org, está só em inglês, espanhol e português.",
       "visitsTitle": "De onde vêm nossas visitas",
-      "visitsThanks": "Obrigado às comunidades que estão se formando em cada um destes países: elas são a razão de o LordOS falar a língua delas.",
+      "visitsThanks": "Obrigado às comunidades que estão se formando em cada um destes países: elas são a razão de o MurrayOS falar a língua delas.",
       "visitsTotal": "visitantes",
       "visitsOther": "Outros países ({n})",
       "visitsAria": "Visitantes do lordos.org por país, {total} no total: {top} e mais {n} países.",
       "visitsSource": "Estatísticas próprias do lordos.org: um visitante é um endereço distinto (uma contagem aproximada de pessoas), sem bots, {dates}.",
       "visitsAll": "Os {n} países, por visitantes",
       "request": "Pedir um idioma",
-      "translate": "Traduzir o LordOS",
+      "translate": "Traduzir o MurrayOS",
       "completeTitle": "{count} idiomas completos",
-      "completeText": "Cada idioma que o LordOS traz está completo: cada app, menu, janela e mensagem, cerca de 12.400 textos, com os plurais, as datas e os números próprios do idioma. O idioma é escolhido no menu de inicialização, no instalador, na tela de login ou em Ajustes → Idioma e região. Os artigos da Ajuda estão em inglês, espanhol e português.",
+      "completeText": "Cada idioma que o MurrayOS traz está completo: cada app, menu, janela e mensagem, cerca de 12.400 textos, com os plurais, as datas e os números próprios do idioma. O idioma é escolhido no menu de inicialização, no instalador, na tela de login ou em Ajustes → Idioma e região. Os artigos da Ajuda estão em inglês, espanhol e português.",
       "default": "padrão",
       "newTag": "novo na {next}",
       "reviewShipped": "Os 29 idiomas novos da {next} foram traduzidos rápido e ainda não foram revisados por falantes nativos: se você fala algum, confirme que está bom ou conte o que está errado num issue de revisão de tradução no GitHub.",
       "reviewText": "Os idiomas marcados como novos chegam com a {next}, o próximo pré-lançamento. Foram traduzidos rápido e ainda não foram revisados por falantes nativos: se você fala algum, confirme que está bom ou conte o que está errado num issue de revisão de tradução no GitHub.",
       "newTitle": "Novos na {next}, o próximo pré-lançamento",
-      "newText": "Mais 29 idiomas, tão completos quanto os de cima: todos os textos do LordOS, com os plurais, as datas e os números de cada idioma, os algarismos próprios do árabe, do persa e do bengali, e a escrita da direita para a esquerda do árabe, do persa e do urdu. Foram traduzidos rápido e ainda não foram revisados por falantes nativos: se você fala algum, confirme que está bom ou conte o que está errado num issue de revisão de tradução no GitHub.",
+      "newText": "Mais 29 idiomas, tão completos quanto os de cima: todos os textos do MurrayOS, com os plurais, as datas e os números de cada idioma, os algarismos próprios do árabe, do persa e do bengali, e a escrita da direita para a esquerda do árabe, do persa e do urdu. Foram traduzidos rápido e ainda não foram revisados por falantes nativos: se você fala algum, confirme que está bom ou conte o que está errado num issue de revisão de tradução no GitHub.",
       "rtl": "da direita para a esquerda",
-      "nameNote": "Cada idioma aparece com o próprio nome, que é o que o identifica. Um idioma não é um país: a bandeira de cada cartão é a do país da configuração regional que o LordOS usa primeiro para esse idioma (Argentina para o espanhol, Brasil para o português, Espanha para o catalão) e, como as do desenho, é só decoração.",
+      "nameNote": "Cada idioma aparece com o próprio nome, que é o que o identifica. Um idioma não é um país: a bandeira de cada cartão é a do país da configuração regional que o MurrayOS usa primeiro para esse idioma (Argentina para o espanhol, Brasil para o português, Espanha para o catalão) e, como as do desenho, é só decoração.",
       "chooseTitle": "Como os novos idiomas são escolhidos",
       "chooseText": "Um idioma entra quando pelo menos 5 pessoas de um país onde ele é falado visitam o lordos.org em 30 dias, ou quando a comunidade pede. Os números vêm das estatísticas privadas de visitas do site, que não usam cookies e nunca são publicadas: {stats}.",
-      "chooseText2": "Os 29 novos idiomas são os primeiros escolhidos assim: 26 com as visitas dos 30 dias até 12 de novembro de 2026, e o catalão, o filipino e o suaíli (Espanha, Filipinas e Quênia) em 15 de novembro de 2026. Um idioma só sai quando está completo, e cada mudança nos textos do LordOS chega a todos os idiomas na mesma versão. Mais idiomas vão entrar quando as pessoas pedirem, ou nos próximos pré-lançamentos, comparando os países que visitam o lordos.org com os idiomas que o LordOS já tem.",
+      "chooseText2": "Os 29 novos idiomas são os primeiros escolhidos assim: 26 com as visitas dos 30 dias até 12 de novembro de 2026, e o catalão, o filipino e o suaíli (Espanha, Filipinas e Quênia) em 15 de novembro de 2026. Um idioma só sai quando está completo, e cada mudança nos textos do MurrayOS chega a todos os idiomas na mesma versão. Mais idiomas vão entrar quando as pessoas pedirem, ou nos próximos pré-lançamentos, comparando os países que visitam o lordos.org com os idiomas que o MurrayOS já tem.",
       "statsLink": "Cookies e estatísticas",
       "requestTitle": "Peça o seu idioma",
       "requestText": "O seu idioma não está aqui? Abra um pedido no GitHub com o idioma, o país, quantas pessoas o usariam e se você pode ajudar a traduzir. Os pedidos são públicos e precisam de uma conta no GitHub.",
       "requestLink": "Pedir um idioma no GitHub",
       "reviewLink": "Revisar uma tradução no GitHub",
-      "helpTitle": "Traduza o LordOS",
+      "helpTitle": "Traduza o MurrayOS",
       "helpText": "As melhores traduções vêm de quem fala o idioma todos os dias, e pull requests são bem-vindos. Não é preciso programar: os textos são arquivos JSON simples.",
       "steps": [
         [
@@ -1437,38 +1437,38 @@
       "menuMore": "Mais idiomas"
     },
     "wayland": {
-      "metaTitle": "Protocolos Wayland: LordOS, KDE e GNOME · LordOS",
-      "metaDescription": "Todos os protocolos Wayland e quais o LordOS, o KDE (KWin) e o GNOME (Mutter) oferecem aos apps, com as versões, e por que o LordOS deixa alguns de fora de propósito.",
+      "metaTitle": "Protocolos Wayland: MurrayOS, KDE e GNOME · MurrayOS",
+      "metaDescription": "Todos os protocolos Wayland e quais o MurrayOS, o KDE (KWin) e o GNOME (Mutter) oferecem aos apps, com as versões, e por que o MurrayOS deixa alguns de fora de propósito.",
       "kicker": "Wayland",
-      "title": "Protocolos Wayland: LordOS, KDE e GNOME",
-      "lead": "O LordOS desenha os apps Linux com o seu próprio compositor Wayland, parte do lord-server. Esta tabela lista todos os protocolos Wayland, a versão que o LordOS, o KDE Plasma e o GNOME oferecem aos apps, e por que o LordOS não oferece alguns: uns poucos ficam de fora de propósito, porque deixariam um programa ler ou controlar o resto da sessão.",
+      "title": "Protocolos Wayland: MurrayOS, KDE e GNOME",
+      "lead": "O MurrayOS desenha os apps Linux com o seu próprio compositor Wayland, parte do lord-server. Esta tabela lista todos os protocolos Wayland, a versão que o MurrayOS, o KDE Plasma e o GNOME oferecem aos apps, e por que o MurrayOS não oferece alguns: uns poucos ficam de fora de propósito, porque deixariam um programa ler ou controlar o resto da sessão.",
       "metaDate": "Comparado em",
       "kde": "KDE Plasma",
       "gnome": "GNOME",
       "metaSource": "Dados do KDE e do GNOME",
-      "lordosVer": "{release} (última versão lançada) e o código em desenvolvimento",
+      "murrayosVer": "{release} (última versão lançada) e o código em desenvolvimento",
       "devCount": "{n} em desenvolvimento",
       "sourceDates": "(as listas de {kwin} e de {mutter})",
       "tileBoth": "dos protocolos que o KDE e o GNOME oferecem",
-      "tileLordos": "protocolos que o LordOS oferece",
+      "tileMurrayos": "protocolos que o MurrayOS oferece",
       "tilePurpose": "de fora de propósito, cada um com o seu motivo",
       "tileTotal": "protocolos comparados",
-      "summary": "O LordOS oferece {lordos} dos {total} protocolos da lista, o KDE {kwin} e o GNOME {mutter}. Dos {both} que o KDE e o GNOME oferecem, o LordOS oferece {lordosOfBoth}; dos {either} que pelo menos um deles oferece, {lordosOfEither}. {onPurpose} ficam de fora de propósito e {missing} ainda não são oferecidos ou não fazem falta.",
+      "summary": "O MurrayOS oferece {murrayos} dos {total} protocolos da lista, o KDE {kwin} e o GNOME {mutter}. Dos {both} que o KDE e o GNOME oferecem, o MurrayOS oferece {murrayosOfBoth}; dos {either} que pelo menos um deles oferece, {murrayosOfEither}. {onPurpose} ficam de fora de propósito e {missing} ainda não são oferecidos ou não fazem falta.",
       "tableTitle": "Todos os protocolos",
       "search": "Buscar nos protocolos",
       "searchPlaceholder": "Nome, interface ou descrição",
       "catLabel": "Categoria",
       "catAll": "Todas as categorias",
-      "statusLabel": "No LordOS",
+      "statusLabel": "No MurrayOS",
       "statusAll": "Qualquer",
       "compLabel": "Oferecido por",
       "compAll": "Qualquer um ou nenhum",
       "comp": {
-        "lordos": "LordOS",
+        "murrayos": "MurrayOS",
         "kwin": "KDE (KWin)",
         "mutter": "GNOME (Mutter)",
         "both": "KDE e GNOME",
-        "gap": "KDE e GNOME, não o LordOS"
+        "gap": "KDE e GNOME, não o MurrayOS"
       },
       "shown": "{n} de {total} protocolos",
       "empty": "Nenhum protocolo corresponde.",
@@ -1478,7 +1478,7 @@
       "version": "v",
       "since": "desde {v}",
       "inDev": "Em desenvolvimento",
-      "inDevNote": "No código do LordOS para a versão depois da {release}; ainda não está em uma versão lançada.",
+      "inDevNote": "No código do MurrayOS para a versão depois da {release}; ainda não está em uma versão lançada.",
       "deprecated": "obsoleto",
       "notOffered": "não oferecido",
       "notOfferedText": "Não é oferecido aos apps.",
@@ -1490,9 +1490,9 @@
         "missing": "Não oferece"
       },
       "statusText": {
-        "supported": "O LordOS oferece aos apps, na versão indicada.",
-        "partial": "O LordOS oferece, com uma parte do protocolo de fora; a nota diz qual.",
-        "on-purpose": "O LordOS não oferece, por decisão: deixaria um programa ler ou controlar o que é da pessoa ou do desktop. A nota diz por quê e o que o LordOS faz no lugar.",
+        "supported": "O MurrayOS oferece aos apps, na versão indicada.",
+        "partial": "O MurrayOS oferece, com uma parte do protocolo de fora; a nota diz qual.",
+        "on-purpose": "O MurrayOS não oferece, por decisão: deixaria um programa ler ou controlar o que é da pessoa ou do desktop. A nota diz por quê e o que o MurrayOS faz no lugar.",
         "missing": "Ainda não é oferecido, ou não faz falta; a nota diz quando está previsto."
       },
       "cats": {
@@ -1507,11 +1507,11 @@
       },
       "legendTitle": "Como ler",
       "versionNote": "Os números são a versão da interface principal do protocolo que cada desktop anuncia; uma mais alta tem mais do protocolo.",
-      "catNote": "Núcleo é o próprio Wayland. Estável, staging, instável e experimental são as etapas da coleção wayland-protocols. wlroots e KDE são os protocolos próprios desses projetos; outros reúne o resto que o KDE, o GNOME ou o LordOS oferecem.",
+      "catNote": "Núcleo é o próprio Wayland. Estável, staging, instável e experimental são as etapas da coleção wayland-protocols. wlroots e KDE são os protocolos próprios desses projetos; outros reúne o resto que o KDE, o GNOME ou o MurrayOS oferecem.",
       "sourceNote": "As colunas do KDE e do GNOME são o que o wayland.app lista: as interfaces que cada um anunciou a um app comum. Um protocolo que um desktop reserva para os seus próprios programas de confiança, como o gerenciamento de janelas do Plasma no KDE, aparece ali como não oferecido.",
       "englishNote": "Os nomes, as descrições e as notas dos protocolos estão em inglês, como os próprios protocolos.",
       "syncTitle": "De onde vem a tabela",
-      "syncText": "Um único arquivo do repositório do LordOS, docs/wayland-protocols.json, guarda a tabela. Um teste a compara com as interfaces que o lord-server cria de verdade, e o mesmo arquivo escreve a tabela do docs/WAYLAND.md, o diário do trabalho de Wayland do projeto, assim a página, o diário e o código concordam.",
+      "syncText": "Um único arquivo do repositório do MurrayOS, docs/wayland-protocols.json, guarda a tabela. Um teste a compara com as interfaces que o lord-server cria de verdade, e o mesmo arquivo escreve a tabela do docs/WAYLAND.md, o diário do trabalho de Wayland do projeto, assim a página, o diário e o código concordam.",
       "docsLink": "docs/WAYLAND.md no GitHub",
       "jsonLink": "Os dados da tabela (JSON)",
       "conf": {
@@ -1523,9 +1523,9 @@
         "proofN": "captura {n}",
         "points": "{p} de {t} pontos",
         "skipped": "{n} pulado",
-        "tileShort": "conformidade das {n} interfaces do LordOS ({complete} completas)",
-        "title": "Conformidade: quão bem o LordOS segue cada protocolo",
-        "lead": "Oferecer um protocolo não é o mesmo que cumpri-lo. Um script do repositório do LordOS verifica o lord-server ponto por ponto contra a especificação de cada protocolo: cada requisição tem um tratador real, cada evento é enviado, cada erro do protocolo é sinalizado onde a especificação o nomeia, e clientes de teste executam os fluxos de cada protocolo contra um lord-server iniciado só para o teste. Faz o mesmo com o que os apps X11 esperam do gerenciador de janelas. Cada item recebe uma pontuação de 0 a 100 % e uma profundidade, que diz quanto dessa pontuação vem de testes do próprio protocolo.",
+        "tileShort": "conformidade das {n} interfaces do MurrayOS ({complete} completas)",
+        "title": "Conformidade: quão bem o MurrayOS segue cada protocolo",
+        "lead": "Oferecer um protocolo não é o mesmo que cumpri-lo. Um script do repositório do MurrayOS verifica o lord-server ponto por ponto contra a especificação de cada protocolo: cada requisição tem um tratador real, cada evento é enviado, cada erro do protocolo é sinalizado onde a especificação o nomeia, e clientes de teste executam os fluxos de cada protocolo contra um lord-server iniciado só para o teste. Faz o mesmo com o que os apps X11 esperam do gerenciador de janelas. Cada item recebe uma pontuação de 0 a 100 % e uma profundidade, que diz quanto dessa pontuação vem de testes do próprio protocolo.",
         "runDate": "Executado em",
         "runTool": "Ferramenta",
         "runCommit": "commit {commit}, formato do relatório {schema}",
@@ -1533,7 +1533,7 @@
         "runEnv": "Versões",
         "runMode": "Como",
         "mode": "Lendo o código-fonte e executando clientes de teste, num lord-server sem tela (desenho pela CPU)",
-        "tileGlobals": "interfaces Wayland que o LordOS oferece, todas pontuadas",
+        "tileGlobals": "interfaces Wayland que o MurrayOS oferece, todas pontuadas",
         "tileMean": "pontuação média do Wayland",
         "tileComplete": "completas: testadas protocolo por protocolo, sem pular nada",
         "tileX11": "pontuação média do X11 ({n} itens)",
@@ -1554,21 +1554,21 @@
         "barText": "A barra mostra a pontuação em décimos, como a ferramenta a imprime num terminal.",
         "hItem": "Item do X11",
         "x11Title": "Apps X11 (Xwayland)",
-        "x11Lead": "O que o gerenciador de janelas X11 do LordOS faz pelos apps que ainda usam X11: as convenções ICCCM e EWMH, as dicas de decoração do Motif, arrastar e soltar XDND, a área de transferência e a seleção primária, a escala HiDPI, o cursor e o isolamento do Xwayland. Os nomes são os dos próprios padrões, em inglês.",
+        "x11Lead": "O que o gerenciador de janelas X11 do MurrayOS faz pelos apps que ainda usam X11: as convenções ICCCM e EWMH, as dicas de decoração do Motif, arrastar e soltar XDND, a área de transferência e a seleção primária, a escala HiDPI, o cursor e o isolamento do Xwayland. Os nomes são os dos próprios padrões, em inglês.",
         "proofsTitle": "Prova com programas reais",
         "proofsLead": "Capturas de programas reais num lord-server iniciado para o teste, tiradas no mesmo dia: {wayland} com apps Wayland (terminais, GTK e Qt, Vulkan, OpenGL e Chromium) e {x11} com apps X11. As do Wayland foram verificadas no registro de protocolo de cada programa, sem nenhum erro de protocolo; as do X11 mostram o que o xprop e o xwininfo leem das janelas.",
-        "limits": "Não verificado aqui: o Firefox e outros programas que não estavam instalados na máquina de teste, e hardware real: a mesa digitalizadora e o óculos de realidade virtual destes testes são simulados pelo servidor de teste (o protocolo e o que o LordOS faz são reais, o dispositivo não), e não há tela sensível ao toque. As descrições das capturas estão em inglês, como o relatório da ferramenta.",
+        "limits": "Não verificado aqui: o Firefox e outros programas que não estavam instalados na máquina de teste, e hardware real: a mesa digitalizadora e o óculos de realidade virtual destes testes são simulados pelo servidor de teste (o protocolo e o que o MurrayOS faz são reais, o dispositivo não), e não há tela sensível ao toque. As descrições das capturas estão em inglês, como o relatório da ferramenta.",
         "docsLink": "Como a pontuação é calculada (docs/WAYLAND.md)",
         "jsonLink": "Cada verificação e seu resultado (JSON)"
       }
     },
     "wlconf": {
-      "metaTitle": "Conformidade Wayland e X11 do LordOS, completa · LordOS",
-      "metaDescription": "Cada verificação do teste de conformidade Wayland e X11 do LordOS, com o seu resultado, uma comparação com o KDE e o GNOME, e os passos para rodar os mesmos testes você mesmo e conferir os números.",
+      "metaTitle": "Conformidade Wayland e X11 do MurrayOS, completa · MurrayOS",
+      "metaDescription": "Cada verificação do teste de conformidade Wayland e X11 do MurrayOS, com o seu resultado, uma comparação com o KDE e o GNOME, e os passos para rodar os mesmos testes você mesmo e conferir os números.",
       "kicker": "Wayland · X11",
       "title": "Conformidade Wayland e X11, completa",
-      "lead": "Cada verificação que a ferramenta de conformidade do LordOS rodou contra o lord-server, o seu compositor Wayland, e contra o gerenciador de janelas que os apps X11 usam através do Xwayland: cada resultado, como a pontuação é feita, uma comparação com o KDE e o GNOME, e os passos para rodar os mesmos testes na sua máquina e conferir os nossos números.",
-      "alsoTable": "Quais protocolos o LordOS, o KDE e o GNOME oferecem, um por um:",
+      "lead": "Cada verificação que a ferramenta de conformidade do MurrayOS rodou contra o lord-server, o seu compositor Wayland, e contra o gerenciador de janelas que os apps X11 usam através do Xwayland: cada resultado, como a pontuação é feita, uma comparação com o KDE e o GNOME, e os passos para rodar os mesmos testes na sua máquina e conferir os nossos números.",
+      "alsoTable": "Quais protocolos o MurrayOS, o KDE e o GNOME oferecem, um por um:",
       "fromTable": "Cada verificação deste teste, a comparação e como rodar os testes você mesmo:",
       "toc": "Nesta página",
       "nav": {
@@ -1598,10 +1598,10 @@
       "cavTitle": "O que estes números significam, e o que não",
       "cavComplete": "Os {n} globals Wayland estão completos: testes escritos para cada protocolo rodaram cada requisição, evento e erro, todos passaram e nada foi pulado.",
       "cavNotComplete": "{n} globals Wayland não estão completos; a tabela abaixo diz com que profundidade cada um foi testado.",
-      "cavPartial": "Completo quer dizer que as verificações do próprio protocolo passam, não que cada parte opcional seja oferecida: {list} estão completos aqui mas marcados «Em parte» na tabela de protocolos, porque o LordOS deixa de fora partes opcionais que o protocolo permite (a nota da tabela diz quais).",
+      "cavPartial": "Completo quer dizer que as verificações do próprio protocolo passam, não que cada parte opcional seja oferecida: {list} estão completos aqui mas marcados «Em parte» na tabela de protocolos, porque o MurrayOS deixa de fora partes opcionais que o protocolo permite (a nota da tabela diz quais).",
       "cavHidden": "{list} nunca são oferecidos aos apps comuns; foram testados pelos ganchos do servidor de teste, que fazem as vezes do dispositivo ou da conexão de que precisam.",
       "cavTiming": "Estes números vêm de um só teste, numa só máquina, sem tela. Algumas verificações medem tempo (as barreiras do fifo-v1, os tempos-alvo do commit-timing-v1) ou lidam com várias conexões ao mesmo tempo (restaurar uma sessão salva), então uma máquina muito carregada pode atrasá-las. As duas que falhavam em alguns testes num PC carregado antes da 0.8.9.5, a barreira do fifo-v1 e restaurar uma sessão salva, foram corrigidas e passaram em 35 de 35 testes com todos os núcleos ocupados. Se uma verificação falhar, rode-a de novo sozinha antes de reportá-la, e reporte se continuar falhando.",
-      "cavOthers": "A ferramenta verifica só o lord-server do LordOS. Ela não foi rodada contra o KWin do KDE nem contra o Mutter do GNOME, então esta página não diz nada sobre o quanto eles seguem cada protocolo: a comparação abaixo é só sobre quais protocolos cada um oferece.",
+      "cavOthers": "A ferramenta verifica só o lord-server do MurrayOS. Ela não foi rodada contra o KWin do KDE nem contra o Mutter do GNOME, então esta página não diz nada sobre o quanto eles seguem cada protocolo: a comparação abaixo é só sobre quais protocolos cada um oferece.",
       "cavDirty": "O teste foi registrado no commit {commit} com mudanças em server/src que ainda não estavam num commit, então esse commit sozinho pode dar uma pontuação um pouco diferente.",
       "notesTitle": "Notas do teste",
       "noNotes": "O teste não deixou notas: o servidor de teste continuou rodando até o fim e os clientes de teste terminaram normalmente.",
@@ -1625,7 +1625,7 @@
         "static": "Lido do código-fonte: cada requisição tem um tratador real ({request} pontos), cada evento é enviado ({event}) e cada erro de protocolo é emitido ({error}). No X11, um padrão no código do gerenciador de janelas ({x11static}).",
         "flow": "Um cliente de teste roda o fluxo próprio do protocolo contra o servidor de teste: os objetos, os eventos e a sua ordem, e cada uso indevido respondido exatamente com o erro que a especificação nomeia ({flow} pontos).",
         "generic": "A interface vinculada em cada versão até a oferecida, e destruída em cada uma, sem erro ({generic} ponto).",
-        "claim": "A versão que a tabela de protocolos do LordOS afirma é a oferecida ({claim} pontos).",
+        "claim": "A versão que a tabela de protocolos do MurrayOS afirma é a oferecida ({claim} pontos).",
         "dynamic": "X11: um cliente de teste contra o Xwayland no servidor de teste, e o que o desktop recebeu pelas suas janelas ({x11dyn} pontos).",
         "unit": "X11: um teste unitário do gerenciador de janelas ({unit} ponto)."
       },
@@ -1660,27 +1660,27 @@
       "programsLead": "Além das verificações com pontuação, o teste abre os programas reais instalados na máquina de teste por seis segundos cada um e informa se cada um abriu uma janela e quais globals vinculou. Eles não têm pontuação; os programas que não estavam instalados aparecem como pulados.",
       "hProgram": "Programa",
       "hBound": "Globals que vinculou (versão)",
-      "compareLead": "Quais protocolos cada desktop oferece aos apps: a lista própria do LordOS contra o que o wayland.app lista para o KWin {kwin} do KDE Plasma e o Mutter {mutter} do GNOME (os dados deles de {kwinDate} e de {mutterDate}). Isto compara o que é oferecido, não o quanto é seguido: só o LordOS passou pelos testes de conformidade. Fonte:",
+      "compareLead": "Quais protocolos cada desktop oferece aos apps: a lista própria do MurrayOS contra o que o wayland.app lista para o KWin {kwin} do KDE Plasma e o Mutter {mutter} do GNOME (os dados deles de {kwinDate} e de {mutterDate}). Isto compara o que é oferecido, não o quanto é seguido: só o MurrayOS passou pelos testes de conformidade. Fonte:",
       "cTotal": "protocolos listados",
-      "cLordos": "oferecidos pelo LordOS",
+      "cMurrayos": "oferecidos pelo MurrayOS",
       "cKwin": "oferecidos pelo KDE (KWin {v})",
       "cMutter": "oferecidos pelo GNOME (Mutter {v})",
-      "cBoth": "dos que tanto o KDE quanto o GNOME oferecem, oferecidos pelo LordOS",
+      "cBoth": "dos que tanto o KDE quanto o GNOME oferecem, oferecidos pelo MurrayOS",
       "catTitle": "Por categoria",
       "hListed": "Listados",
-      "offeredTitle": "Os {n} protocolos que o LordOS oferece",
-      "offeredLead": "Com a versão que cada desktop oferece («—» é não oferecido) e a pontuação de conformidade do LordOS.",
-      "hConfLordos": "Conformidade do LordOS",
-      "othersTitle": "Oferecidos pelo KDE ou pelo GNOME e não pelo LordOS ({n})",
+      "offeredTitle": "Os {n} protocolos que o MurrayOS oferece",
+      "offeredLead": "Com a versão que cada desktop oferece («—» é não oferecido) e a pontuação de conformidade do MurrayOS.",
+      "hConfMurrayos": "Conformidade do MurrayOS",
+      "othersTitle": "Oferecidos pelo KDE ou pelo GNOME e não pelo MurrayOS ({n})",
       "othersLead": "Cada um é deixado de fora de propósito ou ainda não é oferecido; a nota diz por quê, em inglês como a tabela de protocolos.",
       "purposeTitle": "De fora de propósito ({n})",
-      "purposeLead": "Os protocolos que o LordOS não oferece por decisão, agrupados por motivo: cada um deixaria um programa ler ou controlar o que é da pessoa ou do desktop.",
+      "purposeLead": "Os protocolos que o MurrayOS não oferece por decisão, agrupados por motivo: cada um deixaria um programa ler ou controlar o que é da pessoa ou do desktop.",
       "tableLink": "A tabela de protocolos completa, com busca e filtros",
       "reproLead": "A mesma ferramenta e os mesmos testes, na sua máquina. A ferramenta nunca toca uma sessão de desktop: ela inicia o seu próprio servidor de teste sem tela numa pasta temporária privada e o para no fim, e não precisa de root. Estes passos foram rodados no Debian 13 (amd64), com o Node.js 20 do próprio Debian, antes de serem publicados aqui.",
       "steps": {
         "pkgs": {
           "title": "Instale o que a compilação e os testes precisam",
-          "text": "No Debian 13 (trixie): um compilador C, o Node.js, os arquivos de desenvolvimento do Wayland e do xkbcommon, e o Xwayland e o xcb para as verificações X11. Nada do LordOS é instalado no seu sistema: tudo fica na pasta que você clonar.",
+          "text": "No Debian 13 (trixie): um compilador C, o Node.js, os arquivos de desenvolvimento do Wayland e do xkbcommon, e o Xwayland e o xcb para as verificações X11. Nada do MurrayOS é instalado no seu sistema: tudo fica na pasta que você clonar.",
           "after": "Sem o xwayland, as verificações X11 que precisam do Xwayland aparecem como não rodadas. Sem os arquivos de desenvolvimento do Mesa, o lord-server é compilado só para a CPU, que é o caminho que os testes usam de qualquer forma."
         },
         "apps": {
@@ -1690,12 +1690,12 @@
         },
         "clone": {
           "title": "Baixe o código",
-          "text": "Clone o repositório do LordOS. O nosso teste foi registrado no commit {commit}: mude para esse commit para testar o mesmo código, ou fique no código mais novo para testar o mais recente (a comparação também vai mostrar o que mudou).",
+          "text": "Clone o repositório do MurrayOS. O nosso teste foi registrado no commit {commit}: mude para esse commit para testar o mesmo código, ou fique no código mais novo para testar o mais recente (a comparação também vai mostrar o que mudou).",
           "afterDirty": "Esse teste tinha mudanças em server/src que ainda não estavam num commit, então o commit sozinho pode dar uma pontuação um pouco diferente dos números desta página."
         },
         "build": {
           "title": "Compile",
-          "text": "npm ci instala as ferramentas que montam o pacote do desktop, e npm run build monta o pacote que o servidor de teste carrega. make compila o lord-server e o lord-server-test, a compilação de teste com os ganchos de que o teste precisa: um ponteiro, uma mesa digitalizadora e um óculos de realidade virtual simulados, e uma conexão feita como a do Xwayland. O lord-server que o LordOS instala nunca tem esses ganchos.",
+          "text": "npm ci instala as ferramentas que montam o pacote do desktop, e npm run build monta o pacote que o servidor de teste carrega. make compila o lord-server e o lord-server-test, a compilação de teste com os ganchos de que o teste precisa: um ponteiro, uma mesa digitalizadora e um óculos de realidade virtual simulados, e uma conexão feita como a do Xwayland. O lord-server que o MurrayOS instala nunca tem esses ganchos.",
           "after": "Leva alguns minutos, e tem que terminar sem nenhum aviso do compilador."
         },
         "run": {
@@ -1718,8 +1718,8 @@
           "after": "--static-only só lê o código, em segundos, sem iniciar nada. As suas pontuações não podem ser comparadas com as de um teste completo: nenhum fluxo roda, então nada fica completo."
         },
         "session": {
-          "title": "Numa sessão do LordOS em uso",
-          "text": "A ferramenta de conformidade não pode ser apontada para um desktop em uso, de propósito: os seus testes abrem janelas, movem um ponteiro simulado e fazem clientes de teste falharem com erros de protocolo. Cada teste inicia o seu próprio servidor de teste. Numa sessão do LordOS você pode conferir o que ela oferece aos apps: compile o repositório nela como acima e rode wl-globals no Terminal do LordOS. Ele mostra cada global, com a sua versão, como qualquer app o vê; no nosso servidor de teste ele lista {n}, porque {hidden} não são oferecidos aos apps comuns.",
+          "title": "Numa sessão do MurrayOS em uso",
+          "text": "A ferramenta de conformidade não pode ser apontada para um desktop em uso, de propósito: os seus testes abrem janelas, movem um ponteiro simulado e fazem clientes de teste falharem com erros de protocolo. Cada teste inicia o seu próprio servidor de teste. Numa sessão do MurrayOS você pode conferir o que ela oferece aos apps: compile o repositório nela como acima e rode wl-globals no Terminal do MurrayOS. Ele mostra cada global, com a sua versão, como qualquer app o vê; no nosso servidor de teste ele lista {n}, porque {hidden} não são oferecidos aos apps comuns.",
           "after": "Por ssh, defina antes WAYLAND_DISPLAY=wayland-0 e XDG_RUNTIME_DIR=/run/user/$(id -u). WAYLAND_DEBUG=1 antes do comando de um app mostra as suas mensagens de protocolo, que é como se conferiu que as capturas desta página não tinham erros de protocolo."
         },
         "proofs": {
@@ -1727,7 +1727,7 @@
           "text": "wl-proof.mjs roda os programas reais instalados num servidor de teste sem tela e salva uma captura de cada um, com o que o seu registro de protocolo tinha, como as capturas desta página foram feitas."
         }
       },
-      "reportText": "Se uma verificação falhar na sua máquina e passar na nossa, ou se um número daqui parecer errado, abra uma issue no GitHub do LordOS, com:",
+      "reportText": "Se uma verificação falhar na sua máquina e passar na nossa, ou se um número daqui parecer errado, abra uma issue no GitHub do MurrayOS, com:",
       "reportItems": {
         "compare": "a saída de node tools/wl-conformance/compare.mjs;",
         "json": "o seu server/build/wl-conformance.json;",

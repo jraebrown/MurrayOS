@@ -2,10 +2,10 @@
 # share_e2e.sh — the screen-sharing API against real, isolated headless sessions (docs/SCREEN-SHARING.md). A test
 # machine only, with sudo; not part of make test. Run from the repository root after `make -C server build/share-client`:
 #   sudo needs no password here; it makes one app scope, writes the user's grants file and removes both at the end.
-# It never touches a running LordOS session: its sessions live in ./rt with their own HOME.
+# It never touches a running MurrayOS session: its sessions live in ./rt with their own HOME.
 U=$(id -u); ROOT=$PWD; B=$ROOT/server/build; C=$B/share-client; R=$ROOT/rt; RG=$ROOT/rtg
-CGB=/sys/fs/cgroup/system.slice/lordos.service/lordos-session-$U; CG=$CGB/app-lordos-sharetest.scope
-G=/var/lib/lordos/share/$U.json; ID=desktop:sharetest
+CGB=/sys/fs/cgroup/system.slice/murrayos.service/murrayos-session-$U; CG=$CGB/app-murrayos-sharetest.scope
+G=/var/lib/murrayos/share/$U.json; ID=desktop:sharetest
 pass=0; fail=0
 ok() { pass=$((pass+1)); echo "ok   $1"; }
 no() { fail=$((fail+1)); echo "FAIL $1"; }
@@ -17,10 +17,10 @@ echo \$\$ > $CG/cgroup.procs
 exec setpriv --reuid=$U --regid=$(id -g) --init-groups "\$@"
 X
 chmod +x $ROOT/inscope.sh
-app() { sudo $ROOT/inscope.sh $C api $R/lordos/share.sock "$@"; }
-out() { $C api $R/lordos/share.sock "$@"; }
-rootm() { sudo $C mirror $R/lordos/remote.sock "$@"; }
-grant() { sudo mkdir -p -m755 /var/lib/lordos/share; printf '%s' "$1" | sudo tee $G.t >/dev/null; sudo chown root:$(id -g) $G.t; sudo chmod 640 $G.t; sudo mv $G.t $G; }
+app() { sudo $ROOT/inscope.sh $C api $R/murrayos/share.sock "$@"; }
+out() { $C api $R/murrayos/share.sock "$@"; }
+rootm() { sudo $C mirror $R/murrayos/remote.sock "$@"; }
+grant() { sudo mkdir -p -m755 /var/lib/murrayos/share; printf '%s' "$1" | sudo tee $G.t >/dev/null; sudo chown root:$(id -g) $G.t; sudo chmod 640 $G.t; sudo mv $G.t $G; }
 allow() { grant "{\"v\":1,\"grants\":[{\"id\":\"$ID\",\"exe\":\"$C\",\"perm\":\"screen-share\",\"state\":\"allow\"},{\"id\":\"$ID\",\"exe\":\"$C\",\"perm\":\"remote-input\",\"state\":\"allow\"}]}"; }
 session() {
   mkdir -p -m700 $1 $ROOT/home
@@ -33,18 +33,18 @@ sudo mkdir -p $CG; sudo rm -f $G
 
 # ---- the login screen: no socket at all
 SG=$(session $RG --greeter themes/greeter/theme.bundle.js greeter.log); sleep 3
-if [ -e $RG/lordos/remote.sock ] && [ ! -e $RG/lordos/share.sock ]; then ok "login screen: no share.sock"; else no "login screen: no share.sock"; fi
+if [ -e $RG/murrayos/remote.sock ] && [ ! -e $RG/murrayos/share.sock ]; then ok "login screen: no share.sock"; else no "login screen: no share.sock"; fi
 kill $SG; SG=
 
 S=$(session $R "" themes/default/theme.bundle.js sess.log); sleep 4
-[ -S $R/lordos/share.sock ] && ok "session: share.sock exists" || no "session: share.sock exists"
-[ "$(stat -c %a $R/lordos/share.sock)" = 600 ] && ok "share.sock is 0600" || no "share.sock is 0600"
+[ -S $R/murrayos/share.sock ] && ok "session: share.sock exists" || no "session: share.sock exists"
+[ "$(stat -c %a $R/murrayos/share.sock)" = 600 ] && ok "share.sock is 0600" || no "share.sock is 0600"
 
 # ---- identity, and the root-only session socket (commit 2825555c)
 check "no app scope: no_identity, closed" out gone
-check "remote.sock: a process of the same user is closed at once" $C mirror $R/lordos/remote.sock gone
+check "remote.sock: a process of the same user is closed at once" $C mirror $R/murrayos/remote.sock gone
 check "remote.sock: root is served (RP_SIZE)" rootm until 1 1500
-check "remote.sock: a bridge's order works: connect as root, then drop to the user" sudo $B/share-client bridge $R/lordos/remote.sock $U
+check "remote.sock: a bridge's order works: connect as root, then drop to the user" sudo $B/share-client bridge $R/murrayos/remote.sock $U
 
 # ---- grants
 check "no grant, nobody to ask: no_person" app start 1 1 2000 expect-ref no_person 2000
@@ -177,14 +177,14 @@ check "a wrong length ends it" app raw 50 7 gone
 check "an unknown type ends it" app raw 199 0 gone
 A=0; for i in $(seq 1 200); do head -c $((RANDOM%4096+1)) /dev/urandom | timeout 2 sudo $ROOT/inscope.sh python3 -c "
 import socket,sys
-s=socket.socket(socket.AF_UNIX); s.connect('$R/lordos/share.sock'); s.sendall(sys.stdin.buffer.read())" 2>/dev/null; kill -0 $S 2>/dev/null && A=$((A+1)); done
+s=socket.socket(socket.AF_UNIX); s.connect('$R/murrayos/share.sock'); s.sendall(sys.stdin.buffer.read())" 2>/dev/null; kill -0 $S 2>/dev/null && A=$((A+1)); done
 [ "$A" = 200 ] && ok "200 connections of random bytes: the session lives" || no "random bytes: alive after $A of 200"
 check "the API still answers after the noise" app start 1 1 2000 until 40 4000 stop
 
 # ---- the end
 app start 1 1 2000 until 40 4000 wait 8000 > /dev/null 2>&1 &
-sleep 1.5; kill $S; sleep 1.5; [ -e $R/lordos/share.sock ] && no "exit: the socket stays" || ok "exit: the socket is removed"
+sleep 1.5; kill $S; sleep 1.5; [ -e $R/murrayos/share.sock ] && no "exit: the socket stays" || ok "exit: the socket is removed"
 seat_down; S=
 echo "share-e2e: $pass passed, $fail failed"
-grep 'share:' home/.cache/lordos/compositor.log | tail -3
+grep 'share:' home/.cache/murrayos/compositor.log | tail -3
 exit $((fail != 0))

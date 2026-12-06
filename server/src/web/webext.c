@@ -70,7 +70,7 @@ static void on_page(WebKitWebProcessExtension *ext, WebKitWebPage *page, gpointe
 
 static gboolean on_message(WebKitWebProcessExtension *ext, WebKitUserMessage *msg, gpointer d) {
     (void)ext; (void)d;
-    if (!g_strcmp0(webkit_user_message_get_name(msg), "lordos-ua")) apply(webkit_user_message_get_parameters(msg));
+    if (!g_strcmp0(webkit_user_message_get_name(msg), "murrayos-ua")) apply(webkit_user_message_get_parameters(msg));
     return TRUE;
 }
 

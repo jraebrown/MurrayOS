@@ -1,8 +1,8 @@
-// store_origin_scene_sdk.js — '@lordos/sdk' for tests/store_origin_scene.mjs: what apps/store/origincol.js and
+// store_origin_scene_sdk.js — '@murrayos/sdk' for tests/store_origin_scene.mjs: what apps/store/origincol.js and
 // apps/store/ui.js import, over textfield_menu_test.mjs's stub lord. SidebarItem is a View whose texts are its label
 // and detail, marked selected with a style the scene reads; t returns the key.
 import { createElement as h } from 'react';
-import { View, Text, Image } from '@lordos/runtime';
+import { View, Text, Image } from '@murrayos/runtime';
 export { View, Text, Image };
 export { spacing, typeScale } from '../../sdk/controls.jsx';
 export { useTheme } from '../../sdk/theme.js';

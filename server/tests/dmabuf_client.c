@@ -218,7 +218,7 @@ int main(int argc, char **argv) {
     top = xdg_surface_get_toplevel(xsurf);
     xdg_toplevel_add_listener(top, &top_listener, NULL);
     xdg_toplevel_set_title(top, "dmabuf de prueba");
-    xdg_toplevel_set_app_id(top, "lordos.dmabuf-client");
+    xdg_toplevel_set_app_id(top, "murrayos.dmabuf-client");
     if (want_fs) xdg_toplevel_set_fullscreen(top, NULL);
     if (want_lock && seat && relm && consm) {
         pointer = wl_seat_get_pointer(seat);

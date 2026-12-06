@@ -28,7 +28,7 @@ mkdir -p "$L" "$D/images" "$D/empty" "$D/outside" "$D/fx"
 cleanup() { [ -n "${FP:-}" ] && kill $FP 2>/dev/null; chmod -R u+w "$D" 2>/dev/null; rm -rf "$D"; }
 trap cleanup EXIT
 CAT=$(realpath ../assets/machines/systems.json)
-E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D HOME=$D/home LANG=C.UTF-8 LORDVM_TEST_CATALOG=$CAT LORDVM_TEST_IMAGES=$D/images"
+E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D HOME=$D/home LANG=C.UTF-8 LORDVM_TEST_CATALOG=$CAT LORDVM_TEST_IMAGES=$D/images"
 VM="./build/lord-vm-testpaths"
 R=0
 ok() { echo "ok: $1"; }

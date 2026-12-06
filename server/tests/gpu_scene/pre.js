@@ -1,6 +1,6 @@
 // pre.js — goes before the theme bundle in tests/gpu_headless.sh (a test tool, never shipped): Monitor → GPU shows
 // made-up cards and processes instead of the machine's own (an RX 580 like the mockup's and an Intel UHD 630; a model
-// runner, a screen recording, the browser, LordOS itself, a machine, the voice, Studio, Files; another user's ollama;
+// runner, a screen recording, the browser, MurrayOS itself, a machine, the voice, Studio, Files; another user's ollama;
 // Sentinela's engine), so the screenshots are the same everywhere. lord.monitor.gpu() returns what gpustat.c would,
 // one second later on each call; the first 180 polls run 4 ms apart so the three minutes of history are full at once.
 // Everything else is the real code.
@@ -14,12 +14,12 @@
   const burst = (from, lvl) => (k >= from ? lvl : lvl * 0.04);
   // per process: [pid, name, app, appName, libs, model, shares { gfx, compute, dec, enc, sdma }, vram, gtt]
   const procs = () => [
-    [48211, 'llama-server', 'lordos:terminal', 'Terminal', ['libvulkan.so.1', 'libvulkan_radeon.so', 'libggml-vulkan.so'], 'Qwen3-8B-Q4_K_M.gguf', { compute: burst(40, wave(0.7, 0.08, 0.21)), sdma: 0.01 }, 4.88 * GIB, 118 * MIB],
+    [48211, 'llama-server', 'murrayos:terminal', 'Terminal', ['libvulkan.so.1', 'libvulkan_radeon.so', 'libggml-vulkan.so'], 'Qwen3-8B-Q4_K_M.gguf', { compute: burst(40, wave(0.7, 0.08, 0.21)), sdma: 0.01 }, 4.88 * GIB, 118 * MIB],
     [52007, 'lord-media', 'desktop:screen-recording', 'Screen recording', ['libva.so.2', 'radeonsi_drv_video.so', 'libEGL.so.1'], '', { gfx: 0.01, enc: burst(95, wave(0.14, 0.04, 0.4)) }, 96 * MIB, 42 * MIB],
     [2927, 'WPEWebProcess', 'desktop:web', 'Web', ['libEGL.so.1', 'radeonsi_dri.so', 'libva.so.2', 'radeonsi_drv_video.so'], '', { gfx: wave(0.09, 0.05, 0.3), dec: wave(0.12, 0.05, 0.17), sdma: 0.01 }, 288 * MIB, 67 * MIB],
-    [1612, 'lord-server', 'lordos', '', ['libEGL.so.1', 'radeonsi_dri.so'], '', { gfx: wave(0.09, 0.03, 0.5), sdma: 0.01 }, 214 * MIB, 12 * MIB],
+    [1612, 'lord-server', 'murrayos', '', ['libEGL.so.1', 'radeonsi_dri.so'], '', { gfx: wave(0.09, 0.03, 0.5), sdma: 0.01 }, 214 * MIB, 12 * MIB],
     [61190, 'qemu-system-x86_64', 'desktop:machines', 'Machines · Windows 11', ['libvulkan.so.1', 'libvulkan_radeon.so'], '', { gfx: wave(0.06, 0.03, 0.23) }, 512 * MIB, 24 * MIB],
-    [57712, 'lord-studio', 'desktop:studio', 'LordOS Studio', ['libEGL.so.1', 'radeonsi_dri.so'], '', { gfx: 0.02 }, 38 * MIB, 21 * MIB],
+    [57712, 'lord-studio', 'desktop:studio', 'MurrayOS Studio', ['libEGL.so.1', 'radeonsi_dri.so'], '', { gfx: 0.02 }, 38 * MIB, 21 * MIB],
     [3311, 'Files', 'desktop:files', 'Files', ['libEGL.so.1', 'radeonsi_dri.so'], '', { gfx: 0.002 }, 12 * MIB, 4 * MIB],
   ];
   const ns = new Map();
@@ -77,7 +77,7 @@
     const prev = ns.get(58830) || {};
     const compute = (prev.compute || 0) + Math.round(0.04 * 1e9);
     ns.set(58830, { compute });
-    r.list.push({ pid: 58830, ppid: 58829, name: 'lord-tts', cmd: 'lord-tts', exe: '/usr/lib/lordos/lord-tts', model: '', self: false, app: 'desktop:voice', appName: 'LordOS Voice',
+    r.list.push({ pid: 58830, ppid: 58829, name: 'lord-tts', cmd: 'lord-tts', exe: '/usr/lib/murrayos/lord-tts', model: '', self: false, app: 'desktop:voice', appName: 'MurrayOS Voice',
       libs: ['libvulkan.so.1', 'libvulkan_radeon.so', 'libggml-vulkan.so'],
       clients: [{ driver: 'amdgpu', pdev: '0000:01:00.0', id: 58830, engines: { compute }, capacity: {}, cycles: {}, totalCycles: {}, mem: { vram: { memory: null, total: 310 * MIB, resident: 310 * MIB, shared: 0 }, gtt: { memory: null, total: 8 * MIB, resident: 8 * MIB, shared: 0 } } }], kfd: [], nvDev: [] });
     return r;

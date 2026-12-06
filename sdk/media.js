@@ -14,7 +14,7 @@
 // Camera, microphone and screen ask for permission (requestPermission, the system prompt) and the
 // server checks it again. While in use, the menu bar indicators light up.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, Image, MediaView, addListener } from '@lordos/runtime';
+import { View, Text, Image, MediaView, addListener } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { requestPermission, markDeviceUse } from './privacy.js';
 import { t } from './i18n.js';
@@ -111,7 +111,7 @@ export const media = {
   info: (id) => call('info', id),
   // photos: id of a decoded image ("ready" event with { width, height, orientation, animated })
   image(app, path) { const id = call('image', app, path); if (id) track(id); return id; },
-  // thumbnail in ~/.cache/lordos/thumbs (path) or null while it's being made (thumbRev arrives)
+  // thumbnail in ~/.cache/murrayos/thumbs (path) or null while it's being made (thumbRev arrives)
   thumb: (path, size = 256) => { try { return call('thumb', path, size); } catch (e) { return null; } },
   probe: (path) => job(() => call('probe', path)).then((r) => (r.ok ? r.result : null)),
   waveform: (path, bars = 200) => job(() => call('waveform', path, bars)).then((r) => (r.ok ? r.result : null)),

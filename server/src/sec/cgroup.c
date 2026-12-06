@@ -51,7 +51,7 @@ const char *cgroup_self(void) {
 }
 
 /* Directory where the app scope is created. In the delegated session, lord-server runs in the leaf
- * ".../lordos-session-<uid>/server": scopes go as siblings, in the parent directory (which
+ * ".../murrayos-session-<uid>/server": scopes go as siblings, in the parent directory (which
  * has the controllers enabled). If the parent isn't writable, its own cgroup is tried
  * (works if it has no controllers). If neither, there's no delegated subtree. */
 static int base_dir(char *out, size_t n) {
@@ -94,18 +94,18 @@ static int write_at(int dirfd, const char *leaf, const char *val) {
     return w == (ssize_t)n ? 0 : -1;
 }
 
-/* Is this a scope name lord-sessiond agrees to create? "app-lordos-<id>.scope" (Linux and .lpk
- * apps, lord-media) or "lordos-<helper>.scope" (lord-doc, lord-vault), never "lordos-session-…". */
+/* Is this a scope name lord-sessiond agrees to create? "app-murrayos-<id>.scope" (Linux and .lpk
+ * apps, lord-media) or "murrayos-<helper>.scope" (lord-doc, lord-vault), never "murrayos-session-…". */
 int cgroup_scope_name_ok(const char *name) {
     size_t n = name ? strlen(name) : 0;
     if (n < 8 || n > 90 || strcmp(name + n - 6, ".scope")) return 0;
-    if (strncmp(name, "app-lordos-", 11) && (strncmp(name, "lordos-", 7) || !strncmp(name, "lordos-session-", 15))) return 0;
+    if (strncmp(name, "app-murrayos-", 11) && (strncmp(name, "murrayos-", 7) || !strncmp(name, "murrayos-session-", 15))) return 0;
     for (const char *p = name; *p; p++)
         if (!((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '-' || *p == '.' || *p == '_' || *p == '@')) return 0;
     return !strstr(name, "..");
 }
 
-#define VM_SCOPE_PREFIX "app-lordos-lordos-vm-"
+#define VM_SCOPE_PREFIX "app-murrayos-murrayos-vm-"
 
 int cgroup_scope_in_machines(const char *name) {
     return cgroup_scope_name_ok(name) && !strncmp(name, VM_SCOPE_PREFIX, sizeof VM_SCOPE_PREFIX - 1)
@@ -114,9 +114,9 @@ int cgroup_scope_in_machines(const char *name) {
 
 /* Ask lord-sessiond (root) over CGROUP_SOCK to move THIS process into the scope. Returns 0 when
  * placed, -1 when refused or unanswered, -2 when there is no lord-sessiond (development). In a
- * lord-sessiond session (LORDOS_SESSIOND) it waits up to 3 s for a restarting lord-sessiond. */
+ * lord-sessiond session (MURRAYOS_SESSIOND) it waits up to 3 s for a restarting lord-sessiond. */
 static int enter_via_sessiond(const char *name, const CgroupLimits *lim) {
-    int managed = getenv("LORDOS_SESSIOND") != NULL;
+    int managed = getenv("MURRAYOS_SESSIOND") != NULL;
     struct sockaddr_un a = { .sun_family = AF_UNIX };
     snprintf(a.sun_path, sizeof a.sun_path, "%s", CGROUP_SOCK);
     int fd = -1;
@@ -215,7 +215,7 @@ void cgroup_harden_session(int sessfd) {
 }
 
 /* ---- restarts with live sessions on systemd 258 and later (GitHub #140) ----
- * Up to systemd 257 the new main process of lordos.service was cloned straight into DelegateSubgroup=
+ * Up to systemd 257 the new main process of murrayos.service was cloned straight into DelegateSubgroup=
  * (supervisor). Since 258 it is cloned into the unit's root cgroup and moved afterwards, and a cgroup whose
  * cgroup.subtree_control lists a controller can't take a process (clone3 CLONE_INTO_CGROUP: EBUSY). The root
  * enables memory, cpu and pids for the sessions, and the sessions that survive a restart enable them for their
@@ -246,7 +246,7 @@ static int limit_value_ok(const char *v) {
 static int session_dir_ok(const char *name) {
     unsigned u;
     char tail;
-    return strlen(name) < 40 && sscanf(name, "lordos-session-%u%c", &u, &tail) == 1;
+    return strlen(name) < 40 && sscanf(name, "murrayos-session-%u%c", &u, &tail) == 1;
 }
 int cgroup_session_child_ok(const char *name) {
     static const char sl[] = CG_MACHINES_SLICE "/";
@@ -490,7 +490,7 @@ int cgroup_service_release(void) {
     if (bl < 10 || strcmp(base + bl - 8, ".service")) return -1;       /* only a service's own tree */
     int fd = open(svc, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     if (fd < 0) return -1;
-    mkdir("/run/lordos", 0755);
+    mkdir("/run/murrayos", 0755);
     /* Notes from an earlier start that lord-sessiond never put back (it failed before cgroup_service_init, or a
      * limit didn't take) are kept: this release can't see those limits any more, their controllers being off
      * already. The fresh notes win for a limit noted in both; notes for leaves that are gone are dropped. */
@@ -538,7 +538,7 @@ int cgroup_service_init(void) {
     int r = lfd >= 0 ? write_at(lfd, "cgroup.procs", "0") : -1;
     if (lfd >= 0) close(lfd);
     close(fd);
-    if (r) { fprintf(stderr, "cgroup: lordos.service without Delegate=yes (could not use the supervisor leaf)\n"); return -1; }
+    if (r) { fprintf(stderr, "cgroup: murrayos.service without Delegate=yes (could not use the supervisor leaf)\n"); return -1; }
     enable_controllers(svc);        /* now the root has no processes: it can enable controllers */
     /* sessions that survived a restart (or were delegated by an older lord-sessiond): back to root */
     DIR *dir = opendir(svc);
@@ -546,7 +546,7 @@ int cgroup_service_init(void) {
     while (dir && (e = readdir(dir))) {
         unsigned u;
         char tail;
-        if (sscanf(e->d_name, "lordos-session-%u%c", &u, &tail) != 1) continue;
+        if (sscanf(e->d_name, "murrayos-session-%u%c", &u, &tail) != 1) continue;
         int sfd = openat(dirfd(dir), e->d_name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
         if (sfd < 0) continue;
         /* its app scopes' controllers again: ExecStartPre turned them off (cgroup_service_release, #140) */
@@ -560,7 +560,7 @@ int cgroup_service_init(void) {
         cgroup_harden_session(sfd);
         close(sfd);
     }
-    /* and the limits noted then (only root writes the file, in root's /run/lordos) */
+    /* and the limits noted then (only root writes the file, in root's /run/murrayos) */
     static char saved[CG_NOTES_MAX];
     int sv = open(CG_SAVED_LIMITS, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
     struct stat st;
@@ -580,7 +580,7 @@ int cgroup_service_init(void) {
 
 int cgroup_enter_root(const char *name) {
     if (geteuid() != 0 || !cgroup_scope_name_ok(name)) return -1;
-    const char *self = cgroup_self();                   /* ".../lordos-session-<uid>/server" */
+    const char *self = cgroup_self();                   /* ".../murrayos-session-<uid>/server" */
     char dir[PATH_MAX];
     if (!self[0] || (size_t)snprintf(dir, sizeof dir, CG_ROOT "%s", self) >= sizeof dir) return -1;
     char *sl = strrchr(dir, '/');
@@ -589,7 +589,7 @@ int cgroup_enter_root(const char *name) {
     if (!sl || strcmp(sl, "/server")) return -1;
     *sl = 0;
     const char *sess = strrchr(dir, '/');
-    if (!sess || sscanf(sess + 1, "lordos-session-%u%c", &uid, &tail) != 1) return -1;
+    if (!sess || sscanf(sess + 1, "murrayos-session-%u%c", &uid, &tail) != 1) return -1;
     int fd = open(dir, O_PATH | O_DIRECTORY | O_CLOEXEC);
     if (fd < 0) return -1;
     int fresh = !mkdirat(fd, name, 0755);
@@ -625,9 +625,9 @@ int cgroup_delegate_session(unsigned uid, unsigned gid) {
     char svc[PATH_MAX], sess[PATH_MAX];
     (void)gid;
     if (service_root(svc, sizeof svc)) return -1;
-    if (access(svc, W_OK)) { fprintf(stderr, "cgroup: lordos.service without Delegate=yes; session %u runs without a subtree\n", uid); return -1; }
+    if (access(svc, W_OK)) { fprintf(stderr, "cgroup: murrayos.service without Delegate=yes; session %u runs without a subtree\n", uid); return -1; }
     enable_controllers(svc);
-    if ((size_t)snprintf(sess, sizeof sess, "%s/lordos-session-%u", svc, uid) >= sizeof sess) return -1;
+    if ((size_t)snprintf(sess, sizeof sess, "%s/murrayos-session-%u", svc, uid) >= sizeof sess) return -1;
     if (mkdir(sess, 0755) && errno != EEXIST) { fprintf(stderr, "cgroup: could not create the subtree of session %u: %s\n", uid, strerror(errno)); return -1; }
     enable_controllers(sess);
     int sfd = open(sess, O_PATH | O_DIRECTORY | O_CLOEXEC);
@@ -646,13 +646,13 @@ int cgroup_delegate_session(unsigned uid, unsigned gid) {
     close(lfd);
     cgroup_harden_session(sfd);
     close(sfd);
-    fprintf(stderr, "cgroup: session %u in lordos-session-%u (root-owned scopes)\n", uid, uid);
+    fprintf(stderr, "cgroup: session %u in murrayos-session-%u (root-owned scopes)\n", uid, uid);
     return 0;
 }
 
 int app_scope_enter(const char *id) {
     char name[96];
-    if (snprintf(name, sizeof name, "app-lordos-%s.scope", id) >= (int)sizeof name || !cgroup_scope_name_ok(name)) {
+    if (snprintf(name, sizeof name, "app-murrayos-%s.scope", id) >= (int)sizeof name || !cgroup_scope_name_ok(name)) {
         fprintf(stderr, "cgroup: %s can't be an app scope\n", id);
         return -1;
     }
@@ -680,7 +680,7 @@ static int proc_cgroup(pid_t pid, char *out, size_t n) {
     return r;
 }
 
-/* The executable of the peer must be a LordOS binary from bindir (lord-server, lord-media,
+/* The executable of the peer must be a MurrayOS binary from bindir (lord-server, lord-media,
  * lord-doc…). A binary replaced while it runs shows up as "<path> (deleted)": still accepted. */
 static int exe_trusted(pid_t pid, const char *bindir, int insecure) {
     char p[64], exe[PATH_MAX];
@@ -721,11 +721,11 @@ int cgroup_place_serve(int cfd, const char *bindir, int insecure) {
     char svc[PATH_MAX], want[PATH_MAX], have[PATH_MAX];
     if (service_root(svc, sizeof svc)) { reply(cfd, "err service"); return -1; }
     const char *rel = svc + strlen(CG_ROOT);
-    if ((size_t)snprintf(want, sizeof want, "%s/lordos-session-%u/server", rel, (unsigned)cr.uid) >= sizeof want) return -1;
+    if ((size_t)snprintf(want, sizeof want, "%s/murrayos-session-%u/server", rel, (unsigned)cr.uid) >= sizeof want) return -1;
     if (proc_cgroup(cr.pid, have, sizeof have) || strcmp(have, want)) { reply(cfd, "err not in the session leaf"); return -1; }
     if (!exe_trusted(cr.pid, bindir, insecure)) { reply(cfd, "err untrusted executable"); return -1; }
     char sess[PATH_MAX];
-    if ((size_t)snprintf(sess, sizeof sess, "%s/lordos-session-%u", svc, (unsigned)cr.uid) >= sizeof sess) return -1;
+    if ((size_t)snprintf(sess, sizeof sess, "%s/murrayos-session-%u", svc, (unsigned)cr.uid) >= sizeof sess) return -1;
     int sfd = open(sess, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
     if (sfd < 0) { reply(cfd, "err no session subtree"); return -1; }
     if (cgroup_scope_in_machines(name) && cgroup_netperm_current(CG_NETPERM_PROCS)) {

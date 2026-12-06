@@ -1,5 +1,5 @@
 {
-  "about": "Om LordOS",
+  "about": "Om MurrayOS",
   "appabout": "Om appen",
   "backup": "Säkerhetskopior",
   "calculator": "Kalkylator",
@@ -15,8 +15,8 @@
   "fonts": "Typsnitt",
   "forcequit": "Tvångsavsluta",
   "help": "Hjälp",
-  "imager": "LordOS Imager",
-  "installer": "Installera LordOS",
+  "imager": "MurrayOS Imager",
+  "installer": "Installera MurrayOS",
   "logs": "Loggar",
   "machines": "Maskiner",
   "mail": "E-post",
@@ -36,5 +36,5 @@
   "sysprobe": "Sandlådetest",
   "terminal": "Terminal",
   "databases": "Databaser",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

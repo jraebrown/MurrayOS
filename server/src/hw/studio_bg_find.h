@@ -1,4 +1,4 @@
-/* studio_bg_find.h — one file of LordOS Studio's background catalog (assets/studio/backgrounds.json; docs/CAMERA-STUDIO-
+/* studio_bg_find.h — one file of MurrayOS Studio's background catalog (assets/studio/backgrounds.json; docs/CAMERA-STUDIO-
  * PLAN.md 6.2), apart for its test. The twin of wallpaper_find.h. */
 #ifndef LORD_HW_STUDIO_BG_FIND_H
 #define LORD_HW_STUDIO_BG_FIND_H

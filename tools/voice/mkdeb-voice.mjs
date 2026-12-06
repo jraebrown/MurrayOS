@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // mkdeb-voice.mjs — builds the voice packages (docs/VOICE.md, phase 3) from Kyutai's files, for the signed APT
 // repository (tools/release/apt-repo.sh). Every package is Architecture: all and installs under
-// /usr/share/lordos/voice, where `say` looks (server/src/tts/say.c):
+// /usr/share/murrayos/voice, where `say` looks (server/src/tts/say.c):
 //
-//   lordos-voice-<lang>            models/<lang>/standard.gguf                          (audio.cpp's Q8_0 GGUF), or
+//   murrayos-voice-<lang>            models/<lang>/standard.gguf                          (audio.cpp's Q8_0 GGUF), or
 //                                  models/<lang>/standard/{model.safetensors,tokenizer.model} (Kyutai's 6-layer model,
 //                                  where audio.cpp publishes no GGUF: Dutch, the catalog's standardDir)
-//   lordos-voice-<lang>-hd         models/<lang>/hd/{model.safetensors,tokenizer.model} (Kyutai's 24-layer model)
-//   lordos-voice-<lang>-<voice>    models/<lang>/[standard/]embeddings/<voice>.safetensors  Depends: lordos-voice-<lang>
-//   lordos-voice-<lang>-<voice>-hd models/<lang>/hd/embeddings/<voice>.safetensors      Depends: lordos-voice-<lang>-hd
-//   lordos-voice-previews          previews/<lang>/<voice>.wav, a recorded sample of each voice (make-previews.sh)
+//   murrayos-voice-<lang>-hd         models/<lang>/hd/{model.safetensors,tokenizer.model} (Kyutai's 24-layer model)
+//   murrayos-voice-<lang>-<voice>    models/<lang>/[standard/]embeddings/<voice>.safetensors  Depends: murrayos-voice-<lang>
+//   murrayos-voice-<lang>-<voice>-hd models/<lang>/hd/embeddings/<voice>.safetensors      Depends: murrayos-voice-<lang>-hd
+//   murrayos-voice-previews          previews/<lang>/<voice>.wav, a recorded sample of each voice (make-previews.sh)
 //
 //   node tools/voice/mkdeb-voice.mjs <source folder> <output folder> <version>
 //
@@ -37,7 +37,7 @@ if (!src || !out || !/^\d{4}\.\d{2}\.\d{2}(\.\d{1,2})?$/.test(version || '')) {
 fs.mkdirSync(out, { recursive: true });
 const [y, m, d] = version.split('.').map(Number);
 const epoch = Math.floor(Date.UTC(y, m - 1, d) / 1000);
-const DEST = 'usr/share/lordos/voice';
+const DEST = 'usr/share/murrayos/voice';
 
 const LANG_NAMES = { es: 'Spanish', en: 'English', pt: 'Portuguese', fr: 'French', de: 'German', it: 'Italian', nl: 'Dutch' };
 const SOURCE_NAMES = {
@@ -55,7 +55,7 @@ function copyright(extra) {
   return `Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Pocket TTS
 Source: https://huggingface.co/kyutai/pocket-tts
-Comment: Packaged by LordOS (https://lordos.org). ${PROHIBITED.replace(/\n /g, ' ')}
+Comment: Packaged by MurrayOS (https://lordos.org). ${PROHIBITED.replace(/\n /g, ' ')}
 
 Files: *
 Copyright: Kyutai
@@ -72,7 +72,7 @@ function need(file) {
 
 // one package: files [[source, path under DEST]], its control fields; returns the .deb's path
 function build(name, { depends, description, long, files, extraCopyright }) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lordos-voice-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'murrayos-voice-'));
   try {
     for (const [from, to] of files) {
       const dst = path.join(root, DEST, to);
@@ -87,7 +87,7 @@ function build(name, { depends, description, long, files, extraCopyright }) {
     fs.mkdirSync(path.join(root, 'DEBIAN'));
     fs.writeFileSync(path.join(root, 'DEBIAN/control'), [
       `Package: ${name}`, `Version: ${version}`, 'Architecture: all', 'Section: sound', 'Priority: optional',
-      'Maintainer: LordOS <lordos@lordos.org>', `Installed-Size: ${size}`, depends ? `Depends: ${depends}` : null,
+      'Maintainer: MurrayOS <lordos@lordos.org>', `Installed-Size: ${size}`, depends ? `Depends: ${depends}` : null,
       'Homepage: https://lordos.org', `Description: ${description}`, ...long.split('\n').map((l) => ` ${l || '.'}`),
     ].filter(Boolean).join('\n') + '\n');
     // every directory 755, every time the version's date
@@ -118,8 +118,8 @@ for (const L of VOICE_LANGS) {
   made.push(build(modelPackage(lang, false), {
     description: `${name} voice model for reading aloud (standard)`,
     long: L.standardDir
-      ? `Kyutai's 6-layer Pocket TTS model for ${name} (${L.standard}), for LordOS's \`say\` and Read Aloud.\nFast on any processor. Voices come in their own packages (lordos-voice-${lang}-<voice>).`
-      : `Kyutai's Pocket TTS model for ${name}, as a Q8_0 GGUF (audio.cpp), for LordOS's \`say\` and Read Aloud.\nFast on any processor. Voices come in their own packages (lordos-voice-${lang}-<voice>).`,
+      ? `Kyutai's 6-layer Pocket TTS model for ${name} (${L.standard}), for MurrayOS's \`say\` and Read Aloud.\nFast on any processor. Voices come in their own packages (murrayos-voice-${lang}-<voice>).`
+      : `Kyutai's Pocket TTS model for ${name}, as a Q8_0 GGUF (audio.cpp), for MurrayOS's \`say\` and Read Aloud.\nFast on any processor. Voices come in their own packages (murrayos-voice-${lang}-<voice>).`,
     files: L.standardDir
       ? [[path.join(src, lang, 'standard/model.safetensors'), `models/${lang}/standard/model.safetensors`],
         [path.join(src, lang, 'standard/tokenizer.model'), `models/${lang}/standard/tokenizer.model`]]
@@ -127,7 +127,7 @@ for (const L of VOICE_LANGS) {
   }));
   made.push(build(modelPackage(lang, true), {
     description: `${name} voice model for reading aloud (HD)`,
-    long: `Kyutai's 24-layer Pocket TTS model for ${name} (${L.hd}): more natural speech, about real time\non a recent processor. Voices come in their own packages (lordos-voice-${lang}-<voice>-hd).`,
+    long: `Kyutai's 24-layer Pocket TTS model for ${name} (${L.hd}): more natural speech, about real time\non a recent processor. Voices come in their own packages (murrayos-voice-${lang}-<voice>-hd).`,
     files: [[path.join(src, lang, 'hd/model.safetensors'), `models/${lang}/hd/model.safetensors`],
       [path.join(src, lang, 'hd/tokenizer.model'), `models/${lang}/hd/tokenizer.model`]],
   }));
@@ -148,7 +148,7 @@ for (const L of VOICE_LANGS) {
 }
 made.push(build(PREVIEWS_PACKAGE, {
   description: 'recorded samples of the voices for reading aloud',
-  long: `A short recording of every LordOS voice in ${VOICE_LANGS.map((L) => LANG_NAMES[L.id]).join(', ')}, made with the HD\nmodels, so a voice can be heard in Settings → AI → Voice before it is downloaded.`,
+  long: `A short recording of every MurrayOS voice in ${VOICE_LANGS.map((L) => LANG_NAMES[L.id]).join(', ')}, made with the HD\nmodels, so a voice can be heard in Settings → AI → Voice before it is downloaded.`,
   files: VOICE_LANGS.flatMap((L) => VOICES.map((v) => [path.join(src, 'previews', L.id, `${v.id}.wav`), `previews/${L.id}/${v.id}.wav`])),
   extraCopyright: ['alba-mackenna', 'voice-zero', 'vctk'].map((k) => `\nFiles: previews/*\nComment: voices ${VOICES.filter((v) => v.source === k).map((v) => v.id).join(', ')} were prepared by Kyutai from recordings by ${SOURCE_NAMES[k]}\nLicense: ${SOURCE_LICENSES[k]}\n`).join(''),
 }));

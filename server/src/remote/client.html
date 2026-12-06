@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LordOS · Remote desktop</title>
+<title>MurrayOS · Remote desktop</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #0b0a14; overflow: hidden; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; color: #eee; }
@@ -48,7 +48,7 @@
 <body>
 <div id="wrap"><div id="stage"><video id="v" autoplay playsinline muted></video><canvas id="c" tabindex="0"></canvas></div></div>
 <div id="rcur"></div>
-<div id="bar"><span id="who">LordOS</span><span id="lat">…</span><span id="mode"></span>
+<div id="bar"><span id="who">MurrayOS</span><span id="lat">…</span><span id="mode"></span>
   <button id="snd" hidden>🔇</button><button id="pin">📌</button><button id="fs">⛶</button><button id="out" class="red">✕</button></div>
 <div id="again-note"><i></i><span id="again-text"></span></div>
 <div id="msg"><div id="card" role="alertdialog" aria-live="assertive"></div></div>
@@ -732,10 +732,10 @@ function setPin(on) {
   $('bar').classList.toggle('pinned', on);
   $('pin').classList.toggle('on', on);
   $('pin').title = on ? T.pinOff : T.pinOn;
-  try { localStorage.setItem('lordos.rd.pin', on ? '1' : ''); } catch (e) {}
+  try { localStorage.setItem('murrayos.rd.pin', on ? '1' : ''); } catch (e) {}
 }
 let pinned = false;
-try { pinned = localStorage.getItem('lordos.rd.pin') === '1'; } catch (e) {}
+try { pinned = localStorage.getItem('murrayos.rd.pin') === '1'; } catch (e) {}
 setPin(pinned);
 $('pin').onclick = () => { pinned = !pinned; setPin(pinned); };
 const sup = support();

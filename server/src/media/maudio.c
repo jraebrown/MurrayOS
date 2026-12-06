@@ -45,7 +45,7 @@ static double now_ms(void) {
 
 static int make_ring(MAudio *a, int channels, uint32_t size) {
     size_t len = ar_bytes(size);
-    int fd = memfd_create("lordos-audio", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-audio", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (fd < 0) return -1;
     if (ftruncate(fd, (off_t)len) || fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL)) { close(fd); return -1; }
     void *m = mmap(NULL, len, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
@@ -72,7 +72,7 @@ static void on_mic(void *ud, const uint8_t *d, size_t n) {
 static int start(MAudio *a) {
     a->started = 1;
     int fd = media_pulse_fd();
-    if (fd < 0 || lmp_connect(&a->pa, fd, a->app, "org.lordos.Media")) {
+    if (fd < 0 || lmp_connect(&a->pa, fd, a->app, "org.murrayos.Media")) {
         if (!a->tries++) fprintf(stderr, "media: no PipeWire to %s\n", a->rec ? "record" : "play");
         a->pa.failed = 1;
         return -1;
@@ -97,7 +97,7 @@ MAudio *maudio_open(int rec, const char *app, const char *title, const char *rol
     a->ring_fd = -1;
     a->pa.fd = -1;
     a->volume = 1;
-    snprintf(a->app, sizeof a->app, "%s", app && *app ? app : "LordOS");
+    snprintf(a->app, sizeof a->app, "%s", app && *app ? app : "MurrayOS");
     snprintf(a->title, sizeof a->title, "%s", title && *title ? title : a->app);
     if (rec) snprintf(a->source, sizeof a->source, "%s", role_or_source ? role_or_source : "");
     else snprintf(a->role, sizeof a->role, "%s", role_or_source && *role_or_source ? role_or_source : "video");

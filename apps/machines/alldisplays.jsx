@@ -6,7 +6,7 @@
 //   const ad = useAllDisplays({ sid, dir, name, winId, st, prot, appsOn, begin });
 //   ad.item        the View menu's entry      ad.on   whether the machine is across the displays now
 //   <HeadWindow dir k name />                one further output's window (index.jsx, args.head)
-import { View, Text, MediaView, addListener, wm, windows, screen, createStore, useStore, useAppWindow, displayFor, t as tr } from '@lordos/sdk';
+import { View, Text, MediaView, addListener, wm, windows, screen, createStore, useStore, useAppWindow, displayFor, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { allDisplaysPlan, headInstance, headWindowId, HEADS_MAX } from './alldisplays.js';
 import { toPicture, guestSize, wheelSteps, familyOf } from './model.js';
@@ -151,7 +151,7 @@ export function HeadWindow({ dir, k, name }) {
   useEffect(() => {
     if (!live || !focused) return undefined;
     const ka = addListener('keydown', (e) => {
-      if (!(e.code > 0) || !wm.hasKeyboard(winId) || (e.meta && !e.ctrl && !e.alt)) return;    // ❖ stays LordOS's here
+      if (!(e.code > 0) || !wm.hasKeyboard(winId) || (e.meta && !e.ctrl && !e.alt)) return;    // ❖ stays MurrayOS's here
       lord.vm.key(sid, e.code, 1);
       e.preventDefault?.();
     });

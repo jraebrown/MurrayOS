@@ -61,7 +61,7 @@ void vmrecv_parts_trim(int dfd, const char *keep) {
     int k = 0;
     time_t now = time(NULL);
     for (struct dirent *e; (e = readdir(d));) {
-        if (strncmp(e->d_name, ".lordos-part-", 13) || strlen(e->d_name) >= sizeof p[0].n || (keep && !strcmp(e->d_name, keep))) continue;
+        if (strncmp(e->d_name, ".murrayos-part-", 13) || strlen(e->d_name) >= sizeof p[0].n || (keep && !strcmp(e->d_name, keep))) continue;
         struct stat st;
         if (fstatat(dfd, e->d_name, &st, AT_SYMLINK_NOFOLLOW) || !S_ISREG(st.st_mode)) continue;
         if (now - st.st_mtime > (time_t)VMRECV_PART_DAYS * 86400) { unlinkat(dfd, e->d_name, 0); continue; }
@@ -79,7 +79,7 @@ void vmrecv_parts_trim(int dfd, const char *keep) {
 int vmrecv_part_open(int dfd, const uint8_t key[32], uint64_t size, char part[VMRECV_PART_NAME], uint64_t *have, int *status) {
     *have = 0;
     *status = AGSA_BUSY;
-    int n = snprintf(part, VMRECV_PART_NAME, ".lordos-part-");
+    int n = snprintf(part, VMRECV_PART_NAME, ".murrayos-part-");
     for (int i = 0; i < 32; i++) n += snprintf(part + n, (size_t)(VMRECV_PART_NAME - n), "%02x", key[i]);
     vmrecv_parts_trim(dfd, part);
     int fresh = faccessat(dfd, part, F_OK, AT_SYMLINK_NOFOLLOW) != 0;
@@ -108,11 +108,11 @@ int vmrecv_finish(int dfd, int fd, const char *part, const char *name, const cha
     *marked = 0;
     if (fstat(fd, &st) || !S_ISREG(st.st_mode) || (uint64_t)st.st_size != size || fchmod(fd, 0600)) { unlinkat(dfd, part, 0); return -1; }
     char origin[96];
-    snprintf(origin, sizeof origin, "lordos-machine:%s", machine_id ? machine_id : "");
-    *marked = !fsetxattr(fd, "user.lordos.quarantine", "1", 1, 0);
+    snprintf(origin, sizeof origin, "murrayos-machine:%s", machine_id ? machine_id : "");
+    *marked = !fsetxattr(fd, "user.murrayos.quarantine", "1", 1, 0);
     if (*marked) {
-        if (machine_name) fsetxattr(fd, "user.lordos.from", machine_name, strlen(machine_name), 0);
-        if (machine_id) fsetxattr(fd, "user.lordos.machine", machine_id, strlen(machine_id), 0);
+        if (machine_name) fsetxattr(fd, "user.murrayos.from", machine_name, strlen(machine_name), 0);
+        if (machine_id) fsetxattr(fd, "user.murrayos.machine", machine_id, strlen(machine_id), 0);
         fsetxattr(fd, "user.xdg.origin.url", origin, strlen(origin), 0);
     }
     char cand[AG_NAME_MAX + 16], self[40];

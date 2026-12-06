@@ -4,7 +4,7 @@
 #
 # Source: GeoNames' cities15000 (every city of 15,000 people or more), CC BY 4.0 — https://www.geonames.org (credited
 # in About). Downloaded into a new empty folder, read by reduce-cities.mjs from there (never run), and reduced to what
-# LordOS needs: id, name, ASCII name, country, first-level region, latitude and longitude rounded to 2 decimals
+# MurrayOS needs: id, name, ASCII name, country, first-level region, latitude and longitude rounded to 2 decimals
 # (~1 km), population. No alternate names, no other field.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)

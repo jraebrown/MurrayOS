@@ -1,5 +1,5 @@
 /* batthist_test.c — Settings → Battery's history (src/hw/batthist.c): levels every 10 minutes, the discharge per day
- * and in total (LordOS's cycles), screen time on battery, each app's CPU on battery, the last charge, and a saved
+ * and in total (MurrayOS's cycles), screen time on battery, each app's CPU on battery, the last charge, and a saved
  * file read back strictly. */
 #include "../src/hw/batthist.h"
 
@@ -22,7 +22,7 @@ int main(void) {
     static BattHist h;
     memset(&h, 0, sizeof h);
     long long t = 1763380000;
-    BhScope sc[3] = { { "app-lordos-google-chrome.scope", 1000000 }, { "server", 500000 }, { "../evil", 1 } };
+    BhScope sc[3] = { { "app-murrayos-google-chrome.scope", 1000000 }, { "server", 500000 }, { "../evil", 1 } };
     PowerSupply b = bat(80, "Discharging");
     bh_tick(&h, t, 20261117, &b, 0, 1, sc, 3);
     CHECK(h.first_seen == t && h.ns == 1 && h.nd == 1);
@@ -45,7 +45,7 @@ int main(void) {
     CHECK(h.d[0].napps == 0);
     sc[0].usec = 121000000;
     bh_tick(&h, t + 1200 + 3600, 20261117, &b, 0, 1, sc, 3);
-    CHECK(h.d[0].napps == 1 && !strcmp(h.d[0].apps[0].scope, "app-lordos-google-chrome.scope") && h.d[0].apps[0].usec == 60000000);
+    CHECK(h.d[0].napps == 1 && !strcmp(h.d[0].apps[0].scope, "app-murrayos-google-chrome.scope") && h.d[0].apps[0].usec == 60000000);
     /* charging, then unplugged at 95 %: the last charge */
     b = bat(90, "Charging");
     bh_tick(&h, t + 5000, 20261117, &b, 1, 1, NULL, 0);
@@ -70,13 +70,13 @@ int main(void) {
     bh_load(&g, "v 1\nfirst -5\ns 100 150 0\ns 100 50 9\na 20261117 ../x.scope 5\nd 1 2 3 4\ns 200 50 1\nlast 300 101\ndrain 7 8\n");
     CHECK(g.first_seen == 0 && g.ns == 1 && g.s[0].p == 50 && g.nd == 0 && g.last_charge_t == 0 && g.drain_total == 0);
     /* scope names */
-    CHECK(bh_scope_ok("app-lordos-lpk-passwords.scope") && bh_scope_ok("server") && !bh_scope_ok("../x.scope") && !bh_scope_ok("cgroup.procs") && !bh_scope_ok(""));
+    CHECK(bh_scope_ok("app-murrayos-lpk-passwords.scope") && bh_scope_ok("server") && !bh_scope_ok("../x.scope") && !bh_scope_ok("cgroup.procs") && !bh_scope_ok(""));
 
     /* the JSON */
     static char js[200 * 1024];
     size_t jn = bh_json(&h, t + 90000, js, sizeof js);
     CHECK(jn > 0 && js[0] == '{' && js[jn - 1] == '}');
-    CHECK(strstr(js, "\"cycles\":0.1") && strstr(js, "\"ymd\":20261118") && strstr(js, "\"app-lordos-google-chrome.scope\":60000000"));
+    CHECK(strstr(js, "\"cycles\":0.1") && strstr(js, "\"ymd\":20261118") && strstr(js, "\"app-murrayos-google-chrome.scope\":60000000"));
     /* no battery, or one without a level: nothing changes */
     static BattHist e;
     memset(&e, 0, sizeof e);

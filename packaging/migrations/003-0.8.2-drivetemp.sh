@@ -1,5 +1,5 @@
 # 0.8.2: SATA disk temperatures (Monitor → Disks). The package now ships
-# /usr/lib/modules-load.d/lordos-drivetemp.conf, read at boot; on a running system the module is
+# /usr/lib/modules-load.d/murrayos-drivetemp.conf, read at boot; on a running system the module is
 # loaded once here so the temperatures show without a restart. Harmless where the kernel has no
 # drivetemp (the Monitor then says "No sensor").
 [ -d /run/systemd/system ] || exit 0

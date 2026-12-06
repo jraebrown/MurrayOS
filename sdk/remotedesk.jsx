@@ -9,7 +9,7 @@
 // for exactly the computer's address, sdk/loginmodel.js); a password typed in the sign-in that the computer accepted gets
 // "Save to Passwords?" over the session (sdk/vault.js SaveLoginOffer).
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, Image, MediaView, addListener } from '@lordos/runtime';
+import { View, Text, Image, MediaView, addListener } from '@murrayos/runtime';
 import { useTheme, popupBg } from './theme.js';
 import { useAppWindow, useWindowState, Segmented, SidebarItem, useKeyboard, hasTextFocus } from './components.jsx';
 import { useStore } from './store.js';

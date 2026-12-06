@@ -5,11 +5,11 @@
 // four times per second.
 import {
   View, Text, Image, ScrollView, Segmented, Toolbar, typeScale, useTheme, useLocale, useStore, useSettings, useAppWindow,
-  useMonitor, monitor, monitorSamples, monitorProcesses, formatBytes, formatNumber, LordOSLogo, iconFromFile, getApp, appName,
+  useMonitor, monitor, monitorSamples, monitorProcesses, formatBytes, formatNumber, MurrayOSLogo, iconFromFile, getApp, appName,
   Dropdown, useNarrow, useBattery, useDevices, useWindowWidth, useWindowHeight, SkinRegion, useSkinned, commandBar, pickCommand,
-} from '@lordos/sdk';
-import { registerDockActions } from '@lordos/sdk';
-import * as sdk from '@lordos/sdk';
+} from '@murrayos/sdk';
+import { registerDockActions } from '@murrayos/sdk';
+import * as sdk from '@murrayos/sdk';
 import { useEffect, useMemo, useState } from 'react';
 import { Chart } from './Chart.jsx';
 import { memTop } from './memtop.js';
@@ -208,7 +208,7 @@ function Overview({ s, last, onTab }) {
             format={(v) => fmt.rate(tr, v)} times={s.times} height={86} bg={card.bg} />
         </Card>
       </View>
-      {/* (0.8.8.6) the GPU, LordOS's AI and the virtual machines: read once per second while the Overview is on screen */}
+      {/* (0.8.8.6) the GPU, MurrayOS's AI and the virtual machines: read once per second while the Overview is on screen */}
       <View style={pairRow}>
         <OverviewGpu onOpen={() => onTab?.('gpu')} style={{ flex: 2 }} />
         <OverviewAiVms style={{ flex: 1, flexDirection: 'column' }} />
@@ -326,7 +326,7 @@ function MemTop() {
   const procs = useStore(monitorProcesses);
   const top = useMemo(() => memTop(procs?.list, 8), [procs]);
   if (!top.length) return null;
-  const label = (p) => (p.app === 'lordos' ? tr('monitor.lordos') : isolatedAppOf(p) ? appName(isolatedAppOf(p)) : componentName(tr, p.app) || p.appName || p.name);
+  const label = (p) => (p.app === 'murrayos' ? tr('monitor.murrayos') : isolatedAppOf(p) ? appName(isolatedAppOf(p)) : componentName(tr, p.app) || p.appName || p.name);
   return (
     <Card icon="memory" title={tr('monitor.memTop')}>
       {top.map((g) => (
@@ -384,10 +384,10 @@ export function Cell({ col, children, color, bold }) {
 
 // ---- Processes ----
 
-// An isolated LordOS app (its own process and scope, "lpk:<id>"): a package or a built-in app such
+// An isolated MurrayOS app (its own process and scope, "lpk:<id>"): a package or a built-in app such
 // as Mail or Passwords; the process is shown with the app's name and icon.
 export const isolatedAppOf = (item) => (typeof item?.app === 'string' && item.app.startsWith('lpk:') ? getApp(item.app.slice(4)) : null);
-// (0.8.9.6) one of LordOS's components (lordos:terminal, lordos:mail…: the process runs in its lordos-net-<name>.scope)
+// (0.8.9.6) one of MurrayOS's components (murrayos:terminal, murrayos:mail…: the process runs in its murrayos-net-<name>.scope)
 export const componentName = (tr, app) => {
   const vm = sdk.netModel?.vmIdOf?.(app);
   if (vm) return sdk.netModel.componentLabel(tr, app, monitor.machineNames([vm]));
@@ -395,7 +395,7 @@ export const componentName = (tr, app) => {
   return c ? tr(c.label) : null;
 };
 
-// (0.8.5) LordOS's own components: the built-in app's icon (Mail, Store, Terminal) or a glyph
+// (0.8.5) MurrayOS's own components: the built-in app's icon (Mail, Store, Terminal) or a glyph
 function ComponentGlyph({ comp, size }) {
   const t = useTheme();
   const a = comp.icon ? getApp(comp.icon) : null;
@@ -409,7 +409,7 @@ function ComponentGlyph({ comp, size }) {
 
 const letterIcons = new Map();
 export function AppGlyph({ item, size = 16 }) {
-  if (item.app === 'lordos') return <LordOSLogo size={size} />;
+  if (item.app === 'murrayos') return <MurrayOSLogo size={size} />;
   const comp = sdk.netModel?.componentOf?.(item.app);
   if (comp) return <ComponentGlyph comp={comp} size={size} />;
   if (item.app === 'remote-desktop') return <RemoteGlyph size={size} />;

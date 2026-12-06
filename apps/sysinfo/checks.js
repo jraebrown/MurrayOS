@@ -1,5 +1,5 @@
 // checks.js — System Information's Checks tab (docs/BENCHMARK.md, "Checks: configured versus
-// effective"): each claim LordOS makes, checked on this machine, at one of two levels, never claiming
+// effective"): each claim MurrayOS makes, checked on this machine, at one of two levels, never claiming
 // the stronger one without the test:
 //   configured  the mechanism is present (a kernel feature, a service running, an owner);
 //   effective   something was tried and gave the right answer;
@@ -44,7 +44,7 @@ export function evaluate(ctx) {
   else if (kc.CONFIG_CGROUP_BPF === 'n' || !sw.bpfLsm) out.push(row('netperm', '§6.6', 'configured', 'warn', !sw.bpfLsm ? 'netpermNoLsm' : 'netpermNoCgroupBpf'));
   else out.push(row('netperm', '§6.6', 'configured', 'pass', 'netpermOk'));
 
-  // LordOS's own code (§6.9): every bundle loaded this session matched the signed manifest
+  // MurrayOS's own code (§6.9): every bundle loaded this session matched the signed manifest
   const code = c.code || {};
   if (code.refused && code.refused.length) out.push(row('code', '§6.9', 'effective', 'fail', 'codeRefused', { count: code.refused.length }));
   else if (code.state === 'verified') out.push(row('code', '§6.9', 'effective', 'pass', 'codeVerified', { count: code.files || 0 }));
@@ -59,9 +59,9 @@ export function evaluate(ctx) {
   else out.push(row('remoteClosed', '§11.4', 'effective', listening ? 'fail' : 'pass', listening ? 'remoteOffListening' : 'remoteOffClosed', { port: LIMITS.remotePort }));
 
   // the session's cgroup tree belongs to root (§11.4): an app can't leave its scope
-  // (only LordOS's own tree counts: a lord-server started from a terminal sits in that terminal's cgroup)
+  // (only MurrayOS's own tree counts: a lord-server started from a terminal sits in that terminal's cgroup)
   if (f.leafRoot == null || f.parentRoot == null) out.push(row('cgroups', '§11.4', 'configured', 'unknown'));
-  else if (!/\/lordos-session-\d+\/server$/.test(f.cgroup || '')) out.push(row('cgroups', '§11.4', 'configured', 'info', 'cgroupsNotSession'));
+  else if (!/\/murrayos-session-\d+\/server$/.test(f.cgroup || '')) out.push(row('cgroups', '§11.4', 'configured', 'info', 'cgroupsNotSession'));
   else out.push(row('cgroups', '§11.4', 'configured', f.leafRoot && f.parentRoot ? 'pass' : 'fail',
     f.leafRoot && f.parentRoot ? 'cgroupsOk' : 'cgroupsUser', { scopes: f.appScopes || 0 }));
 
@@ -111,7 +111,7 @@ export function evaluateProbe(result) {
   out.push(row('broker', '§6.5', 'effective', b.length ? 'fail' : 'pass', b.length ? 'sandboxLeaks' : 'brokerOk', b.length ? { list: b.join(', ') } : { count: BROKER.length }));
 
   // its own scope with a memory cap (§6.4: memory.max 512 MB)
-  const scoped = /\/app-lordos-lpk-sysprobe\.scope$/.test(proc.cgroup || '');
+  const scoped = /\/app-murrayos-lpk-sysprobe\.scope$/.test(proc.cgroup || '');
   const mb = /^\d+$/.test(proc.memoryMax || '') ? Math.round(+proc.memoryMax / 1048576) : null;
   if (!proc.cgroup) out.push(row('appScope', '§6.4', 'configured', 'unknown'));
   else out.push(row('appScope', '§6.4', 'configured', scoped && mb ? 'pass' : 'warn', scoped ? (mb ? 'scopeOk' : 'scopeNoCap') : 'scopeMissing', { mb: mb || 0 }));
@@ -123,10 +123,10 @@ export const PENDING = ['netpermEffective'];
 // Before the probe has run.
 export const PROBE_CHECKS = ['appSandbox', 'helperSandbox', 'broker', 'appScope'];
 
-// ---- the Test Bench's last report (lordos-testbench, ~/.local/state/lordos/testbench.json) ----
+// ---- the Test Bench's last report (murrayos-testbench, ~/.local/state/murrayos/testbench.json) ----
 // The Wayland checklist (§3.4), the 3D renderer, whether frames are presented and input-to-screen latency.
 export function evaluateBench(b) {
-  if (!b || b.tool !== 'lordos-testbench' || !Array.isArray(b.checks)) return null;
+  if (!b || b.tool !== 'murrayos-testbench' || !Array.isArray(b.checks)) return null;
   const out = [];
   const fails = b.checks.filter((c) => c && c.state === 'fail');
   const passes = b.checks.filter((c) => c && c.state === 'pass').length;

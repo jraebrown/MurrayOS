@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find where a clip loops best (LordOS Studio's background loops; tools/studio/build-backgrounds.py).
+"""Find where a clip loops best (MurrayOS Studio's background loops; tools/studio/build-backgrounds.py).
 
 A loop [start, start+secs] is closed by crossfading the xf seconds after its end over its first xf seconds, so during
 the fade two moments `secs` apart are shown on top of each other. The best start is where those two look most alike:

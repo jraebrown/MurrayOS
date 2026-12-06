@@ -3,7 +3,7 @@
 // this draws it. The icon is a file of the app's own package, the texts are plain text, and a choice goes back as an id.
 // The item leaves with the app, or when the permission is revoked.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, Image, addListener } from '@lordos/runtime';
+import { View, Text, Image, addListener } from '@murrayos/runtime';
 import { useStore, createStore } from './store.js';
 import { useTheme } from './theme.js';
 import { Overlay } from './layers.js';

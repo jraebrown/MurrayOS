@@ -19,7 +19,7 @@
 // after the commit that removed them), so neither is in it. Then the indicator says the app took it (shotTaken).
 //   useStore(shotTaken)  → [{ key, name, color, at }]: the indicator's rows of the last few seconds
 import { createElement as h, useEffect, useState } from 'react';
-import { View, Text, MediaView, mainBox, screen, addListener } from '@lordos/runtime';
+import { View, Text, MediaView, mainBox, screen, addListener } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { settings } from './settings.js';
 import { useTheme } from './theme.js';

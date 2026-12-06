@@ -8,7 +8,7 @@
 // the system has a key, its signature verified (verified), and the New Machine assistant hashes it again before a
 // machine is made from it.
 
-export const SYSTEMS_FORMAT = 'lordos-machine-systems/1';
+export const SYSTEMS_FORMAT = 'murrayos-machine-systems/1';
 export const SYSTEM_KINDS = ['linux', 'windows', 'other'];
 export const CARD_COLORS = ['blue', 'green', 'red', 'orange', 'violet', 'gray'];
 // what each color paints (a card's picture before it has one, a profile's tile)
@@ -23,7 +23,7 @@ export const URL_MAX = 1000;                           // the admin helper's lim
 export const IMAGE_MAX = 16 * 1024 * 1024 * 1024;       // 16 GiB: no installer is larger (vmurl.h VMURL_IMAGE_MAX)
 export const KEY_MAX = 32 * 1024;                     // an armored public key (vmsig.h VMSIG_KEY_MAX)
 // where the admin helper keeps downloaded images (one copy for every account, named by its SHA-256)
-export const STORE_IMAGES = '/var/lib/lordos/machines/images';
+export const STORE_IMAGES = '/var/lib/murrayos/machines/images';
 export const ID_RE = /^[a-z][a-z0-9-]{0,31}$/;
 const SHA_RE = /^[0-9a-f]{64}$/;
 // an OpenPGP fingerprint: v4 (40 hex digits) or v6 (64), spaces allowed as people copy them
@@ -287,5 +287,5 @@ export function pngHeader(bytes) {
   return { w, h };
 }
 // where a logo is kept on this computer once re-encoded: the person's cache, by its SHA-256
-export const LOGOS_DIR = '.cache/lordos/machines/logos';
+export const LOGOS_DIR = '.cache/murrayos/machines/logos';
 export const logoFile = (home, sha) => (shaOf(sha) ? `${str(home).replace(/\/+$/, '')}/${LOGOS_DIR}/${shaOf(sha)}.png` : '');

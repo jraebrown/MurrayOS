@@ -11,7 +11,7 @@
 // the notes already made) shows it in the same panel after its card is clicked, under a ‹ Back row with the kind's
 // name: <Chooser t x y display area done /> where x, y is where the widget goes and done() closes the catalog.
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, addListener } from '@lordos/runtime';
+import { View, Text, addListener } from '@murrayos/runtime';
 import { Layer } from './layers.js';
 import { ScrollView } from './components.jsx';
 import { SearchField } from './controls.jsx';

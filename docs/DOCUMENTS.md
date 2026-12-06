@@ -1,6 +1,6 @@
 # Documents (M9)
 
-PDFs, archives, fonts and emoji in LordOS. This document covers:
+PDFs, archives, fonts and emoji in MurrayOS. This document covers:
 
 - the **PDF Viewer**;
 - in **Files**, archives and **Quick Preview**;
@@ -55,7 +55,7 @@ In the style of a classic document viewer:
 - **Text:** dragging selects (letter by letter, a word with double click) and ❖C copies. ❖A
   selects the page.
 - **Go to a page:** with a click on "Page N of M" or with ❖⌥G.
-- **Links:** internal ones go to the page; external ones are copied to the clipboard (LordOS doesn't
+- **Links:** internal ones go to the page; external ones are copied to the clipboard (MurrayOS doesn't
   have its own browser yet).
 - **Annotations:**
   - highlight ▬ (five colors);
@@ -89,7 +89,7 @@ How it draws:
   `.gz`… opens it as a folder (`{ type: 'archive', path, inner }` in `apps/files/archive.js`).
   - The folders inside are browsed just like real ones.
   - Opening or previewing with Space a file from inside extracts **only that one** to
-    `~/.cache/lordos/archives/<id>/` and opens it with its app.
+    `~/.cache/murrayos/archives/<id>/` and opens it with its app.
   - Inside the archive you can't delete, rename or paste.
   - "Extract N items" takes the selection out to a new folder next to the archive.
 - **Extract here:**
@@ -228,7 +228,7 @@ lord-server (no Poppler or libarchive)
 - **How it's launched:**
   - `doc.c` launches it with a **fixed path**: `lord-server`'s own folder + `/lord-doc`;
   - it must be owned by root or by the same owner as lord-server, and not writable by others;
-  - with no arguments and a minimal environment: HOME, `LANG=C.UTF-8` and the LordOS fonts folder;
+  - with no arguments and a minimal environment: HOME, `LANG=C.UTF-8` and the MurrayOS fonts folder;
   - the channel is a SOCK_SEQPACKET `socketpair` on fd 3.
 - **Files:** the helper **opens nothing by path**. lord-server validates the path (home folder or
   the user's mounts; for fonts, also `/usr/share/fonts`) and passes it the fd with SCM_RIGHTS:
@@ -247,7 +247,7 @@ lord-server (no Poppler or libarchive)
     - no `socket`, `connect`, `bind`, `execve` or `ptrace`;
     - `clone` only for threads;
     - the syscalls are in a per-architecture list (x86-64 and ARM64).
-  - **Also:** no capabilities, `no_new_privs`, its own cgroup `lordos-doc.scope` (768 MB/1 GB),
+  - **Also:** no capabilities, `no_new_privs`, its own cgroup `murrayos-doc.scope` (768 MB/1 GB),
     1.5 GB `RLIMIT_AS`, `PR_SET_PDEATHSIG` and no core dumps.
   - **Tested:** `build/doc-test … selftest` and `selftest-arc` try what's forbidden. They can't
     open `~/.ssh` or `~/.bashrc`, write to `/tmp`, open sockets (neither network nor unix, so no
@@ -302,12 +302,12 @@ lord-server (no Poppler or libarchive)
   is already prepared (Files "warms" it when it opens, with a minimal PDF), so the helper's startup
   isn't paid. On a current desktop CPU it should come in below.
 
-The measurements show up in the user's log files (`/var/log/lordos/users/<user>/`, or `~/.cache/lordos`
+The measurements show up in the user's log files (`/var/log/murrayos/users/<user>/`, or `~/.cache/murrayos`
 without lord-sessiond; SYSTEM.md, "Log files"): the `js:` lines in `shell.log`, the `lord-doc:` lines in
 `compositor.log`:
 - `js: pdf: … first page in N ms (N pages)`;
 - `js: quick-look: <kind> <name> in N ms` (Quick Preview, from Files);
-- with the file `~/.cache/lordos/doc-trace` (or `LORD_DOC_TRACE=1`), `lord-doc: request N: queue X
+- with the file `~/.cache/murrayos/doc-trace` (or `LORD_DOC_TRACE=1`), `lord-doc: request N: queue X
   ms, helper Y ms` for each request.
 
 ## Tests
@@ -335,7 +335,7 @@ server/build/doc-test server/build/lord-doc pdf file.pdf 900   # open, draw and 
 - **Emoji:**
   - ZWJ sequences (❤️‍🔥, 👩‍💻) show as their parts, because the text engine doesn't join them yet;
   - in Linux apps it still types by pasting: the picker doesn't commit through `text-input-v3` yet, although
-    LordOS's input methods compose inside Linux apps since 0.8.8.8.
+    MurrayOS's input methods compose inside Linux apps since 0.8.8.8.
 - **Untested:**
   - Quick Preview of audio and video with `media.poster` was not measured here (VM 116 had no lord-media
     when this was written; `media.poster` exists now, `MEDIA.md`);

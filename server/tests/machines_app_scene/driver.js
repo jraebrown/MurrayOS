@@ -6,7 +6,7 @@
 // text they show (pre.js keeps it), in the scene's language (APP_L: the labels). Lines start with "APP-SCENE" in the
 // shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const L = globalThis.APP_L || {};
   const log = (s) => lord.log(`APP-SCENE ${s}`);

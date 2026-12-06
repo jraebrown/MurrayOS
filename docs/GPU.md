@@ -1,4 +1,4 @@
-# GPU in LordOS: composition, dmabuf and games
+# GPU in MurrayOS: composition, dmabuf and games
 
 lord-server has two paths for building the screen:
 
@@ -16,7 +16,7 @@ and its buffers and the apps' dmabufs become framebuffers with `DRM_IOCTL_MODE_A
 | | |
 |---|---|
 | ![ui](gpu-ui.png) | ![gtk](gpu-gtk.png) |
-| The LordOS UI composited by EGL/GLES2 | GTK Demo (shm) under the Dock: the stacking order between app windows and LordOS windows is respected |
+| The MurrayOS UI composited by EGL/GLES2 | GTK Demo (shm) under the Dock: the stacking order between app windows and MurrayOS windows is respected |
 | ![menu](gpu-menu.png) | ![dmabuf](gpu-dmabuf.png) |
 | GTK menu (xdg_popup) on the top layer | `dmabuf-client`: an app's dmabuf buffers (udmabuf, linear) at 72 FPS, 400/400 presented |
 | ![fs](gpu-fullscreen.png) | |
@@ -38,16 +38,16 @@ Diagnostics: `LORD_GPU_DEBUG=1` shows the dmabuf formats, failing imports and th
 direct scanout. The log says `gpu: GPU composition (renderer…)` or why not.
 
 **Where to set them.** The sessions are started by `lord-sessiond`, not by a shell, so these
-variables go in the service, and `/etc/lordos/session.conf` does not read them:
+variables go in the service, and `/etc/murrayos/session.conf` does not read them:
 
-- for one boot: `lordos.gpu=0` on the kernel line (the boot menu's safe mode, or `e` in grub), and
-  `lordos.swcursor=1` for the GPU without its cursor plane;
-- for good: `sudo systemctl edit lordos.service` and add
+- for one boot: `murrayos.gpu=0` on the kernel line (the boot menu's safe mode, or `e` in grub), and
+  `murrayos.swcursor=1` for the GPU without its cursor plane;
+- for good: `sudo systemctl edit murrayos.service` and add
   `[Service]` / `Environment=LORD_GPU=0` (or `Environment=LORD_SW_CURSOR=1`), then log out and
-  `sudo systemctl restart lordos.service`.
+  `sudo systemctl restart murrayos.service`.
 
 `lord-sessiond` passes `LORD_GPU` and `LORD_SW_CURSOR` to the login screen and every session it starts
-(`sessions with …, LORD_GPU=0` in `journalctl -u lordos`). A session that was already open keeps the
+(`sessions with …, LORD_GPU=0` in `journalctl -u murrayos`). A session that was already open keeps the
 environment it started with: the service's `KillMode=process` keeps sessions across a restart, and
 logging in returns to that session (#57: the login screen had the setting, the desktop after login did not).
 Log out first, or reboot.
@@ -62,8 +62,8 @@ Chromium showed up to a second late. Measurements and the key latency trace are 
 list of plain drivers, so Mesa is loaded: with the machine's 3D acceleration on, Mesa's `svga`
 driver (`vmwgfx_dri.so`, in `libgl1-mesa-dri`, which the ISO ships) is the renderer and lord-server
 composites on the GPU (`GL_RENDERER` starts with `SVGA3D`); with 3D off, Mesa falls back to
-llvmpipe and lord-server to the CPU path. Which one ran is in the session log: in a LordOS
-Terminal, `grep gpu: /var/log/lordos/users/$USER/compositor.log` (for example `gpu: GPU composition (SVGA3D; …)`
+llvmpipe and lord-server to the CPU path. Which one ran is in the session log: in a MurrayOS
+Terminal, `grep gpu: /var/log/murrayos/users/$USER/compositor.log` (for example `gpu: GPU composition (SVGA3D; …)`
 or `gpu: the renderer is software (llvmpipe …): CPU composition`). Not verified: the Proxmox test
 machines' "VMware compatible" display is QEMU's 2D-only `vmware-svga`, which `vmwgfx` refuses
 (since 0.8.1 it isn't even loaded there; see `ISO.md`, "Firmware and displays"), so only the
@@ -98,7 +98,7 @@ lighter frames never move the grid.
   2. on top, the UI with its premultiplied alpha;
   3. on top of everything, the apps' menus, fullscreen and the cursor (layer 1).
 
-  If a LordOS window (or the Dock) covers an app's window, it really covers it. If one app covers
+  If a MurrayOS window (or the Dock) covers an app's window, it really covers it. If one app covers
   another, too: the hole was opened later.
 - **The canvas keeps alpha.** Our own blends (`canvas.c`, `term_paint.c`) now compute the output
   alpha. Nothing changes on the CPU path (KMS is XRGB).
@@ -123,7 +123,7 @@ lighter frames never move the grid.
   flip): zero copies. The buffer is returned to the app when it's no longer on screen.
 - **Cursor:** on the GPU path it goes through the KMS cursor plane (`DRM_IOCTL_MODE_CURSOR2`), so
   moving the mouse composites nothing. If the driver has no cursor plane, it's drawn as a quad
-  (`LORD_SW_CURSOR=1` or `lordos.swcursor=1` forces it). The plane's buffer is the driver's
+  (`LORD_SW_CURSOR=1` or `murrayos.swcursor=1` forces it). The plane's buffer is the driver's
   `DRM_CAP_CURSOR_WIDTH/HEIGHT` (0.8.8.6). amdgpu on an RX 580 (cap 128) scanned a 64×64 buffer as
   128×128: a squashed arrow with colored stripes under it. The same picture came from a FirePro
   W6150M (Bonaire, Sea Islands) on the radeon driver (#57), which also gives 128 from Sea Islands on;
@@ -275,7 +275,7 @@ and the `layer` refusals by cause (`GDRAG_L_*` in `ui/ui.h`: `gone`, `invalid`, 
   menu bar and the Dock leave free, 7 of 153 along a figure of eight that reaches them; `LORD_GPU_VERIFY=1`
   over 160 GPU drag frames (W up to 462 × 592): 0 pixels differ. The nodes painted after the window are kept
   as a list that grows as needed (up to 65,536 boxes; a box inside the one noted before it is skipped, so
-  the menu bar and the Dock are 2 boxes): a fixed list of 128 was full with LordOS's own shell and GPU drag
+  the menu bar and the Dock are 2 boxes): a fixed list of 128 was full with MurrayOS's own shell and GPU drag
   refused every frame. LordBench's Desktop impact at 1280 × 800 gets 1 GPU drag frame of 2,024: its window,
   with its shadow, always reaches the Dock's or the menu bar's blurred backdrop, and its turning square
   makes the layer be painted whole. Its numbers with GPU drag on and with `LORD_GPU_DRAG=0` are the same within
@@ -572,7 +572,7 @@ and EGLImage dies with its context, so:
 
 Before 0.8.1 the cached imports and window textures were reused in the new context: after the
 login screen or a lock, Chromium's window (and other app windows, shm ones too) came back black.
-Test with `tests/gpu_cycle.sh` (needs a free card: stop `lordos.service` first; `build/seat-cycle`
+Test with `tests/gpu_cycle.sh` (needs a free card: stop `murrayos.service` first; `build/seat-cycle`
 plays `lord-sessiond`'s part, lending the card and taking it back N times and saving what the CRTC
 shows). VM 119, virtio-gpu with llvmpipe (`LORD_GPU=1`), Chromium (`--ozone-platform=wayland`,
 which draws with shm there) and `dmabuf-client`, 10 and 20 cycles: Chromium keeps drawing every
@@ -607,7 +607,7 @@ Explicit sync (`linux-drm-syncobj-v1`): built 2026-11-22, since 0.8.9.5 (`SYNCOB
 sync"). An app that binds it gets its frame applied once its acquire point is signalled and its release point signalled
 with the buffer's own fences after the frame that replaced it; apps that don't keep dma-resv implicit sync.
 
-## Tested (VM 116 `lordos-gpu`)
+## Tested (VM 116 `murrayos-gpu`)
 
 There's no real GPU in the VM: the Proxmox host only has the ASPEED card, with no render node, so
 virgl doesn't start. virtio-gpu 2D was used with software Mesa inside (llvmpipe on kms_swrast).
@@ -653,7 +653,7 @@ compositing is the GPU's work, and the CPU only uploads what changed in the UI.
 
 To check it on a real card:
 1. Boot.
-2. In the LordOS Terminal, `grep gpu: /var/log/lordos/users/$USER/compositor.log` (or System Information →
+2. In the MurrayOS Terminal, `grep gpu: /var/log/murrayos/users/$USER/compositor.log` (or System Information →
    Hardware → Graphics, 0.8.5): it must say
    `GPU composition (AMD Radeon …)` and `cursor by hardware (cursor plane, …)` (the plane's size, the driver's).
 3. `vkcube`, `glmark2-es2-wayland`, a game (SuperTuxKart, 0 A.D.).
@@ -689,11 +689,11 @@ group for `/dev/udmabuf`.
 On the Proxmox host `libgl1` and `libegl1` were installed (`vga: virtio-gl` requires them). Still,
 virgl doesn't work without a render node on the host, and VM 116 was left with `vga: virtio`.
 
-## VM 116 (`lordos-gpu`)
+## VM 116 (`murrayos-gpu`)
 
-- Full clone of 115 (`qm clone 115 116 --name lordos-gpu --full`), with `vga: virtio`
+- Full clone of 115 (`qm clone 115 116 --name murrayos-gpu --full`), with `vga: virtio`
   (2D).
-- IP 172.17.0.52 via cloud-init (`ipconfig0`), snippet `local:snippets/lordos-gpu.yaml` (same as
+- IP 172.17.0.52 via cloud-init (`ipconfig0`), snippet `local:snippets/murrayos-gpu.yaml` (same as
   115's with another hostname), new MAC.
 - It's for the GPU path. 115 is still the development VM and wasn't touched.
 

@@ -17,8 +17,8 @@
  *  - /sys/class/kfd/kfd/proc/<pid>/ (ROCm's KFD): vram_<gpu>, sdma_<gpu>, stats_<gpu>/cu_occupancy of the user's own
  *    processes, the gpu id mapped to its PCI slot through /sys/class/kfd/kfd/topology; another user's KFD process is
  *    listed in "hidden" by pid and name only. /dev/nvidia<N> holders among the user's own processes (which minors).
- *  - /proc/<pid>/stat of every process, for LordOS's AI helpers (lord-tts, lord-ocr, lord-say) and the virtual
- *    machines (qemu-system-*, the user's own), and lord-say's status note (~/.cache/lordos/say/<pid>, written by
+ *  - /proc/<pid>/stat of every process, for MurrayOS's AI helpers (lord-tts, lord-ocr, lord-say) and the virtual
+ *    machines (qemu-system-*, the user's own), and lord-say's status note (~/.cache/murrayos/say/<pid>, written by
  *    say.c: the backend, quality and language it chose).
  *
  * Every file is read with a bounded size and parsed strictly: a value that isn't a clean number in range is left out,

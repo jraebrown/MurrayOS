@@ -6,10 +6,10 @@
 # tests/theme_gallery_scene/conduct.py makes the input steps through the server's test hooks (❖ for the launcher, a
 # click or keys for the quick settings: plans.json, per theme), so menus open the way a person opens them.
 #   an official theme   THEME is its id in themes/<id> (its bundle: npm run build)
-#   a community theme   THEME is its folder (a LordOS-themes-community checkout's <id>/): installed into the private
-#                       home the way LordOS installs a .zip (tests/community_theme_install.mjs, the same compiler; no
+#   a community theme   THEME is its folder (a MurrayOS-themes-community checkout's <id>/): installed into the private
+#                       home the way MurrayOS installs a .zip (tests/community_theme_install.mjs, the same compiler; no
 #                       screenshots/ or listing.json, which a package never carries) and run in its restricted realm
-#                       from LordOS's theme host, with the driver after the host (a private copy of assets/)
+#                       from MurrayOS's theme host, with the driver after the host (a private copy of assets/)
 # From server/, after `npm run build` and `make build/lord-server-test`:
 #   tests/theme_gallery_headless.sh THEME OUT_DIR [language] [dark|light]
 #     → OUT_DIR/<id>-<language>-<mode>-<n>.png (n: 1 desktop, 2 launcher, 3 panel, 4 files, 5 apps)
@@ -39,7 +39,7 @@ cleanup() {
     if [ -n "${SCENE_KEEP:-}" ]; then echo "kept $D"; else rm -rf "$D"; fi
 }
 trap cleanup EXIT INT TERM
-mkdir -p "$D/home/.config/lordos" "$D/run"
+mkdir -p "$D/home/.config/murrayos" "$D/run"
 chmod 700 "$D/home" "$D/run"
 "$SC/setup.sh" "$D/home" || exit 1
 FONTS=
@@ -50,7 +50,7 @@ if [ -d "$THEME" ]; then
     mkdir -p "$D/stage/$ID"
     (cd "$SRC" && find . -type f ! -path './screenshots/*' ! -name listing.json ! -path './.git/*' | while read -r f; do
         mkdir -p "$D/stage/$ID/$(dirname "$f")" && cp "$f" "$D/stage/$ID/$f"; done)
-    node tests/community_theme_install.mjs "$D/stage/$ID" "$D/home" >"$D/install.log" 2>&1 || { echo "== $ID: LordOS's compiler refused it:"; cat "$D/install.log"; exit 1; }
+    node tests/community_theme_install.mjs "$D/stage/$ID" "$D/home" >"$D/install.log" 2>&1 || { echo "== $ID: MurrayOS's compiler refused it:"; cat "$D/install.log"; exit 1; }
     # a private assets/: links to the checkout's files, its code copied (the verified-code check never follows a link),
     # the theme host with pre.js before it and the driver after it
     cp -rs "$ROOT/assets" "$D/assets" || exit 1
@@ -64,7 +64,7 @@ else
     [ -f "$ROOT/themes/$ID/theme.bundle.js" ] || { echo "no themes/$ID/theme.bundle.js (npm run build)"; exit 2; }
     mkdir -p "$D/themes"
     cp -r "$ROOT/themes/$ID" "$D/themes/$ID"
-    # its pictures (Luna's Paper hills) stay the checkout's: lord-server reads images from LordOS's own folders
+    # its pictures (Luna's Paper hills) stay the checkout's: lord-server reads images from MurrayOS's own folders
     [ -d "$ROOT/themes/$ID/assets" ] && { rm -rf "$D/themes/$ID/assets"; ln -s "$ROOT/themes/$ID/assets" "$D/themes/$ID/assets"; }
     cat "$SC/pre.js" "$ROOT/themes/$ID/theme.bundle.js" "$SC/driver.js" >"$D/themes/$ID/theme.bundle.js"
     BUNDLE="$D/themes/$ID/theme.bundle.js"
@@ -73,17 +73,17 @@ fi
 # the session's settings, with what plans.json's "settings" adds for the theme (Workspaces' first activity set up)
 node -e 'const [plans, id, lang, mode, theme] = process.argv.slice(1); const p = JSON.parse(require("fs").readFileSync(plans, "utf8"));
   const s = { schema: 9, desktopChosen: true, welcomeShown: true, language: lang, mode, ...(theme ? { theme } : {}), ...((p["*"] || {}).settings || {}), ...((p[id] || {}).settings || {}) };
-  process.stdout.write(JSON.stringify(s) + "\n");' "$SC/plans.json" "$ID" "$LANGID" "$MODE" "$THEMESET" >"$D/home/.config/lordos/settings.json" || exit 1
-printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n' >"$D/home/.config/lordos/permisos.json"
+  process.stdout.write(JSON.stringify(s) + "\n");' "$SC/plans.json" "$ID" "$LANGID" "$MODE" "$THEMESET" >"$D/home/.config/murrayos/settings.json" || exit 1
+printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n' >"$D/home/.config/murrayos/permisos.json"
 echo "== $ID $LANGID $MODE ($SIZE)"
-env -u WAYLAND_DISPLAY -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+env -u WAYLAND_DISPLAY -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D/run" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 \
     ./build/lord-server-test --headless "$SIZE" --theme "$BUNDLE" ${FONTS:+--fonts "$FONTS"} --timeout "${SCENE_TIMEOUT:-240}" \
     --user demo --test-hooks >"$D/server.log" 2>&1 &
 P=$!
-python3 -I "$SC/conduct.py" "$D/run/lordos-test-hooks.sock" "$D/home" "$SC/plans.json" "$ID" "${SIZE%x*}" "${SIZE#*x}"
+python3 -I "$SC/conduct.py" "$D/run/murrayos-test-hooks.sock" "$D/home" "$SC/plans.json" "$ID" "${SIZE%x*}" "${SIZE#*x}"
 sleep 2
-logs() { cat "$D/home/.cache/lordos/"*.log "$D/server.log" 2>/dev/null; }
+logs() { cat "$D/home/.cache/murrayos/"*.log "$D/server.log" 2>/dev/null; }
 logs | grep -ah 'APP-SCENE' | sed 's/.*APP-SCENE/ /'
 logs | grep -ai 'TypeError\|ReferenceError\|exception\|taken off\|the theme failed\|marked failed' | tail -8
 kill "$P" 2>/dev/null; sleep 1; kill -9 "$P" 2>/dev/null; P=

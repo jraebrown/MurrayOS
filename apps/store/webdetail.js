@@ -1,15 +1,15 @@
 // webdetail.js — a web app's page in the Store ("See more", 0.8.8.8, docs/WEBAPPS.md), laid out like a package's page
 // (debian.Details): the header (icon, name, description, Install / Open / Remove and the "Web app" tag), the facts row
-// (version: always the site's own; when LordOS tested it; its data on disk; its memory), the description, and the
+// (version: always the site's own; when MurrayOS tested it; its data on disk; its memory), the description, and the
 // information: publisher, the verified https origin, where it came from, the test, the engine, the permissions it may
-// ask for and their state, its profiles, background mode, what doesn't work in LordOS's engine and, at the end, the
+// ask for and their state, its profiles, background mode, what doesn't work in MurrayOS's engine and, at the end, the
 // trademark notice (trademark.js). A catalog app or one
 // added from an address (webappsmodel.detailOf); the catalog's data is webappsmodel.catalogFacts.
 import { createElement as h, useEffect, useState } from 'react';
 import {
   View, Text, Button, GroupBox, Toggle, useTheme, useWebApps, webAppCall, webAppIcon, webAppMemory, webEngine, webAppsModel as M, launchWebApp,
   fs, formatBytes, formatDate, errorText, wm, typeScale, spacing, t,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { debian } from './debian.js';
 import { Facts, Tag } from './ui.js';
 import { open } from './addweb.js';

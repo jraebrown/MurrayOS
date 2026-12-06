@@ -1,13 +1,13 @@
 // getweb.js — Get / Install of a catalog web app (the Web apps section's sheet and a web app's page, 0.8.8.8,
-// docs/WEBAPPS.md): lord.webapps.install, and before the first one, when the optional lordos-web package isn't
-// installed, LordOS's web engine in the same place: what it takes (the package plan's download and disk size), then the
+// docs/WEBAPPS.md): lord.webapps.install, and before the first one, when the optional murrayos-web package isn't
+// installed, MurrayOS's web engine in the same place: what it takes (the package plan's download and disk size), then the
 // Store's own package job (the administrator's password, the progress) and, when it ends well, the app with no other
 // click. The steps are webappsmodel.getReducer's. The package side (runJob, Progress, state) is debian.js's, passed in
 // as `pkg`, so tests/webapps_get_scene.mjs can render this without the rest of the Store.
 import { createElement as h, useEffect, useReducer } from 'react';
 import {
   View, Text, Button, useTheme, admin, webAppsAvailable, installWebApp, webAppsModel as M, errorText, formatBytes, typeScale, spacing, t,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 
 // The package plan for the engine; { ok: false } when the package engine can't make one.
 function enginePlan() {

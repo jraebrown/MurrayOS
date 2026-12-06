@@ -1,4 +1,4 @@
-/* pointerlock_test.c — the pointer lock of LordOS's own windows (src/pointerlock.c; Machines' "Capture mouse", docs/VIRTUALIZATION.md
+/* pointerlock_test.c — the pointer lock of MurrayOS's own windows (src/pointerlock.c; Machines' "Capture mouse", docs/VIRTUALIZATION.md
  * 6.25): where the pointer stays, where the motion goes, the keys that end it, a node that goes away or is replaced. */
 #include "pointerlock.h"
 

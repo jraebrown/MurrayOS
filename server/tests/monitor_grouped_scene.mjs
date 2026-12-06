@@ -6,7 +6,7 @@
 // Quit signals only that process; while the pointer is over the list the order is held and an exited process stays
 // greyed. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { monitorProcesses, settings } from '../../sdk/index.js';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { AppWindowContext } from '../../sdk/components.jsx';
@@ -40,7 +40,7 @@ const signals = [];
 lord.locale.catalog = (lang, ns) => (lang === 'en' && ns === 'monitor' ? JSON.stringify(monitorEn) : null);
 lord.monitor = new Proxy({
   signal: (pid, st, kind) => { signals.push(`${pid}:${st}:${kind}`); return null; },
-  exeOwners: (paths) => Object.fromEntries(paths.map((p) => [p, { '/usr/lib/lordos/lord-server': 'lordos', '/opt/google/chrome/chrome': 'google-chrome-stable',
+  exeOwners: (paths) => Object.fromEntries(paths.map((p) => [p, { '/usr/lib/murrayos/lord-server': 'murrayos', '/opt/google/chrome/chrome': 'google-chrome-stable',
     '/opt/google/chrome/chrome_crashpad_handler': 'google-chrome-stable', '/usr/bin/bash': 'bash' }[p] ?? ''])),
 }, { get: (o, k) => (k in o ? o[k] : () => null) });
 lord.pkg = new Proxy({ info: (name) => ({ name, origin: name === 'google-chrome-stable' ? 'Google LLC' : 'Debian' }) }, { get: (o, k) => (k in o ? o[k] : () => null) });
@@ -51,17 +51,17 @@ const P = (pid, ppid, name, o = {}) => ({ pid, ppid, name, uid: ME, user: 'alex'
   start: st / 100, prot: null, self: false, ...o });
 const CHROME = { app: 'desktop:google-chrome', appName: 'Google Chrome', exe: '/opt/google/chrome/chrome' };
 let list = [
-  P(500, 1, 'lord-server', { app: 'lordos', self: true, prot: 'session', exe: '/usr/lib/lordos/lord-server', rss: 300 * MB, cpu: 0.02 }),
+  P(500, 1, 'lord-server', { app: 'murrayos', self: true, prot: 'session', exe: '/usr/lib/murrayos/lord-server', rss: 300 * MB, cpu: 0.02 }),
   P(600, 500, 'chrome', { ...CHROME, rss: 400 * MB, cpu: 0.10, threads: 40 }),
   P(601, 600, 'chrome', { ...CHROME, rss: 50 * MB }),
   P(603, 601, 'chrome', { ...CHROME, rss: 200 * MB, cpu: 0.30, threads: 20 }),
   P(604, 601, 'chrome', { ...CHROME, rss: 250 * MB, cpu: 0.05 }),
   P(605, 600, 'chrome', { ...CHROME, rss: 120 * MB, cpu: 0.02 }),
   P(606, 1, 'chrome_crashpad', { ...CHROME, exe: '/opt/google/chrome/chrome_crashpad_handler', rss: 5 * MB }),
-  P(900, 500, 'bash', { app: 'lordos:terminal', exe: '/usr/bin/bash', rss: 4 * MB }),
-  P(901, 900, 'claude', { app: 'lordos:terminal', exe: '/home/alex/.local/bin/claude', rss: 90 * MB, cpu: 0.01 }),
-  P(902, 901, 'sh', { app: 'lordos:terminal', exe: '/usr/bin/sh', rss: 1 * MB }),
-  P(903, 902, 'sleep', { app: 'lordos:terminal', exe: '/usr/bin/sleep', rss: 1 * MB }),
+  P(900, 500, 'bash', { app: 'murrayos:terminal', exe: '/usr/bin/bash', rss: 4 * MB }),
+  P(901, 900, 'claude', { app: 'murrayos:terminal', exe: '/home/alex/.local/bin/claude', rss: 90 * MB, cpu: 0.01 }),
+  P(902, 901, 'sh', { app: 'murrayos:terminal', exe: '/usr/bin/sh', rss: 1 * MB }),
+  P(903, 902, 'sleep', { app: 'murrayos:terminal', exe: '/usr/bin/sleep', rss: 1 * MB }),
   P(950, 1, 'tool', { exe: '/home/alex/bin/tool', rss: 3 * MB, cpu: 0.6 }),
 ];
 const publish = () => monitorProcesses.set(() => ({ t: Date.now(), total: list.length, hz: 100, list: list.map((p) => ({ ...p })) }));
@@ -146,9 +146,9 @@ const VMID = '0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0';
 let ioReads = 0;
 lord.vm = { list: () => [{ id: VMID, name: 'Work Debian', dir: '/home/alex/Machines/Work Debian.lordvm', network: 'shared', ports: [] }],
   stats: (dir) => (dir === '/home/alex/Machines/Work Debian.lordvm' ? { at: 1000 + 2000 * ioReads, ioBytes: 4 * MB * ioReads++ } : null) };
-lord.fw = new Proxy({ poll: () => ({ counts: { [`lordos:vm-${VMID}`]: [2, 0, 9 * MB, MB, 3 * 1024, 1024, []] }, events: [] }), status: () => ({}) },
+lord.fw = new Proxy({ poll: () => ({ counts: { [`murrayos:vm-${VMID}`]: [2, 0, 9 * MB, MB, 3 * 1024, 1024, []] }, events: [] }), status: () => ({}) },
   { get: (o, k) => (k in o ? o[k] : () => null) });
-list = [...list, P(1200, 1, 'qemu-system-x86_64', { app: `desktop:lordos-vm-${VMID}`, exe: '/usr/bin/qemu-system-x86_64', rss: 900 * MB, cpu: 0.2 })];
+list = [...list, P(1200, 1, 'qemu-system-x86_64', { app: `desktop:murrayos-vm-${VMID}`, exe: '/usr/bin/qemu-system-x86_64', rss: 900 * MB, cpu: 0.2 })];
 publish();
 await flush();
 await wait(2300);                                       // two reads of the machine (every 2 s): a rate

@@ -1,4 +1,4 @@
-/* lumo_test.c — the `lumo` command (src/cli/lumo.c) and lord-server's org.lordos.Writing1 (src/ui/writebus.c),
+/* lumo_test.c — the `lumo` command (src/cli/lumo.c) and lord-server's org.murrayos.Writing1 (src/ui/writebus.c),
  * docs/AI.md "Writing from the terminal":
  *   - pure: the verbs in English and Spanish, translation targets by code or name, the text's checks, the stream made
  *     safe for a terminal (control and bidi characters, markers, a <think> block, split UTF-8), the model picked, Read's

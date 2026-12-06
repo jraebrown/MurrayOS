@@ -49,7 +49,7 @@ const MOCK = `globalThis.__lordTest = (() => {
 })();`;
 
 const scene = process.argv[2] || 'focus_scene.mjs';
-// a scene with a tests/<scene>_sdk.js next to it gets that file as '@lordos/sdk' (the few SDK modules it needs)
+// a scene with a tests/<scene>_sdk.js next to it gets that file as '@murrayos/sdk' (the few SDK modules it needs)
 const sdkShim = path.join(here, `${path.basename(scene, '.mjs')}_sdk.js`);
 const dir = mkdtempSync(path.join(tmpdir(), 'lord-focus-scene-'));
 let bad = 0, n = 0;
@@ -57,7 +57,7 @@ try {
   const out = await esbuild.build({
     entryPoints: [path.join(here, path.basename(scene))], bundle: true, write: false, format: 'esm',
     platform: 'node', target: 'es2022', nodePaths, logLevel: 'error', jsx: 'automatic',
-    alias: { '@lordos/runtime': path.join(root, 'runtime', 'index.js'), ...(existsSync(sdkShim) ? { '@lordos/sdk': sdkShim } : {}) }, define: { 'process.env.NODE_ENV': '"production"' },
+    alias: { '@murrayos/runtime': path.join(root, 'runtime', 'index.js'), ...(existsSync(sdkShim) ? { '@murrayos/sdk': sdkShim } : {}) }, define: { 'process.env.NODE_ENV': '"production"' },
     banner: { js: MOCK },
   });
   const file = path.join(dir, 'scene.mjs');

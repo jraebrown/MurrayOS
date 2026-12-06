@@ -1,6 +1,6 @@
 #!/bin/sh
-# mkdeb-rclone.sh — builds lordos-rclone_<version>_<arch>.deb: rclone's official release binary, unmodified, at
-# /usr/lib/lordos/rclone/rclone, so it never fights Debian's /usr/bin/rclone (docs/CLOUD.md 3.1 and 17.2 item 7).
+# mkdeb-rclone.sh — builds murrayos-rclone_<version>_<arch>.deb: rclone's official release binary, unmodified, at
+# /usr/lib/murrayos/rclone/rclone, so it never fights Debian's /usr/bin/rclone (docs/CLOUD.md 3.1 and 17.2 item 7).
 # Cloud (server/src/cloud) and Files' Connect to Server (server/src/lan/rconnect.c) run this binary.
 #
 #   tools/iso/mkdeb-rclone.sh <output folder> [amd64] [arm64]     (from the repository root; default: both)
@@ -77,46 +77,46 @@ for ARCH in $ARCHES; do
         [ "$v" = "rclone v$RCLONE_VERSION" ] || { echo "$Z: the binary says '$v'" >&2; exit 1; }
     fi
     PKG=$W/pkg-$ARCH
-    D=$PKG/usr/share/doc/lordos-rclone
-    install -d "$PKG/usr/lib/lordos/rclone" "$D" "$PKG/DEBIAN"
-    install -m 755 "$BIN" "$PKG/usr/lib/lordos/rclone/rclone"
+    D=$PKG/usr/share/doc/murrayos-rclone
+    install -d "$PKG/usr/lib/murrayos/rclone" "$D" "$PKG/DEBIAN"
+    install -m 755 "$BIN" "$PKG/usr/lib/murrayos/rclone/rclone"
     {
         cat <<C
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: rclone
 Upstream-Contact: https://rclone.org
 Source: https://downloads.rclone.org/v$RCLONE_VERSION/$Z (sha256 $got, from SHA256SUMS signed by $RCLONE_FPR)
-Comment: rclone's official release binary v$RCLONE_VERSION, unmodified, repackaged by LordOS's tools/iso/mkdeb-rclone.sh.
+Comment: rclone's official release binary v$RCLONE_VERSION, unmodified, repackaged by MurrayOS's tools/iso/mkdeb-rclone.sh.
  The Go modules linked in follow rclone's own license, each with the license file it ships.
 
 C
         cat "$LIC"
     } > "$D/copyright"
-    printf 'lordos-rclone (%s) trixie; urgency=medium\n\n  * rclone v%s, the official release binary for linux-%s, repackaged by tools/iso/mkdeb-rclone.sh.\n\n -- LordOS <lord.basex@gmail.com>  %s\n' \
+    printf 'murrayos-rclone (%s) trixie; urgency=medium\n\n  * rclone v%s, the official release binary for linux-%s, repackaged by tools/iso/mkdeb-rclone.sh.\n\n -- MurrayOS <lord.basex@gmail.com>  %s\n' \
         "$VERSION" "$RCLONE_VERSION" "$ARCH" "$RFC" | gzip -9n > "$D/changelog.gz"
     chmod 644 "$D/copyright" "$D/changelog.gz"
     (cd "$PKG" && find usr -type f | LC_ALL=C sort | xargs md5sum) > "$PKG/DEBIAN/md5sums"
     SIZE=$(du -sk "$PKG/usr" | awk '{print $1}')
     cat > "$PKG/DEBIAN/control" <<C
-Package: lordos-rclone
+Package: murrayos-rclone
 Version: $VERSION
 Architecture: $ARCH
-Maintainer: LordOS <lord.basex@gmail.com>
+Maintainer: MurrayOS <lord.basex@gmail.com>
 Installed-Size: $SIZE
 Depends: fuse3
 Section: net
 Priority: optional
 Homepage: https://rclone.org
-Description: rclone for LordOS Cloud and Connect to Server
+Description: rclone for MurrayOS Cloud and Connect to Server
  rclone's official release binary v$RCLONE_VERSION, unmodified, at
- /usr/lib/lordos/rclone/rclone, apart from Debian's own rclone package. LordOS
+ /usr/lib/murrayos/rclone/rclone, apart from Debian's own rclone package. MurrayOS
  runs it for the cloud accounts of Cloud (rclone rcd on a Unix socket, for the
  session user only) and for the remote folders of Files' Connect to Server.
 C
     chmod 644 "$PKG/DEBIAN/control" "$PKG/DEBIAN/md5sums"
     find "$PKG" -type d -exec chmod 755 {} +
     find "$PKG" -exec env TZ=UTC touch -h -t "$STAMP" {} +
-    OUT="$OUTDIR/lordos-rclone_${VERSION}_$ARCH.deb"
+    OUT="$OUTDIR/murrayos-rclone_${VERSION}_$ARCH.deb"
     SOURCE_DATE_EPOCH=$EPOCH dpkg-deb --root-owner-group -Zxz --build "$PKG" "$OUT" >/dev/null
     echo "$OUT"
 done

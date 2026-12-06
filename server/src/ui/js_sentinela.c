@@ -2,8 +2,8 @@
  * docs/SENTINELA.md). Registered only in the desktop's own JS context; the broker of isolated apps has no lord.sentinela.
  * Nothing here waits: the calls queue a job for the engine's thread and take its result later.
  *
- *   available()                    lord-llm and the engine (LordOS's llama.cpp package) are installed
- *   models()                       [{ id, bytes }] the installed models (/usr/share/lordos/llm/<id>.gguf)
+ *   available()                    lord-llm and the engine (MurrayOS's llama.cpp package) are installed
+ *   models()                       [{ id, bytes }] the installed models (/usr/share/murrayos/llm/<id>.gguf)
  *   analyze(model, system, user)   a job id; the texts at most 4 KB and 8 KB (Sentinela's prompt and summary)
  *   facts(pid, start)              a job id: the process's executable, its package, where it lives, its parents
  *   investigate(model, system, user, pid, start)   (0.8.9.6, the person's click in Monitor's Get Info) a job id: the

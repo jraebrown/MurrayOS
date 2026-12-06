@@ -22,7 +22,7 @@ const many = {};
 for (let i = 1; i <= 100; i++) many[`Profile ${i}`] = { name: `P${i}` };
 eq('at most MAX_PROFILES', parseLocalState(ls(many)).length, MAX_PROFILES);
 eq('__proto__ in the cache is ignored', parseLocalState('{"profile":{"info_cache":{"__proto__":{"name":"x"},"Default":{"name":"D"}}}}').map((p) => p.dir), ['Default']);
-// which window is which: only what LordOS launched, never the title
+// which window is which: only what MurrayOS launched, never the title
 const profs = { [C]: parseLocalState(ls({ Default: { name: 'Personal' }, 'Profile 1': { name: 'Work' } })) };
 const w = { id: 'linux#5', title: 'Inbox - Google Chrome - Work' };
 eq('title never decides', windowProfile(w, C, profs, new Map()), null);

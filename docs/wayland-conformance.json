@@ -4974,7 +4974,7 @@
      "what": "wp_drm_lease_request_v1.submit",
      "weight": 3,
      "result": "pass",
-     "msg": "the system's \"vr\" prompt, keyed by the program lord-server checked, naming the headset: 2 prompt(s) (once: LordOS test headset (DP-2); deny: LordOS test headset (DP-2)); none after \"don't allow\" was saved",
+     "msg": "the system's \"vr\" prompt, keyed by the program lord-server checked, naming the headset: 2 prompt(s) (once: MurrayOS test headset (DP-2); deny: MurrayOS test headset (DP-2)); none after \"don't allow\" was saved",
      "where": null
     }
    ]
@@ -11609,7 +11609,7 @@
      "weight": 3,
      "hint": "zwp_text_input_v3.set_text_change_cause",
      "result": "allowed",
-     "msg": "Informational double-buffered state for the input method; LordOS's input method composes the same whatever the cause, so ignoring it changes nothing a client can see.",
+     "msg": "Informational double-buffered state for the input method; MurrayOS's input method composes the same whatever the cause, so ignoring it changes nothing a client can see.",
      "where": "server/src/wl/wl_textinput.c:123"
     },
     {
@@ -12616,7 +12616,7 @@
       "what": "WM_DELETE_WINDOW",
       "weight": 3,
       "result": "pass",
-      "msg": "closing the window from LordOS sends WM_DELETE_WINDOW: yes",
+      "msg": "closing the window from MurrayOS sends WM_DELETE_WINDOW: yes",
       "hint": "WM_DELETE_WINDOW"
      }
     ]
@@ -12870,7 +12870,7 @@
       "what": "_NET_WM_NAME",
       "weight": 3,
       "result": "pass",
-      "msg": "the check window has _NET_WM_NAME: \"LordOS\"",
+      "msg": "the check window has _NET_WM_NAME: \"MurrayOS\"",
       "hint": "_NET_WM_NAME"
      }
     ]
@@ -14159,7 +14159,7 @@
      {
       "kind": "static",
       "id": "src.render_cursor",
-      "what": "the root's cursor is LordOS's arrow (Render)",
+      "what": "the root's cursor is MurrayOS's arrow (Render)",
       "weight": 1,
       "result": "pass",
       "msg": "found at server/src/wl/xwm.c:1892",

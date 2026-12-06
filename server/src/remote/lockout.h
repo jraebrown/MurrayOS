@@ -10,7 +10,7 @@
  *   - there is no per-account lockout (it would let anybody lock the real user out): accounts only
  *     get a slowdown (rl_user_delay).
  * The table lives in lord-sessiond's shared memory (root processes only) and is saved to
- * /var/lib/lordos/remote/blocklist (root, 0600) so blocks survive a restart. */
+ * /var/lib/murrayos/remote/blocklist (root, 0600) so blocks survive a restart. */
 #ifndef LORD_REMOTE_LOCKOUT_H
 #define LORD_REMOTE_LOCKOUT_H
 
@@ -19,7 +19,7 @@
 #define RL_MAX 256
 #define RL_FAILS 3                      /* failures that block */
 #define RL_WINDOW (24 * 3600.0)         /* failures and strikes older than this are forgotten */
-#define RL_FILE_DIR "/var/lib/lordos/remote"
+#define RL_FILE_DIR "/var/lib/murrayos/remote"
 #define RL_FILE RL_FILE_DIR "/blocklist"
 #define RL_REQUESTS RL_FILE_DIR "/requests"   /* "unblock <cidr>" lines from the admin helper */
 

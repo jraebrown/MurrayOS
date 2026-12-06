@@ -44,7 +44,7 @@ eq('Chinese of Hong Kong', languageOfLocale('zh_HK.UTF-8', IDS), 'zh-Hant');
 eq('Chinese of Macau', languageOfLocale('zh_MO', IDS), 'zh-Hant');
 eq('Chinese with only one script', languageOfLocale('zh_TW.UTF-8', ['en', 'zh-Hans']), 'zh-Hans');
 eq('the only variant of a language', languageOfLocale('sr_RS.UTF-8@latin', IDS), 'sr-Latn');
-eq('a language LordOS lacks', languageOfLocale('de_DE.UTF-8', IDS), '');
+eq('a language MurrayOS lacks', languageOfLocale('de_DE.UTF-8', IDS), '');
 eq('C locale', languageOfLocale('C.UTF-8', IDS), '');
 eq('empty locale', languageOfLocale('', IDS), '');
 eq('no ids', languageOfLocale('es_AR.UTF-8', null), '');

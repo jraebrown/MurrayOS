@@ -2,10 +2,10 @@
  * one, and when a lease ends (docs/WAYLAND.md, "DRM leases"; approved by the maintainer 2026-11-22). wl/drmlease.c
  * speaks the protocol and gives the real DRM calls; tests/drmlease_test.c gives fake ones.
  *
- * Only connectors the kernel marks "non-desktop" (a VR headset) are ever offered: LordOS never lights them itself
- * (kms.c counts them as not connected), and a display LordOS drives is never leased. A lease is granted only to a
+ * Only connectors the kernel marks "non-desktop" (a VR headset) are ever offered: MurrayOS never lights them itself
+ * (kms.c counts them as not connected), and a display MurrayOS drives is never leased. A lease is granted only to a
  * client lord-server could name (an identity it checked, never one an app set) that is not sandboxed, not an isolated
- * LordOS app, not Xwayland and not on the login screen, and only with the "vr" permission: allowed always, or allowed
+ * MurrayOS app, not Xwayland and not on the login screen, and only with the "vr" permission: allowed always, or allowed
  * once from the prompt. It ends (REVOKE_LEASE, then "finished") when the client destroys it or leaves, when the
  * permission is taken back, when the headset is unplugged, and when the session leaves the monitor (a lock, a user
  * switch, a text console, logging out). */
@@ -40,7 +40,7 @@ typedef struct {
      * the kernel or the card refuses), *lessee its id and *crtcs the CRTC bits it took */
     int  (*lease)(void *u, const uint32_t *conns, int n, uint32_t avoid, uint32_t *lessee, uint32_t *crtcs);
     int  (*revoke)(void *u, uint32_t lessee);              /* 0 if the kernel revoked it */
-    void (*reserve)(void *u, uint32_t crtcs);              /* the CRTCs leased now: no head of LordOS takes them */
+    void (*reserve)(void *u, uint32_t crtcs);              /* the CRTCs leased now: no head of MurrayOS takes them */
     int  (*perm)(void *u, const char *app);                /* the "vr" decision saved for app (DRML_ASK…) */
     void (*granted)(void *u, void *token, int fd);         /* lease_fd (the callee owns fd) */
     void (*finished)(void *u, void *token);                /* finished: refused, or revoked */

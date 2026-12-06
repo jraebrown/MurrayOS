@@ -1,5 +1,5 @@
 {
-  "about": "Σχετικά με το LordOS",
+  "about": "Σχετικά με το MurrayOS",
   "appabout": "Σχετικά με την εφαρμογή",
   "backup": "Αντίγραφα ασφαλείας",
   "calculator": "Αριθμομηχανή",
@@ -15,8 +15,8 @@
   "fonts": "Γραμματοσειρές",
   "forcequit": "Αναγκαστικός τερματισμός",
   "help": "Βοήθεια",
-  "imager": "LordOS Imager",
-  "installer": "Εγκατάσταση LordOS",
+  "imager": "MurrayOS Imager",
+  "installer": "Εγκατάσταση MurrayOS",
   "logs": "Αρχεία καταγραφής",
   "machines": "Εικονικές μηχανές",
   "mail": "Αλληλογραφία",
@@ -36,5 +36,5 @@
   "sysprobe": "Έλεγχος απομόνωσης",
   "terminal": "Τερματικό",
   "databases": "Βάσεις δεδομένων",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

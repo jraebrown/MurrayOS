@@ -5,9 +5,9 @@
 device and phase 3's Mic Mode are still to verify on a VM.**
 The maintainer approved the whole plan and the exceptions E-S1 to E-S7 on 2026-11-22; E-S8 (ONNX Runtime linked) was
 **not** approved: D3 is our own C inference, and ONNX Runtime is only the dev machine's reference in tests. The name is
-"LordOS Studio" and the status item's label "Camera" (D6); D5 and D7 to D10 take this plan's recommendations. D4: the
+"MurrayOS Studio" and the status item's label "Camera" (D6); D5 and D7 to D10 take this plan's recommendations. D4: the
 package is an optional Store item (approved 2026-11-22). Phases 4 and 5 (the portal, the app) are not built yet;
-a first LordOS Studio app with the popover's controls, and Mic Mode from the capture item, are in development (11.6).
+a first MurrayOS Studio app with the popover's controls, and Mic Mode from the capture item, are in development (11.6).
 Sections 3.3 and 11.3 have measured numbers.
 Facts are labelled the way `GO-LINK.md` does it:
 
@@ -27,7 +27,7 @@ Studio, with our own design and assets.
 
 | Question | Recommendation |
 |---|---|
-| How apps see the camera | **Two outputs from one pipeline.** (1) **v4l2loopback** `/dev/video50` "LordOS Studio" for Linux apps: on Debian 13 every browser and OBS's virtual-camera path open V4L2 devices. (2) The **ring that LordOS already uses** (`BOP_CAMERA`, `media.camera()`) for LordOS's own apps, isolated `.lpk` apps and go-link Desk. Phase 4 adds (3) a **PipeWire camera node plus the Camera portal** for Flatpak apps and for browsers once they use PipeWire by default. |
+| How apps see the camera | **Two outputs from one pipeline.** (1) **v4l2loopback** `/dev/video50` "MurrayOS Studio" for Linux apps: on Debian 13 every browser and OBS's virtual-camera path open V4L2 devices. (2) The **ring that MurrayOS already uses** (`BOP_CAMERA`, `media.camera()`) for MurrayOS's own apps, isolated `.lpk` apps and go-link Desk. Phase 4 adds (3) a **PipeWire camera node plus the Camera portal** for Flatpak apps and for browsers once they use PipeWire by default. |
 | Where the pixels are processed | A new sandboxed helper, **`lord-studio`**: lord-media's sources built with `LM_STUDIO`, the way `lord-stream` is built with `LM_NET`. It gets fds only: the real camera, the loopback, the render node, the model file and the background file. It has no network and never gets the PipeWire socket. |
 | GPU or CPU | GLES 2/3 on the render node through GBM and a surfaceless EGL context, the way `bench/lbgpu.c` already works in a sandbox. The CPU path always works too, which the project requires. Segmentation runs on the CPU in both cases. |
 | Segmentation model | **MediaPipe Selfie Segmenter, landscape 144×256** (Apache-2.0, model card by Google, a 250 KB float16 `.tflite`). Converted offline to our own flat weight file. |
@@ -38,7 +38,7 @@ Studio, with our own design and assets.
 
 ## 1. What exists today (Read, Seen)
 
-- **The real camera, for LordOS's apps.** lord-server validates `/dev/videoN`, checks the `camera` permission in C
+- **The real camera, for MurrayOS's apps.** lord-server validates `/dev/videoN`, checks the `camera` permission in C
   (`js_media.c` `permitted()`, `sec/perms.c`), opens the device and passes the fd only to `lord-media` (`MK_CAMERA`,
   `media/helper/lm_cam.c`: our own V4L2 code with no libv4l, and MJPEG decoded with libavcodec). Frames come back in a
   sealed memfd ring (3 BGRA slots). Isolated apps get a **read-only** reopen of that ring through `BOP_CAMERA`
@@ -78,11 +78,11 @@ Studio, with our own design and assets.
 | Meet, Teams web, Zoom web | whatever the browser does | yes | as the browser |
 | OBS Studio (Flatpak 33, Seen) | Input: "Video Capture Device (V4L2)", and since 30.1 "Video Capture Device (PipeWire)" through the Camera portal. Output: its virtual camera **needs v4l2loopback**. | yes (Flatpak with `--device=all`) | only through a Camera portal |
 | Flatpak apps in general | V4L2 if the manifest grants devices, otherwise the Camera portal | with device access | only through a Camera portal |
-| go-link Desk, the Camera app, `.lpk` apps | LordOS's `media.camera()`: lord-server opens the device | not needed | not needed: they get the **Studio ring** directly |
+| go-link Desk, the Camera app, `.lpk` apps | MurrayOS's `media.camera()`: lord-server opens the device | not needed | not needed: they get the **Studio ring** directly |
 | GTK 4 and GStreamer apps (Snapshot…) | `pipewiresrc` through the Camera portal, or V4L2 | yes | with a portal |
 
-**Conclusion.** On Debian 13 today, a PipeWire node alone would reach **no** mainstream app on LordOS. Browsers use
-V4L2 by default, and every PipeWire camera client goes through `org.freedesktop.portal.Camera`, which LordOS doesn't
+**Conclusion.** On Debian 13 today, a PipeWire node alone would reach **no** mainstream app on MurrayOS. Browsers use
+V4L2 by default, and every PipeWire camera client goes through `org.freedesktop.portal.Camera`, which MurrayOS doesn't
 serve. Only v4l2loopback reaches Meet in Chrome and Chromium. The PipeWire node and portal are the future-proof path:
 Fedora already defaults Firefox to it. They also give a cleaner permission story (section 8), so they come in phase 4.
 
@@ -94,23 +94,23 @@ Fedora already defaults Firefox to it. They also give a cleaner permission story
 - **Secure Boot.** Debian's DKMS signs with `/var/lib/dkms/mok.pub`, which must be enrolled in MOK at the next boot.
   This is exactly the flow `NVIDIA-PLAN.md` A.5 designs with the proposed `gpu-mok-enroll` action. **Reuse that action**
   (renamed `dkms-mok-enroll`) instead of adding a second one (E-S2).
-- **Raspberry Pi 5.** LordOS builds its own Pi kernel (`RASPBERRY.md`, "The LordOS kernel"). Build `v4l2loopback` as a
+- **Raspberry Pi 5.** MurrayOS builds its own Pi kernel (`RASPBERRY.md`, "The MurrayOS kernel"). Build `v4l2loopback` as a
   module in that kernel build (`CONFIG_` is not upstream, so it builds out of tree in the same script), and ship it
   prebuilt in the image. That needs no DKMS or headers on the board.
 - **Immutable edition.** DKMS is impossible on a verified `/usr` (`IMMUTABLE.md`), so the module must ship prebuilt in
-  the image. Until then, Studio offers only the LordOS ring there.
-- **Configuration, static and root-owned, shipped by an optional package `lordos-studio-camera`.** The module's
-  options live in `/etc/modprobe.d/lordos-studio.conf`:
-  `options v4l2loopback devices=2 video_nr=50,49 card_label="LordOS Studio,OBS Virtual Camera" exclusive_caps=1,1 max_buffers=4`
-  (the second device since 11.4: OBS Studio's own virtual camera, which LordOS never writes). The labels are **one**
+  the image. Until then, Studio offers only the MurrayOS ring there.
+- **Configuration, static and root-owned, shipped by an optional package `murrayos-studio-camera`.** The module's
+  options live in `/etc/modprobe.d/murrayos-studio.conf`:
+  `options v4l2loopback devices=2 video_nr=50,49 card_label="MurrayOS Studio,OBS Virtual Camera" exclusive_caps=1,1 max_buffers=4`
+  (the second device since 11.4: OBS Studio's own virtual camera, which MurrayOS never writes). The labels are **one**
   quoted value: the kernel strips only the quotes around a whole value (`lib/cmdline.c` `next_arg`) and
-  `module_param_array` splits it at the commas. 0.8.9.5 shipped `card_label="LordOS Studio","OBS Virtual Camera"`,
-  which came up as `LordOS Studio"` and `"OBS Virtual Camera`; see 11.5. The file
-  `/etc/modules-load.d/lordos-studio.conf` loads it at boot. There is **no runtime root action** to create or remove
+  `module_param_array` splits it at the commas. 0.8.9.5 shipped `card_label="MurrayOS Studio","OBS Virtual Camera"`,
+  which came up as `MurrayOS Studio"` and `"OBS Virtual Camera`; see 11.5. The file
+  `/etc/modules-load.d/murrayos-studio.conf` loads it at boot. There is **no runtime root action** to create or remove
   devices: `/dev/v4l2loopback`'s control ioctls stay unused. Installing and removing the package goes through the
   Store's existing package engine.
 - **Chrome lists a loopback device only while it advertises CAPTURE**, which `exclusive_caps=1` ties to a writer being
-  present. `lord-studio` therefore keeps the output open and writes an **idle card** at 1 fps: a static "LordOS Studio"
+  present. `lord-studio` therefore keeps the output open and writes an **idle card** at 1 fps: a static "MurrayOS Studio"
   picture from memory, with the real camera **closed**. It opens the real camera only when a reader starts streaming.
   v4l2loopback signals this with its client-usage event (`V4L2_EVENT_PRI_CLIENT_USAGE`, 0.13.0 and later, value
   `V4L2_EVENT_PRIVATE_START + 0x08E00000 + 1`; **Read** in v0.15.0's source on 2026-11-22: its count is 0 or 1, because
@@ -123,9 +123,9 @@ Fedora already defaults Firefox to it. They also give a cleaner permission story
 | Option | Why not (now) |
 |---|---|
 | PipeWire node only | It reaches no browser by default (2.1), and it needs a new portal. It stays as phase 4. |
-| `pipewire-v4l2` (`pw-v4l2` LD_PRELOAD) | It works per app launched through a wrapper, but not for sandboxed Chromium and Firefox renderers. It is fragile, and LordOS would have to rewrite launch command lines. |
+| `pipewire-v4l2` (`pw-v4l2` LD_PRELOAD) | It works per app launched through a wrapper, but not for sandboxed Chromium and Firefox renderers. It is fragile, and MurrayOS would have to rewrite launch command lines. |
 | `vivid` or `v4l2-loopback`-like modules in mainline | There is none. `vivid` is a test generator that can't be fed frames. |
-| Effects inside each app | Effects on the ring only reach LordOS's apps. The wish is "any app". |
+| Effects inside each app | Effects on the ring only reach MurrayOS's apps. The wish is "any app". |
 
 ### 2.4 The three outputs
 
@@ -138,7 +138,7 @@ Fedora already defaults Firefox to it. They also give a cleaner permission story
    └───────────┬───────────────────────────────┬──────────────────────────────────┬───────────────────────┘
                │ write() YUYV/NV12             │ sealed memfd ring (BGRA)        │ (phase 4) same ring,
                ▼                               ▼                                 ▼ read-only reopen
-   /dev/video50 "LordOS Studio"     lord-server: popover preview,      lord-screencast in "camera" mode:
+   /dev/video50 "MurrayOS Studio"     lord-server: popover preview,      lord-screencast in "camera" mode:
    (v4l2loopback; lord-server       Camera app, BOP_CAMERA "studio",   Video/Source node, media.role Camera,
     opened it O_RDWR, fd)           go-link Desk (media.camera)        restricted remote via Camera portal
 ```
@@ -157,12 +157,12 @@ Fedora already defaults Firefox to it. They also give a cleaner permission story
   node. There is one process per session, and it lives only while Studio is on.
 - **Fds it receives, all opened by lord-server:**
   - the real camera, after the person's choice in the popover;
-  - the loopback (`O_RDWR`, checked as a V4L2 device whose `card` is "LordOS Studio" and whose driver is
+  - the loopback (`O_RDWR`, checked as a V4L2 device whose `card` is "MurrayOS Studio" and whose driver is
     `v4l2 loopback`);
   - the render node;
-  - the model files (from `/usr/share/lordos/studio/`, SHA-256 pinned in the source and checked by lord-server before
+  - the model files (from `/usr/share/murrayos/studio/`, SHA-256 pinned in the source and checked by lord-server before
     the fd goes out);
-  - the background (a catalog file in `/var/lib/lordos/studio/`, or one of the person's pictures or short videos
+  - the background (a catalog file in `/var/lib/murrayos/studio/`, or one of the person's pictures or short videos
     through the same checks as `wallpaper-image`).
 - **Things it never gets:** a path, a socket, the PipeWire socket, network, exec or a writable folder.
 - **The channel.** Fixed-size records: `ST_CONFIG` (the effect parameters as numbers and enums, never text), `ST_BG`
@@ -355,7 +355,7 @@ absolute error below 1e-3. That mirrors `tests/hb_compare.py`.
 
 ### 6.1 License verdict
 
-| Source | License | Ship in LordOS? |
+| Source | License | Ship in MurrayOS? |
 |---|---|---|
 | **Wikimedia Commons**, files marked CC0 or public domain | CC0 / PD | **Yes, preferred.** Moving wallpapers already use it (`motion.json`: Extemporalist CC0 timelapses, NASA). |
 | **NASA** (images, SVS visualisations) | US Government public domain. NASA asks that its insignia not be used to imply endorsement. | **Yes** (no logos, no astronauts' faces) |
@@ -366,8 +366,8 @@ absolute error below 1e-3. That mirrors `tests/hb_compare.py`.
 | **Unsplash** (Unsplash License) | Free use, **but** "doesn't include the right to compile photos from Unsplash to replicate a similar or competing service". It is not an open license, not DFSG, and it has no model or property releases. | **No** |
 | **Pexels** (Pexels License) | Free use, **but** no selling unaltered copies and no redistribution on other stock, wallpaper or "similar" platforms | **No.** A distro catalog of backgrounds is exactly that. |
 | **Pixabay** (Content License) | Free use, **but** forbids "standalone" redistribution and sale | **No** |
-| Our own renders and pictures (the maintainer's, LordOS brand) | MIT or our own brand assets (like `assets/wallpapers/`) | **Yes.** Includes LordOS-branded "office" and "studio" scenes. |
-| AI-generated by us | Generated with ChatGPT for LordOS; OpenAI's terms assign the output to the user, and LordOS releases it as **CC0** | **Yes** (D7, approved 2026-11-22): every catalog picture since 2026-11-22, marked `"ai": true` and shown as "Generated with AI" in the credits |
+| Our own renders and pictures (the maintainer's, MurrayOS brand) | MIT or our own brand assets (like `assets/wallpapers/`) | **Yes.** Includes MurrayOS-branded "office" and "studio" scenes. |
+| AI-generated by us | Generated with ChatGPT for MurrayOS; OpenAI's terms assign the output to the user, and MurrayOS releases it as **CC0** | **Yes** (D7, approved 2026-11-22): every catalog picture since 2026-11-22, marked `"ai": true` and shown as "Generated with AI" in the credits |
 
 **Recommendation.** Use CC0 and PD first (Commons, NASA, Poly Haven, ambientCG), then CC BY and CC BY-SA with credit
 (Blender Studio, Commons), plus our own. **No Unsplash, Pexels or Pixabay.** Their licenses are free-to-use, not
@@ -380,7 +380,7 @@ releases, and a background with a brand reads as endorsement.
 - **Catalog.** `assets/studio/backgrounds.json` uses the same shape as `assets/wallpapers/motion.json`: id, category,
   author, license, source URL, credit line, sizes and a SHA-256 per file. Its thumbnails ship in the package
   (planned at 320×180, about 100 × 15 KB ≈ 1.5 MB; the AI pictures' are 640×360, about 64 KB each).
-- **Stills.** 60–80 pictures in Office, Home, Studio, Nature, City, Abstract, Space and LordOS. 1920×1080 JPEG at
+- **Stills.** 60–80 pictures in Office, Home, Studio, Nature, City, Abstract, Space and MurrayOS. 1920×1080 JPEG at
   quality 90 is about 0.4–0.8 MB each, so about 50 MB for 80. **Ship 12 in the package** (about 8 MB: the defaults of
   each category). The rest download on demand.
 - **Loops.** 50–80 clips of 4–8 s at 1080p, HEVC and H.264 like moving wallpapers, about 2–5 MB each (≈ 250 MB). All of
@@ -401,19 +401,19 @@ releases, and a background with a brand reads as endorsement.
   originals and three (`loop-sunset-afterglow`, `loop-granite-dusk`, `loop-sardine-school`) could not be closed without
   a visible dissolve (light that keeps changing, a moving school); they were dropped, and 13 new 4K clips replace them.
   Each loop starts where its two ends look alike (`tools/studio/pick-loop-start.py`) and is closed with a 1.5 s
-  crossfade. The loops are 1028 MB (the biggest file 43.7 MB, under E-S4's 100 MB), in the `LordOS-wallpapers`
+  crossfade. The loops are 1028 MB (the biggest file 43.7 MB, under E-S4's 100 MB), in the `MurrayOS-wallpapers`
   repository's `studio/videos/`, next to the pictures, under the folder's one README and `MANIFEST.json`
   (`tools/studio/publish-studio.py`); their thumbnails are 640×360. lord-studio
   also keeps a still background at up to 3840×2160 and cover-fits it to the camera's size with an area average, again
   whenever that size changes.
 - **Downloads.** Extend the existing closed admin action family (`server/src/hw/wallpaper_admin.c`) with
-  `studio-bg-get "<id> <variant>"`, which writes `/var/lib/lordos/studio/<sha256>.<ext>`. The rules are the same: JS
+  `studio-bg-get "<id> <variant>"`, which writes `/var/lib/murrayos/studio/<sha256>.<ext>`. The rules are the same: JS
   names an entry, never a URL; the base is the project's GitHub owner on `raw.githubusercontent.com`; it goes through
   `fetch_batch` as `nobody` in the Store's scope; size and hash are checked; anything else is deleted (E-S4).
-- **Files** live in the existing `LordOS-wallpapers` repository under `studio/` (or a sibling `LordOS-studio-assets`).
+- **Files** live in the existing `MurrayOS-wallpapers` repository under `studio/` (or a sibling `MurrayOS-studio-assets`).
   The README credits each file, as the wallpapers' does.
 - **The person's own pictures and loops (≤ 10 s)** go through the same conversion and checks as "Your pictures"
-  (`wallpaper-image`) and are kept in `~/.local/share/lordos/studio/`.
+  (`wallpaper-image`) and are kept in `~/.local/share/murrayos/studio/`.
 - **Curation, one person, about two days.** (1) Search Commons with `incategory:` and `haslicense:cc0`/PD filters,
   Poly Haven by category and Blender Studio films. (2) Record license, author and URL from **each file's own page**.
   (3) Reject anything with people, logos or text. (4) Crop and grade to 16:9 1080p and loop with the existing fade
@@ -428,8 +428,8 @@ releases, and a background with a brand reads as endorsement.
 | **Noise Reduction** | removes steady and impulsive noise, keeps one voice | PipeWire `libpipewire-module-echo-cancel` with `library.name = aec/libspa-aec-webrtc`. WebRTC Audio Processing 1.3 (BSD-3) is in Debian 13 and already installed (**Seen**). Arguments: `webrtc.noise_suppression = true`, `webrtc.high_pass_filter = true`, `webrtc.gain_control = true`, `webrtc.transient_suppression = true`. Echo cancellation needs playback through its sink, so it is off unless the person enables "Echo cancellation" (D8). |
 | **Full Range** (a third mode, optional) | no processing at all, for music | the hardware source with no filters |
 
-- **The source.** A package drop-in, `/usr/share/pipewire/pipewire.conf.d/lordos-voice.conf` (root-owned, static, like
-  `lordos-bluez-profiles.conf` in `SOUND.md`), creates the source "LordOS Noise Reduction" (`media.class` Audio/Source)
+- **The source.** A package drop-in, `/usr/share/pipewire/pipewire.conf.d/murrayos-voice.conf` (root-owned, static, like
+  `murrayos-bluez-profiles.conf` in `SOUND.md`), creates the source "MurrayOS Noise Reduction" (`media.class` Audio/Source)
   and keeps it paused while unused.
 - **Selecting a mode.** It uses lord-server's existing Pulse client (`SOUND.md`): set the default source, or move one
   app's source output, which the Control Center already does for outputs. Moving the echo-cancel capture stream to the
@@ -440,7 +440,7 @@ releases, and a background with a brand reads as endorsement.
 - **RNNoise** (Xiph, BSD-3; a 48 kHz recurrent network, very light) is **not in Debian**. The LADSPA wrapper
   `noise-suppression-for-voice` is GPL-3.0 and not packaged either. If WebRTC's suppression isn't enough in tests, a
   later phase could ship our own LADSPA build of RNNoise, but that **runs inside the user's PipeWire daemon**, outside
-  every LordOS sandbox, and needs its own approval (D9).
+  every MurrayOS sandbox, and needs its own approval (D9).
 
 ## 8. Security and privacy
 
@@ -448,21 +448,21 @@ releases, and a background with a brand reads as endorsement.
    lord-server never decodes or processes camera frames, and the rule "decoders only in helpers" holds.
 2. **The indicator stays truthful.**
    - The green dot shows the **real camera** in use and **who** uses it through Studio. An example: "Chromium · via
-     LordOS Studio (Logitech C930e) · effects on".
+     MurrayOS Studio (Logitech C930e) · effects on".
    - Readers of the loopback are found by lord-server scanning `/proc/<pid>/fd` of the session's processes for the
      loopback's `st_rdev`. That happens only while Studio reports readers (from the client-usage event), at 1 Hz, for
      the same uid only. The process is mapped to its app with `appid_of_pid`, as notifyd does.
    - The real camera's own light turns off when no reader and no preview is active, because the helper closes the
      device and keeps only the idle card.
    - Turning Studio off with a reader attached sends a "Camera off" card, not the raw camera. The raw camera never
-     reaches an app that chose "LordOS Studio" without effects being on, unless the person chose "No effects".
+     reaches an app that chose "MurrayOS Studio" without effects being on, unless the person chose "No effects".
 3. **Per-app permission and restrictions are enforced on the virtual camera too.**
    - **Linux apps:** `cgroup/dev` "no camera" blocks major 81, which covers `/dev/video50` (**To verify** in
      `tests/fwlinux/devices.sh`, which already uses v4l2loopback). The PipeWire guard covers the phase-4 node, because
      it is a `Video/Source` that is not a screen.
-   - **LordOS apps and `.lpk`:** the "studio" entry in `media.cameras()` checks the `camera` permission exactly like a
+   - **MurrayOS apps and `.lpk`:** the "studio" entry in `media.cameras()` checks the `camera` permission exactly like a
      device (`permitted()`, `BOP_CAMERA`). Revoking kills the consumer's access, not Studio.
-   - **Phase 4 Camera portal:** LordOS's own prompt per app, answered by the person. The restricted PipeWire remote can
+   - **Phase 4 Camera portal:** MurrayOS's own prompt per app, answered by the person. The restricted PipeWire remote can
      see **only** the Studio camera node, as ScreenCast's remote sees only its streams. There is never a persistent
      token without the person (D5).
 4. **Known limit: same-uid spoofing.** Any unsandboxed process of the person could open `/dev/video50` as OUTPUT
@@ -477,7 +477,7 @@ releases, and a background with a brand reads as endorsement.
    action. Models ship in the package.
 6. **Protected content.** Studio never captures the screen. "Presentation" overlays of a window (phase 5) would go
    through `paint_capture` (protected windows stay black), as AGENTS.md requires for any new path that copies pixels.
-7. **Settings.** `~/.config/lordos/settings.json` (already in `fsops_protected`) holds the Studio choices. Nothing in
+7. **Settings.** `~/.config/murrayos/settings.json` (already in `fsops_protected`) holds the Studio choices. Nothing in
    them is a security decision, so no new deny-list entry is needed. The camera permission stays in `permisos.json`.
 
 ## 9. User interface
@@ -587,11 +587,11 @@ Its name is a decision: "Studio" (D6).
 | Id | Exception | Scope | Why |
 |---|---|---|---|
 | **E-S1** | New sandboxed helper **`lord-studio`** (lord-media sources plus `LM_STUDIO`), linking FFmpeg and libva (as lord-media does) and Mesa GBM, EGL and GLES (as lord-bench does) | fixed path; no arguments; fds only (camera, loopback, render node, model, background); V4L2 and DRM ioctl classes; no network, no PipeWire, no exec | all camera pixels processed in one sandbox |
-| **E-S2** | Optional package **`lordos-studio-camera`**: `v4l2loopback-dkms` (Debian main, GPL-2.0) plus static `/etc/modprobe.d` and `/etc/modules-load.d` files; on amd64 it pulls headers and a compiler (DKMS) | installed from the Store by the existing package engine; no runtime root action; on Secure Boot it reuses `gpu-mok-enroll` renamed **`dkms-mok-enroll`** (NVIDIA-PLAN A.5) | browsers and OBS only see V4L2 devices |
-| **E-S3** | Pi image: v4l2loopback built in the LordOS Pi kernel script and shipped prebuilt | kernel build only | no DKMS on the Pi |
+| **E-S2** | Optional package **`murrayos-studio-camera`**: `v4l2loopback-dkms` (Debian main, GPL-2.0) plus static `/etc/modprobe.d` and `/etc/modules-load.d` files; on amd64 it pulls headers and a compiler (DKMS) | installed from the Store by the existing package engine; no runtime root action; on Secure Boot it reuses `gpu-mok-enroll` renamed **`dkms-mok-enroll`** (NVIDIA-PLAN A.5) | browsers and OBS only see V4L2 devices |
+| **E-S3** | Pi image: v4l2loopback built in the MurrayOS Pi kernel script and shipped prebuilt | kernel build only | no DKMS on the Pi |
 | **E-S4** | Admin action **`studio-bg-get "<id> <variant>"`** (and `studio-bg-remove`, admin only), the twin of `wallpaper-get` | same closed rules: catalog id, hash, size, `nobody` fetch, the Store's scope | on-demand backgrounds |
-| **E-S5** | `lord.studio.*` JS API in the desktop context only, plus a "studio" source in `media.cameras()` and `BOP_CAMERA` | camera permission checked as for devices; ACK validation unchanged | LordOS apps and go-link Desk |
-| **E-S6** | PipeWire drop-in `lordos-voice.conf` (module-echo-cancel with WebRTC; Debian's own module) | static file; mode selection through the existing Pulse client | Noise Reduction |
+| **E-S5** | `lord.studio.*` JS API in the desktop context only, plus a "studio" source in `media.cameras()` and `BOP_CAMERA` | camera permission checked as for devices; ACK validation unchanged | MurrayOS apps and go-link Desk |
+| **E-S6** | PipeWire drop-in `murrayos-voice.conf` (module-echo-cancel with WebRTC; Debian's own module) | static file; mode selection through the existing Pulse client | Noise Reduction |
 | **E-S7** (phase 4) | Serve **`org.freedesktop.portal.Camera`** (`IsCameraPresent`, `AccessCamera`, `OpenPipeWireRemote`), today "never offered", plus `lord-screencast` gaining a **camera mode** (a `Video/Source` with `media.role` Camera fed from Studio's ring; restricted remote with only that node) | prompt per app; the guard and the indicator as above; no persistent grant without the person | Flatpak apps, Firefox and Chromium on PipeWire |
 | (D3) **E-S8**, only if our own inference is refused | `libonnxruntime1.21` linked **only** by `lord-studio` | data: our own pinned models | runtime |
 
@@ -604,10 +604,10 @@ The effort is for one developer with the existing patterns. These are **estimate
 | Phase | Content | Effort | Done when (verified on the PC **and** the Pi 5, with a screenshot) |
 |---|---|---|---|
 | **0. Measure** | Prototype `nn.c` plus the converter. Time the segmenter and BlazeFace on the i9 and the Pi 5. Compare against ONNX Runtime on the dev machine. Load v4l2loopback on the **VM** (not this PC) and check that Chromium 156, Chrome 158, Firefox ESR and Flatpak OBS see it. | 4–5 days | Real numbers replace section 3.3's estimates, written into this file. |
-| **1. Pipeline and LordOS ring** | `lord-studio`: capture, segmentation, guided filter, blur and picture backgrounds, mirror, GPU and CPU paths. The "LordOS Studio" camera in `media.cameras()` (the Camera app, go-link Desk, `.lpk`). The popover with preview, Portrait and Background. | 2–3 weeks | `build/studio-nn-test`, `build/studio-test` (pipeline on fixed frames), `studio_model_test.mjs`, engine damage tests unchanged |
-| **2. Loopback and "any app"** | `lordos-studio-camera` package, the idle card, the client-usage event, reader attribution, the indicator text, the `dkms-mok-enroll` reuse, Pi kernel module | 1–2 weeks | Meet in Chromium and in Chrome shows the effects. The no-camera restriction blocks `/dev/video50` (`tests/fwlinux/devices.sh`). The camera light goes off with no reader. |
+| **1. Pipeline and MurrayOS ring** | `lord-studio`: capture, segmentation, guided filter, blur and picture backgrounds, mirror, GPU and CPU paths. The "MurrayOS Studio" camera in `media.cameras()` (the Camera app, go-link Desk, `.lpk`). The popover with preview, Portrait and Background. | 2–3 weeks | `build/studio-nn-test`, `build/studio-test` (pipeline on fixed frames), `studio_model_test.mjs`, engine damage tests unchanged |
+| **2. Loopback and "any app"** | `murrayos-studio-camera` package, the idle card, the client-usage event, reader attribution, the indicator text, the `dkms-mok-enroll` reuse, Pi kernel module | 1–2 weeks | Meet in Chromium and in Chrome shows the effects. The no-camera restriction blocks `/dev/video50` (`tests/fwlinux/devices.sh`). The camera light goes off with no reader. |
 | **3. More effects and mic** | Video backgrounds, green screen, Auto Framing, Face Light, colour match, filters, retouch. Noise Reduction drop-in and Mic Mode. Background catalog plus `studio-bg-get`. Curation of about 70 stills and 50 loops. | 3 weeks plus 2 days of curation | each effect checked against reference frames; Mic Mode heard in a Meet call; credits page |
-| **4. PipeWire camera** | Camera portal plus lord-screencast camera mode | 1–2 weeks | OBS Flatpak "Video Capture Device (PipeWire)" and Firefox with the pref on see "LordOS Studio"; the guard hides it from a restricted app |
+| **4. PipeWire camera** | Camera portal plus lord-screencast camera mode | 1–2 weeks | OBS Flatpak "Video Capture Device (PipeWire)" and Firefox with the pref on see "MurrayOS Studio"; the guard hides it from a restricted app |
 | **5. Studio app** | the full app, scenes, overlays from lord-server, recording, user LUTs | 2–3 weeks | screenshots in every theme and language direction |
 
 ### 11.1 Phases 0 and 1 as built (2026-11-22, released in 0.8.9.5)
@@ -622,18 +622,18 @@ The effort is for one developer with the existing patterns. These are **estimate
   temporal smoothing and the guided filter as in 4.3 (no light wrap yet). The segmenter runs on the frame's own thread
   (no second thread yet: at 3.7 ms it doesn't need one on the PC).
 - **lord-studio** (`stcam.c`, `LM_STUDIO` in `helper/lm_main.c` and `lm_cam.c`): lord-media's camera job with the effects;
-  `MM_STUDIO`, `MM_STUDIO_BG` and `MM_STUDIO_STATS` in `proto.h`. In phase 1 **each LordOS Studio source starts its own
+  `MM_STUDIO`, `MM_STUDIO_BG` and `MM_STUDIO_STATS` in `proto.h`. In phase 1 **each MurrayOS Studio source starts its own
   lord-studio** on the real camera (the camera job's existing ring, preview, photo, video and companion link all carry
   the effects); the single per-session process with the loopback and the idle card is phase 2. A second reader of the
   same camera therefore fails as with any camera today ("in use"); the popover reuses a native app's running source
   for its preview instead of opening the camera twice.
-- **lord-server** (`media/mstudio.c`, `ui/js_studio.c`): "LordOS Studio" (device `studio`) in `lord.media.cameras()`
+- **lord-server** (`media/mstudio.c`, `ui/js_studio.c`): "MurrayOS Studio" (device `studio`) in `lord.media.cameras()`
   and `BOP_CAMERA` with the same camera permission and restriction checks; `lord.studio.status/set/setBackground/preview`
-  in the desktop's own context only. Background pictures: LordOS's wallpapers (`asset:wallpapers/…`) or a picture
+  in the desktop's own context only. Background pictures: MurrayOS's wallpapers (`asset:wallpapers/…`) or a picture
   inside `lord.fs`'s roots; the catalog of section 6 and `studio-bg-get` are phase 3.
 - **The popover** (`sdk/studio.jsx`, `sdk/studiomodel.js`): from the camera capture item by the clock
   (`sdk/capturestatus.jsx`, "Video effects" when a camera is in use): the live preview, the camera, who uses it, Portrait,
-  Background (None, Blur, Picture; LordOS's wallpapers or "Choose a picture…") and Mirror. Settings in
+  Background (None, Blur, Picture; MurrayOS's wallpapers or "Choose a picture…") and Mirror. Settings in
   `settings.studio`. The other rows of 9.1 (Face Light, Auto Framing, Filters, Retouch, Mic Mode, Open Studio…) come
   with their phases.
 - **Not verified yet:** the live camera through lord-studio on real hardware (the dev PC's camera was not opened in this
@@ -642,28 +642,28 @@ The effort is for one developer with the existing patterns. These are **estimate
 
 ### 11.2 Phase 2 as built (2026-11-22, released in 0.8.9.5)
 
-- **The package** `lordos-studio-camera` (`tools/iso/mkdeb-studiocamera.sh`): only the two static files of 2.2 (plus its
+- **The package** `murrayos-studio-camera` (`tools/iso/mkdeb-studiocamera.sh`): only the two static files of 2.2 (plus its
   copyright), conffiles; amd64 depends on `v4l2loopback-dkms (>= 0.13.0)` and `linux-headers-amd64`, arm64 on nothing
-  but `lordos` (the module is in the LordOS Pi kernel). Its postinst loads the module when nothing loaded it yet; its
+  but `murrayos` (the module is in the MurrayOS Pi kernel). Its postinst loads the module when nothing loaded it yet; its
   postrm unloads it when nothing uses it. `server/tests/studio_package_test.sh` builds and inspects it for both
-  architectures. It goes into the APT pool with each release like `lordos-disk-formats` (`docs/RELEASING.md`).
+  architectures. It goes into the APT pool with each release like `murrayos-disk-formats` (`docs/RELEASING.md`).
 - **The Store card**: rule `studioCamera` in `assets/store/suggestions.json` (Store → For this computer), shown when a USB
   device has a video-class interface (`usbClass: ["0e"]`, new in `sdk/suggestengine.js`), with the notes `dkms` and
   `secureBoot`. The guided MOK enrolment (`dkms-mok-enroll`, NVIDIA plan A.5) was not built in phase 2; it is since
   11.4.
 - **The hub** (`stcam_hub`, `loopback=1`): one lord-studio per session, fds = render node, model, loopback (opened by
-  lord-server after checking major 81, driver `v4l2 loopback` and card "LordOS Studio"); the real camera arrives later by
+  lord-server after checking major 81, driver `v4l2 loopback` and card "MurrayOS Studio"); the real camera arrives later by
   `MM_STUDIO_CAM` (v[0] 0 idle card, 1 camera with its fd, 2 off card; v[1] the preview's frames wanted) and leaves the
   same way. It reports `MM_STUDIO_READERS` (readers from the client-usage event, or -1 without it; camera open; what it
   shows). Output YUYV 1280×720 (640×360 on an ARM board compositing on its CPU), written with `write()`; the cards in
-  `stout.c`. lord-server (`mstudio.c`, decisions in `mstudiohub.c`) starts it when LordOS Studio is on, the device is
+  `stout.c`. lord-server (`mstudio.c`, decisions in `mstudiohub.c`) starts it when MurrayOS Studio is on, the device is
   there and the model is good, keeps it while an app still reads after the person turned it off (the off card), restarts
   it at most 3 times a minute and ticks it once a second from the main loop (`media_reap`).
 - **Readers** (8.2): `/proc/<pid>/fd` of the user's own processes, skipping lord-server and its children, every 2 s and
   only while the event says somebody streams (always without the event); `appid_of_pid` names each; the `studio-use` hw
   event feeds `captureRows` (`studio` input; rows get `via`), and Turn off is the firewall's no-camera, which blocks
   `/dev/video50` (major 81).
-- **LordOS apps** read the device through lord-media while the hub serves (`STUDIO_SRC_LOOP`); the popover previews the
+- **MurrayOS apps** read the device through lord-media while the hub serves (`STUDIO_SRC_LOOP`); the popover previews the
   hub's own ring (`lord.studio.preview` → the hub's id, `lord.studio.endPreview()`). Without the device, phase 1's own
   lord-studio per source remains.
 - **E-S3**: `tools/rpi/build-kernel.sh` builds v4l2loopback v0.15.0 out of tree into the image package
@@ -671,12 +671,12 @@ The effort is for one developer with the existing patterns. These are **estimate
 - **Tested here**: `build/studio-hub-test`, `studio_package_test.sh`, `studio_model_test.mjs`, `suggest_engine_test.mjs`,
   the full build with and without the GPU. **To verify on a VM** (never on the maintainer's PC, which must not load
   modules): installing the package and loading the module, with and without Secure Boot; Chromium, Google's browser,
-  Firefox ESR and Flatpak OBS listing "LordOS Studio" and Meet showing the effects; the idle card keeping the device
+  Firefox ESR and Flatpak OBS listing "MurrayOS Studio" and Meet showing the effects; the idle card keeping the device
   listed; the camera light off with no reader; the indicator naming the app; `tests/fwlinux/devices.sh` step 6; whether a
   sandboxed browser's reader process is visible in `/proc` to the same uid; the Pi kernel with the module (v0.15.0 against
   6.18: if it doesn't build, a later 0.15.x tag).
-- **Known limits**: one streaming reader at a time (v4l2loopback 0.15's tokens), so a LordOS app and a browser can't read
-  LordOS Studio together; OBS's own virtual camera found the module already loaded with our single device (fixed in 11.4
+- **Known limits**: one streaming reader at a time (v4l2loopback 0.15's tokens), so a MurrayOS app and a browser can't read
+  MurrayOS Studio together; OBS's own virtual camera found the module already loaded with our single device (fixed in 11.4
   with a second device); a same-uid process could still open `/dev/video50` as a
   writer before lord-studio does (8.4: lord-studio then fails to set its format and stays off, logged).
 
@@ -741,7 +741,7 @@ The effort is for one developer with the existing patterns. These are **estimate
   and then moves less than 3 pixels in 10 frames, and goes back to the whole frame without a face; Retouch removes
   35–46 % of the face's fine detail and changes nothing away from it. CPU and GPU agree within 0.16 levels on average
   for every look.
-- **Mic Mode** (section 7, E-S6): the drop-in `/usr/share/pipewire/pipewire.conf.d/lordos-voice.conf`
+- **Mic Mode** (section 7, E-S6): the drop-in `/usr/share/pipewire/pipewire.conf.d/murrayos-voice.conf`
   (`tools/iso/rootfs/usr/share/…`, installed by `mkdeb.sh`) as planned, without echo cancellation (D8); the popover's
   Standard, Noise Reduction and Full Range set the default microphone and point the filter's capture at the real
   microphone through `lord.sound` (`micPlan`). Standard and Full Range are the same path: the microphone with no
@@ -754,7 +754,7 @@ The effort is for one developer with the existing patterns. These are **estimate
   heard in a Meet call.
 - **The background catalog** (section 6, E-S4): `assets/studio/backgrounds.json` (the shape of `motion.json`, plus
   `kind`, `category`, `builtin` and `credit`), thumbnails in `assets/studio/backgrounds/`, one built-in picture per
-  category, the full files staged for the `LordOS-wallpapers` repository's `studio/` folder (not in this repository).
+  category, the full files staged for the `MurrayOS-wallpapers` repository's `studio/` folder (not in this repository).
   At first 121 backgrounds (72 pictures, 49 loops), each license checked on the file's own page or API: 56 rendered from
   Poly Haven panoramas and 7 ambientCG textures (CC0), 9 NASA ISS photographs (public domain), 33 Wikimedia Commons clips
   (CC0, public domain, CC BY and CC BY-SA, each with its credit line) and 19 of our own renders (MIT,
@@ -762,8 +762,8 @@ The effort is for one developer with the existing patterns. These are **estimate
   (looked at frame by frame). Two changes followed on 2026-11-22. **Every picture is AI-generated** (D7, approved by the
   maintainer): the 72 pictures keep their ids, names and categories with a new picture each, and 49 new pictures
   `still-<loop>` show the scenes of the 49 loops of that time (they stay pictures of their own, with their ids, after
-  the loops changed). They were generated with ChatGPT for LordOS from our own prompts, released as CC0 (`"ai": true`,
-  author "Generated with ChatGPT for LordOS"; the credits page adds "Generated with AI" in the person's language),
+  the loops changed). They were generated with ChatGPT for MurrayOS from our own prompts, released as CC0 (`"ai": true`,
+  author "Generated with ChatGPT for MurrayOS"; the credits page adds "Generated with AI" in the person's language),
   JPEG quality 92 with 4:4:4 chroma at the generator's 1672×941 (one 1672×940; never upscaled), one variant `full`,
   640×360 thumbnails (quality 85). `tools/studio/build-ai-backgrounds.py` makes them from the originals, checking each
   PNG's SHA-256; the conversations stay in a private manifest outside the repository. **The loops are at 4K** (6.2
@@ -773,11 +773,11 @@ The effort is for one developer with the existing patterns. These are **estimate
   `tools/studio/build-backgrounds.py` (which keeps the catalog's pictures); `tools/studio/publish-studio.py` assembles
   the published `studio/` folder (`pictures/`, `videos/`, one README and one `MANIFEST.json`) and checks every file
   against the catalog; `server/tests/studio_catalog_test.mjs` checks every entry, license, size and each loop's
-  resolution, and with `LORDOS_STUDIO_STAGE` every published file's size, hash and real resolution. About 12.6 MB ship
+  resolution, and with `MURRAYOS_STUDIO_STAGE` every published file's size, hash and real resolution. About 12.6 MB ship
   (121 picture thumbnails 7.8 MB, 37 loop thumbnails 1.1 MB, 7 built-in pictures 3.8 MB); the pictures to download
   are 75.8 MB, the loops 1028 MB. The closed actions `studio-bg-get` and `studio-bg-remove` (`server/src/hw/studio_bg_admin.c`) follow
   `wallpaper-get` (`build/studio-bg-admin-test`). The popover's Background page shows the catalog by category
-  (pictures and videos), LordOS's wallpapers (without the Cyberpunk City pictures, which show people), "Add your own…"
+  (pictures and videos), MurrayOS's wallpapers (without the Cyberpunk City pictures, which show people), "Add your own…"
   (a picture or a short video) and Credits; a ↓ marks what downloads when chosen.
 - **The popover** (9.1): the main page's rows Portrait, Background, Face Light, Auto Framing, Filters, Retouch and
   Mirror, then Mic Mode; detail pages for each (Auto Framing's slider is "Wide ↔ Tight") and the green screen's. All
@@ -791,16 +791,16 @@ NOTICE), as CLAUDE.md requires, and `PRIVACY.md` and `MEDIA.md` (new sections).
 
 ### 11.4 Follow-ups (2026-11-22, released in 0.8.9.5; approved by the maintainer the same day)
 
-- **OBS beside LordOS Studio.** `lordos-studio-camera`'s file now makes two devices:
-  `options v4l2loopback devices=2 video_nr=50,49 card_label="LordOS Studio","OBS Virtual Camera" exclusive_caps=1,1 max_buffers=4`.
+- **OBS beside MurrayOS Studio.** `murrayos-studio-camera`'s file now makes two devices:
+  `options v4l2loopback devices=2 video_nr=50,49 card_label="MurrayOS Studio","OBS Virtual Camera" exclusive_caps=1,1 max_buffers=4`.
   **Read** in OBS's `plugins/linux-v4l2/v4l2-output.c` (master, 2026-11-22): OBS runs `pkexec modprobe v4l2loopback
   exclusive_caps=1 card_label='OBS Virtual Camera'` only when no v4l2loopback is loaded, and otherwise takes the first
   `/dev/video*` in version order (`scandir` with `versionsort`) whose device caps include `V4L2_CAP_VIDEO_OUTPUT`; it never
   looks at the card label. With `exclusive_caps` an idle loopback announces output, so with OBS's device after ours
-  (`video_nr=50,51`, the first proposal) OBS would take `/dev/video50` whenever LordOS Studio's camera is off, and
+  (`video_nr=50,51`, the first proposal) OBS would take `/dev/video50` whenever MurrayOS Studio's camera is off, and
   lord-studio could no longer write it. OBS's device is therefore **49**, before ours; ours stays `/dev/video50`.
   lord-server still opens only `/dev/video50` after the major, driver and card checks, and lord-studio's `stcam_hub`
-  now checks the card too, so OBS's device is never written by LordOS (`studio_package_test.sh` checks that the number
+  now checks the card too, so OBS's device is never written by MurrayOS (`studio_package_test.sh` checks that the number
   and label appear only as constants in `mstudiohub.h`). While OBS streams, its device announces capture and is listed
   as a camera like any other; the "no camera" restriction covers both (major 81; `tests/fwlinux/devices.sh` step 6b).
   The postinst reloads the module on an update from the one-device file only when nothing uses it (`refcnt` 0, and
@@ -810,21 +810,21 @@ NOTICE), as CLAUDE.md requires, and `PRIVACY.md` and `MEDIA.md` (new sections).
   cards with the `secureBoot` note (`studioCamera`, `nvidiaDriver`). Once the item is installed, the card asks `status`;
   with the key still needed it offers **Prepare the Key**, which makes an 8-digit one-time password root-side, gives it
   to the fixed `/usr/bin/mokutil --import /var/lib/dkms/mok.pub` on standard input only and shows it once, with the
-  MokManager steps and **Restart Now**. The details are in `NVIDIA-PLAN.md` A.5. `lordos-studio-camera` now depends on
+  MokManager steps and **Restart Now**. The details are in `NVIDIA-PLAN.md` A.5. `murrayos-studio-camera` now depends on
   `mokutil` on amd64, and the card gained the `obs` note (the second device). Tests: `build/mok-admin-test`.
 - **Mic Mode's names** are our own: Standard, Noise Reduction and Full Range (the locale keys and the PipeWire node
-  names `lordos_voice_*` didn't change; the microphone other apps list is "LordOS Noise Reduction").
+  names `murrayos_voice_*` didn't change; the microphone other apps list is "MurrayOS Noise Reduction").
 - **To verify on a VM** (never on the maintainer's PC): OBS (Debian's and Flathub's) starting its virtual camera on
-  `/dev/video49` with LordOS Studio's camera both off and on, Meet seeing both cameras, the update reloading the module
+  `/dev/video49` with MurrayOS Studio's camera both off and on, Meet seeing both cameras, the update reloading the module
   when unused, and the whole MOK flow with Secure Boot on (OVMF with enrolled keys).
 
 ### 11.5 Fix: the camera wasn't listed (2026-11-23, in development; the latest release is 0.8.9.5)
 
 - **Seen** on the maintainer's PC with 0.8.9.5 (v4l2loopback-dkms 0.15.0, a Logitech C930e): Chrome and Meet listed
-  only the real camera; no lord-studio ran; sysfs named `/dev/video50` `LordOS Studio"` and `/dev/video49`
+  only the real camera; no lord-studio ran; sysfs named `/dev/video50` `MurrayOS Studio"` and `/dev/video49`
   `"OBS Virtual Camera`.
 - **Cause**: the quoting of 2.2's `card_label`. lord-server's `loopback_open` (and lord-studio's `stcam_hub`) require the
-  card "LordOS Studio", so the device counted as missing, the hub never started, nothing wrote the loopback and, with
+  card "MurrayOS Studio", so the device counted as missing, the hub never started, nothing wrote the loopback and, with
   `exclusive_caps=1`, it never advertised capture. The hub's rule (`studio_hub_wanted`) was not the cause: `on` is the
   popover's "every app" switch, true by default (`sdk/studiomodel.js`), not the effects; with it on and no effect chosen
   a reader gets the plain camera. With it off the device is not written, so apps don't list it, and a reader still
@@ -835,35 +835,35 @@ NOTICE), as CLAUDE.md requires, and `PRIVACY.md` and `MEDIA.md` (new sections).
   restart (listed with the stray quote until then). Verified: Linux 6.12's `next_arg` and the comma split, run in user
   space on both lines, give exactly sysfs's names for the old one and the clean labels for the new one; v4l2loopback
   0.15.0 declares `module_param_array(card_label, charp, NULL, 0000)`. **To verify on a VM**: loading the module with the
-  new file (`v4l2-ctl --list-devices` showing both labels without quotes) and Meet listing "LordOS Studio".
+  new file (`v4l2-ctl --list-devices` showing both labels without quotes) and Meet listing "MurrayOS Studio".
 ### 11.6 Ways in: the app and Mic Mode from the capture item (2026-11-23, in development; asked by the maintainer)
 
-The maintainer installed LordOS Studio Camera and found no app to open, and with Chrome using only the microphone the
-capture panel offered nothing of LordOS Studio (only "Turn off for this app" and the settings link).
+The maintainer installed MurrayOS Studio Camera and found no app to open, and with Chrome using only the microphone the
+capture panel offered nothing of MurrayOS Studio (only "Turn off for this app" and the settings link).
 
-- **The LordOS Studio app** (`apps/studio`), a first step of 9.2: the popover's controls in a window of their own, not
+- **The MurrayOS Studio app** (`apps/studio`), a first step of 9.2: the popover's controls in a window of their own, not
   yet the scenes, overlays, adjustments or recording of 9.2. One column has the preview (large), the camera, In use and
   Every app with its Store link; the other the effects rows and Mic Mode, each row's page in place. It is
   `StudioWindow` in `sdk/studio.jsx`, built from the popover's own parts (`Preview`, `Source`, `MainPage wide`, the
   detail pages, `MicMode`, `EveryApp`), with the same `settings.studio`. It runs in the desktop's own process and uses
   `lord.studio` (registered only there), like the popover: no new native call, no broker permission, and isolated apps
-  still never control LordOS Studio. It is listed in every theme's launcher, start menu and search only where
+  still never control MurrayOS Studio. It is listed in every theme's launcher, start menu and search only where
   `lord.studio.status().available` is true: `apps/studio/index.jsx` exports `available()`, which
   `tools/build-theme.mjs` passes on and `sdk/windows.js` `listApps` honours (an app without it is always listed).
-  Without lord-studio the window says "LordOS Studio is not available on this computer" and still offers Mic Mode.
+  Without lord-studio the window says "MurrayOS Studio is not available on this computer" and still offers Mic Mode.
   It is deactivatable (`sdk/appsoffmodel.js`) and reopened by a restored session only when asked (`ASK_FIRST`), since
   it turns the camera on.
 - **One preview.** The popover's preview source is now the desktop's, shared by every Studio view on screen with a
   count and closed when the last one goes (`ownPreview` in `sdk/studio.jsx`), so the popover and the window never open
-  the camera twice. A native app's LordOS Studio source is still used first when one runs.
+  the camera twice. A native app's MurrayOS Studio source is still used first when one runs.
 - **Mic Mode from the capture item** (like Control Center's Mic Mode): while any app uses the microphone the panel
   shows a "Mic Mode" row with the current mode; it opens `MicModePanel`, Mic Mode alone with no preview, so the camera
   never turns on for it. With the camera in use "Video effects" shows as before, and both rows when both are in use.
-  Mic Mode needs only LordOS's sound client, not lord-studio, so the row doesn't wait for `studioAvailable()`. Both
-  pages link to the app ("Open LordOS Studio…").
+  Mic Mode needs only MurrayOS's sound client, not lord-studio, so the row doesn't wait for `studioAvailable()`. Both
+  pages link to the app ("Open MurrayOS Studio…").
 - **What Mic Mode reaches.** A mode sets the default microphone (section 7, `micPlan`): it reaches the apps that
-  record from the default microphone, LordOS's own and Linux apps alike; an app set to a particular microphone keeps
-  it. The line under Mic Mode now says so and names "LordOS Noise Reduction" to choose in such an app. Whether a
+  record from the default microphone, MurrayOS's own and Linux apps alike; an app set to a particular microphone keeps
+  it. The line under Mic Mode now says so and names "MurrayOS Noise Reduction" to choose in such an app. Whether a
   browser that already records follows the new default at once, and the sound in a Meet call, are still to verify on a
   VM (11.3).
 - **Tests:** `server/tests/capture_studio_scene.mjs` (29 checks, `make test`); `tests/studio_headless.sh` with
@@ -884,22 +884,22 @@ capture panel offered nothing of LordOS Studio (only "Turn off for this app" and
 
 ## 13. Decisions for the maintainer
 
-1. **D1.** Approve the architecture: v4l2loopback plus the LordOS ring now, and the PipeWire node plus Camera portal in
+1. **D1.** Approve the architecture: v4l2loopback plus the MurrayOS ring now, and the PipeWire node plus Camera portal in
    phase 4 (E-S7)?
 2. **D2.** Approve `lord-studio` (E-S1) as lord-media sources built with `LM_STUDIO` (recommended), or a job inside
    lord-media itself?
 3. **D3.** Our own C inference (recommended, no new library), or Debian's ONNX Runtime linked only by `lord-studio`
    (E-S8)?
-4. **D4.** `lordos-studio-camera` as an **optional** Store item (recommended), or a default Recommends of the `lordos`
+4. **D4.** `murrayos-studio-camera` as an **optional** Store item (recommended), or a default Recommends of the `murrayos`
    package (which brings DKMS and a toolchain to every amd64 install)?
 5. **D5.** Camera portal policy (phase 4): a prompt per app and remembered per app like other permissions, with
    revocation in Settings → Privacy?
-6. **D6.** Name: "Studio" or "LordOS Studio"? Status item label "Camera"?
+6. **D6.** Name: "Studio" or "MurrayOS Studio"? Status item label "Camera"?
 7. **D7.** Backgrounds: CC0/PD plus CC BY and CC BY-SA with credit plus our own; no Unsplash, Pexels or Pixabay. Allow
    our own AI-generated backgrounds, as the wallpapers already do? **Answered 2026-11-22: yes**; every picture is now
    AI-generated (CC0), the loops stay as curated (11.3).
 8. **D8.** Noise Reduction with or without echo cancellation (the latter needs playback through the echo-cancel sink)?
-9. **D9.** RNNoise later as a LADSPA plugin inside the user's PipeWire daemon (outside LordOS's sandboxes), only if
+9. **D9.** RNNoise later as a LADSPA plugin inside the user's PipeWire daemon (outside MurrayOS's sandboxes), only if
    WebRTC NS isn't good enough?
 10. **D10.** Default output 1280×720 at 30 fps, and 1080p offered only with the GPU path?
 

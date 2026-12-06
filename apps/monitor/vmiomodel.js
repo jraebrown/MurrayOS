@@ -3,9 +3,9 @@
 //
 // Disk: the bytes read and written by the machine's QEMU, from its cgroup's io.stat (lord.vm.stats(dir).ioBytes, a
 // counter: the rate is the difference of two reads over their time, `at`, lord-server's monotonic milliseconds). Network:
-// what lord-netperm counts for the machine's scope (firewallState counts["lordos:vm-<id>"]: [allowed, denied, rx, tx,
+// what lord-netperm counts for the machine's scope (firewallState counts["murrayos:vm-<id>"]: [allowed, denied, rx, tx,
 // rxRate, txRate, …]), the same numbers as the machine's own row in Monitor → Network. Either is null when it isn't known
-// (the machine isn't in its cgroup, this isn't a LordOS session, the firewall counts no bytes): the row then says nothing
+// (the machine isn't in its cgroup, this isn't a MurrayOS session, the firewall counts no bytes): the row then says nothing
 // rather than a zero it didn't measure.
 
 export const VM_IO_EVERY_MS = 2000;     // how often the rows' machines are read (lord.vm.stats asks lord-vm over its socket)
@@ -25,14 +25,14 @@ export function diskStep(prev, s) {
 // The machine's network rates from the firewall's counts: { rx, tx } bytes per second, or null when not counted.
 export function netOf(counts, id) {
   if (!counts || typeof id !== 'string' || !id) return null;
-  const v = counts[`lordos:vm-${id}`];
+  const v = counts[`murrayos:vm-${id}`];
   if (!Array.isArray(v)) return null;
   const rx = num(v[4]), tx = num(v[5]);
   return rx == null && tx == null ? null : { rx: rx || 0, tx: tx || 0 };
 }
 
-// The ids of the machines among the table's groups (the scope's app: desktop:lordos-vm-<id> or desktop:lordos-vm-tor-<id>)
-const VM_APP = /^desktop:lordos-vm-(?:tor-)?([0-9a-f-]{1,36})$/;
+// The ids of the machines among the table's groups (the scope's app: desktop:murrayos-vm-<id> or desktop:murrayos-vm-tor-<id>)
+const VM_APP = /^desktop:murrayos-vm-(?:tor-)?([0-9a-f-]{1,36})$/;
 export const machineIdOf = (app) => VM_APP.exec(app || '')?.[1] || null;
 export function machineIds(groups) {
   const out = [];

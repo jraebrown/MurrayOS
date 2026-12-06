@@ -11,7 +11,7 @@ import {
   nightPrefs, nightActive, setNightManual, previewNight, nightTick, sunTimes, formatTime, Button,
   identifyDisplays, IDENTIFY_MS, displayNumbers, snapDisplay, resolveDrop, displayPlacementOk, SNAP_PREVIEW_PX,
   scaleChoices, scaleTiles, loginScaleState, loginScreenScale, setLoginScreenScale, selfIsAdmin, menuBarEveryDisplay, menuBarPatch, themes, wayland, x11SelfScale, setX11Scaling,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { Section, SettingRow, PopUp, Note, Stack, TimeField } from './ui.jsx';
 import { BrowserVideo } from './Video.jsx';
@@ -374,8 +374,8 @@ export function DisplaysSettings() {
         </SettingRow>
         {x11 ? (
           <SettingRow label={tr('prefs.display.x11')} hint={tr('prefs.display.x11Hint')}>
-            <PopUp width={210} value={x11SelfScale(s) ? 'self' : 'lordos'} onChange={setX11Scaling}
-              options={[['self', tr('prefs.display.x11Self')], ['lordos', tr('prefs.display.x11Lordos')]]} />
+            <PopUp width={210} value={x11SelfScale(s) ? 'self' : 'murrayos'} onChange={setX11Scaling}
+              options={[['self', tr('prefs.display.x11Self')], ['murrayos', tr('prefs.display.x11Murrayos')]]} />
           </SettingRow>
         ) : null}
         <SettingRow label={tr('prefs.display.resolution')}>

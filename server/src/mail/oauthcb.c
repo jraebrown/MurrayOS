@@ -73,7 +73,7 @@ static void make_page(const char *text) {
     }
     esc[k] = 0;
     char body[1400];
-    int bl = snprintf(body, sizeof body, "<!doctype html><html><head><meta charset=\"utf-8\"><title>LordOS</title></head>"
+    int bl = snprintf(body, sizeof body, "<!doctype html><html><head><meta charset=\"utf-8\"><title>MurrayOS</title></head>"
                                          "<body style=\"font-family:sans-serif;margin:3em\"><p>%s</p></body></html>", esc);
     if (bl < 0 || (size_t)bl >= sizeof body) bl = 0;
     int n = snprintf(page, sizeof page, "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %d\r\n"

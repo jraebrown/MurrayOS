@@ -6,7 +6,7 @@
 //
 // Mientras llega el cuadro nuevo se muestra el anterior corrido (y escalado, si cambió el zoom),
 // así que mover y acercar no esperan al dibujo. Las etiquetas son texto del motor: siempre nítidas.
-import { View, Text, Image, useTheme, useLocale, addListener, formatNumber, tOptional, useAppWindow, useStore, useWindowHidden, settings } from '@lordos/sdk';
+import { View, Text, Image, useTheme, useLocale, addListener, formatNumber, tOptional, useAppWindow, useStore, useWindowHidden, settings } from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { parseColor, canvas, dot } from './draw.js';
 import { COUNTRY_LL } from './countries.js';

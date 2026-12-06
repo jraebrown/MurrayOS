@@ -123,7 +123,7 @@ sleep 1; [ -s "$OUT" ] && bad "the app ran with Landlock ABI 5" || ok "the app d
 restrict desktop:fwprobe no-files
 
 echo "4. malicious .desktop files: names chosen to reach other programs' folders"
-EVIL=/usr/local/lib/lordos-tests/files_probe.py          # a system path: these ids get no folders of their own
+EVIL=/usr/local/lib/murrayos-tests/files_probe.py          # a system path: these ids get no folders of their own
 sudo install -D -m 644 "$D/files_probe.py" "$EVIL"
 for id in fwevil autostart applications; do
     cat > "$APPS/$id.desktop" <<DESK
@@ -147,7 +147,7 @@ DESK
 done
 [ -e ~/.config/autostart/fwlinux.desktop ] && bad "an autostart entry was written" || ok "no autostart entry was written"
 [ -e ~/.local/share/applications/fwlinux-evil.desktop ] && bad "a .desktop was written" || ok "no .desktop file was written"
-sudo rm -rf /usr/local/lib/lordos-tests
+sudo rm -rf /usr/local/lib/murrayos-tests
 rm -rf ~/.config/fwevil ~/.cache/fwevil ~/.local/share/fwevil ~/.local/state/fwevil
 
 if command -v gtk4-print-editor >/dev/null && command -v strace >/dev/null && [ -S "/run/user/$U/wayland-0" ]; then

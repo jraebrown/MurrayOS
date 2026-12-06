@@ -1,8 +1,8 @@
 /* js_theme.h — community themes in a session (docs/THEMES-GUIDE.md, "Community themes"; AGENTS.md "Community themes").
  *
- * A community theme is source a person installed from a .zip; LordOS built its code (lord-themec) into the per-user
+ * A community theme is source a person installed from a .zip; MurrayOS built its code (lord-themec) into the per-user
  * themes folder (themestore.h). It runs in a second QuickJS realm of the session's runtime with a restricted `lord`,
- * next to LordOS's own code (the signed theme host: React, the runtime, the SDK, the apps and the system layer), which
+ * next to MurrayOS's own code (the signed theme host: React, the runtime, the SDK, the apps and the system layer), which
  * keeps the full `lord` in the first realm. Every native lord.* call is guarded: made while the theme's code is
  * anywhere on the JavaScript stack, it runs only when this file's policy allows it (the theme's declared capabilities),
  * so calling into the SDK gives a theme nothing the SDK's own native calls wouldn't be allowed to do for it. */
@@ -12,14 +12,14 @@
 #include "quickjs.h"
 #include <stddef.h>
 
-/* the per-user themes folder, $HOME/.local/share/lordos/themes ("" when HOME is unusable) */
+/* the per-user themes folder, $HOME/.local/share/murrayos/themes ("" when HOME is unusable) */
 const char *jst_root(void);
 /* path is <root>/<id>/theme.js of a valid id: 1 and id (at least 27 bytes) filled */
 int jst_is_user_bundle(const char *path, char *id, size_t n);
 /* <root>/<id>/theme.js for a valid id: 0 */
 int jst_bundle_path(const char *id, char *out, size_t n);
 
-/* the system's themes folder (/usr/lib/lordos/themes), set once by main.c */
+/* the system's themes folder (/usr/lib/murrayos/themes), set once by main.c */
 void jst_set_system_themes(const char *dir);
 const char *jst_system_themes(void);
 
@@ -36,7 +36,7 @@ unsigned jst_caps(void);
  * never with the theme on the stack. */
 enum { JST_DENY = 0, JST_ALLOW = 1, JST_NODE = 2, JST_NODE_PROP = 3 };
 /* lord.setProp on a node a community theme owns, whatever the stack holds (React's commit included): never another
- * app's terminal, window, video or pixels, and a picture only from the theme's assets/ or LordOS's "asset:" ones.
+ * app's terminal, window, video or pixels, and a picture only from the theme's assets/ or MurrayOS's "asset:" ones.
  * 0, or -1 with an exception thrown. */
 int jst_prop_guard(JSContext *c, int argc, JSValueConst *argv);
 int jst_policy(const char *name);
@@ -45,7 +45,7 @@ int jst_on_stack(JSContext *c);
 /* With the theme's code on the stack: 0 when the call may go on, -1 (an exception thrown) when not. */
 int jst_check(JSContext *c, int policy, const char *name, int argc, JSValueConst *argv);
 
-/* the theme realm's lord: its own natives, always under the policy (main is LordOS's realm, main_lord its lord) */
+/* the theme realm's lord: its own natives, always under the policy (main is MurrayOS's realm, main_lord its lord) */
 JSValue jst_theme_lord(JSContext *t, JSContext *main, JSValueConst main_lord);
 /* the main realm's extra natives in a community session: lord.themeRealmFn, lord.themeOwn, lord.themes.started/fail */
 void jst_register_main(JSContext *c, JSValue lord);

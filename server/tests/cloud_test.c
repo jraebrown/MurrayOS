@@ -586,9 +586,9 @@ static void meta(const char *rel, long size, int dirty, const char *atime) {
     char m[512], p[700], d[700];
     snprintf(m, sizeof m, "{\"ModTime\":\"2026-11-06T14:51:51Z\",\"ATime\":\"%s\",\"Size\":%ld,\"Rs\":[{\"Pos\":0,\"Size\":%ld}],\"Fingerprint\":\"x\",\"Dirty\":%s}",
              atime, size, size, dirty ? "true" : "false");
-    snprintf(p, sizeof p, ".cache/lordos/cloud/vfsMeta/cab12cd34/%s", rel);
+    snprintf(p, sizeof p, ".cache/murrayos/cloud/vfsMeta/cab12cd34/%s", rel);
     put(p, m);
-    snprintf(d, sizeof d, ".cache/lordos/cloud/vfs/cab12cd34/%s", rel);
+    snprintf(d, sizeof d, ".cache/murrayos/cloud/vfs/cab12cd34/%s", rel);
     char *data = malloc((size_t)size + 1);
     memset(data, 'x', (size_t)size);
     data[size] = 0;
@@ -599,16 +599,16 @@ static void meta(const char *rel, long size, int dirty, const char *atime) {
 static void t_state(void) {
     snprintf(home, sizeof home, "%s/cloud-test.XXXXXX", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");
     if (!mkdtemp(home)) { CHECK(0); return; }
-    setenv("LORDOS_CLOUD_RCLONE", "/nonexistent/rclone", 1);
-    put(".config/lordos/cloud/accounts.json",
+    setenv("MURRAYOS_CLOUD_RCLONE", "/nonexistent/rclone", 1);
+    put(".config/murrayos/cloud/accounts.json",
         "{\"options\":{\"bwUp\":0,\"bwDown\":0,\"autoFree\":false,\"freeBelowGb\":10},\"accounts\":["
         "{\"id\":\"cab12cd34\",\"name\":\"Work\",\"kind\":\"webdav\",\"created\":1},"
         "{\"id\":\"BAD\",\"name\":\"Bad\",\"kind\":\"webdav\"},"
         "{\"id\":\"c00000001\",\"name\":\"../escape\",\"kind\":\"webdav\"},"
         "{\"id\":\"c00000002\",\"name\":\"Other\",\"kind\":\"core\"}]}");
-    put(".config/lordos/cloud/rclone.conf", "[cab12cd34]\ntype = webdav\nurl = https://dav.example.test/remote.php/dav\nvendor = other\n");
-    put(".config/lordos/cloud/keep.json", "{\"cab12cd34\":[\"Kept\",\"../x\"]}");
-    put(".config/lordos/cloud/links.json", "{\"links\":[{\"id\":\"cab12cd34\",\"path\":\"Share/a.txt\",\"url\":\"https://dav.example.test/s/abc\",\"expires\":0,\"made\":5},"
+    put(".config/murrayos/cloud/rclone.conf", "[cab12cd34]\ntype = webdav\nurl = https://dav.example.test/remote.php/dav\nvendor = other\n");
+    put(".config/murrayos/cloud/keep.json", "{\"cab12cd34\":[\"Kept\",\"../x\"]}");
+    put(".config/murrayos/cloud/links.json", "{\"links\":[{\"id\":\"cab12cd34\",\"path\":\"Share/a.txt\",\"url\":\"https://dav.example.test/s/abc\",\"expires\":0,\"made\":5},"
         "{\"id\":\"cab12cd34\",\"path\":\"../x\",\"url\":\"https://dav.example.test/s/x\",\"expires\":0,\"made\":5},"
         "{\"id\":\"cab12cd34\",\"path\":\"Old\",\"url\":\"https://dav.example.test/s/old\",\"expires\":1000,\"made\":5},"
         "{\"id\":\"cab12cd34\",\"path\":\"b\",\"url\":\"javascript:x\",\"expires\":0,\"made\":5}]}");
@@ -655,7 +655,7 @@ static void t_state(void) {
         json_free(&d);
     }
     free(s);
-    /* the links made from LordOS: only valid ones, not expired */
+    /* the links made from MurrayOS: only valid ones, not expired */
     s = cloud_links("cab12cd34");
     CHECK(s && strstr(s, "/Cloud/Work/Share/a.txt") && strstr(s, "https://dav.example.test/s/abc") && !strstr(s, "../x") && !strstr(s, "javascript") && !strstr(s, "/s/old"));
     free(s);
@@ -828,10 +828,10 @@ static void t_state(void) {
         json_free(&d);
     }
     free(s);
-    CHECK(!exists(".cache/lordos/cloud/vfs/cab12cd34/clean.bin") && !exists(".cache/lordos/cloud/vfsMeta/cab12cd34/clean.bin"));
-    CHECK(!exists(".cache/lordos/cloud/vfs/cab12cd34/Dir/Sub/two.bin") && !exists(".cache/lordos/cloud/vfs/cab12cd34/open.txt"));
-    CHECK(exists(".cache/lordos/cloud/vfs/cab12cd34/dirty.txt") && exists(".cache/lordos/cloud/vfs/cab12cd34/queued.txt"));
-    CHECK(exists(".cache/lordos/cloud/vfs/cab12cd34/Kept/k.bin") && exists(".cache/lordos/cloud/vfsMeta/cab12cd34/Kept/k.bin"));
+    CHECK(!exists(".cache/murrayos/cloud/vfs/cab12cd34/clean.bin") && !exists(".cache/murrayos/cloud/vfsMeta/cab12cd34/clean.bin"));
+    CHECK(!exists(".cache/murrayos/cloud/vfs/cab12cd34/Dir/Sub/two.bin") && !exists(".cache/murrayos/cloud/vfs/cab12cd34/open.txt"));
+    CHECK(exists(".cache/murrayos/cloud/vfs/cab12cd34/dirty.txt") && exists(".cache/murrayos/cloud/vfs/cab12cd34/queued.txt"));
+    CHECK(exists(".cache/murrayos/cloud/vfs/cab12cd34/Kept/k.bin") && exists(".cache/murrayos/cloud/vfsMeta/cab12cd34/Kept/k.bin"));
     /* a file open right now: a process of this user has it open (found in /proc, whatever rclone's inUse says) */
     meta("busy.bin", 64, 0, "2026-11-06T14:51:51Z");
     put("Cloud/Work/busy.bin", "");
@@ -843,7 +843,7 @@ static void t_state(void) {
     s = cloud_free(bp, 1);
     CHECK(s && strstr(s, "\"reason\":\"open\"") && strstr(s, "\"freed\":0"));
     free(s);
-    CHECK(exists(".cache/lordos/cloud/vfs/cab12cd34/busy.bin"));
+    CHECK(exists(".cache/murrayos/cloud/vfs/cab12cd34/busy.bin"));
     /* #146: turning an account off counts the files really open under its folder, not rclone's inUse (1 while mounted) */
     CHECK(cf_open_count("Work") == 1);
     CHECK(cf_open_count("Other") == 0 && cf_open_count("..") == 0 && cf_open_count("Work/..") == 0 && cf_open_count("") == 0 && cf_open_count(NULL) == 0);
@@ -865,7 +865,7 @@ static void t_state(void) {
     s = cloud_free(bp, 1);
     CHECK(s && !strstr(s, "\"reason\":\"open\"") && !strstr(s, "\"freed\":0"));
     free(s);
-    CHECK(!exists(".cache/lordos/cloud/vfs/cab12cd34/busy.bin"));
+    CHECK(!exists(".cache/murrayos/cloud/vfs/cab12cd34/busy.bin"));
     /* Keep and Unkeep: the files on disk */
     snprintf(p, sizeof p, "%s/Cloud/Work/Dir", home);
     const char *kp[] = { p, "/etc/passwd" };
@@ -873,7 +873,7 @@ static void t_state(void) {
     char *kj = NULL;
     {
         char kf[1024];
-        snprintf(kf, sizeof kf, "%s/.config/lordos/cloud/keep.json", home);
+        snprintf(kf, sizeof kf, "%s/.config/murrayos/cloud/keep.json", home);
         FILE *f = fopen(kf, "r");
         static char b[4096];
         size_t n = f ? fread(b, 1, sizeof b - 1, f) : 0;
@@ -889,9 +889,9 @@ static void t_state(void) {
     CHECK(s && !strstr(s, "/Cloud/Work/Dir\""));
     free(s);
     struct stat st;
-    snprintf(p, sizeof p, "%s/.config/lordos/cloud", home);
+    snprintf(p, sizeof p, "%s/.config/murrayos/cloud", home);
     CHECK(!stat(p, &st) && (st.st_mode & 0777) == 0700);
-    snprintf(p, sizeof p, "%s/.config/lordos/cloud/accounts.json", home);
+    snprintf(p, sizeof p, "%s/.config/murrayos/cloud/accounts.json", home);
     CHECK(!stat(p, &st) && (st.st_mode & 0777) == 0600);
     char cmd[1200];
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", home);
@@ -1073,13 +1073,13 @@ static void t_crypt(void) {
                      .encoding = "base64", .made_on = "host", .date = "2026-11-28", .pass = "AAAA-BBBB", .salt = "CCCC-DDDD" };
     char *txt = cloud_kit_text(&kit, "{\"title\":\"kit\",\"warning\":\"careful\",\"bad\":\"x\\u0001\"}");
     CHECK(txt && strstr(txt, "\"Personal (Encrypted)\"") && strstr(txt, "careful") && strstr(txt, "AAAA-BBBB") && strstr(txt, "CCCC-DDDD"));
-    CHECK(txt && strstr(txt, "rclone config create lordos-crypt crypt 'remote=provider:Encrypted' filename_encryption=standard directory_name_encryption=true filename_encoding=base64 password='AAAA-BBBB' password2='CCCC-DDDD' --obscure"));
-    CHECK(txt && !strstr(txt, "show_mapping") && !strstr(txt, "no_data_encryption") && !strstr(txt, "[lordos-crypt]"));
+    CHECK(txt && strstr(txt, "rclone config create murrayos-crypt crypt 'remote=provider:Encrypted' filename_encryption=standard directory_name_encryption=true filename_encoding=base64 password='AAAA-BBBB' password2='CCCC-DDDD' --obscure"));
+    CHECK(txt && !strstr(txt, "show_mapping") && !strstr(txt, "no_data_encryption") && !strstr(txt, "[murrayos-crypt]"));
     free(txt);
     CloudKit old = { .name = "Old", .parent = "Work", .folder = "Private", .provider = "S3", .names = "off", .encoding = "evil\nshow_mapping = true",
                      .opass = "obscuredPW", .osalt = NULL };
     txt = cloud_kit_text(&old, NULL);
-    CHECK(txt && strstr(txt, "[lordos-crypt]\ntype = crypt\nremote = provider:Private\nfilename_encryption = off\ndirectory_name_encryption = false\nfilename_encoding = base32\npassword = obscuredPW\n"));
+    CHECK(txt && strstr(txt, "[murrayos-crypt]\ntype = crypt\nremote = provider:Private\nfilename_encryption = off\ndirectory_name_encryption = false\nfilename_encoding = base32\npassword = obscuredPW\n"));
     CHECK(txt && !strstr(txt, "password2") && strstr(txt, "rclone reveal") && !strstr(txt, "show_mapping") && !strstr(txt, "config create"));
     free(txt);
     /* a passphrase with a quote stays one shell word */
@@ -1120,7 +1120,7 @@ static void t_crypt(void) {
     /* an obscured value that isn't base64url (a line break, a quote) is never written */
     CloudKit ob = { .name = "N", .parent = "P", .folder = "F", .names = "standard", .encoding = "base32", .opass = "abc\n[evil]", .osalt = "x'y" };
     txt = cloud_kit_text(&ob, NULL);
-    CHECK(txt && !strstr(txt, "[lordos-crypt]") && !strstr(txt, "evil") && !strstr(txt, "x'y"));
+    CHECK(txt && !strstr(txt, "[murrayos-crypt]") && !strstr(txt, "evil") && !strstr(txt, "x'y"));
     free(txt);
     /* every line of a kit with a hostile folder is one of the kit's own: the command is still one line */
     CloudKit hf = { .name = "N", .parent = "P", .folder = "a;b`c`$(d)'e", .names = "off", .encoding = "base64", .pass = "p'q;r", .salt = "s$(t)" };
@@ -1219,45 +1219,45 @@ static void t_kit_parse(void) {
     CHECK(t2 && !kp(t2, &o, &e) && !o.pass[0] && !strcmp(o.opass, "QUJD") && !strcmp(o.folder, "Private") && !strcmp(o.kind, "s3"));
     free(t2);
     /* hostile and malformed kits */
-    static const char *const H = "LordOS Cloud \xe2\x80\x94 kit: \"N\"\n";
+    static const char *const H = "MurrayOS Cloud \xe2\x80\x94 kit: \"N\"\n";
     static const char *const bad[] = {
-        "rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n",
-        "  rclone config create lordos-crypt crypt remote=provider:E$(id) filename_encryption=standard password='x' --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password=`id` --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure; rm -rf ~\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure && id\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password=\"x\" --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard  password='x' --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x'\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure extra=1\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard no_data_encryption=true password='x' --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' 'remote=provider:F' filename_encryption=standard password='x' --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:../E' filename_encryption=standard password='x' --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=other:E' filename_encryption=standard password='x' --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E ' filename_encryption=standard password='x' --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=evil password='x' --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=off directory_name_encryption=true password='x' --obscure\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard --obscure\n",
+        "rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt remote=provider:E$(id) filename_encryption=standard password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password=`id` --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure; rm -rf ~\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure && id\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password=\"x\" --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard  password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x'\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure extra=1\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard no_data_encryption=true password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' 'remote=provider:F' filename_encryption=standard password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:../E' filename_encryption=standard password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=other:E' filename_encryption=standard password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E ' filename_encryption=standard password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=evil password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=off directory_name_encryption=true password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard --obscure\n",
         "  rclone config create other crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n",
         "  rclone obscure x\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n"
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='y' --obscure\n",
-        "[lordos-crypt]\ntype = crypt\nremote = provider:E\nfilename_encryption = standard\npassword = QUJD\nshow_mapping = true\n",
-        "[lordos-crypt]\ntype = alias\nremote = provider:E\nfilename_encryption = standard\npassword = QUJD\n",
-        "[lordos-crypt]\ntype = crypt\nremote = provider:E\nfilename_encryption = standard\npassword = QU'JD\n",
-        "[lordos-crypt]\ntype = crypt\nremote = provider:E\nfilename_encryption = standard\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n"
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='y' --obscure\n",
+        "[murrayos-crypt]\ntype = crypt\nremote = provider:E\nfilename_encryption = standard\npassword = QUJD\nshow_mapping = true\n",
+        "[murrayos-crypt]\ntype = alias\nremote = provider:E\nfilename_encryption = standard\npassword = QUJD\n",
+        "[murrayos-crypt]\ntype = crypt\nremote = provider:E\nfilename_encryption = standard\npassword = QU'JD\n",
+        "[murrayos-crypt]\ntype = crypt\nremote = provider:E\nfilename_encryption = standard\n",
         "[other]\ntype = crypt\n",
-        "[lordos-crypt]\ntype = crypt\nremote = provider:E\nfilename_encryption = standard\npassword = QUJD\npassword = QUJE\n",
-        "[lordos-crypt]\ntype = crypt\nremote=provider:E\nfilename_encryption = standard\npassword = QUJD\n",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n"
-        "[lordos-crypt]\ntype = crypt\nremote = provider:F\nfilename_encryption = standard\npassword = QUJD\n",
-        "LordOS-Kit: 2; provider: webdav\n  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n",
-        "LordOS-Kit: 1; provider: Web$DAV\n  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n",
+        "[murrayos-crypt]\ntype = crypt\nremote = provider:E\nfilename_encryption = standard\npassword = QUJD\npassword = QUJE\n",
+        "[murrayos-crypt]\ntype = crypt\nremote=provider:E\nfilename_encryption = standard\npassword = QUJD\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n"
+        "[murrayos-crypt]\ntype = crypt\nremote = provider:F\nfilename_encryption = standard\npassword = QUJD\n",
+        "MurrayOS-Kit: 2; provider: webdav\n  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n",
+        "MurrayOS-Kit: 1; provider: Web$DAV\n  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n",
         "just prose\n",
         "",
-        "  rclone config create lordos-crypt crypt 'remote=provider:E\tx' filename_encryption=standard password='x' --obscure\n",
+        "  rclone config create murrayos-crypt crypt 'remote=provider:E\tx' filename_encryption=standard password='x' --obscure\n",
     };
     for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++) {
         char buf[2048];
@@ -1268,7 +1268,7 @@ static void t_kit_parse(void) {
     }
     /* prose in any language around it is fine; a missing filename_encoding is rclone's default */
     char ok1[1024];
-    snprintf(ok1, sizeof ok1, "%sContraseña: x\nΚάτι άλλο\n  rclone config create lordos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n", H);
+    snprintf(ok1, sizeof ok1, "%sContraseña: x\nΚάτι άλλο\n  rclone config create murrayos-crypt crypt 'remote=provider:E' filename_encryption=standard password='x' --obscure\n", H);
     CHECK(!kp(ok1, &o, &e) && !strcmp(o.enc, "base32") && !strcmp(o.pass, "x") && !o.kind[0]);
     /* fuzz: every mutation of a real kit is either refused or something that passes every rule */
     unsigned seed = 265;

@@ -13,8 +13,8 @@
  * entries in WebKit's sandbox as lord-web adds them (webcalls_sandbox_cameras). With a throwaway HOME and WebKit's sandbox on.
  * WEBCALLS_SWNOTIFY=1 (tests/webcalls_check.py --swnotify): a service worker's notifications. Notifications allowed for
  * the url's origin, a profile on disk (lord-web's are), each show-notification printed ("show-notification: ...") and
- * taken as lord-web takes it, the one titled "LordOS second" clicked a second later (webkit_notification_clicked, as
- * lord-web on a click), a closed one printed, the view's lordos-focus-from-service-worker printed; and a notification
+ * taken as lord-web takes it, the one titled "MurrayOS second" clicked a second later (webkit_notification_clicked, as
+ * lord-web on a click), a closed one printed, the view's murrayos-focus-from-service-worker printed; and a notification
  * server of its own on the session bus (org.freedesktop.Notifications, in a thread: WebKit's D-Bus path calls it
  * synchronously) that prints each Notify ("dbus Notify: ...") and clicks it a second later (ActionInvoked "default").
  * The web processes' environment as lord-web sets it (webcalls_engine_env); WEBCALLS_BARE_ENGINE=1 leaves it out, so
@@ -65,7 +65,7 @@ static gboolean on_decide(WebKitWebView *v, WebKitPolicyDecision *dec, WebKitPol
     if (ach && !webua_origin(webkit_uri_response_get_uri(resp), origin, sizeof origin) && webua_sites_set(&sites, origin, webua_accept_ch(ach))) {
         char line[700];
         if (webcall_hints_line(webua_sites_get(&sites, origin), line, sizeof line)) printf("webcall: %s\n", line);
-        webkit_web_context_send_message_to_all_extensions(ctx, webkit_user_message_new("lordos-ua", webhints_variant(1, machine, &sites)));
+        webkit_web_context_send_message_to_all_extensions(ctx, webkit_user_message_new("murrayos-ua", webhints_variant(1, machine, &sites)));
     }
     return FALSE;
 }
@@ -111,7 +111,7 @@ static gboolean on_show_notification(WebKitWebView *v, WebKitNotification *n, gp
     (void)v; (void)d;
     put_line("show-notification", n);
     g_signal_connect(g_object_ref(n), "closed", G_CALLBACK(on_note_closed), NULL);      /* kept, as lord-web keeps it */
-    if (!g_strcmp0(webkit_notification_get_title(n), "LordOS second")) g_timeout_add(1000, click_note, g_object_ref(n));
+    if (!g_strcmp0(webkit_notification_get_title(n), "MurrayOS second")) g_timeout_add(1000, click_note, g_object_ref(n));
     return TRUE;
 }
 
@@ -168,7 +168,7 @@ static void notifyd_call(GDBusConnection *c, const char *sender, const char *pat
         g_source_attach(s, notifyd_ctx);
         g_source_unref(s);
     } else if (!strcmp(method, "GetServerInformation")) {
-        g_dbus_method_invocation_return_value(inv, g_variant_new("(ssss)", "webcalls-check", "LordOS", "1", "1.2"));
+        g_dbus_method_invocation_return_value(inv, g_variant_new("(ssss)", "webcalls-check", "MurrayOS", "1", "1.2"));
     } else g_dbus_method_invocation_return_value(inv, NULL);
 }
 
@@ -244,8 +244,8 @@ int main(int argc, char **argv) {
     g_signal_connect(v, "notify::title", G_CALLBACK(on_title), NULL);
     if (swnotify) {
         g_signal_connect(v, "show-notification", G_CALLBACK(on_show_notification), NULL);
-        /* LordOS's WebKit since +4.2 */
-        if (g_signal_lookup("lordos-focus-from-service-worker", WEBKIT_TYPE_WEB_VIEW)) g_signal_connect(v, "lordos-focus-from-service-worker", G_CALLBACK(on_sw_focus), NULL);
+        /* MurrayOS's WebKit since +4.2 */
+        if (g_signal_lookup("murrayos-focus-from-service-worker", WEBKIT_TYPE_WEB_VIEW)) g_signal_connect(v, "murrayos-focus-from-service-worker", G_CALLBACK(on_sw_focus), NULL);
     }
     g_set_application_name("webcalls-check");       /* as lord-web names its app (WebKit sends it on D-Bus) */
     printf("engine: WPE WebKit %u.%u.%u\n", webkit_get_major_version(), webkit_get_minor_version(), webkit_get_micro_version());

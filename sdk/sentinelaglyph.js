@@ -1,6 +1,6 @@
 // sentinelaglyph.js — Sentinela's icon for its notifications and its Settings page: a shield on a violet tile.
 import { createElement as h } from 'react';
-import { View } from '@lordos/runtime';
+import { View } from '@murrayos/runtime';
 
 export function ShieldGlyph({ size = 34 }) {
   const s = size / 34;

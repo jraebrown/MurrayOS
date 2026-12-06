@@ -5,7 +5,7 @@
 // process only on the click, its answer with the risk and the closed actions, and Blocklist asking first, then asking
 // lord-server to block it and ending it. Prints "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { monitorProcesses, monitorDetail, settings } from '../../sdk/index.js';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { AppWindowContext } from '../../sdk/components.jsx';

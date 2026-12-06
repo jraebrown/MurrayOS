@@ -69,10 +69,10 @@ int vmnet_unbridge_arg(const char *arg, size_t len, char id[37]) {
     return vm_uuid_valid(id) ? 0 : -1;
 }
 
-void vmnet_alias(char *out, size_t n, uid_t uid, const char *id) { snprintf(out, n, "lordos-vm %u %s", (unsigned)uid, id); }
+void vmnet_alias(char *out, size_t n, uid_t uid, const char *id) { snprintf(out, n, "murrayos-vm %u %s", (unsigned)uid, id); }
 
 int vmnet_alias_parse(const char *alias, uid_t *uid, char *id) {
-    if (strncmp(alias, "lordos-vm ", 10)) return 0;
+    if (strncmp(alias, "murrayos-vm ", 10)) return 0;
     const char *p = alias + 10;
     char *e;
     if (*p < '0' || *p > '9') return 0;

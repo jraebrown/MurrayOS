@@ -13,7 +13,7 @@ each destination of an app has its own allow/block switch, the traffic chart rea
 ("Traffic history"), the Disks tab shows each disk's temperature and health, and the session can
 notify when a disk gets too hot or less healthy ("Disk temperature and health"). In 0.8.3 the
 remote desktop is a row of its own and blocking an app cuts the connections it had open. In 0.8.5
-(0.8.5-beta, released 2026-10-27) the Network tab became a tree with a view menu and search chips, LordOS's own
+(0.8.5-beta, released 2026-10-27) the Network tab became a tree with a view menu and search chips, MurrayOS's own
 components and the system's services got rows of their own, and the menu bar network item and the
 blocklists arrived ("Network, second generation").
 
@@ -21,13 +21,13 @@ blocklists arrived ("Network, second generation").
 
 | Tab | What it shows |
 |---|---|
-| Overview | CPU, Memory, Network and Disk with a 60 s chart; (0.8.8.6) the main GPU (load, graphics memory, temperature, fan, the app using it most, "+N" with several; a click opens the GPU tab), LordOS's AI (active engine or idle) and running virtual machines; below, CPU temperature, fan, 1 min load, 5/15 min load and cached memory |
+| Overview | CPU, Memory, Network and Disk with a 60 s chart; (0.8.8.6) the main GPU (load, graphics memory, temperature, fan, the app using it most, "+N" with several; a click opens the GPU tab), MurrayOS's AI (active engine or idle) and running virtual machines; below, CPU temperature, fan, 1 min load, 5/15 min load and cached memory |
 | CPU | total usage (big chart), one chart per core, 1/5/15 load, temperature and tasks |
 | Memory | stacked bar (apps, system and drivers, file cache, free), swap, "Using the most memory" (each app's processes added up, the 8 largest; since 0.8.8.8 each process counts its proportional memory, PSS, when lord-server could read it, the user's own processes of 8 MB or more, else its resident memory; a sandbox wrapper (`bwrap`) adds its memory to the app but isn't counted as one of its processes: `apps/monitor/memtop.js`) and a 60 s chart |
 | Network | apps with connections, map, summary or detail of the chosen app (see below) |
 | Disks | total read and write; one row per disk (model, `/dev`, size, temperature, health, rates); the chosen disk's temperature over the last 30 minutes and its health, with "Open in Disks" (see "Disk temperature and health") |
 | Processes | sortable table (CPU, memory, threads, PID, user), search, "Mine" / "All"; Stop and Get Info for the selected process (see "Process actions") |
-| GPU | (0.8.8.6) each graphics card drawn live, load, temperature and fan history, the apps using it, graphics memory, clocks, power, the installed APIs, LordOS's AI engines and, for administrators on amdgpu, the fan by hand (`apps/monitor/Gpu.jsx`, see "GPU") |
+| GPU | (0.8.8.6) each graphics card drawn live, load, temperature and fan history, the apps using it, graphics memory, clocks, power, the installed APIs, MurrayOS's AI engines and, for administrators on amdgpu, the fan by hand (`apps/monitor/Gpu.jsx`, see "GPU") |
 | Cooling | the cooling hardware drawn live, the active fan profile, a temperature and fan history and "full speed" (`apps/monitor/Cooling.jsx`, see `FANS.md`) |
 | Voltage | (0.8.7) only on machines that report something: the input rail or battery with a trace, the board's power state and rails, motherboard sensors, batteries and adapters (`apps/monitor/Voltage.jsx`, see "Voltage") |
 
@@ -37,7 +37,7 @@ itself.
 
 ### Network
 
-Since 0.8.5 the left column is a tree with a view menu, search chips and rows for LordOS's own
+Since 0.8.5 the left column is a tree with a view menu, search chips and rows for MurrayOS's own
 parts and the system's services: see "Network, second generation (0.8.5)" below. What follows is
 the rest of the tab, and the first generation of the list.
 
@@ -59,7 +59,7 @@ the rest of the tab, and the first generation of the list.
   LLDP…) and the interface. Raw and packet sockets need `CAP_NET_RAW` and can see or forge traffic, so
   the row says so. `build/conn-dump` prints one reading for checking it by hand (on VM 116: a ping, a raw
   ICMP socket and an ARP packet socket on eth0, the last two from a process given `CAP_NET_RAW`). The remote desktop's bridge runs as the user but isn't dumpable, so
-  its sockets can't be traced to a pid; `conn.c` gives the sockets in `lordos.service`'s root-owned
+  its sockets can't be traced to a pid; `conn.c` gives the sockets in `murrayos.service`'s root-owned
   `supervisor` group to Remote Desktop (its WebRTC UDP ports), instead of an unknown "?". At the bottom,
   the machine's traffic:
   - the current download and upload speed;
@@ -143,20 +143,20 @@ server, and this app's rule is that no address leaves the machine.
 
 ![Monitor → Network: the tree, a listed destination and the system rows](monitor-net2-tree.png)
 
-**Rows for LordOS's own parts.** Everything built in that uses the network is a row of its own,
+**Rows for MurrayOS's own parts.** Everything built in that uses the network is a row of its own,
 backed by its own process and cgroup scope, so its rules are enforced by the kernel like any app's
-(`FIREWALL.md`, "LordOS components in their own scopes"):
+(`FIREWALL.md`, "MurrayOS components in their own scopes"):
 
 | Row | Firewall id | Its traffic |
 |---|---|---|
-| Mail and calendars | `lordos:mail` | lord-maild's servers (Mail, Calendar, Contacts, Reminders sync), made by Mail's connector |
-| Store and updates | `lordos:store` | the package engine's downloads (the Store, Settings → General, the daily update check) |
-| Printers and scanners | `lordos:print` | IPP and eSCL to network printers and scanners, and their mDNS discovery |
-| Terminal | `lordos:terminal` | the shell of every terminal and every program it starts; the detail lists the programs by name |
-| Blocklist updates | `lordos:lists` | the daily blocklist downloads (`lord-fetch`) |
-| Weather | `lordos:weather` | the weather widget's forecasts from Open-Meteo, once turned on (`lord-fetch`) |
-| Flathub | `lordos:flathub` | Flatpak's catalog, installs and updates, and the Store's rankings from `flathub.org` (`lord-fetch`, at most once a day per list; FLATPAK.md "Rankings from Flathub's API") |
-| VPN | `lordos:vpn` | the counters of LordOS's own VPN interfaces (Settings → Network); not blockable |
+| Mail and calendars | `murrayos:mail` | lord-maild's servers (Mail, Calendar, Contacts, Reminders sync), made by Mail's connector |
+| Store and updates | `murrayos:store` | the package engine's downloads (the Store, Settings → General, the daily update check) |
+| Printers and scanners | `murrayos:print` | IPP and eSCL to network printers and scanners, and their mDNS discovery |
+| Terminal | `murrayos:terminal` | the shell of every terminal and every program it starts; the detail lists the programs by name |
+| Blocklist updates | `murrayos:lists` | the daily blocklist downloads (`lord-fetch`) |
+| Weather | `murrayos:weather` | the weather widget's forecasts from Open-Meteo, once turned on (`lord-fetch`) |
+| Flathub | `murrayos:flathub` | Flatpak's catalog, installs and updates, and the Store's rankings from `flathub.org` (`lord-fetch`, at most once a day per list; FLATPAK.md "Rankings from Flathub's API") |
+| VPN | `murrayos:vpn` | the counters of MurrayOS's own VPN interfaces (Settings → Network); not blockable |
 | Name resolution (DNS) | `system:dns` | systemd-resolved; shown, never blockable |
 | Time synchronization | `system:time` | systemd-timesyncd; shown, never blockable |
 | Network service | `system:network` | lord-netd's own leaf (DHCP, Wi-Fi, the VPN daemons); shown, never blockable |
@@ -167,7 +167,7 @@ Blocking the Store asks first, because no security update arrives while it is bl
 
 ![Blocking the Store and updates asks first](monitor-net2-store-warning.png)
 
-The **"LordOS" row** is now what is left in lord-server itself, close to zero; every socket a
+The **"MurrayOS" row** is now what is left in lord-server itself, close to zero; every socket a
 component's connector made counts as that component's, also in the open-connections list (the
 socket's cgroup, `INET_DIAG_CGROUP_ID`, mapped to the session's scopes: conn.c `cgApp`).
 
@@ -291,7 +291,7 @@ The detail panel, in the same folding sections:
 
 Every action is one of the fixed admin actions Settings uses (`remote-block`, `remote-unblock`;
 `sdk/remote.js` `remoteAccess`), validated again on the root side. Everything else is read-only:
-`/run/lordos/status.json` (clients, blocks, lists; no user names typed by strangers) through
+`/run/murrayos/status.json` (clients, blocks, lists; no user names typed by strangers) through
 `lord.remote.status()`. See [REMOTE.md](REMOTE.md), "Blocked and allowed addresses".
 
 ![Monitor → Network: the remote desktop (dark)](monitor-remote-desktop-dark.png)
@@ -360,10 +360,10 @@ window's totals.
 **Privacy.**
 
 - **Whose file:** the apps are the user's own, so the history is the user's:
-  `$XDG_STATE_HOME/lordos/net-history.bin` (default `~/.local/state/lordos/net-history.bin`),
+  `$XDG_STATE_HOME/murrayos/net-history.bin` (default `~/.local/state/murrayos/net-history.bin`),
   mode 0600 in a 0700 folder, written by the user's own lord-server. No root process writes into
   a home folder, and the machine's total is recorded only while that user's session runs.
-- **What it holds:** app ids (`desktop:firefox-esr`, `lpk:…`, `lordos`) and byte counts. **Never an
+- **What it holds:** app ids (`desktop:firefox-esr`, `lpk:…`, `murrayos`) and byte counts. **Never an
   address, a domain name or a country**, whatever the "connections" switch says: the long-term
   file can't be used to rebuild where the machine went, only how much each app moved. (The live
   lists keep showing addresses and names while the Monitor is open and "connections" is on.)
@@ -446,8 +446,8 @@ is asked to close), **Force Quit** (SIGKILL) and **Cancel**.
   |---|---|---|
   | `init` | PID 1 | "This process starts and runs the whole system." |
   | `kernel` | kernel threads (`PF_KTHREAD`) | "This is part of the Linux kernel." |
-  | `session` | the session's own `lord-server` | "This is your LordOS session. To end it, use Log Out…" |
-  | `system` | `lord-sessiond`, `lord-netperm`, `lord-netd`, `lord-fand`, `lord-vault`, `lord-maild`, `lord-doc`, `lord-media`, the root helper (`lord-admin`), any `lord-server` that is not an isolated app (another session, a terminal holder), PipeWire (`pipewire`, `pipewire-pulse`, `wireplumber`) and the systemd managers | "This process is part of LordOS." |
+  | `session` | the session's own `lord-server` | "This is your MurrayOS session. To end it, use Log Out…" |
+  | `system` | `lord-sessiond`, `lord-netperm`, `lord-netd`, `lord-fand`, `lord-vault`, `lord-maild`, `lord-doc`, `lord-media`, the root helper (`lord-admin`), any `lord-server` that is not an isolated app (another session, a terminal holder), PipeWire (`pipewire`, `pipewire-pulse`, `wireplumber`) and the systemd managers | "This process is part of MurrayOS." |
 
   An isolated `.lpk` app (`lord-server --app <id>`) is not protected: a hung app can be quit. The
   names are matched against the process name and, when it can be read, the executable's name. This
@@ -464,8 +464,8 @@ is asked to close), **Force Quit** (SIGKILL) and **Cancel**.
 - **Statistics:** user (and the effective uid if it differs), parent process (a link: it selects the
   parent and shows its details), process group and session, CPU %, CPU time, threads, context
   switches (voluntary and forced), page faults (minor and major), start time, nice and priority, the
-  control group (the app scope, as the firewall sees it) and the restrictions LordOS knows about:
-  an isolated LordOS app (Landlock, seccomp, its own cgroup), a seccomp filter, "no new
+  control group (the app scope, as the firewall sees it) and the restrictions MurrayOS knows about:
+  an isolated MurrayOS app (Landlock, seccomp, its own cgroup), a seccomp filter, "no new
   privileges", a network block rule and the app's restrictions from Settings → Privacy (`lord.fw`).
 - **Open files and ports:** each descriptor of `/proc/<pid>/fd` (up to 300; the total is always
   shown): files, devices, pipes, kernel objects and sockets, with the protocol, local and remote
@@ -482,7 +482,7 @@ is asked to close), **Force Quit** (SIGKILL) and **Cancel**.
 
 The details are built on the Monitor's sampling thread (`mon_detail`, once per second and only
 while the sheet is open), never during a frame. Sampling a process's stacks ("Sample process") is
-not offered: it needs ptrace and an unwinder, which LordOS doesn't ship.
+not offered: it needs ptrace and an unwinder, which MurrayOS doesn't ship.
 
 Tests: `build/procctl-test` (in `make -C server test`): stat parsing with a hostile name, the
 protected list, a stale start time refused while the process survives, TERM and KILL on real
@@ -497,14 +497,14 @@ processes (→ and ← or Enter, or the arrow). The choice is kept in `settings.
 
 1. **The kernel's threads** (`prot` `kernel`): one group.
 2. **An app's scope**, read by lord-server from `/proc/<pid>/cgroup` (`p.app`): a Linux app's
-   `app-lordos-<id>.scope`, an isolated app's `lpk-`, a Flatpak app's `fp-`, a web app's
-   `app-lordos-lordos-web-<app>.scope`, a machine's `app-lordos-lordos-vm-<id>.scope`, and (new) one of LordOS's
-   components, `lordos-net-<name>.scope` (`lordos:<name>`: the Terminal's programs are one "Terminal" group, Mail's
+   `app-murrayos-<id>.scope`, an isolated app's `lpk-`, a Flatpak app's `fp-`, a web app's
+   `app-murrayos-murrayos-web-<app>.scope`, a machine's `app-murrayos-murrayos-vm-<id>.scope`, and (new) one of MurrayOS's
+   components, `murrayos-net-<name>.scope` (`murrayos:<name>`: the Terminal's programs are one "Terminal" group, Mail's
    connector its own). The scope is root-owned and inherited, so a browser's zygotes, renderers, GPU process and its
    double-forked crash reporter (reparented to PID 1) all stay in the browser's group.
-3. **LordOS** itself (the session's lord-server, its helpers, any `lord-*` program): one group per user.
+3. **MurrayOS** itself (the session's lord-server, its helpers, any `lord-*` program): one group per user.
 4. Otherwise **the process tree**: the top ancestor below a boundary (PID 1, the kernel, a service manager,
-   LordOS, another app's scope, another user), and trees whose top process is the same program are one group
+   MurrayOS, another app's scope, another user), and trees whose top process is the same program are one group
    (several runs of the same program, orphans of the same executable).
 
 A group row shows the app's icon and name, its origin badge, the total % CPU, its memory (each process's
@@ -524,7 +524,7 @@ and start time. Running it signals, one by one and through the same paths as a s
 are still the same process: a PID now used by another process is skipped and the sheet says how many; protected
 processes are never signalled. It then waits: when all have exited it closes, and after three seconds it offers
 Force Quit for the ones still open. No new privilege: `cgroup.kill` is not used, since the scopes are root-owned.
-LordOS's and the kernel's groups can't be ended as a group (their members still can, one by one, under the usual
+MurrayOS's and the kernel's groups can't be ended as a group (their members still can, one by one, under the usual
 rules). A child row has its own ⓧ, Quit… and Force Quit… in its menu, and Get Info.
 
 ### Descriptions (0.8.9.6)
@@ -537,9 +537,9 @@ it so far, and the Store's cards, Settings → Apps and the Dock's and launcher'
 
 The sources, in order (the first one in the person's language wins; with none in it, the first one, in English):
 
-1. **Kernel threads** (`prot: kernel` only, never a program that takes a kernel thread's name) and **LordOS's own
+1. **Kernel threads** (`prot: kernel` only, never a program that takes a kernel thread's name) and **MurrayOS's own
    programs** (every `lord-*` built or shipped), from `sdk/programdesc.json`, in English.
-2. **The app**: an isolated LordOS app's manifest `description`; a web app's; a Linux or Flatpak app's `.desktop`
+2. **The app**: an isolated MurrayOS app's manifest `description`; a web app's; a Linux or Flatpak app's `.desktop`
    `Comment` (the `Comment[lang]` when it has one: `lord.apps.linux(lang)` now says so, `commentLocal`).
 3. **Well-known programs** of the system (systemd, (sd-pam), dbus, PipeWire, WirePlumber, the portals, polkit, udisks,
    cron, sshd, shells, compilers, browsers…), by the executable's file name and only for a program in a system folder,
@@ -558,15 +558,15 @@ The sources, in order (the first one in the person's language wins; with none in
 lord-server reads 4–6 in a worker thread and caches them (512 answers; a package's again when dpkg's database
 changes): `lord.monitor.describe(kind, arg, lang)` answers at once from the cache or `null` while it reads, and the
 sheet asks again a moment later. A text that exists only in English says so and, while Sentinela is on, offers
-**Translate with Lumo** (the local model, kept per language in `~/.cache/lordos/descriptions/<lang>.json`; see
+**Translate with Lumo** (the local model, kept per language in `~/.cache/murrayos/descriptions/<lang>.json`; see
 docs/SENTINELA.md). Nothing known: **Unknown**, and **Investigate with Lumo** for the person's own processes with
 Sentinela on and a local model installed, or a short note how to turn it on (docs/SENTINELA.md, "Investigate").
 
-Every LordOS app and program must have an English description: `tools/desc-check.mjs` (run by `tools/i18n-check.mjs`)
+Every MurrayOS app and program must have an English description: `tools/desc-check.mjs` (run by `tools/i18n-check.mjs`)
 fails when an `apps/<id>/manifest.json` has none or a `lord-*` the Makefiles build or `tools/iso/mkdeb.sh` ships has no
 entry. Coverage measured on the development machine (Debian 13, Spanish interface, 647 processes, `tests/describe_coverage.mjs`
 with `build/describe-cli`): 616 described (95 %): 316 kernel threads, 211 by their manual page, 50 well-known programs, 17
-by their package, 16 of LordOS's, 6 by their service; 176 of them in Spanish for free (translated manual pages and
+by their package, 16 of MurrayOS's, 6 by their service; 176 of them in Spanish for free (translated manual pages and
 Debian's translations), the rest in English with "Translate with Lumo"; the 31 unknown were programs of no package in
 the home folder or a build folder, and other users' processes whose program can't be read. Tests: `build/describe-test` (MD5, a package and its translation, the
 language codes, `man` and `mdoc` summaries, a translated page first, a page not root's refused, a unit and a template),
@@ -617,13 +617,13 @@ in full as "Started by", with the apps' icons, each link opening that process.
 
 ### Origin badges (0.8.9.6)
 
-Each process and group carries a badge that stands on a fact LordOS can check, never on a name, with a tooltip
+Each process and group carries a badge that stands on a fact MurrayOS can check, never on a name, with a tooltip
 saying why:
 
 | Badge | When |
 |---|---|
-| Blue verified seal: LordOS | the executable belongs to the `lordos` package (or a `lordos-*` one) |
-| Pink verified seal: LordOS app | an isolated `.lpk` app, with its signer (`lord.sign.status`): its scope `app-lordos-lpk-<id>` right inside the session's root-owned subtree (`/system.slice/lordos.service/lordos-session-<uid>/`, made only by lord-sessiond for lord-server; `mon_scope_parse`), and its executable the `lordos` package's `lord-server` (`lord-server --app <id>`) or a file of its own package folder `/usr/lib/lordos-apps/<id>/` (its companion). A scope of that name under `user@` is just a name any program of the person can pick (security finding F10): such a process is badged by its executable |
+| Blue verified seal: MurrayOS | the executable belongs to the `murrayos` package (or a `murrayos-*` one) |
+| Pink verified seal: MurrayOS app | an isolated `.lpk` app, with its signer (`lord.sign.status`): its scope `app-murrayos-lpk-<id>` right inside the session's root-owned subtree (`/system.slice/murrayos.service/murrayos-session-<uid>/`, made only by lord-sessiond for lord-server; `mon_scope_parse`), and its executable the `murrayos` package's `lord-server` (`lord-server --app <id>`) or a file of its own package folder `/usr/lib/murrayos-apps/<id>/` (its companion). A scope of that name under `user@` is just a name any program of the person can pick (security finding F10): such a process is badged by its executable |
 | Flatpak | a Flatpak app's scope, with its app id |
 | Package (the repository's name, such as "Debian" or a vendor's) | another installed package owns the executable; the repository is the package index's label (`lord.pkg.info`); "installed from a file" when no index lists it |
 | Web app | a web app's scope, with its site |
@@ -638,7 +638,7 @@ owner comes from `lord.monitor.exeOwners(paths)` (`server/src/monitor/exeown.c`)
 at again when dpkg changes a list. Another user's process whose executable can't be read has no badge. Not shown
 yet: whether a Flatpak app is verified on Flathub (the Store's catalog isn't in the session).
 
-**Filters**: chips for System, LordOS apps, Flatpak, Debian, Web apps, Machines and Unpackaged (none chosen: all;
+**Filters**: chips for System, MurrayOS apps, Flatpak, Debian, Web apps, Machines and Unpackaged (none chosen: all;
 grouped, a group's badge counts) and a **Program** picker that shows one group's processes; they combine with Mine
 | All, Grouped and the search, and are kept in `settings.monitor.procFilter`.
 
@@ -683,17 +683,17 @@ whole reading. Rail names come from a closed list in C; a well-formed line of an
 `uv <count|-1> <last_s|-1> <RAIL>=<uV>,<uA|-1> ...`: numbers and those names, never the program's text.
 `apps/monitor/voltmodel.js` (`parsePmic`) checks that line again.
 
-**States.** Under-voltage is only ever the board's own alarm; LordOS doesn't decide it from a number:
+**States.** Under-voltage is only ever the board's own alarm; MurrayOS doesn't decide it from a number:
 
 | State | When |
 |---|---|
 | Under-voltage now | the alarm is on (`rpi_volt`'s window is the last 2 s) |
-| Low | the 5 V input reads under **4.8 V** (`LOW_5V`) and the alarm is off. This is LordOS's own line, a warning that the supply or the cable is weak; it isn't a limit of the board |
+| Low | the 5 V input reads under **4.8 V** (`LOW_5V`) and the alarm is off. This is MurrayOS's own line, a warning that the supply or the cable is weak; it isn't a limit of the board |
 | Happened since boot | an alarm earlier and none now |
 | Normal | the alarm is off and the input is at 4.8 V or more |
 
 "Since boot" needed a source of its own. `rpi_volt` asks the firmware every 2 s and clears its "has occurred" bits, so on
-the LordOS kernel those bits never mean "since boot" (`hw/rpifw.h`). The kernel does log each alarm, as `<driver> <device>:
+the MurrayOS kernel those bits never mean "since boot" (`hw/rpifw.h`). The kernel does log each alarm, as `<driver> <device>:
 Undervoltage detected!`, so `rpi-pmic` also counts those lines in `/dev/kmsg` (`hw_uv_log`: kernel facility only, only that
 exact shape) and answers the count and the last time. That log is a ring: very old messages can be gone, and the view says
 so. Without `rpi_volt`, `get_throttled`'s own bit is used. An alarm seen while the view is open also counts.
@@ -746,14 +746,14 @@ and the load light take the temperature's color.
 | Apps | `/proc/<pid>/fd` → `/dev/dri/*`, then `/proc/<pid>/fdinfo/<fd>`: `drm-driver`, `drm-pdev`, `drm-client-id`, `drm-engine-*` (ns), `drm-engine-capacity-*`, `drm-cycles-*`/`drm-total-cycles-*` (xe), `drm-memory-*`, `drm-total-*`, `drm-resident-*`, `drm-shared-*` | every driver with DRM usage stats (amdgpu, i915, xe, v3d, msm, panfrost, nouveau on recent kernels) |
 | APIs in use | `/proc/<pid>/maps` of those processes: `libvulkan*`, `libGLX*`/`libEGL*`/`libGLESv2*`, `*_dri.so`, `libgallium-*`, `libOpenCL*`, `libcuda*`, `libva*`/`*_drv_video.so`, `libvdpau*`, `libnvcuvid`, `libnvidia-encode`, `libamdhip64`, `libggml-*` (at most 1 MB read, kept 10 s per process) | all |
 | APIs installed | Vulkan ICDs in `/usr/share/vulkan/icd.d` and `/etc/vulkan/icd.d` (`library_path`, `api_version`, read with `sec/json.c`), Mesa's `dri/*_dri.so` and `libgallium-<version>.so`, VA-API `dri/*_drv_video.so`, `vdpau/`, OpenCL `/etc/OpenCL/vendors/*.icd`, the loaders by name, `/dev/kfd` and `libamdhip64` (ROCm), `/proc/driver/nvidia/version` and `libcuda`/`libnvcuvid`/`libnvidia-encode` (NVIDIA); read once a minute | all |
-| AI | `/proc/<pid>/stat` of `lord-tts`, `lord-ocr`, `lord-say`; lord-say's note `~/.cache/lordos/say/<pid>` | — |
+| AI | `/proc/<pid>/stat` of `lord-tts`, `lord-ocr`, `lord-say`; lord-say's note `~/.cache/murrayos/say/<pid>` | — |
 | Machines | `/proc/<pid>/stat` of the user's `qemu-system-*` (CPU from tick deltas, resident memory) | — |
 
 **Apps.** Only the user's own processes are read (another user's fds are the kernel's to refuse; we don't try).
 A client duplicated across fds or handed to another process is counted once (the pair `drm-pdev` + `drm-client-id`,
 under the lowest pid). An engine's share is Δns ÷ (Δt × capacity), or Δcycles ÷ Δtotal-cycles on xe, capped at 100 %;
 the first second shows memory but no share. Processes become apps exactly as in Processes and Network (`annotate()`
-in `js_monitor.c`: the cgroup scope, then the `.desktop` program; lord-server itself is "LordOS"). Each app shows its
+in `js_monitor.c`: the cgroup scope, then the `.desktop` program; lord-server itself is "MurrayOS"). Each app shows its
 busiest engine, the categories (3D, compute, video, encode, copy), its graphics memory (VRAM; on a GPU that shares the
 computer's memory, the system memory it holds) and its APIs, e.g. a browser "OpenGL (radeonsi), Video decoding",
 lord-server "OpenGL ES (radeonsi)", a game "Vulkan (RADV)".
@@ -764,11 +764,11 @@ loader, the Mesa driver for the card, …); *not installed* when this card has a
 `simpledrm`); *not available* when nothing was found and there is no known driver. WebGPU is shown as "in browsers,
 through Vulkan". ROCm with `/dev/kfd` but no runtime says so. NVIDIA's paths are tested with fixtures only.
 
-**AI.** A small table of LordOS's AI helpers (`AI_ENGINES` in the model, `ai_name` in C): the voice (`lord-tts`,
+**AI.** A small table of MurrayOS's AI helpers (`AI_ENGINES` in the model, `ai_name` in C): the voice (`lord-tts`,
 started by `lord-say`) and text in pictures (`lord-ocr`, Tesseract, always on the processor). lord-tts runs sandboxed and
 not dumpable, so its `/proc/<pid>/fd`, `fdinfo` and `maps` belong to root and its graphics memory is shown as hidden
 ("it runs isolated"): its sandbox is untouched. What it runs on comes from lord-say, which is not sandboxed: once the first
-sentence is made it writes `~/.cache/lordos/say/<pid>` (0600 folder, not lord-tts's folder) with `lord-say 1
+sentence is made it writes `~/.cache/murrayos/say/<pid>` (0600 folder, not lord-tts's folder) with `lord-say 1
 <vulkan|cpu> <hd|standard> <language> <speak|save>`, removes it when it ends (also on SIGTERM), and removes notes of dead
 lord-say processes; `gpustat.c` reads it only for a running `lord-say` with that pid, as a regular file owned by the user,
 and parses it strictly (`gpu_say_parse`). So the card says "Graphics card · Vulkan (ggml)" or "Processor", Standard or HD,
@@ -807,7 +807,7 @@ Raspberry Pi, a VM with virtio-gpu, lord-tts actually running on the GPU.
 
 ### The 0.8.9.6 layout (approved by the maintainer on 2026-11-24)
 
-The tab was redrawn after the mockup the maintainer approved (`/var/tmp/lordos-gpu-mock/`, the single-GPU "One" view
+The tab was redrawn after the mockup the maintainer approved (`/var/tmp/murrayos-gpu-mock/`, the single-GPU "One" view
 is the reference). `apps/monitor/GpuView.jsx` draws it; `Gpu.jsx` keeps the sampler (`useGpu`), the fan by hand and the
 APIs card (both behind "Fan and APIs" under the card's name) and the Overview's lines.
 
@@ -834,8 +834,8 @@ APIs card (both behind "Fan and APIs" under the card's name) and the Overview's 
   process". Shown on amdgpu cards only.
 - **AI on this computer**: one row per engine: the model runners (`llama-server`, `llama-cli`, `ollama`, `whisper-*`)
   with the model's base name from their own `-m`/`--model` argument ("(from argv -m)"); Sentinela's engine, recognized
-  by the pid `lord.sentinela.state()` gives (with its model; "CPU only by design"); LordOS Voice (lord-say's note);
-  LordOS Studio; and any of the user's processes that map a model runtime (`libcuda`, `libamdhip64`, `libggml*`,
+  by the pid `lord.sentinela.state()` gives (with its model; "CPU only by design"); MurrayOS Voice (lord-say's note);
+  MurrayOS Studio; and any of the user's processes that map a model runtime (`libcuda`, `libamdhip64`, `libggml*`,
   `libllama`, `libcudart`, `libonnxruntime`, `libtorch_cuda`) and use the GPU. "On this GPU" rows show the compute
   share and VRAM; CPU rows show CPU (from `/proc/<pid>/stat` ticks) and RAM. A name or a model only ever labels a row:
   a process of the same user can call itself anything and map any library, so nothing is trusted or granted because
@@ -886,7 +886,7 @@ on 2026-11-24; AGENTS.md, `lord-nvgpu`). `lord-server` never links or loads NVML
   `/usr/lib/<arch>-linux-gnu/nvidia/current` (where the libnvidia-ml1 package puts it; GitHub #273), after checking that the
   folder and each parent, and the real file behind the symlink (in one of those folders), belong to root and aren't
   writable by group or others; `RTLD_NOW | RTLD_LOCAL`. Then `nvmlInit_v2`, the device handles and one warm-up sample,
-  and only then `sandbox_apply_helper` (scope `lordos-nvgpu`, 256 MB): no network or new sockets, no exec, threads
+  and only then `sandbox_apply_helper` (scope `murrayos-nvgpu`, 256 MB): no network or new sockets, no exec, threads
   only, Landlock read-only on `/proc/driver/nvidia`, `/sys/bus/pci/devices`, `/sys/devices` and the library folders,
   read/write/ioctl only on `/dev/nvidiactl` and `/dev/nvidia<N>`, and `ioctl` only of NVIDIA's type `'F'` (0x46,
   `NV_IOCTL_MAGIC` in the open kernel modules' `nv-ioctl-numbers.h`; `SANDBOX_IOCTL_NVIDIA`). The sandbox goes on
@@ -939,7 +939,7 @@ on 2026-11-24; AGENTS.md, `lord-nvgpu`). `lord-server` never links or loads NVML
   that a restart fixes, access refused, NVML's error number, no card, the sandbox couldn't start, the sandbox stopped
   the reader, it stopped, it didn't answer, it couldn't start) and **Copy report**. With data but refusals counted, a
   shorter line says some readings were blocked, with the same button. The report (`nvReportText`, in English like
-  every GitHub issue) is plain text: the LordOS version, the kernel release and architecture, each card's PCI slot,
+  every GitHub issue) is plain text: the MurrayOS version, the kernel release and architecture, each card's PCI slot,
   `10de:<device>`, name, class and driver, the driver version from sysfs, the state with its number (and the NVML
   error's or signal's name), the refusals (syscall numbers, ioctl requests with their type and number), and where to
   open an issue (`gpu-report.yml`). Each field is checked against its expected shape (anything else is left out), and
@@ -966,7 +966,7 @@ on 2026-11-24; AGENTS.md, `lord-nvgpu`). `lord-server` never links or loads NVML
   per-process utilization on consumer cards, and `nvidia-persistenced`'s absence. To check on an NVIDIA machine:
   (1) open Monitor → GPU and compare `nv` (`lord.monitor.gpu()`) with `nvidia-smi -q`; (2) run the helper by hand
   under strace, with fd 3 a seqpacket socket and one request:
-  `python3 -c 'import socket,subprocess,os;a,b=socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET);os.dup2(b.fileno(),3);p=subprocess.Popen(["strace","-f","-o","/tmp/nv.trace","/usr/lib/lordos/bin/lord-nvgpu"],pass_fds=(3,));a.send(b"s");print(len(a.recv(20000)));a.send(b"s");print(len(a.recv(20000)))'`
+  `python3 -c 'import socket,subprocess,os;a,b=socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET);os.dup2(b.fileno(),3);p=subprocess.Popen(["strace","-f","-o","/tmp/nv.trace","/usr/lib/murrayos/bin/lord-nvgpu"],pass_fds=(3,));a.send(b"s");print(len(a.recv(20000)));a.send(b"s");print(len(a.recv(20000)))'`
   — two answers of the same size mean the sandboxed sampling works; in `/tmp/nv.trace`, after the `seccomp` line,
   look for `EACCES` (a path Landlock refused) and `SIGSYS {si_code=SYS_SECCOMP …}` (a syscall or ioctl type refused:
   the handler answers EPERM), and check every `ioctl` is `_IOC(..., 0x46, ...)`. Simpler for a tester: Monitor → GPU
@@ -981,8 +981,8 @@ hwmon sensor, which the session reads like any other sysfs file (`server/src/mon
 
 | Disk | Sensor | Where it sits in sysfs |
 |---|---|---|
-| NVMe / M.2 (also an M.2 drive on a Raspberry Pi 5 HAT) | the nvme driver's own (`CONFIG_NVME_HWMON`, on in Debian's and LordOS's Pi kernel) | `/sys/block/nvme0n1/device` is the controller; the sensor is its child `hwmonN` (name `nvme`). With native multipath the block device's `device` is the `nvme-subsysN`, and the sensor is found through the controllers it lists |
-| SATA | `drivetemp` (`CONFIG_SENSORS_DRIVETEMP=m`), loaded at boot by `/usr/lib/modules-load.d/lordos-drivetemp.conf` from the `lordos` package (migration `003-0.8.2-drivetemp` loads it once on an upgraded running system) | `/sys/block/sda/device` is the SCSI device; the sensor is in its glue folder `hwmon/hwmonN` (name `drivetemp`) |
+| NVMe / M.2 (also an M.2 drive on a Raspberry Pi 5 HAT) | the nvme driver's own (`CONFIG_NVME_HWMON`, on in Debian's and MurrayOS's Pi kernel) | `/sys/block/nvme0n1/device` is the controller; the sensor is its child `hwmonN` (name `nvme`). With native multipath the block device's `device` is the `nvme-subsysN`, and the sensor is found through the controllers it lists |
+| SATA | `drivetemp` (`CONFIG_SENSORS_DRIVETEMP=m`), loaded at boot by `/usr/lib/modules-load.d/murrayos-drivetemp.conf` from the `murrayos` package (migration `003-0.8.2-drivetemp` loads it once on an upgraded running system) | `/sys/block/sda/device` is the SCSI device; the sensor is in its glue folder `hwmon/hwmonN` (name `drivetemp`) |
 | microSD / eMMC cards, virtual disks (virtio, QEMU), optical drives, most USB bridges | none | the tab says **No sensor**: there is never a made-up value |
 
 Only chips named `nvme` or `drivetemp` count, `temp1_input` is the drive's main temperature
@@ -1004,7 +1004,7 @@ cached SMART summary (`smartSummaries`, `smart.refresh` in `sdk/smart.js`):
 - with smartmontools installed: the root helper's `smart-health` action (`smartctl -n standby -i -H
   -A -c -l selftest`), which **never wakes a resting disk** (`-n standby`: smartctl only asks the
   power mode, and a disk in standby keeps its previous summary);
-- without it: LordOS's own reader (`disk-smart`, see `SYSTEM.md`), only for flash disks and for
+- without it: MurrayOS's own reader (`disk-smart`, see `SYSTEM.md`), only for flash disks and for
   spinning disks that are awake;
 - at most once every 5 minutes per disk, one disk at a time, and only for disks that can have
   SMART (`sd*`, `hd*`, `nvme*n*`). Cards, optical drives and virtual disks say **No SMART** or **No
@@ -1150,7 +1150,7 @@ listening one) or `out`. Scope: `internet`, `lan` (private, CGNAT, link-local, U
 0. (0.8.5) a socket made in one of the session's scopes is that scope's app (`cgApp`, from the
    socket's cgroup id; conn.c reads the session's scope ids every 5 s): Mail's connector, the
    Terminal's programs, an app's own sockets;
-1. `lord-server` itself is **LordOS** (native apps and the Store run inside it);
+1. `lord-server` itself is **MurrayOS** (native apps and the Store run inside it);
 2. otherwise, the `.desktop` whose `Exec` program (`DesktopApp.bin`) matches the executable,
    `argv[0]` or the process name;
 3. otherwise, `StartupWMClass` equal to the process name;
@@ -1246,7 +1246,7 @@ four switches, saved in `settings.monitor`, and a button:
 - **Host names** without asking anyone (0.8.2): `lord-netperm` learns them from the system resolver
   and its notices carry them (`hosts`); the destinations are listed by those names.
 - (0.8.2) Each destination's own switch and the traffic history; (0.8.3) blocking cuts the open
-  connections; (0.8.5) the tree, the "Deny silently" mode, the blocklists and LordOS's own components
+  connections; (0.8.5) the tree, the "Deny silently" mode, the blocklists and MurrayOS's own components
   as rows of their own (see "Network, second generation").
 
 **Planned:**
@@ -1595,8 +1595,8 @@ It runs outside the frame. While it draws, the screen shows the previous frame s
 
 - **Countries by IP:** DB-IP Lite Country © db-ip.com, CC BY 4.0 license
   (<https://creativecommons.org/licenses/by/4.0/>).
-  - The attribution is shown in About LordOS, at the foot of the map and in
-    `/usr/share/doc/lordos/copyright`.
+  - The attribution is shown in About MurrayOS, at the foot of the map and in
+    `/usr/share/doc/murrayos/copyright`.
   - Source used: `dbip-country-lite-2026-10`.
 - **Country outlines and names:** Natural Earth (<https://www.naturalearthdata.com>), public
   domain.

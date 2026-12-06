@@ -14,7 +14,7 @@
 // shown as a notification that opens Settings → Sharing.
 //   sshLogin.status()       → { installed, enabled, running, allow: 'all'|'admins', fingerprint } (remote login, SSH)
 import { createElement as h } from 'react';
-import { View, Text } from '@lordos/runtime';
+import { View, Text } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t } from './i18n.js';
 import { notify } from './notify.js';

@@ -1,4 +1,4 @@
-// power_model_test.mjs — what Restart… and Shut Down…'s countdown does when it runs out (sdk/powermodel.js): LordOS's
+// power_model_test.mjs — what Restart… and Shut Down…'s countdown does when it runs out (sdk/powermodel.js): MurrayOS's
 // own confirms; one a community theme started is cancelled (it can't end the session as if the person had).
 import assert from 'node:assert/strict';
 import { countdownEnds } from '../../sdk/powermodel.js';

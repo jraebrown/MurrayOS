@@ -1,10 +1,10 @@
 #!/bin/sh
-# dm_check_test.sh — packaging/bin/lordos-dm-check over fake system trees (--root): another display manager enabled next
-# to lordos.service is found the ways Debian's display managers enable themselves (the display-manager.service alias,
-# a target's wants), a masked one or LordOS itself is not, and --warn speaks only when lordos.service is enabled too
+# dm_check_test.sh — packaging/bin/murrayos-dm-check over fake system trees (--root): another display manager enabled next
+# to murrayos.service is found the ways Debian's display managers enable themselves (the display-manager.service alias,
+# a target's wants), a masked one or MurrayOS itself is not, and --warn speaks only when murrayos.service is enabled too
 # (GitHub #187). Run from server/ by tests/run_suites.sh.
 set -u
-C=$(cd "$(dirname "$0")/../.." && pwd)/packaging/bin/lordos-dm-check
+C=$(cd "$(dirname "$0")/../.." && pwd)/packaging/bin/murrayos-dm-check
 T=$(mktemp -d "${TMPDIR:-/tmp}/lord-dmcheck.XXXXXX") || exit 1
 trap 'rm -rf "$T"' EXIT
 fails=0 n=0
@@ -25,40 +25,40 @@ expect() {
     esac
 }
 
-tree lordos-only
-link $S/multi-user.target.wants/lordos.service /usr/lib/systemd/system/lordos.service
-expect "LordOS alone: nothing" 0 ""
-expect "LordOS alone: --warn says nothing" 0 "" --warn
+tree murrayos-only
+link $S/multi-user.target.wants/murrayos.service /usr/lib/systemd/system/murrayos.service
+expect "MurrayOS alone: nothing" 0 ""
+expect "MurrayOS alone: --warn says nothing" 0 "" --warn
 
-tree issue-187                       # the ISO's lordos.service, and LightDM installed with another desktop
-link $S/multi-user.target.wants/lordos.service /usr/lib/systemd/system/lordos.service
+tree issue-187                       # the ISO's murrayos.service, and LightDM installed with another desktop
+link $S/multi-user.target.wants/murrayos.service /usr/lib/systemd/system/murrayos.service
 link $S/display-manager.service /lib/systemd/system/lightdm.service
 expect "LightDM through display-manager.service" 1 "lightdm.service"
 expect "--warn names it and both ways out" 1 "sudo systemctl disable lightdm.service" --warn
-expect "--warn: keeping the other one instead" 1 "sudo systemctl disable lordos.service" --warn
+expect "--warn: keeping the other one instead" 1 "sudo systemctl disable murrayos.service" --warn
 
 tree two-others                      # GDM through the alias, SDDM wanted by graphical.target
-link $S/multi-user.target.wants/lordos.service /usr/lib/systemd/system/lordos.service
+link $S/multi-user.target.wants/murrayos.service /usr/lib/systemd/system/murrayos.service
 link $S/display-manager.service /lib/systemd/system/gdm3.service
 link $S/graphical.target.wants/sddm.service /usr/lib/systemd/system/sddm.service
 expect "both are listed" 1 "gdm3.service
 sddm.service"
-expect "--warn names both on one line" 1 "next to LordOS's: gdm3.service sddm.service." --warn
+expect "--warn names both on one line" 1 "next to MurrayOS's: gdm3.service sddm.service." --warn
 
-tree kept-dm                         # install.sh --keep-display-manager: GDM stays, lordos.service is not enabled
+tree kept-dm                         # install.sh --keep-display-manager: GDM stays, murrayos.service is not enabled
 link $S/display-manager.service /lib/systemd/system/gdm3.service
 expect "the other one is found" 1 "gdm3.service"
-expect "--warn: LordOS not enabled, the person's choice, nothing said" 0 "" --warn
+expect "--warn: MurrayOS not enabled, the person's choice, nothing said" 0 "" --warn
 
 tree masked                          # the other one masked: it can't start
-link $S/multi-user.target.wants/lordos.service /usr/lib/systemd/system/lordos.service
+link $S/multi-user.target.wants/murrayos.service /usr/lib/systemd/system/murrayos.service
 link $S/display-manager.service /lib/systemd/system/lightdm.service
 link $S/lightdm.service /dev/null
 expect "a masked display manager doesn't count" 0 "" --warn
 
-tree alias-lordos                    # display-manager.service pointing at LordOS itself
-link $S/display-manager.service /usr/lib/systemd/system/lordos.service
-expect "LordOS as display-manager.service is not another one" 0 ""
+tree alias-murrayos                    # display-manager.service pointing at MurrayOS itself
+link $S/display-manager.service /usr/lib/systemd/system/murrayos.service
+expect "MurrayOS as display-manager.service is not another one" 0 ""
 
 tree empty                           # an image being built: nothing enabled yet
 expect "an empty tree: nothing" 0 "" --warn

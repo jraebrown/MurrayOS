@@ -6,7 +6,7 @@ and an AGENTS.md entry before they are built.
 
 ## The starting point
 
-A LordOS theme is privileged code: a React bundle that lord-server runs in the shell's QuickJS context, with the whole
+A MurrayOS theme is privileged code: a React bundle that lord-server runs in the shell's QuickJS context, with the whole
 `lord.*` API (files, terminal, network, admin requests, every key and pointer event). It carries its own copy of the
 SDK, so it also controls what permission prompts show, and it can draw a lock screen or a password prompt. Release
 builds run only the bundles listed in the signed code manifest (`codesig_load`). So a theme from a user is as
@@ -18,7 +18,7 @@ below). It is a useful test case for every stage of this plan.
 ## Stage 1 — Settings → Appearance for many themes
 
 - A gallery instead of one row: search, filters (Official / Community / Installed), a large preview, the author, the
-  version, and an **"Unofficial"** badge for anything LordOS didn't make.
+  version, and an **"Unofficial"** badge for anything MurrayOS didn't make.
 - Each theme's options (`theme.json` `options`) open from its card.
 - A theme that failed to load shows "Couldn't start — back on ‹previous›" with Report (it opens an issue form with the
   log, never sends anything by itself).
@@ -29,18 +29,18 @@ below). It is a useful test case for every stage of this plan.
 What differs from the plan below: capabilities give read access only (no setters); `notifications` is a capability
 (a notification centre's history); a community theme may launch apps through the shell's list.
 
-- **Browse… → a `.zip`** with a `theme.json` manifest: id, name, author, license, version, minimum LordOS/SDK version,
+- **Browse… → a `.zip`** with a `theme.json` manifest: id, name, author, license, version, minimum MurrayOS/SDK version,
   the capabilities it needs (below), its options, and the source files.
-- **Validation on install:** schema; allowed file types and sizes; no path traversal or links; **source only** (LordOS
-  builds the bundle itself, never runs a prebuilt one); static checks (only `@lordos/sdk` and `react` imports; no
+- **Validation on install:** schema; allowed file types and sizes; no path traversal or links; **source only** (MurrayOS
+  builds the bundle itself, never runs a prebuilt one); static checks (only `@murrayos/sdk` and `react` imports; no
   `eval`/`Function`/dynamic `import()`/remote URLs/`globalThis`/obfuscation); every visible string through `t()`.
 - **Trust:** an installed community theme is unsigned, so it runs only after the person confirms once ("This theme
-  isn't from LordOS. It can see what you type while it's on screen…"), shown with the author.
+  isn't from MurrayOS. It can see what you type while it's on screen…"), shown with the author.
 - **Restricted surface (needed before stage 2 ships):** the system layer — permission prompts, notification banners
   and their actions, privacy indicators, polkit/keyring prompts and the lock screen — moves out of the theme's reach so
   a theme can't replace or hide it; theme code gets a capability-filtered `lord.*` (no terminal, file writes, admin,
   permissions or direct app launching — `launchApp` goes through the shell). The manifest declares capabilities such as
-  `wifi`, `bluetooth`, `brightness`, `media` and LordOS grants only those, as for isolated apps.
+  `wifi`, `bluetooth`, `brightness`, `media` and MurrayOS grants only those, as for isolated apps.
 - **Watchdog with fallback (also useful for official themes):** an exception at start, no first frame within a few
   seconds, a long JS stall or repeated crashes → back to the previous theme (or Flow), the theme marked failed, the
   error kept for a report; plus a fixed key combination that always restores the default theme.
@@ -48,7 +48,7 @@ What differs from the plan below: capabilities give read access only (no setters
 ## Stage 3 — a theme store ("Desktop styles")
 
 - A catalog like the VS Code Marketplace: screenshots, author, ratings, downloads, versions, "Install".
-- **Publishing:** an author submits the source (an issue or a form on lordos.org). LordOS reviews it (the checks of
+- **Publishing:** an author submits the source (an issue or a form on lordos.org). MurrayOS reviews it (the checks of
   stage 2 plus a human review), builds it reproducibly, and signs it with a store key (a sub-key, separate from the
   release key) in a second signed manifest. Signed store themes show **"Verified"**; they still run with the
   restricted surface.

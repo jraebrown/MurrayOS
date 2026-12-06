@@ -90,7 +90,7 @@ static void test_app(void) {
         "/usr/share/icons/hicolor/scalable/apps/ed.svg",
         "/usr/share/icons/Adwaita/scalable/apps/ed.svg",
         "/usr/share/pixmaps/ed.svg",
-        "/var/lib/lordos/pkg/icons/64/editor_ed.png",
+        "/var/lib/murrayos/pkg/icons/64/editor_ed.png",
         "/usr/share/icons/hicolor/symbolic/apps/ed-symbolic.svg",
         NULL };
     for (int i = 0; files[i]; i++) touch(files[i]);
@@ -123,15 +123,15 @@ static void test_allowed(void) {
         { "/usr/share/../../etc/a.svg", 0 },
         { "usr/share/a.svg", 0 },
         { "/home/user2/.icons/a.svg", 0 },
-        { "/usr/lib/lordos/assets/machines/logos/debian.svg", 1 },
-        { "/usr/lib/lordos/assets/machines/symbols/cpu-symbolic.svg", 1 },
-        { "/usr/lib/lordos/bin/a.svg", 0 },
-        { "/usr/lib/lordos/assets/../bin/a.svg", 0 },
-        { "/home/u/.cache/lordos/web/icons/whatsapp.svg", 1 },
-        { "/home/u/.config/lordos/web/icons/whatsapp.svg", 1 },
-        { "/home/u/.cache/lordos/web/whatsapp.svg", 0 },
-        { "/home/u/.cache/lordos/web/icons/../../../Documents/a.svg", 0 },
-        { "/home/u/.cache/lordos/web/icons/whatsapp.png", 0 },
+        { "/usr/lib/murrayos/assets/machines/logos/debian.svg", 1 },
+        { "/usr/lib/murrayos/assets/machines/symbols/cpu-symbolic.svg", 1 },
+        { "/usr/lib/murrayos/bin/a.svg", 0 },
+        { "/usr/lib/murrayos/assets/../bin/a.svg", 0 },
+        { "/home/u/.cache/murrayos/web/icons/whatsapp.svg", 1 },
+        { "/home/u/.config/murrayos/web/icons/whatsapp.svg", 1 },
+        { "/home/u/.cache/murrayos/web/whatsapp.svg", 0 },
+        { "/home/u/.cache/murrayos/web/icons/../../../Documents/a.svg", 0 },
+        { "/home/u/.cache/murrayos/web/icons/whatsapp.png", 0 },
     };
     for (size_t i = 0; i < sizeof cases / sizeof *cases; i++)
         if (iconfind_svg_allowed(cases[i].path, "/home/u") != cases[i].ok) { fails++; printf("FAIL allowed %s\n", cases[i].path); }

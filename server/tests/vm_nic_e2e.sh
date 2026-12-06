@@ -8,7 +8,7 @@
 cd "$(dirname "$0")/.." || exit 1
 B=$(pwd)/build
 [ -x "$B/lord-vm" ] && [ -x "$B/lordvm-dev" ] && [ -f "${VM_NIC_IMAGE:-}" ] && [ -r /dev/kvm ] || { echo "skipped: needs build/lord-vm, build/lordvm-dev, KVM and VM_NIC_IMAGE"; exit 77; }
-D=$(mktemp -d /var/tmp/lordos-nice2e.XXXXXX) || exit 1
+D=$(mktemp -d /var/tmp/murrayos-nice2e.XXXXXX) || exit 1
 mkdir -p "$D/run" && chmod 700 "$D/run"
 M="$D/NicE2E.lordvm"
 R=0

@@ -16,7 +16,7 @@
 // lord-server checks every answer again (gs_kept, the other apps' bindings): what is refused here is only
 // what the person should hear about while choosing.
 
-// gshort.h's GS_*: why LordOS keeps a combination
+// gshort.h's GS_*: why MurrayOS keeps a combination
 export const KEPT = ['', 'logo', 'system', 'typing', 'theme'];
 
 const MODIFIERS = new Set([29, 97, 42, 54, 56, 100, 125, 126]);

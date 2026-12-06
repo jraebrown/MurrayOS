@@ -1,7 +1,7 @@
 /* sysbell.c — xdg-system-bell-v1: an app rings the bell (docs/WAYLAND.md, "The bell").
  *
  * ring(surface) becomes a "bell" event for the shell, on the window the surface belongs to (its toplevel), or on
- * window 0 when the app names none. sdk/wayland.js plays LordOS's own alert sound (lord.sound.play, synthesized by
+ * window 0 when the app names none. sdk/wayland.js plays MurrayOS's own alert sound (lord.sound.play, synthesized by
  * lord-server: it goes through PipeWire as an event sound, so the system volume and mute apply) unless Do Not
  * Disturb is on, and marks a window that isn't in front as wanting attention (the visual bell: the Dock and the
  * taskbar show it, as for xdg-activation). How often an app may ring is limited here (bellgate.h): a ring held back

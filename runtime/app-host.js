@@ -1,7 +1,7 @@
 // app-host.js — the «host» that runs inside the process of an isolated .lpk app
 // (lord-server --app <id>, see server/src/app/appclient.c). It brings React, the runtime and the SDK
 // (with the broker's `lord` object, whose fs/clipboard/perms are checked by lord-server), loads the
-// package's app.js and draws it. The app uses `@lordos/sdk` as always.
+// package's app.js and draws it. The app uses `@murrayos/sdk` as always.
 //
 // Theme, language and direction (RTL) come from lord-server: the state at startup
 // (lord.broker.state()) and then live (__lordBrokerEvent), so the app looks like the rest of the
@@ -13,13 +13,13 @@
 // it, the Dock groups it under the app and the compositor routes focus and input to it.
 import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
-import * as runtime from '@lordos/runtime';
-import * as sdk from '@lordos/sdk';
+import * as runtime from '@murrayos/runtime';
+import * as sdk from '@murrayos/sdk';
 
-// Shared modules the app asks for with globalThis.__lordos.require (as in the theme).
-const shared = { react: React, 'react/jsx-runtime': jsxRuntime, '@lordos/runtime': runtime, '@lordos/sdk': sdk };
-globalThis.__lordos = globalThis.__lordos || {};
-globalThis.__lordos.require = (name) => {
+// Shared modules the app asks for with globalThis.__murrayos.require (as in the theme).
+const shared = { react: React, 'react/jsx-runtime': jsxRuntime, '@murrayos/runtime': runtime, '@murrayos/sdk': sdk };
+globalThis.__murrayos = globalThis.__murrayos || {};
+globalThis.__murrayos.require = (name) => {
   if (!(name in shared)) throw new Error(`module not available: ${name}`);
   return shared[name];
 };

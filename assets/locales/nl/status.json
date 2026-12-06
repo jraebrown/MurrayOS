@@ -25,7 +25,7 @@
   "imager.verifiedImage": "De image komt overeen met de ondertekende SHA-256",
   "imager.written": "Geschreven en gecontroleerd",
   "install.chownWarning": "Waarschuwing: de eigenaar van een bestand kon niet worden gewijzigd",
-  "install.done": "LordOS is geïnstalleerd op {dev}",
+  "install.done": "MurrayOS is geïnstalleerd op {dev}",
   "install.homedirsWarning": "Waarschuwing: de mappen van de gebruiker konden niet worden aangemaakt",
   "install.installingTo": "Bezig met installeren op {dev}",
   "install.rebooting": "Bezig met herstarten",
@@ -36,14 +36,14 @@
     "one": "{count} pakket geïnstalleerd voor ‘{lang}’",
     "other": "{count} pakketten geïnstalleerd voor ‘{lang}’"
   },
-  "lang.noDebianPackages": "Geen Debian-pakketten voor ‘{lang}’: alleen de regio en de teksten van LordOS",
+  "lang.noDebianPackages": "Geen Debian-pakketten voor ‘{lang}’: alleen de regio en de teksten van MurrayOS",
   "lang.package": "Pakket: {name}",
   "locale.generated": "Regio {name} geïnstalleerd",
   "locale.systemSet": "Systeemregio: {name}",
-  "net.alreadyLordos": "{name} werd al door LordOS beheerd",
+  "net.alreadyMurrayos": "{name} werd al door MurrayOS beheerd",
   "net.configured": "{name}: {method}",
   "net.down": "{name} uitgeschakeld",
-  "net.managed": "{name} wordt nu door LordOS beheerd",
+  "net.managed": "{name} wordt nu door MurrayOS beheerd",
   "net.otherSession": "Het netwerk wordt door een andere sessie beheerd",
   "net.restoreSystem": "Het netwerk wordt door het systeem beheerd",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "VPN geïmporteerd",
   "vpn.saved": "Bewaard",
   "wg.ignoredLines": {
-    "one": "{count} regel genegeerd (PostUp, PreDown, Table…): LordOS voert geen opdrachten uit",
-    "other": "{count} regels genegeerd (PostUp, PreDown, Table…): LordOS voert geen opdrachten uit"
+    "one": "{count} regel genegeerd (PostUp, PreDown, Table…): MurrayOS voert geen opdrachten uit",
+    "other": "{count} regels genegeerd (PostUp, PreDown, Table…): MurrayOS voert geen opdrachten uit"
   },
   "wifi.connecting": "Verbinden met {ssid}…",
   "wifi.disconnected": "Verbinding verbroken",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "De partitietabel wordt teruggezet",
   "install.free.rolledBack": "De partitietabel is zoals hij was",
   "install.free.rollbackFailed": "De partitietabel kon niet worden teruggezet: er staat een kopie in {path}. Niet herstarten: bewaar die eerst",
-  "install.manual.installing": "LordOS wordt op {dev} geïnstalleerd met de partities die je hebt gekozen",
+  "install.manual.installing": "MurrayOS wordt op {dev} geïnstalleerd met de partities die je hebt gekozen",
   "install.manual.tableKept": "De installatie is gestopt nadat er partities waren verwijderd: de nieuwe tabel blijft staan, omdat hun ruimte mogelijk al beschreven is. De andere partities zijn onaangeroerd",
   "install.creatingAccount": "Account {user} wordt aangemaakt",
   "install.accountDone": "Het account is klaar",

@@ -6,7 +6,7 @@ anyone can repeat the measurement on their own machine. The tools are three:
 1. **`tools/bench/session-sample.sh`**: samples the session's memory and processor time into a CSV. It
    answers *how much*.
 2. **The memory report in `compositor.log`**: counters inside lord-server for each big consumer. It
-   answers *which part of LordOS*. It is in every build since 0.8.9.1.
+   answers *which part of MurrayOS*. It is in every build since 0.8.9.1.
 3. **heaptrack** (Debian package `heaptrack`): records every allocation with its call stack. It
    answers *which line of code*, including memory that the counters miss.
 
@@ -23,7 +23,7 @@ The numbers below come from one PC:
 - one Terminal running Claude Code (`claude --continue`), left alone.
 
 Every measurement is a **fresh session**: log out, log in, set the same scene, then don't touch anything.
-In LordOS 0.8.9, `systemctl restart lordos` keeps the sessions alive, so it does not give a fresh session.
+In MurrayOS 0.8.9, `systemctl restart murrayos` keeps the sessions alive, so it does not give a fresh session.
 
 Things that spoiled our measurements, so avoid them:
 
@@ -49,7 +49,7 @@ minutes before sampling.
 ## 2. Which part: the memory report
 
 Since 0.8.9.1, lord-server writes a group of `memory:` lines to
-`/var/log/lordos/users/<user>/compositor.log` 10 minutes after login, then every 6 hours. The test builds of
+`/var/log/murrayos/users/<user>/compositor.log` 10 minutes after login, then every 6 hours. The test builds of
 the loop below wrote them every 5 minutes. Each report runs after `malloc_trim(0)`, so glibc's free-but-kept
 pages don't count.
 
@@ -81,7 +81,7 @@ libc are counted too.
 
 ### Running a session under it
 
-lord-sessiond starts every session through `/usr/lib/lordos/bin/lord-server`. The script below puts a
+lord-sessiond starts every session through `/usr/lib/murrayos/bin/lord-server`. The script below puts a
 one-shot wrapper there: the **next** session of one user runs under heaptrack, and everything else runs
 normally.
 
@@ -109,7 +109,7 @@ The trace is written as the session runs. Read it **before** logging out: at log
 things, and the snapshot of the desktop at rest is lost.
 
 ```sh
-cp /var/tmp/lordos-heaptrack/heaptrack-lord-server.*.gz /tmp/ht.gz
+cp /var/tmp/murrayos-heaptrack/heaptrack-lord-server.*.gz /tmp/ht.gz
 zcat /tmp/ht.gz > /tmp/ht.raw 2>/dev/null       # the last block is incomplete: zcat stops there, that's fine
 heaptrack_print -f /tmp/ht.raw --print-leaks 1 --print-peaks 0 --print-allocators 0 \
     --print-temporary 0 --print-histogram 0 --print-flamegraph 0 -n 25 -s 0 > live.txt

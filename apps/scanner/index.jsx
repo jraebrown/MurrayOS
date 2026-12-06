@@ -4,7 +4,7 @@
 import {
   View, Text, Button, Segmented, Hairline, EmptyState, ScrollView, useTheme, useAppWindow, wm, fs, print, DocImage, releaseImage, decodeImage, convertImage,
   formatDate, formatTime, typeScale, useNarrow, t as tr, SkinHeader, appName, getApp,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 
 export function Icon({ size: s }) {

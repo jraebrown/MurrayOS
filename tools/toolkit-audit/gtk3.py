@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# gtk3.py — the GTK 3 harness of `lordos-testbench --toolkits` (installed as /usr/lib/lordos/toolkit-audit/gtk3.py).
+# gtk3.py — the GTK 3 harness of `murrayos-testbench --toolkits` (installed as /usr/lib/murrayos/toolkit-audit/gtk3.py).
 #
 # A small GTK 3 window (PyGObject, Gtk 3.0) that checks from the inside how GTK 3 behaves on the running compositor,
 # on the backend the orchestrator picks with GDK_BACKEND (wayland, or x11 under Xwayland). It prints ONE JSON line
@@ -13,8 +13,8 @@
 # (its "detail" then starts with "skipped:"). "ms" is the time the check took (first_frame and map: since the
 # process started).
 #
-# Rules (the brief of `lordos-testbench --toolkits`):
-#   - LordOS doesn't depend on GTK or PyGObject. Without them this prints the line with "installed": false and every
+# Rules (the brief of `murrayos-testbench --toolkits`):
+#   - MurrayOS doesn't depend on GTK or PyGObject. Without them this prints the line with "installed": false and every
 #     check skipped, and exits 3. It never installs anything. Without a display it exits 4 ("error": "no-display").
 #   - No test hooks: everything is done with the toolkit's own API and its own synthetic events (key presses, a
 #     button press that starts a drag), the way an application could. The orchestrator reads the Wayland globals
@@ -24,11 +24,11 @@
 #     theme name or window title.
 #   - It finishes within BUDGET seconds (a watchdog prints what it has and exits); the orchestrator kills it at 8 s.
 #   - The window shows no words (icons, digits and a light or dark swatch), so it needs no translations.
-#   - Show mode (--show, or LORDOS_TOOLKIT_AUDIT_SHOW=1; the test bench's Frameworks screen): the same checks and the
+#   - Show mode (--show, or MURRAYOS_TOOLKIT_AUDIT_SHOW=1; the test bench's Frameworks screen): the same checks and the
 #     same JSON line, slowed down so a person can follow them (each popup held open about 0.9 s, the text typed one
 #     character at a time, fullscreen held on and off), the current step's id in a label on the window (a check
 #     id, never translated), and before the JSON line one progress line per step and per check on stdout:
-#     "#lordos-ta step <id>" and "#lordos-ta check <id> pass|fail|skip". The budget is then 14.6 s (killed at 20 s).
+#     "#murrayos-ta step <id>" and "#murrayos-ta check <id> pass|fail|skip". The budget is then 14.6 s (killed at 20 s).
 
 import os
 import sys
@@ -52,13 +52,13 @@ def _process_start():
 
 
 T0 = _process_start()
-SHOW = '--show' in sys.argv[1:] or os.environ.get('LORDOS_TOOLKIT_AUDIT_SHOW') == '1'
+SHOW = '--show' in sys.argv[1:] or os.environ.get('MURRAYOS_TOOLKIT_AUDIT_SHOW') == '1'
 BUDGET = 14.6 if SHOW else 4.6   # seconds from the start: after this, the remaining checks are skipped and the line printed
 HOLD_MS = 900 if SHOW else 0     # show mode: how long a step stays on screen once decided
 REQ_W, REQ_H = 600, 400
 CHECK_IDS = ('map', 'size', 'scale', 'theme', 'backend', 'decoration', 'first_frame', 'menu', 'combo', 'tooltip',
              'clipboard', 'dnd', 'text', 'fullscreen')
-TOKEN = 'lordos-ta-7319'   # the clipboard and drag-and-drop payload, and the text typed into the entry
+TOKEN = 'murrayos-ta-7319'   # the clipboard and drag-and-drop payload, and the text typed into the entry
 
 result = {'toolkit': 'gtk3', 'version': None, 'backend': None, 'checks': {}}
 _printed = threading.Lock()
@@ -75,7 +75,7 @@ def progress(line):
         return
     with _printed:
         if not _done[0]:
-            sys.stdout.write('#lordos-ta ' + line + '\n')
+            sys.stdout.write('#murrayos-ta ' + line + '\n')
             sys.stdout.flush()
 
 
@@ -138,8 +138,8 @@ try:
     gi.require_version('Gdk', '3.0')
     from gi.repository import GLib
     # the window's own app id and X class (never "python3" or the script's name), set before GTK opens the display:
-    # the shell keeps no window memory for lordos-toolkit-audit* (sdk/shellxmodel.js remembersPlace)
-    GLib.set_prgname('lordos-toolkit-audit-gtk3')
+    # the shell keeps no window memory for murrayos-toolkit-audit* (sdk/shellxmodel.js remembersPlace)
+    GLib.set_prgname('murrayos-toolkit-audit-gtk3')
     from gi.repository import Gtk, Gdk, GLib, Gio
 except (ImportError, ValueError):
     result['installed'] = False

@@ -21,5 +21,5 @@ mkdir -p "$H/a-validar/qa-flatpak" "$H/Informes" "$H/Proyectos/web" "$H/Document
 printf 'odt\n' >"$H/a-validar/qa-flatpak/informe.odt"
 printf 'odt\n' >"$H/Informes/trimestre.odt"
 printf '{"version":1,"apps":{"org.libreoffice.LibreOffice":{"allow":["%s/Proyectos/web","%s/Viejo"],"only":["%s/Descargas-viejas"]}}}\n' \
-    "$H" "$H" "$H" >"$H/.config/lordos/flatpak-folders.json"
-chmod 600 "$H/.config/lordos/flatpak-folders.json"
+    "$H" "$H" "$H" >"$H/.config/murrayos/flatpak-folders.json"
+chmod 600 "$H/.config/murrayos/flatpak-folders.json"

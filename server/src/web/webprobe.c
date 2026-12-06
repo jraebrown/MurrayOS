@@ -237,7 +237,7 @@ static void on_js(GObject *src, GAsyncResult *res, gpointer d) {
 
 static gboolean run_script(gpointer d) {
     Web *w = d;
-    webkit_web_view_call_async_javascript_function(w->view, PROBE_JS, -1, NULL, "lordos-probe", NULL, NULL, on_js, w);
+    webkit_web_view_call_async_javascript_function(w->view, PROBE_JS, -1, NULL, "murrayos-probe", NULL, NULL, on_js, w);
     return G_SOURCE_REMOVE;
 }
 
@@ -437,7 +437,7 @@ int webprobe_icon_run(Web *w) {
     if (read_request(url, sizeof url)) { answer_error(w, "web.probe.request"); return 0; }
     typed_set(url);
     const char *rt = getenv("XDG_RUNTIME_DIR");
-    snprintf(tmpdir, sizeof tmpdir, "%s/lordos-web-icon.XXXXXX", rt && rt[0] == '/' ? rt : "/tmp");
+    snprintf(tmpdir, sizeof tmpdir, "%s/murrayos-web-icon.XXXXXX", rt && rt[0] == '/' ? rt : "/tmp");
     if (!mkdtemp(tmpdir)) { tmpdir[0] = 0; answer_error(w, "web.probe.load"); return 1; }
     /* the icon is opened as a page is, with the Chrome identity and a browser's request (a download started by
      * WebKit itself goes out with WebKit's own identity and fetch metadata, and WhatsApp's server answers that with

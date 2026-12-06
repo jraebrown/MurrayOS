@@ -1,11 +1,11 @@
 // Machines settings (the approved mocks "Settings", "Systems", "ProfileEdit" and "ProfileImport", 2026-11-22): its own
 // window, opened by the library's gear and the app menu. Sections: General (the library, closing, tools, the official
-// logos switch), Profiles (LordOS's five and the person's own: new, duplicate, edit, delete, default, import and export
+// logos switch), Profiles (MurrayOS's five and the person's own: new, duplicate, edit, delete, default, import and export
 // as .lordprofile), Systems (the catalog with its state, and the systems the person adds: an ISO on this computer or an
 // https address with its SHA-256), Network (the card bridged machines join), Graphics cards (what Settings → Graphics
 // cards set up) and Keyboard and mouse. docs/VIRTUALIZATION.md "Profiles and your own systems".
 import { View, Text, TextInput, TextArea, Toggle, Segmented, Slider, ScrollView, FilePicker, ConfirmDialog, useAppWindow, useSettings, useStore, settings, fs, wm,
-  perms, useNarrow, t as tr } from '@lordos/sdk';
+  perms, useNarrow, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import CATALOG from '../../assets/machines/systems.json';
 import { systemsFor, unattendedOf } from './catalog.js';

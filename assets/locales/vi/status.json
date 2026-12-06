@@ -25,7 +25,7 @@
   "imager.verifiedImage": "Ảnh đĩa khớp với SHA-256 đã ký",
   "imager.written": "Đã ghi và xác minh",
   "install.chownWarning": "Cảnh báo: không thể đổi chủ sở hữu của một tệp",
-  "install.done": "Đã cài LordOS trên {dev}",
+  "install.done": "Đã cài MurrayOS trên {dev}",
   "install.homedirsWarning": "Cảnh báo: không thể tạo các thư mục của người dùng",
   "install.installingTo": "Đang cài trên {dev}",
   "install.rebooting": "Đang khởi động lại",
@@ -35,14 +35,14 @@
   "lang.installed": {
     "other": "Đã cài {count} gói cho “{lang}”"
   },
-  "lang.noDebianPackages": "Không có gói Debian cho “{lang}”: chỉ có vùng và văn bản LordOS",
+  "lang.noDebianPackages": "Không có gói Debian cho “{lang}”: chỉ có vùng và văn bản MurrayOS",
   "lang.package": "Gói: {name}",
   "locale.generated": "Đã cài vùng {name}",
   "locale.systemSet": "Vùng của hệ thống: {name}",
-  "net.alreadyLordos": "{name} đã do LordOS quản lý",
+  "net.alreadyMurrayos": "{name} đã do MurrayOS quản lý",
   "net.configured": "{name}: {method}",
   "net.down": "Đã tắt {name}",
-  "net.managed": "{name} giờ do LordOS quản lý",
+  "net.managed": "{name} giờ do MurrayOS quản lý",
   "net.otherSession": "Mạng đang do một phiên khác quản lý",
   "net.restoreSystem": "Mạng do hệ thống quản lý",
   "net.restored": {
@@ -131,7 +131,7 @@
   "vpn.imported": "Đã nhập VPN",
   "vpn.saved": "Đã lưu",
   "wg.ignoredLines": {
-    "other": "Đã bỏ qua {count} dòng (PostUp, PreDown, Table…): LordOS không chạy lệnh"
+    "other": "Đã bỏ qua {count} dòng (PostUp, PreDown, Table…): MurrayOS không chạy lệnh"
   },
   "wifi.connecting": "Đang kết nối với {ssid}…",
   "wifi.disconnected": "Đã ngắt kết nối",
@@ -141,7 +141,7 @@
   "install.free.rollingBack": "Đang khôi phục bảng phân vùng",
   "install.free.rolledBack": "Bảng phân vùng đã trở lại như cũ",
   "install.free.rollbackFailed": "Không thể khôi phục bảng phân vùng: có một bản sao tại {path}. Đừng khởi động lại: hãy lưu bản sao đó trước",
-  "install.manual.installing": "Đang cài LordOS trên {dev} với các phân vùng bạn đã chọn",
+  "install.manual.installing": "Đang cài MurrayOS trên {dev} với các phân vùng bạn đã chọn",
   "install.manual.tableKept": "Quá trình cài đặt đã dừng sau khi xóa phân vùng: bảng mới được giữ lại, vì vùng trống của chúng có thể đã bị ghi. Các phân vùng khác không bị động đến",
   "install.creatingAccount": "Đang tạo tài khoản {user}",
   "install.accountDone": "Tài khoản đã sẵn sàng",

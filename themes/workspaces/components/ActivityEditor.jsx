@@ -1,7 +1,7 @@
 // The activity editor, in two steps: 1. the name, the icon and the colour; 2. the apps pinned to it and the layout of
 // the main display. It is the first-run onboarding (inside the empty group frame of the only activity, until it is set
 // up: "Start activity" opens the pinned apps, which the layout tiles) and the "Icon, colour and apps…" dialog of a pill.
-import { View, Text, TextInput, ScrollView, useLauncherApps, compareNames, desktopName, t as tr } from '@lordos/sdk';
+import { View, Text, TextInput, ScrollView, useLauncherApps, compareNames, desktopName, t as tr } from '@murrayos/sdk';
 import { useMemo, useState } from 'react';
 import { Surface } from './Surface.jsx';
 import { ActivityIcon, LayoutMini, LAYOUT_CELLS } from '../glyphs.jsx';

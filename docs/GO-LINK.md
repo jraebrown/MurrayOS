@@ -1,16 +1,16 @@
-# go-link Desk on LordOS
+# go-link Desk on MurrayOS
 
-The design of **go-link Desk for LordOS** and of the public **screen-sharing API** it needs. go-link Desk (desk.go-link.org) is the
-maintainer's own remote desktop project, MIT, in a separate repository. On LordOS it is an optional third-party app in the Store:
-recommended, not privileged, not part of LordOS. The person installs it or doesn't.
+The design of **go-link Desk for MurrayOS** and of the public **screen-sharing API** it needs. go-link Desk (desk.go-link.org) is the
+maintainer's own remote desktop project, MIT, in a separate repository. On MurrayOS it is an optional third-party app in the Store:
+recommended, not privileged, not part of MurrayOS. The person installs it or doesn't.
 The screen-sharing API, packaged apps with a companion and live media are built: [SCREEN-SHARING.md](SCREEN-SHARING.md) and [PACKAGED-APPS.md](PACKAGED-APPS.md), with what was tested. Section 11 says where each stage stands.
 
 How to read it:
 
 - **Read** means checked in the code or documents of both repositories on 2026-11-01, with the place given. It says what the code
-  says, not that anyone ran it. **Measured** means a number already published in LordOS's documents, on the machine named. **To test**
+  says, not that anyone ran it. **Measured** means a number already published in MurrayOS's documents, on the machine named. **To test**
   means nobody has run it. Any number under "target" or "estimate" is a goal or a guess, not a result.
-- Paths without a prefix are LordOS's, on branch `desk-go-link`. Paths starting `go-link:` are in the go-link Desk repository, under
+- Paths without a prefix are MurrayOS's, on branch `desk-go-link`. Paths starting `go-link:` are in the go-link Desk repository, under
   `backend-device/` unless they start with `docs/`.
 
 ## 1. Decisions already taken
@@ -22,13 +22,13 @@ These are the maintainer's, final, and this document builds on them.
 | Two solutions | go-link does not replace remote desktop on port 5673. 5673 is inbound, on LAN or VPN, with machine credentials. go-link is outbound, no open ports, a code plus acceptance on screen, through signalhub and TURN. |
 | One or the other | Per session, one door at a time. The system enforces it at the API (section 5). Neither ever kicks the other out. |
 | Separate door | The API is not 5673's path exposed. It reuses only the composed frame, the `mstream` encoder, Opus and the input message formats. |
-| Interface | A native LordOS app in React and JavaScript, drawn by our compositor. No Fyne, X11, Xwayland, portal or PipeWire capture. |
+| Interface | A native MurrayOS app in React and JavaScript, drawn by our compositor. No Fyne, X11, Xwayland, portal or PipeWire capture. |
 | Everything else | Stays Go: signaling, WebRTC (Pion), control, connections. Same functions as the Linux version, its own privacy policy. |
 | Engine | Split from the Fyne UI: a headless engine talking to the app over a local socket, including the acceptance request. |
 | API | Public and general, not go-link-specific: permission prompt on first use, always-visible indicator with a stop control, encoded frames plus Opus, input, protected windows black. |
 | Two consents | The system permission (this app may use the API) and the acceptance of each visitor (this person may come in) are separate things. |
-| Delivery | `.deb` for amd64 and arm64 published first at desk.go-link.org with a signature, verified and mirrored byte for byte to the LordOS APT repository, a Store item, updates through APT, the app's own updater off, a published version never re-uploaded. |
-| Schedule | The API shipped in **LordOS 0.8.8-beta** (2026-11-02), together with live media, so the app requires 0.8.8 or later. (It was first planned for 0.8.7.1, before Machines, which shipped in 0.8.8.5.) |
+| Delivery | `.deb` for amd64 and arm64 published first at desk.go-link.org with a signature, verified and mirrored byte for byte to the MurrayOS APT repository, a Store item, updates through APT, the app's own updater off, a published version never re-uploaded. |
+| Schedule | The API shipped in **MurrayOS 0.8.8-beta** (2026-11-02), together with live media, so the app requires 0.8.8 or later. (It was first planned for 0.8.7.1, before Machines, which shipped in 0.8.8.5.) |
 
 Non-goal: replacing 5673. Earlier versions of this document also left out a native viewer and the video call; the maintainer asked for both, and section 7 has them. A call is the visitor's to start, as on every platform: this viewer doesn't place calls.
 
@@ -47,7 +47,7 @@ Five findings shaped the rest. All **Read**.
 4. **Two 5673 habits are wrong for a third party.** A new client gets the clipboard as it is at connection (`mirror.c:207`), and
    go-link's rule is that only what is copied afterwards leaves (go-link:`docs/security.md:43`). And `mirror_clipboard` doesn't look at
    the sensitive mark Passwords sets (`mirror.c:762`, `server/src/term/term.c:202`). The API applies both rules; 5673 stays as it is.
-5. **The engine can be pure Go here.** The encoders are the only reason the Linux host needs cgo for the picture, and on LordOS frames
+5. **The engine can be pure Go here.** The encoders are the only reason the Linux host needs cgo for the picture, and on MurrayOS frames
    arrive encoded. go-link already vets a `CGO_ENABLED=0 -tags headless` build (go-link:`Makefile:93`) and has the no-cgo stubs
    (go-link:`pkg/encoder/nocgo.go:3`). So no libvpx, libopus, X11 or wayland-client, which also makes the sandbox simple. To test.
 
@@ -57,31 +57,31 @@ Five findings shaped the rest. All **Read**.
 
 | Route | Result |
 |---|---|
-| System app in `assets/sysapps/<id>/` | Refused by design: every file LordOS runs as JavaScript is in a manifest signed with the LordOS release key (`docs/SIGNING.md:167-176`). It would also make go-link privileged. |
+| System app in `assets/sysapps/<id>/` | Refused by design: every file MurrayOS runs as JavaScript is in a manifest signed with the MurrayOS release key (`docs/SIGNING.md:167-176`). It would also make go-link privileged. |
 | `.lpk` in the home folder | The JS works, with no helper: files are written 0644 (`server/src/lpk.c:219`), JS can't run commands (`docs/PAPER.md:33`), and the seccomp filter refuses `execve` and `AF_UNIX` sockets (`docs/PRIVACY.md:185-190`, `server/src/sec/sandbox.c:561-568`). A user-writable binary shouldn't run anyway. |
-| `.deb` with a `.desktop` file | The engine runs through the launcher in `app-lordos-<id>.scope`, unsandboxed by default (`docs/PRIVACY.md:40`). No native UI, and it couldn't talk to an isolated app. |
+| `.deb` with a `.desktop` file | The engine runs through the launcher in `app-murrayos-<id>.scope`, unsandboxed by default (`docs/PRIVACY.md:40`). No native UI, and it couldn't talk to an isolated app. |
 | `.deb` that adds a native app | Not possible: `app_package_dir` looks only in `assets/sysapps` and the home root (`server/src/app/appspawn.c:27-40`). |
-| `lord-rdesk` model | The right shape, but for LordOS's own binary, found next to `lord-server` (`server/src/ui/js_rdesk.c:39-47`). `sandbox_apply_helper` also forbids all sockets (`docs/PRIVACY.md:283`), which an engine can't live with. |
+| `lord-rdesk` model | The right shape, but for MurrayOS's own binary, found next to `lord-server` (`server/src/ui/js_rdesk.c:39-47`). `sandbox_apply_helper` also forbids all sockets (`docs/PRIVACY.md:283`), which an engine can't live with. |
 
 **Answer: the rules didn't allow it.** The changes below are the smallest safe set found, and D1 approved them. They're built:
 [PACKAGED-APPS.md](PACKAGED-APPS.md) says what was built where it differs from this design. The new command exception is in `docs/PAPER.md`.
 
 ### 3.2 The proposed change: a packaged app with a companion
 
-1. **A third root for apps, read-only.** `/usr/lib/lordos-apps/<id>/`, installed by a `.deb`, with the same layout as an unpacked
+1. **A third root for apps, read-only.** `/usr/lib/murrayos-apps/<id>/`, installed by a `.deb`, with the same layout as an unpacked
    `.lpk`. `app_package_dir` accepts it only if owned by root and not writable by group or others, the stricter form of the sysapps
    check. It is never in `code-manifest.json`, never `system: true`, and runs as `lord-server --app <id>` in the usual sandbox.
-2. **Checked at every load as a package, not as LordOS.** `contenido.json` and `firma.json` are verified with the existing code
-   (`server/src/sec/sign.c`). A packaged app loads only if its key is a **Verified author** in LordOS's signed catalog
-   (`docs/SIGNING.md:64`, `:77`). So LordOS says "this key may ship a packaged app", and go-link signs its own releases.
-   An app update needs no LordOS release. The key can be revoked with the catalog's list (`catalog_revoked`).
+2. **Checked at every load as a package, not as MurrayOS.** `contenido.json` and `firma.json` are verified with the existing code
+   (`server/src/sec/sign.c`). A packaged app loads only if its key is a **Verified author** in MurrayOS's signed catalog
+   (`docs/SIGNING.md:64`, `:77`). So MurrayOS says "this key may ship a packaged app", and go-link signs its own releases.
+   An app update needs no MurrayOS release. The key can be revoked with the catalog's list (`catalog_revoked`).
 3. **The manifest may name one companion:** `"companion": "engine"`, honored only in that root. The binary is listed in `contenido.json`,
    so go-link's signature covers it. A `.lpk` in the home folder saying the same is ignored.
 4. **One new broker op, `BOP_COMPANION`.** The app asks; `lord-server` takes the id from the verified connection, never from the
    request. It accepts no path and no arguments. In the forked child, never in the compositor's thread, the binary is opened, hashed against
    the signed list, and run from that same descriptor with `execveat(AT_EMPTY_PATH)`, so there's no window between the check and the use.
    The hash runs in the child because it could take a large fraction of a second on a slow disk. To test.
-5. **It runs in the app's own scope,** `app-lordos-lpk-<id>.scope`. The child places itself before exec, which the placement service
+5. **It runs in the app's own scope,** `app-murrayos-lpk-<id>.scope`. The child places itself before exec, which the placement service
    accepts because it is still `lord-server` (`docs/PRIVACY.md:697-704`). Monitor and the firewall see one app, `lpk:<id>`. The scope's
    limits are one core and 512 MB (`docs/PRIVACY.md:199`): whether the UI and the engine fit is **To test**, and raising them for a
    packaged app is a one-line change if not.
@@ -121,7 +121,7 @@ so a client sees `RP_VFRAME`, `RP_AFRAME`, `RP_PTR`, `RP_BTN`, `RP_WHEEL`, `RP_K
 | Who connects | How |
 |---|---|
 | A companion | fd 4, connected by `lord-server` at spawn, id known (`lpk:<id>`) |
-| Any Linux app started by the launcher | `$XDG_RUNTIME_DIR/lordos/share.sock`, 0600. The id comes from the peer's root-owned scope (`appid_of_pid`, `server/src/sec/appid.h`), read through `SO_PEERPIDFD` so a dead pid can't be reused |
+| Any Linux app started by the launcher | `$XDG_RUNTIME_DIR/murrayos/share.sock`, 0600. The id comes from the peer's root-owned scope (`appid_of_pid`, `server/src/sec/appid.h`), read through `SO_PEERPIDFD` so a dead pid can't be reused |
 | Anything else | Refused with `no_identity`: Terminal programs, `systemd-run --user`, processes in no app scope |
 | An isolated `.lpk` with no companion | Not in the first version: it has no way to use a socket. A broker route can come later |
 
@@ -146,7 +146,7 @@ in the manifest, or by a Linux app at its first `SHARE_START`. Existing `screen`
 
 - **The prompt** is system-drawn, in the `system` layer, on first use: `"go-link Desk" wants to share your screen with people you
   accept`, then the same for input. For a `desktop:` id it adds the program's path and "This app isn't verified".
-- **The store is root-owned:** `/var/lib/lordos/share/<uid>.json`. `permisos.json` is protected from isolated apps
+- **The store is root-owned:** `/var/lib/murrayos/share/<uid>.json`. `permisos.json` is protected from isolated apps
   (`docs/PRIVACY.md:360`) but an unsandboxed Linux app of the same user can edit it, and this permission is the one worth stealing.
   A new closed action `share-grant <id> <perm> allow|deny|ask`, marked `A_ANYONE` (`server/src/admin.c:370`), acts on the caller's own
   uid only and validates the id. `lord-server` reads the file; nothing else writes it.
@@ -172,7 +172,7 @@ in the manifest, or by a Linux app at its first `SHARE_START`. Existing `screen`
 - **One holder per session.** A second app gets `busy`. How many people watch through that holder is the holder's business, and they all
   get the same stream. go-link allows one viewer at a time (go-link:`docs/architecture.md:64`).
 - **Size:** the session's, without scaling. `mstream` has none, and a resize starts a new encoder (`server/src/media/mstream.c:255`).
-  go-link's size steps on low bandwidth therefore don't apply on LordOS, and only the bit rate moves. `RP_RESIZE` works only on a session
+  go-link's size steps on low bandwidth therefore don't apply on MurrayOS, and only the bit rate moves. `RP_RESIZE` works only on a session
   with no monitor, within 640×480 to 3840×2400 (`server/src/main.c:640`); the monitor wins, as for 5673.
 - **Rate:** `RP_VIDEO`'s rate, 24 to 240 Hz as in `mstream`, and 300 kbit/s to 20 Mbit/s (`mstream.c:180`). A new rate restarts the encoder
   (`mstream.c:176`), so the client should keep it stable.
@@ -201,15 +201,15 @@ at 96 kbit/s (go-link:`docs/protocol.md:155`). Mono in a stereo-negotiated track
 | No monitor present, session drawn in memory | with a stored grant; first use gives `no_person` | composes at 60 Hz or more (`main.c:1958`). The indicator is in the picture, not seen by anyone at the machine, so only unattended links can get here (D3) |
 | Locked | no, `locked` | `SHARE_END {locked}`, synchronously in `mirror_session` (`mirror.c:515`), before another frame goes. No viewer can unlock: the login screen is another process |
 | Switched to another user | no, `away` | `SHARE_END {away}`. The person who accepted has left |
-| Login screen | never | a separate `lord-server` as `lordos-greeter`, no listener. It can't be shared or driven |
+| Login screen | never | a separate `lord-server` as `murrayos-greeter`, no listener. It can't be shared or driven |
 | Logged out | no | the socket closes |
 
 Protected windows stay black because the API takes the frame after `media_composed` (`main.c:1500`) or the GPU's read-back. With a
 protected window on screen, that means the CPU path (`main.c:655-658`). A share starts, with no chooser, on what
 Settings → Displays → "Screenshots and sharing" says: the main display by default (`docs/DISPLAYS.md:198`). The visitor can then
-pick another one, or all of them, from the viewer's display menu: go-link's `display_select` becomes `SHARE_DISPLAY`, and LordOS
+pick another one, or all of them, from the viewer's display menu: go-link's `display_select` becomes `SHARE_DISPLAY`, and MurrayOS
 answers with `SHARE_DISPLAYS`, which has the last word ([SCREEN-SHARING.md](SCREEN-SHARING.md), "Displays"). The engine sends
-`SHARE_DISPLAY` only to a LordOS that listed its displays, since an older one ends the connection over an unknown type. Switching
+`SHARE_DISPLAY` only to a MurrayOS that listed its displays, since an older one ends the connection over an unknown type. Switching
 between two displays has not been tested: VM 127 has one.
 
 ### 4.7 Input
@@ -261,7 +261,7 @@ runs, whichever door uses it.
 - x264 took **12–13 ms per frame** on VM 116 (**Measured**, 1280–1568 px wide, `docs/REMOTE.md:512`), a ceiling of about 75–80 fps.
 - **The Raspberry Pi 5 has no H.264 hardware encoder:** x264 there too, with no measurement (`docs/REMOTE.md:527-528`).
 - **VA-API is unmeasured** (`docs/REMOTE.md:492`, `:527`).
-- **VP8** cost is unmeasured on LordOS. The bridge's dragging test had the encoder at 26–28 % of a core on VM 122 (**Measured**, H.264,
+- **VP8** cost is unmeasured on MurrayOS. The bridge's dragging test had the encoder at 26–28 % of a core on VM 122 (**Measured**, H.264,
   `docs/REMOTE.md:471`).
 - **"Capture is free" has limits.** On the GPU path each frame is read back, and a fullscreen app is composed instead of scanned out
   (`docs/REMOTE.md:280`). With a protected window, composition moves to the CPU. A session with no monitor starts drawing at all
@@ -290,9 +290,9 @@ So one core and 512 MB are plenty (D8 can stay closed), and the Pi at 1080p is l
 
 ## 7. The app
 
-The app is called **Desk go-link**. It has nothing to do with Remote Desk, LordOS's RDP and VNC client: separate app, separate icon, separate
+The app is called **Desk go-link**. It has nothing to do with Remote Desk, MurrayOS's RDP and VNC client: separate app, separate icon, separate
 code. It's a complete native copy of go-link's window: every view of the Fyne interface (`backend-device/internal/gui`, about 6,500 lines of
-Go) rebuilt in React with `@lordos/sdk`, pixel-faithful to go-link's window on the desktop systems it runs on, in layout, colors, sizes, spacing and texts, drawn natively by LordOS's engine, rather than LordOS's own style: the bar with the 9-digit code,
+Go) rebuilt in React with `@murrayos/sdk`, pixel-faithful to go-link's window on the desktop systems it runs on, in layout, colors, sizes, spacing and texts, drawn natively by MurrayOS's engine, rather than MurrayOS's own style: the bar with the 9-digit code,
 Session selector, Connect and the demo; the tabs; this computer's card with its code, link, copy, new code and status; My devices, Favorites
 and Recent sessions with their thumbnails and views; Settings; the connection request with its scam warning; the session panel, chat,
 calls, files, remote panels, network test and About. Texts come from go-link's catalogs.
@@ -300,7 +300,7 @@ calls, files, remote panels, network test and About. Texts come from go-link's c
 The acceptance is drawn by the app, not the system: it's the visitor's consent, and it belongs to go-link. The system's part is the
 permission and the indicator.
 
-| Function of the Linux version | On LordOS |
+| Function of the Linux version | On MurrayOS |
 |---|---|
 | Code, new code, acceptance, permissions live, session panel, chat | same |
 | Picture, sound, control, clipboard | through the API |
@@ -308,7 +308,7 @@ permission and the indicator.
 | Files | home folder only; what arrives goes to `~/Downloads`, D2 |
 | Sound, chat, voice and video calls | same. Sound through the API; the microphone and camera only during a call, through the system's permissions |
 | Keep the display awake | `SHARE_AWAKE`; `pkg/awake`'s D-Bus services aren't ours, and only while a viewer is accepted |
-| Lock when a session ends | `SHARE_LOCK`, because `loginctl` can't work here: LordOS sessions have no logind seat (`docs/SESSIONS.md:465`, go-link:`internal/services/session_end.go:98`) |
+| Lock when a session ends | `SHARE_LOCK`, because `loginctl` can't work here: MurrayOS sessions have no logind seat (`docs/SESSIONS.md:465`, go-link:`internal/services/session_end.go:98`) |
 | Open at login | not available to this app today, D4 |
 | Icon in the top bar, by the clock | same menu as on the other platforms: the code, Disconnect, Open, Settings, Check for updates (opens the Store), Test my connection, About, Quit; red while a session lasts. The API is `statusItem` with the `status-item` permission ([PACKAGED-APPS.md](PACKAGED-APPS.md)) |
 | Visible as an app | in Applications and the Dock, with go-link's icon |
@@ -318,30 +318,30 @@ permission and the indicator.
 
 ## 8. Changes in go-link, by package
 
-Other platforms are untouched: everything new is under a `lordos` build tag, and existing files change only in their build lines. The
-build is `CGO_ENABLED=0 -tags headless,lordos`. Today's tags make that a small step: `headless` already drops X11 and Fyne
+Other platforms are untouched: everything new is under a `murrayos` build tag, and existing files change only in their build lines. The
+build is `CGO_ENABLED=0 -tags headless,murrayos`. Today's tags make that a small step: `headless` already drops X11 and Fyne
 (go-link:`pkg/capture/capture_linux.go:3`) and picks the stubs (go-link:`pkg/capture/capture_other.go:3`).
 
 | Package | Change |
 |---|---|
 | `pkg/lordshare` (new) | The client of section 4: framing, messages, input and output queues. No go-link types, so it can be tested alone. |
-| `pkg/capture` | `capture_lordos.go` with `Displays` (one) and the `Supported` answers; `capture_other.go` gets `&& !lordos`. The `Frame` type is a raw picture, so frames don't pass here. |
-| `pkg/inject` | `inject_lordos.go`: `Injector` over `lordshare`. Key codes to evdev with the table the Wayland backend already has (go-link:`pkg/inject/wayland_linux.go`). Positions in session pixels. `Trusted` answers from `remote-input`. |
-| `pkg/cursor` | `cursor_lordos.go` from `RP_CURSOR` and `RP_SHAPE`. "Pointer in the picture" isn't possible with encoded frames: the viewer draws it. |
-| `pkg/clipboard` | `clipboard_lordos.go` from `RP_CLIP` and `RP_SETCLIP`. |
+| `pkg/capture` | `capture_murrayos.go` with `Displays` (one) and the `Supported` answers; `capture_other.go` gets `&& !murrayos`. The `Frame` type is a raw picture, so frames don't pass here. |
+| `pkg/inject` | `inject_murrayos.go`: `Injector` over `lordshare`. Key codes to evdev with the table the Wayland backend already has (go-link:`pkg/inject/wayland_linux.go`). Positions in session pixels. `Trusted` answers from `remote-input`. |
+| `pkg/cursor` | `cursor_murrayos.go` from `RP_CURSOR` and `RP_SHAPE`. "Pointer in the picture" isn't possible with encoded frames: the viewer draws it. |
+| `pkg/clipboard` | `clipboard_murrayos.go` from `RP_CLIP` and `RP_SETCLIP`. |
 | `pkg/awake` | Tagged to `SHARE_AWAKE`. |
 | `internal/services` | New `encoded_source.go`, a `MediaSource` for encoded frames, with an optional interface on the sink: `EncodedFrame(codec, key, pts, data)` writes to the viewer's `sampleWriter` (go-link:`internal/services/video.go:208`), and `EncodedAudio` to the Opus track, skipping `VideoFrame`'s encoder per viewer (go-link:`internal/services/stream_service.go:633`). PLI maps to `RP_KEYFRAME`, the bandwidth estimate to `RP_RATE`, and `Hearing` gates `RP_AFRAME`. `pickCodec` (go-link:`internal/services/video.go:166`) gets a variant that never picks High. |
 | `internal/services/consent.go` | A `SocketConsent`: sends the request to the app and waits. The app gone means `ErrUnavailable`, so it fails closed as `NobodyToAsk` does (go-link:`internal/services/consent.go:46`). `LockScreen` gets a hook. |
 | `internal/appsock` (new) | The app's protocol on fd 3: one JSON text per `SOCK_SEQPACKET` message, 64 KB at most, one message type per field of `uiOptions` (go-link:`cmd/desk/ui.go:14`): status, code, consent, permissions, chat, files, settings, links. |
-| `cmd/desk` | `ui_lordos.go`, `runUI` over `appsock`; `ui_headless.go` gets `&& !lordos`. Under `lordos`, the `--test-*` flags aren't compiled, and `setConsent` is always set (go-link:`cmd/desk/main.go:533`). Configuration comes from the app's data folder. |
-| `internal/updater` | Nothing: only the GUI starts it (go-link:`internal/gui/update.go:53`), so a `lordos` build has none. Off by construction. |
-| `build/lordos` (new) | nFPM file, `go-link-desk-lordos`, installs to `/usr/lib/lordos-apps/go-link-desk/`, `Depends: lordos (>= 0.8.8~)`, no maintainer scripts. It doesn't conflict with the Linux package. |
-| `lordos-app/` (new) | The React app, built with a pinned `tools/lpk.mjs` and its `tree` mode. |
-| `frontend` | The `in_use` reason, the `/privacy/lordos` page. |
+| `cmd/desk` | `ui_murrayos.go`, `runUI` over `appsock`; `ui_headless.go` gets `&& !murrayos`. Under `murrayos`, the `--test-*` flags aren't compiled, and `setConsent` is always set (go-link:`cmd/desk/main.go:533`). Configuration comes from the app's data folder. |
+| `internal/updater` | Nothing: only the GUI starts it (go-link:`internal/gui/update.go:53`), so a `murrayos` build has none. Off by construction. |
+| `build/murrayos` (new) | nFPM file, `go-link-desk-murrayos`, installs to `/usr/lib/murrayos-apps/go-link-desk/`, `Depends: murrayos (>= 0.8.8~)`, no maintainer scripts. It doesn't conflict with the Linux package. |
+| `murrayos-app/` (new) | The React app, built with a pinned `tools/lpk.mjs` and its `tree` mode. |
+| `frontend` | The `in_use` reason, the `/privacy/murrayos` page. |
 
 ## 9. Packaging, Store and updates
 
-What exists: `docs/drafts/go-link-desk-catalog-entry.json`, the entry ready to fill, and Store → Remote access, which appears once the catalog has an entry with that section. How it reaches a person: the maintainer builds both `.deb`s with `lordos/`'s recipe and go-link's author key, whose public half LordOS's signed catalog lists as a Verified author; they go up at desk.go-link.org; the entry gets the version, URLs and hashes and moves into `apt/catalog.json`; `apt/build.sh` fetches, checks the hash and control fields and adds them to the pool; the Store offers it. Without the author key in the catalog the app doesn't open: the local builds carry a catalog of their own for that reason, and it must not reach a release.
+What exists: `docs/drafts/go-link-desk-catalog-entry.json`, the entry ready to fill, and Store → Remote access, which appears once the catalog has an entry with that section. How it reaches a person: the maintainer builds both `.deb`s with `murrayos/`'s recipe and go-link's author key, whose public half MurrayOS's signed catalog lists as a Verified author; they go up at desk.go-link.org; the entry gets the version, URLs and hashes and moves into `apt/catalog.json`; `apt/build.sh` fetches, checks the hash and control fields and adds them to the pool; the Store offers it. Without the author key in the catalog the app doesn't open: the local builds carry a catalog of their own for that reason, and it must not reach a release.
 
 1. **Published first at desk.go-link.org:** both `.deb` files with `SHA256SUMS` and its Ed25519 signature by the go-link update key
    (go-link:`docs/security.md:37`). Today releases live on the release host, so this is new hosting. Never re-uploaded: a fix is a new version.
@@ -352,7 +352,7 @@ What exists: `docs/drafts/go-link-desk-catalog-entry.json`, the entry ready to f
    (`docs/UPDATES.md:334-336`). Vendor packages are never modified (`apt/README.md:101`).
 4. **Store:** a new catalog section, `remote`, since it's neither AI nor commercial (`apps/store/ai.js:137`, `apps/store/index.jsx:345`), with
    the go-link name and vendor and a line saying it's a third-party app and how it differs from 5673. Recommended there and nowhere else: no
-   preinstall, no dependency of `lordos`, no first-run nudge. On a system below 0.8.8 the page says to update LordOS first.
+   preinstall, no dependency of `murrayos`, no first-run nudge. On a system below 0.8.8 the page says to update MurrayOS first.
 5. **Updates:** through APT and Store → Updates, as for any catalog app.
 6. **Privacy policy:** its own page at desk.go-link.org, linked from the Store item and from the app's About. It says what signalhub
    and TURN see, what stays on the computer, and that the app has no analytics.
@@ -372,7 +372,7 @@ What exists: `docs/drafts/go-link-desk-catalog-entry.json`, the entry ready to f
 | An app hides or fakes the indicator | Drawn by the shell, `notification` layer, frames only after it shows | A fullscreen surface's own drawing can imitate one; it can't remove the real one. `xdg_popup`s paint above everything (`docs/LAYERS.md`): to test that one can't sit on the badge |
 | Same-uid access to `remote.sock` | Refused since `2825555c` (D6) | Root |
 | Links in `device.json` | Under the app's data folder, 0600, written by the engine (D10) | An unsandboxed app of the same user can add one. D3 weighs this |
-| A forged package | Signature at desk.go-link.org, pinned hash, LordOS archive signature, Verified author check at each load, revocation | The go-link release computer, and the catalog's reviewer |
+| A forged package | Signature at desk.go-link.org, pinned hash, MurrayOS archive signature, Verified author check at each load, revocation | The go-link release computer, and the catalog's reviewer |
 | A locked session seen | Ended in `lord-server`, not by the client | A frame already in a socket or a viewer's decoder |
 | Secrets through the clipboard | Sensitive items and earlier copies never go | What the person copies during the session |
 | A viewer recording | go-link's own rule: a notice for honest viewers (go-link:`docs/security.md:71`) | A dishonest one records anyway |
@@ -393,19 +393,19 @@ The stages run in order except where noted. Percentages are of what each stage's
 | **5. Measurements and review** | Section 6's numbers, review, attack run | 40 % | A real GPU with VA-API, which the lab hasn't got; an attack run like REMOTE.md's; a protected window; go/no-go on claims |
 | **6. Delivery** | Section 9, privacy page, Store text | 15 % | Everything that needs real keys and a release. Built locally: both `.deb`s with throwaway keys, the Store section, the catalog entry as a draft |
 
-**The generic Linux build on LordOS.** Since go-link's commit `6bc650c` (branch `feat/lordos-build`, merged into
-`feat/lordos-app`), that build shares a desktop with only the ScreenCast portal view-only: on LordOS it asks for a screen through
+**The generic Linux build on MurrayOS.** Since go-link's commit `6bc650c` (branch `feat/murrayos-build`, merged into
+`feat/murrayos-app`), that build shares a desktop with only the ScreenCast portal view-only: on MurrayOS it asks for a screen through
 the portal's chooser at every session and gives the visitor no mouse or keyboard, by the portal's design. What follows was true
 before it. go-link Desk's Linux package (`go-link-desk`, `org.go-link.desk.desktop`), not the
-LordOS build this document designs, captures a Wayland session only through the RemoteDesktop portal and the ScreenCast
+MurrayOS build this document designs, captures a Wayland session only through the RemoteDesktop portal and the ScreenCast
 portal together (go-link:`pkg/portal/portal_linux.go`, `Available` reads `RemoteDesktop.AvailableDeviceTypes` and
-`ScreenCast.AvailableSourceTypes`), and never tries X11 there (go-link:`pkg/capture/capture_linux.go`, `Problem`). LordOS
+`ScreenCast.AvailableSourceTypes`), and never tries X11 there (go-link:`pkg/capture/capture_linux.go`, `Problem`). MurrayOS
 serves ScreenCast (since 0.8.8.8) but not RemoteDesktop ([WAYLAND.md](WAYLAND.md)), so that build reports
 `wayland_session` and streams go-link's own test card (go-link:`internal/services/screen_source.go`, the fallback
-`TestCardSource`), the PM5544 card with the clock and the FPS box. It looks the same as `lordos-testbench`'s card because
-that one was ported from go-link's (`server/src/testbench/card.c`); the testbench is not involved. The LordOS build, through
-the screen-sharing API, is the way to share a LordOS session with go-link. Read; the portal check was run on VM 127, go-link
-itself was not, since it isn't in LordOS's Store catalog.
+`TestCardSource`), the PM5544 card with the clock and the FPS box. It looks the same as `murrayos-testbench`'s card because
+that one was ported from go-link's (`server/src/testbench/card.c`); the testbench is not involved. The MurrayOS build, through
+the screen-sharing API, is the way to share a MurrayOS session with go-link. Read; the portal check was run on VM 127, go-link
+itself was not, since it isn't in MurrayOS's Store catalog.
 
 ## 12. What has been tested
 
@@ -417,8 +417,8 @@ itself was not, since it isn't in LordOS's Store catalog.
 - `server/tests/live_helper.py`, on VM 116 and the Pi: real decoding in the real sandbox, H.264 and VP8, damage, bad lengths, 40 damaged streams with no crash. `companion_e2e.sh` 132 passed, `share_e2e.sh` 55 passed, on VM 116. `share-test`, `pkgapp-test`, `remote-sec-test` and the broker's tests passed; the full `make test` stopped at the time limit in `engine-test`, a long test this work doesn't touch, so it isn't a full pass.
 - `.deb`: install, `dpkg -r` leaving nothing, install again, VM 125.
 
-**Tested on 2026-11-12, VM 127** (an installed LordOS with this branch's `lord-server`, one display, a US layout), go-link's
-`feat/lordos-app` at `6768e20` as `go-link-desk-lordos_1.8.1~test8_amd64.deb`, signed with throwaway keys, the author listed in a
+**Tested on 2026-11-12, VM 127** (an installed MurrayOS with this branch's `lord-server`, one display, a US layout), go-link's
+`feat/murrayos-app` at `6768e20` as `go-link-desk-murrayos_1.8.1~test8_amd64.deb`, signed with throwaway keys, the author listed in a
 catalog signed by a throwaway official key that only that test `lord-server` trusts. The visitor was headless Chromium on the
 development machine at desk.go-link.org (website 1.8.0), through the public signaling server; ICE chose a direct path on the LAN.
 The app opened from Applications with its `network` and `status-item` prompts; the first visitor got go-link's request, then the
@@ -432,7 +432,7 @@ Stop on the indicator ended it, and the website said the person ended the sessio
 
 **Needs the maintainer:** the 5673 refusal with a real bridge sign-in; the pixel comparison on their Mac; signing with real keys; publishing; the website's `in_use` text.
 
-**Read, and relied on:** everything cited above, as of commit `a621d38e` of LordOS and `1203f15` of go-link Desk.
+**Read, and relied on:** everything cited above, as of commit `a621d38e` of MurrayOS and `1203f15` of go-link Desk.
 
 ## 13. Open decisions
 

@@ -9,15 +9,15 @@
 //
 // Quick settings and menus are Classic's own components with this theme's tokens; the start menu is its own. The style pack
 // below gives the icons, white pointers with a black outline, a sound scheme of plain notes and an installed font
-// (DejaVu Sans, of fonts-dejavu-core, which LordOS recommends): each part can be turned off in Settings → Appearance.
+// (DejaVu Sans, of fonts-dejavu-core, which MurrayOS recommends): each part can be turned off in Settings → Appearance.
 import {
   startShell, settings, View, Image, Layer, addListener, ThemeProvider, useTrackedSettings, useWindows, useStore, configureWindows, getApp, wm, t as tr,
   DesktopWidgets, PowerDialog, findWallpaper, wallpaperIdFor, wallpaperSrc, setBannerPlacement, useShortcuts, AppSwitcher, openSwitcher, switcherKeys,
   switcherGrabs, switcherHold, toggleShowDesktop, spotlight, launchApp, screen, screenDisplays, mainDisplay, hasBar, menuBarEveryDisplay, barDisplays,
   pointerDisplay, titleBarPx, registerStylePack, registerAppSkins, useThemeFont, LevelHud,
   windowFrameKey,
-} from '@lordos/sdk';
-import { apps } from '@lordos/apps';
+} from '@murrayos/sdk';
+import { apps } from '@murrayos/apps';
 import { memo, useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import { makeTheme, sky } from './tokens.js';
 import { Window, TITLE_H, MENU_H, EDGE } from './components/Window.jsx';

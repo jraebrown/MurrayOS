@@ -1,4 +1,4 @@
-/* testbench_globals_test.c — lordos-testbench's registry comparison (src/testbench/globtable.c) against the table
+/* testbench_globals_test.c — murrayos-testbench's registry comparison (src/testbench/globtable.c) against the table
  * generated from docs/wayland-protocols.json: every state, wl_output advertised twice, extras counted once, and
  * hostile interface names that must not break the JSON. */
 #ifndef _GNU_SOURCE
@@ -19,7 +19,7 @@ static int find_row(const char *iface) {
 }
 
 /* every expected global at its version, as lord-server advertises them to an ordinary client */
-static int lordos_like(Global *g, int max, int with_restricted) {
+static int murrayos_like(Global *g, int max, int with_restricted) {
     int n = 0;
     for (int i = 0; i < gt_expected_count() && n < max; i++) {
         const TbExpect *e = gt_expected(i);
@@ -61,19 +61,19 @@ int main(void) {
     CHECK(wm >= 0 && !gt_expected(wm)->offered[0], "xdg_wm_base is everyone's");
 
     /* lord-server without a headset, seen by an ordinary client: no missing global, the restricted ones "not here" */
-    int n = lordos_like(g, 128, 0);
+    int n = murrayos_like(g, 128, 0);
     gt_compare(g, n, rows, &s);
     CHECK(s.missing == 0 && s.older == 0 && s.newer == 0 && s.extra == 0, "ordinary client: missing %d older %d newer %d extra %d", s.missing, s.older, s.newer, s.extra);
     CHECK(s.offered + s.not_here == N && s.not_here >= 2, "ordinary client: offered %d not here %d", s.offered, s.not_here);
     CHECK(rows[xw].state == GT_NOT_HERE && rows[xw].advertised == 0, "xwayland_shell_v1 state %s", gt_state_name(rows[xw].state));
     /* everything (the conformance setup: a headset plugged in, Xwayland's connection): all offered */
-    n = lordos_like(g, 128, 1);
+    n = murrayos_like(g, 128, 1);
     gt_compare(g, n, NULL, &s);
     CHECK(s.offered == N && s.not_here == 0, "all: offered %d of %d", s.offered, N);
 
     /* xdg_wm_base one version lower, wl_seat one higher, wl_compositor gone, wl_output twice (two displays), two extras
      * (one advertised twice) */
-    n = lordos_like(g, 120, 1);
+    n = murrayos_like(g, 120, 1);
     int c = -1, seat = -1, out = -1;
     for (int i = 0; i < n; i++) {
         if (!strcmp(g[i].iface, "xdg_wm_base")) g[i].version--;

@@ -7,8 +7,8 @@
 // the others; the Window menu (sdk/windowmenu.js) has the same item; a dialog of an always-on-top window stays over it;
 // a window that skips the pager is not drawn in the Overview. Prints "ok <name>" or "FAIL <name> <detail>".
 const React = (await import('react')).default;
-const rt = await import('@lordos/runtime');
-const sdk = await import('@lordos/sdk');
+const rt = await import('@murrayos/runtime');
+const sdk = await import('@murrayos/sdk');
 const theme = globalThis.__themeUnderTest;
 if (theme === 'default') await import('../../themes/default/index.jsx');
 else if (theme === 'classic') await import('../../themes/classic/index.jsx');
@@ -33,7 +33,7 @@ const cmp = (a, b) => { for (let i = 0; i < Math.min(a.length, b.length); i++) i
 const drawn = (ids) => ids.filter((id) => sdk.wm.frameNode(id) && attached(sdk.wm.frameNode(id)))
   .map((id) => [id, path(sdk.wm.frameNode(id))]).sort((x, y) => cmp(x[1], y[1])).map(([id]) => id);
 
-const D = { id: 1, name: 'LordOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
+const D = { id: 1, name: 'MurrayOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
 lord.screen.displays = [D]; lord.screen.width = 1920; lord.screen.height = 1080; globalThis.__lordScreen();
 sdk.settings.set({ welcomeShown: true });
 rt.render(React.createElement(() => globalThis.__shellElement));

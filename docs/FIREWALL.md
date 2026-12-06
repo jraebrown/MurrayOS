@@ -11,7 +11,7 @@ access" permission on Android and other systems. It is built in steps:
 | 4 | Settings: "Trusted apps" and "Restricted apps" | **done**: lists and mode (silent / off; deny since 0.8.5) |
 | 4b | Settings: network rules by app (domains, addresses, networks) | **done** (VM 122), see [Rules by app](#rules-by-app-settings-and-monitor) |
 | 5 | "Ask" mode | planned (see "The ask mode") |
-| 0.8.5 | Blocklists, the deny mode, LordOS's components and the system services as their own apps | **done** (VM 118), see [Blocklists](#blocklists-085), [components](#lordos-components-in-their-own-scopes-085) |
+| 0.8.5 | Blocklists, the deny mode, MurrayOS's components and the system services as their own apps | **done** (VM 118), see [Blocklists](#blocklists-085), [components](#murrayos-components-in-their-own-scopes-085) |
 
 Step 1 is C code only, with no daemon and without touching the kernel or the network (step 2,
 below, is the service that enforces it):
@@ -65,18 +65,18 @@ Destination details:
 
 `fw_app_canon` accepts:
 
-- `lordos` (lord-server and its built-in apps);
-- `desktop:<id>` (Linux apps with a `.desktop`). These ids belong to LordOS's own helpers: `desktop:lordos-rclone` (rclone for remote folders, with `ssh-keyscan` and `openssl`), `desktop:lordos-cloud` (Cloud's `rclone rcd` and `rclone authorize`, 0.8.8.5, docs/CLOUD.md), `desktop:lordos-rdesk` (the RDP and VNC apps), any `desktop:lordos-vm…` (Machines: `app-lordos-lordos-vm-<machine>.scope` for a machine's QEMU and passt) and any `desktop:lordos-web…` (0.8.8.8: `desktop:lordos-web-<app>` for each web app's `lord-web` and its WebKit processes, `desktop:lordos-webprobe` for the Store's probe). The `lpk-` prefix is reserved too, because `app-lordos-lpk-<x>.scope` reads as the package `lpk:<x>`. The launcher refuses a `.desktop` with any of these ids (`app_scope_reserved` in `sec/cgroup.h`), so none can inherit their rules;
+- `murrayos` (lord-server and its built-in apps);
+- `desktop:<id>` (Linux apps with a `.desktop`). These ids belong to MurrayOS's own helpers: `desktop:murrayos-rclone` (rclone for remote folders, with `ssh-keyscan` and `openssl`), `desktop:murrayos-cloud` (Cloud's `rclone rcd` and `rclone authorize`, 0.8.8.5, docs/CLOUD.md), `desktop:murrayos-rdesk` (the RDP and VNC apps), any `desktop:murrayos-vm…` (Machines: `app-murrayos-murrayos-vm-<machine>.scope` for a machine's QEMU and passt) and any `desktop:murrayos-web…` (0.8.8.8: `desktop:murrayos-web-<app>` for each web app's `lord-web` and its WebKit processes, `desktop:murrayos-webprobe` for the Store's probe). The `lpk-` prefix is reserved too, because `app-murrayos-lpk-<x>.scope` reads as the package `lpk:<x>`. The launcher refuses a `.desktop` with any of these ids (`app_scope_reserved` in `sec/cgroup.h`), so none can inherit their rules;
 - `lpk:<id>` (`.lpk` apps);
 - the absolute path of the executable (what the Monitor uses when it can't find a `.desktop`).
 
-cgroup scopes are translated automatically: `app-lordos-lpk-<id>.scope` → `lpk:<id>` and
-`app-lordos-<id>.scope` → `desktop:<id>` (see `server/src/sec/cgroup.h`). This way the kernel hook,
+cgroup scopes are translated automatically: `app-murrayos-lpk-<id>.scope` → `lpk:<id>` and
+`app-murrayos-<id>.scope` → `desktop:<id>` (see `server/src/sec/cgroup.h`). This way the kernel hook,
 which sees the scope, and the Monitor, which sees the `.desktop`, talk about the same app.
 
-**Web apps (0.8.8.8).** Each web app has one row and one rule set, `desktop:lordos-web-<app>`, shared by all
+**Web apps (0.8.8.8).** Each web app has one row and one rule set, `desktop:murrayos-web-<app>`, shared by all
 its profiles: every profile's `lord-web` and the WebKit processes it starts live in the same scope
-(`app-lordos-lordos-web-<app>.scope`). One row per profile would need a different firewall id, so it stays per
+(`app-murrayos-murrayos-web-<app>.scope`). One row per profile would need a different firewall id, so it stays per
 app. See [WEBAPPS.md](WEBAPPS.md), "Isolation".
 
 A valid id:
@@ -94,7 +94,7 @@ A valid id:
   others are enforced where the resource is handed out (see
   [Non-network restrictions](#non-network-restrictions)).
 
-  | Restriction | In the JSON | .lpk apps and Passwords (`lpk:<id>`) | Built-in apps (`lordos`) | Linux apps (`desktop:<id>`) |
+  | Restriction | In the JSON | .lpk apps and Passwords (`lpk:<id>`) | Built-in apps (`murrayos`) | Linux apps (`desktop:<id>`) |
   |---|---|---|---|---|
   | no internet | `no-internet` | `lord-netperm` | `lord-netperm` | `lord-netperm` |
   | no LAN | `no-lan` | same (also `127.0.0.1` and `::1`) | same | same |
@@ -137,19 +137,19 @@ reloading anything. What each kind of app goes through:
     `BOP_VAULT_FIDO` (the USB security key of Passwords) are refused;
   - `BOP_DEVICE` does not light the indicator for a restricted device;
   - a prompt the user allows, or a file the user picks, after the app was restricted is refused too.
-- **Built-in apps inside `lord-server` (firewall id `lordos`).** They share one JS context with
+- **Built-in apps inside `lord-server` (firewall id `murrayos`).** They share one JS context with
   the desktop shell, so the checks are at the native boundary that knows what is asked for:
   `js_media.c` `permitted()` refuses camera, microphone and screen capture and recording with
   `fw.restricted.*`, before the permission. `sdk/notify.js` drops notifications from built-in and
   isolated apps (`lord.fw.blocks()`); Settings' own system warnings (battery) are exempt. The
-  `LordOS` row in Settings does not offer files, USB, clipboard or Bluetooth: that row is the
+  `MurrayOS` row in Settings does not offer files, USB, clipboard or Bluetooth: that row is the
   desktop itself (Files, copy and paste, Disks, Settings → Bluetooth), and the screen says so in
   one line. Restrict individual apps instead.
 - **Linux apps (`desktop:<id>`).** They are not sandboxed by default and reach devices, sockets
   and the sound server directly, so each restriction is enforced at a point the app can't go
   around: the kernel (`lord-netperm`), the launcher (`no-files`), our notification server and our
   connection to PipeWire. See [Linux apps](#linux-apps). Terminal programs run in `lord-server`'s
-  cgroup and count as `lordos` (network rules only); a program started some other way, outside
+  cgroup and count as `murrayos` (network rules only); a program started some other way, outside
   the launcher, is in no app scope and gets no per-app restriction.
 
 **Live revocation.** Adding a restriction to a running app (`restrict_changed()`, called by
@@ -167,7 +167,7 @@ revocation of camera and microphone and the built-in apps' hook.
 ### Linux apps
 
 A Linux app started from the launcher (`lord.apps.launch`, `launchWith`) runs in its own
-root-owned scope, `app-lordos-<id>.scope`, which gives it the firewall id `desktop:<id>`. Every
+root-owned scope, `app-murrayos-<id>.scope`, which gives it the firewall id `desktop:<id>`. Every
 restriction below is checked against that scope, or against the PID's cgroup, never against a name
 the app gives itself.
 
@@ -178,7 +178,7 @@ the app gives itself.
 | | PipeWire guard (`sec/pwguard.c`) | `Video/Source` nodes hidden from the app, its `Stream/Input/Video` streams destroyed | within 1 s | unit test only (no PipeWire camera node on the test VM) |
 | no USB | `lord-netperm`, `cgroup/dev` | `/dev/bus/usb/*` (189), `/dev/hidraw*` (dynamic, from `/proc/devices`), `/dev/ttyACM*` (166), `/dev/ttyUSB*` (188) | at once (next `open`) | `devices.sh` |
 | no Bluetooth | `lord-netperm`, `cgroup/lsm_socket_create` | `socket(AF_BLUETOOTH, …)` → `EPERM` | at once (new sockets) | `tests/fwlinux/bluetooth.sh` |
-| no screen capture | by design, the ScreenCast portal (`ui/portal.c`), the PipeWire guard (`sec/pwguard.c`) and `lord-netperm` | the compositor offers no capture protocol, Xwayland (0.8.3) sees only X windows and a restricted app gets no X display; LordOS's own ScreenCast portal (0.8.8.8) refuses the app before any question, and the PipeWire guard hides shared-screen nodes (`Video/Source`, `media.role` Screen) from it; `/dev/fb*` (29) is denied | always | `tests/fwlinux/screen.sh`, `build/pwguard-test`, `tests/screencast_model_test.mjs` |
+| no screen capture | by design, the ScreenCast portal (`ui/portal.c`), the PipeWire guard (`sec/pwguard.c`) and `lord-netperm` | the compositor offers no capture protocol, Xwayland (0.8.3) sees only X windows and a restricted app gets no X display; MurrayOS's own ScreenCast portal (0.8.8.8) refuses the app before any question, and the PipeWire guard hides shared-screen nodes (`Video/Source`, `media.role` Screen) from it; `/dev/fb*` (29) is denied | always | `tests/fwlinux/screen.sh`, `build/pwguard-test`, `tests/screencast_model_test.mjs` |
 | no microphone | PipeWire guard | capture nodes (`Audio/Source*`, `Audio/Duplex`) and their ports hidden, the app's `Stream/Input/Audio` streams destroyed, including a recording already running | within 1 s | `tests/fwlinux/mic.sh` (`pw-record`, `parecord`, `arecord`) |
 | | `lord-netperm`, `cgroup/dev` | ALSA capture PCM nodes (`/dev/snd/pcmC*D*c`, from `/sys/class/sound`): recording from the card without PipeWire | at once (next `open`) | `mic.sh` |
 | no access to your files | the launcher (`apps.c`, `sec/sandbox.c`) | its own user, mount and PID namespace and Landlock (below) | at the next launch | `tests/fwlinux/files.sh` (a probe app, malicious `.desktop` files, `gtk4-print-editor`) |
@@ -190,7 +190,7 @@ says that everything else applies at once, and has one help line per restriction
 
 **Devices (`cgroup/dev`).** In cgroup v2 the device controller *is* a `BPF_PROG_TYPE_CGROUP_DEVICE`
 program; with none attached, everything is allowed. `lord-netperm` attaches one (with a
-`bpf_link`, multi-attach) to `lordos.service` and to each session's `user@<uid>.service`. It looks
+`bpf_link`, multi-attach) to `murrayos.service` and to each session's `user@<uid>.service`. It looks
 the app up exactly like the network programs (its scope's ancestor id, or the `user@` union), runs
 on `open()` and `mknod()` of a device node, and returns 0 only for the device classes the app is
 restricted from (`np_dev_restriction()` in `np_shared.h`, plus, for "no microphone", the ALSA
@@ -203,7 +203,7 @@ server: the user controls that manager (units, drop-ins, environment, PipeWire's
 no such check is unforgeable. Instead a restricted app can't get there: see "Its own view"
 below. Everything else returns 1. Programs systemd attaches higher up (`DeviceAllow=`) still
 apply: the kernel allows only what all of them allow. A denial is logged by `lord-netperm` once per
-5 s, not counted with the connections. `lord-server`'s own scope (`lordos`) never gets device
+5 s, not counted with the connections. `lord-server`'s own scope (`murrayos`) never gets device
 restrictions in the kernel: it opens the camera, the FIDO key and the sound for the apps after
 their own permission and restriction checks.
 
@@ -218,12 +218,12 @@ the `bpf` LSM active, as in Debian 13) on the `socket_create` hook. Its attach p
 of `bpf_lsm_socket_create`, which `lord-netperm` reads from `/sys/kernel/btf/vmlinux` with its own
 small reader (`bpfs_btf_func_id`). The kernel only loads LSM programs that declare a
 GPL-compatible license: this one declares "Dual MIT/GPL" (our code is MIT, which may also be
-distributed under the GPL); the others keep "LordOS". If the kernel refuses the device or the
+distributed under the GPL); the others keep "MurrayOS". If the kernel refuses the device or the
 Bluetooth program, the network ones still work and the status says `"devices":false` or
 `"bluetooth":false`.
 
-On the Raspberry Pi 5 this needs the LordOS kernel from 0.8.1 on (`6.18.57-2+lordos`, built with
-`CONFIG_BPF_LSM` and BTF; see `RASPBERRY.md`, "The LordOS kernel"). 0.8.0's Pi kernel had neither,
+On the Raspberry Pi 5 this needs the MurrayOS kernel from 0.8.1 on (`6.18.57-2+murrayos`, built with
+`CONFIG_BPF_LSM` and BTF; see `RASPBERRY.md`, "The MurrayOS kernel"). 0.8.0's Pi kernel had neither,
 so there `lord-netperm` reported `"bluetooth":false` and "No Bluetooth" wasn't enforced. Tested on
 a Pi 5 (2026-10-18): `lord-netperm: 9 BPF programs loaded (devices: yes, Bluetooth sockets: yes)`,
 `npverify-test` 37/37, and the steps of `tests/fwlinux/bluetooth.sh` (as root, for the board's
@@ -239,13 +239,13 @@ system bus either (see below).
 **Screen capture.** No Linux app can copy the screen on its own, restricted or not: the compositor
 (`wl/wl.c`) offers no screencopy, image-capture or dmabuf-export protocol, and no
 `xdg-desktop-portal` screen-cast backend is installed. Since 0.8.8.8 an app may *ask* for a screen or a
-window through LordOS's own ScreenCast portal (`ui/portal.c`, `WAYLAND.md` "Sharing a screen or a
-window"): only what the person picks in LordOS's chooser is shared, and only while the indicator shows it.
+window through MurrayOS's own ScreenCast portal (`ui/portal.c`, `WAYLAND.md` "Sharing a screen or a
+window"): only what the person picks in MurrayOS's chooser is shared, and only while the indicator shows it.
 An app with `no-screen` is answered "refused" before any question, and the PipeWire guard
 (`sec/pwguard.c`) hides every shared screen's node (a `Video/Source` with `media.role` Screen) from it,
 so it can't read another app's share either. Since 0.8.3
 X11 apps run through Xwayland, which is a Wayland client like any other: an X app can read other X
-apps' windows on the shared X display, but never a Wayland or LordOS window (rootless, no root
+apps' windows on the shared X display, but never a Wayland or MurrayOS window (rootless, no root
 picture), and a restricted app gets no X display at all (`PRIVACY.md`, "X11 apps"). `screen.sh`
 checks the compositor's globals (`build/wl-globals` lists them as a client sees them), the portal
 and PipeWire on the running system, and `no-screen` also denies `/dev/fb*`. (Its "no X server
@@ -275,8 +275,8 @@ the apps could change. Who a client is:
   fds), and must live in our PID namespace (a process in another one, such as a `no-files` app,
   reports its inner PID, so a claim of its outer PID is someone else's);
 - `pipewire-pulse`'s own connection carries the streams of modules a pulse client loaded; while a
-  restricted app runs its capture streams are closed. Module loading itself is off in LordOS
-  (`/etc/pipewire/pipewire-pulse.conf.d/lordos-no-modules.conf`: a loopback from the
+  restricted app runs its capture streams are closed. Module loading itself is off in MurrayOS
+  (`/etc/pipewire/pipewire-pulse.conf.d/murrayos-no-modules.conf`: a loopback from the
   microphone, a tunnel to any host or a pipe at any path would run outside the app's scope);
 - a client of a process under `user@<uid>` (escaped with `systemd-run --user`, or D-Bus
   activated) is treated as restricted while a restricted app runs, except PipeWire, WirePlumber and
@@ -312,8 +312,8 @@ the apps could change. Who a client is:
   `firewall.json` itself. Such a change takes effect outside the restriction later (the next
   login, a reload). Only `no-files` keeps an app from them.
 - A Linux app restricted without `no-files` runs as the user, so it could take over another of the
-  user's processes (lord-server, PipeWire, another app) with `ptrace` and act through it. LordOS
-  sets `kernel.yama.ptrace_scope = 1` (`/usr/lib/sysctl.d/50-lordos-ptrace.conf`): only a
+  user's processes (lord-server, PipeWire, another app) with `ptrace` and act through it. MurrayOS
+  sets `kernel.yama.ptrace_scope = 1` (`/usr/lib/sysctl.d/50-murrayos-ptrace.conf`): only a
   process's own descendants can be traced.
 - A pulse socket of its own for each restricted app (`pipewire-pulse` listening on a per-app
   address bound into the app's view) would remove the need to trust `application.process.id` at
@@ -340,7 +340,7 @@ says so). Two layers:
    themselves), mount namespace and PID namespace, unprivileged. The home folder is an empty
    tmpfs with only the allowed folders bound into it; `$XDG_RUNTIME_DIR` is an empty tmpfs with
    only the Wayland socket, `pipewire-0` and `pulse/native` bound into it (no session bus, no
-   `systemd/private`, no `pipewire-0-manager`, no agents, no LordOS sockets); `/tmp` and
+   `systemd/private`, no `pipewire-0-manager`, no agents, no MurrayOS sockets); `/tmp` and
    `/var/tmp` are private; `/proc` is a new procfs of the new PID namespace, so
    `/proc/<pid>/root` of the session's processes isn't reachable. PID 1 of the namespace is a
    small reaper (our code); the app is its child. This layer exists because Landlock in kernel
@@ -360,7 +360,7 @@ Its own folders come **only from its canonical desktop id**: `~/.config/<id>`, `
 whose data folder isn't named after them (`firefox-esr` → `~/.mozilla`). Never from `Exec`,
 `StartupWMClass` or `Name`, which a `.desktop` file can set to anything, and never a home-level
 folder. An id that names someone else's folder (`autostart`, `applications`, `systemd`,
-`lordos*`, `ssh`, `gnupg`, `git`, shells' and editors' config folders...) gets none, and a grant
+`murrayos*`, `ssh`, `gnupg`, `git`, shells' and editors' config folders...) gets none, and a grant
 never lands on a folder in `fsops_protected()` or on a shell startup file. The file passed by
 "Open with" is bound read-write (read only if it is one of the protected ones). Everything else in
 the home folder doesn't exist for the app, and `/media`, `/run/media` and other users' homes are
@@ -476,11 +476,11 @@ In the test, with 50,000 rules from 500 apps, a decision with one name and one I
 
 ### File
 
-There is one per user: `~/.config/lordos/firewall.json`. It is compact JSON read by the strict
+There is one per user: `~/.config/murrayos/firewall.json`. It is compact JSON read by the strict
 reader in `server/src/sec/json.c`. For example:
 
 ```json
-{"v":1,"mode":"ask","trusted":["lordos"],"restricted":{"lpk:juego":["no-internet","no-camera"]},
+{"v":1,"mode":"ask","trusted":["murrayos"],"restricted":{"lpk:juego":["no-internet","no-camera"]},
  "rules":[{"app":"desktop:org.chromium.Chromium","dir":"out","dst":"*.doubleclick.net","action":"deny","when":1760000000},
           {"app":"lpk:juego","dir":"in","dst":"lan","port":"27015","proto":"udp","action":"allow","when":0}]}
 ```
@@ -504,7 +504,7 @@ reader in `server/src/sec/json.c`. For example:
   doesn't exist, `fw_load` returns 1 and the store stays as it was.
 
 The path is on the `lord.fs` deny list (`server/src/fsops.c`, like `settings.json` and
-`permisos.json`, see `AGENTS.md`): a LordOS app can't write its own rules. A Linux app runs as the
+`permisos.json`, see `AGENTS.md`): a MurrayOS app can't write its own rules. A Linux app runs as the
 user and could edit the file, just like `permisos.json`; `.lpk` apps can't, because of Landlock.
 
 ### Names for an address (dnsmap)
@@ -539,7 +539,7 @@ received, without asking anyone anything: no reverse DNS, no services.
   - a name that isn't a host name (spaces, odd bytes) invalidates the record, not the packet.
 
 **Rule for step 2:** `dnsmap_learn` is only fed responses that the system resolver received
-(`systemd-resolved` or LordOS's own), never packets the app received on its own sockets.
+(`systemd-resolved` or MurrayOS's own), never packets the app received on its own sockets.
 Otherwise, an app with its own DNS server could claim that `permitido.com` is any IP and escape a
 "allow only permitido.com" rule.
 
@@ -594,7 +594,7 @@ tests/netperm_bench.c, netperm_measure.sh   measurements
 ### The service
 
 `lord-netperm` is a separate root process, with its own systemd unit (`lord-netperm.service`,
-`Restart=always`, before `lordos.service`). It isn't part of `lord-netd` or `lord-sessiond`.
+`Restart=always`, before `murrayos.service`). It isn't part of `lord-netd` or `lord-sessiond`.
 
 - **No arguments, no execution.** It doesn't launch programs. With arguments, it doesn't start.
 - **No network of its own.** It creates no AF_INET or AF_INET6 sockets. The unit enforces this with
@@ -607,23 +607,23 @@ tests/netperm_bench.c, netperm_measure.sh   measurements
   everything the loader can't resolve: non-inlined functions, global data and relocations that
   aren't maps. No ELF file is read at run time. Neither libbpf nor bcc is used. Without clang
   (`BPF=0`) it still builds, and the service reports "BPF not available" and does nothing.
-- **Where it attaches.** To the cgroup of `lordos.service`, with `bpf_link`, which contains the
+- **Where it attaches.** To the cgroup of `murrayos.service`, with `bpf_link`, which contains the
   subtree of every session. A single attachment covers all users: each scope has its own id.
-  - systemd deletes and recreates that cgroup every time `lordos.service` restarts. That's why the
+  - systemd deletes and recreates that cgroup every time `murrayos.service` restarts. That's why the
     service watches it with inotify on `system.slice` and once per second, and re-attaches if the
     id changed.
   - If the service stops, the links are closed and everything is allowed. The desktop doesn't
     depend on it.
   - **Also on `user@<uid>.service`** (closing the `systemd-run --user` escape, see
     [Escape via `systemd-run --user`](#escape-via-systemd-run---user-the-user-union)): the same
-    programs are attached a second time, with a `bpf_link` per session, to each LordOS session
+    programs are attached a second time, with a `bpf_link` per session, to each MurrayOS session
     user's `user@<uid>.service` cgroup. Re-attached the same way when that cgroup changes (the user
     manager restarting) or disappears.
-- **The apps.** It reads the session folders (`lordos-session-<uid>`) with inotify, plus a rescan
+- **The apps.** It reads the session folders (`murrayos-session-<uid>`) with inotify, plus a rescan
   every 5 s:
-  - `server` is `lordos`;
-  - `app-lordos-<id>.scope` is `desktop:<id>`;
-  - `app-lordos-lpk-<id>.scope` is `lpk:<id>`.
+  - `server` is `murrayos`;
+  - `app-murrayos-<id>.scope` is `desktop:<id>`;
+  - `app-murrayos-lpk-<id>.scope` is `lpk:<id>`.
 
   The cgroup id comes from `name_to_handle_at`, which is the same thing the kernel sees.
 
@@ -657,11 +657,11 @@ scope, but an unsandboxed Linux app can still ask its own systemd **user manager
 `systemd-run --user --scope <cmd>` (a scope) or `systemd-run --user <cmd>` (a transient service).
 The user manager has PID 1 do the move (`AttachProcessesToUnit`), which only checks the UID, not
 the source cgroup, so the process lands in `user@<uid>.service/app.slice/…` — outside
-`lordos.service`, where the programs above are not attached. A "no internet" app could reach the
+`murrayos.service`, where the programs above are not attached. A "no internet" app could reach the
 internet from there.
 
 **Chosen fix (option a): attach to `user@<uid>.service` + a per-user restriction union.** For each
-LordOS session user, `lord-netperm` attaches the same cgroup programs a second time to that user's
+MurrayOS session user, `lord-netperm` attaches the same cgroup programs a second time to that user's
 `user@<uid>.service`. There the process is not in any app scope, so `find_app` (`np.bpf.c`) falls
 back to `np_union`, keyed by the `user@<uid>` cgroup id (the ancestor at `cfg->user_level`). Its
 value is the **strictest union** of the restrictions (the `NP_R_*` bits ORed) of all of that user's
@@ -684,7 +684,7 @@ Why this and not the alternatives:
 - The union is **restriction-only**: it never grants access, so an escaped process is always at
   least as restricted as its own policy. The cost is that it is coarse — while a restricted app is
   running, every process under that user's `user@` is held to the union. That is acceptable because
-  LordOS's own apps live under `lordos.service` (unaffected), and it activates only while a
+  MurrayOS's own apps live under `murrayos.service` (unaffected), and it activates only while a
   restricted app runs. A precise per-process identity (option c) is a possible future refinement if
   the loader gains tracing support.
 
@@ -736,7 +736,7 @@ connection took its bytes with it: a browser playing a video showed a few KB. No
   thousand calls per second, not one per wire packet); the remote address comes from the IP header
   (source going in, destination going out) into the `np_flows` LRU;
 - loopback (`ifindex` 1) isn't counted, so the totals compare with the interfaces' counters;
-- they are attached only to `lordos.service`, not to `user@<uid>.service` (`np_attach_user`), and
+- they are attached only to `murrayos.service`, not to `user@<uid>.service` (`np_attach_user`), and
   are optional: a kernel that refuses them leaves the firewall working and the Monitor falls back
   to `tcp_info` (`STATUS` says `"bytes": false`).
 
@@ -794,8 +794,8 @@ second, so the row shows the block within a second.
 
 **Kernels:** `SOCK_DESTROY` needs `CONFIG_INET_DIAG_DESTROY` (TCP) and `CONFIG_INET_UDP_DIAG` (UDP).
 Debian 13's kernel (6.12) has both. The Raspberry Pi kernel of the 0.8.2 and 0.8.3 images
-(`6.18.57-2+lordos`) doesn't; the LordOS Pi kernel has them since `6.18.57-3+lordos`
-(`6.18.57-lordos.3-rpi-2712`, 0.8.4; `RASPBERRY.md`, "The LordOS kernel"). With an older kernel the
+(`6.18.57-2+murrayos`) doesn't; the MurrayOS Pi kernel has them since `6.18.57-3+murrayos`
+(`6.18.57-murrayos.3-rpi-2712`, 0.8.4; `RASPBERRY.md`, "The MurrayOS kernel"). With an older kernel the
 drop still applies and the journal says once that the app will see a stall (TCP retransmits until
 it gives up) instead of a reset. All 11 programs pass the verifier on 6.12 (VM 118) and on the Pi's
 6.18.57 (`npverify-test`, built and run in a temporary folder, removed afterwards).
@@ -897,7 +897,7 @@ Only from responses the system resolver gave (`npdns.c`):
      app got from elsewhere isn't in the trie and is denied.
    - If a lying server slips in a record that doesn't follow from the question (`evil.example` → an
      A of another name), `dnsmap` ignores it. There is a test.
-2. **Without resolved:** `NETWORK.md` says LordOS writes `/etc/resolv.conf` (as root). The UDP
+2. **Without resolved:** `NETWORK.md` says MurrayOS writes `/etc/resolv.conf` (as root). The UDP
    responses that arrive **from port 53 of those servers** are taken.
    - They are read by an AF_PACKET socket that only receives. A classic BPF filter lets through
      only unfragmented UDP with source port 53.
@@ -921,7 +921,7 @@ connect to the IPs of `permitido.com` even if another one requested them.
 
 ### The socket
 
-`/run/lordos/netperm.sock` is 0666: anyone can connect.
+`/run/murrayos/netperm.sock` is 0666: anyone can connect.
 
 - `lord-netperm` knows who each client is through `SO_PEERCRED`. There are up to 4 connections
   per user and each one sees only its user's apps.
@@ -929,7 +929,7 @@ connect to the IPs of `permitido.com` even if another one requested them.
 - **From lord-server to lord-netperm** there is a single message, with no data: `RELOAD`. Anything
   else drops the connection.
 - **The rules don't travel over the socket.** `lord-netperm` reads the user's
-  `~/.config/lordos/firewall.json` itself, with `CAP_DAC_READ_SEARCH`:
+  `~/.config/murrayos/firewall.json` itself, with `CAP_DAC_READ_SEARCH`:
   - folder by folder with `openat`, `O_NOFOLLOW` and `O_NONBLOCK`;
   - each folder and the file must belong to the user;
   - the file must be a regular file of up to 4 MB;
@@ -975,7 +975,7 @@ Everything is validated in C:
 
 No call takes paths. Isolated `.lpk` apps don't have `lord.fw`.
 
-In the SDK, `firewall` and `firewallState` from `sdk/monitor.js`, exported in `@lordos/sdk`.
+In the SDK, `firewall` and `firewallState` from `sdk/monitor.js`, exported in `@murrayos/sdk`.
 
 **The Monitor** also attributes each process to the scope it runs in (`js_monitor.c`, `scope_of`,
 which reads `/proc/<pid>/cgroup` with a cache). This way a `curl` inside `foot` is `foot`, just as
@@ -1040,7 +1040,7 @@ and `/dev/tcp`:
   works and the internet doesn't.
 
 **`systemd-run --user` escape (the `user@` union).** With a restricted app running
-(`desktop:aisla`, "no internet"), from a `foot` terminal placed in `app-lordos-aisla.scope`:
+(`desktop:aisla`, "no internet"), from a `foot` terminal placed in `app-murrayos-aisla.scope`:
 
 | Escape attempt | Result |
 |---|---|
@@ -1050,7 +1050,7 @@ and `/dev/tcp`:
 | `setsid curl https://example.com` | blocked — `setsid` does not change the cgroup, stays in the app scope |
 
 `lord-netperm` logs each `user@` denial as `uid 1000 user@: denied … (union of
-restricted apps no-internet)`. A normal process outside `user@`/`lordos.service` app scopes (e.g. an
+restricted apps no-internet)`. A normal process outside `user@`/`murrayos.service` app scopes (e.g. an
 SSH session scope) still reaches the internet while the restricted app runs, so normal apps are
 unaffected. Cross-user: a restricted app for `bob` (uid 1001) blocks `bob`'s `systemd-run --user`
 escape while `lord` (uid 1000, no restricted app) keeps full access — the union is per
@@ -1110,12 +1110,12 @@ programs:
 - Script: `bench-monred-118.sh` in the scratchpad (veth `npb0`/`npb1`, namespace `npb`, both
   removed afterwards); `iperf3` was installed on VM 118 for this (`VM-SETUP.md`).
 
-### LordOS components in their own scopes (0.8.5)
+### MurrayOS components in their own scopes (0.8.5)
 
 Built-in parts that use the network used to run inside lord-server, so their traffic was
-"LordOS" and a rule could only take all of them at once. Since 0.8.5 each one has its own process in
-its own scope, `lordos-net-<name>.scope`, which lord-netperm reads as the firewall app
-`lordos:<name>` (`fw_component_scope`, a fixed list: `mail`, `store`, `print`, `terminal`,
+"MurrayOS" and a rule could only take all of them at once. Since 0.8.5 each one has its own process in
+its own scope, `murrayos-net-<name>.scope`, which lord-netperm reads as the firewall app
+`murrayos:<name>` (`fw_component_scope`, a fixed list: `mail`, `store`, `print`, `terminal`,
 `lists`, `lan`, `machines`, `sql`, and since 0.8.8.10 `weather`: the weather widget's forecasts from
 `api.open-meteo.com`, only once the person turns it on; see docs/WORKSPACES.md, "Weather"; and `streams`: lord-stream,
 the cameras and TV channels of the Video widget and the Player, docs/MEDIA.md "Network streams"; and `flathub`:
@@ -1125,24 +1125,24 @@ docs/FLATPAK.md "Rankings from Flathub's API"). The kernel attributes a socket t
 - **Connectors** (`server/src/sec/netconn.c`): for Mail (lord-maild's servers: Mail, Calendar,
   Contacts, Reminders), printers and scanners (IPP and eSCL over TCP, the mDNS socket) and the
   blocklist downloads, lord-server starts `lord-server --net-connector <name>`: the **same binary**
-  re-executed (like the terminal holders), fixed argv, `LANG` and `LORDOS_SESSIOND` only, the channel
+  re-executed (like the terminal holders), fixed argv, `LANG` and `MURRAYOS_SESSIOND` only, the channel
   on fd 3 and every other descriptor closed. It asks lord-sessiond to place it in its scope, waits a
   quarter of a second so lord-netperm sees the new scope, and then only answers fixed-size requests:
   family (IPv4/IPv6), type (stream/datagram), and an address and port to `connect()` to
   (non-blocking; lord-server waits for the result). It returns the socket over SCM_RIGHTS and
   lord-server checks it is the kind it asked for. It takes no names or paths, runs nothing, has
   `no_new_privs`, is not dumpable and has 64 file descriptors; it only does what lord-server could
-  do itself, as the same user. **Fail closed:** in a LordOS session a connector that can't enter its
+  do itself, as the same user. **Fail closed:** in a MurrayOS session a connector that can't enter its
   scope exits and the request fails (the traffic would otherwise be lord-server's and decided by
   its rules). Outside a session (development, the tests) the socket is made in place, as before.
 - **Store and updates:** the package engine's download child (the root admin helper's fork that
-  drops to `nobody`) moves itself into `lordos-net-store.scope` before dropping root
+  drops to `nobody`) moves itself into `murrayos-net-store.scope` before dropping root
   (`cgroup_enter_root`: only from its session's `server` leaf, only itself, a root-owned scope;
   lord-sessiond's placement service only places session users).
-- **Terminal:** the shell of each terminal (`term/pty.c`) enters `lordos-net-terminal.scope` before
+- **Terminal:** the shell of each terminal (`term/pty.c`) enters `murrayos-net-terminal.scope` before
   exec, so every program started there is "Terminal" (the Monitor lists them by name). Best effort:
   a terminal that can't be placed still opens.
-- **The network service:** lord-sessiond starts lord-netd in `lordos.service/netd`, its own leaf
+- **The network service:** lord-sessiond starts lord-netd in `murrayos.service/netd`, its own leaf
   (`cgroup_service_leaf`), so its traffic (DHCP, the VPN daemons) can be counted apart from
   lord-sessiond's.
 
@@ -1163,9 +1163,9 @@ neither).
 Files → Network (`FILES.md`, "Network") uses the network for one thing: one bounded pass over the LAN while its page
 is open. By the rule above its sockets come from a connector of its own, approved by the maintainer on 2026-10-31.
 Borrowing `print` was rejected: file-share probes would show as "Printers and scanners" in the Monitor and follow that
-row's rules. Making the sockets in lord-server was rejected too: the traffic would be LordOS's own.
+row's rules. Making the sockets in lord-server was rejected too: the traffic would be MurrayOS's own.
 
-**What was added:** a component `lan` (firewall app `lordos:lan`, scope `lordos-net-lan.scope`): the same connector,
+**What was added:** a component `lan` (firewall app `murrayos:lan`, scope `murrayos-net-lan.scope`): the same connector,
 same fixed-size requests, no new request type, used by `lan.c` only for one unconnected UDP socket per link
 (`sendto` 224.0.0.251:5353, kept by lord-server) and TCP to ports 445, 2049, 111, 22 and mountd's on addresses
 `on_link` accepts. Connectors can't tell ports apart; `lan.c` is what bounds them. The change is `NC_LAN`, the name in
@@ -1175,29 +1175,29 @@ same fixed-size requests, no new request type, used by `lan.c` only for one unco
 ### Machines' downloads (0.8.8.5)
 
 The New Machine assistant downloads systems (`VIRTUALIZATION.md`, 3.9, "The Linux download cards"). They are a
-component of their own, `machines` (firewall app `lordos:machines`, scope `lordos-net-machines.scope`), so they show as
+component of their own, `machines` (firewall app `murrayos:machines`, scope `murrayos-net-machines.scope`), so they show as
 "Machines" in the Monitor and follow their own rules instead of the Store's. No connector is involved: the
 downloads go through the Store's downloader (`pkg/http.c`), whose child enters a component's scope before dropping to
-`nobody`; `fetch_batch_in` takes the scope (the Store keeps `lordos-net-store.scope`), and the closed actions
-`vm-image-list` and `vm-image-get` pass `lordos-net-machines.scope`. The change is the name in `FW_COMPONENTS`, a row in
+`nobody`; `fetch_batch_in` takes the scope (the Store keeps `murrayos-net-store.scope`), and the closed actions
+`vm-image-list` and `vm-image-get` pass `murrayos-net-machines.scope`. The change is the name in `FW_COMPONENTS`, a row in
 `sdk/netmodel.js` with its text in every language (now 35), and that parameter.
 
 **The running machines' traffic (0.8.8.6).** A running machine's QEMU and passt (its user-mode network) live in
-`app-lordos-lordos-vm-<id>.scope` (`vm/lordvm.c`; the prefix is reserved, `app_scope_reserved`), so the guest's
-connections are made by sockets of that scope. Before, that scope read as the app `desktop:lordos-vm-<id>`, which has no
+`app-murrayos-murrayos-vm-<id>.scope` (`vm/lordvm.c`; the prefix is reserved, `app_scope_reserved`), so the guest's
+connections are made by sockets of that scope. Before, that scope read as the app `desktop:murrayos-vm-<id>`, which has no
 `.desktop` file: Monitor showed the guest's traffic as an app named "?" (passt isn't dumpable, so no process name either,
 and with nested leaves the socket's cgroup wasn't even a known scope), and a rule for Machines didn't reach the guest.
 Now `fw_scope_app` (`fw/rules.c`), the one translation lord-netperm and Monitor (`monitor/conn.c`) share, reads a
-machine's scope (`fw_vm_scope`: the id is the machine's lowercase UUID) as `lordos:machines`, the same app as the
+machine's scope (`fw_vm_scope`: the id is the machine's lowercase UUID) as `murrayos:machines`, the same app as the
 downloads. Several scopes can share one app: their rules are installed once under the app's index (dropping one scope
 keeps them while another runs), and the per-second counters add them together under one key. Monitor also maps the
 scope's leaves (`qemu`, `passt`, `supervisor`) and adds the machine's id to each connection (`cgSub`), so the row reads
 "Machines · <machine name>". A name under the prefix that isn't a machine's is no app at all.
 
 **Each machine its own app (*in development*, "Machines to 100 %").** One app for every machine couldn't tell them apart:
-a rule for one guest was a rule for all. Now `fw_scope_app` reads a machine's scope as **`lordos:vm-<id>`** (`fw_vm_app`;
+a rule for one guest was a rule for all. Now `fw_scope_app` reads a machine's scope as **`murrayos:vm-<id>`** (`fw_vm_app`;
 the id is the machine's lowercase UUID, 1 to 36 of `[0-9a-f-]`), and `fw_app_parent` gives every such app the parent
-`lordos:machines`. Nothing loosens: the parent's rules, restrictions and trust keep deciding for every machine.
+`murrayos:machines`. Nothing loosens: the parent's rules, restrictions and trust keep deciding for every machine.
 
 - `fw_decide` picks from the machine's own rules and the parent's as one list, with the usual precedence (the more specific
   destination, then the narrower port range, a concrete protocol, Block before Allow, the newest).
@@ -1209,13 +1209,13 @@ the id is the machine's lowercase UUID, 1 to 36 of `[0-9a-f-]`), and `fw_app_par
 - lord-netperm compiles the same union (`npcompile.c` `load_rules` reads both apps' rules; `NpApp.flags` and `trusted` come
   from the two functions above), and `npcompile-test`'s random rounds compare it with `fw_decide` for a machine and for
   Machines. Because a reload recompiles every scope, a change to a Machines rule reaches every running machine at once.
-- The Tor gateway keeps `lordos:tor-gateway`, inherits nothing and keeps `FW_R_TOR_UPLINK`. The downloads keep
-  `lordos:machines`. No other scope can produce `lordos:vm-…`: only a scope under the reserved `lordos-vm` prefix maps to
-  it, and `fw_app_parent` checks the id's form, so an app named `desktop:lordos-vm-…` or any other id inherits nothing.
+- The Tor gateway keeps `murrayos:tor-gateway`, inherits nothing and keeps `FW_R_TOR_UPLINK`. The downloads keep
+  `murrayos:machines`. No other scope can produce `murrayos:vm-…`: only a scope under the reserved `murrayos-vm` prefix maps to
+  it, and `fw_app_parent` checks the id's form, so an app named `desktop:murrayos-vm-…` or any other id inherits nothing.
 - Monitor → Network shows a row per machine, named after it (`componentLabel`), with the Machines rule beside its own and
   each forwarded port (machine.json `ports`) as its own incoming line; Settings → Privacy's rule list and restricted-apps
   list offer each machine (not a gateway); Machines' Configure → Network opens that machine's rules.
-- No migration: `firewall.json` keeps its rules for `lordos:machines`, which still decide for every machine.
+- No migration: `firewall.json` keeps its rules for `murrayos:machines`, which still decide for every machine.
 
 ### The Tor gateway (machine groups, in development)
 
@@ -1225,15 +1225,15 @@ firewall, malware as root in the gateway). Isolation layer 4 (approved by the ma
 firewall identity of its own with a rule built into lord-netperm:
 
 - **Its own scope and app.** `lord-vm` puts the member whose `machine.json` says `"uplink": "tor"` in
-  `app-lordos-lordos-vm-tor-<id>.scope` instead of `app-lordos-lordos-vm-<id>.scope` (`setup_cgroups`; the `lordos-vm`
-  prefix is reserved, `app_scope_reserved`). `fw_scope_app` reads it as **`lordos:tor-gateway`** (`FW_APP_TOR_GATEWAY`),
+  `app-murrayos-murrayos-vm-tor-<id>.scope` instead of `app-murrayos-murrayos-vm-<id>.scope` (`setup_cgroups`; the `murrayos-vm`
+  prefix is reserved, `app_scope_reserved`). `fw_scope_app` reads it as **`murrayos:tor-gateway`** (`FW_APP_TOR_GATEWAY`),
   `fw_vm_scope` still gives the machine's id (Monitor's row reads "Tor gateway · <name>"), and `fw_vm_scope_tor` tells
   the two forms apart. Monitor, Settings' firewall list and the capture indicator show it as its own row
   (`sdk/netmodel.js`, `monitor.comp.torGateway` in every language). Every other machine is its own app,
-  `lordos:vm-<id>`, under `lordos:machines` ("Each machine its own app" above); the gateway inherits nothing from it.
+  `murrayos:vm-<id>`, under `murrayos:machines` ("Each machine its own app" above); the gateway inherits nothing from it.
 - **A built-in restriction, `FW_R_TOR_UPLINK` / `NP_R_TOR_UPLINK` (bit 12).** It is outside `FW_R_ALL`, so
   `firewall.json` can neither set nor clear it (`fw_set_restricted` refuses it); `fw_builtin_restricted` gives it to
-  `lordos:tor-gateway` and to nothing else, and `np_compile_app` ORs it into that app's `NpApp.flags` (which makes
+  `murrayos:tor-gateway` and to nothing else, and `np_compile_app` ORs it into that app's `NpApp.flags` (which makes
   `can_deny` 1, so the packet filter decides for it too). `fw_decide` and `np_decide` check it right after "no network"
   and before any rule, trust or mode, so the owner's own rules can only take more away. It denies:
   - anything incoming (a bind with a port, a packet on a bound port);
@@ -1270,7 +1270,7 @@ firewall identity of its own with a rule built into lord-netperm:
 TCP 443 and 9001 to public addresses allowed, an owner's allow rule that can't loosen it, an owner's deny that still
 applies) and in the random rounds. `np-torgw-test` (as root; `make test` skips it without) loads lord-netperm's real
 programs with private maps and attaches them **only to a throwaway cgroup it creates**
-(`/sys/fs/cgroup/lordos-fwtest-<pid>`, removed at the end), never to `lordos.service`, `user@` or the running service;
+(`/sys/fs/cgroup/murrayos-fwtest-<pid>`, removed at the end), never to `murrayos.service`, `user@` or the running service;
 from a process inside it, UDP, ICMP and raw sockets, TCP to 1.1.1.1:53 and :853, to RFC 1918, link-local, loopback, ULA,
 CGNAT, 192.0.2.1, 198.18.0.1, broadcast, NAT64, 6to4, Teredo and IPv4-compatible addresses, this computer's addresses, a
 network put in `np_local` (1.0.0.0/24, while 1.0.1.77 passes), and a bind are all refused with EPERM, TCP to
@@ -1286,7 +1286,7 @@ connects.
 Name resolution, time and the network service are shown but can never be blocked: they are not in
 any app's scope, so no rule reaches them. The accounting programs alone (`cgroup/skb_ingress`,
 `skb_egress`) are also attached to `system.slice/systemd-resolved.service` and
-`systemd-timesyncd.service` (lord-netd's leaf is already under `lordos.service`), and `np_sysc`
+`systemd-timesyncd.service` (lord-netd's leaf is already under `murrayos.service`), and `np_sysc`
 gets an entry for each, keyed by its cgroup id; a packet that isn't an app's is looked up there by
 its socket's cgroup (`bpf_skb_cgroup_id`) and only counted, never filtered. COUNTS carries them as
 `system:dns`, `system:time` and `system:network` for every user. lord-netd's DHCP client uses a
@@ -1331,7 +1331,7 @@ gave the same numbers as this one, so the difference is not the port parsing its
 
   Incoming connections that arrive at an already open port are now decided per packet by the
   filter (0.8.3, [Existing connections are cut](#existing-connections-are-cut)).
-- **Cutting under `user@`:** the packet filter is attached only to `lordos.service`, so a process
+- **Cutting under `user@`:** the packet filter is attached only to `murrayos.service`, so a process
   that escaped to `user@<uid>.service` keeps the connections it already had when a restriction is
   added; its new ones are refused by the union as before.
 - **Cuts after a restart of `lord-netperm`:** the ports an app bound before the restart come back
@@ -1380,7 +1380,7 @@ tests/fwlists_test.c, fwsub_test.c
 ### The catalog and its licences
 
 Each list was added only after its licence was checked (the list file's own header and its
-project's licence file, 2026-10-19), and the catalog records what was found; LordOS ships no list
+project's licence file, 2026-10-19), and the catalog records what was found; MurrayOS ships no list
 data, each machine downloads what its owner turns on.
 
 | List | Topic | Format | Source | Licence |
@@ -1391,7 +1391,7 @@ data, each machine downloads what its owner turns on.
 | Phishing sites, Scam sites, Ransomware, Hidden crypto mining | malware | domains | The Block List Project | MIT, Unlicense |
 | Attacking addresses | malware | addresses | IPsum, level 3 | Unlicense |
 | Phishing and scam sites (updated daily) | malware | domains | NetAPI (`netapi-compromised-domains-short.txt`, about 128,600 names; since 0.8.9.6.3, #299, checked 2026-11-29) | CC BY 4.0 |
-| Attacking addresses (last 48 hours) | malware | addresses | NetAPI (`netapi-compromised-ips.txt`, about 40,700 IPv4 addresses its honeypots saw attacking, rebuilt hourly; LordOS still refreshes it once a day) | CC BY 4.0 |
+| Attacking addresses (last 48 hours) | malware | addresses | NetAPI (`netapi-compromised-ips.txt`, about 40,700 IPv4 addresses its honeypots saw attacking, rebuilt hourly; MurrayOS still refreshes it once a day) | CC BY 4.0 |
 
 NetAPI's two files have no header: their licence (CC BY 4.0, which asks for attribution: the source and
 licence are shown on each list's row) is stated on https://netapi.com/compromised-urls/ and
@@ -1405,13 +1405,13 @@ entries, over the size limit); lists under non-commercial licences.
 ### Downloading: lord-fetch
 
 - **Who connects:** lord-server resolves the list's host and connects through the blocklists'
-  connector, so the socket is `lordos:lists`'s (its own row and rules). Only `https://` addresses
+  connector, so the socket is `murrayos:lists`'s (its own row and rules). Only `https://` addresses
   (`fws_split_url`: a host name with a dot, an optional port, a printable path; no user info, no
   addresses in brackets).
 - **lord-fetch** (`server/src/fetch/fetch.c`): posix_spawned by the job thread from lord-server's
   folder (root's or the user's, not writable by others), no arguments, `LANG` only, the channel
   (lord-doc's framing) on fd 3. It loads the CA bundle and then calls `sandbox_apply_helper` (scope
-  `lordos-fetch.scope`, 256 MB; no socket, connect, bind or exec; no files). For each list it gets the
+  `murrayos-fetch.scope`, 256 MB; no socket, connect, bind or exec; no files). For each list it gets the
   connected socket and `{host, path, format, sub}`; it speaks TLS 1.2 or later with the certificate
   checked against the system CA store and the host name (mail/net.c, never relaxed), sends one
   HTTP/1.1 GET with `Accept-Encoding: identity`, and reads at most 16 MB with deadlines
@@ -1426,15 +1426,15 @@ entries, over the size limit); lists under non-commercial licences.
   the wrong format. At most 300,000 names or 100,000 networks per list (the rest is cut and said).
   What comes back is normalized lines (`d name`, `s name`, `n cidr`), each once, in a sealed memfd.
 - **lord-server checks it again** (every line with the same validator) before keeping a copy in
-  `~/.cache/lordos/fwlists/<id>.txt` with its state (`<id>.json`: when, how many, the last error).
+  `~/.cache/murrayos/fwlists/<id>.txt` with its state (`<id>.json`: when, how many, the last error).
 - **Daily:** `sdk/netstatus.jsx` asks once an hour (`lord.fw.updateLists`); lord-server downloads
   only the enabled lists whose copy is more than 20 hours old, and a list that failed is tried again
   after an hour. Turning a list on downloads it at once if there's no copy.
 
 ### Compiling and enforcing
 
-- **One file:** the job thread writes every enabled list's lines into `~/.config/lordos/fwlists.txt`
-  (header `lordos-fwlists 1`, at most 32 MB) and keeps a set of hashes for the Monitor's "on the list
+- **One file:** the job thread writes every enabled list's lines into `~/.config/murrayos/fwlists.txt`
+  (header `murrayos-fwlists 1`, at most 32 MB) and keeps a set of hashes for the Monitor's "on the list
   …" (`lord.fw.listMatch`); when the job ends lord-server sends the usual RELOAD. The three files
   are on `lord.fs`'s deny list.
 - **lord-netperm** reads `fwlists.txt` with the same fixed-path, no-links, user-owned, size-limited
@@ -1462,7 +1462,7 @@ UBSan) and `fwsub-test` (URL parsing, the catalog and config, compiling seeded c
 and lord-fetch refusing bad requests and a peer without TLS, without network). On VM 118: two lists
 downloaded over HTTPS (8,527 names and 19,405 networks), then all four; `curl` from the Terminal to
 a listed domain and to a listed address failed with `denied out tcp … (list)`; switching that
-domain's row on in the Monitor wrote `{"app":"lordos:terminal","dst":"nationalityship.com","action":"allow"}`
+domain's row on in the Monitor wrote `{"app":"murrayos:terminal","dst":"nationalityship.com","action":"allow"}`
 and the next connection went through; switching it off removed the rule.
 
 ## Rules by app (Settings and Monitor)
@@ -1474,7 +1474,7 @@ ports, protocols) now have screens:
 apps/monitor/FwRules.jsx     Settings → Privacy → "Network rules by app" (registerPrivacySection)
 apps/monitor/RuleSheet.jsx   the add / edit sheet, shared with the Monitor
 apps/monitor/Network.jsx     Monitor → Network: "Allow / Block this domain" on an app's destinations
-sdk/fwrule.js                checks what is typed, orders rules by precedence (fwRule in @lordos/sdk)
+sdk/fwrule.js                checks what is typed, orders rules by precedence (fwRule in @murrayos/sdk)
 server/tests/fw_dest_cases.txt, fwdest_test.c, fwrule_input_test.mjs   the parser tests
 ```
 
@@ -1556,7 +1556,7 @@ Settings says this in a footer under the rules, in the user's language.
 - End to end on VM 122 (`lord-netperm` from the package, the new `lord-server` and bundle): a
   `.desktop` "Curl test" (`foot -e` a loop of `curl https://example.com` and
   `https://www.debian.org`, every 4 s) started from the launcher runs in
-  `app-lordos-curltest.scope`. From the Monitor, "Block this address" → typed `*.example.com` →
+  `app-murrayos-curltest.scope`. From the Monitor, "Block this address" → typed `*.example.com` →
   Add rule:
 
   | Time | `example.com` | `www.debian.org` |
@@ -1589,7 +1589,7 @@ What remains of steps 3 and 4 (the original design; what's done is above, in "`l
 
 ### Step 3: Monitor, the "Rule" column
 
-- **The column:** `apps/monitor` already groups by `appKey` (`lordos`, `desktop:<id>` or the
+- **The column:** `apps/monitor` already groups by `appKey` (`murrayos`, `desktop:<id>` or the
   path), which is the same canonical id as here. Each app's switch writes the rule
   `{app, out, any, allow|deny, forever}`. Since adding the same destination replaces, going back
   and forth doesn't pile up rules.

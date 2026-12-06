@@ -1,5 +1,5 @@
 /* gpureport.h — the graphics compatibility report (Settings → Graphics cards → "Send a compatibility report",
- * `lordos-sysreport gpu`, `lordos-issue --gpu`; docs/NVIDIA-PLAN.md). What the graphics cards are, which kernel driver
+ * `murrayos-sysreport gpu`, `murrayos-issue --gpu`; docs/NVIDIA-PLAN.md). What the graphics cards are, which kernel driver
  * runs each and which draws the desktop, NVIDIA's driver (its version, open or proprietary kernel modules,
  * nvidia-drm.modeset, CUDA's userspace), Mesa's version, the Vulkan, VA-API and VDPAU drivers installed, Secure Boot,
  * and, inside a session, how lord-server composes the screen.
@@ -36,7 +36,7 @@ typedef struct {
 typedef struct {
     int ncard;
     GrCard card[GR_MAX_CARD];
-    char lordos[48];                    /* LordOS's version, filled by the caller */
+    char murrayos[48];                    /* MurrayOS's version, filled by the caller */
     char kernel[64], arch[16];
     char firmware[8];                   /* "uefi", "bios", "" */
     int secure_boot;                    /* 1 on, 0 off, -1 unknown */

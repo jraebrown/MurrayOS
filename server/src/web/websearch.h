@@ -2,7 +2,7 @@
  * "Editing"), shared by lord-web (webengine.c) and lord-server (ui/webask.c, web/webmgr.c). Tests: tests/webapp_test.c.
  *
  *   - "Search the web for “…”": the engine is one of a closed list (Settings → Web apps → Search the web with),
- *     kept in ~/.config/lordos/web/search.json as {"engine":"duckduckgo"} (the folder is in fsops_protected: only
+ *     kept in ~/.config/murrayos/web/search.json as {"engine":"duckduckgo"} (the folder is in fsops_protected: only
  *     lord.webapps writes it). A missing file, or one that isn't valid, is Google, the default, as in Chrome. The
  *     address is that engine's fixed search address with the selected text percent-encoded as its one parameter:
  *     nothing else of the page (no address, no title) goes with it.
@@ -19,7 +19,7 @@
 
 enum { WEBSEARCH_GOOGLE, WEBSEARCH_DUCKDUCKGO, WEBSEARCH_BING, WEBSEARCH_STARTPAGE, WEBSEARCH_N };
 
-#define WEBSEARCH_FILE       "search.json"         /* in ~/.config/lordos/web */
+#define WEBSEARCH_FILE       "search.json"         /* in ~/.config/murrayos/web */
 #define WEBSEARCH_FILE_MAX   256
 #define WEBSEARCH_QUERY_MAX  512                    /* bytes of the selection that go to the engine (UTF-8, whole characters) */
 #define WEBSEARCH_URL_MAX    (64 + 3 * WEBSEARCH_QUERY_MAX)

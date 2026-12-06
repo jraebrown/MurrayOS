@@ -3,13 +3,13 @@
 //
 // Groups. Each process joins exactly one group, and a group is always one user's:
 //   1. the kernel's threads (prot 'kernel'): one group;
-//   2. the app scope lord-server read from the process's cgroup (p.app: a Linux app's app-lordos-<id>.scope, an
-//      isolated app's lpk-, a Flatpak app's fp-, a web app's lordos-web-<app>): every process of that app, the ones
+//   2. the app scope lord-server read from the process's cgroup (p.app: a Linux app's app-murrayos-<id>.scope, an
+//      isolated app's lpk-, a Flatpak app's fp-, a web app's murrayos-web-<app>): every process of that app, the ones
 //      a browser double-forks (its crash reporter) included, because the scope is root-owned and inherited;
-//   3. LordOS itself (the session's lord-server, its helpers and services, any lord-* program): one group per user,
+//   3. MurrayOS itself (the session's lord-server, its helpers and services, any lord-* program): one group per user,
 //      which is never ended as a whole (its members can still be ended one by one, under the usual rules);
 //   4. otherwise the process tree: the process's top ancestor below a boundary (PID 1, the kernel, a service
-//      manager, LordOS, another app's scope or another user), and trees whose top process is the same program are
+//      manager, MurrayOS, another app's scope or another user), and trees whose top process is the same program are
 //      one group (several runs of the same program from a terminal, orphans of the same executable).
 // A group's memory adds up each process's proportional memory when lord-server read it (memtop.js memOf), so
 // shared pages are not counted once per process.
@@ -28,7 +28,7 @@ const WRAPPERS = new Set(['bwrap']);
 const MANAGERS = new Set(['systemd', '(sd-pam)', 'init']);
 const baseName = (s) => String(s || '').split('/').pop().replace(/ \(deleted\)$/, '');
 export const programOf = (p) => baseName(p.exe) || p.name || String(p.pid);
-const isLordOS = (p) => p.app === 'lordos' || (!p.app && (/^lord-/.test(p.name || '') || /^lord-/.test(baseName(p.exe))));
+const isMurrayOS = (p) => p.app === 'murrayos' || (!p.app && (/^lord-/.test(p.name || '') || /^lord-/.test(baseName(p.exe))));
 
 // Is the order held right now? hover: the pointer is over the list; overlay: a menu or a sheet is open; leftAt: when
 // the pointer left the list (0: never).
@@ -36,17 +36,17 @@ export function isPaused({ hover = false, overlay = false, leftAt = 0, now = Dat
   return !!hover || !!overlay || (leftAt > 0 && now - leftAt < holdMs);
 }
 
-// The group key of every process of list: Map pid → { key, kind }. kind: 'kernel', 'app', 'lordos' or 'tree'.
+// The group key of every process of list: Map pid → { key, kind }. kind: 'kernel', 'app', 'murrayos' or 'tree'.
 export function groupKeys(list) {
   const byPid = new Map();
   for (const p of list || []) byPid.set(p.pid, p);
   const out = new Map();
-  const boundary = (q, p) => !q || q.pid <= 1 || q.prot === 'kernel' || !!q.app || isLordOS(q) || q.uid !== p.uid || MANAGERS.has(q.name) || MANAGERS.has(programOf(q));
+  const boundary = (q, p) => !q || q.pid <= 1 || q.prot === 'kernel' || !!q.app || isMurrayOS(q) || q.uid !== p.uid || MANAGERS.has(q.name) || MANAGERS.has(programOf(q));
   for (const p of list || []) {
     let key, kind;
     if (p.prot === 'kernel') { kind = 'kernel'; key = 'kernel'; }
-    else if (p.app && p.app !== 'lordos') { kind = 'app'; key = `app:${p.uid}:${p.app}`; }
-    else if (isLordOS(p)) { kind = 'lordos'; key = `lordos:${p.uid}`; }
+    else if (p.app && p.app !== 'murrayos') { kind = 'app'; key = `app:${p.uid}:${p.app}`; }
+    else if (isMurrayOS(p)) { kind = 'murrayos'; key = `murrayos:${p.uid}`; }
     else {
       let top = p;
       for (let i = 0; i < 64; i++) {
@@ -239,38 +239,38 @@ export function chainCache() {
 }
 
 // ---- where a process comes from: the origin badges ----
-// Each badge stands on a fact LordOS can check, never on a name:
-//   'system'     the executable belongs to the lordos package (or one of LordOS's own lordos-* packages);
-//   'lordos'     a LordOS app: an isolated .lpk app (its scope app-lordos-lpk-<id>; facts.signer: who signed it). The
+// Each badge stands on a fact MurrayOS can check, never on a name:
+//   'system'     the executable belongs to the murrayos package (or one of MurrayOS's own murrayos-* packages);
+//   'murrayos'     a MurrayOS app: an isolated .lpk app (its scope app-murrayos-lpk-<id>; facts.signer: who signed it). The
 //                scope counts only in the session's root-owned subtree (mon.c mon_scope_parse), and the executable must
-//                be one an app's process can have: the lordos package's lord-server (`lord-server --app <id>`) or the
-//                app's own companion in its root-owned package folder (/usr/lib/lordos-apps/<id>/). Else the process is
-//                badged by its executable like any other (lordosAppExe; security finding F10);
-//   'flatpak'    a Flatpak app (its scope app-lordos-fp-<id>);
-//   'webapp'     a web app (lord-web and WebKit in app-lordos-lordos-web-<app>; facts.webapp(app): its site);
-//   'machine'    a machine's QEMU and passt (app-lordos-lordos-vm-<id>; facts.machine(id): its name);
+//                be one an app's process can have: the murrayos package's lord-server (`lord-server --app <id>`) or the
+//                app's own companion in its root-owned package folder (/usr/lib/murrayos-apps/<id>/). Else the process is
+//                badged by its executable like any other (murrayosAppExe; security finding F10);
+//   'flatpak'    a Flatpak app (its scope app-murrayos-fp-<id>);
+//   'webapp'     a web app (lord-web and WebKit in app-murrayos-murrayos-web-<app>; facts.webapp(app): its site);
+//   'machine'    a machine's QEMU and passt (app-murrayos-murrayos-vm-<id>; facts.machine(id): its name);
 //   'deb'        another installed package owns the executable (facts.origin(pkg): the repository's name);
 //   'unpackaged' no package owns it (a program in the home folder, an unpackaged /opt, an AppImage).
 // facts.owner(exe): the package that owns exe, '' for none, undefined while unknown (exeown.c answers). With the
 // executable unreadable (another user's process) or the answer not in yet there is no badge. updated: the file was
 // replaced while it runs (an update): it needs a restart.
-export const ORIGINS = ['system', 'lordos', 'flatpak', 'deb', 'webapp', 'machine', 'unpackaged'];
+export const ORIGINS = ['system', 'murrayos', 'flatpak', 'deb', 'webapp', 'machine', 'unpackaged'];
 const DELETED = ' (deleted)';
 export const exePath = (exe) => (String(exe || '').endsWith(DELETED) ? String(exe).slice(0, -DELETED.length) : String(exe || ''));
-export const isLordOSPackage = (pkg) => pkg === 'lordos' || /^lordos-[a-z0-9.+-]+$/.test(pkg || '');
+export const isMurrayOSPackage = (pkg) => pkg === 'murrayos' || /^murrayos-[a-z0-9.+-]+$/.test(pkg || '');
 // The package folder of the installed .lpk apps (server/src/sec/pkgapp.h PKGAPP_ROOT): root-owned, checked at load.
-export const LPK_APPS_ROOT = '/usr/lib/lordos-apps/';
+export const LPK_APPS_ROOT = '/usr/lib/murrayos-apps/';
 const LPK_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-// Whether exe may be the process of the isolated app <id>: the lordos package's lord-server (facts.owner says so, from
+// Whether exe may be the process of the isolated app <id>: the murrayos package's lord-server (facts.owner says so, from
 // dpkg's root-owned database; the name alone proves nothing), or a file inside the app's own package folder (its
 // companion). undefined while the owner isn't known yet. A process of the same person can name its scope after an app,
 // never replace these root-owned files.
-export function lordosAppExe(exe, id, facts = {}) {
+export function murrayosAppExe(exe, id, facts = {}) {
   if (!exe || !LPK_ID.test(id) || id.includes('..')) return false;
   if (exe.startsWith(`${LPK_APPS_ROOT}${id}/`) && !exe.includes('/../') && !exe.includes('/./')) return true;
   if (!/\/lord-server$/.test(exe)) return false;
   const pkg = facts.owner?.(exe);
-  return pkg === undefined || pkg === null ? undefined : pkg === 'lordos';
+  return pkg === undefined || pkg === null ? undefined : pkg === 'murrayos';
 }
 export function originOf(p, facts = {}) {
   if (!p || p.prot === 'kernel') return null;
@@ -278,25 +278,25 @@ export function originOf(p, facts = {}) {
   const app = p.app || '';
   let m;
   if ((m = /^lpk:(.+)$/.exec(app))) {
-    const ok = lordosAppExe(exePath(p.exe), m[1], facts);
+    const ok = murrayosAppExe(exePath(p.exe), m[1], facts);
     if (ok === undefined) return null;
-    if (ok) return { kind: 'lordos', id: m[1], signer: facts.signer?.(m[1]) || null, updated };
+    if (ok) return { kind: 'murrayos', id: m[1], signer: facts.signer?.(m[1]) || null, updated };
     // not an app's executable: no seal and no signer, only what its executable is
   }
   if ((m = /^flatpak:(.+)$/.exec(app))) return { kind: 'flatpak', id: m[1], updated };
-  if ((m = /^desktop:lordos-vm-(?:tor-)?(.+)$/.exec(app))) return { kind: 'machine', id: m[1], name: facts.machine?.(m[1]) || null, updated };
-  if ((m = /^desktop:lordos-web-(.+)$/.exec(app))) return { kind: 'webapp', id: m[1], site: facts.webapp?.(m[1]) || null, updated };
+  if ((m = /^desktop:murrayos-vm-(?:tor-)?(.+)$/.exec(app))) return { kind: 'machine', id: m[1], name: facts.machine?.(m[1]) || null, updated };
+  if ((m = /^desktop:murrayos-web-(.+)$/.exec(app))) return { kind: 'webapp', id: m[1], site: facts.webapp?.(m[1]) || null, updated };
   const exe = exePath(p.exe);
   if (!exe) return null;
   const pkg = facts.owner?.(exe);
   if (pkg === undefined || pkg === null) return null;
-  if (isLordOSPackage(pkg)) return { kind: 'system', pkg, exe, updated };
+  if (isMurrayOSPackage(pkg)) return { kind: 'system', pkg, exe, updated };
   if (pkg) return { kind: 'deb', pkg, exe, origin: facts.origin?.(pkg) || null, updated };
   return { kind: 'unpackaged', exe, updated };
 }
-// A group's badge: its main process's (an app's scope gives every process of it the same one). One of LordOS's
-// components (the Terminal's programs: lordos:terminal) gets none: its processes are whatever was run in it.
-export const groupOriginOf = (g, facts) => (g.kind === 'kernel' || /^lordos:/.test(g.item?.app || '') ? null : originOf(g.lead, facts));
+// A group's badge: its main process's (an app's scope gives every process of it the same one). One of MurrayOS's
+// components (the Terminal's programs: murrayos:terminal) gets none: its processes are whatever was run in it.
+export const groupOriginOf = (g, facts) => (g.kind === 'kernel' || /^murrayos:/.test(g.item?.app || '') ? null : originOf(g.lead, facts));
 
 // ---- filters and the program picker ----
 // origins: the badges to show ([]: all); program: a group key (the picker's choice, null: all). A process passes when

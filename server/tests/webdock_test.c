@@ -102,16 +102,16 @@ static void test_icons(void) {
     static const char svg[] = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"><rect width=\"1\" height=\"1\"/></svg>";
     CHECK(webreg_icon_kind(png, sizeof png) == 1, "the test PNG is one");
     CHECK(!webicon_store(home, "chat", png, sizeof png, p, sizeof p), "a PNG kept");
-    snprintf(q, sizeof q, "%s/.cache/lordos/web/icons/chat.png", home);
-    CHECK(!strcmp(p, q), "at ~/.cache/lordos/web/icons/<app>.png: %s", p);
+    snprintf(q, sizeof q, "%s/.cache/murrayos/web/icons/chat.png", home);
+    CHECK(!strcmp(p, q), "at ~/.cache/murrayos/web/icons/<app>.png: %s", p);
     struct stat st;
     CHECK(!stat(q, &st) && (st.st_mode & 0777) == 0600, "mode 0600");
-    snprintf(q, sizeof q, "%s/.cache/lordos/web/icons", home);
+    snprintf(q, sizeof q, "%s/.cache/murrayos/web/icons", home);
     CHECK(!stat(q, &st) && (st.st_mode & 0777) == 0700, "its folder 0700");
     CHECK(!webicon_cached(home, "chat", p, sizeof p) && strstr(p, "/chat.png"), "found");
 
     CHECK(!webicon_store(home, "chat", (const unsigned char *)svg, sizeof svg - 1, p, sizeof p) && strstr(p, "/chat.svg"), "an SVG replaces it");
-    snprintf(q, sizeof q, "%s/.cache/lordos/web/icons/chat.png", home);
+    snprintf(q, sizeof q, "%s/.cache/murrayos/web/icons/chat.png", home);
     CHECK(access(q, F_OK) != 0, "the PNG is gone");
     CHECK(!webicon_cached(home, "chat", p, sizeof p) && strstr(p, "/chat.svg"), "the SVG is the one found");
 
@@ -125,10 +125,10 @@ static void test_icons(void) {
     if (big) { memcpy(big, png, sizeof png); CHECK(webicon_store(home, "big", big, WEBREG_ICON_BYTES + 1, NULL, 0), "over 1 MB"); free(big); }
 
     /* a link in the cache is not an icon, and is not followed */
-    snprintf(q, sizeof q, "%s/.cache/lordos/web/icons/linked.png", home);
+    snprintf(q, sizeof q, "%s/.cache/murrayos/web/icons/linked.png", home);
     CHECK(!symlink("/etc/passwd", q) && webicon_cached(home, "linked", p, sizeof p), "a link is not a cached icon");
     /* a file put there that is too big is not one either */
-    snprintf(q, sizeof q, "%s/.cache/lordos/web/icons/empty.png", home);
+    snprintf(q, sizeof q, "%s/.cache/murrayos/web/icons/empty.png", home);
     CHECK(!write_file(q, "", 0) && webicon_cached(home, "empty", p, sizeof p), "an empty file");
 
     /* a profile's icon: the app's PNG with the color's dot and its initial */

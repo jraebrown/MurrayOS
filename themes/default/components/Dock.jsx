@@ -10,7 +10,7 @@
 import {
   View, Text, Image, screen, appName, useLocale, addListener, t as tr, useStore, settings, dockDrag, dockPoof, beginDockDrag,
   registerDockTarget, dockDragJustEnded, refreshTrash, Layer, useDockCovered, dockBadgeMetrics,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { memo, useEffect, useRef, useState } from 'react';
 
 const GAP = 8, PAD = 9, MARGIN = 6;
@@ -42,8 +42,8 @@ export function LaunchpadIcon({ size: s }) {
   );
 }
 
-// The Trash: a smooth white bin with the crown in relief, and crumpled papers in LordOS's colours when it has
-// something (assets/icons/trash-*.png, drawn for LordOS; the 512 px one when the Dock magnifies past 256).
+// The Trash: a smooth white bin with the crown in relief, and crumpled papers in MurrayOS's colours when it has
+// something (assets/icons/trash-*.png, drawn for MurrayOS; the 512 px one when the Dock magnifies past 256).
 // The same picture in light and dark mode.
 export function TrashIcon({ size: s, full }) {
   return <Image src={`asset:icons/trash-${full ? 'full' : 'empty'}${s > 256 ? '-512' : ''}.png`} style={{ width: s, height: s }} />;

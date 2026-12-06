@@ -6,7 +6,7 @@
 // same rules as the C store; lord.fw.addRule / updateRule check it again in C.
 // Layout per docs/DESIGN.md "Dialogs and sheets": 20 px padding, a 15/600 title, 13 px body,
 // the buttons at the end with 12 px above them and one primary action.
-import { View, Text, Button, Segmented, TextInput, useTheme, useLocale, firewall, fwRule, spacing, typeScale, formatNumber } from '@lordos/sdk';
+import { View, Text, Button, Segmented, TextInput, useTheme, useLocale, firewall, fwRule, spacing, typeScale, formatNumber } from '@murrayos/sdk';
 import { useState } from 'react';
 
 const { checkRule, parseDest } = fwRule;

@@ -1,7 +1,7 @@
-# LordOS Terminal
+# MurrayOS Terminal
 
-LordOS's native terminal, inspired by popular terminal emulators. It isn't a Linux app running inside LordOS:
-the emulation, the PTY and the drawing are LordOS's own C code inside `lord-server`,
+MurrayOS's native terminal, inspired by popular terminal emulators. It isn't a Linux app running inside MurrayOS:
+the emulation, the PTY and the drawing are MurrayOS's own C code inside `lord-server`,
 and the UI (tabs, panes, profiles, menus) is a React app like the others.
 
 ```
@@ -65,7 +65,7 @@ that changed) is repainted.
 
 ## Parity with popular terminal emulators
 
-Status: ✅ done and tested in the VM · 🟡 partial · ⏳ pending · — doesn't apply to LordOS.
+Status: ✅ done and tested in the VM · 🟡 partial · ⏳ pending · — doesn't apply to MurrayOS.
 
 ### Emulation
 
@@ -134,7 +134,7 @@ Status: ✅ done and tested in the VM · 🟡 partial · ⏳ pending · — does
 | Per-line timestamps | ✅ | ❖⇧E |
 | Ctrl/❖+click on paths and links | ✅ | paths under `$HOME` open Files; web addresses open in the default browser; anything else is copied |
 | Instant Replay | ✅ | ❖⌥B, up to 1200 frames / 6 MB per session |
-| Log the session to a file, save the contents | ✅ | `~/.local/share/lordos/terminal/`, the documents folder (`XDG_DOCUMENTS_DIR`, in the user's language) |
+| Log the session to a file, save the contents | ✅ | `~/.local/share/murrayos/terminal/`, the documents folder (`XDG_DOCUMENTS_DIR`, in the user's language) |
 | Broadcast input to all panes | ✅ | ❖⌥I |
 | Alert when the command finishes | ✅ | ❖⌥A |
 
@@ -162,10 +162,10 @@ Status: ✅ done and tested in the VM · 🟡 partial · ⏳ pending · — does
 |---|---|
 | Passwords when a program asks for one (ssh, sudo, git, gpg), and saving one typed by hand | ✅ since 0.8.8.6: a bar offers the Passwords logins (the host's first; it names the asking program, read from /proc); a typed password the program accepted is offered for saving. The value goes between lord-vault and the pty in C, never through JS (`src/term/termfill.c`, `tcapture.c`, docs/PASSWORDS.md) |
 | Python API, AI assistant | — no scripting is exposed to the theme |
-| Triggers that run scripts or coprocesses, custom per-profile commands | — LordOS only opens the user's shell; an imported "command" is typed into the shell on open |
+| Triggers that run scripts or coprocesses, custom per-profile commands | — MurrayOS only opens the user's shell; an imported "command" is typed into the shell on open |
 | Background image, horizontal spacing | ⏳ |
 | COLR/SVG emoji, ligatures with GPOS positioning (more precise marks over letters) | ⏳ |
-| Automatic updates, Sparkle | — it's updated with LordOS |
+| Automatic updates, Sparkle | — it's updated with MurrayOS |
 
 ## Claude Code in the status bar
 
@@ -178,22 +178,22 @@ A click on a percentage shows the exact tokens, when each limit resets and the s
 - **Context and limits:** Claude Code's status line JSON (`context_window.used_percentage`, `rate_limits.five_hour`,
   `rate_limits.seven_day`; the limits exist only for Pro, Max and Ultra plans). It reaches the Terminal only after
   **Connect** (in the status bar, or a click on "✳ Claude Code"), which asks first and then puts
-  `/usr/lib/lordos/bin/lord-claude-status` in front of the user's status line command in `~/.claude/settings.json`.
+  `/usr/lib/murrayos/bin/lord-claude-status` in front of the user's status line command in `~/.claude/settings.json`.
   A command with shell syntax goes whole through `sh -c`. Everything else in the file is kept, and the previous file is
-  saved as `settings.json.lordos-backup`. An unreadable file is left alone. Disconnect gives the original command back.
+  saved as `settings.json.murrayos-backup`. An unreadable file is left alone. Disconnect gives the original command back.
 - **lord-claude-status** (`server/src/term/claudebridge.c`, no libraries): Claude Code runs it, as the user, instead of
-  the command it wraps. It keeps the JSON as `~/.cache/lordos/claude/<session_id>.json` (session ids are checked;
+  the command it wraps. It keeps the JSON as `~/.cache/murrayos/claude/<session_id>.json` (session ids are checked;
   0600 in a 0700 folder of the user's; no links followed; written whole and renamed; files older than a week removed),
   then runs the wrapped command with the same stdin, so the status line shows exactly what it did before. With no
-  command to wrap (the user had no status line) it prints LordOS's own, the footer's numbers in one line:
-  `Opus 5.5 | LordOS | main | ctx 11% | 5h 37% | sem 5%` (model, folder, git branch read from `.git/HEAD` without
+  command to wrap (the user had no status line) it prints MurrayOS's own, the footer's numbers in one line:
+  `Opus 5.5 | MurrayOS | main | ctx 11% | 5h 37% | sem 5%` (model, folder, git branch read from `.git/HEAD` without
   running git, context used, the plan's limits, the labels in the user's language; control characters and `|` from the
   input are left out). A subscriber's 5-hour window shows as `5h –` while Claude Code leaves it out (it drops a window
   once it resets), here and in the footer. lord-server runs nothing: the Terminal only reads those files.
 
 - **Inside screen or tmux, or over ssh** (0.8.8.7): there the pane's foreground process is `screen`, `tmux`, `ssh` or
   `mosh-client`, not `claude`. In that case the Terminal reads the pane's screen (`term.text(sid, 'screen')`) every 2 s
-  and looks for the last line in lord-claude-status's shape, `Opus 5.5 | LordOS | main | ctx 44% | 5h – | sem 26%`
+  and looks for the last line in lord-claude-status's shape, `Opus 5.5 | MurrayOS | main | ctx 44% | 5h – | sem 26%`
   (`parseScreenStatus`). "esc to interrupt" on screen means it is working.
   - In a local screen or tmux, the session in `~/.claude/sessions/` whose snapshot has the same model, context and
     folder gives the exact state, tokens, resets and cost (`matchSession`). If none matches, or more than one could,
@@ -250,7 +250,7 @@ configuration file (`shortcuts`, `keyMap`, and each profile's `keyMap`; see "Con
 ## Configuration file
 
 (0.8.8.7) Profiles, color schemes, key mappings, shortcuts, the hotkey and the windows to restore live in their own
-file, so they can be backed up, versioned or kept in a synced folder: `~/.config/lordos/terminal.json` by default,
+file, so they can be backed up, versioned or kept in a synced folder: `~/.config/murrayos/terminal.json` by default,
 `{ "schema": 1, "profiles": […], "defaultProfile", "hotkey", "schemes", "shortcuts", "keyMap", "live", "arrangement" }`.
 Before 0.8.8.7 this was the `"terminal"` key of `settings.json`.
 
@@ -260,7 +260,7 @@ Before 0.8.8.7 this was the `"terminal"` key of `settings.json`.
   removed from `settings.json`. Every field is kept as it was (`itermGuid` too). If `terminal.json` is already there it
   wins and nothing is overwritten.
 - **Another place**: Preferences → **Config File** → *Choose Location…* (a `.json` file in the home folder or on a
-  mounted disk, for example `~/Backups/LordOS-Terminal/terminal.json`). If no file is there the configuration is moved
+  mounted disk, for example `~/Backups/MurrayOS-Terminal/terminal.json`). If no file is there the configuration is moved
   to it; if one is, *Use the File That Is There* or *Replace It*. `settings.json` keeps only `"terminalConfigPath"`;
   every later change (profiles, colors, shortcuts, an import) is written there. *Back to the Default Location* moves
   it back. *Show in Files* opens its folder.
@@ -268,7 +268,7 @@ Before 0.8.8.7 this was the `"terminal"` key of `settings.json`.
   the folder `fsync`ed; always `0600` (a profile's initial text can name SSH keys). Before a write, when the newest
   backup is more than 10 minutes old, the backups move up (`terminal.json.1` … `.5`). A chosen file's folder is never
   created: a disk that isn't mounted must not get an empty configuration in its mount point. With a chosen file,
-  `~/.config/lordos/terminal.json` is kept as a copy of the last good version (the cache).
+  `~/.config/murrayos/terminal.json` is kept as a copy of the last good version (the cache).
 - **When the chosen place isn't there** (a disk not mounted, a folder renamed, no permission, a file that isn't valid
   JSON or has a newer schema): the Terminal uses the cache read-only and says so in Preferences → Config File, with
   *Try Again* and *Choose Location…*; changes stay on screen and aren't written anywhere. Every 2 s it looks again and
@@ -303,7 +303,7 @@ Converted: colors (sRGB and Display P3, with light/dark variants), font and size
 font, ligatures, line spacing, cursor, bold/italic, minimum contrast, transparency and blur,
 columns × rows, history, mouse reporting, Option as Esc+, bell, confirm on close, initial
 directory, badge, tab color, "Bound Hosts" (automatic switching), triggers, profile and global
-keys, initial text. What LordOS doesn't have is listed as a warning before importing.
+keys, initial text. What MurrayOS doesn't have is listed as a warning before importing.
 Re-importing a profile with the same GUID updates it instead of duplicating it. Verified in the
 VM with real `.itermcolors` files (Dracula, Catppuccin) and with a binary preferences plist.
 
@@ -311,7 +311,7 @@ VM with real `.itermcolors` files (Dracula, Catppuccin) and with a binary prefer
 
 Each session has a **holder** (`lord-term-holder`, the same binary re-executed with
 `--term-holder`): an unprivileged ~2 MB process that only keeps the PTY master open and listens
-on a private unix socket (`$XDG_RUNTIME_DIR/lordos-term/`, `/run/user/<uid>` for a session of
+on a private unix socket (`$XDG_RUNTIME_DIR/murrayos-term/`, `/run/user/<uid>` for a session of
 lord-sessiond's, 0700). If lord-server ends because of a signal (restart, update) the shell keeps
 running; on startup, the server connects to each holder (only from the same user, `SO_PEERCRED`)
 and receives the PTY via `SCM_RIGHTS`. A holder gives its PTY to one lord-server at a time: while
@@ -346,7 +346,7 @@ Running `tmux -CC` (or `tmux -CC attach -t session`) in a tab turns it into the 
 tmux's control mode: another window opens where each tmux window is a tab and each pane a native
 pane (with its history, colors and cursor). In that window:
 
-| Action in LordOS | tmux command |
+| Action in MurrayOS | tmux command |
 |---|---|
 | ❖T / ❖D / ❖⇧D | `new-window` / `split-window -h` / `split-window -v` |
 | ❖W / ❖⇧W | `kill-pane` / `kill-window` |
@@ -390,7 +390,7 @@ Design approved by the maintainer on 2026-11-09 (mockups: the Terminal design ca
 ### How the session is reused
 
 - An `ssh` started by the Terminal (a profile whose command is SSH, or `ssh` typed in a shell with the integration
-  loaded) gets `-o ControlMaster=auto -o ControlPath=$XDG_RUNTIME_DIR/lordos-term/ssh/%C-<shell pid> -o
+  loaded) gets `-o ControlMaster=auto -o ControlPath=$XDG_RUNTIME_DIR/murrayos-term/ssh/%C-<shell pid> -o
   ControlPersist=no`. The folder is the user's and 0700. The integration adds these options to the ssh it runs, as a
   shell function (bash, zsh and fish; tested with bash 5.2, zsh 5.9 and fish 4.0.2: Files mode and a forward over each).
   The user's `~/.ssh/config` is never changed, an `ssh` that already sets `ControlPath`, `ControlMaster`, `-S`, `-O` or
@@ -428,8 +428,8 @@ Design approved by the maintainer on 2026-11-09 (mockups: the Terminal design ca
 - **Refreshing:** the local side refreshes at once (inotify). The remote side refreshes after each of our own
   operations and every 5 s while it is shown. Refresh is for changes made from elsewhere.
 - **Right click on a remote item:**
-  - Download, Open, Open With › (the app LordOS picks, then each Linux app that declares the type): the file comes down
-    to a folder of its own under `~/.cache/lordos/terminal-remote` and opens there.
+  - Download, Open, Open With › (the app MurrayOS picks, then each Linux app that declares the type): the file comes down
+    to a folder of its own under `~/.cache/murrayos/terminal-remote` and opens there.
   - Edit: the file comes down the same way and opens in the Text Editor; each save (the copy's size or time, steady
     for one look, checked every 1.5 s) goes back up to the same path. It is the only upload that replaces a file
     without asking, since that file is the one the person chose to edit. It stops when Files mode closes or the
@@ -466,7 +466,7 @@ Design approved by the maintainer on 2026-11-09 (mockups: the Terminal design ca
 ### Port forwards
 
 - **In the profile, tab SSH:** a list of forwards, each "server host:port → 127.0.0.1:port". The server side can be
-  `localhost:80`, or another machine the server reaches. The local port is **automatic** (LordOS picks a free one) or
+  `localhost:80`, or another machine the server reaches. The local port is **automatic** (MurrayOS picks a free one) or
   fixed. It listens on **127.0.0.1 only**.
 - They open when an ssh started in a session of that profile connects (the pane's foreground process is `ssh`; a new
   ssh process starts the list again), through the same control socket (`MUX_C_OPEN_FWD`), and close with the
@@ -511,7 +511,7 @@ Design approved by the maintainer on 2026-11-09 (mockups: the Terminal design ca
     program opened from the launcher exits"): `close` → `; exit` (the default), `closeIfOk` → ` && exit`, `keep` →
     nothing. Any other value is `close`.
   - An app with restrictions in Settings → Privacy (`desktop:<id>`) is refused (`apps.restrictTerminal`): in a
-    Terminal tab it would run as the Terminal (`lordos-net-terminal.scope`) with neither its rules nor its sandbox.
+    Terminal tab it would run as the Terminal (`murrayos-net-terminal.scope`) with neither its rules nor its sandbox.
   - Tested by `build/apps-term-test` (listing, Exec → argv → quoted line, tokens with a fake clock) and
     `tests/terminal_profilefields_test.mjs` (`programExit`).
 - The child doesn't inherit capabilities (cleared with `capset`), blocked signals, server
@@ -529,9 +529,9 @@ Design approved by the maintainer on 2026-11-09 (mockups: the Terminal design ca
   line without newlines: it's the same thing the user could type into that tmux.
 - `lord.fs.read()` (for the importer) reads regular files under `$HOME`, 8 MB maximum.
 - Fonts are only looked up in font folders; those in `~/.fonts` belong to the user.
-- (0.8.5) The shell enters `lordos-net-terminal.scope` before exec (`pty.c`), so it and every
-  program it starts are the firewall app "Terminal" (`lordos:terminal`): its own row in Monitor →
-  Network, with each program's name, and its own rules (`FIREWALL.md`, "LordOS components in their
+- (0.8.5) The shell enters `murrayos-net-terminal.scope` before exec (`pty.c`), so it and every
+  program it starts are the firewall app "Terminal" (`murrayos:terminal`): its own row in Monitor →
+  Network, with each program's name, and its own rules (`FIREWALL.md`, "MurrayOS components in their
   own scopes"). Best effort: a terminal that can't be placed still opens.
 
 ## Tests

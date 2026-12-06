@@ -1,5 +1,5 @@
 /** @file
-  LordOS GVT-g GOP driver: UEFI driver model glue (UEFI 2.10, chapter 11).
+  MurrayOS GVT-g GOP driver: UEFI driver model glue (UEFI 2.10, chapter 11).
 
   Binds to Intel display controllers of the Skylake family (gen9) that are
   GVT-g vGPUs, lights the vGPU's own virtual monitor and installs a Graphics
@@ -370,7 +370,7 @@ STATIC EFI_DRIVER_BINDING_PROTOCOL  mGvtDriverBinding = {
 // Component name (UEFI 2.10, section 11.5), English only.
 //
 STATIC EFI_UNICODE_STRING_TABLE  mDriverName[] = {
-  { "en", L"LordOS GVT-g Graphics Output Driver" },
+  { "en", L"MurrayOS GVT-g Graphics Output Driver" },
   { NULL, NULL }
 };
 

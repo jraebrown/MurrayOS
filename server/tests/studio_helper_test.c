@@ -197,7 +197,7 @@ int main(int argc, char **argv) {
             if (m.type == MM_STATE && m.v[0] == MS_PLAYING) playing = 1;
             if (m.type == MM_STATE && m.v[0] == MS_FAILED) { refused = 1; break; }
         }
-        CHECK(refused && !playing, "/dev/null was taken for LordOS Studio's loopback");
+        CHECK(refused && !playing, "/dev/null was taken for MurrayOS Studio's loopback");
         close(s);
         reap(pid, 3000);
     }

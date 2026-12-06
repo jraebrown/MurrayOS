@@ -1,14 +1,14 @@
-/* browserprefs.h — LordOS's initial preferences for the Chromium-based browsers from the Store
+/* browserprefs.h — MurrayOS's initial preferences for the Chromium-based browsers from the Store
  * (0.8.8.9; docs/WAYLAND.md "Frame and colors", docs/PACKAGES.md "Browser defaults").
  *
  * Debian's Chromium reads /etc/chromium/master_preferences, which the image writes
  * (tools/iso/browser-defaults.sh): new profiles get their own bar ("custom_chrome_frame") and the GTK
- * theme ("system_theme" 1), so the window buttons are LordOS's traffic lights from LordOS's GTK theme.
+ * theme ("system_theme" 1), so the window buttons are MurrayOS's traffic lights from MurrayOS's GTK theme.
  * Google Chrome, Brave and Microsoft Edge read the same file format, but only next to their binary
  * (Chromium's InitialPreferences::Path: <dir of the executable>/initial_preferences, or
  * master_preferences when that one isn't readable); there is no /etc location and no policy for the
  * GTK theme. After the package engine installs or upgrades one of them, the root helper calls
- * browser_prefs_apply_pkg; migration 009 runs /usr/lib/lordos/bin/lord-browser-prefs (browserprefs_tool.c,
+ * browser_prefs_apply_pkg; migration 009 runs /usr/lib/murrayos/bin/lord-browser-prefs (browserprefs_tool.c,
  * built from this file and sec/json.c only, no arguments), which calls browser_prefs_apply_all.
  *
  * The rules:
@@ -16,7 +16,7 @@
  *   the package name, which only selects an entry;
  * - only that directory's initial_preferences (or master_preferences, if that's the file the browser
  *   reads) is written, and only if the directory already exists (the package is installed);
- * - an existing file is merged, never replaced: the vendor's keys stay, LordOS's two keys are added
+ * - an existing file is merged, never replaced: the vendor's keys stay, MurrayOS's two keys are added
  *   only where absent. A file that isn't a JSON object, a symlink or anything else is left alone;
  * - the text written is either a fixed generated JSON or the vendor's text with fixed keys inserted.
  * Home folders are never touched: only profiles created afterwards get the defaults. */

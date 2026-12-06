@@ -1,5 +1,5 @@
 {
-  "$comment": "The Wayland protocol table: one source of truth for docs/WAYLAND.md's generated table and lordos.org/wayland-protocols-table. Edit the lordos fields by hand; tools/wayland-app-import.mjs refreshes kwin and mutter; tools/gen-wayland-table.mjs writes the outputs; server/tests/wayland_table_test.mjs checks them against server/src/wl.",
+  "$comment": "The Wayland protocol table: one source of truth for docs/WAYLAND.md's generated table and lordos.org/wayland-protocols-table. Edit the murrayos fields by hand; tools/wayland-app-import.mjs refreshes kwin and mutter; tools/gen-wayland-table.mjs writes the outputs; server/tests/wayland_table_test.mjs checks them against server/src/wl.",
   "compared": {
     "date": "2026-11-22",
     "source": "https://wayland.app/protocols/",
@@ -19,7 +19,7 @@
   "statuses": {
     "supported": "lord-server advertises it (to every client, or as the note says).",
     "partial": "Advertised, with part of the protocol left out (the note says which).",
-    "on-purpose": "Not offered on purpose: a LordOS decision, with the reason in the note.",
+    "on-purpose": "Not offered on purpose: a MurrayOS decision, with the reason in the note.",
     "missing": "Not offered yet, or not needed; the note says if it is planned."
   },
   "protocols": [
@@ -39,7 +39,7 @@
       "mutter": {
         "wl_compositor": 6
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wl_compositor": 6
@@ -64,7 +64,7 @@
       "mutter": {
         "wl_shm": 2
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wl_shm": 2
@@ -91,7 +91,7 @@
       "mutter": {
         "wl_data_device_manager": 3
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wl_data_device_manager": 3
@@ -113,7 +113,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "note": "Deprecated; replaced by xdg-shell.",
@@ -137,7 +137,7 @@
       "mutter": {
         "wl_seat": 10
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wl_seat": 9
@@ -162,7 +162,7 @@
       "mutter": {
         "wl_output": 4
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wl_output": 4
@@ -187,7 +187,7 @@
       "mutter": {
         "wl_subcompositor": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wl_subcompositor": 1
@@ -212,7 +212,7 @@
       "mutter": {
         "wl_fixes": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wl_fixes": 1
@@ -239,7 +239,7 @@
       "mutter": {
         "wp_presentation": 2
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_presentation": 2
@@ -271,7 +271,7 @@
       "mutter": {
         "wp_viewporter": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_viewporter": 1
@@ -296,7 +296,7 @@
       "mutter": {
         "xdg_wm_base": 7
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "xdg_wm_base": 7
@@ -328,7 +328,7 @@
       "mutter": {
         "zwp_linux_dmabuf_v1": 5
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zwp_linux_dmabuf_v1": 5
@@ -360,13 +360,13 @@
       "mutter": {
         "zwp_tablet_manager_v2": 2
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zwp_tablet_manager_v2": 2
         },
         "since": "0.8.9.5",
-        "note": "Pens (pressure, tilt, distance, rotation, slider, buttons, a mouse or lens tool's wheel) and pads (buttons, rings, strips, dials; set_feedback kept) read from evdev by LordOS's own tablet.c, without libinput or libwacom. One mode per pad group (no libwacom data to know the mode-switch button). Not yet checked with a real tablet.",
+        "note": "Pens (pressure, tilt, distance, rotation, slider, buttons, a mouse or lens tool's wheel) and pads (buttons, rings, strips, dials; set_feedback kept) read from evdev by MurrayOS's own tablet.c, without libinput or libwacom. One mode per pad group (no libwacom data to know the mode-switch button). Not yet checked with a real tablet.",
         "checked": "build/tablet-test, build/wltablet-test; headless lord-server",
         "checkedDate": "2026-11-22"
       }
@@ -387,7 +387,7 @@
       "mutter": {
         "xdg_activation_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "xdg_activation_v1": 1
@@ -412,7 +412,7 @@
       "mutter": {
         "wp_drm_lease_device_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_drm_lease_device_v1": 1
@@ -440,14 +440,14 @@
       "mutter": {
         "wp_linux_drm_syncobj_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_linux_drm_syncobj_manager_v1": 1
         },
         "offered": "render-node",
         "since": "0.8.9.5",
-        "note": "A dmabuf frame is applied once its acquire point is signalled, without blocking, and its release point is signalled when LordOS is done with it. Offered when a render node has timeline syncobjs and SYNCOBJ_EVENTFD (Linux 6.6), on the GPU and the CPU path (docs/WAYLAND.md, \"Explicit sync\").",
+        "note": "A dmabuf frame is applied once its acquire point is signalled, without blocking, and its release point is signalled when MurrayOS is done with it. Offered when a render node has timeline syncobjs and SYNCOBJ_EVENTFD (Linux 6.6), on the GPU and the CPU path (docs/WAYLAND.md, \"Explicit sync\").",
         "checked": "build/syncobj-test, tests/syncobj_headless.sh; vkcube (Mesa 25.0.7 Vulkan) on an AMD RX 580",
         "checkedDate": "2026-11-22"
       }
@@ -464,10 +464,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "LordOS locks the screen itself; an outside locker would draw over the session (docs/DESKTOP-PARITY.md).",
+        "note": "MurrayOS locks the screen itself; an outside locker would draw over the session (docs/DESKTOP-PARITY.md).",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -488,7 +488,7 @@
       "mutter": {
         "wp_single_pixel_buffer_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_single_pixel_buffer_manager_v1": 1
@@ -512,7 +512,7 @@
         "wp_content_type_manager_v1": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_content_type_manager_v1": 1
@@ -536,7 +536,7 @@
         "ext_idle_notifier_v1": 2
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "ext_idle_notifier_v1": 1
@@ -560,10 +560,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "No app copies the screen on its own. It asks through LordOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md \"Sharing a screen or a window\").",
+        "note": "No app copies the screen on its own. It asks through MurrayOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md \"Sharing a screen or a window\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -580,10 +580,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "No app copies the screen on its own. It asks through LordOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md \"Sharing a screen or a window\").",
+        "note": "No app copies the screen on its own. It asks through MurrayOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md \"Sharing a screen or a window\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -602,7 +602,7 @@
         "wp_tearing_control_manager_v1": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_tearing_control_manager_v1": 1
@@ -624,7 +624,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "xwayland_shell_v1": 1
@@ -652,7 +652,7 @@
       "mutter": {
         "wp_fractional_scale_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_fractional_scale_manager_v1": 1
@@ -677,7 +677,7 @@
       "mutter": {
         "wp_cursor_shape_manager_v1": 2
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_cursor_shape_manager_v1": 2
@@ -705,10 +705,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "A program could list and control other apps' windows (third-party docks and taskbars). LordOS's Dock, switcher and window list are part of the desktop (docs/DESKTOP-PARITY.md).",
+        "note": "A program could list and control other apps' windows (third-party docks and taskbars). MurrayOS's Dock, switcher and window list are part of the desktop (docs/DESKTOP-PARITY.md).",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -727,7 +727,7 @@
         "wp_security_context_manager_v1": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_security_context_manager_v1": 1
@@ -751,7 +751,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "note": "Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list).",
@@ -775,7 +775,7 @@
       "mutter": {
         "xdg_toplevel_drag_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "xdg_toplevel_drag_manager_v1": 1
@@ -800,7 +800,7 @@
         "xdg_toplevel_icon_manager_v1": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "xdg_toplevel_icon_manager_v1": 1
@@ -827,7 +827,7 @@
       "mutter": {
         "xdg_wm_dialog_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "xdg_wm_dialog_v1": 1
@@ -851,7 +851,7 @@
         "wp_alpha_modifier_v1": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_alpha_modifier_v1": 1
@@ -875,7 +875,7 @@
       "mutter": {
         "wp_commit_timing_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_commit_timing_manager_v1": 1
@@ -899,10 +899,10 @@
         "ext_data_control_manager_v1": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "A program could read every copy, or replace the clipboard, without having the focus. LordOS gives the clipboard only to the focused app; GNOME doesn't offer it either (docs/DESKTOP-PARITY.md).",
+        "note": "A program could read every copy, or replace the clipboard, without having the focus. MurrayOS gives the clipboard only to the focused app; GNOME doesn't offer it either (docs/DESKTOP-PARITY.md).",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -923,7 +923,7 @@
       "mutter": {
         "wp_fifo_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_fifo_manager_v1": 1
@@ -949,13 +949,13 @@
       "mutter": {
         "xdg_system_bell_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "xdg_system_bell_v1": 1
         },
         "since": "0.8.9.5",
-        "note": "LordOS's alert sound (not in Do Not Disturb) and a window not in front marked as wanting attention; at most one ring every 250 ms per app.",
+        "note": "MurrayOS's alert sound (not in Do Not Disturb) and a window not in front marked as wanting attention; at most one ring every 250 ms per app.",
         "checked": "tests/shellx_headless.sh; build/shellx-units-test",
         "checkedDate": "2026-11-22"
       }
@@ -972,7 +972,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "note": "Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list).",
@@ -996,7 +996,7 @@
       "mutter": {
         "wp_color_manager_v1": 2
       },
-      "lordos": {
+      "murrayos": {
         "status": "partial",
         "globals": {
           "wp_color_manager_v1": 1
@@ -1023,7 +1023,7 @@
       "mutter": {
         "wp_color_representation_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "partial",
         "globals": {
           "wp_color_representation_manager_v1": 1
@@ -1050,7 +1050,7 @@
       "mutter": {
         "xdg_toplevel_tag_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "xdg_toplevel_tag_manager_v1": 1
@@ -1077,7 +1077,7 @@
       "mutter": {
         "wp_pointer_warp_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "wp_pointer_warp_v1": 1
@@ -1104,7 +1104,7 @@
       "mutter": {
         "ext_background_effect_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "partial",
         "globals": {
           "ext_background_effect_manager_v1": 1
@@ -1131,13 +1131,13 @@
       "mutter": {
         "xdg_session_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "xdg_session_manager_v1": 1
         },
         "since": "0.8.9.5",
-        "note": "An app's windows come back where they were: random session ids, scoped to the program lord-server checked, kept in ~/.config/lordos/wl-sessions (mode 0600).",
+        "note": "An app's windows come back where they were: random session ids, scoped to the program lord-server checked, kept in ~/.config/murrayos/wl-sessions (mode 0600).",
         "checked": "tests/shellx_headless.sh",
         "checkedDate": "2026-11-22"
       }
@@ -1152,10 +1152,10 @@
       "globals": [],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "An outside input method would read every key. LordOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, \"Input methods\").",
+        "note": "An outside input method would read every key. MurrayOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, \"Input methods\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1172,7 +1172,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1191,7 +1191,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1210,7 +1210,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1229,7 +1229,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1248,7 +1248,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1267,7 +1267,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1286,7 +1286,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1305,7 +1305,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1324,7 +1324,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1347,7 +1347,7 @@
       "mutter": {
         "zwp_idle_inhibit_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zwp_idle_inhibit_manager_v1": 1
@@ -1373,10 +1373,10 @@
         "zwp_input_panel_v1": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "An outside input method would read every key. LordOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, \"Input methods\").",
+        "note": "An outside input method would read every key. MurrayOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, \"Input methods\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1393,7 +1393,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1416,7 +1416,7 @@
       "mutter": {
         "zwp_keyboard_shortcuts_inhibit_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zwp_keyboard_shortcuts_inhibit_manager_v1": 1
@@ -1440,7 +1440,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1463,7 +1463,7 @@
       "mutter": {
         "zwp_pointer_constraints_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zwp_pointer_constraints_v1": 1
@@ -1488,7 +1488,7 @@
       "mutter": {
         "zwp_pointer_gestures_v1": 3
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zwp_pointer_gestures_v1": 3
@@ -1513,7 +1513,7 @@
       "mutter": {
         "zwp_primary_selection_device_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zwp_primary_selection_device_manager_v1": 1
@@ -1539,7 +1539,7 @@
       "mutter": {
         "zwp_relative_pointer_manager_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zwp_relative_pointer_manager_v1": 1
@@ -1564,7 +1564,7 @@
       "mutter": {
         "zwp_text_input_manager_v3": 2
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zwp_text_input_manager_v3": 1
@@ -1588,7 +1588,7 @@
         "zxdg_decoration_manager_v1": 2
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zxdg_decoration_manager_v1": 1
@@ -1617,7 +1617,7 @@
         "zxdg_exporter_v2": 1,
         "zxdg_importer_v2": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zxdg_exporter_v2": 1,
@@ -1644,7 +1644,7 @@
       "mutter": {
         "zxdg_output_manager_v1": 3
       },
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "zxdg_output_manager_v1": 3
@@ -1665,7 +1665,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1684,10 +1684,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "A program could read every copy, or replace the clipboard, without having the focus. LordOS gives the clipboard only to the focused app; GNOME doesn't offer it either (docs/DESKTOP-PARITY.md).",
+        "note": "A program could read every copy, or replace the clipboard, without having the focus. MurrayOS gives the clipboard only to the focused app; GNOME doesn't offer it either (docs/DESKTOP-PARITY.md).",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1704,10 +1704,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "No app copies the screen on its own. It asks through LordOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md \"Sharing a screen or a window\").",
+        "note": "No app copies the screen on its own. It asks through MurrayOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md \"Sharing a screen or a window\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1724,10 +1724,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "A program could list and control other apps' windows (third-party docks and taskbars). LordOS's Dock, switcher and window list are part of the desktop (docs/DESKTOP-PARITY.md).",
+        "note": "A program could list and control other apps' windows (third-party docks and taskbars). MurrayOS's Dock, switcher and window list are part of the desktop (docs/DESKTOP-PARITY.md).",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1744,10 +1744,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
-        "note": "Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). Night Light is LordOS's own (Settings → Displays).",
+        "note": "Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). Night Light is MurrayOS's own (Settings → Displays).",
         "checked": "not in server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1764,7 +1764,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "note": "Deprecated in favour of ext-session-lock-v1.",
@@ -1786,10 +1786,10 @@
         "zwlr_layer_shell_v1": 5
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Panels, docks and overlays from other programs would draw above every window. LordOS draws its own Dock, menu bar and notifications (docs/DESKTOP-PARITY.md, \"Left out on purpose\").",
+        "note": "Panels, docks and overlays from other programs would draw above every window. MurrayOS draws its own Dock, menu bar and notifications (docs/DESKTOP-PARITY.md, \"Left out on purpose\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1806,10 +1806,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
-        "note": "Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). Displays are set in LordOS's Settings.",
+        "note": "Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). Displays are set in MurrayOS's Settings.",
         "checked": "not in server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1826,7 +1826,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "note": "Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list).",
@@ -1846,10 +1846,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "No app copies the screen on its own. It asks through LordOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md \"Sharing a screen or a window\").",
+        "note": "No app copies the screen on its own. It asks through MurrayOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md \"Sharing a screen or a window\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1866,10 +1866,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Made-up keys and pointer motion from other programs. LordOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, \"Sharing a screen or a window\").",
+        "note": "Made-up keys and pointer motion from other programs. MurrayOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, \"Sharing a screen or a window\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1886,10 +1886,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "An outside input method would read every key. LordOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, \"Input methods\").",
+        "note": "An outside input method would read every key. MurrayOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, \"Input methods\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -1908,7 +1908,7 @@
         "org_kde_kwin_appmenu_manager": 2
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1927,7 +1927,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1946,7 +1946,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -1967,10 +1967,10 @@
         "org_kde_kwin_dpms_manager": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -1989,10 +1989,10 @@
         "kde_external_brightness_v1": 3
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2009,10 +2009,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Made-up keys and pointer motion from other programs. LordOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, \"Sharing a screen or a window\").",
+        "note": "Made-up keys and pointer motion from other programs. MurrayOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, \"Sharing a screen or a window\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -2032,7 +2032,7 @@
         "org_kde_kwin_idle": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "note": "Deprecated; ext-idle-notify-v1 is offered instead.",
@@ -2054,7 +2054,7 @@
         "org_kde_kwin_keystate": 5
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -2073,10 +2073,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2093,10 +2093,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2115,10 +2115,10 @@
         "kde_output_management_v2": 21
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2135,10 +2135,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2157,10 +2157,10 @@
         "kde_output_device_registry_v2": 23
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2179,10 +2179,10 @@
         "kde_output_order_v1": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2201,10 +2201,10 @@
         "org_kde_plasma_shell": 8
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2223,10 +2223,10 @@
         "org_kde_plasma_virtual_desktop_management": 4
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2243,10 +2243,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2263,10 +2263,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2285,10 +2285,10 @@
         "kde_screen_edge_manager_v1": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
+        "note": "Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22.",
         "checked": "maintainer's decision",
         "checkedDate": "2026-11-22"
       }
@@ -2305,10 +2305,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "No app copies the screen on its own. It asks through LordOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md \"Sharing a screen or a window\").",
+        "note": "No app copies the screen on its own. It asks through MurrayOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md \"Sharing a screen or a window\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -2328,7 +2328,7 @@
         "org_kde_kwin_server_decoration_manager": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "supported",
         "globals": {
           "org_kde_kwin_server_decoration_manager": 1
@@ -2353,7 +2353,7 @@
         "org_kde_kwin_server_decoration_palette_manager": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -2374,7 +2374,7 @@
         "org_kde_kwin_shadow_manager": 2
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -2393,7 +2393,7 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -2414,7 +2414,7 @@
         "frog_color_management_factory_v1": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "checked": "not in server/src/wl",
@@ -2433,10 +2433,10 @@
       ],
       "kwin": {},
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "on-purpose",
         "globals": {},
-        "note": "Made-up keys and pointer motion from other programs. LordOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, \"Sharing a screen or a window\").",
+        "note": "Made-up keys and pointer motion from other programs. MurrayOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, \"Sharing a screen or a window\").",
         "checked": "docs and server/src/wl",
         "checkedDate": "2026-11-22"
       }
@@ -2455,7 +2455,7 @@
       "mutter": {
         "gtk_shell1": 7
       },
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "note": "GNOME's own extensions to GTK windows.",
@@ -2481,7 +2481,7 @@
         "zxdg_exporter_v1": 1,
         "zxdg_importer_v1": 1
       },
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "note": "Superseded; xdg-foreign-unstable-v2 is offered.",
@@ -2505,7 +2505,7 @@
         "zwp_text_input_manager_v2": 1
       },
       "mutter": {},
-      "lordos": {
+      "murrayos": {
         "status": "missing",
         "globals": {},
         "note": "KDE's older text input; text-input-unstable-v3 is offered.",

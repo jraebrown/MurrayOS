@@ -51,7 +51,7 @@ def run(actions):
         time.sleep(0.15)
 
 done = set()
-logs = os.path.join(home, '.cache/lordos')
+logs = os.path.join(home, '.cache/murrayos')
 deadline = time.time() + 400
 while time.time() < deadline:
     text = ''

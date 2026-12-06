@@ -2,7 +2,7 @@
 // under the content: the sheen (a two-stop gradient from the top) and the darker lower rim (no bright top edge: the
 // maintainer found it read as a stray line over the spine and the activity strip). They
 // never take clicks. Keep blurred surfaces few and small (docs/WORKSPACES.md, "Effects styles").
-import { View } from '@lordos/sdk';
+import { View } from '@murrayos/sdk';
 import { forwardRef, memo } from 'react';
 import { surfaceStyle } from '../tokens.js';
 

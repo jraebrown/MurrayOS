@@ -3,7 +3,7 @@
 // the first button asks the default browser for Google's 2-Step Verification page. Then the same for an iCloud address
 // in Calendars & Contacts. Screenshots of both. No account is added and no password is typed. Lines start with "APP-SCENE".
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -4,7 +4,7 @@
 // On desktop brings a note saved off every display onto the window's display; the round checklist circles in every
 // paper colour, ticked with a click. Lines start with "APP-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const T = globalThis.L_notes || {}, SH = globalThis.L_shell || {};
   const log = (s) => lord.log(`APP-SCENE ${s}`);

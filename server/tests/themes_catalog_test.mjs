@@ -19,9 +19,9 @@ const H = 'a'.repeat(40);
 const T3 = (s) => ({ en: s, es: s, pt: s });
 
 function theme(id, official, extra = {}) {
-  const repo = official ? 'LordOS-themes-official' : 'LordOS-themes-community';
+  const repo = official ? 'MurrayOS-themes-official' : 'MurrayOS-themes-community';
   return {
-    id, name: id[0].toUpperCase() + id.slice(1), official, author: 'Someone', license: 'MIT', version: '1.0.0', minLordOS: '0.8.9.6.2',
+    id, name: id[0].toUpperCase() + id.slice(1), official, author: 'Someone', license: 'MIT', version: '1.0.0', minMurrayOS: '0.8.9.6.2',
     categories: ['minimal'], description: T3('A theme.'), points: { en: ['One', 'Two'], es: ['Uno', 'Dos'], pt: ['Um', 'Dois'] },
     shots: { dark: { url: `https://raw.githubusercontent.com/lordbasex/${repo}/${H}/${id}/screenshots/dark.png`, size: 10, sha256: sha('x') } },
     repo: `https://github.com/lordbasex/${repo}/tree/${H}/${id}`,
@@ -30,7 +30,7 @@ function theme(id, official, extra = {}) {
   };
 }
 const base = () => ({
-  format: 1, kind: 'lordos-themes-catalog', sequence: 3, updated: '2026-11-28T12:00:00Z', expires: '2027-02-26T12:00:00Z',
+  format: 1, kind: 'murrayos-themes-catalog', sequence: 3, updated: '2026-11-28T12:00:00Z', expires: '2027-02-26T12:00:00Z',
   categories: [{ id: 'minimal', name: T3('Minimal') }],
   themes: [theme('flow', true), theme('aurora', false), theme('zen', false)],
 });
@@ -63,7 +63,7 @@ const bad = (what, change, re) => test(`refused: ${what}`, () => {
   assert.ok(errs.length, 'no error');
   if (re) assert.ok(errs.some((e) => re.test(e)), errs.join('; '));
 });
-bad('another kind (a code manifest can never pass as a catalog)', (c) => { c.kind = 'lordos-system-code'; }, /kind/);
+bad('another kind (a code manifest can never pass as a catalog)', (c) => { c.kind = 'murrayos-system-code'; }, /kind/);
 bad('format 2', (c) => { c.format = 2; });
 bad('sequence 0', (c) => { c.sequence = 0; });
 bad('a date that is not UTC', (c) => { c.updated = '2026-11-28T12:00:00-03:00'; });
@@ -79,7 +79,7 @@ bad('a screenshot not pinned to a commit', (c) => { c.themes[0].shots.dark.url =
 bad('a screenshot over 4 MB', (c) => { c.themes[0].shots.dark.size = 4194305; });
 bad('an unknown category', (c) => { c.themes[0].categories = ['nope']; }, /unknown category/);
 bad('a text without Portuguese', (c) => { delete c.themes[0].description.pt; });
-bad('a language LordOS does not have', (c) => { c.themes[0].description.xx = 'x'; });
+bad('a language MurrayOS does not have', (c) => { c.themes[0].description.xx = 'x'; });
 bad('a control character', (c) => { c.themes[0].description.en = 'a\u0007b'; });
 bad('a bidi override', (c) => { c.themes[0].name = 'Flow‮'; });
 bad('a name over 80 characters', (c) => { c.themes[0].name = 'x'.repeat(81); });
@@ -92,13 +92,13 @@ bad('a revoked archive still listed', (c) => { c.revoked = [{ id: 'aurora', sha2
 const gpic = (repo, id, m, n) => ({ url: `https://raw.githubusercontent.com/lordbasex/${repo}/${H}/${id}/screenshots/${m}-${n}.png`, size: 10, sha256: sha('g') });
 test('the gallery (0.8.9.6.3, additive): up to 8 pictures per mode, in order', () => {
   const c = base();
-  c.themes[0].gallery = { dark: [1, 2, 3].map((n) => gpic('LordOS-themes-official', 'flow', 'dark', n)), light: [gpic('LordOS-themes-official', 'flow', 'light', 1)] };
+  c.themes[0].gallery = { dark: [1, 2, 3].map((n) => gpic('MurrayOS-themes-official', 'flow', 'dark', n)), light: [gpic('MurrayOS-themes-official', 'flow', 'light', 1)] };
   assert.deepEqual(checkCatalog(c), []);
 });
-bad('a gallery picture out of order', (c) => { c.themes[0].gallery = { dark: [gpic('LordOS-themes-official', 'flow', 'dark', 2)] }; }, /dark-1/);
-bad('a light gallery picture in the dark list', (c) => { c.themes[0].gallery = { dark: [gpic('LordOS-themes-official', 'flow', 'light', 1)] }; }, /dark-1/);
-bad('a gallery picture in the other repository', (c) => { c.themes[0].gallery = { dark: [gpic('LordOS-themes-community', 'flow', 'dark', 1)] }; }, /must be in/);
-bad('nine gallery pictures', (c) => { c.themes[0].gallery = { dark: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => gpic('LordOS-themes-official', 'flow', 'dark', n)) }; }, /more than 8/);
+bad('a gallery picture out of order', (c) => { c.themes[0].gallery = { dark: [gpic('MurrayOS-themes-official', 'flow', 'dark', 2)] }; }, /dark-1/);
+bad('a light gallery picture in the dark list', (c) => { c.themes[0].gallery = { dark: [gpic('MurrayOS-themes-official', 'flow', 'light', 1)] }; }, /dark-1/);
+bad('a gallery picture in the other repository', (c) => { c.themes[0].gallery = { dark: [gpic('MurrayOS-themes-community', 'flow', 'dark', 1)] }; }, /must be in/);
+bad('nine gallery pictures', (c) => { c.themes[0].gallery = { dark: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => gpic('MurrayOS-themes-official', 'flow', 'dark', n)) }; }, /more than 8/);
 bad('a gallery mode that does not exist', (c) => { c.themes[0].gallery = { dusk: [] }; }, /unexpected/);
 bad('an unknown field (no tracking fields can slip in)', (c) => { c.themes[0].analytics = 'https://x'; }, /unexpected/);
 test('refused: more than 256 KB', () => assert.ok(checkCatalog(base(), { bytes: 256 * 1024 + 1 }).some((e) => /bytes/.test(e))));
@@ -147,7 +147,7 @@ else {
   const put = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
   const off = path.join(tmp, 'official'), com = path.join(tmp, 'community'), lst = path.join(tmp, 'listings'), dist = path.join(tmp, 'dist');
   const listing = JSON.stringify({ categories: ['minimal'], description: T3('A theme.'), points: T3(['One']) });
-  put(path.join(off, 'themes.json'), JSON.stringify({ themes: [{ id: 'default', folder: 'flow', version: '0.8.9.6.3', minLordOS: '0.8.9.6.3', official: true }] }));
+  put(path.join(off, 'themes.json'), JSON.stringify({ themes: [{ id: 'default', folder: 'flow', version: '0.8.9.6.3', minMurrayOS: '0.8.9.6.3', official: true }] }));
   put(path.join(off, 'flow/theme.json'), JSON.stringify({ name: 'Flow', author: 'Federico Pereira', organization: 'IPERFEX', license: 'MIT', wallpaper: { id: 'lumo-celestial' } }));
   put(path.join(off, 'flow/listing.json'), listing);
   put(path.join(off, 'flow/screenshots/dark.png'), 'dark');
@@ -156,7 +156,7 @@ else {
   put(path.join(off, 'flow/screenshots/dark-2.png'), 'g-dark-2');
   put(path.join(off, 'flow/screenshots/dark-4.png'), 'g-dark-4, after a gap: not in the gallery');
   put(path.join(off, 'flow/screenshots/light-1.jpg'), 'g-light-1');
-  put(path.join(com, 'aurora/theme.json'), JSON.stringify({ id: 'aurora', name: 'Aurora', community: true, author: 'Ana', license: 'MIT', version: '1.2.0', minLordOS: '0.8.9.6.2', sketch: { dock: true } }));
+  put(path.join(com, 'aurora/theme.json'), JSON.stringify({ id: 'aurora', name: 'Aurora', community: true, author: 'Ana', license: 'MIT', version: '1.2.0', minMurrayOS: '0.8.9.6.2', sketch: { dock: true } }));
   put(path.join(com, 'aurora/screenshots/dark.png'), 'adark');
   put(path.join(com, 'notatheme/README.md'), 'x');
   put(path.join(lst, 'aurora.json'), listing);
@@ -181,7 +181,7 @@ else {
     assert.equal(flow.id, 'default'); assert.equal(flow.official, true); assert.equal(flow.wallpaper, 'lumo-celestial');
     assert.equal(flow.version, '0.8.9.6.3'); assert.equal(flow.organization, 'IPERFEX'); assert.equal(flow.zip, undefined);
     assert.equal(flow.shots.light.sha256, sha('light'));
-    assert.match(flow.shots.dark.url, /^https:\/\/raw\.githubusercontent\.com\/lordbasex\/LordOS-themes-official\/[0-9a-f]{40}\/flow\/screenshots\/dark\.png$/);
+    assert.match(flow.shots.dark.url, /^https:\/\/raw\.githubusercontent\.com\/lordbasex\/MurrayOS-themes-official\/[0-9a-f]{40}\/flow\/screenshots\/dark\.png$/);
     assert.equal(aurora.official, false); assert.deepEqual(aurora.sketch, ['dock']);
     assert.equal(aurora.zip.sha256, sha(fs.readFileSync(path.join(dist, 'aurora-1.2.0.zip'))));
     assert.equal(catalog.themes.length, 2, 'a folder without theme.json is not a theme');

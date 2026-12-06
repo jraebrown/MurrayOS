@@ -116,7 +116,7 @@ int main(int argc, char **argv) {
     CHECK(a && t == SFTP_ERR && strstr(a, "exists"), "an existing file is not replaced unasked: %s", a ? a : "-");
     free(a);
     /* a download outside the home folder is refused (lord.fs's rules) */
-    snprintf(q, sizeof q, "{\"op\":\"get\",\"conn\":%d,\"path\":\"%s/up.bin\",\"dest\":\"/etc/lordos-test.bin\"}", conn, rdir);
+    snprintf(q, sizeof q, "{\"op\":\"get\",\"conn\":%d,\"path\":\"%s/up.bin\",\"dest\":\"/etc/murrayos-test.bin\"}", conn, rdir);
     a = ask(q, &t);
     CHECK(a && t == SFTP_ERR && strstr(a, "denied"), "a download into /etc is refused: %s", a ? a : "-");
     free(a);

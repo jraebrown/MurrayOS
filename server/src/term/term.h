@@ -1,4 +1,4 @@
-/* term.h — LordOS terminal engine: xterm emulator (vt.c), PTY (pty.c),
+/* term.h — MurrayOS terminal engine: xterm emulator (vt.c), PTY (pty.c),
  * sessions and events (term.c) and grid drawing (term_paint.c).
  *
  * Emulation and drawing are in C so that `cat` of large files or `htop` do not
@@ -385,7 +385,7 @@ int      term_list(int *ids, int max);
 const char *term_clipboard(void);
 void     term_set_clipboard(const char *s, size_t n);
 unsigned term_clipboard_gen(void);
-/* Where the last copied thing came from ("terminal", "lordos" or a Wayland app's app_id) and
+/* Where the last copied thing came from ("terminal", "murrayos" or a Wayland app's app_id) and
  * whether it is sensitive (password: it does not go to the history). term_set_clipboard sets it to "terminal", 0. */
 void        term_clipboard_mark(const char *origin, int sensitive);
 void        term_clipboard_wipe(void);           /* empties the text, same generation (a newer picture stays) */

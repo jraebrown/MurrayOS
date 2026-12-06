@@ -1,13 +1,13 @@
 ---
-title: Install LordOS
+title: Install MurrayOS
 app: installer
 section: apps
 order: 40
 keywords: install, disk, live, usb, installer
 ---
-# Install LordOS
+# Install MurrayOS
 
-In the live system (the LordOS USB stick or CD), the **Install LordOS** assistant copies the system
+In the live system (the MurrayOS USB stick or CD), the **Install MurrayOS** assistant copies the system
 to the disk.
 
 1. Language, region and time zone.

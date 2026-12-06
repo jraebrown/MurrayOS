@@ -25,7 +25,7 @@
   "imager.verifiedImage": "Kalıp, imzalı SHA-256 değeriyle eşleşiyor",
   "imager.written": "Yazıldı ve doğrulandı",
   "install.chownWarning": "Uyarı: bir dosyanın sahibi değiştirilemedi",
-  "install.done": "LordOS {dev} üzerine kuruldu",
+  "install.done": "MurrayOS {dev} üzerine kuruldu",
   "install.homedirsWarning": "Uyarı: kullanıcının klasörleri oluşturulamadı",
   "install.installingTo": "{dev} üzerine kuruluyor",
   "install.rebooting": "Yeniden başlatılıyor",
@@ -36,14 +36,14 @@
     "one": "“{lang}” için {count} paket kuruldu",
     "other": "“{lang}” için {count} paket kuruldu"
   },
-  "lang.noDebianPackages": "“{lang}” için Debian paketi yok: yalnızca bölge ve LordOS metinleri",
+  "lang.noDebianPackages": "“{lang}” için Debian paketi yok: yalnızca bölge ve MurrayOS metinleri",
   "lang.package": "Paket: {name}",
   "locale.generated": "{name} bölgesi kuruldu",
   "locale.systemSet": "Sistem bölgesi: {name}",
-  "net.alreadyLordos": "{name} zaten LordOS tarafından yönetiliyordu",
+  "net.alreadyMurrayos": "{name} zaten MurrayOS tarafından yönetiliyordu",
   "net.configured": "{name}: {method}",
   "net.down": "{name} kapatıldı",
-  "net.managed": "{name} artık LordOS tarafından yönetiliyor",
+  "net.managed": "{name} artık MurrayOS tarafından yönetiliyor",
   "net.otherSession": "Ağ başka bir oturum tarafından yönetiliyor",
   "net.restoreSystem": "Ağ sistem tarafından yönetiliyor",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "VPN içe aktarıldı",
   "vpn.saved": "Kaydedildi",
   "wg.ignoredLines": {
-    "one": "{count} satır yok sayıldı (PostUp, PreDown, Table…): LordOS komut çalıştırmaz",
-    "other": "{count} satır yok sayıldı (PostUp, PreDown, Table…): LordOS komut çalıştırmaz"
+    "one": "{count} satır yok sayıldı (PostUp, PreDown, Table…): MurrayOS komut çalıştırmaz",
+    "other": "{count} satır yok sayıldı (PostUp, PreDown, Table…): MurrayOS komut çalıştırmaz"
   },
   "wifi.connecting": "{ssid} ağına bağlanılıyor…",
   "wifi.disconnected": "Bağlantı kesildi",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "Bölüm tablosu geri yükleniyor",
   "install.free.rolledBack": "Bölüm tablosu eski hâline döndü",
   "install.free.rollbackFailed": "Bölüm tablosu geri yüklenemedi: bir kopyası {path} konumunda. Yeniden başlatmayın: önce onu kaydedin",
-  "install.manual.installing": "LordOS, seçtiğiniz bölümlerle {dev} üzerine kuruluyor",
+  "install.manual.installing": "MurrayOS, seçtiğiniz bölümlerle {dev} üzerine kuruluyor",
   "install.manual.tableKept": "Kurulum, bölümler silindikten sonra durdu: alanlarına zaten yazılmış olabileceği için yeni tablo korunuyor. Diğer bölümlere dokunulmadı",
   "install.creatingAccount": "{user} hesabı oluşturuluyor",
   "install.accountDone": "Hesap hazır",

@@ -1,6 +1,6 @@
 // locales_test.mjs — the plural rules (sdk/plurals.js) against CLDR 45's integer examples, and every
 // bundled language's meta.json and format.json (assets/locales/<id>/): a known rule, a region, the
-// direction, 12 months and 7 days, date patterns with only LordOS's placeholders, native digits ("native").
+// direction, 12 months and 7 days, date patterns with only MurrayOS's placeholders, native digits ("native").
 //
 //   node tests/locales_test.mjs        (from server/; run_suites.sh runs it when node exists)
 import fs from 'node:fs';

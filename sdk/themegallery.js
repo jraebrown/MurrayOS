@@ -9,26 +9,26 @@ import { encodeQuery, ISSUE_BASE, ISSUE_URL_MAX } from './cloudcheck.js';
 export const GALLERY_FILTERS = ['all', 'official', 'community', 'installed'];
 
 // One card. `t` is a theme from sdk/index.js themes.list() (id, name, description, current, failed, failedWhy and the
-// checked theme.json fields). The official themes (no `community: true`) are LordOS's, kept in the LordOS-themes
-// repository (themes/README.md): their theme.json names the author, email and organization (since 0.8.9.6.2; LordOS
+// checked theme.json fields). The official themes (no `community: true`) are MurrayOS's, kept in the MurrayOS-themes
+// repository (themes/README.md): their theme.json names the author, email and organization (since 0.8.9.6.2; MurrayOS
 // when it doesn't), their license is the system's (MIT) and their version the release's. Every listed theme is installed (a store, stage 3, will
 // list some that aren't).
-export function galleryEntry(t, { lordosVersion = '' } = {}) {
+export function galleryEntry(t, { murrayosVersion = '' } = {}) {
   const community = t.community === true;
   return {
     id: t.id, name: t.name || t.id, description: t.description || '', current: !!t.current,
     community, official: !community, installed: t.installed !== false,
-    author: t.author || (community ? '' : 'LordOS'),         // '' → "Unknown author"
+    author: t.author || (community ? '' : 'MurrayOS'),         // '' → "Unknown author"
     email: t.email || '', organization: t.organization || '', // (0.8.9.6.2) shown only when the theme gives them
     license: t.license || (community ? '' : 'MIT'),
-    version: t.version || (community ? '' : String(lordosVersion || '')),
+    version: t.version || (community ? '' : String(murrayosVersion || '')),
     failed: !!t.failed, failedWhy: typeof t.failedWhy === 'string' ? t.failedWhy : '',
     options: Array.isArray(t.options) ? t.options : [], sketch: t.sketch || null,
-    // (0.8.9.6.2) theme.json's minLordOS, and the release it needs when this one is older ('' when it runs here)
-    minLordOS: typeof t.minLordOS === 'string' ? t.minLordOS : '', needsLordOS: themeNeedsNewer(t, lordosVersion),
+    // (0.8.9.6.2) theme.json's minMurrayOS, and the release it needs when this one is older ('' when it runs here)
+    minMurrayOS: typeof t.minMurrayOS === 'string' ? t.minMurrayOS : '', needsMurrayOS: themeNeedsNewer(t, murrayosVersion),
     // (0.8.9.6.2) installed from a file: confirmed by the person or not yet, and what it may read
     user: t.user === true, trusted: t.user === true ? t.trusted === true : true, caps: Array.isArray(t.caps) ? t.caps : [],
-    // (0.8.9.6.3) the LordOS settings it follows (theme.json "supports", sdk/thememeta.js themeSupports); null: it doesn't say
+    // (0.8.9.6.3) the MurrayOS settings it follows (theme.json "supports", sdk/thememeta.js themeSupports); null: it doesn't say
     supports: Array.isArray(t.supports) ? t.supports : null,
     // (0.8.9.6.3) its own side for the window buttons, theme.json "windowButtonsDefault" ('' when it doesn't say)
     windowButtonsDefault: t.windowButtonsDefault === 'left' || t.windowButtonsDefault === 'right' ? t.windowButtonsDefault : '',
@@ -102,7 +102,7 @@ export function themeIssueUrl({ theme, fallback, version = '' } = {}) {
     + (version ? q('version', String(version).slice(0, 40)) : '')
     + q('steps', `1. Settings → Appearance → Desktop style\n2. Choose "${id}" (${tag}${theme && theme.version ? `, version ${String(theme.version).slice(0, 30)}` : ''})`)
     + q('expected', `The desktop style "${id}" starts.`)
-    + q('actual', `It couldn't start and LordOS went back to "${back}".`);
+    + q('actual', `It couldn't start and MurrayOS went back to "${back}".`);
   const why = String((theme && theme.failedWhy) || '').replace(/\/home\/[^/\s:"]+/g, '/home/<user>');
   let log = `theme: ${id}\nback on: ${back}\nerror:\n${why || '(none recorded)'}`;
   let url = head + q('logs', log);

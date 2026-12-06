@@ -8,7 +8,7 @@
  *   - linux-dmabuf-v1's scanout side: the primary plane's IN_FORMATS (formats and modifiers it can show directly),
  *     DRM_CAP_ADDFB2_MODIFIERS and PRIME import/export.
  *
- * Only the CLI calls it (`lordos-sysreport report`, `lordos-sysreport gpu`, so `lordos-issue --gpu`), never
+ * Only the CLI calls it (`murrayos-sysreport report`, `murrayos-sysreport gpu`, so `murrayos-issue --gpu`), never
  * lord-server. It changes nothing: no modeset and no connector probe (DRM_IOCTL_MODE_GETCONNECTOR is never called,
  * since it re-reads the monitors). A card nobody drives makes its opener DRM master: the probe drops that at once
  * (DRM_IOCTL_DROP_MASTER) and closes the node after a few reads. Nodes the user can't open stay unknown (-1). */

@@ -110,12 +110,12 @@ typedef struct {
     int dir, link, has_target, has_btime, writable;
     unsigned mode;
     double size, mtime, atime, ctime, btime;
-    /* a file a Machines guest sent (docs/VIRTUALIZATION.md 6.21): user.lordos.quarantine is set; from: the machine's name
-     * (user.lordos.from, plain text only, "" when missing or not plain) */
+    /* a file a Machines guest sent (docs/VIRTUALIZATION.md 6.21): user.murrayos.quarantine is set; from: the machine's name
+     * (user.murrayos.from, plain text only, "" when missing or not plain) */
     int quarantine;
     char from[128];
 } FsStat;
-/* the marks of a file from a Machines guest (user.lordos.*, user.xdg.origin.url) copied from in to out; 0 none or copied */
+/* the marks of a file from a Machines guest (user.murrayos.*, user.xdg.origin.url) copied from in to out; 0 none or copied */
 int fsops_copy_marks(int in, int out);
 /* the same marks from the file src (when it has them) onto dest and, for a folder, everything in it (never following a
  * link): what comes out of a quarantined archive stays quarantined. The number of files and folders marked, 0 when src

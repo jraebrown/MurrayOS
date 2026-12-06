@@ -29,13 +29,13 @@ import urllib.request
 # kept per page from its first script on: every RTCPeerConnection, so their stats can be read at the end
 HOOK = """(() => {
   const PC = window.RTCPeerConnection; if (!PC) return;
-  window.__lordosPcs = [];
-  window.RTCPeerConnection = new Proxy(PC, { construct(t, a, n) { const pc = Reflect.construct(t, a, n); window.__lordosPcs.push(pc); return pc; } });
+  window.__murrayosPcs = [];
+  window.RTCPeerConnection = new Proxy(PC, { construct(t, a, n) { const pc = Reflect.construct(t, a, n); window.__murrayosPcs.push(pc); return pc; } });
 })();"""
 
 STATS = r"""(async () => {
   const out = [];
-  for (const pc of (window.__lordosPcs || [])) {
+  for (const pc of (window.__murrayosPcs || [])) {
     const r = { state: pc.connectionState, ice: pc.iceConnectionState, in: {}, out: {}, pair: null };
     const s = await pc.getStats(), codecs = {}, cands = {};
     s.forEach(x => { if (x.type === 'codec') codecs[x.id] = x.mimeType; if (x.type.endsWith('candidate')) cands[x.id] = x.candidateType + '/' + x.protocol; });

@@ -48,7 +48,7 @@ static void start(void) {
     dbw_u32(&w, 0);
     DbMsg r;
     if (w.bad || db_call(&mon, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus.Monitoring", "BecomeMonitor", "asu", body, w.n, &r, 2000)) {
-        fprintf(stderr, "lordos-guest: the session bus doesn't let this helper see notifications\n");
+        fprintf(stderr, "murrayos-guest: the session bus doesn't let this helper see notifications\n");
         stop();
         return;
     }

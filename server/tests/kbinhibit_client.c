@@ -1,5 +1,5 @@
 /* kbinhibit_client.c — keyboard shortcuts inhibitors as a client sees them (docs/WAYLAND.md, "Keyboard shortcuts
- * inhibit"): run inside a LordOS session.
+ * inhibit"): run inside a MurrayOS session.
  *
  *   One inhibitor per surface: a second is the already_inhibited protocol error, and the compositor stays up.
  *   Destroyed and asked for again on the same surface: no error. A wl_surface destroyed before its inhibitor, or
@@ -8,7 +8,7 @@
  *   WAYLAND_DISPLAY=wayland-0 build/kbinhibit-client          (prints ok/FAIL per check, exit 1 on a failure)
  *   WAYLAND_DISPLAY=wayland-0 build/kbinhibit-client hold 30  (keeps a window with an inhibitor for 30 s and prints
  *                                                              active/inactive and the keys it gets: the first time
- *                                                              LordOS asks; with the window in front ❖Tab arrives
+ *                                                              MurrayOS asks; with the window in front ❖Tab arrives
  *                                                              here, and ❖Esc turns it off and back on) */
 #include <stdio.h>
 #include <stdlib.h>
@@ -153,7 +153,7 @@ int main(int argc, char **argv) {
     if (argc >= 3 && !strcmp(argv[1], "hold")) {
         struct wl_keyboard *kb = wl_seat_get_keyboard(a.seat);
         wl_keyboard_add_listener(kb, &kb_l, NULL);
-        printf("     holding: click the green window; LordOS asks the first time\n");
+        printf("     holding: click the green window; MurrayOS asks the first time\n");
         fflush(stdout);
         for (int i = 0, n = atoi(argv[2]) * 4; i < n; i++) {
             sleep_ms(250);

@@ -5,9 +5,9 @@
 // (0.8.9.6.3, "Linux apps: one menu bar") The window menu is the system menu of 2001 (sdk/windowmenu.js
 // systemMenuItems): one click on the window's icon opens it, a double click on the icon closes the window, and a right
 // click on the title bar, Alt+Space and a Linux app's own bar open it too (w.windowMenu). A Linux app's window gets no
-// strip of LordOS's menus: its own menus are the only row ("Show LordOS's menu row in this app" brings it back).
+// strip of MurrayOS's menus: its own menus are the only row ("Show MurrayOS's menu row in this app" brings it back).
 import { View, Text, wm, AppHost, windowTitle, WindowShell, windowIcon, useMenusWithSpeech, getApp, appGroup, windowMenuItems,
-  useWindowButtons, addMenuBarKeys, barIndex, webHelpItems, SeamCover, solidOver, t as tr, buttonSizeScale, systemMenuItems, openWindowMenu, direction } from '@lordos/sdk';
+  useWindowButtons, addMenuBarKeys, barIndex, webHelpItems, SeamCover, solidOver, t as tr, buttonSizeScale, systemMenuItems, openWindowMenu, direction } from '@murrayos/sdk';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Menu } from '../../classic/components/Menu.jsx';
 import { FrameGlyph } from '../glyphs.jsx';

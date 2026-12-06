@@ -1,5 +1,5 @@
 /* webalive_fake.c — a stand-in lord-web for tests/webalive_test.c: `--app <app> --profile <profile>` like the real one, it
- * takes the app's bus name (webreg_bus_name) on the session bus and answers org.lordos.WebApp1.Ping with "ok" and Show
+ * takes the app's bus name (webreg_bus_name) on the session bus and answers org.murrayos.WebApp1.Ping with "ok" and Show
  * with nothing, until $HOME/hang-<its pid> appears: then it stops reading the bus (a main loop that hangs). With
  * $HOME/old it answers Ping as an older lord-web would (UnknownMethod). It starts one child in a session of its own (a
  * WebKit process that left the group: the restart must end it too) and writes its own pid to $HOME/start-<app>-<pid>

@@ -1,7 +1,7 @@
-# perf_linux.py — the guest-side performance profile in a running Linux guest (docs/VIRTUALIZATION.md 7.1.4, `lordos-guest`
+# perf_linux.py — the guest-side performance profile in a running Linux guest (docs/VIRTUALIZATION.md 7.1.4, `murrayos-guest`
 # 7): the harness's Debian 13 guest (images.py) with Debian's real power-profiles-daemon on its system bus and GNOME's
-# settings in the real dconf (gsettings-desktop-schemas, dconf-service) on a session bus, this build's lordos-guest on the
-# machine's org.lordos.agent port, the machine's "performance profile" on (lord-vm --set --perf-profile on), started by
+# settings in the real dconf (gsettings-desktop-schemas, dconf-service) on a session bus, this build's murrayos-guest on the
+# machine's org.murrayos.agent port, the machine's "performance profile" on (lord-vm --set --perf-profile on), started by
 # this build's lord-vm in a scratch library (private namespaces, like boot-matrix.py). Checked: the power profile goes to
 # performance and the animations off while the tools run, lord-vm hears it (AGK_PERFSTATE in its log), and both are put
 # back when the tools stop (SIGTERM). Not a GNOME desktop: the session bus is dbus-run-session's, XDG_CURRENT_DESKTOP set.
@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mh  # noqa: E402
 from targets import Lib  # noqa: E402
 
-AGENT = os.path.join(mh.BUILD, "lordos-guest")
+AGENT = os.path.join(mh.BUILD, "murrayos-guest")
 
 
 def main():
@@ -39,12 +39,12 @@ def main():
         con.run("rm -f /tmp/lg.b64", 10)
         for i in range(0, len(b64), 3000):
             con.run("printf %%s '%s' >> /tmp/lg.b64" % b64[i:i + 3000], 20)
-        o, _ = con.run("base64 -d /tmp/lg.b64 > /usr/local/bin/lordos-guest && chmod 755 /usr/local/bin/lordos-guest && "
-                       "sha256sum /usr/local/bin/lordos-guest; ls -la /dev/virtio-ports/", 30)
-        r.t("this build's lordos-guest in the guest", hashlib.sha256(open(AGENT, "rb").read()).hexdigest() in o, o)
+        o, _ = con.run("base64 -d /tmp/lg.b64 > /usr/local/bin/murrayos-guest && chmod 755 /usr/local/bin/murrayos-guest && "
+                       "sha256sum /usr/local/bin/murrayos-guest; ls -la /dev/virtio-ports/", 30)
+        r.t("this build's murrayos-guest in the guest", hashlib.sha256(open(AGENT, "rb").read()).hexdigest() in o, o)
         anim0, _ = con.run("dbus-run-session -- gsettings get org.gnome.desktop.interface enable-animations", 30)
         # the tools, as a desktop session would run them: a session bus (dconf), GNOME's name
-        con.run("(XDG_CURRENT_DESKTOP=GNOME setsid dbus-run-session -- /usr/local/bin/lordos-guest > /tmp/lg.log 2>&1 &) ; sleep 6", 30)
+        con.run("(XDG_CURRENT_DESKTOP=GNOME setsid dbus-run-session -- /usr/local/bin/murrayos-guest > /tmp/lg.log 2>&1 &) ; sleep 6", 30)
         o, _ = con.run("powerprofilesctl get; dbus-run-session -- gsettings get org.gnome.desktop.interface enable-animations; "
                        "cat /tmp/lg.log", 30)
         print(o)
@@ -64,7 +64,7 @@ def main():
         lg = [l for l in open(os.path.join(M, "log", "lord-vm.log"), errors="replace").read().splitlines() if "erformance" in l or "perf" in l]
         print("   | " + "\n   | ".join(lg[-4:]))
         r.t("lord-vm hears the guest's profile", any("performance profile" in l for l in lg))
-        con.run("pkill -TERM -x lordos-guest; sleep 3", 20)
+        con.run("pkill -TERM -x murrayos-guest; sleep 3", 20)
         o, _ = con.run("powerprofilesctl get; dbus-run-session -- gsettings get org.gnome.desktop.interface enable-animations; tail -3 /tmp/lg.log", 30)
         print(o)
         lines = o.strip().splitlines()

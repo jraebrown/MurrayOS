@@ -1,5 +1,5 @@
 /* lumo.c — the `lumo` command: ✨ AI Writing from the terminal (docs/AI.md "Writing from the terminal"). Installed as
- * /usr/lib/lordos/bin/lumo, /usr/bin/lumo a link to it. Awaiting the maintainer's approval (AGENTS.md).
+ * /usr/lib/murrayos/bin/lumo, /usr/bin/lumo a link to it. Awaiting the maintainer's approval (AGENTS.md).
  *
  *   lumo corregir "texto"        lumo correct "text"          (fix)
  *   lumo mejorar "texto"         lumo improve "text"
@@ -9,15 +9,15 @@
  *   lumo estado | status         Writing on or off, its model, where it runs
  *   lumo --help | ayuda
  *
- * It never reaches the model itself: it asks the person's running LordOS session over the session bus
- * (org.lordos.Writing1, lord-server's ui/writebus.c: only the same user), and lord-server runs the same job as the ✨ AI
+ * It never reaches the model itself: it asks the person's running MurrayOS session over the session bus
+ * (org.murrayos.Writing1, lord-server's ui/writebus.c: only the same user), and lord-server runs the same job as the ✨ AI
  * panel (llm/writing.c's fixed prompts, the local engine in its sandbox; nothing goes online). The answer is streamed to
  * standard output as it comes, made safe for a terminal (llm/lumo.c lumo_out_feed: no control or bidi characters).
  * Writing's switch is the panel's: off, it says where to turn it on.
  *
  * Messages come from assets/locales/<lang>/lumo.json, by LC_ALL, LC_MESSAGES or LANG, English for anything missing.
  * Exit status: 0 done, 1 the model failed or took too long, 2 a wrong command, 3 Writing is off or has no model or
- * engine, 4 no LordOS session, 5 the text is empty, too long or not UTF-8, 130 interrupted. */
+ * engine, 4 no MurrayOS session, 5 the text is empty, too long or not UTF-8, 130 interrupted. */
 #include "../llm/lumo.h"
 #include "../cli/mcli.h"
 #include "../sec/json.h"
@@ -60,7 +60,7 @@ static int load_json(const char *path, JDoc *d) {
 }
 
 static void load_catalog(const char *l, JDoc *d) {
-    /* installed: /usr/lib/lordos/bin → /usr/lib/lordos/assets; built: server/build → assets */
+    /* installed: /usr/lib/murrayos/bin → /usr/lib/murrayos/assets; built: server/build → assets */
     const char *tries[] = { "%s/../assets/locales/%s/lumo.json", "%s/../../assets/locales/%s/lumo.json" };
     for (size_t i = 0; i < sizeof tries / sizeof tries[0]; i++) {
         char p[PATH_MAX + 96];
@@ -313,7 +313,7 @@ int main(int argc, char **argv) {
     int verb = lumo_verb(argv[1]);
     int rc;
     if (verb == LUMO_HELP) rc = cmd_help(stdout);
-    else if (verb == LUMO_VERSION) { puts("lumo (LordOS)"); rc = EX_OK; }
+    else if (verb == LUMO_VERSION) { puts("lumo (MurrayOS)"); rc = EX_OK; }
     else if (verb == LUMO_STATUS) rc = argc > 2 ? (ERR("err.usage", "word", argv[2], NULL), EX_USAGE) : cmd_status();
     else if (verb == LUMO_TRANSLATE) {
         char code[16];

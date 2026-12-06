@@ -13,7 +13,7 @@ const both = ['x4plus', 'x4plus-anime'];
 
 // ---- the catalog ----
 eq('two models, x4plus first', UPSCALE_MODELS, ['x4plus', 'x4plus-anime']);
-eq('their packages', UPSCALE_MODELS.map((m) => UPSCALE_PACKAGES[m]), ['lordos-ai-esrgan-x4', 'lordos-ai-esrgan-x4-anime']);
+eq('their packages', UPSCALE_MODELS.map((m) => UPSCALE_PACKAGES[m]), ['murrayos-ai-esrgan-x4', 'murrayos-ai-esrgan-x4-anime']);
 eq('pictures lord-media decodes', ['a.png', 'b.JPG', 'c.jpeg', 'd.webp', 'e.bmp', 'f.tif', 'g.heic', 'h.avif'].map((n) => IMAGE_RE.test(n)), [true, true, true, true, true, true, true, true]);
 eq('not GIF (it can be animated), not documents', ['a.gif', 'b.pdf', 'c.png.txt', 'png'].map((n) => IMAGE_RE.test(n)), [false, false, false, false]);
 eq('the wallpaper takes PNG and JPEG', ['a.png', 'b.jpg', 'c.JPEG', 'd.webp'].map((n) => WALLPAPER_RE.test(n)), [true, true, true, false]);

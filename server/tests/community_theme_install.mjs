@@ -1,5 +1,5 @@
 // community_theme_install.mjs — puts a community theme into a test home the way lord-server's install does, without
-// lord-themec: compiled by tools/themec/themec.js (the same compiler) into <home>/.local/share/lordos/themes/<id>/
+// lord-themec: compiled by tools/themec/themec.js (the same compiler) into <home>/.local/share/murrayos/themes/<id>/
 // with its install record (the SHA-256 of theme.js). A test tool (community_theme_headless.sh).
 //   node tests/community_theme_install.mjs <theme folder> <home> [--unchecked] [--untrusted] [--failed why]
 // --unchecked builds code the checks would refuse (to test what lord-server does with it anyway).
@@ -36,7 +36,7 @@ function main(argv) {
   const C = loadThemec();
   const r = C.compile({ id, files: readTheme(src) }, { checks: !argv.includes('--unchecked') });
   if (!r.code) { console.error(JSON.stringify(r.report.findings.filter((f) => f.level === 'error').slice(0, 10))); return 1; }
-  const dir = path.join(home, '.local', 'share', 'lordos', 'themes', id);
+  const dir = path.join(home, '.local', 'share', 'murrayos', 'themes', id);
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   for (let p = dir; p !== home; p = path.dirname(p)) fs.chmodSync(p, 0o700);
   for (const k of r.keep) { fs.mkdirSync(path.dirname(path.join(dir, k)), { recursive: true }); fs.copyFileSync(path.join(src, k), path.join(dir, k)); }

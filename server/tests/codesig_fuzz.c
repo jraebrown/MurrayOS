@@ -2,7 +2,7 @@
  * "Package manifests"), built with ASan and UBSan. For code-manifest.json and every package of the compiled-in table:
  *   - byte flips, insertions, deletions, truncations and splices of valid manifests, and token-level edits (paths,
  *     sizes, hashes, the header fields) never crash, never leak, and never accept what the rules refuse: whenever a
- *     package manifest parses, it names that package, has a version and a lordos version, and every path is inside
+ *     package manifest parses, it names that package, has a version and a murrayos version, and every path is inside
  *     that package's territory, sorted and unique; whenever code-manifest.json parses, it has no "package";
  *   - a parse with a signature over the mutated bytes made by another key always fails;
  *   - codesig_pkg_owner, codesig_sig_decode and codesig_version_cmp on random text never crash, and the owner of a
@@ -39,7 +39,7 @@ static int ref_owner(const char *rel) {
     if (strncmp(rel, "themes/", 7)) return -1;
     for (size_t i = 0; i < 3; i++) {
         size_t n = strlen(ids[i]);
-        if (!strncmp(rel + 7, ids[i], n) && rel[7 + n] == '/' && rel[8 + n]) return codesig_pkg_find("lordos-themes");
+        if (!strncmp(rel + 7, ids[i], n) && rel[7 + n] == '/' && rel[8 + n]) return codesig_pkg_find("murrayos-themes");
     }
     return -1;
 }
@@ -49,9 +49,9 @@ static size_t gen(char *out, size_t cap, int pkg) {
     o += (size_t)snprintf(out + o, cap - o, "{\n  \"format\": %d,\n  \"kind\": \"%s\",\n", below(8) ? 1 : (int)below(3),
                           below(10) ? CODE_KIND : "other");
     if (pkg >= 0 || !below(6))
-        o += (size_t)snprintf(out + o, cap - o, "  \"package\": \"%s\",\n", below(6) ? (pkg >= 0 ? codesig_pkg_name(pkg) : "lordos-themes") : "lordos");
+        o += (size_t)snprintf(out + o, cap - o, "  \"package\": \"%s\",\n", below(6) ? (pkg >= 0 ? codesig_pkg_name(pkg) : "murrayos-themes") : "murrayos");
     o += (size_t)snprintf(out + o, cap - o, "  \"version\": \"%s\",\n", VERS[below(4) ? 0 : below(NVERS)]);
-    if (pkg >= 0 ? below(8) != 0 : !below(8)) o += (size_t)snprintf(out + o, cap - o, "  \"lordos\": \"%s\",\n", VERS[below(3) ? 0 : below(NVERS)]);
+    if (pkg >= 0 ? below(8) != 0 : !below(8)) o += (size_t)snprintf(out + o, cap - o, "  \"murrayos\": \"%s\",\n", VERS[below(3) ? 0 : below(NVERS)]);
     o += (size_t)snprintf(out + o, cap - o, "  \"files\": [\n");
     int n = (int)below(5);
     for (int i = 0; i < n && o + 400 < cap; i++) {
@@ -110,10 +110,10 @@ int main(int argc, char **argv) {
         if (r == 0) {
             if (pkg < 0) {
                 accepted_core++;
-                if (m.package[0] || m.lordos[0] || !sorted_unique(&m)) bad_core++;
+                if (m.package[0] || m.murrayos[0] || !sorted_unique(&m)) bad_core++;
             } else {
                 accepted_pkg++;
-                int ok = !strcmp(m.package, codesig_pkg_name(pkg)) && m.lordos[0] && m.version[0] && sorted_unique(&m);
+                int ok = !strcmp(m.package, codesig_pkg_name(pkg)) && m.murrayos[0] && m.version[0] && sorted_unique(&m);
                 for (int i = 0; ok && i < m.nfiles; i++) ok = codesig_pkg_owner(m.files[i].path) == pkg;
                 if (!ok) { bad_pkg++; if (bad_pkg < 4) printf("accepted a bad package manifest:\n%s\n", buf); }
             }

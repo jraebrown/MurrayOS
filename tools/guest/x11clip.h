@@ -1,4 +1,4 @@
-/* x11clip.h — lordos-guest's own owner of the X CLIPBOARD selection (docs/VIRTUALIZATION.md 6.8): the host's clipboard
+/* x11clip.h — murrayos-guest's own owner of the X CLIPBOARD selection (docs/VIRTUALIZATION.md 6.8): the host's clipboard
  * on demand. No Xlib: the X11 protocol itself over the display's Unix socket ($DISPLAY, ":N" → /tmp/.X11-unix/XN, or
  * the abstract socket of that name), authorised with the MIT-MAGIC-COOKIE-1 of $XAUTHORITY (or ~/.Xauthority) when
  * there is one. Under Wayland that's Xwayland, which GNOME, KDE and wlroots desktops bridge to the Wayland clipboard.

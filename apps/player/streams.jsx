@@ -5,7 +5,7 @@
 import {
   View, Text, MediaView, ScrollView, Button, TextInput, ToolbarButton, useTheme, useStore, settings, media, t as tr,
   useStream, saveStreamPassword, splitCredentials, streamUrlOk, protocolOf, parseM3U, askKeyringUnlock, fs, typeScale,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 
 const saved = () => (Array.isArray(settings.get().playerStreams) ? settings.get().playerStreams : []);

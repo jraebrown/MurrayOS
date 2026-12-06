@@ -15,25 +15,25 @@ export const isSettings = (sub) => sub === SETTINGS;
 export const isShop = (sub) => sub !== MINE && sub !== SETTINGS;
 
 // The package systems, in the order the filters show them.
-export const SYSTEMS = ['lordos', 'debian', 'flathub', 'web'];
+export const SYSTEMS = ['murrayos', 'debian', 'flathub', 'web'];
 
-// A launcher entry's system (sdk/apps.js's `kind`): LordOS's own apps, installed .lpk packages and the items of
-// LordOS's own store once installed ("native", lordosmodel.js), the Linux apps Debian's packages brought, the Flatpak
+// A launcher entry's system (sdk/apps.js's `kind`): MurrayOS's own apps, installed .lpk packages and the items of
+// MurrayOS's own store once installed ("native", murrayosmodel.js), the Linux apps Debian's packages brought, the Flatpak
 // apps, the web apps. Anything else: null.
 export function systemOf(a) {
   const k = a && a.kind;
-  if (k === 'lordos' || k === 'package' || k === 'native') return 'lordos';
+  if (k === 'murrayos' || k === 'package' || k === 'native') return 'murrayos';
   if (k === 'linux') return 'debian';
   if (k === 'flatpak') return 'flathub';
   if (k === 'web') return 'web';
   return null;
 }
 
-// The origin page ('src:lordos' | 'src:debian' | 'src:flathub' | 'src:web') whose system this is, the other way round.
+// The origin page ('src:murrayos' | 'src:debian' | 'src:flathub' | 'src:web') whose system this is, the other way round.
 export const originOf = (system) => (SYSTEMS.includes(system) ? `src:${system}` : null);
 
 // The general Installed page's filters: [key, count] for All, each system that has installed apps (in SYSTEMS' order)
-// and Deactivated (always: it says how to turn a LordOS app off again). A filter that is chosen stays even when its
+// and Deactivated (always: it says how to turn a MurrayOS app off again). A filter that is chosen stays even when its
 // system has nothing left (the person sees it empty rather than jumping to another).
 export function installedFilters(apps, chosen = 'all') {
   const list = apps || [];

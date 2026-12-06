@@ -25,22 +25,22 @@
 
 /* ---- the systems the assistant downloads (vmcatalog.h) ----
  *
- * Everything lands in /var/lib/lordos/machines, root's and readable by all: the makers' lists in lists/, the verified
+ * Everything lands in /var/lib/murrayos/machines, root's and readable by all: the makers' lists in lists/, the verified
  * images in images/<sha256>.iso (one copy for every account; a name is the content's hash, so an image there is the one
  * that was checked). Root writes the bytes and compares one hash; it never parses what arrives (the app reads the lists
  * and names the file; the helper only checks that one line of the list it fetched itself says exactly that). */
 #ifndef VM_CATALOG                /* tests/vm_image_cli.c builds with its own */
-#define VM_CATALOG "/usr/lib/lordos/assets/machines/systems.json"
+#define VM_CATALOG "/usr/lib/murrayos/assets/machines/systems.json"
 #endif
 #ifndef VM_KEYS                   /* the makers' keys the catalog pins (packaging/keys/machines) */
-#define VM_KEYS    "/usr/lib/lordos/assets/machines/keys"
+#define VM_KEYS    "/usr/lib/murrayos/assets/machines/keys"
 #endif
 #ifndef VM_STORE
-#define VM_STORE   "/var/lib/lordos/machines"
+#define VM_STORE   "/var/lib/murrayos/machines"
 #endif
 #define VM_LISTS   VM_STORE "/lists"
 #define VM_IMAGES  VM_STORE "/images"
-#define VM_SCOPE   "lordos-net-machines.scope"
+#define VM_SCOPE   "murrayos-net-machines.scope"
 #define VM_LIST_MAX (1u << 20)
 
 static int word(const char *s) {
@@ -86,7 +86,7 @@ static int entry_of(const char *id, const char *arch, VmCatEntry *e) {
 static void store_dirs(void) {
     char up[sizeof VM_STORE];
     memcpy(up, VM_STORE, sizeof up);
-    *strrchr(up, '/') = 0;                                   /* /var/lib/lordos */
+    *strrchr(up, '/') = 0;                                   /* /var/lib/murrayos */
     mkdir(up, 0755);
     mkdir(VM_STORE, 0755);
     mkdir(VM_LISTS, 0755);
@@ -153,9 +153,9 @@ static int fetch_signed_list(const char *id, const char *arch, const VmCatEntry 
     char *list = read_root_file(raw, VM_LIST_MAX, &ln), *sig = have_sig ? read_root_file(sigp, 64 * 1024, &sn) : NULL;
     char kp[200];
     snprintf(kp, sizeof kp, VM_KEYS "/%s", e->keys);
-    /* LordOS's own releases (VMCAT_SIG_LORDOS): the release key compiled into LordOS, the one the Imager checks with */
+    /* MurrayOS's own releases (VMCAT_SIG_MURRAYOS): the release key compiled into MurrayOS, the one the Imager checks with */
     char *keys = NULL;
-    if (e->sig_type == VMCAT_SIG_LORDOS) { if ((keys = malloc(32))) { memcpy(keys, codesig_release_key, 32); kn = 32; } }
+    if (e->sig_type == VMCAT_SIG_MURRAYOS) { if ((keys = malloc(32))) { memcpy(keys, codesig_release_key, 32); kn = 32; } }
     else keys = read_root_file(kp, 1u << 20, &kn);
     unlink(raw);
     unlink(sigp);
@@ -171,7 +171,7 @@ static int fetch_signed_list(const char *id, const char *arch, const VmCatEntry 
     return LIST_BADSIG;
 }
 
-/* the list into lists/, from the first of the entry's sources (vmcat_list_source: LordOS's copy on lordos.org, then the
+/* the list into lists/, from the first of the entry's sources (vmcat_list_source: MurrayOS's copy on lordos.org, then the
  * maker's folder) whose list verifies; only the text that was signed is kept, as lists/<id>-<arch>.list, which is all
  * vm-image-get believes. When every source fails, the answer is the last one's error. */
 static void get_signed_list(const char *id, const char *arch, const VmCatEntry *e, const char *name) {
@@ -298,7 +298,7 @@ void vm_act_image_list(const AdminReq *r, const char *arg, size_t len) {
     admin_say("OK", "%s", dest);                             /* i18n-ok: a path, parsed by apps/machines */
 }
 
-static void image_job(const AdminReq *r, char *p, size_t n) { snprintf(p, n, "/run/lordos/vm-image-%u.job", (unsigned)r->uid); }
+static void image_job(const AdminReq *r, char *p, size_t n) { snprintf(p, n, "/run/murrayos/vm-image-%u.job", (unsigned)r->uid); }
 
 /* downloads url into images/<sha>.iso (vm-image-get, vm-image-get-user): at most max bytes, kept only with that SHA-256.
  * A cut or stopped download stays as <sha>.iso.part and the next try continues it; the hash is over the whole file. */
@@ -313,7 +313,7 @@ static void image_fetch(const AdminReq *r, const char *sha, const char *url, uin
     if (lfd < 0 || flock(lfd, LOCK_EX | LOCK_NB)) { if (lfd >= 0) close(lfd); admin_err("vm.imageBusy", NULL); return; }
     char jp[64];
     image_job(r, jp, sizeof jp);
-    mkdir("/run/lordos", 0755);
+    mkdir("/run/murrayos", 0755);
     FILE *jf = fopen(jp, "we");
     if (jf) { fprintf(jf, "%d %u %s\n", (int)getpid(), (unsigned)r->uid, sha); fclose(jf); }
     write_image_info(sha, id, arch, file, from, 0);
@@ -388,7 +388,7 @@ static void archive_fetch(const AdminReq *r, const char *sha, const char *url, u
     unlink(dest);                                            /* anything else at the final name isn't trusted */
     char jp[64];
     image_job(r, jp, sizeof jp);
-    mkdir("/run/lordos", 0755);
+    mkdir("/run/murrayos", 0755);
     FILE *jf = fopen(jp, "we");
     if (jf) { fprintf(jf, "%d %u %s\n", (int)getpid(), (unsigned)r->uid, sha); fclose(jf); }
     write_image_info(sha, id, arch, file, NULL, 0);

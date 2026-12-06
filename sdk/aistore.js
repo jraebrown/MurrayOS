@@ -2,21 +2,21 @@
 // docs/AI.md; tested by server/tests/ai_store_test.mjs).
 //
 // Lumo is the sum of five pieces: the Ear (speech to text), the Brain (the language model), the Voice (reading aloud),
-// the Eyes (reading text in pictures) and the Hands (doing things in LordOS with your permission). Each piece is a
+// the Eyes (reading text in pictures) and the Hands (doing things in MurrayOS with your permission). Each piece is a
 // capability with its models, shown as the wallpaper gallery shows its collections: a card per model with its size,
 // memory, license and state (installed ✓, downloadable ☁, coming soon), filters with counts and a search.
 //
-// One brain, many functions: the language model is one; the functions are groups of LordOS tools that brain uses, each
+// One brain, many functions: the language model is one; the functions are groups of MurrayOS tools that brain uses, each
 // with the level it needs (read only, with your permission, administrator). Today only Sentinela works.
 //
-// What exists inside LordOS today and what does not (no new helper, dependency or network path comes with this page):
-//   brain  the lordos-llm-* packages and the llama.cpp engine (sdk/llmcatalog.js), installed and chosen
-//   voice  the lordos-voice-* packages (sdk/voicecatalog.js), per language
+// What exists inside MurrayOS today and what does not (no new helper, dependency or network path comes with this page):
+//   brain  the murrayos-llm-* packages and the llama.cpp engine (sdk/llmcatalog.js), installed and chosen
+//   voice  the murrayos-voice-* packages (sdk/voicecatalog.js), per language
 //   eye    Tesseract (the confined lord-ocr helper) and Debian's tesseract-ocr-<lang> language data
 //   ear    Whisper (whisper.cpp): coming soon, its facts only
 //   img    Real-ESRGAN in the confined lord-upscale helper (sdk/upscale.js; 0.8.9.6.3), its two models as the
-//          lordos-ai-esrgan-x4 and lordos-ai-esrgan-x4-anime packages; Files' ✨ Lumo → Enhance image uses them
-//   hands  the agent's tools (Hands, docs/HANDS.md): lordos-mcp and org.lordos.Hands1, for Claude Code today and Lumo's
+//          murrayos-ai-esrgan-x4 and murrayos-ai-esrgan-x4-anime packages; Files' ✨ Lumo → Enhance image uses them
+//   hands  the agent's tools (Hands, docs/HANDS.md): murrayos-mcp and org.murrayos.Hands1, for Claude Code today and Lumo's
 //          own agent later; always there, on only when the person turns it on for a session
 
 import { VOICES, SOURCE_LICENSES, hasVoice } from './voicecatalog.js';
@@ -26,15 +26,15 @@ export const CAPS = ['brain', 'ear', 'voice', 'eye', 'img'];
 // each capability's colour (the mockup's tokens) and its icon in assets/ai/icons/ (<name>-96.png, white)
 export const CAP_COLOR = { brain: '#e04f86', ear: '#2bb3c0', voice: '#7c5cff', eye: '#f2994a', img: '#3ccf8e' };
 export const CAP_ICON = { brain: 'brain', ear: 'ear', voice: 'voice', eye: 'eye', img: 'image', hands: 'hand' };
-// capabilities with nothing inside LordOS yet
+// capabilities with nothing inside MurrayOS yet
 export const CAP_SOON = new Set(['ear']);
 
-// Lumo's pieces, in the order of a conversation; cap: the capability that makes the piece (hands: none, it is part of LordOS)
+// Lumo's pieces, in the order of a conversation; cap: the capability that makes the piece (hands: none, it is part of MurrayOS)
 export const PIECES = [
   { id: 'ear', cap: 'ear' }, { id: 'brain', cap: 'brain' }, { id: 'voice', cap: 'voice' }, { id: 'eyes', cap: 'eye' }, { id: 'hands', cap: null },
 ];
 
-// What Lumo can do: one brain, many functions (groups of LordOS tools, MCP later). level: 0 read only, 1 with your
+// What Lumo can do: one brain, many functions (groups of MurrayOS tools, MCP later). level: 0 read only, 1 with your
 // permission, 2 administrator (the password always in the system's dialog, never in a chat). Sentinela and Writing
 // (✨ AI on selected text, 0.8.9.6.2; docs/AI.md "Writing") work.
 export const LEVELS = ['read', 'ask', 'admin'];
@@ -45,7 +45,7 @@ export const FUNCTIONS = [
   { id: 'files', level: 0 }, { id: 'apps', level: 1 }, { id: 'machines', level: 1 }, { id: 'settings', level: 1 }, { id: 'system', level: 2 },
 ];
 
-// ---- the Ear's models are not inside LordOS yet: their real facts, no install ----
+// ---- the Ear's models are not inside MurrayOS yet: their real facts, no install ----
 
 // whisper.cpp's ggml models (huggingface.co/ggerganov/whisper.cpp), MIT; memory as whisper.cpp's README lists it
 export const EAR_MODELS = [
@@ -53,7 +53,7 @@ export const EAR_MODELS = [
   { id: 'whisper-small', name: 'Whisper Small', bytes: 487601967, ramMb: 852, license: 'MIT', source: 'ggerganov/whisper.cpp · ggml-small.bin', recommended: true },
   { id: 'whisper-turbo', name: 'Whisper Large v3 Turbo', bytes: 574041195, ramMb: 0, license: 'MIT', source: 'ggerganov/whisper.cpp · ggml-large-v3-turbo-q5_0.bin' },
 ];
-// Real-ESRGAN (github.com/xinntao/Real-ESRGAN, BSD-3-Clause); the x4 model made LordOS's 4K wallpapers. model: the id
+// Real-ESRGAN (github.com/xinntao/Real-ESRGAN, BSD-3-Clause); the x4 model made MurrayOS's 4K wallpapers. model: the id
 // lord-upscale knows (sdk/upscalemodel.js), package: the Debian package that installs it; bytes: its installed size
 // (the ncnn conversion in half precision, tools/upscale/build-model-debs.sh)
 export const IMAGE_MODELS = [
@@ -63,10 +63,10 @@ export const IMAGE_MODELS = [
 // a package Settings may ask pkg-install / pkg-remove for on the Image page: one of these, nothing else
 export const imagePackageOk = (name) => IMAGE_MODELS.some((m) => m.package === name);
 
-// ---- Vision: Tesseract's language data, one Debian package per LordOS interface language ----
+// ---- Vision: Tesseract's language data, one Debian package per MurrayOS interface language ----
 
 export const TESSDATA = '/usr/share/tesseract-ocr/5/tessdata';
-// [LordOS locale, Tesseract's data name, Debian 13's installed size in KiB]
+// [MurrayOS locale, Tesseract's data name, Debian 13's installed size in KiB]
 export const OCR_LANGS = [
   ['en', 'eng', 4032], ['es', 'spa', 2256], ['pt', 'por', 1952], ['fr', 'fra', 1119], ['it', 'ita', 2654], ['de', 'deu', 1505],
   ['ar', 'ara', 1414], ['az', 'aze', 3458], ['bg', 'bul', 1651], ['bn', 'ben', 851], ['ca', 'cat', 1135], ['el', 'ell', 1402],
@@ -75,7 +75,7 @@ export const OCR_LANGS = [
   ['ro', 'ron', 2336], ['ru', 'rus', 3787], ['sv', 'swe', 4085], ['sw', 'swa', 2132], ['th', 'tha', 1063], ['tr', 'tur', 4459],
   ['uk', 'ukr', 3751], ['ur', 'urd', 1381], ['vi', 'vie', 534], ['zh-Hans', 'chi_sim', 2427], ['zh-Hant', 'chi_tra', 2327],
 ].map(([locale, code, kib]) => ({ locale, code, bytes: kib * 1024, package: `tesseract-ocr-${code.replace(/_/g, '-')}` }));
-// English is what lord-ocr needs (the lordos package depends on it): never offered for removal
+// English is what lord-ocr needs (the murrayos package depends on it): never offered for removal
 export const OCR_BASE = 'eng';
 // a package Settings may ask pkg-install / pkg-remove for: one of these, nothing else
 export const ocrPackageOk = (name) => OCR_LANGS.some((l) => l.package === name);
@@ -160,7 +160,7 @@ export function eyeEntries(ocrReady, installed) {
 const soonEntry = (cap) => (m) => ({ id: `${cap}:${m.id}`, cap, kind: 'soon', name: m.name, bytes: m.bytes, ramMb: m.ramMb, license: m.license,
   source: m.source, state: 'soon', recommended: !!m.recommended, compare: !!m.compare });
 export const earEntries = () => EAR_MODELS.map(soonEntry('ear'));
-// installed: the model ids lord-upscale finds (upscaleModels(): their files in /usr/share/lordos/ai/esrgan)
+// installed: the model ids lord-upscale finds (upscaleModels(): their files in /usr/share/murrayos/ai/esrgan)
 export const imageEntries = (installed = []) => {
   const have = new Set(installed || []);
   return IMAGE_MODELS.map((m) => ({ id: `img:${m.id}`, cap: 'img', kind: 'upscale', name: m.name, model: m.model, package: m.package, bytes: m.bytes,

@@ -1,4 +1,4 @@
-// theme_supports_test.mjs — (0.8.9.6.3) theme.json "supports" (sdk/thememeta.js): which of LordOS's appearance settings
+// theme_supports_test.mjs — (0.8.9.6.3) theme.json "supports" (sdk/thememeta.js): which of MurrayOS's appearance settings
 // a theme follows, so Settings → Appearance (a style's General and Windows tabs) and Desktop & Dock leave out what it
 // ignores; lord-themec's check of the field (tools/themec/themec.js, the same list); every official theme declares it;
 // and the hero's Preview control (sdk/themecatalog.js), which shows the pictures only and never changes the mode.

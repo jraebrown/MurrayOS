@@ -1,5 +1,5 @@
 /* ort-ref.c — reference outputs for build/studio-nn-test, computed by ONNX Runtime on the dev machine only
- * (docs/CAMERA-STUDIO-PLAN.md 4.2: the way tests/hb_compare.py checks shaping against HarfBuzz). LordOS never links
+ * (docs/CAMERA-STUDIO-PLAN.md 4.2: the way tests/hb_compare.py checks shaping against HarfBuzz). MurrayOS never links
  * ONNX Runtime (decision D3); this tool is not built by server/Makefile and is not installed.
  *
  * Build (Debian 13: libonnxruntime1.21 installed; the headers from libonnxruntime-dev, `apt-get download` + dpkg -x

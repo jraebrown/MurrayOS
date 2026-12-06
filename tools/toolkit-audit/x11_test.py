@@ -1,11 +1,11 @@
 #!/usr/bin/python3 -I
-# x11_test.py: tests for x11.py, the plain X11 harness of "lordos-testbench --toolkits".
+# x11_test.py: tests for x11.py, the plain X11 harness of "murrayos-testbench --toolkits".
 #
 #   python3 tools/toolkit-audit/x11_test.py
 #
 # Runs the harness against a private Xvfb (never the session's display): once with no window manager, once with a tiny
 # window manager written here (it answers MapRequest, _NET_REQUEST_FRAME_EXTENTS and _NET_WM_STATE fullscreen the way
-# LordOS's xwm does), and once with no display at all. Each run must print exactly one JSON line with every shared
+# MurrayOS's xwm does), and once with no display at all. Each run must print exactly one JSON line with every shared
 # check id, within 5 s. Show mode (--show) runs once with the window manager: within 15 s, the same results, and
 # before the JSON line only well-formed progress lines (a step and a check line for every id). Prints "skipped: needs
 # Xvfb" when Xvfb is not installed.
@@ -37,7 +37,7 @@ def expect(cond, what):
         print("FAIL:", what)
 
 
-PROGRESS = re.compile(r"^#lordos-ta (?:step ([a-z_]+)|check ([a-z_]+) (?:pass|fail|skip))$")
+PROGRESS = re.compile(r"^#murrayos-ta (?:step ([a-z_]+)|check ([a-z_]+) (?:pass|fail|skip))$")
 
 
 def run_harness(env, show=False):

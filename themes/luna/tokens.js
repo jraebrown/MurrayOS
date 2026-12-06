@@ -2,7 +2,7 @@
 // The base keys are the contract with the apps (sdk/theme.js); the richer tokens (toolbarBg, buttonBg, bevel,
 // stateBorders) give every app's shared controls the era's raised buttons and soft toolbars; the rest is this theme's.
 // Every colour here is our own pick for the style; nothing is taken from another system's files.
-import { lordosWallpapers } from '@lordos/sdk';
+import { murrayosWallpapers } from '@murrayos/sdk';
 
 // The same names as the other themes', so the person's accent survives a switch.
 export const accents = {
@@ -14,9 +14,9 @@ export const accents = {
   grafito: '#5f6b7a',
 };
 
-// Luna's own picture (theme.json "wallpaper": { "id" }) is Paper hills from LordOS's wallpaper catalog; its 1080p copy is
+// Luna's own picture (theme.json "wallpaper": { "id" }) is Paper hills from MurrayOS's wallpaper catalog; its 1080p copy is
 // bundled here, so it shows while Settings → Wallpaper hasn't downloaded the catalog's (sdk/wallpapers.js findWallpaper)
-export const wallpapers = [...lordosWallpapers,
+export const wallpapers = [...murrayosWallpapers,
   { id: 'abstract-07-paper-hills', category: 'luna', name: 'Paper hills', src: 'assets/paper-hills.jpg', thumb: 'assets/thumbs/paper-hills.jpg',
     variants: [{ w: 1920, h: 1080, src: 'assets/paper-hills.jpg' }] }];
 
@@ -50,7 +50,7 @@ export function makeTheme({ mode, accent }) {
     buttonBorder: true,
     popupBg: dark ? '#2a2f38' : '#ffffff',
     gtkButtons: ':minimize,maximize,close',
-    gtkButtonStyle: 'round',     // its raised, colored buttons are nearer GTK's LordOS theme than the flat one
+    gtkButtonStyle: 'round',     // its raised, colored buttons are nearer GTK's MurrayOS theme than the flat one
     scrollThumb: dark ? '#4a5260' : '#c3d3fd', scrollThumbHover: dark ? '#5c6575' : '#b0c6fb',
     scrollThumbBorder: dark ? '#23272e' : '#ffffff', scrollRadius: 3,
     // richer tokens (sdk/theme.js): soft toolbars, raised buttons, a border per state

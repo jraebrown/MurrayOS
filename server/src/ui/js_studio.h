@@ -1,4 +1,4 @@
-/* js_studio.h — lord.studio, LordOS Studio's settings (js_studio.c); the desktop's own context only. */
+/* js_studio.h — lord.studio, MurrayOS Studio's settings (js_studio.c); the desktop's own context only. */
 #ifndef LORD_JS_STUDIO_H
 #define LORD_JS_STUDIO_H
 

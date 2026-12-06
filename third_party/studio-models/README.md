@@ -1,7 +1,7 @@
-# LordOS Studio's models (MediaPipe, Apache-2.0)
+# MurrayOS Studio's models (MediaPipe, Apache-2.0)
 
-LordOS Studio (docs/CAMERA-STUDIO-PLAN.md) runs two of Google's MediaPipe models with LordOS's own inference code
-(`server/src/media/studio/nn.c`). The original files are kept here unmodified, with their model cards; LordOS ships the
+MurrayOS Studio (docs/CAMERA-STUDIO-PLAN.md) runs two of Google's MediaPipe models with MurrayOS's own inference code
+(`server/src/media/studio/nn.c`). The original files are kept here unmodified, with their model cards; MurrayOS ships the
 converted copies (`assets/studio/models/*.lnn`), whose SHA-256 is pinned in `server/src/media/studio/models.h`.
 
 | File | What | Source (downloaded 2026-11-22) | Bytes | SHA-256 |
@@ -15,11 +15,11 @@ converted copies (`assets/studio/models/*.lnn`), whose SHA-256 is pinned in `ser
 **License.** Both models are © Google LLC, released under the Apache License, Version 2.0 (`LICENSE`), as their model
 cards state. The model cards also say what each model is for and is not for; the Selfie Segmenter's lists as out of
 scope several people at very different scales, people farther than about 4 m from the camera, and any form of
-surveillance or identity recognition. LordOS uses them only on the person's own camera, on the person's computer.
+surveillance or identity recognition. MurrayOS uses them only on the person's own camera, on the person's computer.
 
 **Modification notice (Apache-2.0 §4(b)).** `assets/studio/models/selfie_segmenter_landscape.lnn` and
-`blaze_face_short_range.lnn` are derived from the files above by `tools/studio/tflite2lnn.mjs` (LordOS, MIT): the same
-float16 weights, repacked into LordOS's own flat format; the float16-to-float32 DEQUANTIZE steps are folded into the
+`blaze_face_short_range.lnn` are derived from the files above by `tools/studio/tflite2lnn.mjs` (MurrayOS, MIT): the same
+float16 weights, repacked into MurrayOS's own flat format; the float16-to-float32 DEQUANTIZE steps are folded into the
 weights' type, and each ReLU, hard-swish or sigmoid that follows a convolution or an addition is folded into it. No
 weight value is changed.
 

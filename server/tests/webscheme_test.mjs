@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = fs.readFileSync(path.join(here, '..', 'src/web/webscheme.js'), 'utf8');
-const KEY = '__lordosScheme' + '0123456789abcdef0123456789abcdef';
+const KEY = '__murrayosScheme' + '0123456789abcdef0123456789abcdef';
 
 let n = 0, bad = 0;
 const eq = (name, got, want) => {

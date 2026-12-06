@@ -7,7 +7,7 @@
 // offers, as functions) and keeps every rule: a skin only asks for an action; the app does it with its own checks.
 //
 // The person keeps the last word: Settings → Appearance → "From this style" turns each part off on its own
-// (settings.themeParts[part] === false), so someone can keep a theme's frames and use LordOS's icons.
+// (settings.themeParts[part] === false), so someone can keep a theme's frames and use MurrayOS's icons.
 
 // The regions each native app lets a theme draw, in the order the app lays them out. An app that is not listed has none.
 export const APP_REGIONS = {
@@ -104,7 +104,7 @@ export const cleanCursors = (c) => (c && HEX.test(c.fill || '') && HEX.test(c.ou
 // An installed font family's name ("DejaVu Sans"): letters, digits, spaces, '-' and '_', at most 63 characters.
 export const cleanFamily = (f) => (typeof f === 'string' && /^[A-Za-z0-9][A-Za-z0-9 _-]{0,62}$/.test(f) ? f : null);
 
-// An icon: a component (drawn with nodes, as LordOS's are) or an image the theme carries ("assets/…png" or ".svg",
+// An icon: a component (drawn with nodes, as MurrayOS's are) or an image the theme carries ("assets/…png" or ".svg",
 // resolved against the theme's folder; never "..", an absolute path or a URL).
 export function cleanIcon(v) {
   if (typeof v === 'function') return v;
@@ -145,14 +145,14 @@ export function packParts(pack, skins) {
   return has;
 }
 
-// The pack's icon for a group and name, or null (LordOS's own then), honouring the person's switch.
+// The pack's icon for a group and name, or null (MurrayOS's own then), honouring the person's switch.
 export function packIcon(pack, s, group, name) {
   if (!pack || !partOn(s, 'icons')) return null;
   const g = pack.icons[group];
   return (g && Object.prototype.hasOwnProperty.call(g, name) && g[name]) || null;
 }
 
-// What lord-server is told for a pack and the person's switches: the pointer colours, each event's tune (null: LordOS's
+// What lord-server is told for a pack and the person's switches: the pointer colours, each event's tune (null: MurrayOS's
 // own) and the font family (null: Inter).
 export function packEffects(pack, s) {
   const p = pack || cleanStylePack(null);

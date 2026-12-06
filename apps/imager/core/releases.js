@@ -1,4 +1,4 @@
-// releases.js — the LordOS releases, from the list GitHub publishes for lordbasex/LordOS
+// releases.js — the MurrayOS releases, from the list GitHub publishes for lordbasex/LordOS
 // (https://api.github.com/repos/lordbasex/LordOS/releases, the same list the Debian installer reads).
 // Shared by the native and desktop apps. Only names and sizes are taken from it: what is written is
 // trusted only after SHA256SUMS.sig verifies with the release key (docs/IMAGER.md).

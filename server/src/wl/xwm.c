@@ -1,4 +1,4 @@
-/* xwm.c — LordOS's X window manager for Xwayland (see xwm.h).
+/* xwm.c — MurrayOS's X window manager for Xwayland (see xwm.h).
  *
  * It speaks the X11 protocol itself (x11wire.c), on the connection Xwayland opened for it with
  * `-wm`, fully asynchronously: it never waits for a reply, so lord-server can't stall on
@@ -11,7 +11,7 @@
  *     (MapRequest); reads their
  *     title, class (WM_CLASS → the app's .desktop), protocols, hints, Motif decorations, window type
  *     and transient parent; WL_SURFACE_ID tells which wl_surface shows each one;
- *   - keeps every X window where LordOS shows it (the X position is the content's position on
+ *   - keeps every X window where MurrayOS shows it (the X position is the content's position on
  *     screen, so Xwayland routes the pointer right), and stacks the focused one on top of its layer
  *     (always on top, normal, kept below: _NET_WM_STATE_ABOVE / _BELOW, restack_layers);
  *   - focus (SetInputFocus / WM_TAKE_FOCUS), close (WM_DELETE_WINDOW or KillClient), fullscreen,
@@ -20,18 +20,18 @@
  *   - an X app may not move the keyboard focus to another X app's window (FocusIn from another
  *     client is reverted);
  *   - the clipboard: CLIPBOARD and PRIMARY both ways (XFixes tells when an X app copies; the copy is
- *     read once and becomes LordOS's; LordOS's is offered to X only while an X window has the
+ *     read once and becomes MurrayOS's; MurrayOS's is offered to X only while an X window has the
  *     keyboard, so a background X app can't read what was copied elsewhere, and a secret copied in
  *     Passwords never is);
  *   - drag and drop both ways (XDND): a Files or Wayland drag over an X window, and an X app's drag over a
  *     Wayland window or Files (see "drag and drop" below);
- *   - the root window's cursor is LordOS's arrow (Render cursor);
+ *   - the root window's cursor is MurrayOS's arrow (Render cursor);
  *   - HiDPI (xwscale.h): X's coordinates are X pixels (logical × wlx_scale()), converted here at
  *     every place and size that crosses to wl.c, and Xft.dpi in the root's RESOURCE_MANAGER tells the
  *     apps how much larger to draw;
  *   - 10 s after the last X window closes, if X-Resource shows no other client, Xwayland stops.
  * X11 apps on one display can always see each other; what this guards is the border with Wayland
- * apps and LordOS (docs/PRIVACY.md, "X11 apps").
+ * apps and MurrayOS (docs/PRIVACY.md, "X11 apps").
  * See docs/WAYLAND.md, "X11 apps (Xwayland)". */
 #include "xwm.h"
 #include "x11wire.h"
@@ -140,10 +140,10 @@ typedef struct Xfer {
 
 enum { SEL_CLIP, SEL_PRIM, NSEL };
 typedef struct {
-    int owned;                          /* the window manager owns it in X (LordOS's selection) */
+    int owned;                          /* the window manager owns it in X (MurrayOS's selection) */
     uint32_t changed;                   /* the X server's last-change time of it (XFixes), 0 before the first */
     unsigned owned_gen;
-    unsigned x_gen;                     /* LordOS generation that belongs to an X app's copy */
+    unsigned x_gen;                     /* MurrayOS generation that belongs to an X app's copy */
     int stage;                          /* import: 0 idle, 1 TARGETS, 2 data, 3 INCR chunks */
     uint32_t owner, target;
     int image, latin1;
@@ -627,7 +627,7 @@ static uint32_t sel_atom(int k) { return k == SEL_CLIP ? AT(CLIPBOARD) : XA_PRIM
 static uint32_t sel_prop(int k) { return k == SEL_CLIP ? AT(LORD_SEL_CLIPBOARD) : AT(LORD_SEL_PRIMARY); }
 static int sel_index(uint32_t a) { return a == AT(CLIPBOARD) ? SEL_CLIP : a == XA_PRIMARY ? SEL_PRIM : -1; }
 
-/* LordOS's current selection, as a generation (any change → another value). */
+/* MurrayOS's current selection, as a generation (any change → another value). */
 static unsigned lord_gen(int k) {
     if (k == SEL_PRIM) { size_t n; unsigned g; wlx_primary(&n, &g); return g; }
     return term_clipboard_gen() * 2654435761u + wl_clip_image_gen() * 40503u + 1;
@@ -640,12 +640,12 @@ static int lord_has(int k) {
     return term_clipboard()[0] && !term_clipboard_sensitive();
 }
 
-/* LordOS's selection is offered to X only while an X window has the keyboard, and only if it is
+/* MurrayOS's selection is offered to X only while an X window has the keyboard, and only if it is
  * newer than what an X app copied.
  * Taken and given up at the selection's last-change time as XFixes last told it, never at CurrentTime: the X server
- * ignores the request when an X app took the selection since then (ICCCM). At CurrentTime, LordOS's offer that went
+ * ignores the request when an X app took the selection since then (ICCCM). At CurrentTime, MurrayOS's offer that went
  * out while the focus came back (after fullscreen, a second window) replaced an X app's copy made a moment before, and
- * giving it up cleared that copy: the app pasted LordOS's older text, or nothing (the toolkit audit's gtk3-x11 and
+ * giving it up cleared that copy: the app pasted MurrayOS's older text, or nothing (the toolkit audit's gtk3-x11 and
  * gtk4-x11 clipboard checks, docs/TOOLKIT-AUDIT.md). */
 static void clip_sync(void) {
     for (int k = 0; k < NSEL; k++) {
@@ -656,7 +656,7 @@ static void clip_sync(void) {
                 set_owner_at(X.wmwin, sel_atom(k), s->changed);
                 s->owned = 1;
                 s->owned_gen = g;
-                if (X.debug) fprintf(stderr, "xwm: %s offered to X (LordOS's selection)\n", k ? "PRIMARY" : "CLIPBOARD");
+                if (X.debug) fprintf(stderr, "xwm: %s offered to X (MurrayOS's selection)\n", k ? "PRIMARY" : "CLIPBOARD");
             }
         } else if (s->owned && (!X.focus || !lord_has(k))) {
             set_owner_at(0, sel_atom(k), s->changed);
@@ -862,7 +862,7 @@ static void sel_request(const uint8_t *p) {
     int k = sel_index(selection);
     if (!prop) prop = target;                               /* obsolete clients */
     if (selection == AT(XdndSelection)) { do_sel_request(time_, owner, requestor, target, prop); return; }
-    /* LordOS's selection is in X only while an X window has the keyboard (clip_sync), and a request is answered
+    /* MurrayOS's selection is in X only while an X window has the keyboard (clip_sync), and a request is answered
      * only for the focused window's app: a window of its X client, or of another X client of the same process
      * (X-Resource's pid, which the X server takes from the socket, never from the client; arboard's clipboard
      * has its own connection). That is a hint, not a boundary: the requestor id isn't authenticated in X11 and
@@ -952,13 +952,13 @@ static void sel_answer(uint32_t time_, uint32_t requestor, uint32_t selection, u
 
 /* ---- drag and drop (XDND) ----
  * Both ways between X and Wayland, with XDND version 5 (the messages are encoded in x11wire.c):
- *   - LordOS's (Files) or a Wayland app's drag over an X window (wl.c → xwm_dnd_*): the window manager is the
+ *   - MurrayOS's (Files) or a Wayland app's drag over an X window (wl.c → xwm_dnd_*): the window manager is the
  *     XDND source. It owns XdndSelection with its own window and sends XdndEnter (the types, interned first,
  *     more than three in XdndTypeList), XdndPosition with the action wl.c asks for, and XdndDrop or XdndLeave;
  *     the target's XdndStatus goes back to wl.c. Its ConvertSelection of XdndSelection is answered only for a
  *     window of the target's client, from the drag's data: wl.c writes it into a pipe (wlx_dnd_send) read here
  *     without blocking, at most CLIP_MAX, within DND_READ_S. XdndFinished ends it.
- *   - An X app's drag leaving the X windows (a button down, the pointer over a Wayland window or LordOS:
+ *   - An X app's drag leaving the X windows (a button down, the pointer over a Wayland window or MurrayOS:
  *     xwm_xdrag_out): an XdndAware window of ours covering the screen is mapped above every X window, so the
  *     app's XDND talks to it. Its types (from XdndEnter or XdndTypeList, named with GetAtomName and kept only
  *     as MIME types, x11_dnd_mime) become a Wayland drag (wlx_xdrag_begin) for the window under the pointer;
@@ -1014,7 +1014,7 @@ static struct {
     time_t t_pos, t_drop;
 } DO;
 
-/* An X app's drag over a Wayland window or LordOS: the window manager's proxy is its XDND target. */
+/* An X app's drag over a Wayland window or MurrayOS: the window manager's proxy is its XDND target. */
 typedef struct { uint32_t atom; int fd; } Fetch;
 static struct {
     uint32_t owner;                     /* XdndSelection's owner, when an X app's (XFixes) */
@@ -1257,7 +1257,7 @@ static void do_sel_request(uint32_t time_, uint32_t owner, uint32_t requestor, u
     if (wlx_dnd_send(DO.mimes[i], fds[1]) < 0) pull_end(p, 0);     /* it takes the write end either way */
 }
 
-/* -- an X app's drag over a Wayland window or LordOS -- */
+/* -- an X app's drag over a Wayland window or MurrayOS -- */
 
 /* Ends it; tell: wl.c is told (its drag ends). Receives still waiting get nothing. */
 static void xi_reset(int tell) {
@@ -1311,7 +1311,7 @@ static void xi_trust_reply(const uint8_t *r, size_t n, uint32_t gen, uint32_t b)
     xi_owner_of(&XI.enter, XI.enter.win, r, n);
     XI.known = r != NULL;
     if (!XI.started) return;
-    if (X.debug) fprintf(stderr, "xwm: X drag from 0x%x: its files %s\n", XI.src, XI.enter.trusted ? "may reach LordOS" : "don't reach LordOS");
+    if (X.debug) fprintf(stderr, "xwm: X drag from 0x%x: its files %s\n", XI.src, XI.enter.trusted ? "may reach MurrayOS" : "don't reach MurrayOS");
     wlx_xdrag_trust(XI.enter.trusted);
 }
 
@@ -1320,7 +1320,7 @@ static void xi_begin(void) {
     const char *list[XDND_MAX_TYPES];
     for (int i = 0; i < XI.n; i++) list[i] = XI.mimes[i];
     XI.started = wlx_xdrag_begin(list, XI.n);
-    if (!XI.started || !X.xres_op) return;           /* without X-Resource its files never reach LordOS */
+    if (!XI.started || !X.xres_op) return;           /* without X-Resource its files never reach MurrayOS */
     xres_pids(xi_trust_reply, XI.gen, 0);
 }
 
@@ -1640,7 +1640,7 @@ static void on_configure_request(const uint8_t *p) {
         border = x11_get16(p + 24);
     XWin *w = find(id);
     if (!w || !w->managed || w->override || is_popup_type(w->wtype)) {
-        /* not one of LordOS's windows (yet): as asked */
+        /* not one of MurrayOS's windows (yet): as asked */
         int32_t v[5];
         int n = 0;
         uint16_t m = mask & (XCF_X | XCF_Y | XCF_W | XCF_H | XCF_Border);
@@ -1652,7 +1652,7 @@ static void on_configure_request(const uint8_t *p) {
         if (m) configure(id, m, v, n);
         return;
     }
-    /* a LordOS window: it may change its size (not while maximized or fullscreen), never its place */
+    /* a MurrayOS window: it may change its size (not while maximized or fullscreen), never its place */
     int nw = (mask & XCF_W) && !w->maximized && !w->fullscreen ? w_ : w->w;
     int nh = (mask & XCF_H) && !w->maximized && !w->fullscreen ? h : w->h;
     if (!w->maximized && !w->fullscreen) x11_size_clamp(&w->hints, &nw, &nh);   /* WM_NORMAL_HINTS minimum and maximum */
@@ -1715,7 +1715,7 @@ static void on_client_message(const uint8_t *p) {
         if (p[1] == 32) dnd_message(id, type, d);
         return;
     }
-    if (type == AT(NET_REQUEST_FRAME_EXTENTS) && id) {    /* before it maps: the frame LordOS's X windows have */
+    if (type == AT(NET_REQUEST_FRAME_EXTENTS) && id) {    /* before it maps: the frame MurrayOS's X windows have */
         uint32_t ext[4] = { 0, 0, 0, 0 };                   /* the theme's frame is outside the X window */
         change_prop(id, AT(NET_FRAME_EXTENTS), XA_CARDINAL, 32, ext, 4);
         return;
@@ -1728,12 +1728,12 @@ static void on_client_message(const uint8_t *p) {
     } else if (type == AT(WL_SURFACE_SERIAL)) {
         uint64_t serial = (uint64_t)d[1] << 32 | d[0];
         if (serial && !w->sid) { w->serial = serial; try_attach(w); }
-    } else if (type == AT(NET_CLOSE_WINDOW)) {             /* a pager or taskbar closes it: as LordOS's close */
+    } else if (type == AT(NET_CLOSE_WINDOW)) {             /* a pager or taskbar closes it: as MurrayOS's close */
         if (w->managed) xwm_close(w);
     } else if (type == AT(NET_ACTIVE_WINDOW)) {
         /* No focus stealing: a request is granted only from a pager (source 2) while the person works in an X app, or
          * from the app whose window has the keyboard (moving between its own windows); any other just asks for
-         * attention, like an xdg_activation_v1 request with a token LordOS didn't issue. */
+         * attention, like an xdg_activation_v1 request with a token MurrayOS didn't issue. */
         if (!w->managed || !w->sid || w == X.focus) return;
         int granted = X.focus && ((d[0] == 2) || same_client(X.focus->id, w->id));
         if (!granted && !w->attention) { w->attention = 1; write_net_state(w); }
@@ -1868,7 +1868,7 @@ static int idle_fired(void *data) {
 
 static void ignore_reply(const uint8_t *r, size_t n, uint32_t a, uint32_t b) { (void)r; (void)n; (void)a; (void)b; }
 
-/* The root window's cursor: LordOS's arrow, through the Render extension (ARGB). */
+/* The root window's cursor: MurrayOS's arrow, through the Render extension (ARGB). */
 static void pictfmt_reply(const uint8_t *r, size_t n, uint32_t a, uint32_t b) {
     (void)a; (void)b;
     if (!r || n < 32) return;
@@ -1878,7 +1878,7 @@ static void pictfmt_reply(const uint8_t *r, size_t n, uint32_t a, uint32_t b) {
         if (f[4] == 1 && f[5] == 32 && x11_get16(f + 8) == 16 && x11_get16(f + 12) == 8 && x11_get16(f + 16) == 0 &&
             x11_get16(f + 20) == 24 && x11_get16(f + 22) == 0xff) { fmt = x11_get32(f); break; }
     }
-    /* in X pixels: as large as LordOS's own pointer on the densest display */
+    /* in X pixels: as large as MurrayOS's own pointer on the densest display */
     const CursorImage *ci = wlx_scale() != 100 ? cursor_image_pct(CUR_DEFAULT, wlx_scale()) : cursor_image(CUR_DEFAULT, 1);
     if (!fmt || !ci || ci->w <= 0 || ci->h <= 0 || ci->w > 128 || ci->h > 128) return;
     uint32_t pix = new_id(), gc = new_id(), pic = new_id(), cur = new_id();
@@ -1976,7 +1976,7 @@ static void init_done(void) {
     xo_end(&X.out);
     change_prop(X.wmwin, AT(NET_SUPPORTING_WM_CHECK), XA_WINDOW, 32, &X.wmwin, 1);
     change_prop(root, AT(NET_SUPPORTING_WM_CHECK), XA_WINDOW, 32, &X.wmwin, 1);
-    change_prop(X.wmwin, AT(NET_WM_NAME), AT(UTF8_STRING), 8, "LordOS", 6);
+    change_prop(X.wmwin, AT(NET_WM_NAME), AT(UTF8_STRING), 8, "MurrayOS", 6);
     /* the drop proxy (XDND): mapped above the X windows while an X app's drag is outside them (xwm_xdrag_out) */
     X.dndwin = new_id();
     req(X_CreateWindow, 0);
@@ -2216,7 +2216,7 @@ int xwm_skip_taskbar(const XWin *w) { return w->skip_taskbar; }
 int xwm_skip_pager(const XWin *w) { return w->skip_pager; }
 int xwm_layer(const XWin *w) { return w->above ? 1 : w->below ? -1 : 0; }
 
-/* The person set the window's layer in LordOS (the window menu's Always on Top, sdk/windows.js wm.setLayer): the
+/* The person set the window's layer in MurrayOS (the window menu's Always on Top, sdk/windows.js wm.setLayer): the
  * property says so, and X's stacking follows. Its own request comes the other way (on_client_message, wlx_layer). */
 void xwm_set_layer(XWin *w, int layer) {
     if (!w) return;

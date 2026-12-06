@@ -359,7 +359,7 @@ static void get_one(Conn *c, const FetchItem *it, uint32_t idx, uint64_t from) {
         }
         /* a resumed download asks for the rest (resume): 206 from there, or the whole file again (200) */
         if (from) snprintf(range, sizeof range, "Range: bytes=%llu-\r\n", (unsigned long long)from);
-        int rl = snprintf(req, sizeof req, "GET %s HTTP/1.1\r\nHost: %s%s%s\r\nUser-Agent: LordOS-pkg/0.7\r\n"
+        int rl = snprintf(req, sizeof req, "GET %s HTTP/1.1\r\nHost: %s%s%s\r\nUser-Agent: MurrayOS-pkg/0.7\r\n"
                           "Accept-Encoding: identity\r\nConnection: keep-alive\r\n%s%s\r\n",
                           epath, host, strcmp(port, defport) ? ":" : "", strcmp(port, defport) ? port : "", ims, range);
         if (rl >= (int)sizeof req || conn_write(c, req, (size_t)rl) || conn_line(c, line, sizeof line)) {
@@ -508,7 +508,7 @@ static int read_full(int fd, void *buf, size_t n) {
     return 0;
 }
 
-int fetch_batch(FetchItem *items, int n, FetchProgress cb, void *ud) { return fetch_batch_in(items, n, cb, ud, "lordos-net-store.scope"); }
+int fetch_batch(FetchItem *items, int n, FetchProgress cb, void *ud) { return fetch_batch_in(items, n, cb, ud, "murrayos-net-store.scope"); }
 
 int fetch_batch_in(FetchItem *items, int n, FetchProgress cb, void *ud, const char *scope) {
     if (n <= 0) return 0;
@@ -540,10 +540,10 @@ int fetch_batch_in(FetchItem *items, int n, FetchProgress cb, void *ud, const ch
         syscall(SYS_close_range, 4, ~0u, 0);
         signal(SIGPIPE, SIG_IGN);
         prctl(PR_SET_PDEATHSIG, SIGKILL);
-        /* (0.8.5) in lordos-net-store.scope, so the Store and the updates are their own app for the
-         * firewall and Monitor → Network (lordos:store); Machines' downloads in lordos-net-machines.scope
-         * (0.8.9, lordos:machines); outside a LordOS session, where it is */
-        if (getenv("LORDOS_SESSIOND")) cgroup_enter_root(scope);
+        /* (0.8.5) in murrayos-net-store.scope, so the Store and the updates are their own app for the
+         * firewall and Monitor → Network (murrayos:store); Machines' downloads in murrayos-net-machines.scope
+         * (0.8.9, murrayos:machines); outside a MurrayOS session, where it is */
+        if (getenv("MURRAYOS_SESSIOND")) cgroup_enter_root(scope);
         if (drop_to_nobody()) _exit(2);
         static Conn c;
         c.fd = -1; c.out = 3; c.tls = 0; c.helper = 0; c.ndead = 0;

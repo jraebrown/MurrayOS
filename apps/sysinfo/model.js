@@ -147,7 +147,7 @@ export function throttleFlags(v) {
 
 // The Raspberry Pi section's power and throttling rows, as locale keys under sysinfo.pi (null: the kernel
 // doesn't tell, so the row is left out). `throttled` is get_throttled (older kernels only); `underVoltageAlarm`
-// rpi_volt's alarm, the only one the LordOS kernel has. rpi_volt clears the sticky bits every 2 s, so with it
+// rpi_volt's alarm, the only one the MurrayOS kernel has. rpi_volt clears the sticky bits every 2 s, so with it
 // they mean "in the last few seconds", never "since boot".
 export function piStatus(pi) {
   if (!pi) return { power: null, throttling: null };
@@ -206,9 +206,9 @@ export function machineName(r) {
   return [m.vendor, m.product].filter(Boolean).join(' ') || m.model || '';
 }
 
-// The Report tab's file name: lordos-report-<date>.<ext>, or -2, -3… when one with that name exists.
+// The Report tab's file name: murrayos-report-<date>.<ext>, or -2, -3… when one with that name exists.
 export function reportFileName(date, ext, exists) {
-  const base = `lordos-report-${/^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : 'today'}`;
+  const base = `murrayos-report-${/^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : 'today'}`;
   for (let i = 1; i < 100; i++) {
     const name = `${base}${i > 1 ? `-${i}` : ''}.${ext}`;
     if (!exists(name)) return name;

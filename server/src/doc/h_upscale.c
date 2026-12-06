@@ -3,7 +3,7 @@
  *
  * lord-upscale is lord-doc's helper loop (helper.c, built with LORD_HELPER_UPSCALE) with only this part: the only
  * binary that links ncnn (statically, the release tools/upscale/fetch-ncnn.sh pins). It gets the pixels lord-media
- * decoded in a sealed memfd lord-server wrote, and the models folder (/usr/share/lordos/ai/esrgan) as a read-only
+ * decoded in a sealed memfd lord-server wrote, and the models folder (/usr/share/murrayos/ai/esrgan) as a read-only
  * directory fd; never a path, never a socket. Its sandbox has no network, no exec and no files but /usr; on the GPU it
  * also reaches the render nodes (never card*), /dev/dri's names and the parts of /sys and /etc/vulkan the Vulkan loader
  * and Mesa read (helper.c).

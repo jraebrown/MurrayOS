@@ -3,7 +3,7 @@
 // cursor, or the selection) and Run All (Ctrl+Shift+Enter), Explain, the history of this favorite, results in tabs with
 // a Messages tab, rows and milliseconds, Copy as CSV, JSON or INSERT. Safe mode asks before an UPDATE or DELETE without
 // WHERE; a locked connection runs only what reads.
-import { View, Text, MenuButton, ConfirmDialog, addListener, useAppWindow, hasTextFocus, ime, clipboard, useNarrow, t as tr } from '@lordos/sdk';
+import { View, Text, MenuButton, ConfirmDialog, addListener, useAppWindow, hasTextFocus, ime, clipboard, useNarrow, t as tr } from '@murrayos/sdk';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { EditorView } from '../editor/EditorView.jsx';
 import { Doc, head, hasSel, selStart, selEnd } from '../editor/buffer.js';

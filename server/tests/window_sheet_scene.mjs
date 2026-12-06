@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers, WindowSheet, Layer, LAYERS } from '../../sdk/layers.js';
 import { AppWindowContext } from '../../sdk/components.jsx';
 import { ConfirmDialog } from '../../sdk/controls.jsx';

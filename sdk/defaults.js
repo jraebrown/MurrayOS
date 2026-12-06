@@ -1,10 +1,10 @@
 // defaults.js — default applications (Settings → Default Apps, docs/SETTINGS.md). They are kept
 // in ~/.config/mimeapps.list (freedesktop spec, so GNOME/KDE apps and xdg-open agree) through
-// lord.mime; the terminal goes in ~/.config/xdg-terminals.list. LordOS's own apps are written as
-// "lordos-<app>.desktop".
+// lord.mime; the terminal goes in ~/.config/xdg-terminals.list. MurrayOS's own apps are written as
+// "murrayos-<app>.desktop".
 //
 //   DEFAULT_CATEGORIES                  [{ id, mimes, natives, terminal?, family? }]
-//   defaultFor(categoryId)              'lordos-photos.desktop' | 'org.gnome.Loupe.desktop' | null
+//   defaultFor(categoryId)              'murrayos-photos.desktop' | 'org.gnome.Loupe.desktop' | null
 //   defaultInfo(categoryId)             { id, auto } for Settings: auto when the user chose nothing
 //   setDefaultFor(categoryId, id)       writes every MIME type of the category
 //   resetDefaultFor(categoryId)         back to automatic (removes the user's lines)
@@ -15,11 +15,11 @@ import { appName } from './i18n.js';
 import { isAppOff, appsOff } from './appsoff.js';
 import { usableDefault } from './appsoffmodel.js';
 
-// A LordOS app that can be a default: installed and not deactivated (Store → Installed, appsoffmodel.js).
+// A MurrayOS app that can be a default: installed and not deactivated (Store → Installed, appsoffmodel.js).
 const nativeOn = (n) => !!getApp(n) && !isAppOff(n);
 
-const NATIVE = (id) => `lordos-${id}.desktop`;
-export const nativeOf = (desktopId) => (desktopId && /^lordos-[a-z0-9_-]+\.desktop$/.test(desktopId) ? desktopId.slice(7, -8) : null);
+const NATIVE = (id) => `murrayos-${id}.desktop`;
+export const nativeOf = (desktopId) => (desktopId && /^murrayos-[a-z0-9_-]+\.desktop$/.test(desktopId) ? desktopId.slice(7, -8) : null);
 
 // First MIME type is the one read back to show the current choice.
 export const DEFAULT_CATEGORIES = [
@@ -31,7 +31,7 @@ export const DEFAULT_CATEGORIES = [
   { id: 'pdf', mimes: ['application/pdf'], natives: ['pdf'] },
   { id: 'text', mimes: ['text/plain', 'text/markdown', 'text/x-log'], natives: ['editor'] },
   { id: 'terminal', mimes: [], natives: ['terminal'], terminal: true },
-  // the app the clock's calendar opens (issue #58): LordOS Calendar, or one such as Thunderbird. Only apps that declare
+  // the app the clock's calendar opens (issue #58): MurrayOS Calendar, or one such as Thunderbird. Only apps that declare
   // text/calendar itself: an editor that takes text/* is no calendar (family: false).
   { id: 'calendar', mimes: ['text/calendar'], natives: ['calendar'], family: false },
 ];
@@ -53,7 +53,7 @@ export function defaultFor(id) {
 const resolve = (mime) => (api() && lord.mime.resolve ? lord.mime.resolve(mime) : null);
 
 // What Settings shows for a category: { id, auto } or null. auto: the user chose nothing, and this
-// is what opens these files (the system's default, else LordOS's own app, else the first installed
+// is what opens these files (the system's default, else MurrayOS's own app, else the first installed
 // app that declares the type), so the order is the same as defaultOpenerId's.
 export function defaultInfo(id) {
   const c = cat(id);
@@ -61,7 +61,7 @@ export function defaultInfo(id) {
   if (c.terminal) return { id: defaultFor(id), auto: false };
   const rs = c.mimes.map(resolve);
   const mine = rs.find((r) => r && r.explicit);
-  // a choice of a deactivated LordOS app still shows as the choice (Settings can change it); what
+  // a choice of a deactivated MurrayOS app still shows as the choice (Settings can change it); what
   // actually opens these files meanwhile is the next capable app (defaultOpenerId)
   if (mine) return { id: mine.id, auto: false };
   const sys = rs.find((r) => r && r.source === 'system' && usableDefault(r.id, appsOff()));
@@ -113,7 +113,7 @@ export function candidatesFor(id, linuxApps = []) {
 export function defaultOpenerId(mime) {
   if (!api() || !mime) return null;
   // the user's choice or the system's default, if that app is installed
-  // a deactivated LordOS app is skipped (appsoffmodel.js usableDefault): the next capable app opens it
+  // a deactivated MurrayOS app is skipped (appsoffmodel.js usableDefault): the next capable app opens it
   const r = resolve(mime);
   const off = appsOff();
   if (r && r.source !== 'declared' && usableDefault(r.id, off)) return r.id;
@@ -122,6 +122,6 @@ export function defaultOpenerId(mime) {
   const c = DEFAULT_CATEGORIES.find((x) => x.mimes.includes(mime))
     || DEFAULT_CATEGORIES.find((x) => x.mimes[0] && x.family !== false && mime.startsWith(`${x.mimes[0].split('/')[0]}/`) && x.id !== 'browser' && x.id !== 'mail');
   const d = c ? defaultFor(c.id) : null;
-  // then the category's (LordOS's own app), then the first installed app that declares the type
+  // then the category's (MurrayOS's own app), then the first installed app that declares the type
   return d || (r ? usableDefault(r.id, off) : null);
 }

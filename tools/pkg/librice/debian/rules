@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-# librice for LordOS (docs/WPEWEBKIT.md, "librice"): rice-proto and rice-io built with cargo-c into C libraries,
+# librice for MurrayOS (docs/WPEWEBKIT.md, "librice"): rice-proto and rice-io built with cargo-c into C libraries,
 # offline, from upstream's tag and the crates its Cargo.lock pins (the vendor component tarball, checked by cargo
 # against the lock file's checksums).
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
@@ -44,7 +44,7 @@ override_dh_auto_install:
 	# the headers again with cbindgen 0.29, each keeping the version defines cargo-c wrote into its own (empty) one
 	sh debian/headers.sh $(CBG) debian/tmp/usr/include/rice
 
-# upstream's tests need the workspace's dev-dependencies and a network; the build's own test is LordOS's
+# upstream's tests need the workspace's dev-dependencies and a network; the build's own test is MurrayOS's
 # (tools/pkg/librice-chroot.sh: pkg-config, a C program against both libraries)
 override_dh_auto_test:
 

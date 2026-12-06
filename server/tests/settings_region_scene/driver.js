@@ -3,7 +3,7 @@
 // (eu_FR)"), so the regions of one country (br, ca, eu, fr, oc in France) can be told apart; a search by the language's
 // name finds them. Screenshots of the list (searched for "France", then for the language). Lines start with "APP-SCENE".
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

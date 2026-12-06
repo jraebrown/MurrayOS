@@ -19,13 +19,13 @@ import {
   useShortcuts, AppSwitcher, openSwitcher, switcherKeys, switcherGrabs, switcherHold, cycleAppWindows, hideApp, hideOthers, appSettingsItem,
   flowDesktopKeys, flowGrabs, desktopSwipe, OverviewBackdrop, OverviewChrome, openOverview, closeOverview, toggleOverview, overview, LevelHud,
   PowerDialog, ConfirmDialog, session, launchApp, direction, pointerDisplay, registerSpotlightSource, desktopList, desktopName, activeDesktop,
-  switchDesktop, windows as windowsStore, windowTitle, windowIcon, appName, removeDesktopById, renameDesktop, createStore, lordosWallpapers,
+  switchDesktop, windows as windowsStore, windowTitle, windowIcon, appName, removeDesktopById, renameDesktop, createStore, murrayosWallpapers,
   VideoSetup, setDesktopDecor, setStatusPanelPlacer, WidgetPicker, widgetPicker, setPointerAccent,
   guestAppsMode, startDisplayApps,
   titleBarPx,
-} from '@lordos/sdk';
-import { apps } from '@lordos/apps';
-import { useFirstStartOpen } from '@lordos/sdk';   // (0.8.9) the activity onboarding waits for the first-start desktop chooser
+} from '@murrayos/sdk';
+import { apps } from '@murrayos/apps';
+import { useFirstStartOpen } from '@murrayos/sdk';   // (0.8.9) the activity onboarding waits for the first-start desktop chooser
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { makeTheme } from './tokens.js';
 import { displayPlan, shownDisplays, onChrome } from './model/geometry.js';
@@ -211,7 +211,7 @@ function App() {
   const [s] = useTrackedSettings();   // the desktop renders again only for the settings it reads (sdk/settings.js)
   const prefs = wsPrefs(s);
   const surface = effectiveSurface(prefs, s);
-  const t = useMemo(() => makeTheme({ mode: s.mode, accent: s.accent, effects: s.effects, surface, contrast: prefs.contrast }, lordosWallpapers),
+  const t = useMemo(() => makeTheme({ mode: s.mode, accent: s.accent, effects: s.effects, surface, contrast: prefs.contrast }, murrayosWallpapers),
     [s.mode, s.accent, s.effects, surface, prefs.contrast]);
   // the theme's own pointer: the arrow in the accent colour (cursor.c), changed with the accent
   useEffect(() => { setPointerAccent(t.accent); }, [t.accent]);

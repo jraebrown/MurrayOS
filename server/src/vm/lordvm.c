@@ -50,7 +50,7 @@
 #include "../sec/json.h"
 #include "../doc/wire.h"
 #include "../pkg/crypto.h"
-#include "guesttools.h"          /* build/gen: the LordOS Guest Tools disc's SHA-256 and architecture (mk/vm.mk) */
+#include "guesttools.h"          /* build/gen: the MurrayOS Guest Tools disc's SHA-256 and architecture (mk/vm.mk) */
 
 #include <ctype.h>
 #include <dirent.h>
@@ -117,9 +117,9 @@ static char *test_path(const char *env, const char *def) {
 #endif
 /* lord-vm-usb.so (vmusbshim.c), preloaded into QEMU when the machine may get a host USB device (6.6) */
 #ifdef LORDVM_TEST_PATHS
-#define USB_SHIM test_path("LORDVM_TEST_USBSHIM", "/usr/lib/lordos/lib/lord-vm-usb.so")
+#define USB_SHIM test_path("LORDVM_TEST_USBSHIM", "/usr/lib/murrayos/lib/lord-vm-usb.so")
 #else
-#define USB_SHIM "/usr/lib/lordos/lib/lord-vm-usb.so"
+#define USB_SHIM "/usr/lib/murrayos/lib/lord-vm-usb.so"
 #endif
 #define USB_FDSET 120                   /* + the slot: each host USB device's descriptor in QEMU */
 static const char *const QEMU_BIN[2] = { "/usr/bin/qemu-system-aarch64", "/usr/bin/qemu-system-x86_64" };
@@ -295,7 +295,7 @@ static int sha256_file(const char *path, char out[65]) {
  * socketpair (--key-fd N, any command; a pipe from a test or the CLI is taken too). It lives here in one locked page
  * that never goes to a core dump, and leaves only through a new pipe per use, which QEMU and qemu-img read as a secret
  * object, file=/proc/self/fd/N (swtpm: pwdfd): never an argument, the environment or a file. 64 lowercase hex digits
- * (32 random bytes, LordOS's own; vm_key_valid).
+ * (32 random bytes, MurrayOS's own; vm_key_valid).
  *
  * The person's other programs can reopen any pipe a dumpable process of theirs holds (/proc/<pid>/fd/N needs only
  * ptrace's read access, which Yama's scope 1 doesn't restrict), whichever end it is, and read what is in it. So: a
@@ -480,12 +480,12 @@ static int dir_ok(const char *d) {
 static const char *runtime_base(char *buf, size_t n) {
     const char *x = getenv("XDG_RUNTIME_DIR");
     struct stat st;
-    if (x && x[0] == '/' && !stat(x, &st) && S_ISDIR(st.st_mode) && st.st_uid == getuid()) snprintf(buf, n, "%s/lordos-vm", x);
+    if (x && x[0] == '/' && !stat(x, &st) && S_ISDIR(st.st_mode) && st.st_uid == getuid()) snprintf(buf, n, "%s/murrayos-vm", x);
     else {
         char d[64];
         snprintf(d, sizeof d, "/run/user/%u", (unsigned)getuid());
         if (stat(d, &st) || !S_ISDIR(st.st_mode) || st.st_uid != getuid()) return NULL;
-        snprintf(buf, n, "%s/lordos-vm", d);
+        snprintf(buf, n, "%s/murrayos-vm", d);
     }
     return buf;
 }
@@ -1097,10 +1097,10 @@ static int cmd_create(const char *dir, int argc, char **argv) {
         char dd[PATH_MAX + 64], why[300];
         snprintf(dd, sizeof dd, "%s/disks", real);
         if (un.kind == VMU_WINDOWS && !m.drivers[0]) { fprintf(stderr, "lord-vm: a Windows install needs --drivers (virtio-win)\n"); unlink(sys); return 2; }
-        /* LordOS (vmunattend.h): its installer erases only the disk the answers name, with exactly this size: the system
+        /* MurrayOS (vmunattend.h): its installer erases only the disk the answers name, with exactly this size: the system
          * disk just made (virtio-blk in slot 1, the guest's first: vda; with the compatible devices SATA, sda, or on arm64
          * NVMe, nvme0n1) */
-        if (un.kind == VMU_LORDOS) {
+        if (un.kind == VMU_MURRAYOS) {
             snprintf(un.disk, sizeof un.disk, "%s", m.devices != VM_DEV_COMPAT ? "vda" : m.arch == VM_ARCH_ARM64 ? "nvme0n1" : "sda");
             un.disk_bytes = (unsigned long long)m.disk_gb << 30;
         }
@@ -1239,7 +1239,7 @@ static struct {
     int venus;
     char venus_icd[96];
     /* its render server, started by lord-vm (spawn_venus): the process, its pidfd, the filter's listener (vs_serve), its
-     * one exec done, QEMU's end of the connection and its number in QEMU (LORDOS_VENUS_FD) */
+     * one exec done, QEMU's end of the connection and its number in QEMU (MURRAYOS_VENUS_FD) */
     pid_t vs_pid;
     int vs_pidfd, vs_fd, vs_exec_done, vs_qemu_end, vs_qfd, vs_starting, vs_err;
     pid_t vs_waiter;        /* the server's parent outside its pid namespace, which only waits for it */
@@ -1281,7 +1281,7 @@ static struct {
     int console_fd;
     char ring[8192];
     size_t ring_n, ring_at;
-    /* the guest agent (6.17): qemu-guest-agent on one port (JSON lines, Qmp's reader), org.lordos.agent on another */
+    /* the guest agent (6.17): qemu-guest-agent on one port (JSON lines, Qmp's reader), org.murrayos.agent on another */
     int qga_fd, lag_fd, ag_state, ag_caps, qga_up, qga_open;
     Qmp qga;
     int agq[32], agq_head, agq_n;           /* what each qemu-guest-agent reply answers (AQ_*) */
@@ -1293,7 +1293,7 @@ static struct {
     int keep_awake, inhibit_done;
     uint8_t *lag_buf;
     size_t lag_n;
-    int lag_hello, lag_clipx;               /* lordos-guest said hello; it takes AGK_CLIPX (pictures, rich text) */
+    int lag_hello, lag_clipx;               /* murrayos-guest said hello; it takes AGK_CLIPX (pictures, rich text) */
     int lag_clipreq;                        /* it takes the host's clipboard on demand (AGK_CLIPOFFER, 6.8) */
     uint32_t clip_gen;                      /* the last offer (VM_CLIP_OFFER): its generation and forms */
     uint8_t clip_forms;
@@ -1304,7 +1304,7 @@ static struct {
     LagAppList *lag_applist;                /* the apps the guest listed last: VM_LAUNCH sends back only these tokens */
     int lag_applist_gen;                    /* and its generation (VM_WINDATA c, VM_LAUNCH b) */
     char lag_version[48];
-    uint8_t *helper;                        /* lordos-guest for VAG_INSTALL, read before lord-vm's own Landlock */
+    uint8_t *helper;                        /* murrayos-guest for VAG_INSTALL, read before lord-vm's own Landlock */
     size_t helper_n, helper_off;
     long helper_handle;
     int install_client;
@@ -1320,7 +1320,7 @@ static struct {
     long ex_pid;
     long long ex_poll_at, ex_deadline;
     long long inst_poll_at, inst_deadline;
-    /* the LordOS Guest Tools disc (VAG_DISC, 6.17): opened before lord-vm's own Landlock, checked against the SHA-256
+    /* the MurrayOS Guest Tools disc (VAG_DISC, 6.17): opened before lord-vm's own Landlock, checked against the SHA-256
      * compiled in before each insert. gt_state: GT_NONE, GT_INSERTING, GT_IN (ours in the drive), GT_EJECTING;
      * gt_eject: the agent answered, so it comes out at the next turn */
     int gt_fd, gt_state, gt_eject;
@@ -1360,14 +1360,14 @@ static struct {
     int fx_inflight, fx_eof;
     char fx_tmp[256];                      /* the private folder in the guest the file is written into */
     /* a drop through the transfer folder (6.7.1): fx_via 1; the host's copy into it (a child of lord-vm: its pid, the pipe
-     * it reports on), the file's name there (.lordos-drop-<random>), whether the agent's way was tried after it failed */
+     * it reports on), the file's name there (.murrayos-drop-<random>), whether the agent's way was tried after it failed */
     int fx_via, fx_cpipe, fx_retried, fx_stagefd, fx_dig_n;
     int fx_cancel;                          /* the person cancelled the drop being copied: it stops at its next step */
     pid_t fx_cpid;
     char fx_stage[40], fx_token[33], fx_sha[65];
     uint8_t fx_dig[32];
     long long fx_t0;
-    /* LordOS guest tools for Windows (VAG_INSTALL on a Windows guest, tools/guest-win): the program, read at the start,
+    /* MurrayOS guest tools for Windows (VAG_INSTALL on a Windows guest, tools/guest-win): the program, read at the start,
      * and the install's steps (see wi_begin) */
     uint8_t *wtools;
     size_t wtools_n, wi_off;
@@ -1406,7 +1406,7 @@ static struct {
      * lord-server's), size, what was written and acknowledged, what came before (a resume), the part file's descriptor
      * (lord-server's), the running SHA-256, a child hashing what came before, the offers' rate */
     int lag_send_ok, rx_state;
-    int lag_oldlordos;                    /* the tools said "oldlordos": the guest's LordOS is too old for apps mode */
+    int lag_oldmurrayos;                    /* the tools said "oldmurrayos": the guest's MurrayOS is too old for apps mode */
     uint32_t rx_gid, rx_id, rx_next;
     uint64_t rx_size, rx_off, rx_acked, rx_prefix;
     int rx_fd, rx_hpipe;
@@ -1650,9 +1650,9 @@ static int session_cap_mb(void) { return (int)vm_group_session_mb(S.dir, &S.m); 
 /* the machine's scope, then leaves inside it when the scope is ours to divide (3.7) */
 static void setup_cgroups(void) {
     char scope[96];
-    /* a machine group's Tor gateway has a scope of its own: the firewall app lordos:tor-gateway, whose built-in
+    /* a machine group's Tor gateway has a scope of its own: the firewall app murrayos:tor-gateway, whose built-in
      * restriction lets its passt make only outgoing TCP to the internet (docs/FIREWALL.md, "The Tor gateway") */
-    snprintf(scope, sizeof scope, "app-lordos-lordos-vm-%s%s.scope", S.m.uplink_tor ? "tor-" : "", S.m.id);
+    snprintf(scope, sizeof scope, "app-murrayos-murrayos-vm-%s%s.scope", S.m.uplink_tor ? "tor-" : "", S.m.id);
     long limit = vm_mem_limit_mb(&S.m);
     int cpu = S.m.vcpus * 100 + 50;
     if (cpu > 6400) cpu = 6400;
@@ -2113,7 +2113,7 @@ static void place_fds(const int *want, int n) {
  *    socket goes out unbound; the guest gets fixed addresses (VM_HOSTONLY_ADDR, gateway VM_HOSTONLY_GW, which is this
  *    computer's loopback) and no nameserver. No root, no device, no rule of the system's firewall.
  *  - Both: the forwarded ports (-t, -u with the address to listen on: 127.0.0.1, or 0.0.0.0 for "lan" in Shared).
- *    passt binds them in the machine's scope, so LordOS's firewall decides them as the incoming connections of
+ *    passt binds them in the machine's scope, so MurrayOS's firewall decides them as the incoming connections of
  *    Machines (FIREWALL.md, "Machines"). */
 /* An imported machine's other cards (6.22, extra_nics) in Shared and Host-only: each its own passt, started by the keeper
  * once the machine runs (xnic_attach), in the same mode as the first card but on a network of its own, 10.0.<3+i>.0/24
@@ -2849,7 +2849,7 @@ static int decide_vgpu(void) {
         fail_start("the machine's Intel graphics card isn't this user's: start it from Machines, which asks for it");
         return -1;
     }
-    if (!file_exists(GVT_ROM)) { fail_start("LordOS's GVT-g option ROM is missing (%s)", GVT_ROM); return -1; }
+    if (!file_exists(GVT_ROM)) { fail_start("MurrayOS's GVT-g option ROM is missing (%s)", GVT_ROM); return -1; }
     if (!gl_modules()) { fail_start("QEMU's OpenGL modules (qemu-system-modules-opengl) aren't installed: Machines installs them"); return -1; }
     /* the picture: the machine's resolution, or 1920 x 1080, no larger than its type shows */
     int w = S.m.res_w ? S.m.res_w : 1920, h = S.m.res_h ? S.m.res_h : 1080;
@@ -2913,7 +2913,7 @@ static int session_layer(const char *under, const char *bfmt, long long bytes, i
             vm_qcow2_overlay(head, hn > 0 ? (size_t)hn : 0, err, sizeof err)) { vlog("disposable session: the new layer isn't ours: %.150s", err); close(in); return -1; }
     }
     if (mode == VM_DISP_DISK) return in;
-    int fd = memfd_create("lordos-session", MFD_CLOEXEC);
+    int fd = memfd_create("murrayos-session", MFD_CLOEXEC);
     struct stat st;
     int bad = fd < 0 || fstat(in, &st) || st.st_size <= 0 || st.st_size > (16 << 20);
     static char buf[1 << 16];
@@ -3403,7 +3403,7 @@ static void build_qemu_args(void) {
      * stream doesn't name keeps its reset state). Its codec has a speaker and a microphone (hda-micro) on every
      * machine, so the guest's hardware never changes with the microphone setting (snapshots and saved states keep
      * loading): what the guest's microphone hears is lord-server's choice, silence unless the machine's "microphone"
-     * and LordOS's permission allow it (6.9). The codecs share one saved form ("hda-audio", the same output nodes), so
+     * and MurrayOS's permission allow it (6.9). The codecs share one saved form ("hda-audio", the same output nodes), so
      * a state saved with the former hda-output still loads. */
     if (anon) {
         /* 19.5: a gateway has no sound card; a workstation's codec has an output only (Whonix's ich9 with codec
@@ -3425,7 +3425,7 @@ static void build_qemu_args(void) {
         arg("-chardev"); arg("socket,id=qga0,fd=7");
         arg("-device"); arg("virtserialport,bus=vser0.0,nr=1,chardev=qga0,id=qga-port,name=org.qemu.guest_agent.0");
         arg("-chardev"); arg("socket,id=lag0,fd=8");
-        arg("-device"); arg("virtserialport,bus=vser0.0,nr=2,chardev=lag0,id=lag-port,name=org.lordos.agent");
+        arg("-device"); arg("virtserialport,bus=vser0.0,nr=2,chardev=lag0,id=lag-port,name=org.murrayos.agent");
     }
     arg("-sandbox"); arg("on,obsolete=deny,elevateprivileges=deny,spawn=deny,resourcecontrol=deny");
     arg("-msg"); arg("timestamp=on");
@@ -3681,7 +3681,7 @@ static int start_machine(void) {
     if (!pid) {
         child_common(qemu_procs_fd);
         /* a group's member under the anonymity profile (19.5): no transparent huge pages at all, whatever the system's
-         * THP settings say (LordOS sets shmem_enabled to advise since 0.8.9.6, and QEMU advises them on guest memory);
+         * THP settings say (MurrayOS sets shmem_enabled to advise since 0.8.9.6, and QEMU advises them on guest memory);
          * the flag is the process's and survives exec */
         if (S.m.profile_lock == VM_LOCK_ANONYMITY && prctl(PR_SET_THP_DISABLE, 1, 0, 0, 0)) _exit(126);
         /* QEMU quits on SIGTERM, and stopping the session's units sends it to every process of the machine's scope at
@@ -3767,7 +3767,7 @@ static int start_machine(void) {
                : pu ? snprintf(preload, sizeof preload, "LD_PRELOAD=%s", USB_SHIM)
                : pv ? snprintf(preload, sizeof preload, "LD_PRELOAD=%s", VENUS_SHIM) : 0;
         if (pn > 0 && pn < (int)sizeof preload) *ep++ = preload;
-        if (pv) { snprintf(vsfd, sizeof vsfd, "LORDOS_VENUS_FD=%d", S.vs_qfd); *ep++ = vsfd; }
+        if (pv) { snprintf(vsfd, sizeof vsfd, "MURRAYOS_VENUS_FD=%d", S.vs_qfd); *ep++ = vsfd; }
         *ep = NULL;
         syscall(SYS_execveat, xfd, "", qargv, env, AT_EMPTY_PATH);
         msg[1] = errno ? errno : ENOEXEC;
@@ -4144,9 +4144,9 @@ static void ag_broadcast(void);
 static void cd_done(void) {
     S.cd_busy = 0;
     if (S.cd_err[0]) vlog("cd: failed: %s", S.cd_err);
-    /* the LordOS Guest Tools disc: in once the tray closed on it, out once it closed empty (or the change failed) */
-    if (S.gt_state == GT_INSERTING) { S.gt_state = S.cd_err[0] || !S.cd_node[0] ? GT_NONE : GT_IN; gt_caps(); if (S.gt_state == GT_IN) vlog("agent: the LordOS Guest Tools disc is in the machine's drive"); }
-    else if (S.gt_state == GT_EJECTING) { S.gt_state = S.cd_node[0] ? GT_IN : GT_NONE; gt_caps(); if (S.gt_state == GT_NONE) vlog("agent: the LordOS Guest Tools disc came out of the drive"); }
+    /* the MurrayOS Guest Tools disc: in once the tray closed on it, out once it closed empty (or the change failed) */
+    if (S.gt_state == GT_INSERTING) { S.gt_state = S.cd_err[0] || !S.cd_node[0] ? GT_NONE : GT_IN; gt_caps(); if (S.gt_state == GT_IN) vlog("agent: the MurrayOS Guest Tools disc is in the machine's drive"); }
+    else if (S.gt_state == GT_EJECTING) { S.gt_state = S.cd_node[0] ? GT_IN : GT_NONE; gt_caps(); if (S.gt_state == GT_NONE) vlog("agent: the MurrayOS Guest Tools disc came out of the drive"); }
     /* machine.json says what's in the drive for the next start (lord-vm holds the lock; nothing else writes it now) */
     VmMachine m = S.m;
     snprintf(m.iso, sizeof m.iso, "%s", !S.cd_node[0] ? "" : S.cd_fdset ? S.cd_path : S.m.iso);
@@ -4157,12 +4157,12 @@ static void cd_done(void) {
     else reply(S.cd_client, S.cd_seq, VME_OK, S.cd_node[0] ? "inserted" : "ejected");
 }
 
-/* ---- the LordOS Guest Tools disc (VAG_DISC; docs/VIRTUALIZATION.md 6.17) ----
+/* ---- the MurrayOS Guest Tools disc (VAG_DISC; docs/VIRTUALIZATION.md 6.17) ----
  * For a Linux guest that has no qemu-guest-agent (so Install can't copy anything in) or one that doesn't allow files
  * and commands: lord-vm's own copy of the disc goes into the CD drive, read-only, through the same QMP steps as Change
  * Disc. The person runs its install.sh in the guest; the guest's own prompt asks for the password (pkexec, sudo, su):
- * nothing here types into the guest. Once qemu-guest-agent connects or lordos-guest says hello, the disc comes out. The
- * image is the one this LordOS was built with: its SHA-256 (build/gen/guesttools.h) is checked before every insert. */
+ * nothing here types into the guest. Once qemu-guest-agent connects or murrayos-guest says hello, the disc comes out. The
+ * image is the one this MurrayOS was built with: its SHA-256 (build/gen/guesttools.h) is checked before every insert. */
 static void gt_caps(void) {
     int caps = (S.ag_caps & ~VAC_TOOLS_DISC) | (S.gt_state == GT_IN || S.gt_state == GT_INSERTING ? VAC_TOOLS_DISC : 0);
     if (caps != S.ag_caps) { S.ag_caps = caps; ag_broadcast(); }
@@ -4198,18 +4198,18 @@ static void gt_request(int ci, uint32_t seq, int in) {
         if (S.gt_state != GT_IN) { reply(ci, seq, VME_OK, "ejected"); return; }
         S.gt_eject = 0;
         S.gt_state = GT_EJECTING;
-        vlog("agent: the LordOS Guest Tools disc comes out (asked)");
+        vlog("agent: the MurrayOS Guest Tools disc comes out (asked)");
         cd_change(ci, seq, -1, "");
         if (!S.cd_busy) { S.gt_state = GT_IN; gt_caps(); }
         return;
     }
     if (S.gt_state == GT_IN) { reply(ci, seq, VME_OK, "inserted"); return; }
-    if (S.ag_windows) no = "the disc is for Linux guests: a Windows guest gets the LordOS tools through its agent";
+    if (S.ag_windows) no = "the disc is for Linux guests: a Windows guest gets the MurrayOS tools through its agent";
     else if (S.qga_up && (S.ag_caps & VAC_EXEC) && (S.ag_caps & VAC_FILES)) no = "qemu-guest-agent answers: Install goes through it";
-    else if (S.gt_fd < 0) no = "the LordOS Guest Tools disc isn't available for this machine's architecture";
+    else if (S.gt_fd < 0) no = "the MurrayOS Guest Tools disc isn't available for this machine's architecture";
     /* the drive's own disc stays: a live system runs from it, and an installer may still need it */
     else if (S.cd_node[0]) no = "the CD drive holds a disc: take it out first (a live system runs from its disc: install the system first)";
-    else if (!gt_hash_ok()) { no = "the LordOS Guest Tools disc isn't the one this LordOS was built with"; vlog("agent: refused: %s", no); }
+    else if (!gt_hash_ok()) { no = "the MurrayOS Guest Tools disc isn't the one this MurrayOS was built with"; vlog("agent: refused: %s", no); }
     if (no) { reply(ci, seq, VME_WRONG_STATE, no); return; }
     int fd = dup(S.gt_fd);
     if (fd < 0) { reply(ci, seq, VME_INTERNAL, strerror(errno)); return; }
@@ -4217,7 +4217,7 @@ static void gt_request(int ci, uint32_t seq, int in) {
     S.gt_eject = 0;
     S.gt_state = GT_INSERTING;
     gt_caps();
-    vlog("agent: the LordOS Guest Tools disc goes into the machine's drive (%s, checked)", GUEST_TOOLS_ARCH);
+    vlog("agent: the MurrayOS Guest Tools disc goes into the machine's drive (%s, checked)", GUEST_TOOLS_ARCH);
     cd_change(ci, seq, fd, "");
     close(fd);
     if (!S.cd_busy) { S.gt_state = GT_NONE; gt_caps(); }
@@ -4846,11 +4846,11 @@ static void begin_snapshot(int ci, uint32_t seq, int kind, const char *text) {
  * the system's name, sets the guest's clock (also after a resume, an unpause or going back to a snapshot), keeps the
  * guest from sleeping while the machine runs (systemd-inhibit, unless Configure says otherwise), follows the journal
  * (journalctl through guest-exec every 5 s, into log/journal.log), shuts the guest down when ACPI didn't, and pings it
- * every 10 s. lordos-guest answers on org.lordos.agent (vmagent.h) for the clipboard. Everything the guest sends is
+ * every 10 s. murrayos-guest answers on org.murrayos.agent (vmagent.h) for the clipboard. Everything the guest sends is
  * untrusted: lines and frames have hard limits, and only text goes on to lord-server. */
-/* what org.lordos.agent's helper brings (kept when qemu-guest-agent comes and goes) */
+/* what org.murrayos.agent's helper brings (kept when qemu-guest-agent comes and goes) */
 #define VAC_LAG (VAC_CLIPBOARD | VAC_CLIP_NOTOOL | VAC_CLIP_LAZY | VAC_DISPLAY | VAC_OPEN | VAC_PLACE | (int)LAG_CAP_WINDOWS | VAC_EXTRA | VAC_EXTRA_OFF | \
-                 VAC_SHELL | VAC_LINKS | VAC_NOTIFY | VAC_SEND | VAC_OLD_LORDOS)
+                 VAC_SHELL | VAC_LINKS | VAC_NOTIFY | VAC_SEND | VAC_OLD_MURRAYOS)
 enum { AQ_IGNORE = 0, AQ_SYNC, AQ_INFO, AQ_OSINFO, AQ_PING, AQ_JEXEC, AQ_JSTATUS, AQ_FOPEN, AQ_FWRITE, AQ_FCLOSE, AQ_INSTALL, AQ_INHIBIT,
        AQ_IDEXEC, AQ_IDSTATUS, AQ_FXEXEC, AQ_FXSTATUS, AQ_FXOPEN, AQ_FXWRITE, AQ_FXCLOSE, AQ_DEVRAW,
        AQ_WIEXEC, AQ_WISTATUS, AQ_WIOPEN, AQ_WIWRITE, AQ_WICLOSE, AQ_XEXEC, AQ_XSTATUS, AQ_INSTSTATUS,
@@ -4907,7 +4907,7 @@ static void id_begin(void) {
     jb_init(&b);
     jb_raw(&b, "{\"path\":\"/bin/sh\",\"arg\":[\"-c\",");
     jb_str(&b, IDENTITY_SH);
-    jb_raw(&b, ",\"lordos-identity\",");
+    jb_raw(&b, ",\"murrayos-identity\",");
     jb_str(&b, S.id_hostname);
     jb_raw(&b, "],\"capture-output\":true}");
     if (!b.oom && !qga_do("guest-exec", b.p, AQ_IDEXEC)) { S.id_state = 2; vlog("identity: giving the guest its own hostname (%s) and machine-id", S.id_hostname); }
@@ -4916,9 +4916,9 @@ static void id_begin(void) {
 
 /* ---- the transfer folder in the guest (6.7.1) ----
  * At each connection of the agent (and on VAG_TRANSFER) one fixed script says whether the guest has it:
- *   Linux, as root: XFER_MOUNT_SH (xferguest.h) mounts the tag at /media/<person>/LordOS for each person with a home
- *     (with nosuid,nodev, in a folder only root can change, never through a link; /mnt/LordOS, root's own, in a guest with no person), moves an
- *     older guest's /mnt/LordOS over, then, as each person (runuser), adds ~/LordOS, a link to it. Prints "mounted".
+ *   Linux, as root: XFER_MOUNT_SH (xferguest.h) mounts the tag at /media/<person>/MurrayOS for each person with a home
+ *     (with nosuid,nodev, in a folder only root can change, never through a link; /mnt/MurrayOS, root's own, in a guest with no person), moves an
+ *     older guest's /mnt/MurrayOS over, then, as each person (runuser), adds ~/MurrayOS, a link to it. Prints "mounted".
  *   Windows, as SYSTEM: the virtio-win guest tools' VirtIO-FS service (VirtioFsSvc) serves it as a drive once WinFsp is
  *     installed: "nosvc" without the service, "nowinfsp" without WinFsp (VAC_XFER_SETUP: VAG_TRANSFER installs it),
  *     otherwise the service is set to start by itself and started: "mounted". */
@@ -4956,7 +4956,7 @@ static void xfer_reply(int kind, const JVal *root, const JVal *r, int ok) {
     char said[200];
     ag_exec_text(json_str(r, code == 0 ? "out-data" : "err-data"), said, sizeof said);
     int g = code != 0 ? XG_FAILED : !strcmp(said, "mounted") ? XG_MOUNTED : !strcmp(said, "nowinfsp") ? XG_NEEDS_WINFSP : !strcmp(said, "nosvc") ? XG_NO_SERVICE : XG_FAILED;
-    vlog("transfer: %s", g == XG_MOUNTED ? (S.ag_windows ? "the guest's VirtIO-FS service serves the folder" : "the guest has the folder at /media/<person>/LordOS (~/LordOS)")
+    vlog("transfer: %s", g == XG_MOUNTED ? (S.ag_windows ? "the guest's VirtIO-FS service serves the folder" : "the guest has the folder at /media/<person>/MurrayOS (~/MurrayOS)")
                        : g == XG_NEEDS_WINFSP ? "the guest needs WinFsp for the folder (Set Up the Transfer Folder)"
                        : g == XG_NO_SERVICE ? "the guest has no VirtIO-FS service (virtio-win guest tools)" : "the guest couldn't mount the folder");
     if (g == XG_FAILED && said[0]) vlog("transfer: the guest said (%d): %.150s", code, said);
@@ -4967,7 +4967,7 @@ static void xfer_reply(int kind, const JVal *root, const JVal *r, int ok) {
  * viogpudo, virtio-win's display driver, draws the pointer into the picture unless its HWCursor value is 1 (upstream's
  * default is 0): each pointer move is then a round trip through the guest before it shows (35 ms median, 97 ms at
  * worst, measured). With HWCursor 1 it hands the pointer's shape over (QEMU's CursorDefine, VD_CURSOR) and lord-server
- * draws it where the host's pointer is. Once per run, when the LordOS tools say "pointer" in their hello (they run, so
+ * draws it where the host's pointer is. Once per run, when the MurrayOS tools say "pointer" in their hello (they run, so
  * the person installed them), one fixed script run as SYSTEM by qemu-guest-agent sets HWCursor on the driver key of
  * every present VioGpuDod display adapter to the machine's choice (machine.json "pointer": 1 unless "guest") and
  * restarts only an adapter whose value changed (pnputil /restart-device, a second's flicker). It takes nothing from
@@ -5001,12 +5001,12 @@ static void ptr_reply(int kind, const JVal *root, const JVal *r, int ok) {
     ag_exec_text(json_str(r, code == 0 ? "out-data" : "err-data"), said, sizeof said);
     if (code != 0 || sscanf(said, "%d %d", &n, &c) != 2) vlog("pointer: the guest's script failed (%d): %.150s", code, said);
     else if (!n) vlog("pointer: the guest has no VirtIO GPU display adapter (viogpudo): its pointer stays as it is");
-    else vlog("pointer: %s draws it (viogpudo HWCursor %d on %d adapter%s%s)", S.m.pointer_guest ? "the guest" : "LordOS", S.m.pointer_guest ? 0 : 1,
+    else vlog("pointer: %s draws it (viogpudo HWCursor %d on %d adapter%s%s)", S.m.pointer_guest ? "the guest" : "MurrayOS", S.m.pointer_guest ? 0 : 1,
               n, n == 1 ? "" : "s", c ? ", restarted to take it" : ", already so");
 }
 
 /* ---- Windows Search under a Windows machine's performance profile (docs/VIRTUALIZATION.md 7.1.4; vmperfwin.h) ----
- * Once per run, when the LordOS tools say "perf" in their hello (w11: the person installed them), one of two fixed
+ * Once per run, when the MurrayOS tools say "perf" in their hello (w11: the person installed them), one of two fixed
  * scripts runs as SYSTEM by qemu-guest-agent: with machine.json perf_profile, WSearch to Manual and stopped (its
  * automatic start kept in HKLM to put back); without, a start type kept earlier put back and the service started. Only
  * the on/off bit picks the script; what it prints is logged only, after perfwin_parse. */
@@ -5030,7 +5030,7 @@ static void search_reply(int kind, const JVal *root, const JVal *r, int ok) {
 }
 
 /* ---- Intel's driver for a Windows machine's GVT-g vGPU (docs/MACHINES-GPU.md Mode A; vmgvtwin.h) ----
- * Once per run, when the machine has a vGPU and the LordOS tools say "gvt" in their hello (w6: the person installed
+ * Once per run, when the machine has a vGPU and the MurrayOS tools say "gvt" in their hello (w6: the person installed
  * them), the fixed GVTWIN_PS runs as SYSTEM by qemu-guest-agent: hibernation and Fast Startup off, Intel's
  * GVTWIN_DRV_VERSION on the vGPU unless it's there (downloaded from the Microsoft Update Catalog, its SHA-256 and
  * signatures checked), then that device's later driver installs denied by policy. Nothing from the guest, the person or
@@ -5056,7 +5056,7 @@ static void gvt_reply(int kind, const JVal *root, const JVal *r, int ok) {
     vlog("%s", line);
 }
 
-/* VM_AGENT_STATE's text: the guest agent's version, its system and the LordOS tools' version from their hello (empty
+/* VM_AGENT_STATE's text: the guest agent's version, its system and the MurrayOS tools' version from their hello (empty
  * until they said it; only letters, digits, '.', '-' and '_' pass, so the tab stays the separator) */
 static void ag_state_text(char *t, size_t n) {
     const char *v = S.lag_hello ? S.lag_version : "";
@@ -5100,7 +5100,7 @@ static void windows_install_done(void) {
     }
     S.win_seed = 0;
     vlog("unattended: Windows is installed (its guest agent answered): the seed disk is wiped and removed, the discs leave at the next start");
-    S.wi_auto = 1;                      /* the LordOS guest tools go in once the guest agent said what it can do */
+    S.wi_auto = 1;                      /* the MurrayOS guest tools go in once the guest agent said what it can do */
 }
 
 static void ag_set(int state) {
@@ -5165,7 +5165,7 @@ static void ag_lost(const char *why) {
     S.ptr_pid = 0; S.ptr_poll_at = 0;
     S.gvt_pid = 0; S.gvt_poll_at = 0;
     S.search_pid = 0; S.search_poll_at = 0;
-    /* an install of lordos-guest on its way: its next step's answer won't come */
+    /* an install of murrayos-guest on its way: its next step's answer won't come */
     if (S.inst_busy) inst_reply(VME_WRONG_STATE, "qemu-guest-agent stopped answering in the guest");
     if (S.id_state == 2) { S.id_state = 1; S.id_poll_at = 0; }      /* tried again when the agent is back */
     S.ag_caps &= VAC_LAG | VAC_TOOLS_DISC;
@@ -5312,14 +5312,14 @@ static void on_qga_reply(const JVal *root, int ok) {
         ag_set(VAS_CONNECTED);
         if (S.keep_awake && (S.ag_caps & VAC_EXEC) && !S.ag_windows && !S.inhibit_done) {
             S.inhibit_done = 1;
-            qga_do("guest-exec", "{\"path\":\"systemd-inhibit\",\"arg\":[\"--what=sleep:idle\",\"--who=LordOS Machines\","
+            qga_do("guest-exec", "{\"path\":\"systemd-inhibit\",\"arg\":[\"--what=sleep:idle\",\"--who=MurrayOS Machines\","
                    "\"--why=The machine is kept awake while it runs\",\"--mode=block\",\"sleep\",\"infinity\"]}", AQ_INHIBIT);
         }
         id_begin();
         if (S.wi_auto && S.ag_windows) {
             const char *why = NULL;
             S.wi_auto = 0;
-            if (wi_begin(-1, 0, &why)) vlog("agent: the LordOS guest tools for Windows weren't installed: %s", why);
+            if (wi_begin(-1, 0, &why)) vlog("agent: the MurrayOS guest tools for Windows weren't installed: %s", why);
         }
         xfer_begin();
         ptr_begin();
@@ -5389,7 +5389,7 @@ static void on_qga_reply(const JVal *root, int ok) {
     case AQ_INSTALL:
         /* the script runs (it can take minutes: it installs the clipboard tool through the guest's package manager):
          * the install stays busy, and the answer waits, until it ends */
-        if (!ok) { inst_reply(VME_QMP, qmp_error_desc(root)); vlog("agent: lordos-guest couldn't be installed"); break; }
+        if (!ok) { inst_reply(VME_QMP, qmp_error_desc(root)); vlog("agent: murrayos-guest couldn't be installed"); break; }
         S.inst_pid = (long)json_num(r, "pid", 0);
         S.inst_poll_at = now_ms() + 500;
         S.inst_deadline = now_ms() + 10 * 60 * 1000;
@@ -5399,17 +5399,17 @@ static void on_qga_reply(const JVal *root, int ok) {
         if (ok && !exited && now_ms() < S.inst_deadline) { S.inst_poll_at = now_ms() + 500; break; }
         int code = exited ? (int)json_num(r, "exitcode", -1) : -1;
         if (ok && !exited) {
-            /* lordos-guest is in place (the script's first lines); the package manager still works in the guest */
-            vlog("agent: lordos-guest installed; the clipboard tool's install still runs in the guest after 10 minutes");
+            /* murrayos-guest is in place (the script's first lines); the package manager still works in the guest */
+            vlog("agent: murrayos-guest installed; the clipboard tool's install still runs in the guest after 10 minutes");
             inst_reply(VME_OK, "installed");
         } else if (code == 0) {
-            vlog("agent: lordos-guest installed");
+            vlog("agent: murrayos-guest installed");
             inst_reply(VME_OK, "installed");
         } else {
             char said[200] = "", t[260];
             const char *b = ok ? json_str(r, "err-data") : NULL;
             if (b) ag_exec_text(b, said, sizeof said);
-            vlog("agent: lordos-guest couldn't be installed: the script failed (%d): %s", code, said);
+            vlog("agent: murrayos-guest couldn't be installed: the script failed (%d): %s", code, said);
             snprintf(t, sizeof t, "the install script failed (%d)%s%s", code, said[0] ? ": " : "", said);
             inst_reply(VME_QMP, ok ? t : qmp_error_desc(root));
         }
@@ -5419,37 +5419,37 @@ static void on_qga_reply(const JVal *root, int ok) {
     }
 }
 
-/* the steps of VAG_INSTALL: lordos-guest written in 32 KB pieces through guest-file-write, then one fixed script (no
+/* the steps of VAG_INSTALL: murrayos-guest written in 32 KB pieces through guest-file-write, then one fixed script (no
  * argument, nothing the host or the person names): the helper, its udev rule and user service, and systemd-shutdown's hook
- * that runs `lordos-guest --stopping <verb>` (lordos-guest-local, best effort: a read-only /usr skips it; "Graphics 3D"
- * in docs/VIRTUALIZATION.md) and the file managers' "Send to LordOS" entries (best effort, 6.21: the same text as
- * tools/guest/lordos-send-to-host*.desktop and the disc's install.sh); then, best effort and
+ * that runs `murrayos-guest --stopping <verb>` (murrayos-guest-local, best effort: a read-only /usr skips it; "Graphics 3D"
+ * in docs/VIRTUALIZATION.md) and the file managers' "Send to MurrayOS" entries (best effort, 6.21: the same text as
+ * tools/guest/murrayos-send-to-host*.desktop and the disc's install.sh); then, best effort and
  * never failing the install (offline, a locked or unknown package manager), the clipboard tool through the guest's own
  * package manager when xclip isn't there (xclip and wl-clipboard: apt-get, dnf, zypper or pacman); then the helper
  * started again in each signed-in desktop session (uid ≥ 1000 with graphical-session.target active), so the new one
- * runs now instead of at the next sign-in. lordos-guest looks for the tool every 30 s too. In a LordOS guest (/usr/lib/lordos)
+ * runs now instead of at the next sign-in. murrayos-guest looks for the tool every 30 s too. In a MurrayOS guest (/usr/lib/murrayos)
  * the rule also gives the port to the guest's administrators (the sudo group; never one every desktop account is in: the
  * holder gets the host's shell, clipboard and dropped files, security findings F9, F13) and the unit hangs on
- * default.target, as the lordos package's own do (lord-sessiond's sessions aren't logind seats and don't reach
+ * default.target, as the murrayos package's own do (lord-sessiond's sessions aren't logind seats and don't reach
  * graphical-session.target: docs/VIRTUALIZATION.md 6.17) */
 static const char INSTALL_SH[] =
-    "set -e; mv -f /usr/local/bin/.lordos-guest.new /usr/local/bin/lordos-guest; chmod 755 /usr/local/bin/lordos-guest; "
-    "l=''; t=graphical-session.target; [ -d /usr/lib/lordos ] && { l=', GROUP=\"sudo\", MODE=\"0660\"'; t=default.target; }; "
-    "printf '%s%s\\n' 'SUBSYSTEM==\"virtio-ports\", ATTR{name}==\"org.lordos.agent\", TAG+=\"uaccess\"' \"$l\" > /etc/udev/rules.d/71-lordos-guest.rules; "
-    "mkdir -p /etc/systemd/user; printf '%s\\n' '[Unit]' 'Description=LordOS Machines clipboard' 'After=graphical-session.target' "
-    "'[Service]' 'ExecStart=/usr/local/bin/lordos-guest' 'Restart=on-failure' 'RestartSec=3' '[Install]' \"WantedBy=$t\" "
-    "> /etc/systemd/user/lordos-guest.service; udevadm control --reload || true; udevadm trigger --subsystem-match=virtio-ports || true; "
-    "systemctl --global enable lordos-guest.service || true; "
+    "set -e; mv -f /usr/local/bin/.murrayos-guest.new /usr/local/bin/murrayos-guest; chmod 755 /usr/local/bin/murrayos-guest; "
+    "l=''; t=graphical-session.target; [ -d /usr/lib/murrayos ] && { l=', GROUP=\"sudo\", MODE=\"0660\"'; t=default.target; }; "
+    "printf '%s%s\\n' 'SUBSYSTEM==\"virtio-ports\", ATTR{name}==\"org.murrayos.agent\", TAG+=\"uaccess\"' \"$l\" > /etc/udev/rules.d/71-murrayos-guest.rules; "
+    "mkdir -p /etc/systemd/user; printf '%s\\n' '[Unit]' 'Description=MurrayOS Machines clipboard' 'After=graphical-session.target' "
+    "'[Service]' 'ExecStart=/usr/local/bin/murrayos-guest' 'Restart=on-failure' 'RestartSec=3' '[Install]' \"WantedBy=$t\" "
+    "> /etc/systemd/user/murrayos-guest.service; udevadm control --reload || true; udevadm trigger --subsystem-match=virtio-ports || true; "
+    "systemctl --global enable murrayos-guest.service || true; "
     "{ mkdir -p /usr/lib/systemd/system-shutdown && "
-      "printf '%s\\n' '#!/bin/sh' 'exec /usr/local/bin/lordos-guest --stopping \"$1\"' > /usr/lib/systemd/system-shutdown/lordos-guest-local && "
-      "chmod 755 /usr/lib/systemd/system-shutdown/lordos-guest-local; } 2>/dev/null || true; "
+      "printf '%s\\n' '#!/bin/sh' 'exec /usr/local/bin/murrayos-guest --stopping \"$1\"' > /usr/lib/systemd/system-shutdown/murrayos-guest-local && "
+      "chmod 755 /usr/lib/systemd/system-shutdown/murrayos-guest-local; } 2>/dev/null || true; "
     "{ mkdir -p /usr/local/share/applications /usr/local/share/kio/servicemenus && "
-      "printf '%s\\n' '[Desktop Entry]' 'Type=Application' 'Name=Send to LordOS' 'Comment=Copy these files to the LordOS computer this machine runs on' "
-      "'Exec=/usr/local/bin/lordos-guest --send-to-host %F' 'Icon=document-send' 'Terminal=false' 'NoDisplay=true' 'MimeType=application/octet-stream;' "
-      "'Categories=Utility;' > /usr/local/share/applications/lordos-send-to-host.desktop && chmod 644 /usr/local/share/applications/lordos-send-to-host.desktop && "
-      "printf '%s\\n' '[Desktop Entry]' 'Type=Service' 'MimeType=application/octet-stream;' 'Actions=sendToLordOS' 'X-KDE-Priority=TopLevel' '' "
-      "'[Desktop Action sendToLordOS]' 'Name=Send to LordOS' 'Icon=document-send' 'Exec=/usr/local/bin/lordos-guest --send-to-host %F' "
-      "> /usr/local/share/kio/servicemenus/lordos-send-to-host.desktop && chmod 755 /usr/local/share/kio/servicemenus/lordos-send-to-host.desktop; } 2>/dev/null || true; "
+      "printf '%s\\n' '[Desktop Entry]' 'Type=Application' 'Name=Send to MurrayOS' 'Comment=Copy these files to the MurrayOS computer this machine runs on' "
+      "'Exec=/usr/local/bin/murrayos-guest --send-to-host %F' 'Icon=document-send' 'Terminal=false' 'NoDisplay=true' 'MimeType=application/octet-stream;' "
+      "'Categories=Utility;' > /usr/local/share/applications/murrayos-send-to-host.desktop && chmod 644 /usr/local/share/applications/murrayos-send-to-host.desktop && "
+      "printf '%s\\n' '[Desktop Entry]' 'Type=Service' 'MimeType=application/octet-stream;' 'Actions=sendToMurrayOS' 'X-KDE-Priority=TopLevel' '' "
+      "'[Desktop Action sendToMurrayOS]' 'Name=Send to MurrayOS' 'Icon=document-send' 'Exec=/usr/local/bin/murrayos-guest --send-to-host %F' "
+      "> /usr/local/share/kio/servicemenus/murrayos-send-to-host.desktop && chmod 755 /usr/local/share/kio/servicemenus/murrayos-send-to-host.desktop; } 2>/dev/null || true; "
     "command -v xclip >/dev/null 2>&1 || { "
       "if command -v apt-get >/dev/null 2>&1; then export DEBIAN_FRONTEND=noninteractive; "
         "apt-get install -y -q -o DPkg::Lock::Timeout=120 --no-install-recommends xclip wl-clipboard || "
@@ -5461,7 +5461,7 @@ static const char INSTALL_SH[] =
     "for d in /run/user/[0-9]*; do u=${d##*/}; [ \"$u\" -ge 1000 ] 2>/dev/null || continue; n=$(id -nu \"$u\" 2>/dev/null) || continue; "
       "systemctl --user -M \"$n@\" daemon-reload >/dev/null 2>&1 || continue; "
       "if [ \"$t\" = default.target ] || systemctl --user -M \"$n@\" -q is-active graphical-session.target 2>/dev/null; then "
-        "systemctl --user -M \"$n@\" restart lordos-guest.service >/dev/null 2>&1 || true; fi; "
+        "systemctl --user -M \"$n@\" restart murrayos-guest.service >/dev/null 2>&1 || true; fi; "
     "done; true";
 static void ag_install_step(void) {
     if (S.helper_off < S.helper_n) {
@@ -5500,7 +5500,7 @@ static void ag_install_step(void) {
  *            The file is never written by root into a folder the person owns.
  *   Windows: the same shape (2026-11-20 security reviews: SYSTEM must never act by path in a folder the person
  *            controls; a link or junction put there between two steps would turn it into SYSTEM writing, deleting or
- *            planting a file anywhere). A fixed script makes %SystemRoot%\Temp\lordos-drop-<random> with a protected ACL
+ *            planting a file anywhere). A fixed script makes %SystemRoot%\Temp\murrayos-drop-<random> with a protected ACL
  *            (SYSTEM and Administrators only) and checks it; the file is written into it. The last script refuses when
  *            nobody is signed in (no SYSTEM copy into Public\Downloads, which every account can write), gives the
  *            signed-in person Traverse on the folder, Read on the file and on the copy script, Read and Write on one empty
@@ -5512,7 +5512,7 @@ static void ag_install_step(void) {
  *            reaches every script as base64, never as script text.
  * Through the transfer folder (6.7.1), when the guest has it mounted: lord-vm copies the file into the machine's transfer
  * folder on this computer itself (FX_XCOPY: a child process, a reflink where the file system can, else copy_file_range),
- * under a name it makes (.lordos-drop-<16 hex>, O_EXCL, never following a link: the guest can write that folder), then:
+ * under a name it makes (.murrayos-drop-<16 hex>, O_EXCL, never following a link: the guest can write that folder), then:
  *   Linux:   one fixed script finds the person (as above) and, as that person (runuser), copies <that person's mount>/<that name>
  *            into a hidden temporary file in their Downloads, moves it to a free name and removes the transfer copy.
  *            Root only checks that the mount is there.
@@ -5523,7 +5523,7 @@ static void ag_install_step(void) {
  * then one fixed script as SYSTEM checks its hash and signature, runs msiexec there and starts VirtioFsSvc. */
 enum { FX_NONE = 0, FX_PREP, FX_OPEN, FX_WRITE, FX_CLOSE, FX_PLACE, FX_XCOPY };
 
-static const char FX_PREP_SH[] = "umask 077; d=$(mktemp -d /var/tmp/lordos-drop.XXXXXXXX) && printf '%s' \"$d\"";
+static const char FX_PREP_SH[] = "umask 077; d=$(mktemp -d /var/tmp/murrayos-drop.XXXXXXXX) && printf '%s' \"$d\"";
 /* as the person: $1 the file, $2 its name */
 static const char FX_MOVE_SH[] =
     "f=\"$1\"; n=\"$2\"; t=$(xdg-user-dir DOWNLOAD 2>/dev/null); "
@@ -5542,17 +5542,17 @@ static const char FX_PLACE_SH[] =
     "[ -n \"$u\" ] || u=$(getent passwd | awk -F: '$3>=1000 && $3<60000 && $7 !~ /(nologin|false)$/ {print $1; exit}'); "
     "if [ -z \"$u\" ]; then rm -rf -- \"$d\"; echo 'no account of a person in the guest' >&2; exit 3; fi; "
     "g=$(id -gn \"$u\") && chown -R -- \"$u:$g\" \"$d\" || { rm -rf -- \"$d\"; exit 4; }; "
-    "p=$(runuser -u \"$u\" -- /bin/sh -c \"$3\" lordos-drop \"$d/file\" \"$n\"); r=$?; rm -rf -- \"$d\"; "
+    "p=$(runuser -u \"$u\" -- /bin/sh -c \"$3\" murrayos-drop \"$d/file\" \"$n\"); r=$?; rm -rf -- \"$d\"; "
     "[ \"$r\" -eq 0 ] || exit \"$r\"; printf '%s' \"$p\"";
-/* as the person, through the transfer folder: $1 the file there (/media/<person>/LordOS/.lordos-drop-...), $2 its name */
+/* as the person, through the transfer folder: $1 the file there (/media/<person>/MurrayOS/.murrayos-drop-...), $2 its name */
 static const char FX_XMOVE_SH[] =
     "d=\"$1\"; f=\"$1/file\"; n=\"$2\"; z=\"$3\"; h=\"$4\"; t=$(xdg-user-dir DOWNLOAD 2>/dev/null); "
     "if [ -z \"$t\" ] || [ \"$t\" = \"$HOME\" ]; then t=\"$HOME/Downloads\"; fi; "
     "mkdir -p -- \"$t\" || exit 5; "
-    "[ -e \"$HOME/LordOS\" ] || [ -L \"$HOME/LordOS\" ] || ln -s \"${d%/*}\" \"$HOME/LordOS\" 2>/dev/null; "
+    "[ -e \"$HOME/MurrayOS\" ] || [ -L \"$HOME/MurrayOS\" ] || ln -s \"${d%/*}\" \"$HOME/MurrayOS\" 2>/dev/null; "
     /* lord-vm's folder and file as it made them: a real folder and a regular file, no link */
     "[ -d \"$d\" ] && [ ! -L \"$d\" ] && [ -f \"$f\" ] && [ ! -L \"$f\" ] || { echo 'the file in the transfer folder is not there' >&2; exit 9; }; "
-    "w=$(mktemp -p \"$t\" .lordos-drop.XXXXXXXX) || exit 5; "
+    "w=$(mktemp -p \"$t\" .murrayos-drop.XXXXXXXX) || exit 5; "
     /* copied and hashed in one pass; given its name only when size and SHA-256 are the ones lord-vm measured */
     "g=$(tee -- \"$w\" < \"$f\" | sha256sum) || { rm -f -- \"$w\"; exit 9; }; g=${g%% *}; "
     "[ \"$g\" = \"$h\" ] && [ \"$(stat -c %s -- \"$w\")\" = \"$z\" ] || { rm -f -- \"$w\"; echo 'the copy differs from the file dropped' >&2; exit 9; }; "
@@ -5561,7 +5561,7 @@ static const char FX_XMOVE_SH[] =
     "while [ -e \"$p\" ] || [ -L \"$p\" ]; do p=\"$t/$b ($i)$e\"; i=$((i+1)); [ \"$i\" -lt 1000 ] || { rm -f -- \"$w\"; exit 6; }; done; "
     "mv -n -T -- \"$w\" \"$p\" && [ ! -e \"$w\" ] || { rm -f -- \"$w\"; exit 7; }; "
     "chmod 644 -- \"$p\" 2>/dev/null; printf '%s' \"$p\"";
-/* as root, through the transfer folder: $1 lord-vm's folder for the file there (.lordos-drop-<hex>), $2 its name, $3
+/* as root, through the transfer folder: $1 lord-vm's folder for the file there (.murrayos-drop-<hex>), $2 its name, $3
  * FX_XMOVE_SH, $4 its size, $5 its SHA-256. Exit 9: not mounted, or the copy isn't the file (the agent's way follows) */
 static const char FX_XPLACE_SH[] =
     "s=\"$1\"; n=\"$2\"; "
@@ -5570,9 +5570,9 @@ static const char FX_XPLACE_SH[] =
     "[ -n \"$u\" ] || u=$(getent passwd | awk -F: '$3>=1000 && $3<60000 && $7 !~ /(nologin|false)$/ {print $1; exit}'); "
     "if [ -z \"$u\" ]; then echo 'no account of a person in the guest' >&2; exit 3; fi; "
     /* the person's own mount (xferguest.h), or root's in a guest that had no person when it was mounted */
-    "x=\"" XFER_GUEST_MEDIA "/$u/LordOS\"; mountpoint -q \"$x\" || x=\"" XFER_GUEST_OLD "\"; "
+    "x=\"" XFER_GUEST_MEDIA "/$u/MurrayOS\"; mountpoint -q \"$x\" || x=\"" XFER_GUEST_OLD "\"; "
     "mountpoint -q \"$x\" || { echo 'the transfer folder is not mounted' >&2; exit 9; }; "
-    "runuser -u \"$u\" -- /bin/sh -c \"$3\" lordos-drop \"$x/$s\" \"$n\" \"$4\" \"$5\"";
+    "runuser -u \"$u\" -- /bin/sh -c \"$3\" murrayos-drop \"$x/$s\" \"$n\" \"$4\" \"$5\"";
 /* Windows, as SYSTEM: WinFsp for the transfer folder (VAG_TRANSFER). %s: the private folder (base64 of UTF-8), then the
  * installer's SHA-256 (hex). Checks the hash and Authenticode signature of the file the agent wrote there, installs it
  * quietly (msiexec), sets the VirtIO-FS service to start by itself and starts it. The folder goes whatever happens */
@@ -5581,7 +5581,7 @@ static const char XFER_WINFSP_PS[] =
     "$t=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('%s'));"
     "try{"
     "$m=Join-Path $t 'winfsp.msi';Move-Item -LiteralPath (Join-Path $t 'file') -Destination $m;"
-    "if((Get-FileHash -LiteralPath $m -Algorithm SHA256).Hash -ne '%s'){throw 'the installer is not the one LordOS checked'};"
+    "if((Get-FileHash -LiteralPath $m -Algorithm SHA256).Hash -ne '%s'){throw 'the installer is not the one MurrayOS checked'};"
     "$g=Get-AuthenticodeSignature -LiteralPath $m;if($g.Status -ne 'Valid'){throw ('the installer''s signature: '+$g.Status)};"
     "$s=Get-Service VirtioFsSvc -ErrorAction SilentlyContinue;if(-not $s){throw 'the VirtIO-FS service is missing (virtio-win guest tools)'};"
     "$p=Start-Process -FilePath msiexec.exe -ArgumentList @('/i',('\"'+$m+'\"'),'/qn','/norestart') -Wait -PassThru;"
@@ -5593,7 +5593,7 @@ static const char XFER_WINFSP_PS[] =
  * (not a reparse point, owned by one of them, no other entry). Prints base64 of its path. No format: not for printf */
 static const char FX_PREP_PS[] =
     "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';trap{[Console]::Error.Write($_.Exception.Message);exit 1};"
-    "$d=Join-Path $env:SystemRoot ('Temp\\lordos-drop-'+[guid]::NewGuid().ToString('N'));"
+    "$d=Join-Path $env:SystemRoot ('Temp\\murrayos-drop-'+[guid]::NewGuid().ToString('N'));"
     "if(Test-Path -LiteralPath $d){throw 'already there'};"
     "$k='S-1-5-18','S-1-5-32-544';"
     "$a=New-Object Security.AccessControl.DirectorySecurity;$a.SetAccessRuleProtection($true,$false);"
@@ -5606,7 +5606,7 @@ static const char FX_PREP_PS[] =
 /* Windows, as the person (the scheduled task's script). %s: the private folder, the name (each base64 of its UTF-8), then
  * for the transfer folder's way the file's size and SHA-256 ("" and "" the agent's way: the file is in the private
  * folder), then the open token ("" unless Files asked to open it, 7.3: lord-vm's 32 hex digits; the path the copy got
- * is written, base64, with the drop's own name ("path|name"), into %LOCALAPPDATA%\LordOS\open\<token>, the person's own folder, where only the guest tools,
+ * is written, base64, with the drop's own name ("path|name"), into %LOCALAPPDATA%\MurrayOS\open\<token>, the person's own folder, where only the guest tools,
  * also the person, read it once). The transfer folder's file is the one SYSTEM found by lord-vm's token (the private folder's "src"), checked
  * not to be a reparse point, copied and hashed into a hidden file in Downloads that gets its name only when size and
  * hash are lord-vm's. Writes "ok:" + base64 of the path the copy got, or "err:" + why, into the result file */
@@ -5624,7 +5624,7 @@ static const char FX_COPY_PS[] =
     "try{$d=(New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path}catch{$d=$null};"
     "if(-not $d){$d=Join-Path $env:USERPROFILE 'Downloads'};"
     "if(-not (Test-Path -LiteralPath $d -PathType Container)){New-Item -ItemType Directory -Path $d|Out-Null};"
-    "$w=Join-Path $d ('.lordos-drop-'+[guid]::NewGuid().ToString('N')+'.part');$o=[IO.File]::Open($w,'CreateNew','Write');"
+    "$w=Join-Path $d ('.murrayos-drop-'+[guid]::NewGuid().ToString('N')+'.part');$o=[IO.File]::Open($w,'CreateNew','Write');"
     "$s=[IO.File]::Open($src,'Open','Read','Read');"
     "try{if($hs){$buf=New-Object byte[] 4194304;while(($k=$s.Read($buf,0,$buf.Length)) -gt 0){$o.Write($buf,0,$k);$hs.AppendData($buf,0,$k)}}else{$s.CopyTo($o,4194304)}}finally{$s.Close();$o.Close();$o=$null};"
     "if($hs){$g=[BitConverter]::ToString($hs.GetHashAndReset()).Replace('-','').ToLowerInvariant();"
@@ -5632,7 +5632,7 @@ static const char FX_COPY_PS[] =
     "$b=[IO.Path]::GetFileNameWithoutExtension($n);$e=[IO.Path]::GetExtension($n);$q=Join-Path $d $n;$i=2;"
     "while(-not $p){if(-not (Test-Path -LiteralPath $q)){try{[IO.File]::Move($w,$q);$p=$q;$w=$null;continue}catch{if(-not (Test-Path -LiteralPath $q)){throw}}};"
     "if($i -gt 999){throw 'no free name'};$q=Join-Path $d ($b+' ('+$i+')'+$e);$i++};"
-    "if($ot){$od=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'LordOS\\open';[IO.Directory]::CreateDirectory($od)|Out-Null;"
+    "if($ot){$od=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'MurrayOS\\open';[IO.Directory]::CreateDirectory($od)|Out-Null;"
     "if((Get-Item -LiteralPath $od -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'a reparse point for the open record'};"
     "[IO.File]::WriteAllText((Join-Path $od $ot),[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($p))+'|'+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($n)))};"
     "Say('ok:'+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($p)))"
@@ -5640,7 +5640,7 @@ static const char FX_COPY_PS[] =
 /* Windows, the last step, as SYSTEM. %s: the private folder (base64 of UTF-8), then FX_COPY_PS (base64 of UTF-16LE),
  * which goes into the private folder as copy.ps1 for the task (a task's arguments are too short for it inline), then
  * for the transfer folder's way lord-vm's folder there (base64) and the token lord-vm wrote in it ("" and "" the agent's
- * way). SYSTEM finds the transfer drive itself: only a global drive (no person can make one) labelled LordOS whose
+ * way). SYSTEM finds the transfer drive itself: only a global drive (no person can make one) labelled MurrayOS whose
  * folder of that name, not a reparse point, holds that token; the person's task gets that exact path, never a search.
  * Prints the base64 path the person's copy got; the task and the private folder go whatever happens */
 static const char FX_PLACE_PS[] =
@@ -5658,13 +5658,13 @@ static const char FX_PLACE_PS[] =
     /* the result file needs Read too: .NET's open for writing was refused with Write alone (2026-11-20). Only that file:
      * the person can't add, rename or replace anything in the folder */
     "Grant $t 'Traverse' 1;if(Test-Path -LiteralPath $f){Grant $f 'Read' 0};Grant $c 'Read' 0;Grant $r 'Read, Write' 0;"
-    "if($sg){$src=$null;foreach($v in [IO.DriveInfo]::GetDrives()){try{if($v.DriveType -ne 'Fixed' -or -not $v.IsReady -or $v.VolumeLabel -ne 'LordOS'){continue};"
+    "if($sg){$src=$null;foreach($v in [IO.DriveInfo]::GetDrives()){try{if($v.DriveType -ne 'Fixed' -or -not $v.IsReady -or $v.VolumeLabel -ne 'MurrayOS'){continue};"
     "$dd=Join-Path $v.RootDirectory.FullName $sg;$tf=Join-Path $dd 'token';"
     "if(((Get-Item -LiteralPath $dd -Force).Attributes -bor (Get-Item -LiteralPath $tf -Force).Attributes) -band [IO.FileAttributes]::ReparsePoint){continue};"
     "if([IO.File]::ReadAllText($tf).Trim() -ceq $tk){$src=Join-Path $dd 'file';break}}catch{}};"
     "if(-not $src){throw 'the transfer folder is not there'};"
     "$sf=Join-Path $t 'src';[IO.File]::WriteAllText($sf,[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($src)));Grant $sf 'Read' 0};"
-    "$tn='LordOS-drop-'+[guid]::NewGuid().ToString('N');"
+    "$tn='MurrayOS-drop-'+[guid]::NewGuid().ToString('N');"
     "$act=New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File \"'+$c+'\"');"
     "$pr=New-ScheduledTaskPrincipal -UserId $u -LogonType Interactive -RunLevel Limited;"
     "$st=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 30);"
@@ -5720,7 +5720,7 @@ static int fx_exec_sh5(const char *script, const char *const a[5], int kind) {
     jb_init(&j);
     jb_raw(&j, "{\"path\":\"/bin/sh\",\"arg\":[\"-c\",");
     jb_str(&j, script);
-    jb_raw(&j, ",\"lordos-drop\"");
+    jb_raw(&j, ",\"murrayos-drop\"");
     for (int i = 0; i < 5 && a[i]; i++) { jb_raw(&j, ","); jb_str(&j, a[i]); }
     jb_raw(&j, "],\"capture-output\":true}");
     int r = j.oom ? -1 : qga_do("guest-exec", j.p, kind);
@@ -5991,13 +5991,13 @@ static void fx_copy_child(int src, int dst, int out, off_t size) {
     _exit(0);
 }
 
-/* 0 when the copy into the transfer folder started (FX_XCOPY): a folder of lord-vm's own there, .lordos-drop-<16 hex>
+/* 0 when the copy into the transfer folder started (FX_XCOPY): a folder of lord-vm's own there, .murrayos-drop-<16 hex>
  * (0700: in a Linux guest only the account with this computer's uid and root can enter it), holding "file" and, for
  * a Windows guest, "token" (a random value SYSTEM finds the drive by); all made without following a link */
 static int fx_xcopy_start(void) {
     uint64_t rnd[3];
     if (getrandom(rnd, sizeof rnd, 0) != sizeof rnd) return -1;
-    snprintf(S.fx_stage, sizeof S.fx_stage, ".lordos-drop-%016llx", (unsigned long long)rnd[0]);
+    snprintf(S.fx_stage, sizeof S.fx_stage, ".murrayos-drop-%016llx", (unsigned long long)rnd[0]);
     snprintf(S.fx_token, sizeof S.fx_token, "%016llx%016llx", (unsigned long long)rnd[1], (unsigned long long)rnd[2]);
     if (mkdirat(S.xfer_dfd, S.fx_stage, 0700)) { vlog("files: can't make a folder in the transfer folder: %s", strerror(errno)); S.fx_stage[0] = 0; return -1; }
     S.fx_stagefd = openat(S.xfer_dfd, S.fx_stage, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
@@ -6215,11 +6215,11 @@ static void fx_tick(long long now) {
     if (qga_do("guest-exec-status", a, AQ_FXSTATUS)) S.fx_poll_at = now + 200;
 }
 
-/* ---- LordOS guest tools for Windows (VAG_INSTALL on a Windows guest; docs/VIRTUALIZATION.md 7.1) ----
+/* ---- MurrayOS guest tools for Windows (VAG_INSTALL on a Windows guest; docs/VIRTUALIZATION.md 7.1) ----
  * Through qemu-guest-agent, which runs as SYSTEM: SYSTEM never writes by a path the person controls.
  *   1. FX_PREP_PS: a private folder in %SystemRoot%\Temp (SYSTEM and Administrators only, checked), as for a drop;
- *   2. lordos-guest-win.exe written into it in 32 KB pieces;
- *   3. WI_INSTALL_PS: its SHA-256 checked against what lord-vm sent; %ProgramFiles%\LordOS made (or checked: not a
+ *   2. murrayos-guest-win.exe written into it in 32 KB pieces;
+ *   3. WI_INSTALL_PS: its SHA-256 checked against what lord-vm sent; %ProgramFiles%\MurrayOS made (or checked: not a
  *      reparse point) with its own protected ACL (SYSTEM and Administrators full control, Users read and run, owned
  *      by Administrators); a running copy stopped; the program copied in (it takes the folder's ACL); HKLM's Run key
  *      starts it at every sign-in, as the person; and for the person signed in now, a one-shot scheduled task (their
@@ -6231,9 +6231,9 @@ static const char WI_INSTALL_PS[] =
     "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';trap{[Console]::Error.Write($_.Exception.Message);exit 1};"
     "$t=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('%s'));"
     "try{"
-    "$f=Join-Path $t 'lordos-guest-win.exe';"
+    "$f=Join-Path $t 'murrayos-guest-win.exe';"
     "if((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -ne '%s'){throw 'the copy in the guest is not the one sent'};"
-    "$d=Join-Path $env:ProgramFiles 'LordOS';"
+    "$d=Join-Path $env:ProgramFiles 'MurrayOS';"
     "if(Test-Path -LiteralPath $d){if((Get-Item -LiteralPath $d -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'a reparse point in Program Files'}}"
     "else{[IO.Directory]::CreateDirectory($d)|Out-Null};"
     "$a=New-Object Security.AccessControl.DirectorySecurity;$a.SetAccessRuleProtection($true,$false);"
@@ -6241,13 +6241,13 @@ static const char WI_INSTALL_PS[] =
     "$a.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule((New-Object Security.Principal.SecurityIdentifier('S-1-5-32-545')),'ReadAndExecute','ContainerInherit,ObjectInherit','None','Allow')));"
     "$a.SetOwner((New-Object Security.Principal.SecurityIdentifier('S-1-5-32-544')));"
     "[IO.Directory]::SetAccessControl($d,$a);"
-    "$e=Join-Path $d 'lordos-guest-win.exe';"
-    "Get-Process -Name 'lordos-guest-win' -ErrorAction SilentlyContinue|Stop-Process -Force -ErrorAction SilentlyContinue;Start-Sleep -Milliseconds 500;"
+    "$e=Join-Path $d 'murrayos-guest-win.exe';"
+    "Get-Process -Name 'murrayos-guest-win' -ErrorAction SilentlyContinue|Stop-Process -Force -ErrorAction SilentlyContinue;Start-Sleep -Milliseconds 500;"
     "if(Test-Path -LiteralPath $e){if((Get-Item -LiteralPath $e -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'a reparse point in Program Files'};Remove-Item -LiteralPath $e -Force};"
     "[IO.File]::Copy($f,$e);"
-    "Set-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'LordOS guest tools' -Value ('\"'+$e+'\"');"
+    "Set-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'MurrayOS guest tools' -Value ('\"'+$e+'\"');"
     /* the port: vioserial lets only SYSTEM and Administrators open it; the person signed in at the machine (Interactive
-     * users) may read and write it too. Found by what \\.\\Global\\org.lordos.agent points to, set as the device's
+     * users) may read and write it too. Found by what \\.\\Global\\org.murrayos.agent points to, set as the device's
      * own security (kept across restarts), applied by restarting that one port */
     "Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;using System.Text;public static class LordPort{"
     "[DllImport(\"kernel32.dll\",CharSet=CharSet.Unicode)]static extern uint QueryDosDeviceW(string n,StringBuilder t,int m);"
@@ -6261,27 +6261,27 @@ static const char WI_INSTALL_PS[] =
     "if(!SetupDiOpenDeviceInfoW(s,id,IntPtr.Zero,0,ref d))e=Marshal.GetLastWin32Error();"
     "else{byte[] b=Encoding.Unicode.GetBytes(sd+\"\\0\");if(!SetupDiSetDeviceRegistryPropertyW(s,ref d,0x18,b,b.Length))e=Marshal.GetLastWin32Error();}"
     "SetupDiDestroyDeviceInfoList(s);return e;}}';"
-    "$pt=[LordPort]::Target('org.lordos.agent');if(-not $pt){throw 'the machine has no org.lordos.agent port'};"
+    "$pt=[LordPort]::Target('org.murrayos.agent');if(-not $pt){throw 'the machine has no org.murrayos.agent port'};"
     "$pd=Get-PnpDevice -PresentOnly|?{$_.InstanceId -match '\\\\VIOSERIALPORT\\\\'}|?{(Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_PDOName).Data -eq $pt}|Select-Object -First 1;"
-    "if(-not $pd){throw 'org.lordos.agent''s device not found'};"
+    "if(-not $pd){throw 'org.murrayos.agent''s device not found'};"
     "$sd='D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)';"
     "if((Get-PnpDeviceProperty -InstanceId $pd.InstanceId -KeyName DEVPKEY_Device_SecuritySDS).Data -ne 'D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GWGR;;;IU)'){"
     "$r=[LordPort]::Sddl($pd.InstanceId,$sd);if($r){throw ('the port''s security could not be set ('+$r+')')};"
     "pnputil.exe /restart-device $pd.InstanceId|Out-Null};"
     "$u=(Get-CimInstance Win32_ComputerSystem).UserName;$s='installed';"
-    "if($u){$tn='LordOS-tools-'+[guid]::NewGuid().ToString('N');"
+    "if($u){$tn='MurrayOS-tools-'+[guid]::NewGuid().ToString('N');"
     "try{$act=New-ScheduledTaskAction -Execute $e;"
     "$pr=New-ScheduledTaskPrincipal -UserId $u -LogonType Interactive -RunLevel Limited;"
     "$st=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero);"
     "Register-ScheduledTask -TaskName $tn -Action $act -Principal $pr -Settings $st|Out-Null;Start-ScheduledTask -TaskName $tn;"
-    "for($i=0;$i -lt 20 -and -not (Get-Process -Name 'lordos-guest-win' -ErrorAction SilentlyContinue);$i++){Start-Sleep -Milliseconds 250};"
-    "if(Get-Process -Name 'lordos-guest-win' -ErrorAction SilentlyContinue){$s='installed and started'}"
+    "for($i=0;$i -lt 20 -and -not (Get-Process -Name 'murrayos-guest-win' -ErrorAction SilentlyContinue);$i++){Start-Sleep -Milliseconds 250};"
+    "if(Get-Process -Name 'murrayos-guest-win' -ErrorAction SilentlyContinue){$s='installed and started'}"
     "}finally{Unregister-ScheduledTask -TaskName $tn -Confirm:$false -ErrorAction SilentlyContinue}};"
     "[Console]::Out.Write($s)"
     "}finally{Remove-Item -LiteralPath $t -Recurse -Force -ErrorAction SilentlyContinue}";
 
 static void wi_end(int code, const char *why) {
-    vlog("agent: LordOS guest tools for Windows: %s", why);
+    vlog("agent: MurrayOS guest tools for Windows: %s", why);
     if (S.wi_client >= 0) reply(S.wi_client, S.wi_seq, code, why);
     if (code != VME_OK && S.qga_up) {
         if (S.wi_handle > 0) { char a[48]; snprintf(a, sizeof a, "{\"handle\":%ld}", S.wi_handle); qga_do("guest-file-close", a, AQ_IGNORE); }
@@ -6312,14 +6312,14 @@ static int wi_begin(int client, uint32_t seq, const char **why) {
         }
         if (fd >= 0) close(fd);
     }
-    if (!S.wtools) { *why = "the LordOS guest tools for Windows aren't on this computer"; return -1; }
+    if (!S.wtools) { *why = "the MurrayOS guest tools for Windows aren't on this computer"; return -1; }
     if (S.wi_step || S.helper_handle) { *why = "busy"; return -1; }
     if (!(S.ag_caps & VAC_FILES) || !(S.ag_caps & VAC_EXEC)) { *why = "the guest agent can't write files or run commands"; return -1; }
     S.wi_client = client; S.wi_seq = seq;
     S.wi_step = WI_PREP;
     S.wi_deadline = now_ms() + 120000;
     if (fx_exec_ps(FX_PREP_PS, AQ_WIEXEC)) { S.wi_step = WI_NONE; *why = "the guest agent is busy"; return -1; }
-    vlog("agent: installing the LordOS guest tools for Windows (%zu bytes)", S.wtools_n);
+    vlog("agent: installing the MurrayOS guest tools for Windows (%zu bytes)", S.wtools_n);
     return 0;
 }
 
@@ -6368,7 +6368,7 @@ static void wi_on_reply(int kind, const JVal *root, const JVal *r, int ok) {
             JBuf b;
             jb_init(&b);
             char p[sizeof S.wi_tmp + 32];
-            snprintf(p, sizeof p, "%s\\lordos-guest-win.exe", S.wi_tmp);
+            snprintf(p, sizeof p, "%s\\murrayos-guest-win.exe", S.wi_tmp);
             jb_raw(&b, "{\"path\":");
             jb_str(&b, p);
             jb_raw(&b, ",\"mode\":\"wb\"}");
@@ -6434,7 +6434,7 @@ static void drain_qga(void) {
     }
 }
 
-/* org.lordos.agent: frames from lordos-guest */
+/* org.murrayos.agent: frames from murrayos-guest */
 /* frames to the guest go through a queue: a picture is more than the port takes at once, and lord-vm never waits */
 static uint8_t *lag_out;
 static size_t lag_out_n, lag_out_off;
@@ -6545,7 +6545,7 @@ static void lag_icon_keep(uint32_t id, const uint8_t *data, size_t n) {
 /* VM_WINDATA as a sealed memfd to one client (ci) or all (-1) */
 static void windata_send(int ci, const uint8_t *out, size_t n, int kind) {
     if (!n || n > VM_WINDATA_MAX) return;
-    int fd = memfd_create("lordos-vm-windows", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-vm-windows", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (fd >= 0 && !write_all(fd, out, n) && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL)) {
         VmMsg m = vm_msg(VM_WINDATA, 0, (int)n, kind, S.lag_applist_gen, 0, "");
         for (int i = 0; i < MAX_CLIENTS; i++) if (ci < 0 || i == ci) send_to(i, &m, fd);
@@ -6693,7 +6693,7 @@ static void guest_note(const AgFrame *f) {
         return;
     }
     if (*over) { vlog("agent: %d %s from the guest were dropped (too many)", *over, link ? "links" : "notifications"); *over = 0; }
-    int fd = memfd_create("lordos-vm-note", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-vm-note", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (fd >= 0 && !write_all(fd, out, n) && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL)) {
         VmMsg m = vm_msg(VM_GUEST_NOTE, 0, (int)n, f->kind, 0, 0, "");
         int sent = 0;
@@ -6839,7 +6839,7 @@ static void rx_offer(const AgFrame *f) {
     }
     uint8_t out[VM_RECV_OFFER_MAX];
     size_t n = ag_send_offer_write(&o, out, sizeof out);
-    int fd = n ? memfd_create("lordos-vm-recv", MFD_CLOEXEC | MFD_ALLOW_SEALING) : -1;
+    int fd = n ? memfd_create("murrayos-vm-recv", MFD_CLOEXEC | MFD_ALLOW_SEALING) : -1;
     if (fd < 0 || write_all(fd, out, n) || fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL)) {
         if (fd >= 0) close(fd);
         if (!ag_send_accept_write(a, o.id, AGSA_BUSY, 0, NULL)) lag_send(AGK_SEND_ACCEPT, a, sizeof a);
@@ -7037,13 +7037,13 @@ static void drain_lag(void) {
     for (;;) {
         AgFrame f;
         int k = ag_frame_next(S.lag_buf, S.lag_n, &f);
-        if (k < 0) { vlog("agent: org.lordos.agent sent a frame over %u bytes: dropped", AG_FRAME_MAX); S.lag_n = 0; S.lag_hello = 0; return; }
+        if (k < 0) { vlog("agent: org.murrayos.agent sent a frame over %u bytes: dropped", AG_FRAME_MAX); S.lag_n = 0; S.lag_hello = 0; return; }
         if (!k) { if (S.lag_n == AG_FRAME_MAX + AG_HEAD) S.lag_n = 0; return; }
         if (f.kind == AGK_HELLO) {
             char t[256];                        /* the hello: version and capability words (64 was too short for "open place") */
             size_t l = f.len < sizeof t - 1 ? f.len : sizeof t - 1;
             memcpy(t, f.data, l); t[l] = 0;
-            int good = !strncmp(t, "lordos-guest ", 13) && ag_utf8_ok((const uint8_t *)t, l);
+            int good = !strncmp(t, "murrayos-guest ", 13) && ag_utf8_ok((const uint8_t *)t, l);
             if (good) {
                 snprintf(S.lag_version, sizeof S.lag_version, "%.40s", t + 13);
                 char *sp = strchr(S.lag_version, ' ');
@@ -7067,20 +7067,20 @@ static void drain_lag(void) {
                 S.lag_links = (hw & AG_HELLO_LINKS) != 0;
                 S.lag_notify = (hw & AG_HELLO_NOTIFY) != 0;
                 S.lag_send_ok = (hw & AG_HELLO_SEND) != 0;
-                S.lag_oldlordos = !S.lag_windows && (hw & AG_HELLO_OLDLORDOS) != 0;
+                S.lag_oldmurrayos = !S.lag_windows && (hw & AG_HELLO_OLDMURRAYOS) != 0;
                 if (!S.lag_send_ok) rx_lost("the guest's tools don't send files any more");
                 if (!S.lag_shell) shell_end("the guest's tools have no shell any more", 0);
                 /* "noclip": the helper runs but the guest has no clipboard tool (xclip, wl-clipboard); it says hello
                  * again with "clipboard" once one is installed */
                 unsigned hc = ag_hello_caps((const uint8_t *)t + 13, l - 13);
                 int clip = (hc & AG_HELLO_CLIPBOARD) != 0, notool = !clip && (hc & AG_HELLO_NOCLIP);
-                if (!S.lag_hello) vlog("agent: lordos-guest %s said hello%s%s%s%s%s%s", S.lag_version, S.lag_clipx ? " (pictures and rich text too)" : "",
+                if (!S.lag_hello) vlog("agent: murrayos-guest %s said hello%s%s%s%s%s%s", S.lag_version, S.lag_clipx ? " (pictures and rich text too)" : "",
                                        S.lag_clipreq ? " (the host's clipboard on demand)" : "",
                                        S.lag_display ? " (sets the display's size)" : "", S.lag_windows ? " (apps mode)" : "",
                                        S.lag_open ? (S.lag_place ? " (opens files sent to it, takes files on its windows)" : " (opens files sent to it)") : "",
                                        notool ? " (no clipboard tool in the guest: xclip or wl-clipboard)" : "");
                 else if (notool != !!(S.ag_caps & VAC_CLIP_NOTOOL))
-                    vlog("agent: lordos-guest %s", notool ? "has no clipboard tool in the guest any more" : "found a clipboard tool in the guest: the clipboard works");
+                    vlog("agent: murrayos-guest %s", notool ? "has no clipboard tool in the guest any more" : "found a clipboard tool in the guest: the clipboard works");
                 S.lag_hello = 1;
                 if (S.gt_state == GT_IN) S.gt_eject = 1;           /* the tools disc did its work */
                 if (!S.lag_windows) lag_windows_off();
@@ -7090,7 +7090,7 @@ static void drain_lag(void) {
                             (S.lag_extra && S.extra_avail ? VAC_EXTRA : 0) | (S.lag_extra && S.lag_extraoff ? VAC_EXTRA_OFF : 0) |
                             (S.lag_shell ? VAC_SHELL : 0) | (S.lag_links && S.m.guest_links ? VAC_LINKS : 0) |
                             (S.lag_notify && S.m.guest_notify ? VAC_NOTIFY : 0) | (S.lag_send_ok && !S.m.guest_files_off && !S.m.profile_lock ? VAC_SEND : 0) |
-                            (S.lag_oldlordos ? VAC_OLD_LORDOS : 0);
+                            (S.lag_oldmurrayos ? VAC_OLD_MURRAYOS : 0);
                 if (!S.lag_open && !S.lag_place) open_all_end();
                 host_hello(0);
                 if (S.lag_display && S.disp_w) { uint8_t d[8]; ag_display_write(d, S.disp_w, S.disp_h); lag_send(AGK_DISPLAY, d, 8); }
@@ -7119,7 +7119,7 @@ static void drain_lag(void) {
              * would hold a memfd and a picture's re-encode for each one) */
             if (!S.clip_dropped++) vlog("agent: the guest's clipboard changes faster than %d a second: the extra ones are ignored", 1000 / AG_CLIP_EVERY_MS);
         } else if (f.kind == AGK_CLIP && S.lag_hello && clip_allows(0) && f.len && ag_utf8_ok(f.data, f.len)) {
-            int fd = memfd_create("lordos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+            int fd = memfd_create("murrayos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING);
             if (fd >= 0 && !write_all(fd, f.data, f.len) && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL)) {
                 VmMsg m = vm_msg(VM_CLIP_DATA, 0, (int)f.len, 0, 0, 0, "");
                 for (int i = 0; i < MAX_CLIENTS; i++) send_to(i, &m, fd);
@@ -7131,7 +7131,7 @@ static void drain_lag(void) {
             char what[64];
             if (ag_clip_clean(f.data, f.len, &clean, &cn, what, sizeof what)) vlog("agent: the guest's clipboard was refused (%s)", what);
             else {
-                int fd = memfd_create("lordos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+                int fd = memfd_create("murrayos-vm-clipboard", MFD_CLOEXEC | MFD_ALLOW_SEALING);
                 if (fd >= 0 && !write_all(fd, clean, cn) && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL)) {
                     VmMsg m = vm_msg(VM_CLIP_DATA, 0, (int)cn, VCF_CLIPX, 0, 0, "");
                     for (int i = 0; i < MAX_CLIENTS; i++) send_to(i, &m, fd);
@@ -7147,7 +7147,7 @@ static void drain_lag(void) {
             if (ag_display_parse(f.data, f.len, &w, &h)) vlog("agent: the guest's display size: malformed");
             else vlog("agent: the guest's display is %ux%u%s", w, h, w == S.disp_w && h == S.disp_h ? "" : " (not the size asked for)");
         } else if (f.kind == LAG_WINREFUSED && S.lag_hello && S.lag_windows) {
-            /* an apps mode action the guest couldn't do (LordOS shows why from LAGW_ELEVATED in the list): logged */
+            /* an apps mode action the guest couldn't do (MurrayOS shows why from LAGW_ELEVATED in the list): logged */
             static const char *const act[] = { "", "focus", "close", "minimize", "restore", "move" };
             uint32_t id;
             uint8_t a, why;
@@ -7159,7 +7159,7 @@ static void drain_lag(void) {
                 for (int i = 0; i < MAX_CLIENTS; i++) send_to(i, &m, -1);
             }
         } else if (f.kind == AGK_DISPLAYS && S.lag_hello) {
-            /* the guest's displays (lordos-guest-win w7 and later), for this log only: logged when they change */
+            /* the guest's displays (murrayos-guest-win w7 and later), for this log only: logged when they change */
             AgDisplay d[AG_DISPLAYS_MAX];
             char t[sizeof S.lag_disps];
             int shown, n = ag_displays_parse(f.data, f.len, d, &shown);
@@ -7247,7 +7247,7 @@ static void ag_tick(long long now) {
     if (S.gt_eject && S.gt_state == GT_IN && !S.cd_busy && (S.state == VS_RUNNING || S.state == VS_PAUSED)) {
         S.gt_eject = 0;
         S.gt_state = GT_EJECTING;
-        vlog("agent: the guest agent answers: the LordOS Guest Tools disc comes out");
+        vlog("agent: the guest agent answers: the MurrayOS Guest Tools disc comes out");
         cd_change(-1, 0, -1, "");
     }
     if (S.acpi_at && now >= S.acpi_at) {
@@ -7361,14 +7361,14 @@ static void ex_begin(int ci, uint32_t seq, int fd) {
     else if (S.ex_busy) { no = "another program is running in this machine"; code = VME_BUSY; }
     if (fd >= 0) close(fd);
     if (!no) {
-        /* guest-exec: /bin/sh -c ROOT lordos-exec PERSON TIMEOUT PROGRAM ARGS..., the input as input-data */
+        /* guest-exec: /bin/sh -c ROOT murrayos-exec PERSON TIMEOUT PROGRAM ARGS..., the input as input-data */
         char t[16];
         snprintf(t, sizeof t, "%u", rq->timeout);
         JBuf j;
         jb_init(&j);
         jb_raw(&j, "{\"path\":\"/bin/sh\",\"arg\":[\"-c\",");
         jb_str(&j, VMX_ROOT_SH);
-        jb_raw(&j, ",\"lordos-exec\",");
+        jb_raw(&j, ",\"murrayos-exec\",");
         jb_str(&j, VMX_PERSON_SH);
         jb_raw(&j, ",");
         jb_str(&j, t);
@@ -7435,7 +7435,7 @@ static void ex_reply(int kind, const JVal *root, const JVal *r, int ok) {
     }
     size_t rn;
     uint8_t *rb = vmx_res_encode(&res, &rn);
-    int mfd = rb ? vmx_memfd("lordos-vm-exec", rb, rn) : -1;
+    int mfd = rb ? vmx_memfd("murrayos-vm-exec", rb, rn) : -1;
     free(rb);
     if (mfd < 0) { free(ob); free(eb); ex_end(VME_INTERNAL, "out of memory"); return; }
     vlog("automation: program %u ended with %d%s%s", S.ex_n, res.exit, res.flags & VMX_F_TIMEOUT ? " (its time ran out)" : "",
@@ -7577,7 +7577,7 @@ static void handle_request(int ci, const VmMsg *m, int fd) {
             return;
         }
         if (!alive || !S.m.agent || S.m.profile_lock) { reply(ci, m->seq, VME_DENIED, "the guest agent is off for this machine"); return; }
-        if (!S.lag_hello || !S.lag_shell || S.lag_fd < 0) { reply(ci, m->seq, VME_WRONG_STATE, "the LordOS tools in the guest have no shell (lordos-guest 8 or w12, signed in)"); return; }
+        if (!S.lag_hello || !S.lag_shell || S.lag_fd < 0) { reply(ci, m->seq, VME_WRONG_STATE, "the MurrayOS tools in the guest have no shell (murrayos-guest 8 or w12, signed in)"); return; }
         shell_end(S.sh_id ? "a new one was opened" : NULL, 1);
         int sv[2];
         if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sv)) { reply(ci, m->seq, VME_INTERNAL, strerror(errno)); return; }
@@ -7669,7 +7669,7 @@ static void handle_request(int ci, const VmMsg *m, int fd) {
         if (m->a == VAG_EXTRA_OFF || m->a == VAG_EXTRA_ON) {
             /* the guest's extra display, through its tools (not qemu-guest-agent): only when they can and it's there */
             int off = m->a == VAG_EXTRA_OFF;
-            if (!S.lag_hello || !S.lag_extra) { reply(ci, m->seq, VME_WRONG_STATE, "the LordOS tools in the guest can't turn a display off (w9 and later)"); return; }
+            if (!S.lag_hello || !S.lag_extra) { reply(ci, m->seq, VME_WRONG_STATE, "the MurrayOS tools in the guest can't turn a display off (w9 and later)"); return; }
             if (off ? !S.extra_avail : !S.lag_extraoff) { reply(ci, m->seq, VME_WRONG_STATE, off ? "the guest has no extra display" : "no display was turned off"); return; }
             uint8_t b = (uint8_t)off;
             lag_send(AGK_EXTRA, &b, 1);
@@ -7705,16 +7705,16 @@ static void handle_request(int ci, const VmMsg *m, int fd) {
         }
         if (m->a == VAG_SHUTDOWN) { qga_do("guest-shutdown", "{\"mode\":\"powerdown\"}", -1); reply(ci, m->seq, VME_OK, ""); return; }
         if (m->a == VAG_TIMESYNC) { ag_timesync(); reply(ci, m->seq, VME_OK, ""); return; }
-        /* Machines' own update of older LordOS tools (docs/VIRTUALIZATION.md "Keeping the LordOS tools up to date"):
+        /* Machines' own update of older MurrayOS tools (docs/VIRTUALIZATION.md "Keeping the MurrayOS tools up to date"):
          * the same install as the button, and each attempt in this log */
-        if (m->b == 1) vlog("agent: Machines updates the LordOS tools in the guest by itself (they said %s)", S.lag_hello && S.lag_version[0] ? S.lag_version : "no version");
+        if (m->b == 1) vlog("agent: Machines updates the MurrayOS tools in the guest by itself (they said %s)", S.lag_hello && S.lag_version[0] ? S.lag_version : "no version");
         if (S.ag_windows) { const char *why = NULL; if (wi_begin(ci, m->seq, &why)) reply(ci, m->seq, VME_WRONG_STATE, why); return; }
         if (S.inst_busy || S.helper_handle) { reply(ci, m->seq, VME_BUSY, "busy"); return; }      /* one install at a time */
-        if (!S.helper || !(S.ag_caps & VAC_FILES) || !(S.ag_caps & VAC_EXEC)) { reply(ci, m->seq, VME_WRONG_STATE, S.helper ? "the guest agent can't write files or run commands" : "lordos-guest isn't available for this machine's architecture"); return; }
+        if (!S.helper || !(S.ag_caps & VAC_FILES) || !(S.ag_caps & VAC_EXEC)) { reply(ci, m->seq, VME_WRONG_STATE, S.helper ? "the guest agent can't write files or run commands" : "murrayos-guest isn't available for this machine's architecture"); return; }
         S.install_client = ci; S.install_seq = m->seq;
         S.helper_handle = -1;
         S.inst_busy = 1;
-        if (qga_do("guest-file-open", "{\"path\":\"/usr/local/bin/.lordos-guest.new\",\"mode\":\"w\"}", AQ_FOPEN)) inst_reply(VME_BUSY, "busy");
+        if (qga_do("guest-file-open", "{\"path\":\"/usr/local/bin/.murrayos-guest.new\",\"mode\":\"w\"}", AQ_FOPEN)) inst_reply(VME_BUSY, "busy");
         return;
     case VM_CLIP: {
         if (fd < 0) { reply(ci, m->seq, VME_BAD_REQUEST, "no text"); return; }
@@ -8009,8 +8009,8 @@ static void on_qmp_event(const JVal *root) {
         int open = data ? json_bool(data, "open", 0) : 0;
         if (id && !strcmp(id, "qga-port")) { S.qga_open = open; if (open) qga_sync(); else ag_lost("the guest closed qemu-guest-agent's port"); }
         else if (id && !strcmp(id, "lag-port")) {
-            vlog("agent: the guest %s org.lordos.agent", open ? "opened" : "closed");
-            if (!open) { if (S.layout[4]) { static const int none[6]; layout_set(none); } S.lag_hello = 0; S.lag_disps[0] = 0; S.lag_clipx = S.lag_clipreq = S.lag_display = S.lag_windows = S.lag_open = S.lag_place = S.lag_pointer = S.lag_gvt = S.lag_extra = S.lag_extraoff = S.extra_avail = S.lag_perf = 0; S.lag_shell = S.lag_links = S.lag_notify = 0; shell_end("the guest closed org.lordos.agent", 0); S.lag_send_ok = 0; S.lag_oldlordos = 0; rx_lost("the guest closed org.lordos.agent: what came is kept for when it offers the file again"); S.perf_said = 0; S.disp_n = 0; S.tablet = 0; S.tablet_far = 0; S.lag_win_n = 0; S.clip_gen = 0; S.ag_caps &= ~VAC_LAG; S.lag_n = 0; lag_windows_off(); open_all_end(); ag_broadcast(); }
+            vlog("agent: the guest %s org.murrayos.agent", open ? "opened" : "closed");
+            if (!open) { if (S.layout[4]) { static const int none[6]; layout_set(none); } S.lag_hello = 0; S.lag_disps[0] = 0; S.lag_clipx = S.lag_clipreq = S.lag_display = S.lag_windows = S.lag_open = S.lag_place = S.lag_pointer = S.lag_gvt = S.lag_extra = S.lag_extraoff = S.extra_avail = S.lag_perf = 0; S.lag_shell = S.lag_links = S.lag_notify = 0; shell_end("the guest closed org.murrayos.agent", 0); S.lag_send_ok = 0; S.lag_oldmurrayos = 0; rx_lost("the guest closed org.murrayos.agent: what came is kept for when it offers the file again"); S.perf_said = 0; S.disp_n = 0; S.tablet = 0; S.tablet_far = 0; S.lag_win_n = 0; S.clip_gen = 0; S.ag_caps &= ~VAC_LAG; S.lag_n = 0; lag_windows_off(); open_all_end(); ag_broadcast(); }
         }
     } else if (!strcmp(ev, "JOB_STATUS_CHANGE")) {
         const char *id = data ? json_str(data, "id") : NULL, *st = data ? json_str(data, "status") : NULL;
@@ -8287,7 +8287,7 @@ static void qemu_exited(int status) {
                 snprintf(d, sizeof d, "the guest restarted; QEMU's 3D display aborted at its graphics reset (QEMU issue 4918)");
             } else if (end == VMLOG_3D_GUEST_STOP) {
                 why = VR_QEMU_3D_STOP;
-                snprintf(d, sizeof d, "the guest shut down or restarted, without LordOS tools to say which; QEMU's 3D display aborted (QEMU issue 4918)");
+                snprintf(d, sizeof d, "the guest shut down or restarted, without MurrayOS tools to say which; QEMU's 3D display aborted (QEMU issue 4918)");
             } else {
                 st = VS_CRASHED; why = VR_QEMU_3D_ABORT;
                 snprintf(d, sizeof d, "QEMU's 3D display aborted when the guest reset its graphics (QEMU issue 4918)");
@@ -8741,7 +8741,7 @@ static int add_credential(const char *line) {
     if (S.ncreds >= MAX_CREDS || !cred_ok(c, bin)) return -1;
     char text[2100];
     int len = snprintf(text, sizeof text, "io.systemd.credential%s:%s", bin ? ".binary" : "", c);
-    int fd = memfd_create("lordos-vm-credential", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-vm-credential", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (fd < 0 || write_all(fd, text, (size_t)len) || fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL)) {
         if (fd >= 0) close(fd);
         explicit_bzero(text, sizeof text);
@@ -9056,8 +9056,8 @@ static int cmd_start(const char *dir, int argc, char **argv) {
         S.id_state = 1;
     }
     if (S.m.agent) {
-        /* lordos-guest for Install Agent: read now, before lord-vm's own Landlock keeps it in the machine's folder */
-        static const char *const HELPER[2] = { "/usr/lib/lordos/guest/lordos-guest-arm64", "/usr/lib/lordos/guest/lordos-guest-amd64" };
+        /* murrayos-guest for Install Agent: read now, before lord-vm's own Landlock keeps it in the machine's folder */
+        static const char *const HELPER[2] = { "/usr/lib/murrayos/guest/murrayos-guest-arm64", "/usr/lib/murrayos/guest/murrayos-guest-amd64" };
         /* development (--dev-qmp only): LORDVM_HELPER names a build that isn't installed, as LORDVM_WINTOOLS below */
         const char *halt = getenv("LORDVM_HELPER");
         int hfd = halt && S.dev_qmp ? open(halt, O_RDONLY | O_CLOEXEC) : -1;
@@ -9068,20 +9068,20 @@ static int cmd_start(const char *dir, int argc, char **argv) {
             if (pread(hfd, S.helper, S.helper_n, 0) != (ssize_t)S.helper_n) { free(S.helper); S.helper = NULL; S.helper_n = 0; }
         }
         if (hfd >= 0) close(hfd);
-        /* the LordOS Guest Tools disc (VAG_DISC) of this build's architecture, kept open: its hash is checked at each
+        /* the MurrayOS Guest Tools disc (VAG_DISC) of this build's architecture, kept open: its hash is checked at each
          * insert. Development (--dev-qmp only): LORDVM_GUESTTOOLS names a build that isn't installed */
         if ((S.m.arch == VM_ARCH_AMD64 && !strcmp(GUEST_TOOLS_ARCH, "amd64")) || (S.m.arch == VM_ARCH_ARM64 && !strcmp(GUEST_TOOLS_ARCH, "arm64"))) {
             const char *alt = getenv("LORDVM_GUESTTOOLS");
             S.gt_fd = alt && S.dev_qmp ? open(alt, O_RDONLY | O_CLOEXEC | O_NOCTTY) : -1;
-            if (S.gt_fd < 0) S.gt_fd = open("/usr/lib/lordos/guest/lordos-guest-tools-" GUEST_TOOLS_ARCH ".iso", O_RDONLY | O_CLOEXEC | O_NOCTTY);
+            if (S.gt_fd < 0) S.gt_fd = open("/usr/lib/murrayos/guest/murrayos-guest-tools-" GUEST_TOOLS_ARCH ".iso", O_RDONLY | O_CLOEXEC | O_NOCTTY);
             if (S.gt_fd >= 0 && (fstat(S.gt_fd, &hs) || !S_ISREG(hs.st_mode))) { close(S.gt_fd); S.gt_fd = -1; }
         }
-        /* and the LordOS guest tools for a Windows guest (x86-64) */
+        /* and the MurrayOS guest tools for a Windows guest (x86-64) */
         if (S.m.arch == VM_ARCH_AMD64) {
             /* development (--dev-qmp only): LORDVM_WINTOOLS names a build that isn't installed, and wins over the installed one */
             const char *alt = getenv("LORDVM_WINTOOLS");
             int wfd = alt && S.dev_qmp ? open(alt, O_RDONLY | O_CLOEXEC) : -1;
-            if (wfd < 0) wfd = open("/usr/lib/lordos/guest/windows/lordos-guest-win.exe", O_RDONLY | O_CLOEXEC);
+            if (wfd < 0) wfd = open("/usr/lib/murrayos/guest/windows/murrayos-guest-win.exe", O_RDONLY | O_CLOEXEC);
             if (wfd >= 0 && !fstat(wfd, &hs) && hs.st_size > 0 && hs.st_size < (8 << 20) && (S.wtools = malloc((size_t)hs.st_size))) {
                 S.wtools_n = (size_t)hs.st_size;
                 if (pread(wfd, S.wtools, S.wtools_n, 0) != (ssize_t)S.wtools_n) { free(S.wtools); S.wtools = NULL; S.wtools_n = 0; }
@@ -9281,7 +9281,7 @@ static int cmd_client(const char *dir, int type, int argc, char **argv) {
  * <library>/Transfer/<folder> follow it while the machine is off (vm_folder_name: as a new machine's folder is named).
  * Nothing in the folder names the folder itself: the disks, the NVRAM, the TPM's state, snapshots.json, suspend.json,
  * run.json and the logs are found from wherever it is, a linked clone's base is in <library>/.shared, the runtime socket
- * is named by the id, the transfer folder's tag is always "LordOS". Only an ISO or a drivers' disc kept inside the folder
+ * is named by the id, the transfer folder's tag is always "MurrayOS". Only an ISO or a drivers' disc kept inside the folder
  * is a path to rewrite. */
 
 static const char *rename_problem_key(int p) {
@@ -9593,7 +9593,7 @@ static int cmd_set(const char *dir, int argc, char **argv) {
         /* All Displays (5.4): the virtio-gpu's outputs, 1 to VM_HEADS_MAX (hardware: refused while suspended) */
         if (!strcmp(a, "--heads")) { heads = (strlen(v) == 1 && v[0] >= '1' && v[0] <= '0' + VM_HEADS_MAX) ? v[0] - '0' : 0; if (!heads) { fprintf(stderr, "lord-vm: --heads 1 to %d\n", VM_HEADS_MAX); return 2; } continue; }
         if (!strcmp(a, "--guest-notify")) { gnote = parse_enum(v, "off", "on"); if (gnote < 0) { fprintf(stderr, "lord-vm: --guest-notify on|off\n"); return 2; } continue; }
-        if (!strcmp(a, "--pointer")) { ptr = parse_enum(v, "lordos", "guest"); if (ptr < 0) { fprintf(stderr, "lord-vm: --pointer lordos|guest\n"); return 2; } continue; }
+        if (!strcmp(a, "--pointer")) { ptr = parse_enum(v, "murrayos", "guest"); if (ptr < 0) { fprintf(stderr, "lord-vm: --pointer murrayos|guest\n"); return 2; } continue; }
         if (!strcmp(a, "--transfer")) { xfer = parse_enum(v, "off", "on"); if (xfer < 0) { fprintf(stderr, "lord-vm: --transfer on|off\n"); return 2; } continue; }
         if (!strcmp(a, "--usb")) { usbc = parse_enum(v, "off", "on"); if (usbc < 0) { fprintf(stderr, "lord-vm: --usb on|off\n"); return 2; } continue; }
         if (!strcmp(a, "--volume")) {
@@ -9707,7 +9707,7 @@ static int cmd_set(const char *dir, int argc, char **argv) {
         VmSnap sl[VM_SNAPS_MAX];
         if (vm_snaps_load(real, sl, VM_SNAPS_MAX) > 0) { fprintf(stderr, "lord-vm: the machine has snapshots: a new disk would make going back to them fail; delete them first\n"); goto out; }
         m.data_gb[m.n_data] = adddisk;
-        snprintf(m.data_serial[m.n_data], sizeof m.data_serial[0], "LORDOS-DATA-%d", (m.n_data + 1) & 7);
+        snprintf(m.data_serial[m.n_data], sizeof m.data_serial[0], "MURRAYOS-DATA-%d", (m.n_data + 1) & 7);
         m.n_data++;
         m.schema = VM_SCHEMA;
     }
@@ -11401,7 +11401,7 @@ out:
  *
  * GROUPDIR is <library>/<name>.lordgroup (new). FILE is the archive the admin helper verified (images/<sha512>.tar.xz,
  * root's; or any file whose SHA-512 is HEX: it is hashed again here before a byte of it is unpacked). The catalog entry
- * (assets/machines/systems.json, part of LordOS's signed package; never JS) gives the members' names in the archive,
+ * (assets/machines/systems.json, part of MurrayOS's signed package; never JS) gives the members' names in the archive,
  * the caps, the release folder and the members' vCPUs and memory.
  *
  * 1. lord-vmunpack (sandboxed: no files, no network, no exec) reads the archive on fd 0 and writes the two disks into two
@@ -11416,11 +11416,11 @@ out:
  * Output: {"progress":{"step":"unpack","done":N,"total":N}} lines, then {"created":true,...} (exit 0), or an error on
  * stderr (exit 1; 2 usage). The staging folder and a half-made group are removed on failure. */
 #ifdef LORDVM_TEST_PATHS
-#define VM_CATALOG_FILE test_path("LORDVM_TEST_CATALOG", "/usr/lib/lordos/assets/machines/systems.json")
-#define VM_IMAGE_STORE test_path("LORDVM_TEST_IMAGES", "/var/lib/lordos/machines/images")
+#define VM_CATALOG_FILE test_path("LORDVM_TEST_CATALOG", "/usr/lib/murrayos/assets/machines/systems.json")
+#define VM_IMAGE_STORE test_path("LORDVM_TEST_IMAGES", "/var/lib/murrayos/machines/images")
 #else
-#define VM_CATALOG_FILE "/usr/lib/lordos/assets/machines/systems.json"
-#define VM_IMAGE_STORE "/var/lib/lordos/machines/images"
+#define VM_CATALOG_FILE "/usr/lib/murrayos/assets/machines/systems.json"
+#define VM_IMAGE_STORE "/var/lib/murrayos/machines/images"
 #endif
 
 static int sha512_fd_hex(int fd, char out[129], long long total) {
@@ -11445,7 +11445,7 @@ static int sha512_fd_hex(int fd, char out[129], long long total) {
     return lseek(fd, 0, SEEK_SET) ? -1 : 0;
 }
 
-/* lord-vmunpack: the helper next to this lord-vm (/usr/lib/lordos/bin, or build/ in a development tree) */
+/* lord-vmunpack: the helper next to this lord-vm (/usr/lib/murrayos/bin, or build/ in a development tree) */
 static int vmunpack_path(char *out, size_t n) {
     char self[PATH_MAX];
     ssize_t k = readlink("/proc/self/exe", self, sizeof self - 1);
@@ -11864,7 +11864,7 @@ static int group_open(const char *arg, char *gdir, size_t n, VmGroup *g) {
     if (!arg || arg[0] != '/' || !realpath(arg, real) || !vm_group_dir_ok(real) || strlen(real) >= n) { fprintf(stderr, "lord-vm: %s isn't a machine group's folder\n", arg ? arg : ""); return 2; }
     char err[200];
     int r = vm_group_load(real, g, err, sizeof err);
-    if (r == VM_E_NEWER) { fprintf(stderr, "lord-vm: group.json is from a newer LordOS: not changed\n"); return 1; }
+    if (r == VM_E_NEWER) { fprintf(stderr, "lord-vm: group.json is from a newer MurrayOS: not changed\n"); return 1; }
     if (r) { fprintf(stderr, "lord-vm: group.json: %s\n", err); return 1; }
     memcpy(gdir, real, strlen(real) + 1);
     return 0;
@@ -12085,7 +12085,7 @@ static int cmd_group_fresh(const char *arg, int argc, char **argv) {
     static VmGroup g;
     char err[200];
     r = vm_group_load(a.gdir, &g, err, sizeof err);
-    if (r) { fprintf(stderr, "lord-vm: group.json: %s\n", r == VM_E_NEWER ? "from a newer LordOS: not changed" : err); group_at_close(&a); return 1; }
+    if (r) { fprintf(stderr, "lord-vm: group.json: %s\n", r == VM_E_NEWER ? "from a newer MurrayOS: not changed" : err); group_at_close(&a); return 1; }
     if (!g.has_image) { fprintf(stderr, "lord-vm: the group doesn't say which image its members came from\n"); group_at_close(&a); return 1; }
     /* every member off, and kept off: each one's lock for the whole job */
     int locks[VMG_MEMBERS_MAX], nl = 0, rc = 1;
@@ -12155,7 +12155,7 @@ out:
  *       followed, no other file system entered). Then each base the group or its members named, in this library's
  *       .shared, goes when nothing else names it any more (vm_group_base_users: the library's machines, groups and
  *       members, and the Trash), under .shared's lock. A group.json that can't be read doesn't stop it (a damaged group
- *       is deleted too); one from a newer LordOS does. {"deleted":true,"bases":N}.
+ *       is deleted too); one from a newer MurrayOS does. {"deleted":true,"bases":N}.
  *   lord-vm --group-rename GROUPDIR NAME
  *       The group's name in group.json, its members' names ("NAME Gateway", "NAME Workstation") and, when the name asks
  *       for another folder (vm_group_rename_plan, as for a machine in 6.26), the group folder by renameat2 without
@@ -12185,7 +12185,7 @@ static int cmd_group_delete(const char *arg, int argc, char **argv) {
     if (r) return r;
     static VmGroup g;
     int gr = vm_group_load(a.gdir, &g, NULL, 0), rc = 1;
-    if (gr == VM_E_NEWER) { fprintf(stderr, "lord-vm: group.json is from a newer LordOS: not deleted\n"); group_at_close(&a); return 1; }
+    if (gr == VM_E_NEWER) { fprintf(stderr, "lord-vm: group.json is from a newer MurrayOS: not deleted\n"); group_at_close(&a); return 1; }
     /* every machine folder in it off and kept off; the bases they and group.json name */
     enum { MAXM = 16 };
     int locks[MAXM], nl = 0, nb = 0;
@@ -12267,7 +12267,7 @@ static int cmd_group_rename(const char *arg, int argc, char **argv) {
     static VmGroup g;
     char err[200];
     r = vm_group_load(a.gdir, &g, err, sizeof err);
-    if (r) { fprintf(stderr, "lord-vm: group.json: %s\n", r == VM_E_NEWER ? "from a newer LordOS: not changed" : err); group_at_close(&a); return 1; }
+    if (r) { fprintf(stderr, "lord-vm: group.json: %s\n", r == VM_E_NEWER ? "from a newer MurrayOS: not changed" : err); group_at_close(&a); return 1; }
     int locks[VMG_MEMBERS_MAX], nl = 0, rc = 1;
     static VmMachine mm[VMG_MEMBERS_MAX];
     for (int i = 0; i < g.n; i++) {
@@ -12330,7 +12330,7 @@ static int cmd_group_repair(const char *arg, int argc, char **argv) {
     static VmGroup g;
     char err[200];
     r = vm_group_load(a.gdir, &g, err, sizeof err);
-    if (r == VM_E_NEWER) { fprintf(stderr, "lord-vm: group.json is from a newer LordOS: not changed\n"); group_at_close(&a); return 1; }
+    if (r == VM_E_NEWER) { fprintf(stderr, "lord-vm: group.json is from a newer MurrayOS: not changed\n"); group_at_close(&a); return 1; }
     if (r) { fprintf(stderr, "lord-vm: group.json can't be read (%s): the group can only be deleted\n", err); group_at_close(&a); return 1; }
     if (!g.has_image) { fprintf(stderr, "lord-vm: the group doesn't say which image its members came from\n"); group_at_close(&a); return 1; }
     VmCatEntry e;
@@ -12807,7 +12807,7 @@ static int cmd_import_lordvm(const char *src, int argc, char **argv) {
     /* the manifest: at most VMX_MANIFEST_MAX, regular, read through the folder's descriptor (the same reader as
      * lord-server's exportInfo) */
     VmxManifest man;
-    if (vmx_manifest_read(sfd, &man, err, sizeof err)) { close(sfd); fprintf(stderr, "lord-vm: %s: not a LordOS export: %s\n", real, err); return 1; }
+    if (vmx_manifest_read(sfd, &man, err, sizeof err)) { close(sfd); fprintf(stderr, "lord-vm: %s: not a MurrayOS export: %s\n", real, err); return 1; }
     if (man.encrypted && !key_have()) { close(sfd); fprintf(stderr, "lord-vm: the machine is encrypted: its key is needed (--key-fd)\n"); return 4; }
     if (!man.encrypted && key_have()) key_wipe();
     int fds[VMX_MAX_FILES];
@@ -12908,7 +12908,7 @@ static int usage(void) {
             "                         [--share ro|rw:TAG:FOLDER ...] [--shares none]   (shared folders, replacing the list)\n"
             "                         [--sound on|off] [--volume 0..100] [--microphone on|off] [--sound-out NODE|default] [--sound-in NODE|default]   (with the machine off; Machines changes them live)\n"
             "                         [--clipboard-ask on|off]   (ask before each paste into and copy out of the machine)\n"
-            "                         [--pointer lordos|guest]   (who draws a Windows guest's pointer: LordOS, or its display driver)\n"
+            "                         [--pointer murrayos|guest]   (who draws a Windows guest's pointer: MurrayOS, or its display driver)\n"
             "                         [--capture-fullscreen on|off]   (the window captures the mouse when it goes full screen)\n"
             "                         [--perf-profile on|off]   (the guest tools switch the guest to its performance profile while it runs)\n"
             "                         [--guest-links on|off]   (links the guest's tools send are offered to open on this computer)\n"
@@ -12920,7 +12920,7 @@ static int usage(void) {
             "                         [--usb on|off]   (a USB controller for this computer's devices, with the machine off: 6.6)\n"
             "                         [--usb-auto VVVV:PPPP[:SERIAL] ...|none]   (host USB devices that go in by themselves while it runs: 6.6)\n"
             "                         [--cpu-pin off|auto|default]   (each vCPU on a core of its own, away from the desktop's: docs/VIRTUALIZATION.md 3.7.1)\n"
-            "                         [--transfer on|off]   (the transfer folder, <library>/Transfer/<name>, tag LordOS)\n"
+            "                         [--transfer on|off]   (the transfer folder, <library>/Transfer/<name>, tag MurrayOS)\n"
             "       lord-vm --rename DIR NAME   (the machine's name; its folder and transfer folder follow while it's off, exit 5: taken)\n"
             "       lord-vm --start DIR [--paused] [--detach] [--control-fd N] [--pidfd-to N] [--keep-running] [--dev-qmp] [--credentials-file FILE]\n"
             "                           [--render-node /dev/dri/renderDN|none]   (3D graphics: the GPU QEMU may use; none: 2D)\n"

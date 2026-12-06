@@ -4,9 +4,9 @@
  * matchMedia('(prefers-color-scheme: dark)') answers false. lord-server tells lord-web the desktop's scheme with two
  * closed words, "light" and "dark", never anything else:
  *
- *   - at the start, in lord-web's environment: LORDOS_WEB_SCHEME=light|dark (webmgr.c builds it; missing or any other
+ *   - at the start, in lord-web's environment: MURRAYOS_WEB_SCHEME=light|dark (webmgr.c builds it; missing or any other
  *     value is light);
- *   - while it runs: org.lordos.WebApp1.SetColorScheme(s scheme) on its bus name, from lord-server's own process only
+ *   - while it runs: org.murrayos.WebApp1.SetColorScheme(s scheme) on its bus name, from lord-server's own process only
  *     (the bus says the caller's pid, the same check as Edit); any other word is refused with InvalidArgs.
  *
  * lord-web then answers the page's matchMedia queries about prefers-color-scheme with the desktop's scheme (a script
@@ -29,8 +29,8 @@
 
 enum { WEBSCHEME_LIGHT = 0, WEBSCHEME_DARK = 1 };
 
-#define WEBSCHEME_ENV     "LORDOS_WEB_SCHEME"
-#define WEBSCHEME_KEY_LEN 32            /* the script's hook on window: "__lordosScheme" + 32 hex digits, random per process */
+#define WEBSCHEME_ENV     "MURRAYOS_WEB_SCHEME"
+#define WEBSCHEME_KEY_LEN 32            /* the script's hook on window: "__murrayosScheme" + 32 hex digits, random per process */
 
 /* the view's background in dark mode while a page loads (the desktop's own window color, #1f1f23) */
 #define WEBSCHEME_DARK_BG_R 0x1f

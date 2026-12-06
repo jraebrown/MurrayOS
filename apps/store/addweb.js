@@ -6,7 +6,7 @@ import { createElement as h, useReducer } from 'react';
 import {
   View, Text, Image, Button, TextInput, LetterIcon, useTheme, probeWebApp, installWebApp, launchWebApp, webAppsModel as M,
   errorText, notify, typeScale, spacing, t,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 
 export const box = (th) => ({ padding: spacing.xl, borderRadius: 12, backgroundColor: th.mode === 'dark' ? 'rgba(255,255,255,0.05)' : '#ffffff',
   border: `1px solid ${th.separator}`, boxShadow: '0 6px 20px rgba(0,0,0,0.18)', gap: spacing.m, marginBottom: spacing.xl });

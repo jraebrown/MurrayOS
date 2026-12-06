@@ -1,7 +1,7 @@
 /* wlshell.h — the "shell extras" protocols, one file each (docs/WAYLAND.md, "Shell extras"):
  *   tldrag.c    xdg-toplevel-drag-v1      a window that follows a drag (a browser tab torn off)
  *   tltag.c     xdg-toplevel-tag-v1       a window's untranslated tag and translated description
- *   sysbell.c   xdg-system-bell-v1        the bell: LordOS's alert sound and the window marked, rate-limited
+ *   sysbell.c   xdg-system-bell-v1        the bell: MurrayOS's alert sound and the window marked, rate-limited
  *   xsession.c  xdg-session-management-v1 each window back where it was when its app restarts
  *   bgeffect.c  ext-background-effect-v1  blur behind part of a window, only where it can really be drawn
  *   xwshell.c   xwayland-shell-v1         Xwayland's windows matched to their surfaces by serial (only Xwayland)
@@ -30,7 +30,7 @@ void wlshell_commit(int id);                    /* a surface's commit, after its
 /* the drag: wl_data_device.start_drag took this source (NULL for a drag inside one client); the drag ended */
 void tldrag_started(struct wl_resource *source);
 void tldrag_ended(void);
-/* a window follows the running drag: it is a window, not files for LordOS, and let go where nothing takes it, it is
+/* a window follows the running drag: it is a window, not files for MurrayOS, and let go where nothing takes it, it is
  * dropped there (dnd_drop_performed and dnd_finished, not cancelled: the app would take the tab back) */
 int  tldrag_following(void);
 /* 1 if source belongs to a toplevel drag (set_selection with it is an error, already posted) */
@@ -67,7 +67,7 @@ int  wl__window_rect(int id, int r[4], int *maximized, int *fullscreen);
 int  wl__surface_geom(int id, int g[4], int *lw, int *lh);
 int  wl__surface_node(int id);                             /* the UI node that shows it (windows), 0 none */
 struct wl_client *wl__surface_client(int id);
-/* who a client is, as lord-server checked it: "app:<isolated LordOS app>", "program:<exe>", "flatpak:<id>";
+/* who a client is, as lord-server checked it: "app:<isolated MurrayOS app>", "program:<exe>", "flatpak:<id>";
  * "" for Xwayland, the login screen or anything it can't tell */
 const char *wl__client_owner(struct wl_client *c);
 int  wl__source_used(struct wl_resource *source);          /* wl_data_source: 0 unused, 1 selection, 2 drag */

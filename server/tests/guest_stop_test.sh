@@ -1,18 +1,18 @@
 #!/bin/sh
-# guest_stop_test.sh — `lordos-guest --stopping VERB` (tools/guest/lordos-guest.c), what systemd-shutdown's hook runs in a
+# guest_stop_test.sh — `murrayos-guest --stopping VERB` (tools/guest/murrayos-guest.c), what systemd-shutdown's hook runs in a
 # guest just before its last step (docs/VIRTUALIZATION.md "Graphics 3D", QEMU issue 4918): one AGK_STOPPING frame
 # (vmagent.h, kind 22, one byte: 1 power off, 2 restart) on the agent's port, then lord-vm's echo for at most 1.5 s. A
 # Python listener plays lord-vm on a Unix socket (--port takes one for tests): it records the frames and echoes, stays
 # silent, or sends another frame first. Also: no port ends at once, a verb that isn't one is refused. Run from server/
-# (tests/run_suites.sh does). Exit 77 when build/lordos-guest or python3 is missing, 1 on a failure.
+# (tests/run_suites.sh does). Exit 77 when build/murrayos-guest or python3 is missing, 1 on a failure.
 # Not tested here: the real virtio-serial port, systemd-shutdown running the hook, the hello's "stopping" (it looks for
 # the hook under /usr/lib/systemd/system-shutdown).
 cd "$(dirname "$0")/.." || exit 1
-[ -x build/lordos-guest ] && command -v python3 >/dev/null 2>&1 || { echo "needs build/lordos-guest and python3"; exit 77; }
+[ -x build/murrayos-guest ] && command -v python3 >/dev/null 2>&1 || { echo "needs build/murrayos-guest and python3"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lgs.XXXXXX") || exit 1
 L=''
 trap 'kill $L 2>/dev/null; rm -rf "$D"' EXIT
-G=$(pwd)/build/lordos-guest
+G=$(pwd)/build/murrayos-guest
 mkdir -p "$D/py"
 # listen.py SOCK OUT MODE: one connection; MODE echo (the frame back), silent, other (a hello frame, then the echo),
 # wrong (an echo of the other mode only). OUT gets "KIND <n> <payload hex>" per frame received

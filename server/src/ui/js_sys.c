@@ -8,9 +8,9 @@
  * 32 MB), creates folders, renames, copies and moves (in a thread, fsops.c), and sends to the freedesktop
  * Trash; real deletion is only possible inside the Trash. Writing is atomic (temporary + rename),
  * doesn't follow symbolic links in the final file and can NOT touch ~/.local/share/applications,
- * ~/.config/autostart, ~/.local/share/lordos/apps or ~/.config/lordos/settings.json: from JS it is
+ * ~/.config/autostart, ~/.local/share/murrayos/apps or ~/.config/murrayos/settings.json: from JS it is
  * not possible to create a .desktop (the only thing lord.apps.launch runs), nor to install apps without
- * lpk.c, nor to overwrite the settings. lord.settings only writes to ~/.config/lordos/settings.json;
+ * lpk.c, nor to overwrite the settings. lord.settings only writes to ~/.config/murrayos/settings.json;
  * lord.themes only accepts simple names. */
 #include "../bgsave.h"
 #include "../hw/display.h"
@@ -268,7 +268,7 @@ void js_sys_cpu_name(char *out, size_t size) {
     snprintf(out, size, "%s", cpu_name_kept);
 }
 
-/* This boot's time to the first frame, from lord-sessiond's /var/lib/lordos/boot-times.jsonl (root's,
+/* This boot's time to the first frame, from lord-sessiond's /var/lib/murrayos/boot-times.jsonl (root's,
  * one JSON object a line, matched by this boot's id; docs/SESSIONS.md, "Boot time"). Read until found,
  * then kept: it doesn't change during a boot. -1 if there's none (no lord-sessiond, an old one). */
 static double boot_secs = -1;
@@ -279,7 +279,7 @@ static void boot_time_load(void) {
     if (!id) return;
     id[strspn(id, "0123456789abcdef-")] = 0;
     struct stat st;
-    int fd = open("/var/lib/lordos/boot-times.jsonl", O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    int fd = open("/var/lib/murrayos/boot-times.jsonl", O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
     if (fd < 0 || fstat(fd, &st) || !S_ISREG(st.st_mode) || st.st_uid != 0 || (st.st_mode & 022) || st.st_size > 256 * 1024 || !id[0]) {
         if (fd >= 0) close(fd);
         free(id);
@@ -351,7 +351,7 @@ static JSValue f_sys_info(JSContext *c, JSValueConst this_val, int argc, JSValue
     boot_time_load();
     JS_SetPropertyStr(c, o, "bootSeconds", JS_NewFloat64(c, boot_secs));
     JS_SetPropertyStr(c, o, "bootShown", JS_NewString(c, boot_shown));
-    /* LordOS itself: package.json's version and channel ("beta"; empty for a stable release) and the build */
+    /* MurrayOS itself: package.json's version and channel ("beta"; empty for a stable release) and the build */
     JS_SetPropertyStr(c, o, "version", JS_NewString(c, LORD_VERSION));
     JS_SetPropertyStr(c, o, "channel", JS_NewString(c, LORD_CHANNEL));
     JS_SetPropertyStr(c, o, "build", JS_NewString(c, LORD_BUILD));
@@ -376,17 +376,17 @@ static JSValue f_sys_info(JSContext *c, JSValueConst this_val, int argc, JSValue
     /* live system (ISO): the installer shows up there */
     int live = access("/run/live/medium/live/filesystem.squashfs", F_OK) == 0;
     JS_SetPropertyStr(c, o, "live", JS_NewBool(c, live));
-    /* the live ISO's "Check this computer" boot entry (lordos.check=1): only a yes or no leaves here,
+    /* the live ISO's "Check this computer" boot entry (murrayos.check=1): only a yes or no leaves here,
      * and only on a live system. sdk/livestart.js opens System Information for it. */
     int check = 0;
     if (live) {
         char *cmd = read_small("/proc/cmdline", 4096, NULL);
-        check = cmd && sysreport_cmdline_has(cmd, "lordos.check=1");
+        check = cmd && sysreport_cmdline_has(cmd, "murrayos.check=1");
         free(cmd);
     }
     JS_SetPropertyStr(c, o, "liveCheck", JS_NewBool(c, check));
     /* the OVA's first boot: the installer's account screens, until the person has an account */
-    JS_SetPropertyStr(c, o, "firstAccount", JS_NewBool(c, access("/etc/lordos/first-account", F_OK) == 0));
+    JS_SetPropertyStr(c, o, "firstAccount", JS_NewBool(c, access("/etc/murrayos/first-account", F_OK) == 0));
     struct statvfs vs;                      /* system disk (/) */
     if (!statvfs("/", &vs)) {
         JS_SetPropertyStr(c, o, "diskTotal", JS_NewFloat64(c, (double)vs.f_blocks * vs.f_frsize));
@@ -415,7 +415,7 @@ static JSValue f_sys_cpu(JSContext *c, JSValueConst this_val, int argc, JSValueC
 /* ---- lord.settings ---- */
 
 static void settings_path(char *out, size_t size, const char *suffix) {
-    snprintf(out, size, "%s/.config/lordos/settings.json%s", home, suffix);
+    snprintf(out, size, "%s/.config/murrayos/settings.json%s", home, suffix);
 }
 
 static JSValue f_settings_load(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
@@ -443,7 +443,7 @@ static JSValue f_settings_save(JSContext *c, JSValueConst this_val, int argc, JS
     char dir[PATH_MAX + 64], tmp[PATH_MAX + 64], path[PATH_MAX + 64];
     snprintf(dir, sizeof dir, "%s/.config", home);
     mkdir(dir, 0700);
-    snprintf(dir, sizeof dir, "%s/.config/lordos", home);
+    snprintf(dir, sizeof dir, "%s/.config/murrayos", home);
     mkdir(dir, 0700);
     settings_path(tmp, sizeof tmp, ".tmp");
     settings_path(path, sizeof path, "");
@@ -542,14 +542,14 @@ static JSValue f_themes_use(JSContext *c, JSValueConst this_val, int argc, JSVal
         char root[PATH_MAX], bundle[PATH_MAX * 2];
         themes_root(root, sizeof root);
         snprintf(bundle, sizeof bundle, "%s/%s/theme.bundle.js", root, id);
-        /* not one of LordOS's: a community theme installed from a file (an official one always wins the id) */
+        /* not one of MurrayOS's: a community theme installed from a file (an official one always wins the id) */
         if (access(bundle, R_OK) && jst_bundle_path(id, bundle, sizeof bundle)) bundle[0] = 0;
         ok = bundle[0] && access(bundle, R_OK) == 0 && strlen(bundle) < sizeof ui.theme_request &&
              !theme_blocked(bundle);
         /* read and verified now, while this theme still runs (js.c js_theme_prepare): a bundle the verified-code check
          * refuses is answered here with false and the session goes on in this theme, untouched; the switch itself
          * (main.c switch_theme) runs exactly the bytes checked here. A community theme must be confirmed, not failed,
-         * and its code must still be what LordOS built (its install record's SHA-256). */
+         * and its code must still be what MurrayOS built (its install record's SHA-256). */
         /* a community theme: one more start in its crash count (cleared when the session ends normally, main.c); one
          * that ended COMMUNITY_CRASHES sessions in a row is marked failed here and refused just below */
         char cid[32];
@@ -601,7 +601,7 @@ static JSValue f_fonts_list(JSContext *c, JSValueConst this_val, int argc, JSVal
 }
 
 /* lord.fonts.useForTheme(family | null): a style pack's font (docs/THEMES-GUIDE.md), drawn where a node asks for
- * fontFamily: 'theme'. Only a family already installed on the system (the catalog of fonts.c: LordOS's own and the
+ * fontFamily: 'theme'. Only a family already installed on the system (the catalog of fonts.c: MurrayOS's own and the
  * system's font folders), by name; nothing is read from the theme's folder. True when it was found. */
 static JSValue f_fonts_theme(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val;
@@ -788,7 +788,7 @@ static JSValue f_locale_available(JSContext *c, JSValueConst this_val, int argc,
 
 /* lord.locale.formats("lt_LT") → { dfmt, tfmt, am, pm, decimal, group } from glibc's own data for the
  * region (LC_TIME, LC_NUMERIC), or null when that locale isn't generated. sdk/regionformat.js turns it
- * into a format.json: the clock, date order and separators of a region whose language LordOS has no
+ * into a format.json: the clock, date order and separators of a region whose language MurrayOS has no
  * format.json for (#45). Only reads the compiled locale; no file name is built from the argument. */
 static JSValue f_locale_formats(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
@@ -828,10 +828,10 @@ static int valid_id_dot(const char *s) {
     return 1;
 }
 
-/* Catalog folders: assets/locales (bundled) and ~/.local/share/lordos/locales
+/* Catalog folders: assets/locales (bundled) and ~/.local/share/murrayos/locales
  * (the user's language packs; they win if both exist). */
 static void locale_root(int user, char *out, size_t n) {
-    if (user) snprintf(out, n, "%s/.local/share/lordos/locales", home);
+    if (user) snprintf(out, n, "%s/.local/share/murrayos/locales", home);
     else snprintf(out, n, "%s/locales", assets);
 }
 
@@ -901,8 +901,8 @@ static JSValue f_locale_languages(JSContext *c, JSValueConst this_val, int argc,
     return arr;
 }
 
-/* lord.locale.installPack(language, { namespace: JSONtext }) → copies a LordOS language pack
- * to ~/.local/share/lordos/locales/<language>/ (doesn't need root). */
+/* lord.locale.installPack(language, { namespace: JSONtext }) → copies a MurrayOS language pack
+ * to ~/.local/share/murrayos/locales/<language>/ (doesn't need root). */
 static JSValue f_locale_install(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
     const char *lang = JS_ToCString(c, argv[0]);
@@ -912,8 +912,8 @@ static JSValue f_locale_install(JSContext *c, JSValueConst this_val, int argc, J
         char p[PATH_MAX + 64];
         snprintf(p, sizeof p, "%s/.local", home); mkdir(p, 0700);
         snprintf(p, sizeof p, "%s/.local/share", home); mkdir(p, 0700);
-        snprintf(p, sizeof p, "%s/.local/share/lordos", home); mkdir(p, 0700);
-        snprintf(p, sizeof p, "%s/.local/share/lordos/locales", home); mkdir(p, 0700);
+        snprintf(p, sizeof p, "%s/.local/share/murrayos", home); mkdir(p, 0700);
+        snprintf(p, sizeof p, "%s/.local/share/murrayos/locales", home); mkdir(p, 0700);
         snprintf(dir, sizeof dir, "%s/%s", p, lang);
         mkdir(dir, 0700);
         JSPropertyEnum *props;
@@ -1335,7 +1335,7 @@ static JSValue f_fs_write(JSContext *c, JSValueConst this_val, int argc, JSValue
         mode = st.st_mode & 07777;
     }
     char tmp[PATH_MAX + 64];
-    snprintf(tmp, sizeof tmp, "%s/.lordos-write-XXXXXX", dir);
+    snprintf(tmp, sizeof tmp, "%s/.murrayos-write-XXXXXX", dir);
     int fd = mkstemp(tmp);
     int ok = fd >= 0;
     if (ok) {
@@ -2065,7 +2065,7 @@ static JSValue f_wl_work_areas(JSContext *c, JSValueConst this_val, int argc, JS
     return JS_TRUE;
 }
 
-/* lord.wayland.x11SelfScale(on): Settings → Displays, X11 apps scale themselves (sharp) or LordOS
+/* lord.wayland.x11SelfScale(on): Settings → Displays, X11 apps scale themselves (sharp) or MurrayOS
  * enlarges them; from the next start of Xwayland (xwayland.h). */
 static JSValue f_wl_x11_self_scale(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val;
@@ -2389,13 +2389,13 @@ static JSValue f_apps_last_error(JSContext *c, JSValueConst this_val, int argc, 
     return JS_NewString(c, apps_last_error());
 }
 
-/* ---- lord.apps: native LordOS app packages (.lpk, lpk.c) ---- */
+/* ---- lord.apps: native MurrayOS app packages (.lpk, lpk.c) ---- */
 
 #define LPK_JS_MAX (16 * 1024 * 1024)
 
-/* A package id cannot overwrite LordOS's string namespaces (shell, files, terminal…). */
+/* A package id cannot overwrite MurrayOS's string namespaces (shell, files, terminal…). */
 static int lpk_reserved(const char *id) {
-    static const char *const fixed[] = { "shell", "apps", "common", "linux", "desktop", "lordos", "sdk", "store", NULL };
+    static const char *const fixed[] = { "shell", "apps", "common", "linux", "desktop", "murrayos", "sdk", "store", NULL };
     for (int i = 0; fixed[i]; i++) if (!strcmp(id, fixed[i])) return 1;
     /* (0.8.9.6.2) "theme-<id>" is a theme's own namespace (sdk/thememeta.js themeNamespace): no package supplies its
      * texts (lord.locale.catalog would otherwise fall back to a package's locales for a theme's option labels) */
@@ -2587,7 +2587,7 @@ static char *lpk_read(const char *id, const char *rel, size_t max, size_t *len) 
     return read_small(real, max, len);
 }
 
-/* lord.apps.loadPackage(id): evaluates its app.js (which leaves globalThis.__lordosApp) and returns
+/* lord.apps.loadPackage(id): evaluates its app.js (which leaves globalThis.__murrayosApp) and returns
  * that object { default, Icon }. Runs in the same context as the theme (see NATIVE-APPS.md). */
 static JSValue f_apps_load(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
@@ -2604,8 +2604,8 @@ static JSValue f_apps_load(JSContext *c, JSValueConst this_val, int argc, JSValu
     if (JS_IsException(r)) return r;
     JS_FreeValue(c, r);
     JSValue g = JS_GetGlobalObject(c);
-    JSValue app = JS_GetPropertyStr(c, g, "__lordosApp");
-    JSAtom a = JS_NewAtom(c, "__lordosApp");
+    JSValue app = JS_GetPropertyStr(c, g, "__murrayosApp");
+    JSAtom a = JS_NewAtom(c, "__murrayosApp");
     JS_DeleteProperty(c, g, a, 0);
     JS_FreeAtom(c, a);
     JS_FreeValue(c, g);
@@ -2749,11 +2749,11 @@ static JSValue text_or_null(JSContext *c, const char *path, size_t max) {
 static JSValue f_remote_status(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc; (void)argv;
     JSValue o = JS_NewObject(c);
-    JS_SetPropertyStr(c, o, "config", text_or_null(c, "/etc/lordos/remote/config", 4096));
-    JS_SetPropertyStr(c, o, "fingerprint", text_or_null(c, "/etc/lordos/remote/fingerprint", 256));
-    JS_SetPropertyStr(c, o, "status", text_or_null(c, "/run/lordos/status.json", 65536));
+    JS_SetPropertyStr(c, o, "config", text_or_null(c, "/etc/murrayos/remote/config", 4096));
+    JS_SetPropertyStr(c, o, "fingerprint", text_or_null(c, "/etc/murrayos/remote/fingerprint", 256));
+    JS_SetPropertyStr(c, o, "status", text_or_null(c, "/run/murrayos/status.json", 65536));
     struct stat st;
-    int installed = !stat("/run/lordos/status.json", &st) && st.st_uid == 0;
+    int installed = !stat("/run/murrayos/status.json", &st) && st.st_uid == 0;
     JS_SetPropertyStr(c, o, "installed", JS_NewBool(c, installed));
     return o;
 }
@@ -2841,7 +2841,7 @@ static JSValue f_ssh_status(JSContext *c, JSValueConst this_val, int argc, JSVal
     JS_SetPropertyStr(c, o, "installed", JS_NewBool(c, installed));
     JS_SetPropertyStr(c, o, "enabled", JS_NewBool(c, enabled));
     JS_SetPropertyStr(c, o, "running", JS_NewBool(c, installed && sshd_running()));
-    JS_SetPropertyStr(c, o, "allow", JS_NewString(c, lstat("/etc/ssh/sshd_config.d/11-lordos-allow.conf", &st) ? "all" : "admins"));
+    JS_SetPropertyStr(c, o, "allow", JS_NewString(c, lstat("/etc/ssh/sshd_config.d/11-murrayos-allow.conf", &st) ? "all" : "admins"));
     char fp[64] = "";
     char *pub = installed ? read_small("/etc/ssh/ssh_host_ed25519_key.pub", 1024, NULL) : NULL;
     if (pub && ssh_fingerprint(pub, fp, sizeof fp)) fp[0] = 0;
@@ -2905,14 +2905,14 @@ static JSValue f_users_list(JSContext *c, JSValueConst this_val, int argc, JSVal
         JS_SetPropertyStr(c, u, "admin", JS_NewBool(c, user_is_admin_pw(pw)));
         JS_SetPropertyStr(c, u, "self", JS_NewBool(c, pw->pw_uid == me));
         char p[160], color[16] = "";
-        snprintf(p, sizeof p, "/var/lib/lordos/users/%s.json", pw->pw_name);
+        snprintf(p, sizeof p, "/var/lib/murrayos/users/%s.json", pw->pw_name);
         size_t len;
         char *j = read_small(p, 512, &len);
         const char *cp = j ? strstr(j, "\"color\":\"#") : NULL;
         if (cp && strspn(cp + 10, "0123456789abcdefABCDEF") >= 6) snprintf(color, sizeof color, "%.7s", cp + 9);
         free(j);
         JS_SetPropertyStr(c, u, "color", JS_NewString(c, color));
-        snprintf(p, sizeof p, "/var/lib/lordos/users/%s.png", pw->pw_name);
+        snprintf(p, sizeof p, "/var/lib/murrayos/users/%s.png", pw->pw_name);
         struct stat st;
         JS_SetPropertyStr(c, u, "image", !lstat(p, &st) && S_ISREG(st.st_mode) ? JS_NewString(c, p) : JS_NULL);
         JS_SetPropertyUint32(c, arr, n++, u);
@@ -2921,13 +2921,13 @@ static JSValue f_users_list(JSContext *c, JSValueConst this_val, int argc, JSVal
     JS_SetPropertyStr(c, o, "users", arr);
     char au[40] = "";
     size_t len;
-    char *conf = read_small("/etc/lordos/session.conf", 4096, &len);
+    char *conf = read_small("/etc/murrayos/session.conf", 4096, &len);
     const char *a = conf ? strstr(conf, "AUTOLOGIN=") : NULL;
     if (a) { a += 10; size_t k = strspn(a, "abcdefghijklmnopqrstuvwxyz0123456789_-"); if (k < sizeof au) { memcpy(au, a, k); au[k] = 0; } }
     free(conf);
     JS_SetPropertyStr(c, o, "autologin", JS_NewString(c, au));
     /* Settings → Users & Login → Start in text mode (the boot-text action; docs/SESSIONS.md, "Text mode") */
-    JS_SetPropertyStr(c, o, "textMode", JS_NewBool(c, access("/etc/lordos/text-mode", F_OK) == 0));
+    JS_SetPropertyStr(c, o, "textMode", JS_NewBool(c, access("/etc/murrayos/text-mode", F_OK) == 0));
     return o;
 }
 
@@ -2944,7 +2944,7 @@ int js_sys_greeter(void) { return greeter_mode; }
 /* is the session managed by lord-sessiond (is there a login screen to go back to)? */
 static JSValue f_session_managed(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc; (void)argv;
-    return JS_NewBool(c, getenv("LORDOS_SESSIOND") != NULL);
+    return JS_NewBool(c, getenv("MURRAYOS_SESSIOND") != NULL);
 }
 
 /* The lock carries this session's idle state for the login screen (docs/SETTINGS.md): "dark" when the

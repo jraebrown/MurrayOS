@@ -7,7 +7,7 @@
  * fw.restricted.<what>, even when the permission was granted before. It also checks live
  * revocation (restricting a running app stops its camera and its microphone), the "restricted
  * meanwhile" paths (prompt answered or file picked after the restriction) and the built-in apps'
- * hook (firewall id "lordos", used by js_media.c).
+ * hook (firewall id "murrayos", used by js_media.c).
  *
  * Only the edges are stand-ins: the terminal's clipboard, PipeWire (maudio_*), lord-vault's FIDO
  * attach, the keyring, the keyboard and lord-media's spawn. open() is wrapped so /dev/video9 is
@@ -117,7 +117,7 @@ int media_spawn(int kind, const char *params, const int *fds, int nfds, pid_t *p
 int media_render_fd(void) { return -1; }
 const char *media_hwaccel(void) { return "none"; }
 int media_cameras(char *json, size_t n) { snprintf(json, n, "[{\"dev\":\"/dev/video9\"}]"); return 1; }
-/* LordOS Studio's camera (media/mstudio.c): a helper like media_spawn's, counted */
+/* MurrayOS Studio's camera (media/mstudio.c): a helper like media_spawn's, counted */
 static int studio_spawns;
 int mstudio_open(void *src, int w, int h, const char **code) {
     MediaSrc *s = src;
@@ -413,15 +413,15 @@ int main(void) {
     restrict_app("lpk:game", FW_R_NO_CAMERA);
     check(CALLS(BOP_CAMERA, "list") && !strcmp(got, "[]"), "camera: a restricted app sees no cameras");
     check(CALLS(BOP_CAMERA, "open /dev/video9 640 480") && denied_with("fw.restricted.camera"), "camera: no-camera refuses open with fw.restricted.camera");
-    /* LordOS Studio's camera is a camera like any other: the same restriction, before any helper starts */
+    /* MurrayOS Studio's camera is a camera like any other: the same restriction, before any helper starts */
     check(CALLS(BOP_CAMERA, "open studio 1280 720") && denied_with("fw.restricted.camera") && studio_spawns == 0,
-          "camera: no-camera refuses LordOS Studio's camera too");
+          "camera: no-camera refuses MurrayOS Studio's camera too");
     restrict_app("lpk:game", 0);
-    check(CALLS(BOP_CAMERA, "open studio 1280 720") && got_status == BST_OK && studio_spawns == 1, "camera: LordOS Studio's camera opens through lord-studio");
+    check(CALLS(BOP_CAMERA, "open studio 1280 720") && got_status == BST_OK && studio_spawns == 1, "camera: MurrayOS Studio's camera opens through lord-studio");
     {
         int st_sid = atoi(got), st_closed = srcs_closed;
         restrict_app("lpk:game", FW_R_NO_CAMERA);
-        check(srcs_closed == st_closed + 1 && !media_src_get(st_sid), "camera: restricting the app ends its LordOS Studio stream now");
+        check(srcs_closed == st_closed + 1 && !media_src_get(st_sid), "camera: restricting the app ends its MurrayOS Studio stream now");
         restrict_app("lpk:game", 0);
         app_event("");
     }
@@ -476,17 +476,17 @@ int main(void) {
     check(restrict_perm_pkg("game", PERM_CAMERA) == PERM_DENY, "restrict_perm_pkg: DENY when restricted, over an allow");
     restrict_app("lpk:game", 0);
 
-    /* ---- built-in apps: firewall id "lordos" (js_media.c) ---- */
-    check(!restrict_blocks("lordos", FW_R_NO_CAMERA), "lordos: not restricted by default");
-    restrict_app("lordos", FW_R_NO_CAMERA | FW_R_NO_MIC);
-    check(restrict_blocks("lordos", FW_R_NO_CAMERA) && restrict_blocks("lordos", FW_R_NO_MIC) && !restrict_blocks("lordos", FW_R_NO_SCREEN),
-          "lordos: js_media.c sees exactly the restrictions set");
-    check(local_added == (FW_R_NO_CAMERA | FW_R_NO_MIC), "lordos: the live hook gets what was just added (stops camera and recordings)");
+    /* ---- built-in apps: firewall id "murrayos" (js_media.c) ---- */
+    check(!restrict_blocks("murrayos", FW_R_NO_CAMERA), "murrayos: not restricted by default");
+    restrict_app("murrayos", FW_R_NO_CAMERA | FW_R_NO_MIC);
+    check(restrict_blocks("murrayos", FW_R_NO_CAMERA) && restrict_blocks("murrayos", FW_R_NO_MIC) && !restrict_blocks("murrayos", FW_R_NO_SCREEN),
+          "murrayos: js_media.c sees exactly the restrictions set");
+    check(local_added == (FW_R_NO_CAMERA | FW_R_NO_MIC), "murrayos: the live hook gets what was just added (stops camera and recordings)");
     local_added = 0;
-    restrict_app("lordos", FW_R_NO_CAMERA | FW_R_NO_MIC | FW_R_NO_SCREEN);
-    check(local_added == FW_R_NO_SCREEN, "lordos: only the new restriction is passed on");
-    restrict_app("lordos", 0);
-    check(!restrict_blocks_pkg("lordos", FW_R_NO_CAMERA), "a package named \"lordos\" is lpk:lordos, not the built-in apps");
+    restrict_app("murrayos", FW_R_NO_CAMERA | FW_R_NO_MIC | FW_R_NO_SCREEN);
+    check(local_added == FW_R_NO_SCREEN, "murrayos: only the new restriction is passed on");
+    restrict_app("murrayos", 0);
+    check(!restrict_blocks_pkg("murrayos", FW_R_NO_CAMERA), "a package named \"murrayos\" is lpk:murrayos, not the built-in apps");
     restrict_set_store(NULL);
     check(!restrict_blocks("lpk:game", FW_R_NO_CAMERA), "no store: no restrictions (and no crash)");
 

@@ -4,7 +4,7 @@
 // for its sub stream where the address says how (lowQuality). The address is kept without credentials in the
 // widget's opts ({ url, user, name }); the password goes to the keyring (Passwords).
 import { useEffect, useState } from 'react';
-import { View, Text, MediaView, addListener } from '@lordos/runtime';
+import { View, Text, MediaView, addListener } from '@murrayos/runtime';
 import { Layer } from './layers.js';
 import { createStore, useStore } from './store.js';
 import { useTheme } from './theme.js';

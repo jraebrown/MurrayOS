@@ -259,7 +259,7 @@ anyway in Chrome).
 - **video/game dominates the damage** (a surface with that type covers most of the changed tiles): don't schedule
   lossless tiles over it (they are replaced at once and only cost PNG work), favour frame rate (keep fps, let QP rise),
   follow the app's cadence (2.4);
-- **none/photo or LordOS UI only** (text, terminals, documents): favour sharpness: lower CRF/QP for x264
+- **none/photo or MurrayOS UI only** (text, terminals, documents): favour sharpness: lower CRF/QP for x264
   (`crf` can be changed between frames: the FFmpeg wrapper reconfigures x264 when it changes), allow the rate to drop
   when bandwidth is short rather than blur, and keep the lossless refresh (which is what really makes text exact);
 - apps rarely set it (mpv and games do; browsers mostly don't): treat it as a hint and fall back to the measured damage
@@ -378,7 +378,7 @@ door, not at the encoder.
 ### 3.3 4:4:4 or a lossless text mode
 
 H.264 High 4:4:4 Predictive is not reliably decodable in browsers' WebRTC stacks (Firefox and Safari no; Chrome's
-support isn't a given), so a 4:4:4 *video* path would split browsers. LordOS already has the better answer: the
+support isn't a given), so a 4:4:4 *video* path would split browsers. MurrayOS already has the better answer: the
 lossless PNG refresh over the still areas. Improve it rather than add 4:4:4:
 
 - send RGB not RGBA over `remote.sock` (25 % fewer bytes) or let lord-server hand only the damaged tiles' PNG once to
@@ -406,8 +406,8 @@ Today: loss from receiver reports, REMB as a ceiling when it falls. Missing:
 
 ## 4. The client side
 
-The only client of 5673 is the browser page (`server/src/remote/client.html`, embedded in the binary). LordOS's
-Remote Desk app is an RDP/VNC client and doesn't speak 5673; another LordOS machine views 5673 through Chromium or
+The only client of 5673 is the browser page (`server/src/remote/client.html`, embedded in the binary). MurrayOS's
+Remote Desk app is an RDP/VNC client and doesn't speak 5673; another MurrayOS machine views 5673 through Chromium or
 Firefox like any computer.
 
 - **Decode path.** `RTCPeerConnection` → `<video autoplay playsinline muted>` (`client.html:49`, `359-371`); H.264

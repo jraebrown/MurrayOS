@@ -20,7 +20,7 @@ cleanup() { [ -n "$V" ] && kill "$V" 2>/dev/null; [ -n "$P" ] && { kill "$P" 2>/
 trap cleanup EXIT
 chmod 700 "$D"
 L="$D/home/Machines"
-mkdir -p "$L" "$D/home/.config/lordos"
+mkdir -p "$L" "$D/home/.config/murrayos"
 # one machine.json (schema 1: lord-server reads it forward); $1 folder, $2 id, $3 name, $4 uefi|bios
 machine() {
     mkdir -p "$L/$1.lordvm"
@@ -38,15 +38,15 @@ while [ $i -lt "$N" ]; do
     i=$((i + 1))
 done
 { printf 'globalThis.VMLIST_N = %d;\n' "$N"; cat tests/vm_list_scene.js; } >"$D/theme.js"
-printf '{"schema": 9, "desktopChosen": true, "language": "en"}\n' >"$D/home/.config/lordos/settings.json"
-env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+printf '{"schema": 9, "desktopChosen": true, "language": "en"}\n' >"$D/home/.config/murrayos/settings.json"
+env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=C.UTF-8 \
     ./build/lord-server --headless 640x480 --theme "$D/theme.js" --timeout 60 >"$D/out.log" 2>&1 &
 P=$!
-LOG="$D/home/.cache/lordos/shell.log"
+LOG="$D/home/.cache/murrayos/shell.log"
 seen() { grep -aqs "VMLIST $1" "$LOG" "$D/out.log"; }
 for k in $(seq 1 600); do seen READY && break; seen done && break; sleep 0.1; done
-seen READY || { echo "FAIL: the scene did not start"; tail -20 "$D/out.log" "$D/home/.cache/lordos/compositor.log" 2>/dev/null; exit 1; }
+seen READY || { echo "FAIL: the scene did not start"; tail -20 "$D/out.log" "$D/home/.cache/murrayos/compositor.log" 2>/dev/null; exit 1; }
 sed -i 's/"name":"Machine 3"/"name":"Renamed"/' "$L/M3.lordvm/machine.json"
 mkdir -p "$L/.new.tmp" && machine New "c0000000-3b4d-4e5f-8a6b-7c8d9e0f1a2b" "New one" bios 99
 for k in $(seq 1 300); do seen START && break; seen done && break; sleep 0.1; done
@@ -68,7 +68,7 @@ grep -aqs 'VMLIST FAIL' "$LOG" "$D/out.log" && R=1
 # slow-call line it may log one "call vm.list", allowed with its own margin (COLD_MS) only when the scene's cold read
 # itself was that slow. Every other list (cached, or the re-read after a change) must never log one.
 COLD_MS=${VMLIST_COLD_MS:-150}
-grep -aho 'stall: [0-9.]* ms call vm\.list.*' "$D/home/.cache/lordos/compositor.log" "$D/out.log" 2>/dev/null | sort -u >"$D/stalls"
+grep -aho 'stall: [0-9.]* ms call vm\.list.*' "$D/home/.cache/murrayos/compositor.log" "$D/out.log" 2>/dev/null | sort -u >"$D/stalls"
 COLD=$(grep -aho 'VMLIST cold [0-9.]* ms' "$LOG" "$D/out.log" 2>/dev/null | head -1 | sed 's/VMLIST cold \([0-9.]*\) ms/\1/')
 NS=$(wc -l <"$D/stalls")
 if [ "$NS" -gt 0 ]; then

@@ -62,7 +62,7 @@ int vmlog_qemu_3d_abort(const char *line, size_t n);
 
 /* How a run that ended in that abort (SIGABRT after vmlog_qemu_3d_abort's line) is recorded. The abort itself says
  * nothing of why the guest reset its graphics; what lord-vm knew just before does:
- *   asked      LordOS asked the guest to shut down (Shut Down, closing the window, the computer's own stop)
+ *   asked      MurrayOS asked the guest to shut down (Shut Down, closing the window, the computer's own stop)
  *   notice     the guest's tools said, from the guest's last shutdown step, it powers off (1, AG_STOP_POWEROFF) or
  *              restarts (2, AG_STOP_REBOOT); 0 nothing said (no tools, older tools, not shutting down)
  *   announces  tools that would have said so were connected in this run (their hello said "stopping")

@@ -1,4 +1,4 @@
-/* install.c — LordOS installer to disk (privileged helper actions, admin.c).
+/* install.c — MurrayOS installer to disk (privileged helper actions, admin.c).
  *
  * It only works on the live ISO (/run/live/medium exists); on an installed system every
  * action answers ERR. Actions:
@@ -14,15 +14,15 @@
  *                           BIOS boot (1 MiB, x86-64 only), ESP (512 MiB, FAT32) and ext4 root; copies
  *                           the live system (unsquashfs), configures it and installs grub: UEFI and BIOS
  *                           on x86-64, UEFI only on arm64. Mode "free": see freepart.c: one new ext4
- *                           partition in free space of a GPT disk, grub in EFI/LordOS on its ESP.
+ *                           partition in free space of a GPT disk, grub in EFI/MurrayOS on its ESP.
  *                           Mode "manual": see manualpart.c: the partitions the person chose on a
  *                           GPT disk (delete, create, which is /, /home, swap and the ESP).
  *                           Progress: "LOG progress <phase> <done> <total>", phases partition,
  *                           copy, configure, bootloader.
  *   install-account <json>  the OVA image's first boot: same plan without disk, mode and swap. It only
- *                           works while /etc/lordos/first-account exists (tools/iso/build-ova.sh), and
+ *                           works while /etc/murrayos/first-account exists (tools/iso/build-ova.sh), and
  *                           does the install-run steps that make the person's account on the running
- *                           system; the setup account goes at the next boot (lordos-live-prep)
+ *                           system; the setup account goes at the next boot (murrayos-live-prep)
  *   install-reboot          reboots (only on the live system or after install-account, to finish the wizard)
  *
  * The unattended install (lord-autoinstall, autoinstall.c, docs/UNATTENDED.md) calls install-run's own code with
@@ -73,11 +73,11 @@
 
 #define LIVE_MEDIUM "/run/live/medium"
 #define SQUASHFS    LIVE_MEDIUM "/live/filesystem.squashfs"
-#define TARGET      "/run/lordos-install/target"
+#define TARGET      "/run/murrayos-install/target"
 #define MIN_DISK    FSP_MIN_BYTES              /* 8 GiB */
-/* The OVA's first boot: pending, then done (lordos-live-prep removes the setup account and this file) */
-#define FIRST_ACCOUNT       "/etc/lordos/first-account"
-#define FIRST_ACCOUNT_DONE  "/etc/lordos/first-account.done"
+/* The OVA's first boot: pending, then done (murrayos-live-prep removes the setup account and this file) */
+#define FIRST_ACCOUNT       "/etc/murrayos/first-account"
+#define FIRST_ACCOUNT_DONE  "/etc/murrayos/first-account.done"
 
 /* What the architecture decides. x86-64: a BIOS boot partition and grub for both firmwares; arm64 is
  * UEFI only. The root partition's GPT type is the architecture's own (Linux root, x86-64 or ARM64). */
@@ -130,7 +130,7 @@ static void json_str(FILE *f, const char *s) {
 
 static int write_file(const char *path, const char *text, mode_t mode) {
     char tmp[PATH_MAX];
-    snprintf(tmp, sizeof tmp, "%s.lordos-tmp", path);
+    snprintf(tmp, sizeof tmp, "%s.murrayos-tmp", path);
     int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, mode);
     if (fd < 0) return -1;
     size_t n = strlen(text), off = 0;
@@ -367,7 +367,7 @@ int install_hash_ok(const char *h) {
     for (const char *p = h; *p; p++) if (!isalnum((unsigned char)*p) && !strchr("./$", *p)) return 0;
     struct crypt_data cd;
     memset(&cd, 0, sizeof cd);
-    const char *out = crypt_r("lordos-hash-check", h, &cd);
+    const char *out = crypt_r("murrayos-hash-check", h, &cd);
     int ok = out && out[0] == '$' && !strncmp(out, h, 3);
     explicit_bzero(&cd, sizeof cd);
     return ok;
@@ -528,7 +528,7 @@ static const char *validate_person(Plan *pl) {
     if (!re_user(pl->user)) return "install.badUser";
     for (int i = 0; reserved[i]; i++) if (!strcmp(pl->user, reserved[i])) return "install.userReserved";
     struct passwd *pw = getpwnam(pl->user);
-    if (pw && (strcmp(pl->user, "lordos") || is_first_account())) return "install.userTaken";
+    if (pw && (strcmp(pl->user, "murrayos") || is_first_account())) return "install.userTaken";
     for (const unsigned char *p = (const unsigned char *)pl->fullname; *p; p++) if (*p < 0x20 || *p == ':' || *p == ',' || *p == 0x7f) return "install.badFullName";
     if (!pl->password[0] && !pl->password_hash[0]) return "install.noPassword";
     if (pl->password_hash[0] && (pl->password[0] || !install_hash_ok(pl->password_hash))) return "install.badPasswordHash";
@@ -733,7 +733,7 @@ static int undo_boot_folder;
 static MppResult mres;
 
 static void free_abort(void) {
-    if (undo_boot_folder) {                     /* EFI/LordOS didn't exist before (freespace.c): it's all ours */
+    if (undo_boot_folder) {                     /* EFI/MurrayOS didn't exist before (freespace.c): it's all ours */
         const char *const a[] = { "/usr/bin/rm", "-rf", "--", TARGET "/boot/efi/EFI/" FP_BOOT_FOLDER, NULL };
         run(a);
         undo_boot_folder = 0;
@@ -785,11 +785,11 @@ static const char *setup_person(Plan *pl, int *step, int steps) {
     explicit_bzero(pl->password, sizeof pl->password);
     mkdir(TARGET "/var/lib/systemd/linger", 0755);
     { char p[PATH_MAX]; snprintf(p, sizeof p, TARGET "/var/lib/systemd/linger/%s", pl->user); write_file(p, "", 0644); }
-    mkdir(TARGET "/etc/lordos", 0755);
+    mkdir(TARGET "/etc/murrayos", 0755);
     /* lord-sessiond (docs/SESSIONS.md): the user logs in through the login screen; autologin
      * is turned on in Settings → Users (AUTOLOGIN=). USER= is for the pre-M8
-     * lordos-session. */
-    writef(TARGET "/etc/lordos/session.conf", 0644, "# Written by the LordOS installer. See docs/SESSIONS.md\n"
+     * murrayos-session. */
+    writef(TARGET "/etc/murrayos/session.conf", 0644, "# Written by the MurrayOS installer. See docs/SESSIONS.md\n"
            "# AUTOLOGIN=user logs in automatically at boot; empty: login screen\nAUTOLOGIN=%s\nUSER=%s\n", pl->autologin ? pl->user : "", pl->user);
     progress("configure", ++*step, steps);
 
@@ -807,7 +807,7 @@ static const char *setup_person(Plan *pl, int *step, int steps) {
     writef(TARGET "/etc/default/keyboard", 0644, "XKBMODEL=\"pc105\"\nXKBLAYOUT=\"%s\"\nXKBVARIANT=\"%s\"\nXKBOPTIONS=\"\"\nBACKSPACE=\"guess\"\n", pl->kblayout, pl->kbvariant);
     progress("configure", ++*step, steps);
 
-    /* the user's LordOS settings: chosen language and keyboard */
+    /* the user's MurrayOS settings: chosen language and keyboard */
     uid_t uid; gid_t gid;
     if (target_ids(pl->user, &uid, &gid)) return "install.userMissing";
     /* the kept folder belonged to another uid (an earlier system): only that owner's files become
@@ -825,10 +825,10 @@ static const char *setup_person(Plan *pl, int *step, int steps) {
       snprintf(p, sizeof p, TARGET "/home/%s/.config", pl->user); mkdir(p, 0755);
       int may = lstat(p, &cst) == 0 && S_ISDIR(cst.st_mode);
       if (may && lchown(p, uid, gid)) admin_log("install.chownWarning", NULL);
-      snprintf(p, sizeof p, TARGET "/home/%s/.config/lordos", pl->user);
+      snprintf(p, sizeof p, TARGET "/home/%s/.config/murrayos", pl->user);
       if (may) { mkdir(p, 0755); may = lstat(p, &cst) == 0 && S_ISDIR(cst.st_mode); }
       if (may && lchown(p, uid, gid)) admin_log("install.chownWarning", NULL);
-      snprintf(p, sizeof p, TARGET "/home/%s/.config/lordos/settings.json", pl->user);
+      snprintf(p, sizeof p, TARGET "/home/%s/.config/murrayos/settings.json", pl->user);
       if (may && (!had_home || access(p, F_OK))) {
           writef(p, 0644, "{\n  \"language\": \"%s\",\n  \"keyboards\": [{ \"layout\": \"%s\", \"variant\": \"%s\" }],\n  \"keyboardIndex\": 0\n}\n", pl->lang, pl->kblayout, pl->kbvariant);
           if (lchown(p, uid, gid)) admin_log("install.chownWarning", NULL);
@@ -863,7 +863,7 @@ void install_act_run(const AdminReq *r, const char *arg, size_t len) {
     if (disk_busy(pl.disk)) { admin_err("install.diskBusy", "disk", pl.disk, NULL); explicit_bzero(&pl, sizeof pl); return; }
 
     const int beside = fsp_mode(pl.mode) == 1, manual = fsp_mode(pl.mode) == 2;
-    /* both share a disk with other systems: grub in EFI/LordOS with its own firmware entry */
+    /* both share a disk with other systems: grub in EFI/MurrayOS with its own firmware entry */
     const int shared = beside || manual;
     char dev[48], esp[48], root[48];
     snprintf(dev, sizeof dev, "/dev/%s", pl.disk);
@@ -897,11 +897,11 @@ void install_act_run(const AdminReq *r, const char *arg, size_t len) {
 #if INSTALL_BIOS
     { const char *const a[] = { "/usr/sbin/sgdisk", "-n", "1:0:+1M", "-t", "1:ef02", "-c", "1:biosboot",
                                 "-n", "2:0:+512M", "-t", "2:ef00", "-c", "2:EFI",
-                                "-n", "3:0:0", "-t", "3:8304", "-c", "3:LordOS", dev, NULL };
+                                "-n", "3:0:0", "-t", "3:8304", "-c", "3:MurrayOS", dev, NULL };
       if (run(a)) FAIL("install.partitionFailed"); }
 #else
     { const char *const a[] = { "/usr/sbin/sgdisk", "-n", "1:0:+512M", "-t", "1:ef00", "-c", "1:EFI",
-                                "-n", "2:0:0", "-t", "2:8305", "-c", "2:LordOS", dev, NULL };
+                                "-n", "2:0:0", "-t", "2:8305", "-c", "2:MurrayOS", dev, NULL };
       if (run(a)) FAIL("install.partitionFailed"); }
 #endif
     progress("partition", 1, 4);
@@ -910,10 +910,10 @@ void install_act_run(const AdminReq *r, const char *arg, size_t len) {
     if (access(esp, F_OK) || access(root, F_OK)) FAIL("install.noPartitions");
     { const char *const a[] = { "/usr/sbin/mkfs.vfat", "-F", "32", "-n", "EFI", esp, NULL }; if (run(a)) FAIL("install.formatEfiFailed"); }
     progress("partition", 2, 4);
-    { const char *const a[] = { "/usr/sbin/mkfs.ext4", "-F", "-q", "-L", "LordOS", root, NULL }; if (run(a)) FAIL("install.formatRootFailed"); }
+    { const char *const a[] = { "/usr/sbin/mkfs.ext4", "-F", "-q", "-L", "MurrayOS", root, NULL }; if (run(a)) FAIL("install.formatRootFailed"); }
     progress("partition", 3, 4);
     }
-    mkdir("/run/lordos-install", 0700);
+    mkdir("/run/murrayos-install", 0700);
     mkdir(TARGET, 0755);
     umount_target();
     if (mount(root, TARGET, "ext4", 0, NULL)) FAIL("install.mountFailed", "path", root, "errno", lerr_errno(errno));
@@ -948,22 +948,22 @@ void install_act_run(const AdminReq *r, const char *arg, size_t len) {
         snprintf(swapline, sizeof swapline, "UUID=%s none swap sw 0 0\n", su);
     }
     /* a shared ESP is never checked or repaired at boot, and its absence doesn't stop this system;
-     * one LordOS formatted is its own, as in an erase install */
+     * one MurrayOS formatted is its own, as in an erase install */
     const int esp_shared = beside || (manual && !mres.esp_formatted);
     if (writef(TARGET "/etc/fstab", 0644,
-               esp_shared ? "# /etc/fstab — generated by the LordOS installer\n"
+               esp_shared ? "# /etc/fstab — generated by the MurrayOS installer\n"
                             "UUID=%s / ext4 errors=remount-ro 0 1\nUUID=%s /boot/efi vfat umask=0077,nofail 0 0\n%s%s"
-                          : "# /etc/fstab — generated by the LordOS installer\n"
+                          : "# /etc/fstab — generated by the MurrayOS installer\n"
                             "UUID=%s / ext4 errors=remount-ro 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n%s%s", ru, eu, homeline, swapline))
         FAIL("sys.writeFailed", "path", "/etc/fstab");
     progress("configure", ++step, steps);
 
     /* drop the live-only bits: live-boot, the test user and its passwordless sudo */
-    unlink(TARGET "/etc/sudoers.d/lordos-live");
-    unlink(TARGET "/var/lib/systemd/linger/lordos");
-    unlink(TARGET "/etc/sysctl.d/50-lordos-ping.conf.dpkg-old");
+    unlink(TARGET "/etc/sudoers.d/murrayos-live");
+    unlink(TARGET "/var/lib/systemd/linger/murrayos");
+    unlink(TARGET "/etc/sysctl.d/50-murrayos-ping.conf.dpkg-old");
     { const char *const a[] = { "/usr/bin/dpkg", "--purge", "live-boot", "live-boot-initramfs-tools", NULL }; in_target(a); }
-    { const char *const a[] = { "/usr/sbin/userdel", "-r", "lordos", NULL }; in_target(a); }
+    { const char *const a[] = { "/usr/sbin/userdel", "-r", "murrayos", NULL }; in_target(a); }
     /* a tablet (chassis 30 or 32, read from this machine: the live system runs on it): a tap on the power
      * button sleeps and a 5 s hold shuts down (issue #131, src/hw/tabletpower.h); Settings shows and
      * changes it. Migration 008 does the same for systems installed before, and is already recorded as
@@ -994,19 +994,19 @@ void install_act_run(const AdminReq *r, const char *arg, size_t len) {
     { const char *const a[] = { "/usr/bin/systemd-machine-id-setup", NULL }; in_target(a); }
     /* the boot menu theme and the boot splash (docs/ISO.md, "Boot splash and boot menu"): the theme
      * and Plymouth come in the copied system; without them, the plain menu and text boot as before */
-    int splash = access(TARGET "/usr/bin/plymouth", X_OK) == 0 && access(TARGET "/usr/share/plymouth/themes/lordos/lordos.plymouth", R_OK) == 0;
-    int theme = access(TARGET "/usr/share/grub/themes/lordos/theme.txt", R_OK) == 0;
+    int splash = access(TARGET "/usr/bin/plymouth", X_OK) == 0 && access(TARGET "/usr/share/plymouth/themes/murrayos/murrayos.plymouth", R_OK) == 0;
+    int theme = access(TARGET "/usr/share/grub/themes/murrayos/theme.txt", R_OK) == 0;
     /* beside another system: a menu with time to choose, and that system in it when os-prober came
      * in the image */
     int prober = shared && access(TARGET "/usr/bin/os-prober", X_OK) == 0;
     writef(TARGET "/etc/default/grub", 0644,
-           "# generated by the LordOS installer\nGRUB_DEFAULT=0\nGRUB_TIMEOUT=%d\nGRUB_DISTRIBUTOR=LordOS\n"
+           "# generated by the MurrayOS installer\nGRUB_DEFAULT=0\nGRUB_TIMEOUT=%d\nGRUB_DISTRIBUTOR=MurrayOS\n"
            "GRUB_CMDLINE_LINUX_DEFAULT=\"quiet %sloglevel=3\"\nGRUB_CMDLINE_LINUX=\"\"\nGRUB_DISABLE_OS_PROBER=%s\n"
            "GRUB_GFXMODE=auto\nGRUB_GFXPAYLOAD_LINUX=keep\n%s",
            shared ? 5 : 2,
            splash ? "splash vt.global_cursor_default=0 " : "",
            prober ? "false" : "true",
-           theme ? "GRUB_TERMINAL_OUTPUT=gfxterm\nGRUB_THEME=/usr/share/grub/themes/lordos/theme.txt\n" : "");
+           theme ? "GRUB_TERMINAL_OUTPUT=gfxterm\nGRUB_THEME=/usr/share/grub/themes/murrayos/theme.txt\n" : "");
     progress("configure", ++step, steps);
     { const char *const a[] = { "/usr/sbin/update-initramfs", "-u", "-k", "all", NULL }; if (in_target(a)) FAIL("install.initramfsFailed"); }
     progress("configure", ++step, steps);
@@ -1019,11 +1019,11 @@ void install_act_run(const AdminReq *r, const char *arg, size_t len) {
     int boot_step = 0;
     progress("bootloader", 0, boot_steps);
     if (shared) {
-        /* mode manual may reuse a folder an earlier LordOS left: then it isn't ours to remove */
+        /* mode manual may reuse a folder an earlier MurrayOS left: then it isn't ours to remove */
         undo_boot_folder = beside || mres.esp_formatted || access(TARGET "/boot/efi/EFI/" FP_BOOT_FOLDER, F_OK) != 0;
         const char *const a[] = { "/usr/sbin/grub-install", GRUB_EFI_TARGET, "--efi-directory=/boot/efi", "--bootloader-id=" FP_BOOT_FOLDER, "--no-nvram", NULL };
         if (in_target(a) || access(TARGET "/boot/efi/EFI/" FP_BOOT_FOLDER "/" GRUB_EFI_FILE, R_OK)) FAIL("install.grubEfiFailed");
-        /* an EFI partition LordOS formatted holds nobody else's loader: the removable path too, so it
+        /* an EFI partition MurrayOS formatted holds nobody else's loader: the removable path too, so it
          * boots on firmware that forgets its entries */
         if (manual && mres.esp_formatted) {
             const char *const b[] = { "/usr/sbin/grub-install", GRUB_EFI_TARGET, "--efi-directory=/boot/efi", "--removable", "--no-nvram", NULL };
@@ -1049,7 +1049,7 @@ void install_act_run(const AdminReq *r, const char *arg, size_t len) {
          * entry: the others stay, this one goes first in the boot order */
         char pn[16];
         snprintf(pn, sizeof pn, "%u", manual ? mres.esp_num : undo.esp_num);
-        const char *const a[] = { "/usr/bin/efibootmgr", "-q", "-c", "-d", dev, "-p", pn, "-L", "LordOS",
+        const char *const a[] = { "/usr/bin/efibootmgr", "-q", "-c", "-d", dev, "-p", pn, "-L", "MurrayOS",
                                   "-l", "\\EFI\\" FP_BOOT_FOLDER "\\" GRUB_EFI_FILE, NULL };
         if (run(a)) FAIL("install.free.bootEntryFailed");
         progress("bootloader", ++boot_step, boot_steps);
@@ -1064,9 +1064,9 @@ void install_act_run(const AdminReq *r, const char *arg, size_t len) {
 
 /* The OVA's first boot. No disk and no copy: the system is already there, and the person's account is
  * made in it with install-run's own steps. TARGET is the running system (a private bind mount, so
- * nothing else needs mounting: these steps only touch /etc and /home). lordos, the setup account the
+ * nothing else needs mounting: these steps only touch /etc and /home). murrayos, the setup account the
  * session runs as, can't be removed from inside it: it loses what lets it log in here and
- * lordos-live-prep removes it on the next boot. */
+ * murrayos-live-prep removes it on the next boot. */
 void install_act_account(const AdminReq *r, const char *arg, size_t len) {
     (void)r; (void)len;
     Plan pl;
@@ -1075,7 +1075,7 @@ void install_act_account(const AdminReq *r, const char *arg, size_t len) {
     const char *why = validate_person(&pl);
     if (why) { explicit_bzero(&pl, sizeof pl); admin_err(why, NULL); return; }
     admin_log("install.creatingAccount", "user", pl.user, NULL);
-    mkdir("/run/lordos-install", 0700);
+    mkdir("/run/murrayos-install", 0700);
     mkdir(TARGET, 0755);
     umount_target();
     if (mount("/", TARGET, NULL, MS_BIND, NULL) || mount(NULL, TARGET, NULL, MS_PRIVATE, NULL))
@@ -1090,7 +1090,7 @@ void install_act_account(const AdminReq *r, const char *arg, size_t len) {
         FAIL(why);
     }
     /* last, and in this order: until the first file is written the setup still logs in */
-    unlink("/var/lib/systemd/linger/lordos");
+    unlink("/var/lib/systemd/linger/murrayos");
     if (write_file(FIRST_ACCOUNT_DONE, "", 0644) || unlink(FIRST_ACCOUNT)) FAIL("sys.writeFailed", "path", FIRST_ACCOUNT);
     umount_target();
     explicit_bzero(&pl, sizeof pl);
@@ -1109,7 +1109,7 @@ void install_act_reboot(const AdminReq *r, const char *arg, size_t len) {
         setsid();
         if (fork() != 0) _exit(0);
         signal(SIGHUP, SIG_IGN);            /* SIGTERM stays default: if systemd sends it, shutdown is already underway */
-        prctl(PR_SET_NAME, "lordos-reboot");
+        prctl(PR_SET_NAME, "murrayos-reboot");
         int null = open("/dev/null", O_RDWR);
         if (null >= 0) { dup2(null, 0); dup2(null, 1); dup2(null, 2); }
         syscall(SYS_close_range, 3, ~0u, 0);

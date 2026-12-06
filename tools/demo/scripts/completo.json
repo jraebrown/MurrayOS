@@ -1,17 +1,17 @@
 [
  {
-  "chapter": "LordOS",
+  "chapter": "MurrayOS",
   "chapter_es": "Instalación y recorrido completo · versión 0.7",
-  "en": "This is LordOS, a desktop environment built from scratch: its own display server in C, its own React engine, and its own apps, on top of Debian. Let's install it.",
-  "es": "Esto es LordOS, un escritorio hecho desde cero: servidor gráfico propio en C, motor de React propio y apps propias, sobre Debian. Vamos a instalarlo.",
+  "en": "This is MurrayOS, a desktop environment built from scratch: its own display server in C, its own React engine, and its own apps, on top of Debian. Let's install it.",
+  "es": "Esto es MurrayOS, un escritorio hecho desde cero: servidor gráfico propio en C, motor de React propio y apps propias, sobre Debian. Vamos a instalarlo.",
   "actions": [],
   "min": 4
  },
  {
   "chapter": "Arranque",
   "chapter_es": "Desde el ISO, como un pendrive",
-  "en": "We boot a new virtual machine from the LordOS ISO, exactly as you would from a USB stick. In about fifteen seconds you are in a live LordOS desktop, and the installer opens on its own.",
-  "es": "Arrancamos una máquina virtual nueva desde el ISO de LordOS, igual que desde un pendrive. En unos quince segundos estás en LordOS en vivo, y el instalador se abre solo.",
+  "en": "We boot a new virtual machine from the MurrayOS ISO, exactly as you would from a USB stick. In about fifteen seconds you are in a live MurrayOS desktop, and the installer opens on its own.",
+  "es": "Arrancamos una máquina virtual nueva desde el ISO de MurrayOS, igual que desde un pendrive. En unos quince segundos estás en MurrayOS en vivo, y el instalador se abre solo.",
   "actions": [
    [
     "host",
@@ -75,8 +75,8 @@
   "min": 6
  },
  {
-  "en": "Then the keyboard layout. LordOS supports every layout, plus Japanese, Chinese and Korean input methods.",
-  "es": "Después, la distribución del teclado. LordOS trae todas, más métodos de entrada para japonés, chino y coreano.",
+  "en": "Then the keyboard layout. MurrayOS supports every layout, plus Japanese, Chinese and Korean input methods.",
+  "es": "Después, la distribución del teclado. MurrayOS trae todas, más métodos de entrada para japonés, chino y coreano.",
   "actions": [
    [
     "click",
@@ -175,7 +175,7 @@
    ],
    [
     "type",
-    "lordos2026"
+    "murrayos2026"
    ],
    [
     "click",
@@ -184,7 +184,7 @@
    ],
    [
     "type",
-    "lordos2026"
+    "murrayos2026"
    ],
    [
     "click",
@@ -193,7 +193,7 @@
    ],
    [
     "type",
-    "{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}lordospc"
+    "{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}murrayospc"
    ],
    [
     "wait",
@@ -241,9 +241,9 @@
  },
  {
   "chapter": "Primer arranque",
-  "chapter_es": "LordOS instalado en el disco",
-  "en": "We take out the installation media and reboot. LordOS starts from the disk and logs in automatically with the user we just created.",
-  "es": "Sacamos el medio de instalación y reiniciamos. LordOS arranca desde el disco y entra solo con el usuario que creamos.",
+  "chapter_es": "MurrayOS instalado en el disco",
+  "en": "We take out the installation media and reboot. MurrayOS starts from the disk and logs in automatically with the user we just created.",
+  "es": "Sacamos el medio de instalación y reiniciamos. MurrayOS arranca desde el disco y entra solo con el usuario que creamos.",
   "actions": [
    [
     "host",
@@ -259,9 +259,9 @@
  },
  {
   "chapter": "Tu escritorio",
-  "chapter_es": "LordOS recién instalado",
-  "en": "This is LordOS right after installation. It has a menu bar, a Dock with magnification, and fast, smooth windows, all drawn by our own display server.",
-  "es": "Así queda LordOS recién instalado: barra de menú, un Dock con lupa y ventanas fluidas, todo dibujado por nuestro propio servidor gráfico.",
+  "chapter_es": "MurrayOS recién instalado",
+  "en": "This is MurrayOS right after installation. It has a menu bar, a Dock with magnification, and fast, smooth windows, all drawn by our own display server.",
+  "es": "Así queda MurrayOS recién instalado: barra de menú, un Dock con lupa y ventanas fluidas, todo dibujado por nuestro propio servidor gráfico.",
   "actions": [
    [
     "click",
@@ -330,8 +330,8 @@
  {
   "chapter": "Aplicaciones",
   "chapter_es": "Todas tus apps, por categoría",
-  "en": "The app launcher shows every app: our own LordOS apps, Linux apps, and installed packages, organized by category. Press F4 or tap the Super key to open it.",
-  "es": "Aplicaciones muestra todas las apps: las de LordOS, las de Linux y los paquetes instalados, por categoría. Se abre con F4 o la tecla Super.",
+  "en": "The app launcher shows every app: our own MurrayOS apps, Linux apps, and installed packages, organized by category. Press F4 or tap the Super key to open it.",
+  "es": "Aplicaciones muestra todas las apps: las de MurrayOS, las de Linux y los paquetes instalados, por categoría. Se abre con F4 o la tecla Super.",
   "actions": [
    [
     "key",
@@ -457,8 +457,8 @@
   "speed": 4
  },
  {
-  "en": "And here it is: a GTK 4 app from Debian, running as a native LordOS window through our own Wayland compositor.",
-  "es": "Y acá está: una app GTK 4 de Debian, corriendo como ventana de LordOS gracias a nuestro propio compositor Wayland.",
+  "en": "And here it is: a GTK 4 app from Debian, running as a native MurrayOS window through our own Wayland compositor.",
+  "es": "Y acá está: una app GTK 4 de Debian, corriendo como ventana de MurrayOS gracias a nuestro propio compositor Wayland.",
   "actions": [
    [
     "click",
@@ -592,7 +592,7 @@
    ],
    [
     "typela",
-    "echo Hola desde LordOS\n"
+    "echo Hola desde MurrayOS\n"
    ],
    [
     "wait",
@@ -600,7 +600,7 @@
    ],
    [
     "typela",
-    "echo 'print(\"Hola LordOS\")' > hola.py\n"
+    "echo 'print(\"Hola MurrayOS\")' > hola.py\n"
    ],
    [
     "wait",
@@ -705,7 +705,7 @@
    ],
    [
     "typela",
-    "\nfor i in range(3):\n    print(i, 'LordOS')\n"
+    "\nfor i in range(3):\n    print(i, 'MurrayOS')\n"
    ],
    [
     "wait",
@@ -779,7 +779,7 @@
    ],
    [
     "typela",
-    "# Ideas para LordOS\n\n## Esta semana\n\n* Instalarlo en una VM\n"
+    "# Ideas para MurrayOS\n\n## Esta semana\n\n* Instalarlo en una VM\n"
    ],
    [
     "typela",
@@ -966,10 +966,10 @@
   "min": 9
  },
  {
-  "chapter": "LordOS",
+  "chapter": "MurrayOS",
   "chapter_es": "Rápido, liviano y propio",
-  "en": "That's LordOS: its own display server, its own engine and its own apps, built on Debian, and light enough for modest hardware. Thanks for watching.",
-  "es": "Eso es LordOS: servidor gráfico, motor y apps propios, sobre Debian, y liviano para equipos modestos. Gracias por mirar.",
+  "en": "That's MurrayOS: its own display server, its own engine and its own apps, built on Debian, and light enough for modest hardware. Thanks for watching.",
+  "es": "Eso es MurrayOS: servidor gráfico, motor y apps propios, sobre Debian, y liviano para equipos modestos. Gracias por mirar.",
   "actions": [
    [
     "key",

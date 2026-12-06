@@ -148,11 +148,11 @@ export function resumedOf(line) {
 export const sizeMb = (approxMb, bytes) => Math.round(bytes > 0 ? bytes / 1048576 : approxMb);
 
 // ---- downloaded images (the Storage window, 6.16) ----
-// /var/lib/lordos/machines/images: <sha256>.iso (checked), <sha256>.iso.part (a stopped download, continued on the next
+// /var/lib/murrayos/machines/images: <sha256>.iso (checked), <sha256>.iso.part (a stopped download, continued on the next
 // try) and <sha256>.json (what it is: { id, arch, file, size, at }, written by the admin helper). entries: fs.list of
 // that folder; infoOf(sha): the parsed .json or null; machines: lord.vm.list() (this account's: { name, iso, state }).
 // → [{ sha, path, partial, size, id, arch, file, version, label, users: [names], dirs, running: [names] }], biggest first
-export const IMAGES_DIR = '/var/lib/lordos/machines/images';
+export const IMAGES_DIR = '/var/lib/murrayos/machines/images';
 export function downloadedImages(cat, entries, infoOf, machines, runningOf = (m) => m.state === 'running' || m.state === 'paused', groups = []) {
   const out = new Map();
   for (const e of Array.isArray(entries) ? entries : []) {
@@ -202,9 +202,9 @@ export function downloadedImages(cat, entries, infoOf, machines, runningOf = (m)
 
 // ---- unattended installs (vmunattend.h) ----
 // the answer files lord-vm makes: Debian's preseed (and Kali's, the same with its archive and tasks), Ubuntu's
-// autoinstall, Fedora's kickstart and LordOS's own
-// lordos-auto.conf (the live ISO's unattended install, docs/UNATTENDED.md)
-export const UNATTENDED_KINDS = ['preseed', 'kali', 'autoinstall', 'kickstart', 'lordos'];
+// autoinstall, Fedora's kickstart and MurrayOS's own
+// murrayos-auto.conf (the live ISO's unattended install, docs/UNATTENDED.md)
+export const UNATTENDED_KINDS = ['preseed', 'kali', 'autoinstall', 'kickstart', 'murrayos'];
 // how a card installs without questions on this architecture: { kind, image (the entry whose image it boots: the card's
 // own, or a hidden one), kernel, initrd, append } or null
 export function unattendedOf(cat, id, arch) {
@@ -219,15 +219,15 @@ export function unattendedOf(cat, id, arch) {
   return { kind: u.kind, image, kernel: a.kernel, initrd: a.initrd, append: String(append || ''), release: String(s.release || '') };
 }
 
-// LordOS's interface language for its unattended install: this LordOS's own, as a locale id ("es", "zh-Hans"), or "en"
-export function lordosLang(lang) {
+// MurrayOS's interface language for its unattended install: this MurrayOS's own, as a locale id ("es", "zh-Hans"), or "en"
+export function murrayosLang(lang) {
   const l = String(lang || '');
   return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(l) ? l : 'en';
 }
 
 // A card's machine over what the profile gives (size: { vcpus, memoryMb, diskGb, gfx, ... }); host: { cpus, memMaxMb }.
 // "machine": what the card asks whatever the profile, fitted to this computer (never more processors
-// than it has, never more memory than machines may use here). "defaults" (LordOS: 4 processors, 4 GB, 32 GB, 3D):
+// than it has, never more memory than machines may use here). "defaults" (MurrayOS: 4 processors, 4 GB, 32 GB, 3D):
 // the card's least size over the profile's, the processors never more than this computer has.
 export function cardSize(cat, id, size, host) {
   const s = (cat?.systems || []).find((x) => x?.id === id);
@@ -269,7 +269,7 @@ export function hostnameFor(name) {
 
 // the computer's name the Set up step shows for a machine called name: the one made from the name while the field is
 // empty or still holds the one made for an earlier name (auto: the last one filled in by itself, as going back from
-// Debian to LordOS); a name the person typed stays
+// Debian to MurrayOS); a name the person typed stays
 export function hostnameNext(current, auto, name) {
   const cur = String(current || '');
   return !cur || (auto && cur === auto) ? hostnameFor(name) : cur;

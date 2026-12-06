@@ -1,7 +1,7 @@
 /* js_fw.c — lord.fw: per-app network permissions for the Monitor and Settings → Privacy
  * (docs/FIREWALL.md, steps 2 to 4).
  *
- * lord-server owns the user's rules (~/.config/lordos/firewall.json, the store in
+ * lord-server owns the user's rules (~/.config/murrayos/firewall.json, the store in
  * fw/rules.c): it reads them at startup, changes them with these calls and saves them. Then it notifies
  * lord-netperm (the root service that applies them in the kernel) with a single message without data,
  * "read again" (netperm/npproto.h); lord-netperm reads the file itself. Back come the
@@ -767,7 +767,7 @@ void js_fw_register(JSContext *c, JSValue lord) {
         const char *h = getenv("HOME");
         char real[PATH_MAX];
         if (!h || !realpath(h, real)) snprintf(real, sizeof real, "/nonexistent");
-        snprintf(path, sizeof path, "%s/.config/lordos/firewall.json", real);
+        snprintf(path, sizeof path, "%s/.config/murrayos/firewall.json", real);
         char err[200] = "";
         int r = store ? fw_load(store, path, err, sizeof err) : -1;
         if (r < 0) fprintf(stderr, "lord.fw: %s invalid (%s): starting without rules\n", path, err);

@@ -15,12 +15,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const outDir = path.resolve(process.argv[2] || '');
 if (!process.argv[2]) { console.error('usage: protected_scene.mjs OUT_DIR'); process.exit(2); }
 
-// the same virtual '@lordos/apps' module as tools/build-theme.mjs
+// the same virtual '@murrayos/apps' module as tools/build-theme.mjs
 const appsPlugin = {
-  name: 'lordos-apps',
+  name: 'murrayos-apps',
   setup(b) {
-    b.onResolve({ filter: /^@lordos\/apps$/ }, () => ({ path: 'apps', namespace: 'lordos-apps' }));
-    b.onLoad({ filter: /.*/, namespace: 'lordos-apps' }, () => {
+    b.onResolve({ filter: /^@murrayos\/apps$/ }, () => ({ path: 'apps', namespace: 'murrayos-apps' }));
+    b.onLoad({ filter: /.*/, namespace: 'murrayos-apps' }, () => {
       const dir = path.join(root, 'apps');
       const ids = fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, 'manifest.json'))).sort();
       const lines = ids.map((id, i) => `import * as A${i} from ${JSON.stringify(path.join(dir, id, 'index.jsx'))};\n` +
@@ -56,7 +56,7 @@ fs.mkdirSync(outDir, { recursive: true });
 await build({
   stdin: { contents: `import ${JSON.stringify(path.join(root, 'themes', 'default', 'index.jsx'))};\n${driver}`, resolveDir: root, loader: 'js' },
   outfile: path.join(outDir, 'theme.bundle.js'), bundle: true, format: 'iife', target: 'es2020', minify: true, jsx: 'automatic',
-  alias: { '@lordos/runtime': path.join(root, 'runtime', 'index.js'), '@lordos/sdk': path.join(root, 'sdk', 'index.js') },
+  alias: { '@murrayos/runtime': path.join(root, 'runtime', 'index.js'), '@murrayos/sdk': path.join(root, 'sdk', 'index.js') },
   plugins: [appsPlugin], define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'warning',
 });
 fs.copyFileSync(path.join(root, 'themes', 'default', 'theme.json'), path.join(outDir, 'theme.json'));

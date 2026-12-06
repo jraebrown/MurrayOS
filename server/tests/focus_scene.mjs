@@ -6,7 +6,7 @@
 // focus used reaches no listener, a listener that prevents Tab keeps it, and a confirmation dialog keeps its keys.
 // Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React, { useState } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { AppHost, Button, Toggle, TextInput, Slider, Stepper, Segmented, ScrollView, hasTextFocus } from '../../sdk/components.jsx';
 import { MenuButton } from '../../sdk/controls.jsx';
 import { registerBuiltinApp, wm } from '../../sdk/windows.js';

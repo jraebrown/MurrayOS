@@ -3,7 +3,7 @@
 // MEJORA-1). Typing replaces the name and keeps ".txt"; a folder's whole name is replaced. Prints "ok <name>" or
 // "FAIL <name> <detail>".
 import React, { useState } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { TextInput } from '../../sdk/components.jsx';
 import { renameSelection } from '../../apps/files/names.js';
 

@@ -3,9 +3,9 @@
  * per user; see docs/SESSIONS.md).
  *
  * A session belongs to a single user and can be viewed from anywhere: the monitor and the browsers that
- * log in with that user connect to the same socket ($XDG_RUNTIME_DIR/lordos/remote.sock).
+ * log in with that user connect to the same socket ($XDG_RUNTIME_DIR/murrayos/remote.sock).
  * So that two places at once don't create two sessions of the same user, creation goes through a
- * per-user lock (/run/lordos/spawn-<uid>.lock). */
+ * per-user lock (/run/murrayos/spawn-<uid>.lock). */
 #include "sessiond.h"
 #include "../sec/cgroup.h"
 #include "rsec.h"
@@ -87,7 +87,7 @@ int sd_user_allowed(const struct passwd *pw, int remote) {
     /* from the network, stricter: never root's name or group, and a shell from /etc/shells */
     if (!strcmp(pw->pw_name, "root") || pw->pw_gid == 0 || !login_shell(pw->pw_shell)) return 0;
     if (!rd_conf.group_only) return 1;
-    struct group *g = getgrnam("lordos-remote");
+    struct group *g = getgrnam("murrayos-remote");
     if (!g) return 0;
     gid_t groups[256];
     int n = 256;
@@ -96,7 +96,7 @@ int sd_user_allowed(const struct passwd *pw, int remote) {
     return 0;
 }
 
-/* is it the autologin user (/etc/lordos/session.conf)? */
+/* is it the autologin user (/etc/murrayos/session.conf)? */
 static int is_autologin(const char *user) {
     FILE *f = fopen(SD_SESSION_CONF, "r");
     char line[128], u[40] = "";
@@ -121,13 +121,13 @@ void sd_dummy_init(void) {
         break;
     }
     endspent();
-    if (!dummy[0] && !crypt_gensalt_rn(NULL, 0, NULL, 0, dummy, sizeof dummy)) snprintf(dummy, sizeof dummy, "$6$lordos.dummy");
+    if (!dummy[0] && !crypt_gensalt_rn(NULL, 0, NULL, 0, dummy, sizeof dummy)) snprintf(dummy, sizeof dummy, "$6$murrayos.dummy");
 }
 
 static void waste(const char *pass) {
     struct crypt_data cd;
     memset(&cd, 0, sizeof cd);
-    const char *h = crypt_r(pass, dummy[0] ? dummy : "$6$lordos.dummy", &cd);
+    const char *h = crypt_r(pass, dummy[0] ? dummy : "$6$murrayos.dummy", &cd);
     volatile int x = h ? ct_equal(h, "*") : 0;
     (void)x;
     explicit_bzero(&cd, sizeof cd);
@@ -229,7 +229,7 @@ struct passwd *sd_system_user(const char *name, const char *home) {
     struct passwd *pw = getpwnam(name);
     if (!pw) {
         const char *const a[] = { "/usr/sbin/useradd", "--system", "--home-dir", home, "--create-home", "--shell", "/usr/sbin/nologin",
-                                  "--comment", "LordOS", name, NULL };
+                                  "--comment", "MurrayOS", name, NULL };
         sd_run_wait(a);
         pw = getpwnam(name);
         if (pw) sd_log("system user %s created", name);
@@ -251,7 +251,7 @@ static int connect_path(const char *p) {
 
 int sd_session_connect(uid_t uid) {
     char p[108];
-    snprintf(p, sizeof p, "/run/user/%u/lordos/remote.sock", (unsigned)uid);
+    snprintf(p, sizeof p, "/run/user/%u/murrayos/remote.sock", (unsigned)uid);
     return connect_path(p);
 }
 
@@ -351,18 +351,18 @@ static void spawn(const struct passwd *pw, const char *rt, const char *lang, int
         dup2(null, 0); dup2(null, 1); dup2(null, 2);
         for (int fd = 3; fd < 1024; fd++) close(fd);
         if (chdir(rd_conf.workdir)) { /* paths are absolute */ }
-        /* GPU: the session uses it while it's on the monitor; lordos.gpu=0 (or the service's LORD_GPU)
+        /* GPU: the session uses it while it's on the monitor; murrayos.gpu=0 (or the service's LORD_GPU)
          * turns it off in all of them */
         char *env[11 + SD_TUNE_N];
         int ne = 0;
-        /* fallback-bin last: fastfetch and neofetch run lordos-fetch until the real package is installed
+        /* fallback-bin last: fastfetch and neofetch run murrayos-fetch until the real package is installed
          * (packaging/fallback-bin/fastfetch); the Terminal's zsh and fish keep this PATH, bash re-adds it from
-         * /etc/profile.d/lordos-fallback.sh */
-        env[ne++] = "PATH=/usr/local/bin:/usr/bin:/bin:/usr/games:/usr/lib/lordos/fallback-bin";
+         * /etc/profile.d/murrayos-fallback.sh */
+        env[ne++] = "PATH=/usr/local/bin:/usr/bin:/bin:/usr/games:/usr/lib/murrayos/fallback-bin";
         env[ne++] = (char *)lang;
         env[ne++] = xdg;
         env[ne++] = home;
-        env[ne++] = "LORDOS_SESSIOND=1";
+        env[ne++] = "MURRAYOS_SESSIOND=1";
         if (sd_gpu_env[0]) env[ne++] = sd_gpu_env;
         if (sd_cursor_env[0]) env[ne++] = sd_cursor_env;
         if (sd_input_debug && !greeter) env[ne++] = "LORD_INPUT_DEBUG=1";   /* key latency trace, never the login screen */
@@ -432,9 +432,9 @@ int sd_session_get(const struct passwd *pw, int w, int h) {
             snprintf(p, sizeof p, "%s/.config/locale.conf", pw->pw_dir);
             read_lang(p, lang, sizeof lang);
             sd_log("new session for %s (%dx%d)", pw->pw_name, w, h);
-            /* its log folder, /var/log/lordos/users/<user> (lordlog.h); without it, ~/.cache/lordos */
+            /* its log folder, /var/log/murrayos/users/<user> (lordlog.h); without it, ~/.cache/murrayos */
             if (lordlog_prepare_user(pw->pw_name, pw->pw_uid, pw->pw_gid))
-                sd_log("no " LORDLOG_ROOT "/users/%s (%s): the session logs to ~/.cache/lordos", pw->pw_name, strerror(errno));
+                sd_log("no " LORDLOG_ROOT "/users/%s (%s): the session logs to ~/.cache/murrayos", pw->pw_name, strerror(errno));
             spawn(pw, rt, lang, w, h, 0);
             fd = wait_socket(NULL, pw->pw_uid, 0);
             if (fd < 0) sd_log("%s's session did not start (see " LORDLOG_ROOT "/users/%s/compositor.log)", pw->pw_name, pw->pw_name);
@@ -445,7 +445,7 @@ int sd_session_get(const struct passwd *pw, int w, int h) {
 }
 
 int sd_greeter_get(int w, int h) {
-    const char *sock = SD_GREETER_RUN "/lordos/remote.sock";
+    const char *sock = SD_GREETER_RUN "/murrayos/remote.sock";
     int fd = connect_path(sock);
     if (fd >= 0 || !binary_ok()) return fd;
     struct passwd *pw = sd_system_user(SD_GREETER_USER, "/var/lib/" SD_GREETER_USER);

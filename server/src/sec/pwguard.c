@@ -54,7 +54,7 @@ typedef struct {
     int pid_sec, pid_app, pulse;/* pipewire.sec.pid (kernel), application.process.id (app-reported), a client of the real pipewire-pulse */
     int unverified;             /* who it is can't be established: treated as restricted while restricted apps run */
     int daemon;                 /* pipewire-pulse's own connection: the streams of modules a pulse client loaded */
-    int main_daemon;            /* the session's pipewire itself (its modules: LordOS's Noise Reduction filter) */
+    int main_daemon;            /* the session's pipewire itself (its modules: MurrayOS's Noise Reduction filter) */
     int sound;                  /* another of the sound system's own processes (PipeWire's filter-chain, WirePlumber) */
     int resolved;               /* app worked out (needs the client's info) */
     int pid_ok;                 /* the PID it was worked out from (resolve_as's pid_out): 0 when none could be */
@@ -227,7 +227,7 @@ int pwguard_start(void) {
     s = pb_begin(&b);
     size_t d = pb_begin(&b);
     pb_int(&b, 2);
-    pb_str(&b, "application.name"); pb_str(&b, "LordOS privacy guard");
+    pb_str(&b, "application.name"); pb_str(&b, "MurrayOS privacy guard");
     pb_str(&b, "media.category"); pb_str(&b, "Manager");
     pb_end(&b, d);
     pb_end(&b, s);
@@ -253,13 +253,13 @@ uint32_t pwguard_capture_flag(const char *mc) {
 }
 
 uint32_t pwguard_node_flag(const char *mc, const char *role, const char *name) {
-    if (mc && !strncmp(mc, "Video/Source", 12) && ((role && !strcmp(role, "Screen")) || (name && !strncmp(name, "lordos-screencast-", 18))))
+    if (mc && !strncmp(mc, "Video/Source", 12) && ((role && !strcmp(role, "Screen")) || (name && !strncmp(name, "murrayos-screencast-", 18))))
         return FW_R_NO_SCREEN;
     return pwguard_capture_flag(mc);
 }
 
 int pwguard_voice_capture(const char *mc, const char *name) {
-    return mc && name && !strcmp(mc, "Stream/Input/Audio") && !strcmp(name, "lordos_voice_capture");
+    return mc && name && !strcmp(mc, "Stream/Input/Audio") && !strcmp(name, "murrayos_voice_capture");
 }
 
 uint32_t pwguard_stream_flag(const char *mc) {
@@ -517,7 +517,7 @@ static int flatpak_host_pid(const PgClient *c, int claims) {
     }
     if (c->fpid[0] == '.' || strstr(c->fpid, "..")) return 0;
     char path[192];
-    snprintf(path, sizeof path, "/sys/fs/cgroup/system.slice/lordos.service/lordos-session-%u/app-lordos-fp-%s.scope/cgroup.procs",
+    snprintf(path, sizeof path, "/sys/fs/cgroup/system.slice/murrayos.service/murrayos-session-%u/app-murrayos-fp-%s.scope/cgroup.procs",
              (unsigned)getuid(), c->fpid);
     FILE *f = fopen(path, "re");
     if (!f) return 0;
@@ -698,7 +698,7 @@ static void sandbox_each(void *ctx, const char *cg, unsigned pid) {
     s->n++;
 }
 
-/* A pulse client in a sandbox of its own (WebKit's bubblewrap in LordOS's web apps, which says it is Flatpak app
+/* A pulse client in a sandbox of its own (WebKit's bubblewrap in MurrayOS's web apps, which says it is Flatpak app
  * "org.webkit.app-<hash>"; an app in its own PID namespace) reports its pid inside it, so resolve_as can't verify it.
  * Only to name it: the app whose root-owned scope holds a process with that inner pid, in another PID namespace, holding
  * at least as many connections to pipewire-pulse as there are clients claiming that pid and Flatpak id; when two apps
@@ -760,8 +760,8 @@ static void use_report(void) {
         PgNode *src = node_by_id(l->out), *dst = node_by_id(l->in);
         if (!src || !dst || !src->flag || !dst->stream) continue;
         PgClient *owner = client_by_id(dst->client);
-        /* Noise Reduction's own capture (lordos-voice.conf, a module of the session's pipewire itself): the microphone
-         * goes into the filter, not to an app; the app that reads the "LordOS Noise Reduction" source is the use, and its
+        /* Noise Reduction's own capture (murrayos-voice.conf, a module of the session's pipewire itself): the microphone
+         * goes into the filter, not to an app; the app that reads the "MurrayOS Noise Reduction" source is the use, and its
          * own link (that source is an Audio/Source) is counted. Only when the node really is the daemon's. */
         if (dst->voice && (!dst->client || (owner && owner->main_daemon))) continue;
         if (capture_owner(owner, &u[n])) continue;

@@ -32,7 +32,7 @@ build/rconnect-run-test: $(RCONNECT_RUN_SRC) src/lan/rconnect.h src/sec/sandbox.
 	./$@ || { rm -f $@; exit 1; }
 
 # one real pass on the network this machine is on, printed as JSON (a tool, not part of make test):
-#   build/lan-scan   (not in a LordOS session: there are no sockets there without a connector). Built with
+#   build/lan-scan   (not in a MurrayOS session: there are no sockets there without a connector). Built with
 #   LAN_ANY_LINK, so a test server behind a veth on an isolated network namespace counts as a link.
 build/lan-scan: tests/lan_scan.c src/lan/lan.c src/lan/lanaddr.c src/print/mdns.c src/doc/wire.c src/sec/json.c src/sec/netconn.c src/sec/cgroup.c build/lord-lan
 	$(CC) $(CPPFLAGS) -DMDNS_PARSE_ONLY -DLAN_ANY_LINK $(CFLAGS) $(WARN) -std=c11 -o $@ tests/lan_scan.c src/lan/lan.c src/lan/lanaddr.c src/print/mdns.c src/doc/wire.c src/sec/json.c src/sec/netconn.c src/sec/cgroup.c src/fw/rules.c src/fw/fwmap.c -lpthread -lm

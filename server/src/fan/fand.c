@@ -3,8 +3,8 @@
  *
  *   - executes nothing and opens no network sockets (the unit forbids every family but AF_UNIX);
  *   - reads the CPU temperature every FAND_TICK_MS and writes each fan's duty (fan/fanhw.c);
- *   - its configuration is /etc/lordos/fan.json, written only here, after validating;
- *   - talks to sessions over /run/lordos/fand.sock (0666) with one line per connection:
+ *   - its configuration is /etc/murrayos/fan.json, written only here, after validating;
+ *   - talks to sessions over /run/murrayos/fand.sock (0666) with one line per connection:
  *       STATUS                     anyone: a JSON line with temperature, fans, profile, step and
  *                                  whether this peer may change them ("canChange")
  *       PROFILE <name> / CURVE <t:p,...> / FORCE off|on|<minutes> / GPUFAN <n> auto|<pct>
@@ -62,7 +62,7 @@ static struct {
     int out_pct;          /* what the fans were asked for */
     int controlling;      /* 1 while we drive the fans (profile != auto or forced) */
     Client cl[FAND_CLIENTS];
-} S = { .root = "", .config = "/etc/lordos/fan.json", .run = "/run/lordos", .step = -1 };
+} S = { .root = "", .config = "/etc/murrayos/fan.json", .run = "/run/murrayos", .step = -1 };
 
 static volatile sig_atomic_t quit;
 static void on_signal(int s) { (void)s; quit = 1; }
@@ -295,7 +295,7 @@ int main(int argc, char **argv) {
     umask(022);
 
     /* the service (not --detect, not a test's --root): its lines also go, stamped, to
-     * /var/log/lordos/lord-fand.log (lordlog.h; LogsDirectory= in lord-fand.service makes it writable) */
+     * /var/log/murrayos/lord-fand.log (lordlog.h; LogsDirectory= in lord-fand.service makes it writable) */
     if (!mode_detect && !S.root[0] && geteuid() == 0) {
         signal(SIGPIPE, SIG_IGN);
         if (lordlog_system_start("lord-fand")) fprintf(stderr, "lord-fand: no " LORDLOG_ROOT "/lord-fand.log: the journal only\n");

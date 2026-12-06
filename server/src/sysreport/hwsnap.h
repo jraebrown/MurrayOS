@@ -2,9 +2,9 @@
  * hardware reports"): what System Information's Compatibility panel shows as community data.
  *
  * tools/hwreport/catalog.mjs builds <assets>/hwreport/snapshot.json from the accepted reports;
- * tools/release/sign-hwsnapshot.sh signs it on the maintainer's machine with the LordOS release key (Ed25519,
+ * tools/release/sign-hwsnapshot.sh signs it on the maintainer's machine with the MurrayOS release key (Ed25519,
  * the same key and the same file format as code-manifest.sig: base64 of the 64-byte signature over the exact
- * bytes) into snapshot.json.sig. Both ship in the lordos package and update with it through the signed APT
+ * bytes) into snapshot.json.sig. Both ship in the murrayos package and update with it through the signed APT
  * repository; downloading a newer snapshot by itself is left for later.
  *
  * lord.sysinfo.community() (ui/js_hw.c) takes no arguments: it reads the two files from the fixed folder,
@@ -19,7 +19,7 @@
 
 #define HWSNAP_FILE        "snapshot.json"
 #define HWSNAP_SIG         "snapshot.json.sig"
-#define HWSNAP_FORMAT      "lordos-hwsnapshot"
+#define HWSNAP_FORMAT      "murrayos-hwsnapshot"
 #define HWSNAP_MAX         (1u << 20)      /* bytes of snapshot.json */
 #define HWSNAP_SIG_MAX     256             /* bytes of snapshot.json.sig */
 #define HWSNAP_DEVICES_MAX 20000
@@ -36,8 +36,8 @@ typedef enum {
 } HwSnapState;
 
 /* Checks a snapshot's text: the signature first (nothing of an unsigned or badly signed text is parsed),
- * then the structure: {format: "lordos-hwsnapshot", version: 1, generated: "YYYY-MM-DD", reports: n,
- * devices: [{key, component, name, lordos, works, limits, no, reports, references}]} with the limits above,
+ * then the structure: {format: "murrayos-hwsnapshot", version: 1, generated: "YYYY-MM-DD", reports: n,
+ * devices: [{key, component, name, murrayos, works, limits, no, reports, references}]} with the limits above,
  * a known component, an x.y.z[.w] version and whole counts. sig NULL: HWSNAP_UNSIGNED. err gets the reason. */
 HwSnapState hwsnap_check(const char *json, size_t len, const char *sig, size_t siglen, const uint8_t pub[32],
                          char *err, size_t errlen);

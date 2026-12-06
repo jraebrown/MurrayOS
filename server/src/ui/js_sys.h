@@ -14,7 +14,7 @@ void js_sys_set_demo_identity(int on);
 int  js_sys_demo_identity(void);
 int js_sys_greeter(void);                    /* this lord-server draws the login screen */
 void js_sys_set_assets(const char *dir);   /* assets/ folder (language catalogs) */
-int js_sys_reserved_id(const char *id);     /* one of LordOS's string namespaces: no package may have it */
+int js_sys_reserved_id(const char *id);     /* one of MurrayOS's string namespaces: no package may have it */
 const char *js_sys_assets(void);          /* for src: 'asset:icons/x.png' */
 void js_sys_cpu_name(char *out, size_t size);
 /* Nobody sees the screen: the displays off after idle, or the session not on the monitor (locked, switched away)

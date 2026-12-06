@@ -1,12 +1,12 @@
-// spotlight.js — LordOS Search, the global search. ❖Space or Ctrl+Space open it
+// spotlight.js — MurrayOS Search, the global search. ❖Space or Ctrl+Space open it
 // from anywhere; <SpotlightPanel /> is mounted by startShell, so every theme has it.
 //
 // Searches apps, files in the home folder, Settings sections, notes, the clipboard
 // history and the Store; it also calculates (2*(3+4), 15% of 2400, sqrt(2)) and converts units
 // (10 km to mi, 72 f to c, 1,5 gb to mb). ↑↓ choose, Enter opens, ❖Enter shows in Files, Esc closes.
-// What is opened often rises in the results (~/.local/share/lordos/spotlight.json).
+// What is opened often rises in the results (~/.local/share/murrayos/spotlight.json).
 import { createElement as h, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Image, addListener, screen, mainBox, displays } from '@lordos/runtime';
+import { View, Text, Image, addListener, screen, mainBox, displays } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { useTheme } from './theme.js';
 import { t, tOptional, formatNumber, formatDate, locale, appName } from './i18n.js';
@@ -38,7 +38,7 @@ function searchBox() {
 
 // ---- recent use (for ranking) ----
 
-const USE_FILE = '.local/share/lordos/spotlight.json';
+const USE_FILE = '.local/share/murrayos/spotlight.json';
 let usage = null;
 let useDirMade = false;
 function loadUsage() {
@@ -57,7 +57,7 @@ function noteUse(key) {
   const keys = Object.keys(u);
   if (keys.length > 300) for (const k of keys.sort((a, b) => u[a].at - u[b].at).slice(0, keys.length - 300)) delete u[k];
   // on a worker: the memory copy is the one read (loadUsage); a busy disk never holds the interface (QA ws174)
-  try { if (!useDirMade) { ensureDir('.local/share/lordos'); useDirMade = true; } fs.writeAsync(USE_FILE, JSON.stringify(u)).catch(() => { /* memory only */ }); } catch (e) { /* no disk: memory only */ }
+  try { if (!useDirMade) { ensureDir('.local/share/murrayos'); useDirMade = true; } fs.writeAsync(USE_FILE, JSON.stringify(u)).catch(() => { /* memory only */ }); } catch (e) { /* no disk: memory only */ }
 }
 function usageBoost(key) {
   const u = loadUsage()[key];
@@ -313,7 +313,7 @@ function buildResults(raw, apps) {
     .filter((x) => x.s > 0).map((x) => ({ ...x, s: x.s + usageBoost(`app:${x.a.id}`) })).sort((x, y) => y.s - x.s).slice(0, 6)
     .map(({ a, s }) => ({ key: `app:${a.id}`, score: s, title: a.name, subtitle: a.comment || a.genericName || t(`store.kind.${a.kind}`),
       Icon: a.Icon, preview: { kind: 'app', app: a }, run: () => launchApp(a.id) })));
-  // optional LordOS apps whose package isn't installed (Machines, Databases; sdk/optionalapps.js): their Store page, first
+  // optional MurrayOS apps whose package isn't installed (Machines, Databases; sdk/optionalapps.js): their Store page, first
   // among the Store's results
   const install = installableApps().map((a) => ({ a, name: appName(a) })).map((x) => ({ ...x, s: best(q, x.name, tOptional(`shell.spotlight.keywords.${x.a.id}`), x.a.id) }))
     .filter((x) => x.s > 0).sort((x, y) => y.s - x.s).slice(0, 2)

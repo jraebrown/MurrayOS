@@ -64,5 +64,5 @@ void restrict_changed(const char *fwid, uint32_t before, uint32_t after) {
          * lord-media is killed and the microphone stream is closed */
         if (added & FW_R_NO_CAMERA) brokersrv_revoke(fwid + 4, "camera");
         if (added & FW_R_NO_MIC) brokersrv_revoke(fwid + 4, "microphone");
-    } else if (!strcmp(fwid, "lordos") && local_hook) local_hook(added);
+    } else if (!strcmp(fwid, "murrayos") && local_hook) local_hook(added);
 }

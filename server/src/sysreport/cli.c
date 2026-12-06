@@ -1,19 +1,19 @@
-/* cli.c — `lordos-sysreport` and `lordos-fetch`, System Information's commands (see
+/* cli.c — `murrayos-sysreport` and `murrayos-fetch`, System Information's commands (see
  * docs/BENCHMARK.md). Ordinary user commands: lord-server never runs them. The report is the same as
  * the app's, so one can be made on a machine without a session (a headless Pi, a VM over SSH, CI).
  *
- *   lordos-sysreport report [--json | --markdown]
- *   lordos-sysreport bench [--quick | --full] [--json]
- *   lordos-fetch [--share] [--color=auto|always|never]      (also: lordos-sysreport fetch …)
- *   lordos-sysreport gpu [--json]                            the graphics compatibility report (gpureport.h), the
- *                                                            same text Settings → Graphics cards shows; `lordos-issue
+ *   murrayos-sysreport report [--json | --markdown]
+ *   murrayos-sysreport bench [--quick | --full] [--json]
+ *   murrayos-fetch [--share] [--color=auto|always|never]      (also: murrayos-sysreport fetch …)
+ *   murrayos-sysreport gpu [--json]                            the graphics compatibility report (gpureport.h), the
+ *                                                            same text Settings → Graphics cards shows; `murrayos-issue
  *                                                            --gpu` prints it
  *
- * lordos-fetch is a link to this binary. --root <dir> reads a fake tree instead of this machine
+ * murrayos-fetch is a link to this binary. --root <dir> reads a fake tree instead of this machine
  * (tests and fixtures only).
  *
  * bench runs LordBench through lord-server's own code (bench/lbrun.c): the same sandboxed lord-bench
- * and lord-media, which must be next to this binary (it is installed in the LordOS folder; /usr/bin has
+ * and lord-media, which must be next to this binary (it is installed in the MurrayOS folder; /usr/bin has
  * links), the same guards and the same result file as System Information → Performance. Without a session
  * the helper gets no cgroup scope and the desktop test can't run. */
 #include "sysreport.h"
@@ -36,14 +36,14 @@
 
 static int usage(int fetch) {
     if (fetch)
-        fprintf(stderr, "usage: lordos-fetch [--share] [--color=auto|always|never]\n"
+        fprintf(stderr, "usage: murrayos-fetch [--share] [--color=auto|always|never]\n"
                         "  Shows the crown and a summary of this computer. --share leaves out the user and\n"
                         "  host names, for a screenshot you will post.\n");
     else
-        fprintf(stderr, "usage: lordos-sysreport report [--json | --markdown]\n"
-                        "       lordos-sysreport bench [--quick | --full] [--json]\n"
-                        "       lordos-sysreport fetch [--share] [--color=auto|always|never]\n"
-                        "       lordos-sysreport gpu [--json]\n"
+        fprintf(stderr, "usage: murrayos-sysreport report [--json | --markdown]\n"
+                        "       murrayos-sysreport bench [--quick | --full] [--json]\n"
+                        "       murrayos-sysreport fetch [--share] [--color=auto|always|never]\n"
+                        "       murrayos-sysreport gpu [--json]\n"
                         "  report prints this computer's hardware and what the system made of it (no serial\n"
                         "  numbers, addresses, host or user names). Markdown by default.\n"
                         "  bench measures it with LordBench, as System Information → Performance does: --quick\n"
@@ -54,10 +54,10 @@ static int usage(int fetch) {
     return 2;
 }
 
-/* lordos-fetch's lines from the build, as About shows them: the compositor's version, the UI engine, and the build
- * with the state of the system code. That state is the signature of <LordOS folder>/code-manifest.json with the key
+/* murrayos-fetch's lines from the build, as About shows them: the compositor's version, the UI engine, and the build
+ * with the state of the system code. That state is the signature of <MurrayOS folder>/code-manifest.json with the key
  * this build trusts (what lord-server checks first, sec/codesig.h; the folder is this binary's ../, so
- * /usr/lib/lordos when installed); lord-server also checks each file's hash when it loads it. */
+ * /usr/lib/murrayos when installed); lord-server also checks each file's hash when it loads it. */
 static void fetch_build_facts(FetchLive *l) {
     snprintf(l->server, sizeof l->server, "lord-server %s", LORD_VERSION);
     if (LORD_REACT_VERSION[0])
@@ -83,7 +83,7 @@ static void fetch_build_facts(FetchLive *l) {
         if (!m) state = "unknown";
         else if (codesig_parse(m, ml, s ? sig : NULL, sl, codesig_key(), &cm, err, sizeof err)) state = "system code modified (bad manifest)";
         else {
-            if (cm.signed_ok) { state = "signed by LordOS"; snprintf(extra, sizeof extra, " · %d components", cm.nfiles); }
+            if (cm.signed_ok) { state = "signed by MurrayOS"; snprintf(extra, sizeof extra, " · %d components", cm.nfiles); }
             codesig_free(&cm);
         }
         free(m);
@@ -108,9 +108,9 @@ static int bench_print(const char *json) {
     if (json_parse(json, strlen(json), &d, err, sizeof err)) { puts(json); return 0; }
     const JVal *r = json_get(d.root, "result");
     const char *status = json_str(r, "status"), *stop = json_str(r, "stopReason");
-    printf("LordBench %d, %s test: %s in %.0f s (LordOS %s, %s, %.0f threads)\n", (int)json_num(r, "lordbench", 0),
+    printf("LordBench %d, %s test: %s in %.0f s (MurrayOS %s, %s, %.0f threads)\n", (int)json_num(r, "lordbench", 0),
            json_str(r, "mode") ? json_str(r, "mode") : "?", status ? status : "?", json_num(r, "seconds", 0),
-           json_str(r, "lordos") ? json_str(r, "lordos") : "?", json_str(r, "arch") ? json_str(r, "arch") : "?", json_num(r, "threads", 0));
+           json_str(r, "murrayos") ? json_str(r, "murrayos") : "?", json_str(r, "arch") ? json_str(r, "arch") : "?", json_num(r, "threads", 0));
     if (stop && stop[0]) printf("stopped: %s\n", stop);
     const JVal *res = json_get(r, "results");
     for (const JVal *m = res && res->type == J_OBJ ? res->kid : NULL; m; m = m->next) {
@@ -162,7 +162,7 @@ static int bench(int full, int json) {
     sigaction(SIGINT, &sa, NULL);
     sigaction(SIGTERM, &sa, NULL);
     if (lbrun_start(full ? "full" : "quick", full ? CLI_SUSTAINED_S : 0, "{\"cli\":true}")) {
-        fprintf(stderr, "lordos-sysreport: LordBench did not start: another run is going on, or the lord-bench next to this program is missing or writable by others\n");
+        fprintf(stderr, "murrayos-sysreport: LordBench did not start: another run is going on, or the lord-bench next to this program is missing or writable by others\n");
         return 1;
     }
     char last[96] = "";
@@ -194,7 +194,7 @@ static int bench(int full, int json) {
     }
 }
 
-/* `lordos-sysreport gpu`: the report Settings → Graphics cards shows, without the session's part (how lord-server
+/* `murrayos-sysreport gpu`: the report Settings → Graphics cards shows, without the session's part (how lord-server
  * composes the screen is known only inside it). The card that draws the desktop is the one the user's lord-server
  * holds, when one runs. Scrubbed of this user's and computer's names and home like the one Settings shows. */
 static int gpu_report(const char *root, int json) {
@@ -203,7 +203,7 @@ static int gpu_report(const char *root, int json) {
     gpureport_collect(g, root, NULL);
     /* the display engine (drmprobe.h), on this machine only: a fake tree has no device nodes */
     if (!root[0]) for (int i = 0; i < g->ncard; i++) if (g->card[i].card[0]) drmprobe_card(g->card[i].card, &g->card[i].drm);
-    snprintf(g->lordos, sizeof g->lordos, "%s%s%s", LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL);
+    snprintf(g->murrayos, sizeof g->murrayos, "%s%s%s", LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL);
     gpureport_mark_desktop(g, root, NULL);
     char *raw = json ? gpureport_json(g) : gpureport_text(g);
     free(g);
@@ -213,7 +213,7 @@ static int gpu_report(const char *root, int json) {
     if (!user || !*user) user = getenv("USER");
     char *out = json ? raw : gpureport_redacted(raw, user, host, getenv("HOME"));
     if (!json) free(raw);
-    if (!out) { fprintf(stderr, "lordos-sysreport: out of memory\n"); return 1; }
+    if (!out) { fprintf(stderr, "murrayos-sysreport: out of memory\n"); return 1; }
     fputs(out, stdout);
     free(out);
     return ferror(stdout) ? 1 : 0;
@@ -223,7 +223,7 @@ int main(int argc, char **argv) {
     const char *root = "", *mode = "markdown", *color = "auto";
     const char *base = strrchr(argv[0], '/');
     base = base ? base + 1 : argv[0];
-    int fetch = !strcmp(base, "lordos-fetch"), report = 0, share = 0, bnch = 0, full = 0, json = 0, gpu = 0;
+    int fetch = !strcmp(base, "murrayos-fetch"), report = 0, share = 0, bnch = 0, full = 0, json = 0, gpu = 0;
     for (int i = 1; i < argc; i++) {
         if (!fetch && !report && !bnch && !gpu && !strcmp(argv[i], "gpu")) gpu = 1;
         else if (gpu && !strcmp(argv[i], "--json")) json = 1;
@@ -248,7 +248,7 @@ int main(int argc, char **argv) {
     if (!r) return 1;
     sysreport_collect(r, root, NULL, NULL);
     if (!root[0] && !fetch) for (int i = 0; i < r->ngpu; i++) drmprobe_card(r->gpu[i].card, &r->gpu[i].drm);
-    snprintf(r->sw.lordos, sizeof r->sw.lordos, "%s%s%s", LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL);
+    snprintf(r->sw.murrayos, sizeof r->sw.murrayos, "%s%s%s", LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL);
     char *out;
     if (fetch) {
         FetchLive l;

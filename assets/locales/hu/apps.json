@@ -1,5 +1,5 @@
 {
-  "about": "A LordOS névjegye",
+  "about": "A MurrayOS névjegye",
   "appabout": "Alkalmazás névjegye",
   "backup": "Biztonsági mentések",
   "calculator": "Számológép",
@@ -15,8 +15,8 @@
   "fonts": "Betűtípusok",
   "forcequit": "Kilépés kényszerítése",
   "help": "Súgó",
-  "imager": "LordOS Imager",
-  "installer": "LordOS telepítése",
+  "imager": "MurrayOS Imager",
+  "installer": "MurrayOS telepítése",
   "logs": "Naplók",
   "machines": "Gépek",
   "mail": "Levelezés",
@@ -36,5 +36,5 @@
   "sysprobe": "Elszigetelés-próba",
   "terminal": "Terminál",
   "databases": "Adatbázisok",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

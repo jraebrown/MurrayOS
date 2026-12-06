@@ -4,7 +4,7 @@
 // and ⇪ with "Caps Lock is on" follows the Caps Lock bit of the keys while the field has focus. Prints one line per
 // check: "ok <name>" or "FAIL <name> <detail>".
 import React, { useState } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { TextInput } from '../../sdk/components.jsx';
 import { enableShellLayers } from '../../sdk/layers.js';
 

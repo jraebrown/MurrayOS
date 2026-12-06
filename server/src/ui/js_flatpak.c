@@ -1,6 +1,6 @@
 /* js_flatpak.c — lord.flatpak: the Store's Flathub management commands (docs/FLATPAK.md, Problem 4; AGENTS.md
  * "Flatpak as an app source", E3). Only the closed list of fpak_cmd_argv, one at a time (Flatpak locks its repository),
- * each in its own child that enters lordos-net-flathub.scope (the firewall component lordos:flathub, a row in
+ * each in its own child that enters murrayos-net-flathub.scope (the firewall component murrayos:flathub, a row in
  * Monitor → Network) before it execs /usr/bin/flatpak with a minimal environment, stdin /dev/null and its output on a
  * pipe. JS asks:
  *   lord.flatpak.supported()      → this PC can have Flathub (phase 1: x86-64), installed or not
@@ -167,7 +167,7 @@ static int load_catalog(const char *lang) {
     if (!arch || appstream_path(bin, sizeof bin)) return 127;
     int xml = open_appstream(arch, dir, sizeof dir);
     if (xml < 0) return 2;
-    int mem = memfd_create("lordos-appstream-index", MFD_CLOEXEC);
+    int mem = memfd_create("murrayos-appstream-index", MFD_CLOEXEC);
     if (mem < 0) { close(xml); return 127; }
     pid_t pid = fork();
     if (pid == 0) {
@@ -569,7 +569,7 @@ static JSValue f_folder_file_only(JSContext *c, JSValueConst t, int argc, JSValu
     return JS_NewBool(c, ok);
 }
 
-/* the app's root-owned scope (app-lordos-fp-<id>.scope, beside lord-server's own leaf) has a process */
+/* the app's root-owned scope (app-murrayos-fp-<id>.scope, beside lord-server's own leaf) has a process */
 static JSValue f_running(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
     const char *id = str_arg(c, argc, argv, 0);
@@ -577,8 +577,8 @@ static JSValue f_running(JSContext *c, JSValueConst t, int argc, JSValueConst *a
     const char *self = cgroup_self();
     const char *sl = self ? strrchr(self, '/') : NULL;
     char p[PATH_MAX], buf[256];
-    if (id && fpak_id_ok(id) && sl && !strcmp(sl, "/server") && strstr(self, "/lordos-session-") &&
-        snprintf(p, sizeof p, "/sys/fs/cgroup%.*s/app-lordos-fp-%s.scope/cgroup.events", (int)(sl - self), self, id) < (int)sizeof p) {
+    if (id && fpak_id_ok(id) && sl && !strcmp(sl, "/server") && strstr(self, "/murrayos-session-") &&
+        snprintf(p, sizeof p, "/sys/fs/cgroup%.*s/app-murrayos-fp-%s.scope/cgroup.events", (int)(sl - self), self, id) < (int)sizeof p) {
         int fd = open(p, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
         ssize_t n = fd >= 0 ? read(fd, buf, sizeof buf - 1) : -1;
         if (fd >= 0) close(fd);

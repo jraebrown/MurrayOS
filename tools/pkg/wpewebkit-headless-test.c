@@ -109,7 +109,7 @@ int main(int argc, char **argv)
     g_signal_connect(view, "buffer-rendered", G_CALLBACK(on_buffer_rendered), NULL);
     g_signal_connect(web_view, "load-changed", G_CALLBACK(on_load_changed), NULL);
     webkit_web_view_load_html(web_view,
-        "<!doctype html><html><body style='margin:0;background:#2080c0'><p>LordOS</p></body></html>", "about:blank");
+        "<!doctype html><html><body style='margin:0;background:#2080c0'><p>MurrayOS</p></body></html>", "about:blank");
     g_timeout_add_seconds(90, on_timeout, NULL);
     g_main_loop_run(loop);
     return result;

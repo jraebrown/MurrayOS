@@ -1,4 +1,4 @@
-// driver.js — goes after the theme bundle (an official theme) or after LordOS's theme host (a community theme) in
+// driver.js — goes after the theme bundle (an official theme) or after MurrayOS's theme host (a community theme) in
 // tests/theme_gallery_headless.sh (a test tool, never shipped). The gallery of real pictures of a theme for lordos.org
 // and the theme repositories (0.8.9.6.3), in the mode the run asks for, with a demo identity (pre.js):
 //   1 desktop    the clean desktop with the theme's own wallpaper
@@ -10,7 +10,7 @@
 // "APP-SCENE need <step> <n>" and waits for conduct.py's answer (the file ~/.scene-go-<n>). Lines start with "APP-SCENE";
 // each check says "done" or "missing", and "done" ends it.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const step = (what, ok) => log(`${what} ${ok ? 'done' : 'missing'}`);

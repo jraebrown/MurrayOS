@@ -1,5 +1,5 @@
-/* machines.c — the `machines` command: LordOS's Machines from the terminal (docs/VIRTUALIZATION.md "From the
- * terminal"; approved by the maintainer 2026-11-21). Installed as /usr/lib/lordos/bin/machines, /usr/bin/machines a
+/* machines.c — the `machines` command: MurrayOS's Machines from the terminal (docs/VIRTUALIZATION.md "From the
+ * terminal"; approved by the maintainer 2026-11-21). Installed as /usr/lib/murrayos/bin/machines, /usr/bin/machines a
  * link to it.
  *
  *   machines list [--json]                     machines status NAME [--json]
@@ -21,7 +21,7 @@
  * runs lord-vm (the installed one beside this program) on the folder, as the person, exactly as the app does; nothing
  * here needs root, and no admin action is ever asked from here.
  *
- * start and open go through the person's running LordOS session (vm/vmcli.h: $XDG_RUNTIME_DIR/lordos-machines.sock,
+ * start and open go through the person's running MurrayOS session (vm/vmcli.h: $XDG_RUNTIME_DIR/murrayos-machines.sock,
  * same uid only, a closed set of requests), where the Machines app does what its own buttons do: the window, the bridged
  * network's and the graphics card's admin steps, vm-memlock. Without a session, `start --no-window` runs lord-vm --start
  * --detach itself, only for a machine that needs no admin step (not bridged, no graphics card), and says why otherwise.
@@ -90,7 +90,7 @@ static int load_json(const char *path, JDoc *d) {
 }
 
 static void load_catalog(const char *lang, const char *ns, JDoc *d) {
-    /* installed: /usr/lib/lordos/bin → /usr/lib/lordos/assets; built: server/build → assets */
+    /* installed: /usr/lib/murrayos/bin → /usr/lib/murrayos/assets; built: server/build → assets */
     const char *tries[] = { "%s/../assets/locales/%s/%s.json", "%s/../../assets/locales/%s/%s.json" };
     for (size_t i = 0; i < sizeof tries / sizeof tries[0]; i++) {
         char p[PATH_MAX + 96];
@@ -988,7 +988,7 @@ static int cmd_help(void) {
           "             [--gpu none|intel-whole|intel-shared] [--name NAME] [--iso FILE|none] [--display window|none]\n"
           "             [--port tcp|udp:HOST:GUEST[:this-computer|lan] ...] [--ports none] [--share ro|rw:TAG:FOLDER ...] [--shares none]\n"
           "             [--sound on|off] [--volume 0..100] [--microphone on|off] [--agent on|off] [--transfer on|off]\n"
-          "             [--boot-order auto|disk,cd,network] [--boot-menu on|off] [--resolution follow|WxH] [--pointer lordos|guest]\n"
+          "             [--boot-order auto|disk,cd,network] [--boot-menu on|off] [--resolution follow|WxH] [--pointer murrayos|guest]\n"
           "             [--cpu-pin off|auto|default] [--perf-profile on|off] [--capture-fullscreen on|off]", "help.set" },
     };
     printf("%s\n\n", T("help.usage"));
@@ -1189,14 +1189,14 @@ static const char *prog_name(const char *a) {
     return o;
 }
 
-/* this machine's lord-vm socket ($XDG_RUNTIME_DIR/lordos-vm/<id>.sock): connected, and the peer is this account; -1 */
+/* this machine's lord-vm socket ($XDG_RUNTIME_DIR/murrayos-vm/<id>.sock): connected, and the peer is this account; -1 */
 static int vm_connect(const Machine *x) {
     if (!x->ok) return -1;
     char base[PATH_MAX], path[sizeof ((struct sockaddr_un *)0)->sun_path];
     const char *rt = getenv("XDG_RUNTIME_DIR");
     struct stat st;
-    if (rt && rt[0] == '/' && !stat(rt, &st) && S_ISDIR(st.st_mode) && st.st_uid == getuid()) snprintf(base, sizeof base, "%s/lordos-vm", rt);
-    else snprintf(base, sizeof base, "/run/user/%u/lordos-vm", (unsigned)getuid());
+    if (rt && rt[0] == '/' && !stat(rt, &st) && S_ISDIR(st.st_mode) && st.st_uid == getuid()) snprintf(base, sizeof base, "%s/murrayos-vm", rt);
+    else snprintf(base, sizeof base, "/run/user/%u/murrayos-vm", (unsigned)getuid());
     if (snprintf(path, sizeof path, "%s/%s.sock", base, x->m.id) >= (int)sizeof path) return -1;
     if (lstat(path, &st) || !S_ISSOCK(st.st_mode) || st.st_uid != getuid()) return -1;
     int s = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
@@ -1380,7 +1380,7 @@ static const char PUT_BEGIN[] =
     G_EXPAND "n=\"$2\"; if [ -d \"$s\" ]; then t=\"${s%/}/$n\"; else t=\"$s\"; fi; "
     "p=$(dirname -- \"$t\"); [ -d \"$p\" ] || { echo \"no folder $p in the machine\" >&2; exit 2; }; "
     "[ -d \"$t\" ] && { echo \"$t is a folder\" >&2; exit 2; }; "
-    "w=$(mktemp -p \"$p\" .lordos-cp.XXXXXXXX) || exit 3; printf '%s\\n%s\\n' \"$w\" \"$t\"";
+    "w=$(mktemp -p \"$p\" .murrayos-cp.XXXXXXXX) || exit 3; printf '%s\\n%s\\n' \"$w\" \"$t\"";
 static const char PUT_APPEND[] = "cat >> \"$1\"";
 static const char PUT_END[] =
     "w=\"$1\"; t=\"$2\"; z=\"$3\"; h=\"$4\"; "
@@ -1397,13 +1397,13 @@ static const char GET_CHUNK[] = G_EXPAND "dd if=\"$s\" bs=131072 skip=\"$2\" cou
 static const char GET_END[] = G_EXPAND "sha256sum < \"$s\" | cut -d' ' -f1";
 _Static_assert(GET_CHUNK_BYTES == 131072, "GET_CHUNK's block size");
 
-/* one step: /bin/sh -c SCRIPT lordos-cp ARGS..., with input; 0 and its output (NUL-terminated copy, at most cap), else
+/* one step: /bin/sh -c SCRIPT murrayos-cp ARGS..., with input; 0 and its output (NUL-terminated copy, at most cap), else
  * -1 after saying why */
 static int cp_step(const Machine *x, const char *script, const char *const *args, int na, const uint8_t *in, size_t inlen,
                    uint8_t *out, size_t cap, size_t *outlen, int *exit_status) {
     const char *av[VMX_ARGC_MAX];
     int n = 0;
-    av[n++] = "/bin/sh"; av[n++] = "-c"; av[n++] = script; av[n++] = "lordos-cp";
+    av[n++] = "/bin/sh"; av[n++] = "-c"; av[n++] = script; av[n++] = "murrayos-cp";
     for (int i = 0; i < na && n < VMX_ARGC_MAX; i++) av[n++] = args[i];
     VmxRes res;
     uint8_t *keep;
@@ -1580,7 +1580,7 @@ static int cp_get(Machine *x, const char *gpath, const char *dst, int force) {
     for (int k = 0; k < 20 && wfd < 0; k++) {
         unsigned rnd = 0;
         if (getrandom(&rnd, sizeof rnd, 0) != (ssize_t)sizeof rnd) rnd = (unsigned)getpid() * 2654435761u + (unsigned)k;
-        snprintf(tmpn, sizeof tmpn, ".lordos-cp.%08x", rnd);
+        snprintf(tmpn, sizeof tmpn, ".murrayos-cp.%08x", rnd);
         wfd = openat(dfd, tmpn, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
     }
     if (wfd < 0) { close(dfd); ERR("execFailed", "name", x->m.name, "why", strerror(errno), NULL); return VMCLI_FAILED; }
@@ -1989,7 +1989,7 @@ static volatile sig_atomic_t winch;
 static void on_winch(int sig) { (void)sig; winch = 1; }
 
 /* machines console NAME: the guest's serial console (lord-vm's VM_CONSOLE); machines shell NAME: a shell as the person
- * signed in to the guest, through its LordOS tools (VM_SHELL, 6.18; the app's Shell), sized to this terminal and
+ * signed in to the guest, through its MurrayOS tools (VM_SHELL, 6.18; the app's Shell), sized to this terminal and
  * following its size. Ctrl+] leaves either */
 static int cmd_console(Machine *x, int shell) {
     int s = vm_connect(x);
@@ -2232,7 +2232,7 @@ static int cmd_import(int argc, char **argv) {
  *   machines migrate [USER@]HOST:SOURCE NAME [--sudo] [--port N] [--arch A] [--devices compat|virtio] [--firmware uefi|bios]
  *   machines migrate SOURCE NAME [--sudo] [...]            (a disk or image on this computer, e.g. the old PC's disk on USB)
  *
- * The old PC runs nothing of ours: its SSH server is the agent (any Linux PC, a live USB of LordOS or another system). The
+ * The old PC runs nothing of ours: its SSH server is the agent (any Linux PC, a live USB of MurrayOS or another system). The
  * copy is the person's own SSH session (/usr/bin/ssh, their keys and known_hosts: the old PC's host key is checked by
  * ssh, the stream encrypted and authenticated by it), so no new listening port, no new key exchange and no new root: on
  * the old PC the disk is read as the logged-in account, or with --sudo through its sudo (the password typed here, echo
@@ -2312,7 +2312,7 @@ static int cmd_migrate(int argc, char **argv) {
         if (!l || pw[l - 1] != '\n') { explicit_bzero(pw, sizeof pw); ERR("opFailed", "name", name, "why", "no password", NULL); unlink(mig_tmp); return VMCLI_FAILED; }
     }
     char remote[700];
-    snprintf(remote, sizeof remote, "%ssh -c '%s' lordos-migrate '%s'", sudo ? "sudo -S -p '' " : "", MIG_SCRIPT, src);
+    snprintf(remote, sizeof remote, "%ssh -c '%s' murrayos-migrate '%s'", sudo ? "sudo -S -p '' " : "", MIG_SCRIPT, src);
     const char *av[24];
     int k = 0;
     if (host[0]) {
@@ -2322,7 +2322,7 @@ static int cmd_migrate(int argc, char **argv) {
         av[k++] = "--"; av[k++] = host; av[k++] = remote;
     } else {
         if (sudo) { av[k++] = "/usr/bin/sudo"; av[k++] = "--"; }
-        av[k++] = "/bin/sh"; av[k++] = "-c"; av[k++] = MIG_SCRIPT; av[k++] = "lordos-migrate"; av[k++] = src;
+        av[k++] = "/bin/sh"; av[k++] = "-c"; av[k++] = MIG_SCRIPT; av[k++] = "murrayos-migrate"; av[k++] = src;
     }
     av[k] = NULL;
     int dp[2], ip[2];
@@ -2447,11 +2447,11 @@ static void mcp_text(const char *id, const char *t, int is_error) { mcp_result(i
 
 static const char MCP_TOOLS[] =
     "{\"tools\":["
-    "{\"name\":\"list_machines\",\"description\":\"The person's machines in LordOS Machines: name, system, state, and whether automation is on (only those can be acted on).\","
+    "{\"name\":\"list_machines\",\"description\":\"The person's machines in MurrayOS Machines: name, system, state, and whether automation is on (only those can be acted on).\","
     "\"inputSchema\":{\"type\":\"object\",\"properties\":{},\"additionalProperties\":false}},"
     "{\"name\":\"machine_status\",\"description\":\"One machine's state, resources and network.\","
     "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"],\"additionalProperties\":false}},"
-    "{\"name\":\"start_machine\",\"description\":\"Starts a machine without a window (through the person's LordOS session when it runs).\","
+    "{\"name\":\"start_machine\",\"description\":\"Starts a machine without a window (through the person's MurrayOS session when it runs).\","
     "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"],\"additionalProperties\":false}},"
     "{\"name\":\"stop_machine\",\"description\":\"Shuts a machine down (the guest is asked first, as Shut Down does).\","
     "\"inputSchema\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"}},\"required\":[\"name\"],\"additionalProperties\":false}},"
@@ -2681,7 +2681,7 @@ static int cmd_mcp(void) {
             const char *pv = r.params ? json_str(r.params, "protocolVersion") : NULL;
             const char *ver = pv && (!strcmp(pv, "2024-11-05") || !strcmp(pv, "2025-03-26") || !strcmp(pv, "2025-06-18")) ? pv : "2025-06-18";
             fprintf(mcp_out, "{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{\"protocolVersion\":\"%s\",\"capabilities\":{\"tools\":{}},"
-                    "\"serverInfo\":{\"name\":\"lordos-machines\",\"version\":\"1\"}}}\n", id, ver);
+                    "\"serverInfo\":{\"name\":\"murrayos-machines\",\"version\":\"1\"}}}\n", id, ver);
             fflush(mcp_out);
         } else if (!strcmp(r.method, "ping")) {
             fprintf(mcp_out, "{\"jsonrpc\":\"2.0\",\"id\":%s,\"result\":{}}\n", id);

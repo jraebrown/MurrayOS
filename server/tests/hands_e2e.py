@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# hands_e2e.py — Hands end to end (docs/HANDS.md "Tests"): the real build/lordos-mcp --headless, speaking MCP over stdio as
+# hands_e2e.py — Hands end to end (docs/HANDS.md "Tests"): the real build/murrayos-mcp --headless, speaking MCP over stdio as
 # Claude Code does, against a private headless desktop (build/lord-server-test --hands-qa --test-hooks, a private bus, a
 # demo home). Nothing of the person's is read or touched. From server/, after `npm run build` and `make`:
 #   python3 tests/hands_e2e.py
@@ -39,7 +39,7 @@
 #      in it (ws186 QA) a text field takes set_value and a click, and a {final} button is refused as final-action;
 #  10 also: the violet pill stays during the turn (waiting), above the card;
 #  13. the banner's eye: the person's press hides the agent's idle cursor; the agent's next action shows it again;
-#   5 also saves a screenshot and a zoom (computer save): full resolution in ~/Pictures/LordOS QA, the same black areas.
+#   5 also saves a screenshot and a zoom (computer save): full resolution in ~/Pictures/MurrayOS QA, the same black areas.
 #  14. (ws187 QA) an isolated app's handsDeny surface: Mail (lord-server --app mail, a "linux" window to the agent) takes
 #      the agent's click and typing in its search field; its Add Account sheet (handsDeny) then refuses a click on it and
 #      typing (hidden-from-agent), as a session window's would; typing right after the click that opened it is refused
@@ -50,7 +50,7 @@ import base64, json, os, re, shutil, socket, subprocess, sys, tempfile, time, zl
 HERE = os.path.dirname(os.path.abspath(__file__))
 SERVER = os.path.abspath(os.path.join(HERE, '..'))
 ROOT = os.path.abspath(os.path.join(SERVER, '..'))
-MCP = os.path.join(SERVER, 'build/lordos-mcp')
+MCP = os.path.join(SERVER, 'build/murrayos-mcp')
 LS = os.path.join(SERVER, 'build/lord-server-test')
 fails = passes = 0
 
@@ -67,9 +67,9 @@ def check(ok, name):
 
 class Agent:
     def __init__(self, app):
-        # lordos-mcp's own HOME (where an export is saved) is a temporary folder: the person's is never written
+        # murrayos-mcp's own HOME (where an export is saved) is a temporary folder: the person's is never written
         self.home = tempfile.mkdtemp(prefix='hands-e2e-')
-        env = dict(os.environ, LORDOS_MCP_SERVER=LS, LORDOS_MCP_TEST_HOOKS='1', HOME=self.home)
+        env = dict(os.environ, MURRAYOS_MCP_SERVER=LS, MURRAYOS_MCP_TEST_HOOKS='1', HOME=self.home)
         env.pop('DBUS_SESSION_BUS_ADDRESS', None)
         self.p = subprocess.Popen([MCP, '--headless', app], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, text=True, bufsize=1)
         self.dir = None
@@ -119,7 +119,7 @@ class Agent:
 
     def hook(self, cmd):
         s = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
-        s.connect(os.path.join(self.dir, 'lordos-test-hooks.sock'))
+        s.connect(os.path.join(self.dir, 'murrayos-test-hooks.sock'))
         s.send(cmd.encode())
         a = s.recv(256).decode()
         s.close()
@@ -265,7 +265,7 @@ def notes_import():
         w = a.text('record', action='export', name='../escape.gif')
         check(w.startswith('ERROR'), 'an export never takes a path')
         w = a.text('record', action='export', name='notes-import.gif')
-        check(os.path.exists(os.path.join(a.home, 'Pictures/LordOS QA/notes-import.gif')), f'saved only in ~/Pictures/LordOS QA ({w})')
+        check(os.path.exists(os.path.join(a.home, 'Pictures/MurrayOS QA/notes-import.gif')), f'saved only in ~/Pictures/MurrayOS QA ({w})')
         check(ok, f'a recording exported as a GIF ({out})')
         log = a.text('read_app_log', app='notes')
         check(not log.startswith('ERROR'), 'read_app_log answers')
@@ -322,7 +322,7 @@ def banner_stop():
         check(not a.text('windows_context').startswith('ERROR'), 'the agent acts')
         time.sleep(0.5)
         check(a.hook('frame output').startswith('ok'), 'the display\'s picture')
-        w, h, px = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, px = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         y = 23
         row = [px[(y * w + x) * 3:(y * w + x) * 3 + 3] for x in range(w)]
         purple = [x for x, p in enumerate(row) if p[0] > 150 and p[1] < 130 and p[2] > 190]
@@ -343,7 +343,7 @@ def banner_stop():
         t = a.text('windows_context')
         check('stopped the agent' in t, 'Stop (the person\'s click) stops the agent')
         a.hook('frame output')
-        w, h, px = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, px = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         row = [px[(y * w + x) * 3:(y * w + x) * 3 + 3] for x in range(w)]
         check(sum(1 for p in row if p[0] > 150 and p[1] < 130 and p[2] > 190) < 20, 'the banner is gone')
     finally:
@@ -395,7 +395,7 @@ def trust_dialog():
         w = json.loads(a.text('windows_context'))['windows'][0]
         c = a.text('computer', action='left_click', coordinate=[w['x'] + w['w'] // 2 + 120, w['y'] + w['h'] // 2 + 40])
         check('Refused (hidden-from-agent)' in c, f'a click on its OK refused ({c})')
-        rec = json.load(open(os.path.join(home, '.local/share/lordos/themes/okminimal/install.json')))
+        rec = json.load(open(os.path.join(home, '.local/share/murrayos/themes/okminimal/install.json')))
         check(rec.get('trusted') is False, 'the theme is still untrusted')
     finally:
         a.close()
@@ -414,7 +414,7 @@ def capture_paths():
         time.sleep(1.5)
         t = a.text('read_window', window_id='monitor')
         # the first app row with a Rule switch, whatever it is on this computer (Machines on a PC with machines; another
-        # app or LordOS's own component elsewhere, as on a Raspberry Pi): a wide, row-high clickable under the tabs. An
+        # app or MurrayOS's own component elsewhere, as on a Raspberry Pi): a wide, row-high clickable under the tabs. An
         # essential system service shows a dash instead of the switch and its "System" pill in the row's name: skipped
         # (QA ws174: the first row was one, and the check looked for a switch that isn't there)
         pills = set()
@@ -444,8 +444,8 @@ def capture_paths():
         w, h, rows = png_rgb(a.png())
         check(px(rows, sx, sy) == (0, 0, 0) and px(rows, sx - 9, sy - 4) == (0, 0, 0), f'and in the display\'s {px(rows, sx, sy)}')
         check(px(rows, rx + 80, sy) != (0, 0, 0), 'the rest of the row shows')
-        # save: the same capture at full resolution in ~/Pictures/LordOS QA, with the same black areas
-        qa = os.path.join(a.home, 'Pictures', 'LordOS QA')
+        # save: the same capture at full resolution in ~/Pictures/MurrayOS QA, with the same black areas
+        qa = os.path.join(a.home, 'Pictures', 'MurrayOS QA')
         r = a.call('computer', action='screenshot', save='network tab')
         t = next((c['text'] for c in r['content'] if c['type'] == 'text'), '')
         f = os.path.join(qa, 'network tab.png')
@@ -522,7 +522,7 @@ def zoom_edges():
         m2 = re.search(r'button "Download and use[^"]*" \[ref_\d+\] @(\d+),(\d+) (\d+)x(\d+)', t)
         if img and mm and m2 and a.hook('frame output').startswith('ok'):
             w2, h2, rows = png_rgb(img)
-            dw, dh, frame = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+            dw, dh, frame = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
             gx, gy = int(m2.group(1)) + 8, int(m2.group(2)) + int(m2.group(4)) // 2
             bx, by = gx - int(mm.group(1)), gy - int(mm.group(2))
             p, q = px(rows, bx, by), tuple(frame[(gy * dw + gx) * 3:(gy * dw + gx) * 3 + 3])
@@ -551,7 +551,7 @@ def agent_cursor():
         tx, ty = int(m.group(2)) + int(m.group(4)) // 2, int(m.group(3)) + int(m.group(5)) // 2
         import threading
         a.hook('frame output')
-        w, h, d = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, d = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         def violet(x0, y0, x1, y1):
             n = 0
             for y in range(max(0, y0), min(h, y1)):
@@ -579,13 +579,13 @@ def agent_cursor():
         a.hook('frame output')
         th.join()
         took = time.time() - t0
-        w, h, d = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, d = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         mid = violet(0, 60, w, h) - base_all
         check(mid > 40, f'the cursor on the display while it glides ({mid} more violet pixels)')
         check(took >= 0.3, f'the click came after the glide ({took:.2f} s)')
         check(not res.get('c', '').startswith('ERROR'), f'the click landed ({res.get("c")})')
         a.hook('frame output')
-        w, h, d = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, d = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         near = violet(tx - 10, ty - 10, tx + 140, ty + 60) - base_near
         check(near > 40, f'it rests where it clicked ({near})')
         sw, sh, rows = png_rgb(a.png())
@@ -611,7 +611,7 @@ def agent_cursor():
         a.hook('ptr 900 650')                                # (a frame for the idle desktop to paint)
         time.sleep(0.3)
         a.hook('frame output')
-        w, h, d = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, d = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         idle = violetish(d, tx - 10, ty - 10, tx + 140, ty + 60) - loose_near
         check(idle > 40, f'6 s after its last action the cursor is still drawn where it acted ({idle} violet pixels)')
         # the person's Stop on the banner ends the session: the cursor fades out and is gone
@@ -628,7 +628,7 @@ def agent_cursor():
         a.hook('ptr 900 650')
         time.sleep(0.3)
         a.hook('frame output')
-        w, h, d = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, d = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         gone = violetish(d, tx - 10, ty - 10, tx + 140, ty + 60) - loose_near
         check(gone < 10, f'after Stop the cursor is gone ({gone})')
     finally:
@@ -658,7 +658,7 @@ def theme_switch_cursor():
         for _ in range(40):
             time.sleep(0.5)
             try:
-                st = json.loads(open(os.path.join(a.dir, 'home', '.config', 'lordos', 'settings.json')).read())
+                st = json.loads(open(os.path.join(a.dir, 'home', '.config', 'murrayos', 'settings.json')).read())
             except Exception:
                 st = {}
             if st.get('theme') == 'classic':
@@ -667,7 +667,7 @@ def theme_switch_cursor():
         check(ok, 'the desktop is now Classic')
         time.sleep(4.0)                                        # the new shell up
         a.hook('frame output')
-        w, h, d = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, d = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         def violet():
             n = 0
             for y in range(0, h, 2):
@@ -684,14 +684,14 @@ def theme_switch_cursor():
         time.sleep(0.15)
         a.hook('frame output')
         th.join()
-        w, h, d = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, d = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         mid = violet() - base
         check(not res.get('c', '').startswith('ERROR'), f'the next action runs ({res.get("c")})')
         check(mid > 10, f'the agent\'s cursor on the display again after the switch ({mid} more violet pixels)')
         # the new shell's own start (its refreshes and timers) is the shell's, not the agent's, even though the agent's
         # click switched to it (BUG-10 of the 0.8.9.6.2 QA: "hands: claude admin other refused" in bursts after it)
         try:
-            log = open(os.path.join(a.dir, 'home', '.cache', 'lordos', 'shell.log'), errors='replace').read()
+            log = open(os.path.join(a.dir, 'home', '.cache', 'murrayos', 'shell.log'), errors='replace').read()
         except OSError:
             log = ''
         after = log[log.rfind('themes/classic/'):] if 'themes/classic/' in log else ''
@@ -772,7 +772,7 @@ def handoff():
         a.send('handoff', message='Sign in to pCloud, then press Done', detect='none', timeout=60)
         time.sleep(1.5)
         check(a.hook('frame output').startswith('ok'), 'the display\'s picture')
-        w, h, px = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, px = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         at = lambda x, y: px[(y * w + x) * 3:(y * w + x) * 3 + 3]
         rows = [y for y in range(0, min(h, 320)) if sum(1 for x in range(w) if amber(at(x, y))) > 30]
         check(len(rows) > 10, f'the Your turn card is on the display, amber ({len(rows)} rows)')
@@ -795,7 +795,7 @@ def handoff():
         check(t.startswith('done:'), f'the person\'s Done ends the turn as done ({t[:80]})')
         time.sleep(0.5)
         a.hook('frame output')
-        w, h, px = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, px = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         rows = [y for y in range(0, min(h, 320)) if sum(1 for x in range(w) if amber(at(x, y))) > 30]
         check(len(rows) < 3, f'the card is gone ({len(rows)} amber rows)')
         t = a.text('windows_context')
@@ -839,7 +839,7 @@ def dump(a, name):
     """HANDS_E2E_DUMPDIR: keep the display's last picture as <name>.ppm there (to look at a failure)"""
     d = os.environ.get('HANDS_E2E_DUMPDIR')
     if d:
-        shutil.copy(os.path.join(a.dir, 'lordos-test-frame-output.ppm'), os.path.join(d, name + '.ppm'))
+        shutil.copy(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'), os.path.join(d, name + '.ppm'))
 
 
 def click(a, x, y):
@@ -861,7 +861,7 @@ def lend_window():
         a.send('handoff', message='Press Let Claude prepare this window', window_id='settings', grant=True, detect='none', timeout=60)
         time.sleep(1.5)
         a.hook('frame output')
-        w, h, px = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, px = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         at = lambda x, y: px[(y * w + x) * 3:(y * w + x) * 3 + 3]
         box = card_box(px, w, h)
         check(box is not None, f'the Your turn card ({box})')
@@ -904,8 +904,8 @@ def lend_window():
         a.hook('ptr 640 700')
         time.sleep(0.4)
         a.hook('frame output')
-        w, h, px = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
-        if os.environ.get('HANDS_E2E_DUMP'): shutil.copy(os.path.join(a.dir, 'lordos-test-frame-output.ppm'), os.environ['HANDS_E2E_DUMP'])
+        w, h, px = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
+        if os.environ.get('HANDS_E2E_DUMP'): shutil.copy(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'), os.environ['HANDS_E2E_DUMP'])
         # the pill's second row (the lent window): Take back is its white button at the right
         ys = [y for y in range(42, 95) if sum(1 for x in range(w // 2, w) if tuple(at(x, y)) == (255, 255, 255)) > 40]
         check(bool(ys), 'the pill says the lent window, with Take back')
@@ -929,7 +929,7 @@ def lend_app():
         a.send('handoff', message='Press Open Backups and let me prepare it', app='Backups', grant=True, detect='none', timeout=60)
         time.sleep(1.5)
         a.hook('frame output')
-        w, h, px = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, px = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         dump(a, 'lend-app')
         at = lambda x, y: px[(y * w + x) * 3:(y * w + x) * 3 + 3]
         box = card_box(px, w, h)
@@ -999,7 +999,7 @@ def mark_menu():
         a.send('handoff', message='Press the marked Move to Trash', point_ref=mt.group(1), detect='none', timeout=60)
         time.sleep(1.5)
         a.hook('frame output')
-        w, h, px = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, px = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         at = lambda x_, y_: px[(y_ * w + x_) * 3:(y_ * w + x_) * 3 + 3]
         ring = sum(1 for yy in range(max(0, y - 16), min(h, y + bh + 16)) for xx in range(max(0, x - 16), min(w, x + bw + 16)) if amber(at(xx, yy)))
         check(ring > 60, f'the amber ring at the item ({ring} px)')
@@ -1043,7 +1043,7 @@ def mark_menu():
         click(a, x + bw // 2, y + bh // 2)
         time.sleep(1.0)
         a.hook('frame output')
-        w, h, px = ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+        w, h, px = ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
         ring3 = sum(1 for yy in range(max(0, y - 16), min(h, y + bh + 16)) for xx in range(max(0, x - 16), min(w, x + bw + 16)) if amber(at(xx, yy)))
         check(ring3 < 20, f'the person\'s press: the ring leaves the item ({ring3} px)')
         dump(a, 'mark-pressed')
@@ -1077,7 +1077,7 @@ def cursor_eye():
             a.hook('ptr 900 650')
             time.sleep(0.3)
             a.hook('frame output')
-            return ppm(os.path.join(a.dir, 'lordos-test-frame-output.ppm'))
+            return ppm(os.path.join(a.dir, 'murrayos-test-frame-output.ppm'))
 
         def violetish(img):
             w, h, d = img
@@ -1180,7 +1180,7 @@ def isolated_deny():
 def main():
     if not (os.access(MCP, os.X_OK) and os.access(LS, os.X_OK) and os.path.exists(os.path.join(ROOT, 'themes/default/theme.bundle.js'))
             and os.access('/usr/bin/dbus-daemon', os.X_OK) and shutil.which('node')):
-        print('skipped: needs build/lordos-mcp, build/lord-server-test, themes/default/theme.bundle.js, dbus-daemon and node')
+        print('skipped: needs build/murrayos-mcp, build/lord-server-test, themes/default/theme.bundle.js, dbus-daemon and node')
         return 77
     os.environ.pop('DBUS_SESSION_BUS_ADDRESS', None)
     # HANDS_E2E_ONLY=mark_menu,cursor_eye runs only those (a quicker loop while working on one)

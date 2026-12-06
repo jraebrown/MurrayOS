@@ -73,10 +73,10 @@
 
   // Suggest Spanish or Portuguese on the first visit to the English home page. Never redirects.
   var bar = $('#lbar');
-  if (bar && location.pathname === '/' && !store.get('lordos-lang-seen')) {
+  if (bar && location.pathname === '/' && !store.get('murrayos-lang-seen')) {
     var nl = (navigator.language || '').toLowerCase().slice(0, 2);
     var opt = bar.getAttribute('data-' + nl);
-    store.set('lordos-lang-seen', '1');
+    store.set('murrayos-lang-seen', '1');
     if (opt) {
       var o = JSON.parse(opt);
       bar.setAttribute('lang', nl);
@@ -99,7 +99,7 @@
       b.addEventListener('click', function () {
         var m = isDark() ? 'light' : 'dark';
         root.setAttribute('data-theme', m);
-        store.set('lordos-theme', m);
+        store.set('murrayos-theme', m);
         paint();
       });
     });

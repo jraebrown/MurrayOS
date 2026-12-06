@@ -3,11 +3,11 @@
  * styles catalog"). Pure: no I/O, no JavaScript, testable alone (build/themecat-test, which also fuzzes the parser).
  *
  *   - the signature: catalog.json.sig is base64 of the Ed25519 signature over the catalog's exact bytes, made with the
- *     LordOS release key (the same key and form as SHA256SUMS.sig; the catalog's "kind" keeps one from passing as the
+ *     MurrayOS release key (the same key and form as SHA256SUMS.sig; the catalog's "kind" keeps one from passing as the
  *     other);
  *   - the format: every limit of docs/design/themes-catalog.schema.json for the fields it knows (the id, URL, hash and
  *     text patterns, sizes, counts; a field or a language it doesn't know is ignored, never handed on, so a newer
- *     additive field doesn't make an older LordOS refuse the catalog; "format" other than 1 is the hard break, refused)
+ *     additive field doesn't make an older MurrayOS refuse the catalog; "format" other than 1 is the hard break, refused)
  *     and the checks a schema can't say (tools/themes-catalog.mjs
  *     checkCatalog: unique ids, known categories, a zip only for a community style and exactly at its release URL, repo
  *     and screenshots in the repository that matches "official", the same number of points in every language, the
@@ -15,7 +15,7 @@
  *   - the rollback guard: a catalog is accepted only when its sequence is higher than the highest accepted, or equal
  *     with the same bytes (tc_accept);
  *   - the copy JavaScript gets (tc_clean_json): plain values only; the screenshots are reduced to "there is one" and
- *     the zip to its size and SHA-256, so no URL ever reaches JavaScript that could make LordOS fetch anything. */
+ *     the zip to its size and SHA-256, so no URL ever reaches JavaScript that could make MurrayOS fetch anything. */
 #ifndef LORD_THEMECAT_H
 #define LORD_THEMECAT_H
 
@@ -39,7 +39,7 @@ typedef struct { int have; char url[TC_URL_MAX + 1]; uint32_t size; char sha256[
 typedef struct {
     char id[TC_ID_MAX + 1];
     char version[41];
-    char min_lordos[48];
+    char min_murrayos[48];
     int official;
     TcFile zip;                             /* community only */
     TcFile shot[2];                         /* 0 dark, 1 light */
@@ -70,9 +70,9 @@ int tc_parse(const char *text, size_t n, TcCatalog *out, char *why, size_t why_n
 int tc_accept(const TcCatalog *c, const char *sha, const TcState *prev);
 
 /* The cleaned copy for JavaScript (see above) into a malloc'd NUL-terminated string, or NULL. now: for "expired";
- * lordos: this LordOS's version, for each style's "compatible" (minLordOS not newer). The text must be the one
+ * murrayos: this MurrayOS's version, for each style's "compatible" (minMurrayOS not newer). The text must be the one
  * tc_parse accepted. */
-char *tc_clean_json(const char *text, size_t n, const TcCatalog *c, long long now, const char *lordos);
+char *tc_clean_json(const char *text, size_t n, const TcCatalog *c, long long now, const char *murrayos);
 
 /* a style by id, or NULL */
 const TcTheme *tc_find(const TcCatalog *c, const char *id);
@@ -83,7 +83,7 @@ int tc_revoked(const TcCatalog *c, const char *id, const char *sha);
 int tc_state_parse(const char *text, size_t n, TcState *s);
 size_t tc_state_format(const TcState *s, char *out, size_t n);
 
-/* LordOS versions, dotted numbers ("0.8.9.6.3", "0.8.9.6.3+ws170": anything after a '+' or '-' is ignored):
+/* MurrayOS versions, dotted numbers ("0.8.9.6.3", "0.8.9.6.3+ws170": anything after a '+' or '-' is ignored):
  * <0, 0, >0 like strcmp */
 int tc_version_cmp(const char *a, const char *b);
 /* "YYYY-MM-DDThh:mm:ssZ" → unix time, or -1 */

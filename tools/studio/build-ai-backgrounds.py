@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Make LordOS Studio's pictures from the AI-generated originals (approved by the maintainer on 2026-11-22).
+"""Make MurrayOS Studio's pictures from the AI-generated originals (approved by the maintainer on 2026-11-22).
 
 Every picture of the catalog (72) and one still per loop the catalog had then (49, new items `still-<loop id without
 "loop-">`, in the loop's category and with its name; they stay pictures of their own after the loops moved to 4K) was
-generated with ChatGPT for LordOS from the prompts in prompts.json. OpenAI's
-terms assign the output to the user; LordOS releases them under CC0 1.0. The loops (kind video) are not touched here.
+generated with ChatGPT for MurrayOS from the prompts in prompts.json. OpenAI's
+terms assign the output to the user; MurrayOS releases them under CC0 1.0. The loops (kind video) are not touched here.
 
 Inputs (kept outside the repository; untrusted data, so run with `python3 -I`):
   <src>/<id>.png        the originals, 1672x941 (one is 1672x940; kept as it is, never padded or upscaled)
@@ -12,7 +12,7 @@ Inputs (kept outside the repository; untrusted data, so run with `python3 -I`):
   <src>/results.json    {id: {sha256, url, date, ...}}: each PNG's SHA-256 is checked before use
 
 Outputs:
-  <stage>/studio/pictures/<id>.jpg     JPEG quality 92, 4:4:4, the original's size (published to LordOS-wallpapers)
+  <stage>/studio/pictures/<id>.jpg     JPEG quality 92, 4:4:4, the original's size (published to MurrayOS-wallpapers)
   <stage>/studio/MANIFEST.json, <stage>/studio/README.md   the pictures' own; tools/studio/publish-studio.py writes the
                                        published folder's (pictures and loops)
   assets/studio/backgrounds/<id>.thumb.jpg   640x360, quality 85
@@ -37,7 +37,7 @@ THUMBS = os.path.join(REPO, "assets/studio/backgrounds")
 JPEG_Q = 92
 THUMB_Q = 85
 THUMB_W, THUMB_H = 640, 360
-AUTHOR = "Generated with ChatGPT for LordOS"
+AUTHOR = "Generated with ChatGPT for MurrayOS"
 LICENSE = "CC0"
 LICENSE_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 SOURCE = "https://github.com/lordbasex/LordOS-wallpapers/tree/main/studio"
@@ -131,11 +131,11 @@ def main():
 
     published.sort(key=lambda x: x["file"])
     with open(os.path.join(a.stage, "studio", "MANIFEST.json"), "w") as f:
-        json.dump({"note": "LordOS Studio's pictures: size and SHA-256 of every file (the catalog is "
-                   "assets/studio/backgrounds.json in the LordOS repository)", "files": published}, f, indent=1)
+        json.dump({"note": "MurrayOS Studio's pictures: size and SHA-256 of every file (the catalog is "
+                   "assets/studio/backgrounds.json in the MurrayOS repository)", "files": published}, f, indent=1)
         f.write("\n")
     with open(os.path.join(a.src, "manifest-private.json"), "w") as f:
-        json.dump({"note": "PRIVATE: ChatGPT conversations of LordOS Studio's pictures; never publish", "files": private},
+        json.dump({"note": "PRIVATE: ChatGPT conversations of MurrayOS Studio's pictures; never publish", "files": private},
                   f, indent=1)
         f.write("\n")
 
@@ -145,19 +145,19 @@ def main():
             if it["kind"] == "picture" and it["category"] == cat:
                 v = it["variants"][0]
                 rows.append(f"| [`{v['file']}`]({v['file']}) | {it['name']} | {cat} | {v['w']}x{v['h']} | {v['size']} |")
-    readme = f"""# LordOS Studio pictures
+    readme = f"""# MurrayOS Studio pictures
 
-Background pictures for LordOS Studio, LordOS's camera effects (background replacement). LordOS downloads these files
+Background pictures for MurrayOS Studio, MurrayOS's camera effects (background replacement). MurrayOS downloads these files
 on demand and keeps one only if its size and SHA-256 are the ones in its catalog, `assets/studio/backgrounds.json`,
 whose copy ships in the signed system package. `MANIFEST.json` lists the size and SHA-256 of every file.
 
 ## Credits and license
 
-- **Author:** generated with ChatGPT (OpenAI) for LordOS, from prompts written by the LordOS project, on {DATE}.
+- **Author:** generated with ChatGPT (OpenAI) for MurrayOS, from prompts written by the MurrayOS project, on {DATE}.
   Every picture is **AI-generated**: no photograph, person, logo or readable text was used or asked for.
 - **License:** [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). OpenAI's terms assign the output
-  to the user; the LordOS project dedicates these pictures to the public domain. Use them for anything, with no
-  credit required (a mention of LordOS is welcome).
+  to the user; the MurrayOS project dedicates these pictures to the public domain. Use them for anything, with no
+  credit required (a mention of MurrayOS is welcome).
 - **Format:** JPEG, quality 92, 4:4:4 chroma, at the size the generator produced (1672x941; one is 1672x940). Nothing is
   upscaled.
 

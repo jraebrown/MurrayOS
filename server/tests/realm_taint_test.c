@@ -1,4 +1,4 @@
-/* realm_taint_test.c — LordOS's QuickJS patches for community themes (third_party/quickjs/quickjs.c: JS_StackHasRealm,
+/* realm_taint_test.c — MurrayOS's QuickJS patches for community themes (third_party/quickjs/quickjs.c: JS_StackHasRealm,
  * JS_IsFunctionOfRealm, JS_SetUntrustedRealm, JS_RealmTaint and the tainted jobs of JS_ExecutePendingJob), which
  * server/src/ui/js_theme.c's guard of every lord.* call stands on. Two realms of one runtime: "main" with a native
  * probe() that records whether the theme's code counts as on the stack, and "theme". Every way the theme can make main

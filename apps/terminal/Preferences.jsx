@@ -5,7 +5,7 @@
 import {
   View, Text, TextInput, TextArea, Toggle, Segmented, Stepper, Slider, Button, ScrollView, SidebarItem, Hairline, GroupBox, ToolbarButton, ToolbarGroup, SearchField, Overlay,
   useStore, useTheme, fs, spacing, typeScale, FilePicker, revealPath, errorText, formatNumber, DisclosureGlyph, useSidebar, SidebarToggle, SidebarOverlay, t as T,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { PRESETS, DEFAULT_PROFILE, terminalSettings, saveTerminalSettings, schemeOf, allSchemes, newProfileId, profileName, profileGroups } from './profiles.js';
 import { reconfigureAll } from './state.js';
@@ -113,7 +113,7 @@ function SchemeCard({ t, id, scheme, selected, onClick }) {
     <View onClick={onClick} style={{ padding: 2, borderRadius: 10, border: `2px solid ${selected ? t.accent : 'transparent'}` }}>
       <View style={{ width: 128, height: 62, borderRadius: 7, padding: 8, backgroundColor: scheme.bg, border: `1px solid ${t.separator}`, overflow: 'hidden', direction: 'ltr' }}>
         <Text style={{ fontSize: 11, fontWeight: 600, color: scheme.fg, whiteSpace: 'nowrap', overflow: 'hidden' }}>{scheme.name}</Text>
-        <Text style={{ fontSize: 10, color: scheme.ansi[2], marginTop: 2, fontFamily: 'monospace' }}>lord@lordos <Text style={{ color: scheme.ansi[4] }}>~</Text></Text>
+        <Text style={{ fontSize: 10, color: scheme.ansi[2], marginTop: 2, fontFamily: 'monospace' }}>lord@murrayos <Text style={{ color: scheme.ansi[4] }}>~</Text></Text>
         <View style={{ flexDirection: 'row', marginTop: 6, gap: 2 }}>
           {scheme.ansi.slice(0, 8).map((c, i) => <View key={`${id}${i}`} style={{ width: 12, height: 6, borderRadius: 2, backgroundColor: c }} />)}
         </View>
@@ -244,7 +244,7 @@ function readImport(path) {
     let data = null;
     try { data = parseConfig(text); } catch (e) { data = null; }
     if (data && Array.isArray(data.profiles)) {
-      return { kind: 'lordos', profiles: data.profiles.filter((x) => x && x.id).map((x) => ({ ...DEFAULT_PROFILE, ...x })),
+      return { kind: 'murrayos', profiles: data.profiles.filter((x) => x && x.id).map((x) => ({ ...DEFAULT_PROFILE, ...x })),
         schemes: Object.entries(data.schemes || {}).map(([id, sc]) => ({ ...sc, id })), keyMap: Array.isArray(data.keyMap) ? data.keyMap : [],
         warnings: [], defaultGuid: null };
     }
@@ -339,7 +339,7 @@ function ImportPanel({ t, onClose, onDone }) {
       if (!pick[np.id]) continue;
       // the same iTerm2 profile, or (a LordTerminal export) the same profile id: replaced, not duplicated
       let i = np.itermGuid ? profiles.findIndex((x) => x.itermGuid === np.itermGuid) : -1;
-      if (i < 0 && result.kind === 'lordos') i = profiles.findIndex((x) => x.id === np.id);
+      if (i < 0 && result.kind === 'murrayos') i = profiles.findIndex((x) => x.id === np.id);
       // the default profile is never replaced by one that types into the shell by itself (every new tab would run
       // it): that one comes in as a profile of its own, a menu away
       const types = typesInto(np).length > 0;
@@ -353,7 +353,7 @@ function ImportPanel({ t, onClose, onDone }) {
     }
     const schemes = { ...(cfg.schemes || {}) };
     for (const s of result.schemes) {
-      if (result.kind === 'lordos') { const { id, ...sc } = s; schemes[id] = sc; } else schemes[`it_${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`] = s;
+      if (result.kind === 'murrayos') { const { id, ...sc } = s; schemes[id] = sc; } else schemes[`it_${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`] = s;
     }
     const incoming = result.keyMap.filter((m) => withKeys || !typingKey(m));
     const keyMap = [...(cfg.keyMap || []).filter((m) => !incoming.some((k) => k.combo === m.combo)), ...incoming];

@@ -1,6 +1,6 @@
 // tflite.mjs — a minimal, strict reader of TensorFlow Lite model files (FlatBuffers), for tflite2lnn.mjs.
 //
-// It reads only what LordOS Studio's converter needs: operator codes, the first subgraph's tensors, inputs, outputs
+// It reads only what MurrayOS Studio's converter needs: operator codes, the first subgraph's tensors, inputs, outputs
 // and operators (with their builtin options as raw tables), and the buffers. Every offset is bounds-checked; a file
 // that points outside itself is refused. The schema is TensorFlow's schema.fbs (Apache-2.0); field numbers are
 // written here by hand, no code is copied.

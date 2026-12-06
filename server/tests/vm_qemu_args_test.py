@@ -97,7 +97,7 @@ ROWS = [
     ("compatible devices with a data disk, no display", ["--devices", "compat", "--display", "none"], ["--transfer", "off", "--add-disk", "1"], [], [
         lacks("virtio-blk-pci,id=sysdisk", "virtio-blk-pci,id=datadisk1")]
      + ([has("ide-hd,id=datadisk1,drive=data1,bus=ide.1")] if ARCH == "amd64" else
-        [has("nvme,id=datadisk1,drive=data1,addr=0x10,serial=LORDOS-DATA-1"), has("qemu-xhci,id=xhci,addr=0x5", "scsi-cd,id=cd0,bus=cdbot0.0"),
+        [has("nvme,id=datadisk1,drive=data1,addr=0x10,serial=MURRAYOS-DATA-1"), has("qemu-xhci,id=xhci,addr=0x5", "scsi-cd,id=cd0,bus=cdbot0.0"),
          lacks("ich9-ahci")]), True),
     ("Windows 11 (secure boot, TPM, Hyper-V, local clock)",
      ["--devices", "windows", "--secure-boot", "on", "--tpm", "on", "--hyperv", "on", "--rtc", "local", "--display", "window"], ["--transfer", "off"], [], [
@@ -106,13 +106,13 @@ ROWS = [
         has("ide-cd,id=cd0,bus=ide.5"), has("qemu-xhci,id=xhci,addr=0x5"), has("virtio-blk-pci,id=sysdisk"), has("secboot")],
      ARCH == "amd64" and shutil.which("swtpm") and os.path.exists("/usr/share/OVMF/OVMF_CODE_4M.secboot.fd")),
     ("guest agent on", ["--agent", "on", "--display", "none"], ["--transfer", "off"], [], [
-        has("virtio-serial-pci,id=vser0,addr=0x7"), has("name=org.qemu.guest_agent.0"), has("name=org.lordos.agent")], True),
+        has("virtio-serial-pci,id=vser0,addr=0x7"), has("name=org.qemu.guest_agent.0"), has("name=org.murrayos.agent")], True),
     ("guest agent off", ["--agent", "off", "--display", "none"], ["--transfer", "off"], [], [
-        lacks("org.qemu.guest_agent.0", "org.lordos.agent", "virtio-serial-pci")], True),
+        lacks("org.qemu.guest_agent.0", "org.murrayos.agent", "virtio-serial-pci")], True),
     ("boot order and menu", ["--display", "none"], ["--transfer", "off", "--boot-order", "cd,disk", "--boot-menu", "on"], [], [
         opt("-boot", "menu=on,splash-time=5000"), before("cd0", "sysdisk")], True),
     ("a shared folder and the transfer folder", ["--display", "none"], ["--share", "rw:docs:{share}", "--transfer", "on"], [], [
-        has("vhost-user-fs-pci,id=share0,chardev=vfs0,tag=docs,addr=0xb"), has("tag=LordOS,addr=0xf"),
+        has("vhost-user-fs-pci,id=share0,chardev=vfs0,tag=docs,addr=0xb"), has("tag=MurrayOS,addr=0xf"),
         opt_re("-object", r"share=on")], os.path.exists("/usr/libexec/virtiofsd")),
     ("3D graphics", ["--display", "window", "--graphics", "3d"], ["--transfer", "off"], ["--render-node", RENDER or ""], [
         has("virtio-vga-gl,id=video0,addr=0x4"), opt_re("-display", r"^dbus,p2p=yes,gl=on,rendernode=/proc/self/fd/\d+,audiodev=snd0$")],

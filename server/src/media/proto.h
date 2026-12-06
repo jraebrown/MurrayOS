@@ -79,7 +79,7 @@ enum {
     MM_KEYFRAME,        /* live encoder: the next frame is a keyframe */
     MM_RATE,            /* live encoder: v[0] = target kbit/s */
     MM_LINK,            /* camera: fd = live link (live.h); v[0] = 1 VP8, 0 H.264; v[1] = kbit/s. Its pictures also go there */
-    /* lord-studio only (LordOS Studio, src/media/studio, docs/CAMERA-STUDIO-PLAN.md); lord-media ignores them */
+    /* lord-studio only (MurrayOS Studio, src/media/studio, docs/CAMERA-STUDIO-PLAN.md); lord-media ignores them */
     MM_STUDIO,          /* v[0] = mode (ST_MODE_*: 0 none, 1 blur, 2 picture), v[1] = blur 0..100, v[2] = mirror */
     MM_STUDIO_BG,       /* fd = the background picture (a file lord-server opened and checked); no fd: none */
     MM_STUDIO_CAM,      /* lord-studio with loopback=1: v[0] = what goes to the loopback (0 the idle card, 1 the camera, 2 the

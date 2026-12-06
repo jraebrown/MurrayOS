@@ -1,13 +1,13 @@
-// Apps mode (docs/VIRTUALIZATION.md 5.4, 7.2): each window of the guest as its own LordOS window, with the guest's
+// Apps mode (docs/VIRTUALIZATION.md 5.4, 7.2): each window of the guest as its own MurrayOS window, with the guest's
 // title and its app's icon in the Dock and the taskbar, while the guest's desktop isn't shown. The guest's helper
-// (lordos-guest on a LordOS guest, lordos-guest-win on Windows) lists its windows through the machine's agent;
-// lord-vm checks every list and passes it on (VM_WINDATA); lord.vm.windows() hands it here. Each LordOS window shows its
+// (murrayos-guest on a MurrayOS guest, murrayos-guest-win on Windows) lists its windows through the machine's agent;
+// lord-vm checks every list and passes it on (VM_WINDATA); lord.vm.windows() hands it here. Each MurrayOS window shows its
 // part of the machine's one picture (<MediaView crop>, media/mview.c: nothing is copied per window). The pointer over
 // it goes to the guest at the window's place, the keyboard while it's in front. Moving, resizing, minimizing,
 // focusing or closing it asks the guest to do the same (lord.vm.winAct); a window the guest moves is followed.
-// The windows have no LordOS frame (args.csd, as a Linux app that draws its own bar; every theme then shows only the
+// The windows have no MurrayOS frame (args.csd, as a Linux app that draws its own bar; every theme then shows only the
 // content with its shadow): the guest's window is drawn with its own title bar and caption buttons, and those move,
-// minimize, maximize and close it in the guest, which the LordOS window follows from the guest's next list (like
+// minimize, maximize and close it in the guest, which the MurrayOS window follows from the guest's next list (like
 // VMware's Unity or Parallels' Coherence). The machine's menus stay in the menu bar, the Dock's menu, the machine's
 // panel and its status item by the clock.
 //
@@ -16,7 +16,7 @@
 import {
   View, Text, MediaView, addListener, useAppWindow, useStore, createStore, wm, windows, mainDisplay, workArea, windowPixelIcons, windowChrome, t as tr,
   useFilesDrop, FilesDropHint, notify, displayFor, workAreaOf,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { ClipAskBar } from './clipask.jsx';
 import { menus } from './ui.jsx';
@@ -28,20 +28,20 @@ import { saveGuestApps } from './guestlaunch.js';
 // window (vmwindow.jsx) and its apps mode windows alike
 export const CLIP_HOLD_MS = 150;
 // dir → { dir, sid, name, mid, home (the machine's own window), gw, gh, media, list: [guest window], apps: [{ name, token }],
-// appIcons (token → pixels, once the guest sends them), wins: { gid: LordOS window id }, launches and closes (the rows'
+// appIcons (token → pixels, once the guest sends them), wins: { gid: MurrayOS window id }, launches and closes (the rows'
 // Opening… and Closing…: launchGuest, closeGuest), closeRefused (closeGuest), leave() }
 export const guests = createStore({});
-// dir → the LordOS window id of that machine's guest window in front, if one is: the machine counts as in use then (its
+// dir → the MurrayOS window id of that machine's guest window in front, if one is: the machine counts as in use then (its
 // clipboard's gate, 6.8)
 export const guestFocus = createStore({});
 // dir → Map gid → { winId, rect (the guest's last), minimized, asked (the rect this side asked for), inset, measured, off (where
-// the LordOS window is, from the guest's window mapped here: another monitor, model.js guestPlace) }
+// the MurrayOS window is, from the guest's window mapped here: another monitor, model.js guestPlace) }
 const tracks = new Map();
 const trackOf = (dir) => { let m = tracks.get(dir); if (!m) tracks.set(dir, m = new Map()); return m; };
 const publish = (dir, patch) => guests.set((g) => ({ ...g, [dir]: { ...(g[dir] || {}), ...patch } }));
 const display = () => { const d = mainDisplay(); return { x: d?.x || 0, y: d?.y || 0, w: d?.w || 1280, h: d?.h || 800 }; };
 
-// the frame of a LordOS window whose content (the guest's part) should be at r: the theme's chrome around it, learned
+// the frame of a MurrayOS window whose content (the guest's part) should be at r: the theme's chrome around it, learned
 // from the window itself once it's measured (inset), or the theme's declared size until then
 function insetOf(inset) {
   const c = windowChrome() || {};
@@ -52,7 +52,7 @@ function frameAround(r, inset) {
   return { x: Math.round(r.x - i.l), y: Math.round(r.y - i.t), w: Math.round(r.w + i.l + i.r), h: Math.round(r.h + i.t + i.b) };
 }
 
-// Where a guest window's picture goes here (x: its track): the guest's own place, or, when its LordOS frame would be
+// Where a guest window's picture goes here (x: its track): the guest's own place, or, when its MurrayOS frame would be
 // under the menu bar (a window near the guest's top edge), just below it; the guest is asked to move its window there
 // as well (once per place), so the crop stays the guest's window 1:1. A guest that keeps it where it was still shows
 // right: the crop is always its rectangle.
@@ -80,7 +80,7 @@ function placeOf(x, w, sid, k, d, have) {
   return fix;
 }
 
-// The machine's window side: turns apps mode on and off in the guest, and keeps the LordOS windows in step with the
+// The machine's window side: turns apps mode on and off in the guest, and keeps the MurrayOS windows in step with the
 // guest's list. on: the person wants it; ready: the agent says the guest's helper lists its windows.
 export function useAppsMode({ dir, sid, st, name, mid, home, on, ready, onLeave, onTouch }) {
   const sent = useRef(false);
@@ -147,7 +147,7 @@ export function useAppsMode({ dir, sid, st, name, mid, home, on, ready, onLeave,
   return active;
 }
 
-// the guest's new list → LordOS windows opened, closed, minimized, restored or moved after the guest's
+// the guest's new list → MurrayOS windows opened, closed, minimized, restored or moved after the guest's
 function sync(dir, sid, mid, name, list, gw, gh) {
   const have = trackOf(dir);
   const d = display(), k = guestScale(gw, gh, d);
@@ -179,7 +179,7 @@ function sync(dir, sid, mid, name, list, gw, gh) {
       if (wait > 0) later = Math.max(later, wait);
       if (wait !== 0) continue;               // its owner isn't one of the guest's windows shown here (long enough)
     }
-    // no LordOS frame around it (csd): the content is the guest's window, its own title bar included
+    // no MurrayOS frame around it (csd): the content is the guest's window, its own title bar included
     const x = { gid: w.id, winId: 0, rect: w, minimized: false, asked: null, inset: { l: 0, t: 0, r: 0, b: 0 }, popup };
     const r = placeOf(x, w, sid, k, d, have);
     const args = { guestWin: { dir, gid: w.id }, guest: { machine: name, mid, app: w.app || w.title, key: (w.app || '').toLowerCase() || String(w.id) }, csd: true };
@@ -210,14 +210,14 @@ function sync(dir, sid, mid, name, list, gw, gh) {
     x.followed = r;
   }
   for (const w of list) { const x = have.get(w.id); if (x) { x.rect = w; if (!w.minimized) x.minimized = false; } }
-  // which LordOS window shows each guest window (the controller's Running rows: their icons, the one to bring forward)
+  // which MurrayOS window shows each guest window (the controller's Running rows: their icons, the one to bring forward)
   const wins = {};
   for (const [gid, x] of have) wins[gid] = x.winId;
   const was = guests.get()[dir]?.wins || {};
   if (Object.keys(was).length !== have.size || Object.keys(wins).some((k) => was[k] !== wins[k])) publish(dir, { wins });
 }
 
-// A guest window brought to the front from the Running list: its LordOS window (focused, brought back if minimized: the
+// A guest window brought to the front from the Running list: its MurrayOS window (focused, brought back if minimized: the
 // guest's window follows, as from the Dock); one minimized in the guest before apps mode began has none yet, so the guest
 // is asked to bring it back and its window opens from the guest's next list
 export function focusGuest(dir, gid) {
@@ -227,7 +227,7 @@ export function focusGuest(dir, gid) {
   if (g?.sid) { lord.vm.winAct(g.sid, gid, 'restore'); lord.vm.winAct(g.sid, gid, 'focus'); }
 }
 // A guest window closed from the Running list: asked of the guest, as the window's own close button does (it may ask
-// about unsaved work); its LordOS window goes once the guest's list says so. The row says "Closing…" meanwhile, and why
+// about unsaved work); its MurrayOS window goes once the guest's list says so. The row says "Closing…" meanwhile, and why
 // not when the window stays (g.closes, model.js closeView): the guest may refuse, e.g. a Windows window that runs as
 // administrator. A refusal the guest reports goes in g.closeRefused (gid → { reason: 'elevated' | '', at }); nothing fills
 // it until the guest's tools report refusals, and until then the row's note comes after CLOSE_WAIT_MS.
@@ -265,7 +265,7 @@ export function appsMenuItems(g) {
 // a guest window over the whole of the guest's screen (maximized there): square corners, as the guest draws them
 const full = (w, g) => !!w && !!g && w.x <= 0 && w.y <= 0 && w.w >= (g.gw || 0) && w.h >= (g.gh || 0) - 64;
 
-// One guest window as a LordOS window: its part of the picture, the pointer and keyboard to the guest, and what the
+// One guest window as a MurrayOS window: its part of the picture, the pointer and keyboard to the guest, and what the
 // person does to the window asked of the guest
 export function GuestWindow({ dir, gid }) {
   const { id: winId, focused } = useAppWindow();

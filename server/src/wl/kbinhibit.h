@@ -1,11 +1,11 @@
 /* kbinhibit.h — a Linux app that takes the desktop's shortcuts while it has the keyboard
  * (zwp_keyboard_shortcuts_inhibit_manager_v1, wl.c; see kbinhibit.c and docs/WAYLAND.md).
  *
- * VMs, remote desktops and games ask for every key, ❖ and ⌥Tab included. LordOS asks the person once per
+ * VMs, remote desktops and games ask for every key, ❖ and ⌥Tab included. MurrayOS asks the person once per
  * app, known by an identity it checks itself (kbi_identity); the answer is the "shortcuts" permission in permisos.json (sec/perms.c), which Settings → Privacy
  * lists and revokes. While an allowed inhibitor holds and its window has the keyboard, keys go to the app
- * instead of LordOS's shortcuts, except the few below that always stay LordOS's. ❖Esc turns it off for that
- * window and, pressed again, back on. Never for an isolated LordOS app or on the login screen. */
+ * instead of MurrayOS's shortcuts, except the few below that always stay MurrayOS's. ❖Esc turns it off for that
+ * window and, pressed again, back on. Never for an isolated MurrayOS app or on the login screen. */
 #ifndef LORD_WL_KBINHIBIT_H
 #define LORD_WL_KBINHIBIT_H
 
@@ -45,7 +45,7 @@ int kbi_key_valid(const char *key);
 /* A name's parts: 'f' (flatpak, *rest = the app id) or 'p' (program, *rest = the path); 0 if not valid. */
 int kbi_key_kind(const char *key, const char **rest);
 
-/* What happens to a new inhibitor: never (an isolated LordOS app or Xwayland, the login screen, a client with
+/* What happens to a new inhibitor: never (an isolated MurrayOS app or Xwayland, the login screen, a client with
  * no identity, or the person said no), ask the person, or hold right away. state: the saved PermState (0 ask, 1 allow,
  * 2 deny). */
 enum { KBI_NEVER, KBI_PROMPT, KBI_GRANT };

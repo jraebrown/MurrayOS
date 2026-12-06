@@ -50,11 +50,11 @@ int fhs_due(long long now, long long at, long long tried, int fails) {
     return 1;
 }
 
-/* ---- the cache: ~/.cache/lordos/flathub/<name>.json = {"at":N,"tried":N,"fails":N,"ids":[…]} ---- */
+/* ---- the cache: ~/.cache/murrayos/flathub/<name>.json = {"at":N,"tried":N,"fails":N,"ids":[…]} ---- */
 
-/* ~/.cache, ~/.cache/lordos, ~/.cache/lordos/flathub: each a folder of ours, no link on the way. → its path */
+/* ~/.cache, ~/.cache/murrayos, ~/.cache/murrayos/flathub: each a folder of ours, no link on the way. → its path */
 static int cache_dir(char *out, size_t n, int make) {
-    static const char *const parts[] = { ".cache", ".cache/lordos", FHS_DIR };
+    static const char *const parts[] = { ".cache", ".cache/murrayos", FHS_DIR };
     for (size_t i = 0; i < sizeof parts / sizeof parts[0]; i++) {
         if (snprintf(out, n, "%s/%s", home_dir, parts[i]) >= (int)n) return -1;
         if (make && mkdir(out, 0700) && errno != EEXIST) return -1;

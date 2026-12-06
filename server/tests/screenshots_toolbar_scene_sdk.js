@@ -1,8 +1,8 @@
-// screenshots_toolbar_scene_sdk.js — '@lordos/sdk' for tests/screenshots_toolbar_scene.mjs: only what the Screenshots
+// screenshots_toolbar_scene_sdk.js — '@murrayos/sdk' for tests/screenshots_toolbar_scene.mjs: only what the Screenshots
 // toolbar (apps/screenshots/toolbar.jsx, state.js) imports, over textfield_menu_test.mjs's stub lord. Two microphones
 // stand for the sound state.
 import './battery_settings_scene_stubs.js';
-export { View, Text, addListener, displays as screenDisplays, displayAt } from '@lordos/runtime';
+export { View, Text, addListener, displays as screenDisplays, displayAt } from '@murrayos/runtime';
 export { ScrollView } from '../../sdk/components.jsx';
 export { useAppWindow } from '../../sdk/components.jsx';
 export { Tooltip, Popover, DisclosureGlyph } from '../../sdk/controls.jsx';

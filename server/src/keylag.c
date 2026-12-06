@@ -38,7 +38,7 @@ static double mono_ms(void) {
 void keylag_init(int greeter) {
     const char *e = getenv("LORD_INPUT_DEBUG");
     keylag_enabled = !greeter && e && !strcmp(e, "1");
-    if (keylag_enabled) fprintf(stderr, "keylag: key latency trace on (LORD_INPUT_DEBUG=1), in $XDG_RUNTIME_DIR/lordos-keylag.log\n");
+    if (keylag_enabled) fprintf(stderr, "keylag: key latency trace on (LORD_INPUT_DEBUG=1), in $XDG_RUNTIME_DIR/murrayos-keylag.log\n");
 }
 
 static void stop(const char *why) {
@@ -54,7 +54,7 @@ static int open_out(void) {
     if (out) return 0;
     const char *rt = getenv("XDG_RUNTIME_DIR");
     char path[512];
-    if (!rt || rt[0] != '/' || snprintf(path, sizeof path, "%s/lordos-keylag.log", rt) >= (int)sizeof path) return -1;
+    if (!rt || rt[0] != '/' || snprintf(path, sizeof path, "%s/murrayos-keylag.log", rt) >= (int)sizeof path) return -1;
     unlink(path);                                   /* a trace left by an earlier session of this user */
     int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
     if (fd < 0) return -1;
@@ -114,7 +114,7 @@ void keylag_sent_wl(int traceable) {
     keys[nkeys++] = pending;
 }
 
-void keylag_handled(void) { has_pending = 0; }     /* not sent to an app: LordOS's own, never traced */
+void keylag_handled(void) { has_pending = 0; }     /* not sent to an app: MurrayOS's own, never traced */
 
 void keylag_flushed(void) {
     if (!keylag_enabled) return;

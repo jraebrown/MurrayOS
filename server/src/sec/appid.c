@@ -9,10 +9,10 @@
 #include <string.h>
 #include <unistd.h>
 
-/* Only the root-owned session subtree of lordos.service counts: a cgroup the user creates under
+/* Only the root-owned session subtree of murrayos.service counts: a cgroup the user creates under
  * user@<uid>.service with the same names must never pose as an app. */
 int appid_of_cgroup(const char *path, char *out, size_t n) {
-    static const char base[] = "/system.slice/lordos.service/lordos-session-";
+    static const char base[] = "/system.slice/murrayos.service/murrayos-session-";
     if (strncmp(path, base, sizeof base - 1)) return -1;
     const char *p = path + sizeof base - 1;
     char *end;
@@ -24,7 +24,7 @@ int appid_of_cgroup(const char *path, char *out, size_t n) {
     if (!strncmp(p, FW_VM_SLICE "/", sizeof FW_VM_SLICE)) { p += sizeof FW_VM_SLICE; in_slice = 1; }
     char scope[FW_APP_MAX + 32];
     size_t l = strcspn(p, "/\n");
-    if (l < 18 || l >= sizeof scope || strncmp(p, "app-lordos-", 11) || strncmp(p + l - 6, ".scope", 6)) return -1;
+    if (l < 18 || l >= sizeof scope || strncmp(p, "app-murrayos-", 11) || strncmp(p + l - 6, ".scope", 6)) return -1;
     memcpy(scope, p, l);
     scope[l] = 0;
     if (in_slice && fw_vm_scope(scope, NULL, 0)) return -1;
@@ -45,14 +45,14 @@ int appid_of_pid(unsigned pid, char *out, size_t n) {
 
 static int running_in(const char *sub, int (*match)(const char *app, void *u), void *u) {
     char dir[160];
-    snprintf(dir, sizeof dir, "/sys/fs/cgroup/system.slice/lordos.service/lordos-session-%u%s", (unsigned)getuid(), sub);
+    snprintf(dir, sizeof dir, "/sys/fs/cgroup/system.slice/murrayos.service/murrayos-session-%u%s", (unsigned)getuid(), sub);
     DIR *d = opendir(dir);
     if (!d) return 0;
     int found = 0;
     struct dirent *e;
     while (!found && (e = readdir(d))) {
         char path[512], app[FW_APP_MAX];
-        if (strncmp(e->d_name, "app-lordos-", 11)) continue;
+        if (strncmp(e->d_name, "app-murrayos-", 11)) continue;
         /* an app that has exited leaves its scope behind, empty, until the session ends: not running */
         char ev[512], line[64];
         snprintf(ev, sizeof ev, "%s/%s/cgroup.events", dir, e->d_name);
@@ -61,7 +61,7 @@ static int running_in(const char *sub, int (*match)(const char *app, void *u), v
         while (f && fgets(line, sizeof line, f)) if (!strncmp(line, "populated ", 10)) { populated = line[10] != '0'; break; }
         if (f) fclose(f);
         if (!populated) continue;
-        snprintf(path, sizeof path, "/system.slice/lordos.service/lordos-session-%u%s/%s", (unsigned)getuid(), sub, e->d_name);
+        snprintf(path, sizeof path, "/system.slice/murrayos.service/murrayos-session-%u%s/%s", (unsigned)getuid(), sub, e->d_name);
         if (!appid_of_cgroup(path, app, sizeof app)) found = match(app, u);
     }
     closedir(d);
@@ -76,7 +76,7 @@ int appid_running(int (*match)(const char *app, void *u), void *u) {
 
 int appid_session_owner(const char *cg, char *out, size_t n) {
     char base[96];
-    int bl = snprintf(base, sizeof base, "/system.slice/lordos.service/lordos-session-%u", (unsigned)getuid());
+    int bl = snprintf(base, sizeof base, "/system.slice/murrayos.service/murrayos-session-%u", (unsigned)getuid());
     if (!cg || !out || !n || bl < 0 || strncmp(cg, base, (size_t)bl) || (cg[bl] && cg[bl] != '/' && cg[bl] != '\n')) return -1;
     if (!appid_of_cgroup(cg, out, n)) return 0;
     if (cg[bl] == '/') {
@@ -88,11 +88,11 @@ int appid_session_owner(const char *cg, char *out, size_t n) {
         seg[l] = 0;
         if (!fw_component_scope(seg, out, n)) return 0;
         if (!strcmp(seg, FW_VM_SLICE)) return -1;      /* the machines' slice, but not a machine's scope in it */
-        /* an app-lordos-* name that isn't an app (the machines' prefix misused, a bad id): nobody's */
-        if (!strncmp(seg, "app-lordos-", 11)) return -1;
+        /* an app-murrayos-* name that isn't an app (the machines' prefix misused, a bad id): nobody's */
+        if (!strncmp(seg, "app-murrayos-", 11)) return -1;
     }
-    if (n < sizeof "lordos") return -1;
-    memcpy(out, "lordos", sizeof "lordos");
+    if (n < sizeof "murrayos") return -1;
+    memcpy(out, "murrayos", sizeof "murrayos");
     return 2;
 }
 
@@ -139,8 +139,8 @@ int appid_lineage_in(const AppidView *v, unsigned pid, char *out, size_t n) {
         if (s.found) return put(out, n, s.app);
         unsigned pp = v->parent(v->u, pid);
         if (pp <= 1 || pp == pid || v->cgroup(v->u, pp, cg, sizeof cg)) return -1;
-        /* the parent in an app's or a component's scope. Never "LordOS itself" from a parent: lord-server starts every
-         * app, so one that left its scope at once would pass for LordOS */
+        /* the parent in an app's or a component's scope. Never "MurrayOS itself" from a parent: lord-server starts every
+         * app, so one that left its scope at once would pass for MurrayOS */
         int r = appid_session_owner(cg, app, sizeof app);
         if (r == 0) return put(out, n, app);
         if (r > 0) return -1;
@@ -212,7 +212,7 @@ static void procs_of(const char *dir, const char *cg, int depth, void (*each)(vo
 
 void appid_session_procs(void (*each)(void *ctx, const char *cg, unsigned pid), void *ctx) {
     char cg[96], dir[128];
-    snprintf(cg, sizeof cg, "/system.slice/lordos.service/lordos-session-%u", (unsigned)getuid());
+    snprintf(cg, sizeof cg, "/system.slice/murrayos.service/murrayos-session-%u", (unsigned)getuid());
     snprintf(dir, sizeof dir, "/sys/fs/cgroup%s", cg);
     procs_of(dir, cg, 0, each, ctx);
 }

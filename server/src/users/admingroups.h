@@ -3,7 +3,7 @@
  * One closed list, fixed here and never read from JS, a file or any input: sudo (Debian, Ubuntu),
  * admin (old Ubuntu) and wheel (Arch, Fedora). admin.c's is_admin, the admin rescue
  * (users_admin.c, admin_rescue.c), Settings → Users (user-add, user-del, user-admin),
- * lordos-firstrun, lord-sessiond (the login screen's list, the shutdown check), lord-fand (who may
+ * murrayos-firstrun, lord-sessiond (the login screen's list, the shutdown check), lord-fand (who may
  * change the fans), lord-netd and lord-server's lord.sys.info().admin and lord.users.list() all use
  * it, and no other file carries its own copy, so "administrator" means the same thing everywhere: a
  * member of any group in the list, primary or supplementary, by the system's files right now.

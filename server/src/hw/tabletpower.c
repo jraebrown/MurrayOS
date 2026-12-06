@@ -35,7 +35,7 @@ int logind_buttons_text(char *text, size_t n, const char *power, const char *hol
     char line[48] = "";
     if (hold && hold[0]) snprintf(line, sizeof line, "HandlePowerKeyLongPress=%s\n", hold);
     int w = snprintf(text, n,
-                     "# Written by LordOS (Settings → Battery). Changes here are overwritten.\n"
+                     "# Written by MurrayOS (Settings → Battery). Changes here are overwritten.\n"
                      "[Login]\nHandlePowerKey=%s\n%sHandleLidSwitch=%s\nHandleLidSwitchExternalPower=%s\n", power, line, lid, lidac);
     return w < 0 || (size_t)w >= n ? -1 : 0;
 }
@@ -57,7 +57,7 @@ int tablet_power_install(const char *sysroot, const char *target) {
     if (!tablet_chassis(sysroot)) return 0;
     char p[512], buf[8192], lid[16] = "suspend", lidac[16] = "", v[16];
     struct stat st;
-    snprintf(p, sizeof p, "%s" LOGIND_LORDOS_CONF, target);
+    snprintf(p, sizeof p, "%s" LOGIND_MURRAYOS_CONF, target);
     if (lstat(p, &st) == 0) return 0;                           /* a choice is already there */
     snprintf(p, sizeof p, "%s/etc/systemd/logind.conf", target);
     if (read_small(p, buf, sizeof buf) == 0) {
@@ -77,7 +77,7 @@ int tablet_power_install(const char *sysroot, const char *target) {
     if (logind_buttons_text(text, sizeof text, "suspend", "poweroff", lid, lidac)) { errno = EOVERFLOW; return -1; }
     snprintf(p, sizeof p, "%s/etc/systemd/logind.conf.d", target);
     if (mkdir(p, 0755) && errno != EEXIST) return -1;
-    snprintf(p, sizeof p, "%s" LOGIND_LORDOS_CONF, target);
+    snprintf(p, sizeof p, "%s" LOGIND_MURRAYOS_CONF, target);
     int fd = open(p, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0644);
     if (fd < 0) return -1;
     size_t len = strlen(text);

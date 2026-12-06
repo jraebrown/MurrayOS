@@ -1,9 +1,9 @@
-/* studio_hub_test.c — LordOS Studio's camera for every app (docs/CAMERA-STUDIO-PLAN.md 2.2 and 8.2; phase 2), the parts
+/* studio_hub_test.c — MurrayOS Studio's camera for every app (docs/CAMERA-STUDIO-PLAN.md 2.2 and 8.2; phase 2), the parts
  * that need no v4l2loopback: what the loopback shows and when its lord-studio runs (media/mstudiohub.c), finding the
  * processes that hold a device open and naming them for the capture indicator, the idle and off cards and the YUYV
  * conversion lord-studio writes (media/studio/stout.c), and the client-usage event's payload.
  *
- * The real device (Chromium, Chrome, Firefox and OBS seeing "LordOS Studio", the camera's light) is checked on a VM:
+ * The real device (Chromium, Chrome, Firefox and OBS seeing "MurrayOS Studio", the camera's light) is checked on a VM:
  * tests/fwlinux/devices.sh and docs/CAMERA-STUDIO-PLAN.md 11.2. */
 #include "media/mstudiohub.h"
 #include "media/studio/stout.h"
@@ -45,12 +45,12 @@ static void test_show(void) {
     CHECK(studio_hub_wanted(0, 1, 1, -1, 1), "off, no event, an opener");
     /* the device's card: ours, or the label 0.8.9.5's package left (its quotes split at the comma); never OBS's, either
      * way it came up, nor a near miss. Not recognising it kept lord-studio from running at all, so no app listed it. */
-    CHECK(studio_card_is_ours("LordOS Studio"), "the label");
-    CHECK(studio_card_is_ours("LordOS Studio\""), "0.8.9.5's label until the module is loaded again");
+    CHECK(studio_card_is_ours("MurrayOS Studio"), "the label");
+    CHECK(studio_card_is_ours("MurrayOS Studio\""), "0.8.9.5's label until the module is loaded again");
     CHECK(!studio_card_is_ours("OBS Virtual Camera") && !studio_card_is_ours("\"OBS Virtual Camera"), "OBS's device, either way");
-    CHECK(!studio_card_is_ours("\"LordOS Studio") && !studio_card_is_ours("LordOS Studio\"\"") && !studio_card_is_ours("LordOS Studi"),
+    CHECK(!studio_card_is_ours("\"MurrayOS Studio") && !studio_card_is_ours("MurrayOS Studio\"\"") && !studio_card_is_ours("MurrayOS Studi"),
           "near misses");
-    CHECK(!studio_card_is_ours("LordOS Studio 2") && !studio_card_is_ours("") && !studio_card_is_ours(NULL), "others, empty, none");
+    CHECK(!studio_card_is_ours("MurrayOS Studio 2") && !studio_card_is_ours("") && !studio_card_is_ours(NULL), "others, empty, none");
 }
 
 static void test_scan(void) {
@@ -119,10 +119,10 @@ static void test_use(void) {
 }
 
 static void test_camera_use(void) {
-    char apps[5][64] = { "desktop:lordos-web-whatsapp", "", "desktop:lordos-web-whatsapp", "bad\"id", "desktop:cheese" };
+    char apps[5][64] = { "desktop:murrayos-web-whatsapp", "", "desktop:murrayos-web-whatsapp", "bad\"id", "desktop:cheese" };
     char out[512];
     CHECK(camera_use_format(&apps[0][0], 64, 5, out, sizeof out) == 0, "format");
-    CHECK(!strcmp(out, "{\"apps\":[\"desktop:lordos-web-whatsapp\",\"\",\"desktop:cheese\"]}"), "each app once, unknowns one \"\": %s", out);
+    CHECK(!strcmp(out, "{\"apps\":[\"desktop:murrayos-web-whatsapp\",\"\",\"desktop:cheese\"]}"), "each app once, unknowns one \"\": %s", out);
     CHECK(camera_use_format(&apps[0][0], 64, 0, out, sizeof out) == 0 && !strcmp(out, "{\"apps\":[]}"), "nobody: %s", out);
     char full[1][8];
     memset(full[0], 'a', sizeof full[0]);           /* no terminator inside stride: never read past it */
@@ -204,16 +204,16 @@ static void test_phase3(void) {
     CHECK(v[0] == (3 | 2 << 8 | 8 << 16 | 1 << 24) && v[1] == (100 | 0 << 8 | 100 << 16 | 100LL << 24) && v[2] == (0 | 100 << 8 | 60 << 16 | 100LL << 24) &&
           v[3] == 100, "clamped config");
     static const char *const good[] = {
-        "asset:wallpapers/lumo/lordos-lumo-aurora.jpg", "asset:wallpapers/x.jpg", "asset:studio/backgrounds/office-loft.jpg",
-        "/var/lib/lordos/studio/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.jpg",
-        "/var/lib/lordos/studio/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.mp4", "/home/u/Pictures/me.png",
+        "asset:wallpapers/lumo/murrayos-lumo-aurora.jpg", "asset:wallpapers/x.jpg", "asset:studio/backgrounds/office-loft.jpg",
+        "/var/lib/murrayos/studio/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.jpg",
+        "/var/lib/murrayos/studio/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.mp4", "/home/u/Pictures/me.png",
     };
     for (size_t i = 0; i < sizeof good / sizeof good[0]; i++) CHECK(studio_bg_path_ok(good[i]) == 0, "refused %s", good[i]);
     static const char *const badp[] = {
         "", "relative.jpg", "asset:wallpapers/../../etc/passwd", "asset:wallpapers/a/b/c.jpg", "asset:wallpapers/.hidden.jpg",
-        "asset:studio/backgrounds/sub/x.jpg", "asset:studio/models/x.lnn", "asset:fonts/x.jpg", "/var/lib/lordos/studio/abc.jpg",
-        "/var/lib/lordos/studio/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.png",
-        "/var/lib/lordos/studio/0123456789ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef.jpg", "/home/u/a\nb.jpg",
+        "asset:studio/backgrounds/sub/x.jpg", "asset:studio/models/x.lnn", "asset:fonts/x.jpg", "/var/lib/murrayos/studio/abc.jpg",
+        "/var/lib/murrayos/studio/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.png",
+        "/var/lib/murrayos/studio/0123456789ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef.jpg", "/home/u/a\nb.jpg",
         "/home/u/../../etc/shadow", "asset:studio/backgrounds/a b.jpg",
     };
     for (size_t i = 0; i < sizeof badp / sizeof badp[0]; i++) CHECK(studio_bg_path_ok(badp[i]) == -1, "accepted %s", badp[i]);

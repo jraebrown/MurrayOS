@@ -1,5 +1,5 @@
 #!/bin/sh
-# guest_perf_test.sh — lordos-guest's performance profile (tools/guest/perf.c, docs/VIRTUALIZATION.md 7.1.4) against
+# guest_perf_test.sh — murrayos-guest's performance profile (tools/guest/perf.c, docs/VIRTUALIZATION.md 7.1.4) against
 # real buses: two private dbus-daemons (a "system" one and a session one, each only on a socket in a temporary folder),
 # the real dconf-service started by the session bus for a temporary home, and stand-ins for power-profiles-daemon and the
 # desktop portal (tests/guest_perf_mock.py; the portal reads the real dconf value through GSettings). A Python listener
@@ -10,12 +10,12 @@
 # portal's older Read, a desktop that isn't GNOME. Nothing here touches this computer's own buses, settings or home.
 # Run from server/ (tests/run_suites.sh does). Exit 77 when something it needs is missing, 1 on a failure.
 cd "$(dirname "$0")/.." || exit 1
-G=$(pwd)/build/lordos-guest
+G=$(pwd)/build/murrayos-guest
 DCONF=/usr/libexec/dconf-service
 [ -x "$G" ] && command -v python3 >/dev/null 2>&1 && command -v dbus-daemon >/dev/null 2>&1 && [ -x "$DCONF" ] &&
     command -v gsettings >/dev/null 2>&1 && python3 -c 'from gi.repository import Gio' 2>/dev/null &&
     gsettings list-keys org.gnome.desktop.interface 2>/dev/null | grep -qx enable-animations ||
-    { echo "needs build/lordos-guest, python3 with gi, dbus-daemon, dconf-service and gsettings (org.gnome.desktop.interface)"; exit 77; }
+    { echo "needs build/murrayos-guest, python3 with gi, dbus-daemon, dconf-service and gsettings (org.gnome.desktop.interface)"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lgp.XXXXXX") || exit 1
 P=''
 trap 'kill $P 2>/dev/null; rm -rf "$D"' EXIT
@@ -75,7 +75,7 @@ def set_anim(v):
     subprocess.run(['gsettings', 'set', 'org.gnome.desktop.interface', 'enable-animations', v], check=True)
 def mode(s):
     with open(D + '/mode', 'w') as f: f.write(s)
-REC = D + '/home/.local/state/lordos-guest/perf'
+REC = D + '/home/.local/state/murrayos-guest/perf'
 def record():
     try:
         with open(REC) as f: return f.read()
@@ -132,10 +132,10 @@ if len(sys.argv) > 1 and sys.argv[1] == 'hadess':
     sys.exit(1 if fails else 0)
 # 1. on, off
 h = Host()
-ok(h.hello is not None and b' perf' in h.hello and h.hello.startswith(b'lordos-guest 11 '), 'hello says lordos-guest 11 ... perf (%r)' % h.hello)
+ok(h.hello is not None and b' perf' in h.hello and h.hello.startswith(b'murrayos-guest 11 '), 'hello says murrayos-guest 11 ... perf (%r)' % h.hello)
 ok(h.perf(1) == (1, POWER | EFFECTS, 0), 'AGK_PERF 1: power profile and animations applied')
 ok(profile() == 'performance' and anim() == 'false', 'the guest: performance, animations false in dconf (%s, %s)' % (profile(), anim()))
-ok(record() == 'lordos-guest perf 1\npower balanced\nanim 1\n', 'the record keeps balanced and animations on')
+ok(record() == 'murrayos-guest perf 1\npower balanced\nanim 1\n', 'the record keeps balanced and animations on')
 ok(h.perf(1) == (1, POWER | EFFECTS, 0), 'AGK_PERF 1 again: already on, nothing more')
 ok(h.perf(0) == (0, POWER | EFFECTS, 0), 'AGK_PERF 0: both put back')
 ok(profile() == 'balanced' and anim() == 'true' and record() is None, 'the guest: balanced, animations true, no record')
@@ -204,5 +204,5 @@ echo hadess >"$D/mode"
 mock
 P="$P $M"
 T_DIR="$D" T_GUEST="$G" python3 -I "$D/py/host.py" hadess || R=1
-[ $R = 0 ] || { echo "-- lordos-guest's log:"; cat "$D/guest.log"; }
+[ $R = 0 ] || { echo "-- murrayos-guest's log:"; cat "$D/guest.log"; }
 exit $R

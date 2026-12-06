@@ -243,7 +243,7 @@ export function installCloudMock(home, scenario = '') {
     importCrypt() { return { error: 'cloud.unavailable' }; },
     deleteKit() { return { error: 'cloud.unavailable' }; },
     delete(paths) {
-      for (const p of paths) { try { lord.fs.copy(p, `${home}/.cache/lordos-cloudmock-deleted-${seq++}`, true); } catch (e) { /* gone */ } delete status[p]; }
+      for (const p of paths) { try { lord.fs.copy(p, `${home}/.cache/murrayos-cloudmock-deleted-${seq++}`, true); } catch (e) { /* gone */ } delete status[p]; }
       push();
       return new Promise((r) => setTimeout(() => r({ ok: true }), 300));
     },

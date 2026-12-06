@@ -2,7 +2,7 @@
 // with no imports and no lord.* calls (tested by server/tests/firststart_model_test.mjs). sdk/firststart.jsx draws it.
 //
 // Who sees it: the first session of an account on an installed system. Not the live ISO, not the OVA's first boot (the
-// installer runs there), not the login screen (it never calls startShell) and not anyone who has already used LordOS:
+// installer runs there), not the login screen (it never calls startShell) and not anyone who has already used MurrayOS:
 // settings.desktopChosen is true for them, set by the per-user migration (markExistingUser) on a settings file that
 // shows an earlier session, or by finishing the chooser.
 //
@@ -15,7 +15,7 @@ export const FLOAT_W = 330;                 // the floating box of step 2
 const FLOAT_MARGIN = 16;
 
 // The per-user migration: a settings file written by an earlier session (the welcome tour was shown, a session saved
-// what was open, or a desktop style was chosen) belongs to someone who already uses LordOS, who never sees the chooser.
+// what was open, or a desktop style was chosen) belongs to someone who already uses MurrayOS, who never sees the chooser.
 // A file the installer, the OVA's first boot or Settings → Users wrote for a new account has none of these.
 export function markExistingUser(s) {
   if (!s || typeof s !== 'object') return s;

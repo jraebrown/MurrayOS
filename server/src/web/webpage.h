@@ -1,5 +1,5 @@
 /* webpage.h — what lord-web decides about the page without WebKit (tests/webapp_test.c): the unread count in its
- * title, the user agent, whether LordOS plays its own sound for the page's notification, and lord-web's own state file
+ * title, the user agent, whether MurrayOS plays its own sound for the page's notification, and lord-web's own state file
  * of the profile. docs/WEBAPPS.md, "The page". */
 #ifndef LORD_WEB_WEBPAGE_H
 #define LORD_WEB_WEBPAGE_H
@@ -15,18 +15,18 @@ int  webpage_title_badge(const char *title);
 
 /* lord-web's user agent for a profile's "Browser identity" (the registry's userAgent, webreg.h WEBREG_UA_*). The page
  * never names it: lord-web maps the registry's word to one of these, here. <version> is always the caller's (lord-web
- * passes LORD_VERSION); a version that isn't [A-Za-z0-9.+~-] drops the LordOS token.
+ * passes LORD_VERSION); a version that isn't [A-Za-z0-9.+~-] drops the MurrayOS token.
  *   chrome        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<M>.0.0.0
  *                 Safari/537.36": exactly what desktop Chrome on Linux sends, nothing added (a messaging site
- *                 refused it with LordOS's token after "Safari/537.36"). Chrome's reduced user agent says "Linux
+ *                 refused it with MurrayOS's token after "Safari/537.36"). Chrome's reduced user agent says "Linux
  *                 x86_64" on every Linux, an ARM one too, so machine and version are not used.
  *   edge          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<E>.0.0.0
  *                 Safari/537.36 Edg/<E>.0.0.0": what desktop Edge on Linux sends (its Chromium major is its own);
  *                 machine is not used, as for Chrome.
  *   firefox       "Mozilla/5.0 (X11; Linux <machine>; rv:<M>.0) Gecko/20100101 Firefox/<M>.0": Firefox names its
  *                 processor (x86_64 when machine isn't [A-Za-z0-9_]).
- *   lordos        "Mozilla/5.0 (X11; Linux <machine>) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0
- *                 Safari/605.1.15 LordOS/<version>": WebKit's own (frozen) tokens and LordOS's; a machine that isn't
+ *   murrayos        "Mozilla/5.0 (X11; Linux <machine>) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0
+ *                 Safari/605.1.15 MurrayOS/<version>": WebKit's own (frozen) tokens and MurrayOS's; a machine that isn't
  *                 [A-Za-z0-9_] is left out ("(X11; Linux)").
  * The majors are the current stable releases; RELEASING.md bumps them each release. 0, or -1 for an unknown kind or
  * when out is too short.
@@ -39,14 +39,14 @@ int  webpage_title_badge(const char *title);
 #define WEBPAGE_FIREFOX_MAJOR 161
 int  webpage_user_agent(int kind, const char *machine, const char *version, char *out, size_t n);
 
-/* LordOS's sound for a page's notification ("notifySound" in the registry, webreg.h WEBREG_SOUND_*):
- *   auto    LordOS plays its sound unless the page plays its own: it started audio less than WEBPAGE_SOUND_WINDOW_MS
+/* MurrayOS's sound for a page's notification ("notifySound" in the registry, webreg.h WEBREG_SOUND_*):
+ *   auto    MurrayOS plays its sound unless the page plays its own: it started audio less than WEBPAGE_SOUND_WINDOW_MS
  *           before or after a notification. Once seen, lord-web remembers it for the profile (its state file,
- *           "ownSound") and later notifications go without LordOS's sound at once.
- *   app     never LordOS's sound (the page has its own);
- *   system  always LordOS's sound;
- *   none    never LordOS's sound; lord-web doesn't touch the page's audio either.
- * A notification the page marks silent never has LordOS's sound (WebKit 2.48 doesn't say, so lord-web passes 0). */
+ *           "ownSound") and later notifications go without MurrayOS's sound at once.
+ *   app     never MurrayOS's sound (the page has its own);
+ *   system  always MurrayOS's sound;
+ *   none    never MurrayOS's sound; lord-web doesn't touch the page's audio either.
+ * A notification the page marks silent never has MurrayOS's sound (WebKit 2.48 doesn't say, so lord-web passes 0). */
 #define WEBPAGE_SOUND_WINDOW_MS 1500.0
 /* 1 when the notification posted at now_ms goes with "suppress-sound"; last_audio_ms is when the page last started
  * audio (< 0: never) */
@@ -87,7 +87,7 @@ int  webpage_view_visible(int shown, int configured, int suspended);
  * window and one on a hidden desktop) */
 int  webpage_toplevel_suspended(const unsigned *states, size_t n);
 
-/* The limits of an app's scope (app-lordos-lordos-web-<app>.scope), which all its profiles' lord-web and WebKit
+/* The limits of an app's scope (app-murrayos-murrayos-web-<app>.scope), which all its profiles' lord-web and WebKit
  * processes share. memory.high is where the kernel starts reclaiming and throttling the whole scope, and the page cache
  * of its files counts: 0.8.8.7's 2 GB held two profiles of a messaging app (~800 MB each, plus their network
  * processes and caches) at it all the time, and both froze in turns. Now three quarters of the memory (1 to 16 GB) as

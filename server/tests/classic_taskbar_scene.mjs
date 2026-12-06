@@ -19,8 +19,8 @@ const sessionCalls = [];
 globalThis.lord.session = { managed: () => true, lock: () => { sessionCalls.push('lock'); return true; }, switchUser: () => true };
 
 const React = (await import('react')).default;
-const rt = await import('@lordos/runtime');
-const sdk = await import('@lordos/sdk');
+const rt = await import('@murrayos/runtime');
+const sdk = await import('@murrayos/sdk');
 await import('../../themes/classic/index.jsx');
 const { startBox } = await import('../../themes/classic/components/StartMenu.jsx');
 
@@ -131,7 +131,7 @@ check('drag: dropped on a bar, the app is pinned', sdk.dock.isPinned('calculator
 const qsButton = [...styles].filter(([id, s]) => s.width === 64 && s.height === 40 && attached(id) && barOf(id) === R.x).map(([id]) => id)[0];
 await click(qsButton, ...onBarOf(R));
 check('quick settings: on the right display', panelAt(360).map((s) => s.left), [R.x + R.w - 12 - 360]);
-// (issue #114) the brightness row only when LordOS can set a backlight, at its level
+// (issue #114) the brightness row only when MurrayOS can set a backlight, at its level
 const shownText = (v) => [...texts].some(([id, x]) => x === v && attached(id));
 check('quick settings: no brightness row without a backlight', shownText('40 %'), false);
 sdk.displays.set({ outputs: [], backlight: [{ name: 'intel_backlight', value: 400, max: 1000 }] }); await flush();

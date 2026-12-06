@@ -29,7 +29,7 @@ export const MAX_PENDING = 9;
 
 // a Linux app launched from its .desktop (or a Flatpak) may show windows under a key that names no installed app (its
 // app_id doesn't match the entry) or, Terminal=true, in a Terminal tab: only such a window, never one that names another
-// installed app or a LordOS app, takes its placement while the app has shown nothing under its own key
+// installed app or a MurrayOS app, takes its placement while the app has shown nothing under its own key
 const LINUX = /^(desktop|flatpak):/;
 const UNNAMED = /^(linux:|terminal$)/;
 const live = (p, now) => p.left > 0 && now >= p.t && now - p.t < p.ttl;

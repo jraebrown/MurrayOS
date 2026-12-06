@@ -1,7 +1,7 @@
 /* pkagent.c — see pkagent.h.
  *
- * Why it registers per process. polkit finds an agent by the subject's logind session, and a LordOS
- * session has none it can see: lord-server and its apps live under lordos.service's own cgroup tree
+ * Why it registers per process. polkit finds an agent by the subject's logind session, and a MurrayOS
+ * session has none it can see: lord-server and its apps live under murrayos.service's own cgroup tree
  * (docs/PRIVACY.md, "Root-owned app scopes"), so sd_pid_get_session and sd_pid_get_owner_uid both
  * fail for them. Moving that tree under user.slice would move the firewall, the Monitor and every
  * scope with it. polkit's other way is an agent for one process, the one pkttyagent --process uses:
@@ -15,7 +15,7 @@
  * prompt, for the process's life; polkit finds an agent for a D-Bus caller by its process, so the process the
  * launcher started is covered, not the ones it starts in turn (those reach it through pkexec). Every registration is
  * of a process of this user and of this desktop session (pk_ask_ok); polkit's other kind, an agent for a logind
- * session, can't work: LordOS's processes are in no session logind knows. And a request is answered only for a
+ * session, can't work: MurrayOS's processes are in no session logind knows. And a request is answered only for a
  * process registered here, with the app (its root-owned scope) and the action shown.
  *
  * The password. Keys of this computer's keyboards reach pkagent_key before anything else, so they
@@ -53,10 +53,10 @@
 #define POLKIT_PATH "/org/freedesktop/PolicyKit1/Authority"
 #define POLKIT_IF   POLKIT ".Authority"
 #define AGENT_IF    POLKIT ".AuthenticationAgent"
-#define AGENT_PATH  "/org/lordos/PolicyKit1/AuthenticationAgent"
+#define AGENT_PATH  "/org/murrayos/PolicyKit1/AuthenticationAgent"
 #define E_CANCELLED POLKIT ".Error.Cancelled"
 #define HELPER      "/usr/lib/polkit-1/polkit-agent-helper-1"
-#define SOCK_NAME   "lordos-pkagent.sock"
+#define SOCK_NAME   "murrayos-pkagent.sock"
 #define MAX_REQ     4                   /* waiting requests; a fifth is refused */
 #define MAX_REG     256                 /* registered processes: each app the launcher started, lord-pkexec's callers */
 #define MAX_CONN    8                   /* asks waiting for polkitd's answer (launches at once, pkexec) */
@@ -241,7 +241,7 @@ static void helper_line(const char *l) {
             if (bad) failed();
         }
         break;
-    case PKL_ASK_SHOWN: failed(); break;    /* LordOS names the account; PAM has nothing to ask in clear */
+    case PKL_ASK_SHOWN: failed(); break;    /* MurrayOS names the account; PAM has nothing to ask in clear */
     case PKL_SUCCESS: finish(1); break;
     case PKL_FAILURE: failed(); break;
     default: break;                         /* PAM's messages: not shown, a bad password has its own text */
@@ -371,7 +371,7 @@ static int begin(DMsg *m) {
      * the action, and the app or at least the program; otherwise nobody could tell who asks */
     unsigned long long sstart = subject ? start_of(subject) : 0;
     if (pk_reg_find(reg, nreg, subject, sstart) < 0 || !r.action[0]) {
-        dbus_error(sysbus_conn(), m, E_CANCELLED, "not a process LordOS answers for");
+        dbus_error(sysbus_conn(), m, E_CANCELLED, "not a process MurrayOS answers for");
         return 1;
     }
     r.subject = subject;
@@ -381,7 +381,7 @@ static int begin(DMsg *m) {
         /* the scope is root-owned: an app can't claim another's name. An app that moved itself into the user's
          * service manager (Chrome) is told by its lineage (appid.h), and only as an app */
         if (appid_of_pid(subject, id, sizeof id) == 0 ||
-            (appid_of_lineage(subject, id, sizeof id) == 0 && strncmp(id, "lordos", 6))) copy(r.who, sizeof r.who, id);
+            (appid_of_lineage(subject, id, sizeof id) == 0 && strncmp(id, "murrayos", 6))) copy(r.who, sizeof r.who, id);
         char p[40];
         snprintf(p, sizeof p, "/proc/%u/comm", subject);
         int fd = open(p, O_RDONLY | O_CLOEXEC);
@@ -550,7 +550,7 @@ static int read_text(const char *path, char *out, size_t n) {
 }
 
 #ifdef PKAGENT_TEST
-int pkagent_test_in_session(unsigned pid);          /* the test's own rule: it runs in no LordOS session */
+int pkagent_test_in_session(unsigned pid);          /* the test's own rule: it runs in no MurrayOS session */
 static int in_session(unsigned pid) { return pkagent_test_in_session(pid); }
 #else
 /* lord-server's own cgroup tree (apps' scopes, the Terminal's, its own) or the user's service manager, where some apps

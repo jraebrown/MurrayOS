@@ -3,7 +3,7 @@
 // A single one for the whole session: shared by the terminal, text fields and Linux apps
 // (Wayland; the compositor bridges both ways). The history keeps everything that gets
 // copied in any of them —text, links, colors, code, paths and images— with its
-// origin and time. It is stored in ~/.local/share/lordos/clipboard/ (history.json + img-*.png) and
+// origin and time. It is stored in ~/.local/share/murrayos/clipboard/ (history.json + img-*.png) and
 // survives a reboot; it is turned off or limited in Settings → Clipboard.
 //
 // Never stored: what was copied from a password field (clipboard.set(t, { secure: true })), what
@@ -21,7 +21,7 @@
 // one goes the same way as a history entry's. Both files are written by lord.clipboard.saveStore: 0600 in a 0700 folder.
 // No global keys paste them yet: that needs its own security review (docs/ROADMAP.md).
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, Image, addListener, screen, mainBox, displayFor, displays } from '@lordos/runtime';
+import { View, Text, Image, addListener, screen, mainBox, displayFor, displays } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { useTheme } from './theme.js';
 import { t, formatDate } from './i18n.js';
@@ -33,7 +33,7 @@ import { stepSel, scrollFor, hoverGate, rowWindow, quickPanelSpot } from './clip
 import { addSnippet, updateSnippet, removeSnippet, moveSnippet, matchSnippet, parseSnippets, serializeSnippets, nameFor, SNIPPET_MAX_COUNT, SNIPPET_MAX_BYTES } from './snippetsmodel.js';
 import * as fs from './fs.js';
 
-const DIR = '.local/share/lordos/clipboard';
+const DIR = '.local/share/murrayos/clipboard';
 const FILE = `${DIR}/history.json`;
 export const DEFAULTS = { save: true, max: 500, maxMB: 200, expireDays: 30, ignoreApps: [], clearOnLogout: false };
 const conf = () => ({ ...DEFAULTS, ...(settings.get().clipboard || {}) });
@@ -69,7 +69,7 @@ function writeStore(name, text) {
   fs.write(`${DIR}/${name}`, text);
 }
 const imageName = (p) => String(p).split('/').pop();
-const ownImage = (p) => String(p).includes('/.local/share/lordos/clipboard/img-');
+const ownImage = (p) => String(p).includes('/.local/share/murrayos/clipboard/img-');
 
 function prune(list) {
   const c = conf();
@@ -125,7 +125,7 @@ function push(item, same) {
 
 const ignored = (origin) => conf().ignoreApps.includes(origin);
 
-const remember = (text, origin = 'lordos') => {
+const remember = (text, origin = 'murrayos') => {
   if (!text || ignored(origin)) return;
   push({ kind: 'text', text: text.length > 1048576 ? text.slice(0, 1048576) : text, origin }, (x) => x.text === text);
 };
@@ -155,7 +155,7 @@ globalThis.__lordClipboard = () => {
   if (skipNext) { skipNext = false; return; }
   if (s.sensitive) return;                          // password: not added to history
   if (s.kind === 'image') rememberImage(s.image, s.origin || 'linux', s.imageGen);
-  else remember(lord.clipboard.get(), s.origin || 'lordos');
+  else remember(lord.clipboard.get(), s.origin || 'murrayos');
 };
 
 // ---- API ----
@@ -163,7 +163,7 @@ globalThis.__lordClipboard = () => {
 export const clipboard = {
   get: () => lord.clipboard.get(),
   // secure: comes from a password field (not added to history).
-  set(text, { secure = false, origin = 'lordos' } = {}) {
+  set(text, { secure = false, origin = 'murrayos' } = {}) {
     const s = String(text);
     lord.clipboard.set(s, { secure, origin });
     if (!secure) remember(s, origin);
@@ -180,9 +180,9 @@ export const clipboard = {
   // re-copies a history entry (and moves it to the top)
   use(item) {
     // a snippet is copied as it is and stays out of the history (it is kept already)
-    if (item.snippet) { lord.clipboard.set(item.text, { origin: 'lordos' }); skipNext = true; return; }
+    if (item.snippet) { lord.clipboard.set(item.text, { origin: 'murrayos' }); skipNext = true; return; }
     if (item.image) { skipNext = true; lord.clipboard.useImage(item.image); }
-    else if (item.text != null) { lord.clipboard.set(item.text, { origin: item.origin || 'lordos' }); skipNext = true; }
+    else if (item.text != null) { lord.clipboard.set(item.text, { origin: item.origin || 'murrayos' }); skipNext = true; }
     clipboardHistory.set((list) => [{ ...item, time: Date.now() }, ...list.filter((x) => x.id !== item.id)]);
     scheduleSave();
   },
@@ -303,7 +303,7 @@ function relTime(ms) {
   if (s < 86400) return t('shell.clipboard.hours', { count: Math.floor(s / 3600) });
   return formatDate(new Date(ms), 'short');
 }
-const originLabel = (o) => (!o || o === 'lordos' ? 'LordOS' : o === 'terminal' ? t('shell.clipboard.fromTerminal') : o === 'linux' ? 'Linux' : o.replace(/^.*\./, ''));
+const originLabel = (o) => (!o || o === 'murrayos' ? 'MurrayOS' : o === 'terminal' ? t('shell.clipboard.fromTerminal') : o === 'linux' ? 'Linux' : o.replace(/^.*\./, ''));
 
 function Swatch({ color, size = 14 }) {
   return h(View, { style: { width: size, height: size, borderRadius: 3, backgroundColor: color, border: '1px solid rgba(128,128,128,0.5)' } });

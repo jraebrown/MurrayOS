@@ -1,5 +1,5 @@
 # 0.8.9.6: a shutdown or restart of the computer waits up to 45 s (was 30 s) for running machines
-# (/usr/lib/systemd/logind.conf.d/lordos-machines.conf, InhibitDelayMaxSec; docs/VIRTUALIZATION.md 6.1), so a guest
+# (/usr/lib/systemd/logind.conf.d/murrayos-machines.conf, InhibitDelayMaxSec; docs/VIRTUALIZATION.md 6.1), so a guest
 # that can't be saved to disk (a graphics card, 3D graphics) has time for its own ACPI shutdown. dpkg has replaced the
 # drop-in already; logind reads it only when it starts or reloads, so without this the restart that follows the upgrade
 # would still give the machines 30 s. lord-vm plans each stop from logind's live InhibitDelayMaxUSec either way.

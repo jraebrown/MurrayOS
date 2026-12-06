@@ -1,6 +1,6 @@
 // The way every section acts: a plan built in lord-server, a confirmation short enough to read, the
 // execution, and a result that leads with a summary.
-import { View, Text, addListener, cleaner, t as tr, formatBytes, formatNumber, revealPath, typeScale, spacing } from '@lordos/sdk';
+import { View, Text, addListener, cleaner, t as tr, formatBytes, formatNumber, revealPath, typeScale, spacing } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { Label, Glass, GlassButton, PagedList, Enter, CountUp, useLoop, usePal } from './ui.jsx';
 

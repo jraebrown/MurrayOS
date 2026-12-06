@@ -82,7 +82,7 @@ typedef struct {
     int n;
 } Rules;
 
-/* An app's rules; a machine's ("lordos:vm-<id>") are its own and the Machines component's together (fw_app_parent),
+/* An app's rules; a machine's ("murrayos:vm-<id>") are its own and the Machines component's together (fw_app_parent),
  * decided as one list with the usual precedence, the same as fw_decide. */
 static int load_rules(FwStore *s, const char *app, Rules *R) {
     R->rules = NULL;
@@ -202,10 +202,10 @@ int np_compile_app(FwStore *s, const char *app, uint32_t idx, DnsMap *names, con
     NpApp *a = &out->app;
     a->idx = idx;
     /* network, and for apps outside lord-server also the device ones (camera, USB, Bluetooth).
-     * "lordos" is lord-server itself: it opens the camera and the FIDO key for the apps after
+     * "murrayos" is lord-server itself: it opens the camera and the FIDO key for the apps after
      * their permission and restriction checks (js_media.c, the broker), so the kernel doesn't
      * take its devices away. */
-    uint32_t keep = NP_R_NET_MASK | (strcmp(app, "lordos") ? NP_R_DEV_MASK : 0);
+    uint32_t keep = NP_R_NET_MASK | (strcmp(app, "murrayos") ? NP_R_DEV_MASK : 0);
     a->flags = fw_effective_restricted(s, app) & keep;          /* a machine's: the Machines component's too */
     a->trusted = (np_u8)(fw_effective_trusted(s, app) != 0);
     a->mode = fw_mode(s) == FW_MODE_OFF ? NP_M_OFF : fw_mode(s) == FW_MODE_DENY ? NP_M_DENY : NP_M_SILENT;

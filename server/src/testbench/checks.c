@@ -1,4 +1,4 @@
-/* checks.c — lordos-testbench's protocol checklist: every global the compositor advertises that a
+/* checks.c — murrayos-testbench's protocol checklist: every global the compositor advertises that a
  * desktop app relies on, bound at the advertised version and exercised (create, use, see the event
  * that must come back, destroy). A protocol error ends the connection; the check that was running is
  * then the one named as failed, with the compositor's error. */
@@ -439,7 +439,7 @@ int checks_run(void) {
     if (wl_display_get_error(dpy)) return died();
 
     /* the clipboard, through the compositor and back */
-    snprintf(clip_token, sizeof clip_token, "lordos-testbench-%ld", (long)getpid());
+    snprintf(clip_token, sizeof clip_token, "murrayos-testbench-%ld", (long)getpid());
     c = begin("clipboard round trip");
     struct wl_data_device_manager *ddm = bind("wl_data_device_manager", &wl_data_device_manager_interface, 3);
     if (!ddm) set(c, CK_FAIL, "%s", "WL_DATA_DEVICE_MANAGER NOT OFFERED");
@@ -450,7 +450,7 @@ int checks_run(void) {
         struct wl_data_source *src = wl_data_device_manager_create_data_source(ddm);
         wl_data_source_add_listener(src, &ds_l, NULL);
         wl_data_source_offer(src, CLIP_MIME);
-        /* the selection the new device is told at once (another app's, or LordOS's own) is read first, so the offer
+        /* the selection the new device is told at once (another app's, or MurrayOS's own) is read first, so the offer
          * waited for below is the one this client's own source made (BUG-24 of the ws170 QA, on the primary selection) */
         sync_or();
         clip_offer_ready = clip_sent = 0;
@@ -553,7 +553,7 @@ int checks_run(void) {
         sync_or();
         set(c, CK_PASS, "%s", "INHIBITOR CREATED AND RELEASED");
     }
-    /* what a desktop expects to find: the seat, then every global of LordOS's protocol table (expected_globals.h,
+    /* what a desktop expects to find: the seat, then every global of MurrayOS's protocol table (expected_globals.h,
      * generated from docs/wayland-protocols.json), offered, missing or at a lower version */
     c = begin("seat");
     Global *sg = find("wl_seat");

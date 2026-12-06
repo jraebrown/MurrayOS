@@ -1,4 +1,4 @@
-/* gshell.h — lordos-guest 8 (docs/VIRTUALIZATION.md 6.12, 6.18):
+/* gshell.h — murrayos-guest 8 (docs/VIRTUALIZATION.md 6.12, 6.18):
  *
  * The agent's shell. On AGK_SHELL_OPEN from the host the helper (which runs as the person signed in at the guest's
  * display, never root: as root it answers AG_SHELL_NOSTART) starts that person's own login shell in a new pty: the
@@ -7,16 +7,16 @@
  * variable: the host only types into it (AGK_SHELL_DATA), sizes it (AGK_SHELL_SIZE) and ends it (AGK_SHELL_CLOSE, a
  * SIGHUP to its process group). Flow control by AGK_SHELL_ACK both ways (AG_SHELL_WINDOW).
  *
- * Links and notifications for the host. The helper listens on $XDG_RUNTIME_DIR/lordos-guest.sock (0600; peers of this
+ * Links and notifications for the host. The helper listens on $XDG_RUNTIME_DIR/murrayos-guest.sock (0600; peers of this
  * uid only, SO_PEERCRED; four at a time, 2 s each, one frame each): a program of the person's sends one AGK_LINK or
  * AGK_NOTIFY frame, the helper parses it as lord-vm will and passes it on only when the host's hello said "links" or
- * "notify" (the machine allows them), answering one GSA_* byte. `lordos-guest --open-on-host URL` and
- * `lordos-guest --notify-host TITLE [BODY]` are that program (the link percent-encoded, ag_link_encode). The helper
+ * "notify" (the machine allows them), answering one GSA_* byte. `murrayos-guest --open-on-host URL` and
+ * `murrayos-guest --notify-host TITLE [BODY]` are that program (the link percent-encoded, ag_link_encode). The helper
  * sends nothing of its own: only what a program of this person asked for (and, tools 10, the person's desktop notifications
  * while the host takes them, gnotes.h). Tools 9: a frame of kind AGK_SEND_OFFER whose payload is a file's absolute path
- * queues that file for the host (gsend.h, `lordos-guest --send-to-host FILE…`). */
-#ifndef LORDOS_GUEST_GSHELL_H
-#define LORDOS_GUEST_GSHELL_H
+ * queues that file for the host (gsend.h, `murrayos-guest --send-to-host FILE…`). */
+#ifndef MURRAYOS_GUEST_GSHELL_H
+#define MURRAYOS_GUEST_GSHELL_H
 
 #include <stddef.h>
 #include <stdint.h>

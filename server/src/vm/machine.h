@@ -109,7 +109,7 @@ extern const char *const VM_BOOT_NAMES[];  /* "disk", "cd", "network" */
 #define VM_SERIAL_MAX  20           /* a disk's serial: ATA's 20 characters */
 #define VM_SHARES      4            /* shared folders (6.7), each a vhost-user-fs device on PCI slots 0xb to 0xe */
 #define VM_SOUND_DEV_MAX 96         /* sound_out, sound_in: a node.name; two fit one VM_SOUND message (6.9) */
-#define VM_XFER_TAG    "LordOS"     /* the transfer folder's mount tag (6.7.1); its device is on slot 0xf */
+#define VM_XFER_TAG    "MurrayOS"     /* the transfer folder's mount tag (6.7.1); its device is on slot 0xf */
 #define VM_XFER_DIR    "Transfer"   /* <library>/Transfer/<machine folder's name without .lordvm>: the transfer folders */
 #define VM_TAG_MAX     32           /* a share's mount tag: letters, digits, '-', '_' (virtio-fs allows 36 bytes) */
 
@@ -146,9 +146,9 @@ typedef struct {
     char iso[VM_PATH_MAX];              /* attached installer image, read-only; "" none */
     char base[VM_PATH_MAX];             /* a linked clone's frozen shared disk (6.3): <library>/.shared/<x>.qcow2, read
                                          * only, the system disk's backing; "" none (schema 2) */
-    int agent;                          /* the guest agent channels (6.17): qemu-guest-agent and org.lordos.agent; off
+    int agent;                          /* the guest agent channels (6.17): qemu-guest-agent and org.murrayos.agent; off
                                          * unless turned on (schema 2) */
-    int clipboard;                      /* VM_CLIP_*, through org.lordos.agent (schema 2) */
+    int clipboard;                      /* VM_CLIP_*, through org.murrayos.agent (schema 2) */
     int clipboard_ask;                  /* "ask before each paste" into and copy out of the machine (schema 9; false: trusted) */
     /* schema 3: what an imported machine keeps of its source's hardware (6.22) */
     int devices;                        /* VM_DEV_* */
@@ -186,7 +186,7 @@ typedef struct {
      * card stays the same either way. A file without them reads as sound on at full volume, microphone off */
     int sound;                          /* 1: the guest's sound plays on this computer's speakers; 0 muted */
     int volume;                         /* 0..100, the machine's own stream volume */
-    int microphone;                     /* 1: the guest may hear this computer's microphone, once LordOS's microphone
+    int microphone;                     /* 1: the guest may hear this computer's microphone, once MurrayOS's microphone
                                          * permission for Machines allows it too (checked by lord-server); 0 silence */
     /* schema 6: where the machine starts from. n_boot 0 is "auto" (no "boot_order" in the file): the system disk, then
      * the CD/DVD drive; an empty disk doesn't boot, so a new machine starts from its ISO until a system is installed.
@@ -203,7 +203,7 @@ typedef struct {
      * isn't there when used falls back to the default (lord-server), it isn't an error */
     char sound_out[VM_SOUND_DEV_MAX + 1], sound_in[VM_SOUND_DEV_MAX + 1];
     /* schema 10: who draws a Windows guest's pointer (docs/VIRTUALIZATION.md 7.1.2): "pointer": "guest" its display driver,
-     * into the picture (viogpudo's HWCursor 0, upstream's default); missing or "lordos": LordOS, from the shape the guest
+     * into the picture (viogpudo's HWCursor 0, upstream's default); missing or "murrayos": MurrayOS, from the shape the guest
      * hands over (HWCursor 1, set by lord-vm through the guest tools' agent when they say "pointer") */
     int pointer_guest;
     /* schema 11: VM_VGPU_* ("gpu": "intel-whole" | "intel-shared", written only then); amd64 UEFI machines with 2D graphics */
@@ -228,7 +228,7 @@ typedef struct {
      * chosen: "cpu_model": "compatible", a fixed x86-64-v2 model (amd64 with KVM only: the guest moves between computers and
      * keeps working after this one's processor changes); missing: "host", this computer's own processor */
     int cpu_model;                      /* VM_CPU_HOST, VM_CPU_COMPAT */
-    /* schema 20: files sent from the guest (docs/VIRTUALIZATION.md 6.21, "Send to LordOS"): taken into the machine's
+    /* schema 20: files sent from the guest (docs/VIRTUALIZATION.md 6.21, "Send to MurrayOS"): taken into the machine's
      * quarantine folder unless "guest_files": false (written only then); a machine locked for anonymity never takes them */
     int guest_files_off;
     /* schema 23: direct kernel boot of an installed Linux guest (docs/VIRTUALIZATION.md 6.1, "Start Linux directly"):

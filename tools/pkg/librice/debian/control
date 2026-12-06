@@ -1,7 +1,7 @@
 Source: librice
 Section: libs
 Priority: optional
-Maintainer: LordOS <lord.basex@gmail.com>
+Maintainer: MurrayOS <lord.basex@gmail.com>
 Build-Depends: debhelper-compat (= 13),
                cargo (>= 1.85),
                rustc (>= 1.85),
@@ -21,7 +21,7 @@ Description: ICE (RFC 8445) library, C API of rice-proto and rice-io
  the way WebRTC peers find a network path to each other, with STUN and TURN.
  .
  This package contains the shared libraries librice-proto (the protocol,
- sans I/O) and librice-io (sockets and timers), used by LordOS's build of
+ sans I/O) and librice-io (sockets and timers), used by MurrayOS's build of
  WPE WebKit to run WebRTC's ICE in WebKit's network process.
 
 Package: librice-dev

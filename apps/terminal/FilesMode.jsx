@@ -3,7 +3,7 @@
 // shell stays alive behind it. A toolbar (up, new folder, refresh, hidden, filter, as root), right-click menus, the
 // transfers queue with its speed graph (uploads orange, downloads blue) and the sheets: new folder, rename,
 // permissions and owner, information, delete, the sudo password.
-import { View, Text, TextInput, Button, ScrollView, ContextMenu, Hairline, fs, clipboard, term, useStore, useLauncherApps, wm, getApp, revealPath, t as tr } from '@lordos/sdk';
+import { View, Text, TextInput, Button, ScrollView, ContextMenu, Hairline, fs, clipboard, term, useStore, useLauncherApps, wm, getApp, revealPath, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { meta } from './state.js';
 import { titleHost, titleDir, expandHome } from './lsnames.js';

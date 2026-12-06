@@ -1,11 +1,11 @@
 /* cloud.h — Cloud (docs/CLOUD.md): the person's cloud storage accounts, mounted in ~/Cloud with files on demand.
  *
  * A lord-server thread runs `rclone rcd` (CLOUD_RCLONE) for the session: on a Unix socket in
- * $XDG_RUNTIME_DIR/lordos/cloud (0700), with a random user and password per start given through a memfd
- * (--rc-htpasswd), an in-memory configuration (--config ""), in its own scope (app-lordos-lordos-cloud.scope,
- * firewall app desktop:lordos-cloud). It talks to it only through the closed method table of cloud_pure.h.
+ * $XDG_RUNTIME_DIR/murrayos/cloud (0700), with a random user and password per start given through a memfd
+ * (--rc-htpasswd), an in-memory configuration (--config ""), in its own scope (app-murrayos-murrayos-cloud.scope,
+ * firewall app desktop:murrayos-cloud). It talks to it only through the closed method table of cloud_pure.h.
  * Secrets (OAuth tokens, passwords, keys) live in the keyring and reach rclone over the socket; the files in
- * ~/.config/lordos/cloud hold none. Changes reach JS through an eventfd (cloud_fd → cloud_dispatch → __lordCloud).
+ * ~/.config/murrayos/cloud hold none. Changes reach JS through an eventfd (cloud_fd → cloud_dispatch → __lordCloud).
  *
  * Every call returns at once: long work goes to the thread. Results are JSON text in new memory (free it). */
 #ifndef LORD_CLOUD_H
@@ -27,7 +27,7 @@ int   cloud_fd(void);                                           /* -1 if not sta
  * to open in the default browser: open_url(url) → 0 opened */
 void  cloud_dispatch(void (*push)(const char *json), void (*reply)(int req, const char *json), int (*open_url)(const char *url));
 
-int   cloud_available(void);                                    /* lordos-rclone is installed */
+int   cloud_available(void);                                    /* murrayos-rclone is installed */
 char *cloud_state_json(void);
 /* the calls that take a *req: > 0, the answer comes through reply(req, …); otherwise the JSON returned is the answer */
 char *cloud_providers(int *req);                                /* rclone's backends, asked every time (17.2 item 1) */
@@ -88,6 +88,6 @@ void  cloud_crypt_unbusy(void);
 char *cloud_kit_load(const char *text, size_t n, const char *real, dev_t dev, ino_t ino);
 char *cloud_import_crypt(const char *parent, const char *name, int *req);
 char *cloud_kit_delete(void);
-const char *cloud_log_name(void);                               /* ~/.cache/lordos/<this>, shown by Logs */
+const char *cloud_log_name(void);                               /* ~/.cache/murrayos/<this>, shown by Logs */
 
 #endif

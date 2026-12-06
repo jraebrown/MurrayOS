@@ -1,13 +1,13 @@
 // driver.js — goes after the theme bundle in tests/studio_headless.sh, saving a screenshot after each step in the home
 // folder (shot-1.png …). STUDIO_SCENE picks what it shows:
-//   effects (the default): an app "uses" the camera (as the Camera app does when it opens LordOS Studio) so the capture
+//   effects (the default): an app "uses" the camera (as the Camera app does when it opens MurrayOS Studio) so the capture
 //            item shows; then it clicks the item, "Video effects", and the Background row;
 //   mic:     an app uses only the microphone (the Voice Recorder); it clicks the item, then Mic Mode;
-//   app:     it opens the LordOS Studio app (apps/studio), then its Portrait row.
+//   app:     it opens the MurrayOS Studio app (apps/studio), then its Portrait row.
 // Nodes are found the way tests/perf/driver.js finds them: by the text they show (pre.js keeps it) or, for the item,
 // by its size.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__studioScene;
   const kind = globalThis.STUDIO_SCENE || 'effects';
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

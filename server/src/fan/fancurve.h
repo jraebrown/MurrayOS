@@ -64,7 +64,7 @@ int  fan_gpu_pct(int pct);
 
 void fan_config_default(FanConfig *cfg, int has_board_fan);
 
-/* /etc/lordos/fan.json. The caller fills cfg with fan_config_default() first. Parse: 0 ok; -1 on any
+/* /etc/murrayos/fan.json. The caller fills cfg with fan_config_default() first. Parse: 0 ok; -1 on any
  * error (cfg is left unchanged). Strict: unknown
  * keys, bad types or an invalid curve are refused. */
 int    fan_config_parse(const char *text, size_t len, FanConfig *cfg, char *err, size_t errlen);

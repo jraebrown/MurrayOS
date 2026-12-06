@@ -1,4 +1,4 @@
-/* writebus.h — ✨ AI Writing for the `lumo` command (docs/AI.md "Writing from the terminal"): org.lordos.Writing1 on the
+/* writebus.h — ✨ AI Writing for the `lumo` command (docs/AI.md "Writing from the terminal"): org.murrayos.Writing1 on the
  * session bus, served by lord-server on portal.c's connection. Awaiting the maintainer's approval (AGENTS.md).
  *
  *   Status() → (s state, s model, s engine)   state "ready" | "off" (Writing turned off) | "no-model" | "no-engine";
@@ -16,7 +16,7 @@
  * served, and a caller of another uid gets AccessDenied. A job belongs to the caller that started it (its unique name):
  * nobody else reads or cancels it, and it is cancelled when that caller leaves the bus. At most WRITEBUS_JOBS at once.
  * Writing's switch and model are the shell's (lord.writing.serve, sdk/writing.jsx): off, Start answers
- * org.lordos.Writing1.Error.Off. */
+ * org.murrayos.Writing1.Error.Off. */
 #ifndef LORD_UI_WRITEBUS_H
 #define LORD_UI_WRITEBUS_H
 

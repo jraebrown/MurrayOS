@@ -16,7 +16,7 @@ D=$W/k.lordvm
 "$VM" --create "$D" --name leak --vcpus 1 --memory 512 --disk 2 >/dev/null 2>&1
 t "create" '[ -f "$D/disks/system.qcow2" ]'
 ID=$(sed -n 's/.*"id": "\(.*\)",*/\1/p' "$D/machine.json")
-RT=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/lordos-vm
+RT=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/murrayos-vm
 fdcount() { ls /proc/self/fd 2>/dev/null | wc -l; }
 slow=0 bad_cycles=0 t0=$(ms)
 for i in $(seq 1 "$N"); do
@@ -36,7 +36,7 @@ t "no lord-vm, QEMU or passt left for the machine" '! pgrep -f "$ID" >/dev/null 
 ours_zombies() { ps -eo stat=,comm= | awk '$1 ~ /^Z/ && $2 ~ /^(lord-vm|lord-vmdisplay|qemu-system|qemu-img|passt|virtiofsd|swtpm)/'; }
 t "no zombie processes of lord-vm, QEMU, passt, virtiofsd or swtpm" '[ -z "$(ours_zombies)" ]' "$(ours_zombies)"
 t "no control socket left" '[ ! -e "$RT/$ID.sock" ]'
-t "no cgroup scope left" '! systemctl --user list-units --all --no-legend "app-lordos-lordos-vm-$ID.scope" 2>/dev/null | grep -q scope && ! ls -d /sys/fs/cgroup/*/*/*lordos-vm-$ID* >/dev/null 2>&1'
+t "no cgroup scope left" '! systemctl --user list-units --all --no-legend "app-murrayos-murrayos-vm-$ID.scope" 2>/dev/null | grep -q scope && ! ls -d /sys/fs/cgroup/*/*/*murrayos-vm-$ID* >/dev/null 2>&1'
 t "the lock is free, no operation pending" 'flock -n "$D/lock" true && [ ! -f "$D/operation.json" ]'
 t "logs rotated: at most three runs kept" '[ "$(ls "$D"/log/lord-vm*.log | wc -l)" -le 3 ]'
 t "run.json says stopped" 'grep -q "\"state\":\"stopped\"" "$D/run.json"'

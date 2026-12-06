@@ -27,7 +27,7 @@ eq('the members are no cards', it.machines.map((m) => m.name), ['Debian']);
 eq('one group card', it.groups.map((g) => [g.group.name, g.state, !!g.gw, !!g.ws]), [['Whonix', 'off', true, true]]);
 const unr = libraryItems(list('stopped', 'stopped'), [{ dir: `${G}x.lordgroup`, name: 'Broken.lordgroup', error: 'invalid' }]);
 eq('a group.json that can\'t be read: a damaged card named by its folder', unr.groups.map((g) => [g.group.name, g.state, !!g.unreadable]), [['Broken', 'damaged', true]]);
-eq('a group from a newer LordOS shows no card', libraryItems([], [{ dir: G, name: 'N.lordgroup', error: 'newer' }]).groups.length, 0);
+eq('a group from a newer MurrayOS shows no card', libraryItems([], [{ dir: G, name: 'N.lordgroup', error: 'newer' }]).groups.length, 0);
 eq('the card\'s numbers', groupSpec(it.groups[0].gw, it.groups[0].ws), { vcpus: 2, memoryMb: 4096 });
 // the members are protected machines (their windows and apps-mode windows: a neutral fill in every capture)
 eq('a member is protected', [machineProtected(mem('gateway', 'stopped')), machineProtected(mem('workstation', 'stopped', { profileLock: '' }))], [true, true]);

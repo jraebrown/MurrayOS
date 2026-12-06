@@ -1,14 +1,14 @@
-/* LordOS's GTK 3 theme with flat window buttons (Flat): the LordOS theme's colors and bar, and the buttons the
+/* MurrayOS's GTK 3 theme with flat window buttons (Flat): the MurrayOS theme's colors and bar, and the buttons the
  * Classic and Workspaces styles draw on their own frames: a plain glyph on the bar, a tint under the pointer, close red.
  * The settings portal names it (gtk-theme) when the running style's tokens say gtkButtonStyle: 'flat'
  * (server/src/ui/gtktheme.h); the side comes separately, from button-layout, and the rules below hold on either side.
  * Idea and first version: Arthur Lozano (@arthurlozano), PR #300. */
 @import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained.css");
-@define-color lordos_title_bg #ececee;
-@define-color lordos_separator rgba(0, 0, 0, 0.1);
-@define-color lordos_glyph #26262a;
-@define-color lordos_close #d83b33;
-@define-color lordos_close_pressed #b8322b;
+@define-color murrayos_title_bg #ececee;
+@define-color murrayos_separator rgba(0, 0, 0, 0.1);
+@define-color murrayos_glyph #26262a;
+@define-color murrayos_close #d83b33;
+@define-color murrayos_close_pressed #b8322b;
 @define-color theme_selected_bg_color #0a84ff;
 @define-color theme_selected_fg_color #ffffff;
 @define-color theme_bg_color #f6f6f7;
@@ -24,29 +24,29 @@ headerbar button.titlebutton,
   min-width: 28px; min-height: 28px; padding: 0 8px; margin: 0;
   border: none; border-radius: 0; box-shadow: none; outline: none;
   background-color: transparent; background-image: none;
-  color: @lordos_glyph; -gtk-icon-shadow: none; -gtk-icon-transform: none;
+  color: @murrayos_glyph; -gtk-icon-shadow: none; -gtk-icon-transform: none;
   transition: background-color 100ms ease-out;
 }
 headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover { background-color: alpha(@theme_fg_color, 0.09); }
 headerbar button.titlebutton:active, .titlebar button.titlebutton:active { background-color: alpha(@theme_fg_color, 0.16); }
 headerbar button.titlebutton.close:hover, .titlebar button.titlebutton.close:hover {
-  background-color: @lordos_close; color: #ffffff; }
+  background-color: @murrayos_close; color: #ffffff; }
 headerbar button.titlebutton.close:active, .titlebar button.titlebutton.close:active {
-  background-color: @lordos_close_pressed; color: #ffffff; }
+  background-color: @murrayos_close_pressed; color: #ffffff; }
 
-/* a window that isn't in front: the glyphs dimmed, as on LordOS's frames; full again under the pointer */
+/* a window that isn't in front: the glyphs dimmed, as on MurrayOS's frames; full again under the pointer */
 headerbar button.titlebutton:backdrop, .titlebar button.titlebutton:backdrop { opacity: 0.55; }
 headerbar button.titlebutton:backdrop:hover, .titlebar button.titlebutton:backdrop:hover { opacity: 1; }
 
-/* The bar like LordOS windows */
+/* The bar like MurrayOS windows */
 decoration { border-radius: 12px 12px 0 0; }
-headerbar, .titlebar { background-image: none; background-color: @lordos_title_bg; border-bottom: 1px solid @lordos_separator;
+headerbar, .titlebar { background-image: none; background-color: @murrayos_title_bg; border-bottom: 1px solid @murrayos_separator;
   box-shadow: none; min-height: 40px; }
-headerbar:backdrop, .titlebar:backdrop { background-color: @lordos_title_bg; }
+headerbar:backdrop, .titlebar:backdrop { background-color: @murrayos_title_bg; }
 headerbar .title { font-weight: 600; }
 
-/* Maximized and tiled windows keep their corners, as LordOS's own frames do in every style but fullscreen (Adwaita
- * squares them); LordOS also clips the window to the running style's radius. Fullscreen stays square. */
+/* Maximized and tiled windows keep their corners, as MurrayOS's own frames do in every style but fullscreen (Adwaita
+ * squares them); MurrayOS also clips the window to the running style's radius. Fullscreen stays square. */
 .maximized decoration, .tiled decoration, .tiled-top decoration, .tiled-right decoration, .tiled-bottom decoration,
 .tiled-left decoration { border-radius: 12px 12px 0 0; }
 window.maximized headerbar.titlebar, window.tiled headerbar.titlebar, window.tiled-top headerbar.titlebar,

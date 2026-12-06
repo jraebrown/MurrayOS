@@ -1,4 +1,4 @@
-/* cursor.h — LordOS cursor shapes (own vector drawing, at 1x and 2x). See docs/WINDOWS.md. */
+/* cursor.h — MurrayOS cursor shapes (own vector drawing, at 1x and 2x). See docs/WINDOWS.md. */
 #ifndef LORD_CURSOR_H
 #define LORD_CURSOR_H
 
@@ -40,10 +40,10 @@ int cursor_set_boost(double level);
 void cursor_set_shake(int on);
 int cursor_shake(void);
 /* A theme's accent arrow (Workspaces): on, the default pointer is a rounded tip filled with rgb (0xRRGGBB);
- * off, LordOS's black arrow. The other shapes never change. 1 if it changed (the pointer is drawn again). */
+ * off, MurrayOS's black arrow. The other shapes never change. 1 if it changed (the pointer is drawn again). */
 int cursor_set_accent(int on, uint32_t rgb);
 /* A theme's pointer colours (a style pack, docs/THEMES-GUIDE.md): every shape filled with fill and outlined with outline
- * (0xRRGGBB each); off, LordOS's black with a white outline. The shapes and the shadow never change. 1 if it changed. */
+ * (0xRRGGBB each); off, MurrayOS's black with a white outline. The shapes and the shadow never change. 1 if it changed. */
 int cursor_set_scheme(int on, uint32_t fill, uint32_t outline);
 /* Changes each time the size changes (to redraw the cursor). */
 unsigned cursor_size_serial(void);

@@ -61,12 +61,12 @@ async function startServer() {
   const D = fs.mkdtempSync(path.join(os.tmpdir(), 'lwproof.'));
   fs.chmodSync(D, 0o700);
   const home = path.join(D, 'home');
-  fs.mkdirSync(path.join(home, '.config', 'lordos'), { recursive: true });
-  fs.writeFileSync(path.join(home, '.config', 'lordos', 'settings.json'), '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true}\n');
-  fs.writeFileSync(path.join(home, '.config', 'lordos', 'permisos.json'), '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n');
+  fs.mkdirSync(path.join(home, '.config', 'murrayos'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.config', 'murrayos', 'settings.json'), '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true}\n');
+  fs.writeFileSync(path.join(home, '.config', 'murrayos', 'permisos.json'), '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n');
   fs.writeFileSync(path.join(D, 'theme.js'), fs.readFileSync(theme, 'utf8') + `;globalThis.__proofHome = ${JSON.stringify(home)};` + HOOK);
   const env = { ...process.env, XDG_RUNTIME_DIR: D, HOME: home, LORD_GPU: '0', LANG: 'en_US.UTF-8', LORD_HEADLESS_DRAW: '1' };
-  for (const k of ['WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'DISPLAY', 'XAUTHORITY', 'LORD_SESSIOND', 'LORDOS_SESSIOND', 'DBUS_SESSION_BUS_ADDRESS']) delete env[k];
+  for (const k of ['WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'DISPLAY', 'XAUTHORITY', 'LORD_SESSIOND', 'MURRAYOS_SESSIOND', 'DBUS_SESSION_BUS_ADDRESS']) delete env[k];
   const out = fs.openSync(path.join(D, 'server.log'), 'w');
   const P = spawn(bin, ['--headless', '1280x800', '--theme', path.join(D, 'theme.js'), '--timeout', '900', '--user', os.userInfo().username],
     { cwd: SERVER, env, stdio: ['ignore', out, out], detached: true });
@@ -109,7 +109,7 @@ const PROOFS = [
     app: 'build/wlproof-client (tests/wlproof_client.c, purpose-built)', ver: () => 'this tree',
     shows: 'Subsurface order and viewport: red placed above green (place_above), blue placed below the window (place_below, seen only through its transparent right third), and a 64×64 four-colour buffer cropped to its white quadrant and scaled to 100×100 (wp_viewport set_source + set_destination).',
     want: ['wl_subsurface#\\d+\\.place_above', 'wl_subsurface#\\d+\\.place_below', 'wp_viewport#\\d+\\.set_source'] },
-  { name: 'xdg_wm_base-foot', exe: 'foot', cmd: ['foot', '--override=colors.background=202830', 'sh', '-c', 'printf "LordOS xdg-shell conformance proof\\nfoot on a headless lord-server\\n"; sleep 30'], wait: 4000,
+  { name: 'xdg_wm_base-foot', exe: 'foot', cmd: ['foot', '--override=colors.background=202830', 'sh', '-c', 'printf "MurrayOS xdg-shell conformance proof\\nfoot on a headless lord-server\\n"; sleep 30'], wait: 4000,
     app: 'foot', ver: () => `foot ${pkgVersion('foot')}`,
     shows: 'foot (wayland-native terminal) mapped and focused: it answered xdg_wm_base.ping with pong, acked each configure once (invalid_serial is now enforced), and asked for the theme\'s frame through xdg-decoration.',
     want: ['xdg_wm_base#\\d+\\.pong', 'xdg_surface#\\d+\\.ack_configure', 'zxdg_toplevel_decoration_v1#\\d+\\.set_mode'] },
@@ -132,16 +132,16 @@ const PROOFS = [
     shows: 'vkcube\'s FIFO present mode through Mesa\'s Vulkan WSI on the new protocols: every frame waits on the fifo-v1 barrier the one before set, carries a commit-timing-v1 target time, and explicit-sync acquire and release points (linux-drm-syncobj-v1) on timelines it imported; no protocol error.',
     want: ['wp_fifo_v1#\\d+\\.set_barrier', 'wp_fifo_v1#\\d+\\.wait_barrier', 'wp_commit_timer_v1#\\d+\\.set_timestamp', 'wp_linux_drm_syncobj_manager_v1#\\d+\\.import_timeline',
       'wp_linux_drm_syncobj_surface_v1#\\d+\\.set_acquire_point', 'wp_linux_drm_syncobj_surface_v1#\\d+\\.set_release_point'] },
-  { name: 'xdg_system_bell_v1-wp_color_manager_v1-foot', exe: 'foot', cmd: ['foot', '--override=colors.background=302820', 'sh', '-c', 'printf "LordOS: foot rings the bell (BEL)\\n"; sleep 1; printf "\\a"; sleep 30'], wait: 4000,
+  { name: 'xdg_system_bell_v1-wp_color_manager_v1-foot', exe: 'foot', cmd: ['foot', '--override=colors.background=302820', 'sh', '-c', 'printf "MurrayOS: foot rings the bell (BEL)\\n"; sleep 1; printf "\\a"; sleep 30'], wait: 4000,
     app: 'foot', ver: () => `foot ${pkgVersion('foot')}`,
-    shows: 'foot rang the terminal bell (BEL) through xdg-system-bell-v1 (its default bell.system=yes), on its own surface (LordOS plays its alert sound unless Do Not Disturb is on), and described its surfaces as sRGB through color-management-v1 (a parametric image description set on each). No protocol error.',
+    shows: 'foot rang the terminal bell (BEL) through xdg-system-bell-v1 (its default bell.system=yes), on its own surface (MurrayOS plays its alert sound unless Do Not Disturb is on), and described its surfaces as sRGB through color-management-v1 (a parametric image description set on each). No protocol error.',
     want: ['xdg_system_bell_v1#\\d+\\.ring', 'wp_color_manager_v1#\\d+\\.create_parametric_creator', 'wp_color_management_surface_v1#\\d+\\.set_image_description'] },
   { name: 'egl-es2gears', exe: 'es2gears_wayland', cmd: ['es2gears_wayland'], wait: 5000,
     app: 'es2gears_wayland (EGL / GLES2)', ver: () => `mesa-utils ${pkgVersion('mesa-utils-bin')}`,
     shows: 'An EGL client: its buffers (dmabuf or shm through Mesa\'s Wayland EGL) and xdg-shell flow pass the new checks.',
     want: ['wl_surface#\\d+\\.commit'] },
   { name: 'chromium', exe: 'chromium', cmd: ['chromium', '--ozone-platform=wayland', '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--user-data-dir=@D/chromium',
-    'data:text/html,<body style="font:28px sans-serif;background:%23eef"><h1>LordOS Wayland conformance</h1><p>Chromium on a headless lord-server (CPU path)</p><select><option>xdg-shell</option><option>viewporter</option></select></body>'], wait: 9000,
+    'data:text/html,<body style="font:28px sans-serif;background:%23eef"><h1>MurrayOS Wayland conformance</h1><p>Chromium on a headless lord-server (CPU path)</p><select><option>xdg-shell</option><option>viewporter</option></select></body>'], wait: 9000,
     app: 'Chromium', ver: () => version(['chromium', '--version']),
     shows: 'Chromium (Ozone/Wayland): subsurfaces, viewporter, xdg-shell, xdg-decoration, xdg-activation and the data device with the new error checks; no protocol error.',
     want: ['xdg_wm_base#\\d+\\.pong'] },

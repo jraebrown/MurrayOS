@@ -32,16 +32,16 @@
 #include <string.h>
 #include <unistd.h>
 
-#define XFER_WORLD "lordos-web-xfer"
+#define XFER_WORLD "murrayos-web-xfer"
 #define XFER_CHUNK (1024 * 1024)
-#define CLIP_HANDLER "lordosClipboard"
+#define CLIP_HANDLER "murrayosClipboard"
 #define CLIP_TEXT_MAX (16 * 1024 * 1024)
 #define CLIP_IMAGE_MAX (32 * 1024 * 1024)
 
 /* ---- the page's copies ---- */
 
-#define CLIP_ASK "lordos-clipboard-write"
-#define CLIP_DONE "lordos-clipboard-done"
+#define CLIP_ASK "murrayos-clipboard-write"
+#define CLIP_DONE "murrayos-clipboard-done"
 
 /* in the page's world: navigator.clipboard and ClipboardItem when WPE has none. It holds nothing secret and talks
  * only to CLIP_BRIDGE, through events on the document whose detail is JSON text (a string crosses worlds as it is);
@@ -205,22 +205,22 @@ void webxfer_init(Web *w) {
 
 /* ---- drops and pasted images ---- */
 
-static const char JS_INIT[] = "globalThis.__lordosXfer = { parts: [], files: [], urls: [] }; return true;";
+static const char JS_INIT[] = "globalThis.__murrayosXfer = { parts: [], files: [], urls: [] }; return true;";
 static const char JS_ADD[] =
     "const s = atob(b), u = new Uint8Array(s.length);\n"
     "for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);\n"
-    "__lordosXfer.parts.push(u);\n"
+    "__murrayosXfer.parts.push(u);\n"
     "return true;";
 static const char JS_END[] =
-    "const x = __lordosXfer;\n"
+    "const x = __murrayosXfer;\n"
     "x.files.push(new File(x.parts, name, { type, lastModified: mtime }));\n"
     "x.parts = [];\n"
     "return true;";
-static const char JS_URLS[] = "const x = __lordosXfer; x.urls = x.files.map((f) => URL.createObjectURL(f)); x.files = []; return JSON.stringify(x.urls);";
+static const char JS_URLS[] = "const x = __murrayosXfer; x.urls = x.files.map((f) => URL.createObjectURL(f)); x.files = []; return JSON.stringify(x.urls);";
 static const char JS_DONE[] =
-    "const x = globalThis.__lordosXfer;\n"
+    "const x = globalThis.__murrayosXfer;\n"
     "if (x) for (const u of x.urls) URL.revokeObjectURL(u);\n"
-    "delete globalThis.__lordosXfer;\n"
+    "delete globalThis.__murrayosXfer;\n"
     "return true;";
 /* in the page's world: the drag before the drop. A page's drop area is often drawn only after dragenter (a render
  * a frame later), with the only drop listener on it, so dragenter, dragover and dragleave follow the pointer as in a
@@ -228,7 +228,7 @@ static const char JS_DONE[] =
  * move. Their DataTransfer has the drag's types ("Files" for files) and no data, as a browser's has before the drop.
  * The state lives in the page's world (JS_DISPATCH ends it); it holds nothing but that element and that DataTransfer. */
 static const char JS_DRAG[] =
-    "const g = globalThis, key = '__lordosDrag';\n"
+    "const g = globalThis, key = '__murrayosDrag';\n"
     "let s = g[key];\n"
     "const fire = (t, type, dt, rel) => t.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: type !== 'dragleave', composed: true,\n"
     "  clientX: x, clientY: y, relatedTarget: rel || null, dataTransfer: dt }));\n"
@@ -272,8 +272,8 @@ static const char JS_DISPATCH[] =
     "  if (!t) return '';\n"
     "  return t.tagName + (t.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, composed: true, clipboardData: dt })) ? ' not taken' : ' taken');\n"
     "}\n"
-    "const s = globalThis.__lordosDrag;\n"
-    "delete globalThis.__lordosDrag;\n"
+    "const s = globalThis.__murrayosDrag;\n"
+    "delete globalThis.__murrayosDrag;\n"
     "await Promise.race([new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))), new Promise((ok) => setTimeout(ok, 150))]);\n"
     "const t = document.elementFromPoint(x, y) || document.body;\n"
     "if (!t) return '';\n"

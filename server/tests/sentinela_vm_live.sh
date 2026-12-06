@@ -23,11 +23,11 @@ ROOT=$(cd .. && pwd)
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 D=$(mktemp -d "${TMPDIR:-/var/tmp}/lsentvm.XXXXXX") || exit 1
 chmod 700 "$D"
-mkdir -p "$D/home/Machines" "$D/home/.config/lordos" "$D/run" "$D/fake"
+mkdir -p "$D/home/Machines" "$D/home/.config/murrayos" "$D/run" "$D/fake"
 chmod 700 "$D/run" "$D/home"
 REALHOME=$(getent passwd "$(id -u)" | cut -d: -f6)
 RT=/run/user/$(id -u)
-E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D/run HOME=$D/home LANG=C.UTF-8"
+E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D/run HOME=$D/home LANG=C.UTF-8"
 NS="unshare -Urm sh -c 'mount --bind $D/fake $REALHOME && { [ -d $RT ] && mount -t tmpfs -o mode=700 tmpfs $RT || true; } && exec unshare --user --map-user=$(id -u) --map-group=$(id -g) \"\$0\" \"\$@\"'"
 ns() { eval "$NS" '"$@"'; }
 M="$D/home/Machines/Live.lordvm"
@@ -44,12 +44,12 @@ cleanup() {
 trap cleanup EXIT
 cp "$IMG" "$D/disk.qcow2"
 ns $E ./build/lord-vm --create "$M" --name Live --import "$D/disk.qcow2" --vcpus 2 --memory 1024 >"$D/create.log" 2>&1 && ok "machine made" || { bad "create: $(cat "$D/create.log")"; exit 1; }
-printf '{"schema": 9, "desktopChosen": true, "language": "en", "mode": "dark", "sentinela": {"on": true}}\n' >"$D/home/.config/lordos/settings.json"
-printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n' >"$D/home/.config/lordos/permisos.json"
+printf '{"schema": 9, "desktopChosen": true, "language": "en", "mode": "dark", "sentinela": {"on": true}}\n' >"$D/home/.config/murrayos/settings.json"
+printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n' >"$D/home/.config/murrayos/permisos.json"
 rm -rf "$ROOT/themes/zsentvm"; mkdir -p "$ROOT/themes/zsentvm"; cp -r "$ROOT/themes/default" "$T"
 cat "$ROOT/themes/default/theme.bundle.js" - >"$T/theme.bundle.js" <<'EOF'
 ;(function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const log = (s) => lord.log(`SENT-LIVE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let n = 0;
@@ -88,12 +88,12 @@ EOF
 node tests/perf/manifest.mjs "$ROOT" "themes/zsentvm/default/theme.bundle.js" || exit 1
 ns $E LORD_GPU=0 LORD_HEADLESS_DRAW=1 ./build/lord-server --headless 1600x900 --theme "$T/theme.bundle.js" --timeout 600 >"$D/server.log" 2>&1 &
 P=$!
-for i in $(seq 1 100); do [ -S "$D/run/lordos-machines.sock" ] && break; sleep 0.2; done
+for i in $(seq 1 100); do [ -S "$D/run/murrayos-machines.sock" ] && break; sleep 0.2; done
 sleep 2
 out=$(ns $E ./build/machines start Live --no-window 2>&1) && ok "machines start Live --no-window: $out" || bad "start: $out"
-for i in $(seq 1 300); do grep -aq 'SENT-LIVE done' "$D/home/.cache/lordos/shell.log" 2>/dev/null && break; sleep 0.5; done
-grep -ah 'SENT-LIVE' "$D/home/.cache/lordos/shell.log" | sed 's/.*SENT-LIVE/ /'
-L=$(grep -ah 'SENT-LIVE' "$D/home/.cache/lordos/shell.log")
+for i in $(seq 1 300); do grep -aq 'SENT-LIVE done' "$D/home/.cache/murrayos/shell.log" 2>/dev/null && break; sleep 0.5; done
+grep -ah 'SENT-LIVE' "$D/home/.cache/murrayos/shell.log" | sed 's/.*SENT-LIVE/ /'
+L=$(grep -ah 'SENT-LIVE' "$D/home/.cache/murrayos/shell.log")
 echo "$L" | grep -q "stats verified=true" && ok "lord-server verified the machine's engine (the pidfd it holds of the lord-vm it started, SO_PEERCRED, its own QEMU)" || bad "stats not verified"
 echo "$L" | grep -q "verified 6/6" && ok "every later read verified too" || bad "a later read wasn't verified: $(echo "$L" | grep 'verified [0-9]')"
 echo "$L" | grep -q "seccomp=2 noNewPrivs=1" && ok "the kernel's seccomp and no_new_privs on QEMU" || bad "seccomp/no_new_privs as read: $(echo "$L" | grep stats)"
@@ -103,8 +103,8 @@ echo "$L" | grep -q 'cgMode=none' && ok "no scope headless (cgMode none)" || bad
 echo "$L" | grep -q '"rule":"vmScope"' && bad "vmScope fired without a scope" || ok "no vmScope alert (no scope to be out of)"
 echo "$L" | grep -q 'unverified' && bad "an unverified alert: $(echo "$L" | grep alerts)" || ok "no unverified alert"
 echo "$L" | grep -q '"rule":"vmSandbox","name":"Live","missing":\["cgroup"\]' && ok "vmSandbox names only the cgroup headless lacks" || bad "vmSandbox: $(echo "$L" | grep alerts)"
-grep -aq 'no pidfd kept' "$D/server.log" "$D/home/.cache/lordos/shell.log" 2>/dev/null && bad "lord-server kept no pidfd" || ok "lord-server kept the lord-vm's pidfd"
+grep -aq 'no pidfd kept' "$D/server.log" "$D/home/.cache/murrayos/shell.log" 2>/dev/null && bad "lord-server kept no pidfd" || ok "lord-server kept the lord-vm's pidfd"
 for k in 1 2; do [ -f "$D/home/shot-$k.png" ] && cp "$D/home/shot-$k.png" "$OUT/sentinela-vm-live-$k.png"; done
 ls "$OUT"/sentinela-vm-live-*.png 2>/dev/null
-grep -ai 'TypeError\|ReferenceError' "$D/home/.cache/lordos/shell.log" | tail -5
+grep -ai 'TypeError\|ReferenceError' "$D/home/.cache/murrayos/shell.log" | tail -5
 exit $R

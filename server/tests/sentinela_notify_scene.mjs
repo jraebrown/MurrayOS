@@ -21,7 +21,7 @@ let onBattery = false;
 let tick = 0;
 const miner = (o) => ({ pid: 4242, st: 777, ppid: 4000, uid: 1000, name: 'miner-helper', exe: `${HOME}/.cache/x/kworkerd`, cmd: 'miner-helper',
   cpu: 1.97, rss: 300 * 1048576, threads: 4, app: 'desktop:minerapp', ...o });
-let procs = [{ pid: 10, st: 1, uid: 1000, self: true, name: 'lord-server', exe: '/usr/lib/lordos/bin/lord-server', cpu: 0.1, rss: 1 << 28 }, miner()];
+let procs = [{ pid: 10, st: 1, uid: 1000, self: true, name: 'lord-server', exe: '/usr/lib/murrayos/bin/lord-server', cpu: 0.1, rss: 1 << 28 }, miner()];
 lord.monitor = {
   watchProcs: (on) => { calls.watch.push(on); return true; },
   watchMachines: (on) => { calls.watchVm.push(on); return true; },

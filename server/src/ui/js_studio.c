@@ -1,7 +1,7 @@
-/* js_studio.c — lord.studio: LordOS Studio's settings (docs/CAMERA-STUDIO-PLAN.md 9; AGENTS.md, lord.studio).
+/* js_studio.c — lord.studio: MurrayOS Studio's settings (docs/CAMERA-STUDIO-PLAN.md 9; AGENTS.md, lord.studio).
  *
  * Registered only in the desktop's own JS context (js.c session_context), never in an isolated app's: apps see
- * "LordOS Studio" as one more camera (lord.media.cameras(), device "studio") under the camera permission, and never
+ * "MurrayOS Studio" as one more camera (lord.media.cameras(), device "studio") under the camera permission, and never
  * control it. Every value is a number, a mode name or a path that lord-server checks itself (media/mstudio.c).
  *   status()                       → { available, on, camera, mode, blur, mirror, background, video, key, similarity,
  *                                      smoothness, spill, framing, light, match, filter, filterStrength, retouch, faces,
@@ -10,18 +10,18 @@
  *                                      stopped, apps: [linux app ids reading the loopback], sources }
  *   set({ on, camera, mode, blur, mirror, key, similarity, smoothness, spill, framing, light, match, filter,
  *         filterStrength, retouch })
- *                                  on: LordOS Studio's camera for every app (the loopback; phase 2);
+ *                                  on: MurrayOS Studio's camera for every app (the loopback; phase 2);
  *                                  mode 'none' | 'blur' | 'picture' | 'video' (picture and video: the background file,
  *                                  whichever it is); camera '/dev/videoN' or '' (the first one); phase 3: key 'none' |
  *                                  'green' | 'blue' (a real green screen), filter 'none' | 'warm' | 'cool' | 'vivid' |
  *                                  'mono' | 'noir' | 'film' | 'fade' | 'sepia', match 0..60, the rest 0..100 (framing:
  *                                  Auto Framing, light: Face Light; 0 off); throws studio.invalid for anything else
  *   setBackground(path | null)     'asset:wallpapers/…', 'asset:studio/backgrounds/…', a catalog download
- *                                  ('/var/lib/lordos/studio/<sha256>.jpg|.mp4', studio-bg-get) or a picture or short
+ *                                  ('/var/lib/murrayos/studio/<sha256>.jpg|.mp4', studio-bg-get) or a picture or short
  *                                  video inside lord.fs's roots; throws studio.badPicture
  *   preview(width, height) → id    the popover's own live preview: the loopback writer's own frames while it runs (the
- *                                  real camera opened for it), else a LordOS Studio camera source of the desktop (the
- *                                  "no camera" restriction for LordOS's apps applies to both)
+ *                                  real camera opened for it), else a MurrayOS Studio camera source of the desktop (the
+ *                                  "no camera" restriction for MurrayOS's apps applies to both)
  *   endPreview()                   the popover closed: the loopback writer's preview frames end (the camera closes when
  *                                  no app reads either) */
 #include "js_studio.h"
@@ -108,14 +108,14 @@ static JSValue f_set_background(JSContext *c, JSValueConst t, int argc, JSValueC
     return JS_TRUE;
 }
 
-/* the popover's preview: the desktop's own source, under the restriction of LordOS's apps (no per-app permission: the
+/* the popover's preview: the desktop's own source, under the restriction of MurrayOS's apps (no per-app permission: the
  * person opened it from the system's camera item; the capture indicator shows it like any camera) */
 static JSValue f_preview(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
     int32_t w = 1280, h = 720;
     if (argc > 0 && JS_IsNumber(argv[0])) JS_ToInt32(c, &w, argv[0]);
     if (argc > 1 && JS_IsNumber(argv[1])) JS_ToInt32(c, &h, argv[1]);
-    if (restrict_blocks("lordos", FW_R_NO_CAMERA)) return js_throw_code(c, restrict_code(FW_R_NO_CAMERA), "app", "studio", NULL);
+    if (restrict_blocks("murrayos", FW_R_NO_CAMERA)) return js_throw_code(c, restrict_code(FW_R_NO_CAMERA), "app", "studio", NULL);
     int hub = mstudio_preview_hub();
     if (hub > 0) return JS_NewInt32(c, hub);
     MediaSrc *s = media_src_new(SK_CAMERA, "studio");

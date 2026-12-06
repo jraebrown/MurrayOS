@@ -48,7 +48,7 @@ int webdrop_place_ok(const char *real, const char *home) {
     int ok = hl > 1 && home[0] == '/' && !strncmp(real, home, hl) && real[hl] == '/';
     for (int i = 0; !ok && roots[i]; i++) ok = !strncmp(real, roots[i], strlen(roots[i]));
     if (!ok || real[0] != '/') return 0;
-    /* no hidden folder or file anywhere on the way (~/.ssh, ~/.config, ~/.local/share/lordos …): Files doesn't show them */
+    /* no hidden folder or file anywhere on the way (~/.ssh, ~/.config, ~/.local/share/murrayos …): Files doesn't show them */
     for (const char *c = real; (c = strchr(c, '/')); c++) if (c[1] == '.' || c[1] == '/' || !c[1]) return 0;
     return 1;
 }

@@ -6,7 +6,7 @@
 // kept, and Escape closes the editor before the panel. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import { files, saved, clipState } from './clipboard_snippets_scene_stub.js';
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { ClipboardPanel, toggleClipboardPanel, clipboardPanel, clipboardSnippets, clipboardHistory, toast } from '../../sdk/clipboard.js';
 import { enableShellLayers } from '../../sdk/layers.js';
 

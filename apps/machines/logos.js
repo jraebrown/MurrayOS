@@ -1,13 +1,13 @@
 // logos.js — the systems' official logos, opt-in (approved by the maintainer 2026-11-22; docs/TRADEMARKS.md and
-// docs/VIRTUALIZATION.md "Official logos"). LordOS ships no third-party logo: the catalog holds, for the systems whose
+// docs/VIRTUALIZATION.md "Official logos"). MurrayOS ships no third-party logo: the catalog holds, for the systems whose
 // owners' policies let a logo identify their software, only an https address of a PNG and its SHA-256 (an entry of kind
 // "logo" in assets/machines/systems.json). With "Official logos of the systems" on (Machines settings → General, off by
 // default), the admin helper downloads it like any pinned file (vm-image-get: the address from the catalog, never from
 // here, kept only with that hash); the app checks it is a PNG of at most 512 KB and 1024 × 1024 (systems.js
 // pngHeader), has lord-media re-encode it in its sandbox (MW_EDIT, given fds, never paths) into
-// ~/.cache/lordos/machines/logos/<sha256>.png, and keeps only that. Turned off, no logo shows; Remove downloaded logos
-// deletes them. On any failure the system keeps LordOS's own drawn mark.
-import { admin, fs, media, settings } from '@lordos/sdk';
+// ~/.cache/murrayos/machines/logos/<sha256>.png, and keeps only that. Turned off, no logo shows; Remove downloaded logos
+// deletes them. On any failure the system keeps MurrayOS's own drawn mark.
+import { admin, fs, media, settings } from '@murrayos/sdk';
 import CATALOG from '../../assets/machines/systems.json';
 import { logoEntry } from './catalog.js';
 import { pngHeader, LOGO_MAX_BYTES } from './systems.js';

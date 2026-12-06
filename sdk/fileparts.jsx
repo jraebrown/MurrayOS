@@ -1,7 +1,7 @@
 // fileparts.jsx — what Files and the system file dialog (filepicker.jsx) draw the same way: the
 // sidebar's rows, the list's rows, the crumbs of a path, the user's folders and the size control.
 import { useEffect, useState } from 'react';
-import { View, Text } from '@lordos/runtime';
+import { View, Text } from '@murrayos/runtime';
 import { direction, formatDate, formatTime, t as tr } from './i18n.js';
 import { typeScale, spacing } from './controls.jsx';
 import { Slider } from './components.jsx';

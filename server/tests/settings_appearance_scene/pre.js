@@ -25,7 +25,7 @@
     lord.themes.installFromCatalog = (id) => { globalThis.__appScene.installs.push(id); return 0; };
     const list = lord.themes.list;
     const meridian = { name: 'Meridian', description: 'A dock-free desktop: one floating island at the top.', community: true, author: 'TarsiusDev',
-      organization: 'TarsiusDev', license: 'MIT', version: '1.1.2', minLordOS: '0.8.9.6.2', sketch: { menubar: true }, capabilities: ['battery', 'media'],
+      organization: 'TarsiusDev', license: 'MIT', version: '1.1.2', minMurrayOS: '0.8.9.6.2', sketch: { menubar: true }, capabilities: ['battery', 'media'],
       supports: ['transparency', 'windowButtonSide', 'windowMenuTiling', 'browserTabs'] };
     lord.themes.list = () => {
       const real = list();

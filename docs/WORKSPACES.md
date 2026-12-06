@@ -1,7 +1,7 @@
 # Workspaces
 
 **Released in 0.8.9** (approved by the maintainer on 2026-11-15, built after 0.8.8.9 Beta). Workspaces (`themes/workspaces`)
-is LordOS's third desktop theme, next to Flow (`themes/default`) and Classic (`themes/classic`), and it
+is MurrayOS's third desktop theme, next to Flow (`themes/default`) and Classic (`themes/classic`), and it
 changes neither of them. It organizes the desktop by **activities**: each activity is a desktop with a name, an icon,
 a colour, the apps pinned to it and a tiling layout for every display, and its windows sit in a group frame. It came
 from a proposal called "Origin Flow"; this document says what was built, what changed from the proposal, how it
@@ -11,12 +11,12 @@ performs against the other two themes and what is left for the compositor.
 
 | Piece | What it is | Where |
 |---|---|---|
-| **Context Spine** | The rail at the start of the main display: the LordOS crown (the system menu: About, Settings, Lock, Switch User, Log Out, Restart, Shut Down), **Activities** (the Overview), **Apps** (the search panel with every app), **Files**, and at the bottom the **shortcuts' help** (a lifebuoy), **Settings**, the **Control Center** and the button that collapses it to icons. It collapses by itself below 1440 px while its setting is Automatic. It reserves its width in the work area. | `components/Spine.jsx` |
+| **Context Spine** | The rail at the start of the main display: the MurrayOS crown (the system menu: About, Settings, Lock, Switch User, Log Out, Restart, Shut Down), **Activities** (the Overview), **Apps** (the search panel with every app), **Files**, and at the bottom the **shortcuts' help** (a lifebuoy), **Settings**, the **Control Center** and the button that collapses it to icons. It collapses by itself below 1440 px while its setting is Automatic. It reserves its width in the work area. | `components/Spine.jsx` |
 | **Activity strip** | A pill per activity (its icon in its colour; the one in view under an accent that glides to the next one on a switch; the others show a summary of their windows when the pointer rests on them half a second, the **Focus Surface**), the **groups** of the activity in view as chips beside its pill, **+ New**, and "Activity 2 of 4 · up to 9". On a narrow display the other pills show only their icon. Click switches, double click renames in place, right click: Rename, Icon, colour and apps…, Delete activity… (asked first, in the page). | `components/TopBar.jsx` |
 | **Status cluster** | Privacy indicators, the status items (network, Cleaner, Cloud, keyboard…; their panels open under the band at its far edge, where the notifications do), the volume (its own panel: level, mute, outputs), notifications with an unread dot, and the date and time (the clock wakes once a minute). | `components/TopBar.jsx` |
 | **Group frame** | Per display, a frame in the accent around the work area; its header holds the activity's name (and the display's, with several), its pinned apps and the actions **Change layout**, **Add window**, **Save layout** and **Move to another activity**. With no window on a display, a short empty state offers Add window and Open pinned apps. | `components/GroupFrame.jsx` |
 | **Windows** | A 36 px title bar (icon and title at the start, minimize, maximize and close as real 28 px targets with a glyph, at the end or first with Settings → Desktop & Dock → Title bars → Left). An app's own menus in a strip under it with Window and Help (there is no global menu bar; F10 or the left ⌥ alone opens the first one). Linux apps that draw their own bar (`args.csd`) get no frame and the theme's window menu where they ask for one. The title starts with the window's activity mark (its icon in its colour, named on hover). Right click on a title: Tile or Float this window, Move to another activity, Move to group, Minimize, Maximize, Close. | `components/Window.jsx` |
-| **Search** | ❖Space, Ctrl+Space (not in the Terminal) or ❖ alone, on the display under the pointer, in the overlay layer (a Linux app doesn't keep the keyboard). LordOS's own search (`searchEverything`: apps, files, Settings, notes, the calculator, Help, the Store) plus two sections this theme registers, **Activities** and **Open windows**. Typing starts at the first character; ↑ ↓ choose, Enter opens, Esc closes. With nothing typed it lists the activities and every app. | `components/Search.jsx`, `index.jsx` |
+| **Search** | ❖Space, Ctrl+Space (not in the Terminal) or ❖ alone, on the display under the pointer, in the overlay layer (a Linux app doesn't keep the keyboard). MurrayOS's own search (`searchEverything`: apps, files, Settings, notes, the calculator, Help, the Store) plus two sections this theme registers, **Activities** and **Open windows**. Typing starts at the first character; ↑ ↓ choose, Enter opens, Esc closes. With nothing typed it lists the activities and every app. | `components/Search.jsx`, `index.jsx` |
 | **Control Center (the Control Atlas)** | A live drawn preview of the desktop with the current choices, then a section each: **Appearance** (dark mode, Reduce motion, High contrast, the effects style, the accent, the wallpaper), **Window tiling** (the layout of the activity in view on this display, its padlock), **Activities** (each with its window count, New activity, Edit), **Displays** (Night Light, brightness, the displays connected, the spine on every display), **Sound** (Do Not Disturb, the volume), **Network** (Wi-Fi, Bluetooth), **Energy** (the power mode) and **Security** (the firewall's mode, Lock Screen). Each section's title opens its page in Settings; nothing duplicates a device's settings. It unfolds from its button. | `components/ControlCenter.jsx` |
 | **Onboarding** | On the only activity, while nothing was set up and nothing is open: 1. its name, icon and colour; 2. its apps and the layout. "Start activity" opens the apps, which the layout places. It can be skipped; the same two steps edit an activity later. | `components/ActivityEditor.jsx` |
 
@@ -98,7 +98,7 @@ displays do. Nothing runs per frame, nothing polls.
   tiled display, a glass rectangle shows the slot it will take (`slotPreview`, read from the SDK's `moveGrab` a few
   times a second, one render per change of slot); the drop takes that slot whatever the window's centre (`dropHint`).
   Over a free display the SDK's snap preview shows in the same glass. The glass is the Crystal material's blur over
-  LordOS's own surfaces, a tint over Linux apps (the renderer doesn't blur their pixels on the GPU yet), a 1 px inner
+  MurrayOS's own surfaces, a tint over Linux apps (the renderer doesn't blur their pixels on the GPU yet), a 1 px inner
   light and the accent edge; it grows from the pointer in 150 ms, still under Reduce motion.
 - **Snap thirds**: resting on the left or right edge for 0.5 s turns the half into a third (`configureWindows({
   snapThirds: true })`, `sdk/snap.js` `dwellZone`; off in Flow and Classic).
@@ -129,7 +129,7 @@ displays do. Nothing runs per frame, nothing polls.
   the person presses **Turn on** on it (`settings.weather.on`, off by default; its right-click menu turns it off and
   picks °C or °F, by default the region's). The desktop names a time zone (its own and, at l, three of the Clock app's
   cities); lord-server takes that zone's coordinates from tzdata's `zone1970.tab` (no GPS, no address, nothing typed)
-  and, through its own connector (`lordos:weather`: its own scope, firewall row and rules), opens a socket to
+  and, through its own connector (`murrayos:weather`: its own scope, firewall row and rules), opens a socket to
   `api.open-meteo.com:443` only. The sandboxed `lord-fetch` speaks TLS on it, sends one fixed GET built from the two
   numbers, and parses the answer strictly into numbers (`server/src/fetch/weather.c`: temperature, feeling, WMO code,
   day or night, six days of code, high and low; anything missing or out of range refuses the whole answer). lord-server
@@ -161,7 +161,7 @@ displays do. Nothing runs per frame, nothing polls.
 - **Timer** (s, m), **Recent files** (m, l), **Updates** (s, m) and **Apps** (s, m, l), the rest of the widget plan:
   the timer and stopwatch are the Clock app's own (`sdk/alarms.js`: they keep running and ring with the widget gone;
   a tick each second only while one runs); recent files are `lord.fs.recent` (Files' Recents), opened with their
-  app; Updates reads the signed lists' last check (`lordosUpdate`, `storeUpdates`, `restartNeeded`: nothing is
+  app; Updates reads the signed lists' last check (`murrayosUpdate`, `storeUpdates`, `restartNeeded`: nothing is
   fetched) every 10 minutes and opens the Store's Updates page; Apps launches 4 or 8 apps, the Dock's pins until
   chosen from its menu (`opts.apps`).
 - **Video** (m, s, l, xl): a camera, a stream or a TV channel played by `lord-stream` (docs/MEDIA.md, "Network streams"):
@@ -212,7 +212,7 @@ is in view when they come (`launchOn`/`aimLaunch` in `tiler.js`, rules in `model
   `desktop:google-chrome`, `files`…), the display's connector and the activity, for 30 s. A new window takes the
   newest placement of its own app; **another app's window never takes it** (before, any next window did). A Linux app
   whose app_id names no installed `.desktop` (`linux:…`) or a Terminal=true app (`terminal`) may take a Linux launch
-  whose app has shown nothing yet; a LordOS app or another installed app never.
+  whose app has shown nothing yet; a MurrayOS app or another installed app never.
 - **Google Chrome with several profiles** shows its profile picker first: the picker takes the placement; when a window
   that took one closes within 20 s of arriving, the placement is armed again for 20 s, so the browser window that opens
   after the person picks a profile goes to the same display, activity and slot (both orders: a browser window that came
@@ -244,7 +244,7 @@ from the browser's own `Local State` as untrusted data: at most 1 MiB, a regular
 only `profile.info_cache`, 32 profiles, folder names only of the browser's form (`Default`, `Profile N`), names
 cleaned and cut to 40 characters, colours only from integers. Which window belongs to which profile: Chrome on Linux
 names no profile in the window title (`<page> - Google Chrome`) and gives every profile the same app_id, and the title
-is the page's to choose, so it is never used; the only reliable link is a window LordOS launched for a profile (its
+is the page's to choose, so it is never used; the only reliable link is a window MurrayOS launched for a profile (its
 launch placement ties the window to it). Those windows get the profile's colour as a dot on their icon and its name in
 the window lists. An activity keeps the profile a browser opens there (`profiles` in the activity), and each display by
 connector in `settings.browserProfiles.displays` for every theme; the activity's choice comes first. The icon menu of
@@ -257,11 +257,11 @@ argv element `--profile-directory=<profile>` built in C after the `Exec` line's;
 the broker (`build/apps-profile-test`). The `Local State` is read only on demand (a menu opening, a launch, the card's
 quick launch showing), one stat, and parsed again only when its mtime or size changed; never on a draw.
 
-**Linux apps' file dialogs.** LordOS's `org.freedesktop.portal.FileChooser` says version 3 (was 2), the one Chromium
-and Google Chrome need before they leave their own GTK dialog: their Open and Save as dialogs are LordOS's, over the
+**Linux apps' file dialogs.** MurrayOS's `org.freedesktop.portal.FileChooser` says version 3 (was 2), the one Chromium
+and Google Chrome need before they leave their own GTK dialog: their Open and Save as dialogs are MurrayOS's, over the
 window that asked (its xdg-foreign handle) or on the display of the window in front, never centered across every
 display (`sdk/portalfilemodel.js`; the app's globs, Chromium's `*.[pP][dD][fF]` included, matched without RegExp).
-Checked with Google Chrome 158 (`tests/chrome_portal_headless.sh`, opt-in): Ctrl+S showed LordOS's dialog over the
+Checked with Google Chrome 158 (`tests/chrome_portal_headless.sh`, opt-in): Ctrl+S showed MurrayOS's dialog over the
 Chrome window and the file was saved where it said.
 
 The maintainer's main case is one activity spanning all his monitors (three 1080p displays daily), and that is the
@@ -361,7 +361,7 @@ jumps to its end, and the SDK's own desktop slide is off too.
 ## Wallpaper and slideshow
 
 **The default picture** is Cyberpunk City HD's panorama (`cyberpunk-panorama`, a category of seventeen pictures made for
-LordOS; `assets/wallpapers/README.md`). Since 0.8.9 `settings.wallpaper` is `null` until the person chooses one, and
+MurrayOS; `assets/wallpapers/README.md`). Since 0.8.9 `settings.wallpaper` is `null` until the person chooses one, and
 `null` means the theme's default: theme.json says `"wallpaper": { "default": "cyberpunk-panorama" }` for Settings
 (`sdk/thememeta.js`) and the theme's tokens say the same to the SDK (`defaultWallpaper`; `wallpaperIdFor(s, d, def)`
 and `findWallpaper(list, id, def)` take it). Flow and Classic pass none and keep Lumo Celestial.
@@ -548,7 +548,7 @@ What these say:
 
 - **Weather widget:** not in the first drafts, which asked nothing from the internet; it shipped in 0.8.9 after the
   maintainer approved a reviewed path for Open-Meteo (2026-11-16; "Widgets" above), off until Turn on.
-- **"Seek" is Search and "Control Atlas" is the Control Center**, LordOS's own names.
+- **"Seek" is Search and "Control Atlas" is the Control Center**, MurrayOS's own names.
 - **The group doesn't move as a whole and the divider applies on release:** no `setFrame` loop per pointer move.
 - **The group frame is a border, not a frosted panel,** and Crystal's live blur stays on the spine and on the open
   panels: a full-screen blur on the CPU path would repaint the whole screen with every change.

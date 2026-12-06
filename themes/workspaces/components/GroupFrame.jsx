@@ -9,7 +9,7 @@
 import {
   View, Text, Layer, addListener, useStore, windows, wm, desktopList, desktopName, displayFor, launchApp, useLauncherApps, deskWidgetsShown, widgetDisplayKey, t as tr,
   useQuickApps, useDisplaySuggestion, quietDisplayApps, browserProfiles, refreshBrowserProfiles, isProfileBrowser, profileChoice, settings,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Menu } from '../../classic/components/Menu.jsx';
 import { ActivityIcon, PlusGlyph, SaveGlyph, MoveGlyph, LockGlyph, LayoutMini, LAYOUT_CELLS } from '../glyphs.jsx';

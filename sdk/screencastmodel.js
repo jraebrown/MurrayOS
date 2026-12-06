@@ -23,14 +23,14 @@ export const CAST_MAX = 4;              // CAST_MAX_STREAMS in server/src/cast/c
 // id always there; flatpak(id) must look the app up by that exact id only. Before 2026-11-22 a Flatpak app was named
 // "flatpak:org.chromium.Chromium".
 // Since 2026-11-22 the capture indicator also names what lord-server tells from the kernel without a verified scope
-// (server/src/sec/appid.h, "only to show it"): a running machine's scope "desktop:lordos-vm-<uuid>" (machine(uuid): its
-// name with Machines', '' unknown), a LordOS component "lordos:<name>" and LordOS itself "lordos" (lordos(id): '' unknown).
-const VM_ID = /^desktop:lordos-vm-(?:tor-)?([0-9a-f-]{1,36})$/;   // tor-: a machine group's Tor gateway
-export function castAskerName(who, { linux = () => '', flatpak = () => '', machine = () => '', lordos = () => '' } = {}) {
+// (server/src/sec/appid.h, "only to show it"): a running machine's scope "desktop:murrayos-vm-<uuid>" (machine(uuid): its
+// name with Machines', '' unknown), a MurrayOS component "murrayos:<name>" and MurrayOS itself "murrayos" (murrayos(id): '' unknown).
+const VM_ID = /^desktop:murrayos-vm-(?:tor-)?([0-9a-f-]{1,36})$/;   // tor-: a machine group's Tor gateway
+export function castAskerName(who, { linux = () => '', flatpak = () => '', machine = () => '', murrayos = () => '' } = {}) {
   const w = typeof who === 'string' ? who : '';
   const vm = VM_ID.exec(w);
   if (vm) return machine(vm[1]) || w.slice(8);
-  if (w === 'lordos' || w.startsWith('lordos:')) return lordos(w) || w;
+  if (w === 'murrayos' || w.startsWith('murrayos:')) return murrayos(w) || w;
   if (w.startsWith('desktop:')) return linux(w.slice(8)) || w.slice(8);
   if (w.startsWith('flatpak:')) {
     const id = w.slice(8), name = String(flatpak(id) || '').trim();

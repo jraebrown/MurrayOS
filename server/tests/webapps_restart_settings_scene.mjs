@@ -5,7 +5,7 @@
 // with nothing running the engine's button is off; an error from lord-server is shown. Its
 // tests/webapps_restart_settings_scene_sdk.js is the SDK. Prints "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { WebAppsSettings } from '../../apps/settings/WebApps.jsx';
 

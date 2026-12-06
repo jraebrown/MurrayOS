@@ -1,4 +1,4 @@
-/* mstudiohub.c — LordOS Studio's camera for every app: plain logic (mstudiohub.h). */
+/* mstudiohub.c — MurrayOS Studio's camera for every app: plain logic (mstudiohub.h). */
 #include "mstudiohub.h"
 
 #include <ctype.h>
@@ -173,7 +173,7 @@ int studio_bg_path_ok(const char *path) {
     }
     if (!strncmp(path, "asset:studio/backgrounds/", 25)) return plain_name(path + 25) ? 0 : -1;
     if (!strncmp(path, "asset:", 6)) return -1;
-    if (!strncmp(path, "/var/lib/lordos/studio/", 23)) {
+    if (!strncmp(path, "/var/lib/murrayos/studio/", 23)) {
         const char *n = path + 23;
         if (strlen(n) != 68) return -1;
         for (int i = 0; i < 64; i++) if (!((n[i] >= '0' && n[i] <= '9') || (n[i] >= 'a' && n[i] <= 'f'))) return -1;
@@ -213,7 +213,7 @@ int camera_use_format(const char *apps, size_t stride, int n, char *out, size_t 
     for (int i = 0; i < n; i++) {
         const char *a = apps + (size_t)i * stride;
         if (strnlen(a, stride) >= stride || !plain(a)) a = "";
-        /* each app once; every program LordOS can't name is one "" */
+        /* each app once; every program MurrayOS can't name is one "" */
         int dup = 0;
         for (int j = 0; j < i && !dup; j++) {
             const char *b = apps + (size_t)j * stride;

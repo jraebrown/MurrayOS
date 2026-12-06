@@ -2,13 +2,13 @@
  * the file they live in. Pure (no Wayland), for tests/xsstore_test.c.
  *
  * A session belongs to an owner: who lord-server checked the app is ("program:<exe>", "flatpak:<id>",
- * "app:<isolated LordOS app>", wl__client_owner), never anything the app said. Its id is 32 random hex characters
+ * "app:<isolated MurrayOS app>", wl__client_owner), never anything the app said. Its id is 32 random hex characters
  * lord-server made (xs_new_id); a session is found only by that id together with the same owner, so an app that
  * learns or guesses another app's id gets a new, empty session instead of the other app's windows. An app with no
- * owner LordOS can tell (Xwayland, the login screen) gets sessions that live only in memory and are never found again.
+ * owner MurrayOS can tell (Xwayland, the login screen) gets sessions that live only in memory and are never found again.
  *
- * The file (~/.config/lordos/wl-sessions/sessions, protected from lord.fs: fsops.c) is text, one record per line:
- *   lordos-wl-sessions 1
+ * The file (~/.config/murrayos/wl-sessions/sessions, protected from lord.fs: fsops.c) is text, one record per line:
+ *   murrayos-wl-sessions 1
  *   S <id> <last used, unix seconds> <owner>
  *   T <x> <y> <w> <h> <maximized 0|1> <name>          (a window of the S above: its geometry on screen, logical)
  * Any program of the user can edit it, so all of it is checked again when read: a bad line is skipped, a bad

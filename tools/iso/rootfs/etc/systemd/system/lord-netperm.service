@@ -1,16 +1,16 @@
 [Unit]
-Description=LordOS: per-app network permissions (lord-netperm)
+Description=MurrayOS: per-app network permissions (lord-netperm)
 After=systemd-resolved.service
-Before=lordos.service
+Before=murrayos.service
 
 [Service]
 Type=simple
-ExecStart=/usr/lib/lordos/bin/lord-netperm
+ExecStart=/usr/lib/murrayos/bin/lord-netperm
 Restart=always
 RestartSec=1
 StandardOutput=journal
 StandardError=journal
-RuntimeDirectory=lordos
+RuntimeDirectory=murrayos
 RuntimeDirectoryPreserve=yes
 CapabilityBoundingSet=CAP_BPF CAP_NET_ADMIN CAP_PERFMON CAP_DAC_READ_SEARCH CAP_NET_RAW
 NoNewPrivileges=yes

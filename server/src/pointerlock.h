@@ -1,4 +1,4 @@
-/* pointerlock.h — pointer lock for LordOS's own windows (Machines' "Capture mouse", docs/VIRTUALIZATION.md 6.25; any app or
+/* pointerlock.h — pointer lock for MurrayOS's own windows (Machines' "Capture mouse", docs/VIRTUALIZATION.md 6.25; any app or
  * game that wants the mouse's motion rather than a position, lord.pointer.lock).
  *
  * While a lock is held the pointer stays at the centre of its owner's node, and nothing the owner says moves it: hit

@@ -3,7 +3,7 @@
 // summary; the pane. A production favorite opens read-only until it is unlocked; a closed connection says why and offers
 // to reconnect.
 import { View, Text, ScrollView, SearchField, MenuButton, ConfirmDialog, wm, windows, clipboard, useStore, t as tr,
-  useWindowWidth, useSidebar, SidebarToggle, SidebarOverlay } from '@lordos/sdk';
+  useWindowWidth, useSidebar, SidebarToggle, SidebarOverlay } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { usePal, Icons, ToolItem, Sep, IconBtn, Note, Btn, Later, Foot } from './ui.jsx';
 import { store, run1, useDatabase, patchSession } from './conn.js';

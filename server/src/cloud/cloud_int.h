@@ -34,7 +34,7 @@ typedef struct {
     char off_reason[24];            /* why it turned itself off (CLOUD_OFF_SIGNIN), "" when the person did */
     int off_wait;                   /* turns off once nothing is open, waiting or moving */
     int starting;                   /* not mounted yet in this session nor turned on by the person (cloud_auto_off) */
-    Params p;                       /* non-secret options (what ~/.config/lordos/cloud/rclone.conf has) */
+    Params p;                       /* non-secret options (what ~/.config/murrayos/cloud/rclone.conf has) */
     /* this run of rclone */
     int configured, mounted, held;  /* held: Pause is holding its uploads back */
     int locked;                     /* 1 keyring locked, 2 no keyring */

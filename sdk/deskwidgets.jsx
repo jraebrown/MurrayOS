@@ -24,7 +24,7 @@
 // node, the only one that changes each second); otherwise clocks move once a minute. System, Network, Temperatures and
 // Claude Code read only while shown.
 import { memo, useEffect, useRef, useState } from 'react';
-import { View, Text, SoundWave, addListener, screen, onScreenChange, displays as screenDisplays, mainDisplay, displayAt } from '@lordos/runtime';
+import { View, Text, SoundWave, addListener, screen, onScreenChange, displays as screenDisplays, mainDisplay, displayAt } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { settings } from './settings.js';
 import { registerWidgetType, setWidgets } from './widgets.js';
@@ -58,7 +58,7 @@ import { clockTimer, timerStart, timerPause, timerResume, timerReset, timerLeft,
 import { timerLayout, idleSeconds, PRESETS, PRESET_DROP } from './timerwidgetmodel.js';
 import { recentCached as fsRecent, recentFiles, basename } from './fs.js';
 import { openFileWithApps } from './sysopen.js';
-import { lordosUpdate, restartNeeded } from './updates.js';
+import { murrayosUpdate, restartNeeded } from './updates.js';
 import { storeUpdatesCount } from './appcontrol.js';
 import { useLauncherApps, launchApp } from './apps.js';
 import { VideoBody, videoSetup } from './videowidget.jsx';
@@ -1111,7 +1111,7 @@ function claudeData() {
       const d = readJson(`${home}/${dir}/sessions/${n}`);
       const id = d && /^[A-Za-z0-9-]{1,64}$/.test(String(d.sessionId || '')) ? d.sessionId : null;
       if (!id) continue;
-      const st = readJson(`${home}/.cache/lordos/claude/${id}.json`);
+      const st = readJson(`${home}/.cache/murrayos/claude/${id}.json`);
       const mine = st && st.session_id === id;
       const cwd = mine && typeof st.workspace?.current_dir === 'string' ? st.workspace.current_dir : typeof d.cwd === 'string' ? d.cwd : '';
       out.push({ id, dir, state: d.status === 'busy' ? 'working' : d.status === 'idle' ? 'waiting' : '', ctx: mine ? pctOf(st.context_window?.used_percentage) : null,
@@ -1692,12 +1692,12 @@ function RecentBody({ w, L }) {
   );
 }
 
-// ---- updates: LordOS's own package and the apps' (the signed lists' last check; nothing is fetched here) ----
+// ---- updates: MurrayOS's own package and the apps' (the signed lists' last check; nothing is fetched here) ----
 function UpdatesBody({ w, L }) {
   const apps = useStore(storeUpdatesCount);          // read off the first render, drawn again when it changes
   const st0 = useEvery(() => {
     let os = null, restart = null;
-    try { os = lordosUpdate(); } catch (e) { os = null; }
+    try { os = murrayosUpdate(); } catch (e) { os = null; }
     try { restart = restartNeeded(); } catch (e) { restart = null; }
     return { os, restart };
   }, 600000) || {};
@@ -1706,7 +1706,7 @@ function UpdatesBody({ w, L }) {
   const open = () => wm.open('store', { args: { page: 'updates' } });
   return (
     <View style={{ flex: 1, gap: 6 }}>
-      <Head L={L} title={t('shell.widgets.updates.name')} right={st.os?.installed ? `LordOS ${String(st.os.installed).split('~')[0]}` : ''} />
+      <Head L={L} title={t('shell.widgets.updates.name')} right={st.os?.installed ? `MurrayOS ${String(st.os.installed).split('~')[0]}` : ''} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? L.ok : L.warn }}>
           <Text style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>{ok ? '✓' : '↑'}</Text>

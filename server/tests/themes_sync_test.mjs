@@ -1,5 +1,5 @@
 // themes_sync_test.mjs — tools/themes-sync.mjs: the vendored official themes (themes/<id>/) are exactly the pinned
-// LordOS-themes commit's (themes/upstream.json, themes/catalog.json), and a catalog that names a path outside its
+// MurrayOS-themes commit's (themes/upstream.json, themes/catalog.json), and a catalog that names a path outside its
 // folder, a reserved id or a theme twice is refused before anything is read from the clone.
 import { checkCatalog, checkTree } from '../../tools/themes-sync.mjs';
 

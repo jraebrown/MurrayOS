@@ -1,4 +1,4 @@
-# lord-fish.fish — LordOS Terminal shell integration for fish (the same escape sequences popular terminal emulators use).
+# lord-fish.fish — MurrayOS Terminal shell integration for fish (the same escape sequences popular terminal emulators use).
 # La terminal lanza `fish -l --init-command 'source …/lord-fish.fish'`: corre después de la
 # configuración del usuario. Mismas secuencias que bash/zsh: OSC 133 A/B/C/D, OSC 7 y
 # OSC 1337 RemoteHost.

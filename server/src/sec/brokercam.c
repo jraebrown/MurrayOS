@@ -291,7 +291,7 @@ void brokercam_handle(int conn, int fd, uint32_t reqid, const char *payload, uin
             return;
         }
         if (!allowed) { brokersrv_reply(fd, reqid, BST_DENIED, NULL, 0, -1); return; }
-        int studio = !strcmp(dev, STUDIO_DEVICE);          /* LordOS Studio (media/mstudio.c): the same checks */
+        int studio = !strcmp(dev, STUDIO_DEVICE);          /* MurrayOS Studio (media/mstudio.c): the same checks */
         if (!studio && !dev_ok(dev)) { brokersrv_reply(fd, reqid, BST_ERROR, NULL, 0, -1); return; }
         if (w < 160 || w > 3840) w = 1280;
         if (h < 120 || h > 2160) h = 720;

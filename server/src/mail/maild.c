@@ -671,7 +671,7 @@ static void enter_sandbox(void) {
     static const char *ro[] = { "/usr/share/zoneinfo", NULL };
     int rw[] = { cache_fd, -1 };
     SandboxHelperCfg cfg = {
-        .name = "lordos-maild",          /* cgroup scope lordos-maild.scope (lord-sessiond creates it) */
+        .name = "murrayos-maild",          /* cgroup scope murrayos-maild.scope (lord-sessiond creates it) */
         .ro_paths = ro,
         .extra_syscalls = (int[]){ SYS_getcpu, SYS_membarrier, -1 },
         .allow_ioctl_classes = 0,

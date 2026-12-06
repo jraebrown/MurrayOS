@@ -6,9 +6,9 @@
 import {
   View, Text, Button, Toggle, TextInput, SearchField, Segmented, ScrollView, useTheme, useLocale, useStore, useCloud, cloud, cloudModel, createStore,
   formatBytes, formatDate, formatTime, tOptional, spacing, typeScale, wm, useAppWindow, FilePicker, openUrl, clipboard, toast, addListener, direction, errorText,
-  AccountBadge, UsageRing, SpaceBar, CloudGlyph, useSettings, hasTextFocus, cloudState, askKeyringUnlock, systemInfo, lordosVersion, AutofillButton, fs,
+  AccountBadge, UsageRing, SpaceBar, CloudGlyph, useSettings, hasTextFocus, cloudState, askKeyringUnlock, systemInfo, murrayosVersion, AutofillButton, fs,
   ConfirmDialog,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Stack, Section, SettingRow, Note, Actions, PopUp, tint } from './ui.jsx';
 import { runCheck, buildReport, issueUrl, aboutFields, checkWorks, CHECK_STEPS, SKIP_NOTES } from '../../sdk/cloudcheck.js';
@@ -762,7 +762,7 @@ const copyDone = (id) => new Promise((resolve, reject) => {
   };
   tick();
 });
-const scratchFile = (what) => `${lord.fs.home()}/.cache/lordos-cloud-check-${what}-${Date.now()}.bin`;
+const scratchFile = (what) => `${lord.fs.home()}/.cache/murrayos-cloud-check-${what}-${Date.now()}.bin`;
 const dropLocal = async (p) => {
   try {
     await fs.trashAsync(p);
@@ -798,7 +798,7 @@ function CheckAccount({ a, st, p, verified }) {
       const acc = (cloud.state().accounts || []).find((x) => x.id === a.id) || a;
       let info = {};
       try { info = systemInfo() || {}; } catch (e) { /* none */ }
-      const report = buildReport({ version: lordosVersion(info).version, arch: info.arch, rclone: (cloud.state().service || {}).version, kind: a.kind, label,
+      const report = buildReport({ version: murrayosVersion(info).version, arch: info.arch, rclone: (cloud.state().service || {}).version, kind: a.kind, label,
         verified, ownApp: !!acc.ownClient, aboutFields: aboutFields(acc.about), linksSupported: !!acc.linksSupported, steps });
       save({ running: false, steps, report });
     }, () => save({ running: false }));
@@ -853,7 +853,7 @@ function CheckAccount({ a, st, p, verified }) {
             <Button small label={tr('cloud.check.copy')} onClick={() => { clipboard.set(c.report); toast.set(tr('cloud.check.copied')); }} />
             {/* the issue form, prefilled; without a browser that takes it, the report is copied and the person told (#79) */}
             <Button small label={tr('cloud.tellUs')} onClick={() => {
-              if (!openUrl(issueUrl({ label, report: c.report, version: lordosVersion().version }))) { clipboard.set(c.report); toast.set(tr('cloud.check.noBrowser')); }
+              if (!openUrl(issueUrl({ label, report: c.report, version: murrayosVersion().version }))) { clipboard.set(c.report); toast.set(tr('cloud.check.noBrowser')); }
             }} />
           </Actions>
         </View>
@@ -962,14 +962,14 @@ function KnownIssue({ a }) {
   if (!k || a.state !== 'signin') return null;
   const copyLog = () => {
     let text = '';
-    // rclone's log is in the user's log folder (/var/log/lordos/users/<user>, or ~/.cache/lordos): read through lord.logs
+    // rclone's log is in the user's log folder (/var/log/murrayos/users/<user>, or ~/.cache/murrayos): read through lord.logs
     try { text = lord.logs.tail(lord.cloud && lord.cloud.logName ? lord.cloud.logName() : 'cloud.log', 262144) || ''; } catch (e) { text = ''; }
     if (!text) { toast.set(tr('cloud.known.noLog')); return; }
     let info = {};
     try { info = systemInfo() || {}; } catch (e) { /* none */ }
     const mountName = String(a.mount || '').split('/').pop();
     clipboard.set(M.rcloneLogExcerpt(text.slice(-262144), { kind: a.kind, home: lord.fs.home(), own: [a.name, mountName],
-      header: [`LordOS ${lordosVersion(info).version || ''} ${info.arch || ''}`.trim(), `rclone ${(cloud.state().service || {}).version || ''}`.trim(), `backend: ${a.kind}`] }));
+      header: [`MurrayOS ${murrayosVersion(info).version || ''} ${info.arch || ''}`.trim(), `rclone ${(cloud.state().service || {}).version || ''}`.trim(), `backend: ${a.kind}`] }));
     toast.set(tr('cloud.known.copied'));
   };
   return (
@@ -1271,7 +1271,7 @@ function AddSheet({ st }) {
                 <>
                   <View style={{ paddingHorizontal: 22, paddingBottom: 6, gap: 6 }}>
                     <Dim t={t}>{tr('cloud.unverified.line')}</Dim>
-                    <Actions start><Button small label={tr('cloud.tellUs')} onClick={() => openUrl(issueUrl({ label: p && !parts.verified.some((g) => g.items.includes(p)) ? p.label : '', version: lordosVersion().version }))} /></Actions>
+                    <Actions start><Button small label={tr('cloud.tellUs')} onClick={() => openUrl(issueUrl({ label: p && !parts.verified.some((g) => g.items.includes(p)) ? p.label : '', version: murrayosVersion().version }))} /></Actions>
                   </View>
                   <ProviderGroups groups={parts.unverified} sel={sel} onPick={pick} onMore={() => {}} />
                 </>
@@ -1750,7 +1750,7 @@ function WarnBox({ t, children }) {
   );
 }
 
-// New Encrypted Folder: the folder in the account, its name in Files, the key (made by LordOS, or the person's own), the
+// New Encrypted Folder: the folder in the account, its name in Files, the key (made by MurrayOS, or the person's own), the
 // names, the warning; then the recovery kit before Create. The sheet sits in CloudSheets' handsDeny box (Settings → Cloud is
 // a person-only page): an AI agent never reads, clicks or types in it, and lord-server refuses its calls to an agent's input.
 function EncryptSheet({ st, sheet }) {

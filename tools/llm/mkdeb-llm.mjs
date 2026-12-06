@@ -3,8 +3,8 @@
 // (tools/release/apt-repo.sh), the way tools/voice/mkdeb-voice.mjs builds the voices. One package per model of
 // sdk/llmcatalog.js, Architecture: all:
 //
-//   lordos-llm-<id>    /usr/share/lordos/llm/<id>.gguf (0644, root), the only folder lord-server takes models from
-//                      (server/src/llm/engine.h); Recommends: llama.cpp (the engine, LordOS's own package)
+//   murrayos-llm-<id>    /usr/share/murrayos/llm/<id>.gguf (0644, root), the only folder lord-server takes models from
+//                      (server/src/llm/engine.h); Recommends: llama.cpp (the engine, MurrayOS's own package)
 //
 //   node tools/llm/mkdeb-llm.mjs <source folder> <output folder> <version: YYYY.MM.DD[.N]>
 //
@@ -52,7 +52,7 @@ function* walk(dir) {
 const copyright = (mo) => `Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: ${mo.name}
 Source: https://huggingface.co/${mo.source}
-Comment: Packaged by LordOS (https://lordos.org) for Sentinela, unchanged: ${mo.file}, SHA-256 ${mo.sha256}.
+Comment: Packaged by MurrayOS (https://lordos.org) for Sentinela, unchanged: ${mo.file}, SHA-256 ${mo.sha256}.
 
 Files: *
 Copyright: Alibaba Cloud (the Qwen team)
@@ -68,9 +68,9 @@ for (const mo of LLM_MODELS.filter((x) => !process.env.ONLY || x.id === process.
   if (!fs.existsSync(file) || fs.statSync(file).size !== mo.bytes) throw new Error(`${file}: missing or not ${mo.bytes} bytes`);
   const got = sha256(file);
   if (got !== mo.sha256) throw new Error(`${file}: SHA-256 ${got}, sdk/llmcatalog.js pins ${mo.sha256}`);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lordos-llm-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'murrayos-llm-'));
   try {
-    const dst = path.join(root, 'usr/share/lordos/llm', `${mo.id}.gguf`);
+    const dst = path.join(root, 'usr/share/murrayos/llm', `${mo.id}.gguf`);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     try { fs.linkSync(file, dst); } catch (e) { if (e.code === 'EXDEV') fs.copyFileSync(file, dst); else throw e; }
     fs.chmodSync(dst, 0o644);
@@ -80,9 +80,9 @@ for (const mo of LLM_MODELS.filter((x) => !process.env.ONLY || x.id === process.
     fs.mkdirSync(path.join(root, 'DEBIAN'));
     fs.writeFileSync(path.join(root, 'DEBIAN/control'), [
       `Package: ${mo.package}`, `Version: ${version}`, 'Architecture: all', 'Section: misc', 'Priority: optional',
-      'Maintainer: LordOS <lordos@lordos.org>', `Installed-Size: ${Math.ceil(mo.bytes / 1024)}`, `Recommends: ${ENGINE_PACKAGE}`,
+      'Maintainer: MurrayOS <lordos@lordos.org>', `Installed-Size: ${Math.ceil(mo.bytes / 1024)}`, `Recommends: ${ENGINE_PACKAGE}`,
       'Homepage: https://lordos.org', `Description: ${mo.name} local language model for Sentinela`,
-      ` ${mo.name} (${mo.quant}, GGUF) from ${mo.source}, unchanged, for LordOS's Sentinela: it explains`,
+      ` ${mo.name} (${mo.quant}, GGUF) from ${mo.source}, unchanged, for MurrayOS's Sentinela: it explains`,
       ' its alerts on this computer, without network, through llama.cpp in its sandbox. About',
       ` ${Math.round(mo.ramMb / 100) / 10} GB of memory while it analyzes; nothing runs while Sentinela is off.`,
     ].join('\n') + '\n');

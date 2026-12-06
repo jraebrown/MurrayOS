@@ -9,10 +9,10 @@
 //     <AppHost id={w.id} focused={focused} />
 //   </WindowShell>
 //
-// A window of a hidden desktop that is still mounted (a LordOS app, useWindows mounted) stays here with
+// A window of a hidden desktop that is still mounted (a MurrayOS app, useWindows mounted) stays here with
 // display: none, so it keeps its state; in the overview the window takes its place in the grid.
 import { createElement as h, useEffect, useRef } from 'react';
-import { View } from '@lordos/runtime';
+import { View } from '@murrayos/runtime';
 import { frameRadius } from './cornermodel.js';
 import { useStore } from './store.js';
 import { wm, fxNodes, frameRadii, activeDesktop } from './windows.js';

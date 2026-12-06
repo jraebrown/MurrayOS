@@ -25,7 +25,7 @@
   "imager.verifiedImage": "Η εικόνα ταιριάζει με το υπογεγραμμένο SHA-256 της",
   "imager.written": "Εγγράφηκε και επαληθεύτηκε",
   "install.chownWarning": "Προειδοποίηση: δεν ήταν δυνατή η αλλαγή κατόχου ενός αρχείου",
-  "install.done": "Το LordOS εγκαταστάθηκε στο {dev}",
+  "install.done": "Το MurrayOS εγκαταστάθηκε στο {dev}",
   "install.homedirsWarning": "Προειδοποίηση: δεν ήταν δυνατή η δημιουργία των φακέλων του χρήστη",
   "install.installingTo": "Εγκατάσταση στο {dev}",
   "install.rebooting": "Επανεκκίνηση",
@@ -36,14 +36,14 @@
     "one": "Εγκαταστάθηκε {count} πακέτο για «{lang}»",
     "other": "Εγκαταστάθηκαν {count} πακέτα για «{lang}»"
   },
-  "lang.noDebianPackages": "Δεν υπάρχουν πακέτα Debian για «{lang}»: μόνο η περιοχή και τα κείμενα του LordOS",
+  "lang.noDebianPackages": "Δεν υπάρχουν πακέτα Debian για «{lang}»: μόνο η περιοχή και τα κείμενα του MurrayOS",
   "lang.package": "Πακέτο: {name}",
   "locale.generated": "Η περιοχή {name} εγκαταστάθηκε",
   "locale.systemSet": "Περιοχή συστήματος: {name}",
-  "net.alreadyLordos": "Το {name} ήταν ήδη υπό διαχείριση του LordOS",
+  "net.alreadyMurrayos": "Το {name} ήταν ήδη υπό διαχείριση του MurrayOS",
   "net.configured": "{name}: {method}",
   "net.down": "Το {name} απενεργοποιήθηκε",
-  "net.managed": "Το {name} είναι πλέον υπό διαχείριση του LordOS",
+  "net.managed": "Το {name} είναι πλέον υπό διαχείριση του MurrayOS",
   "net.otherSession": "Το δίκτυο διαχειρίζεται άλλη συνεδρία",
   "net.restoreSystem": "Το δίκτυο διαχειρίζεται το σύστημα",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "Το VPN εισήχθη",
   "vpn.saved": "Αποθηκεύτηκε",
   "wg.ignoredLines": {
-    "one": "Αγνοήθηκε {count} γραμμή (PostUp, PreDown, Table…): το LordOS δεν εκτελεί εντολές",
-    "other": "Αγνοήθηκαν {count} γραμμές (PostUp, PreDown, Table…): το LordOS δεν εκτελεί εντολές"
+    "one": "Αγνοήθηκε {count} γραμμή (PostUp, PreDown, Table…): το MurrayOS δεν εκτελεί εντολές",
+    "other": "Αγνοήθηκαν {count} γραμμές (PostUp, PreDown, Table…): το MurrayOS δεν εκτελεί εντολές"
   },
   "wifi.connecting": "Σύνδεση στο {ssid}…",
   "wifi.disconnected": "Αποσυνδέθηκε",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "Επαναφορά του πίνακα διαμερισμάτων",
   "install.free.rolledBack": "Ο πίνακας διαμερισμάτων είναι όπως ήταν",
   "install.free.rollbackFailed": "Δεν ήταν δυνατή η επαναφορά του πίνακα διαμερισμάτων: υπάρχει αντίγραφο στο {path}. Μην κάνετε επανεκκίνηση: αποθηκεύστε το πρώτα",
-  "install.manual.installing": "Εγκατάσταση του LordOS στο {dev} με τα διαμερίσματα που επιλέξατε",
+  "install.manual.installing": "Εγκατάσταση του MurrayOS στο {dev} με τα διαμερίσματα που επιλέξατε",
   "install.manual.tableKept": "Η εγκατάσταση σταμάτησε αφού είχαν διαγραφεί διαμερίσματα: ο νέος πίνακας παραμένει, αφού ο χώρος τους μπορεί να έχει ήδη εγγραφεί. Τα άλλα διαμερίσματα δεν άλλαξαν",
   "install.creatingAccount": "Δημιουργία του λογαριασμού {user}",
   "install.accountDone": "Ο λογαριασμός είναι έτοιμος",

@@ -11,7 +11,7 @@
 //   emoji.name(character) → name in the UI language
 //   emoji.withTone(character, tone 0..5)             emoji.insert(text)   emoji.open() / close()
 import { createElement as h, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, addListener, screen } from '@lordos/runtime';
+import { View, Text, addListener, screen } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { settings } from './settings.js';
 import { useTheme } from './theme.js';

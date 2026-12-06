@@ -1,7 +1,7 @@
-// sentinela_settings_scene's '@lordos/sdk': the SDK modules Settings → AI → Sentinela (apps/settings/Sentinela.jsx, ui.jsx)
+// sentinela_settings_scene's '@murrayos/sdk': the SDK modules Settings → AI → Sentinela (apps/settings/Sentinela.jsx, ui.jsx)
 // uses, over textfield_menu_test.mjs's stub lord
 import './sentinela_scene_stubs.js';
-export { View, Text, screen, addListener } from '@lordos/runtime';
+export { View, Text, screen, addListener } from '@murrayos/runtime';
 export { createStore, useStore } from '../../sdk/store.js';
 export { settings, useSettings } from '../../sdk/settings.js';
 export { useTheme } from '../../sdk/theme.js';

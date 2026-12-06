@@ -1,12 +1,12 @@
 #!/bin/sh
 # cloud_signin_fake.sh — a browser sign-in through lord-server's cloud code (build/cloud-harness, the same src/cloud)
 # against tests/cloud_fake_rclone.py, a stand-in for rclone that answers OneDrive's config state machine as rclone
-# v1.75.2 runs it (issue #87). No network, no FUSE, no real account: it checks what LordOS does with rclone's answers.
+# v1.75.2 runs it (issue #87). No network, no FUSE, no real account: it checks what MurrayOS does with rclone's answers.
 #
 #   sh tests/cloud_signin_fake.sh <build dir>
 #
 # 1. one drive: the account is made (the second sign-in of the same kind too, under another name);
-# 2. a stale drive listed first (driveid_final fails and sends rclone back to choose_type): LordOS goes back and takes
+# 2. a stale drive listed first (driveid_final fails and sends rclone back to choose_type): MurrayOS goes back and takes
 #    the next drive, the account is made with it;
 # 3. no drive at all: the sign-in fails with cloud.signinNoDrive and rclone's words, and the half-made remote is deleted;
 # 4. a password account's session (iCloud's cookies) changed in rclone survives a restart of rclone.
@@ -51,8 +51,8 @@ run() {
 # the harness again on the same home: a new session (a logout, a reboot)
 start() {
     rm -f "$T/in" "$T/out"; mkfifo "$T/in" "$T/out"
-    env -i HOME="$H" XDG_RUNTIME_DIR="$R" PATH=/usr/bin:/bin LORDOS_CLOUD_RCLONE="$FAKE" LORDOS_CLOUD_FAKE_AUTHORIZE=1 \
-        LORDOS_ASSETS="$ASSETS" "$B/cloud-harness" <"$T/in" >"$T/out" 2>>"$T/harness-$drives.log" &
+    env -i HOME="$H" XDG_RUNTIME_DIR="$R" PATH=/usr/bin:/bin MURRAYOS_CLOUD_RCLONE="$FAKE" MURRAYOS_CLOUD_FAKE_AUTHORIZE=1 \
+        MURRAYOS_ASSETS="$ASSETS" "$B/cloud-harness" <"$T/in" >"$T/out" 2>>"$T/harness-$drives.log" &
     HP=$!
     exec 3>"$T/in" 4<"$T/out"
 }
@@ -114,7 +114,7 @@ last=$(sed -n '/^config\/create iclouddrive/,$p' "$T/rc-session.log" | awk '/^co
 check "  the cookie rclone had last" sh -c '[ -n "$2" ] && case $1 in *"\"cookies\":\"$2\""*) exit 0 ;; esac; exit 1' x "$r" "$last"
 check "  rclone started again with it" sh -c 'grep "^config/create iclouddrive" "$1" | tail -1 | grep -q "cookies=$2\$"' x "$T/rc-session.log" "$last"
 check "  not with the first one" hasnt "$(grep '^config/create iclouddrive' "$T/rc-session.log" | tail -1)" 'cookies=cookie-0'
-check "  the session is never in rclone.conf" sh -c '[ -s "$1" ] && ! grep -q "cookie-\|trust-\|someone@" "$1"' x "$H/.config/lordos/cloud/rclone.conf"
+check "  the session is never in rclone.conf" sh -c '[ -s "$1" ] && ! grep -q "cookie-\|trust-\|someone@" "$1"' x "$H/.config/murrayos/cloud/rclone.conf"
 stop
 
 # 5. a saved session the provider refuses (rclone issue 9658): the cookies are dropped once, the trust token kept, and
@@ -148,8 +148,8 @@ check "  once nothing waits, it is off" has "$r" '"state":"off","disabled":true,
 check "  not mounted" has "$r" '"mounted":false'
 check "  rclone let go of it" sh -c 'grep -q "^config/delete" "$1"' x "$T/rc-onoff.log"
 check "  its sign-in is kept in the keyring" sh -c '[ -n "$1" ] && [ "$1" != null ]' x "$(cmd secret "$id")"
-check "  its section stays in rclone.conf" grep -q "^\[$id\]" "$H/.config/lordos/cloud/rclone.conf"
-check "  accounts.json says it is off" grep -q '"disabled":true' "$H/.config/lordos/cloud/accounts.json"
+check "  its section stays in rclone.conf" grep -q "^\[$id\]" "$H/.config/murrayos/cloud/rclone.conf"
+check "  accounts.json says it is off" grep -q '"disabled":true' "$H/.config/murrayos/cloud/accounts.json"
 check "  its folder is gone from ~/Cloud" sh -c '[ ! -e "$1" ]' x "$H/Cloud/Drive"
 stop
 start
@@ -183,8 +183,8 @@ check "  with its reason" has "$r" '"offReason":"signinAtStart"'
 check "  no sign-in is asked for" hasnt "$r" '"state":"signin"'
 check "  the trust token was tried once" sh -c 'grep -q "^config/update iclouddrive code asked" "$1"' x "$T/rc-needcode.log"
 check "  its sign-in in the keyring is untouched" sh -c '[ -n "$1" ] && [ "$1" = "$2" ]' x "$before" "$(cat "$H/.harness-keyring/$id" 2>/dev/null)"
-check "  its section stays in rclone.conf" grep -q "^\[$id\]" "$H/.config/lordos/cloud/rclone.conf"
-check "  the reason is kept" grep -q '"offReason":"signinAtStart"' "$H/.config/lordos/cloud/accounts.json"
+check "  its section stays in rclone.conf" grep -q "^\[$id\]" "$H/.config/murrayos/cloud/rclone.conf"
+check "  the reason is kept" grep -q '"offReason":"signinAtStart"' "$H/.config/murrayos/cloud/accounts.json"
 check "  the log says why" sh -c 'grep -q "asks for a new sign-in at the start of the session" "$1"' x "$T/harness-needcode.log"
 n=$(grep -c "^mount/mount iclouddrive" "$T/rc-needcode.log")
 stop

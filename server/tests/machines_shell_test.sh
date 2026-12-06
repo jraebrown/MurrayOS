@@ -1,6 +1,6 @@
 #!/bin/bash
 # machines_shell_test.sh — `machines shell` and `machines console` (docs/VIRTUALIZATION.md 6.15, 6.18) against a stand-in
-# lord-vm: a Python listener on the machine's socket ($XDG_RUNTIME_DIR/lordos-vm/<id>.sock, SOCK_SEQPACKET, the fixed
+# lord-vm: a Python listener on the machine's socket ($XDG_RUNTIME_DIR/murrayos-vm/<id>.sock, SOCK_SEQPACKET, the fixed
 # VmMsg of vmproto.h) that answers VM_SHELL (VSH_OPEN, the terminal's size: 80×24 without one) or VM_CONSOLE with one end of
 # a socket pair and echoes what comes through it, while sending other clients' news on the control socket. Checks: the
 # request's kind and size, what is typed reaches the stream and what comes back is printed, news on the socket doesn't
@@ -11,8 +11,8 @@ cd "$(dirname "$0")/.." || exit 1
 D=$(mktemp -d "${TMPDIR:-/tmp}/mshell.XXXXXX") || exit 1
 L=''
 trap 'kill $L 2>/dev/null; rm -rf "$D"' EXIT
-mkdir -p "$D/home/Machines/T.lordvm" "$D/run/lordos-vm" "$D/py"
-chmod 700 "$D/run" "$D/run/lordos-vm"
+mkdir -p "$D/home/Machines/T.lordvm" "$D/run/murrayos-vm" "$D/py"
+chmod 700 "$D/run" "$D/run/murrayos-vm"
 ID=0b6c1a2e-1111-4222-8333-444455556666
 cat >"$D/home/Machines/T.lordvm/machine.json" <<EOF
 {"schema": 1, "id": "$ID", "name": "T", "arch": "amd64", "accel": "kvm", "vcpus": 1, "memory_mb": 512, "disk_gb": 1,
@@ -49,9 +49,9 @@ for round in range(2):
     y.close()
     c.close()
 EOF
-python3 -I "$D/py/vm.py" "$D/run/lordos-vm/$ID.sock" "$D/log" "$@" &
+python3 -I "$D/py/vm.py" "$D/run/murrayos-vm/$ID.sock" "$D/log" "$@" &
 L=$!
-for i in $(seq 1 50); do [ -S "$D/run/lordos-vm/$ID.sock" ] && break; sleep 0.1; done
+for i in $(seq 1 50); do [ -S "$D/run/murrayos-vm/$ID.sock" ] && break; sleep 0.1; done
 E="env -u DISPLAY -u WAYLAND_DISPLAY HOME=$D/home XDG_RUNTIME_DIR=$D/run LANG=C.UTF-8"
 R=0
 o=$( (sleep 0.5; printf 'hello\n') | timeout 10 $E build/machines shell T)

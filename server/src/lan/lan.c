@@ -76,7 +76,7 @@ static long long now_ms(void) {
 static void set_state(const char *s) { pthread_mutex_lock(&mu); state = s; pthread_mutex_unlock(&mu); }
 
 /* ---- sockets ----
- * Made by the component's connector, so the kernel counts and decides them as lordos:lan (sec/netconn.h). */
+ * Made by the component's connector, so the kernel counts and decides them as murrayos:lan (sec/netconn.h). */
 static int lan_socket(int type, const struct sockaddr *to, socklen_t tolen) { return netconn_socket(NC_LAN, AF_INET, type, to, tolen); }
 
 static int lan_tcp(uint32_t a, int port) {
@@ -172,7 +172,7 @@ static int helper_spawn(int *out, pid_t *pid) {
     posix_spawnattr_setsigdefault(&at, &all);
     posix_spawnattr_setflags(&at, POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
     char *argv[] = { "lord-lan", NULL };
-    char *envp[] = { "LANG=C.UTF-8", getenv("LORDOS_SESSIOND") ? "LORDOS_SESSIOND=1" : NULL, NULL };
+    char *envp[] = { "LANG=C.UTF-8", getenv("MURRAYOS_SESSIOND") ? "MURRAYOS_SESSIOND=1" : NULL, NULL };
     int e = posix_spawn(pid, bin, &fa, &at, argv, envp);
     posix_spawn_file_actions_destroy(&fa);
     posix_spawnattr_destroy(&at);

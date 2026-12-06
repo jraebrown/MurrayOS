@@ -58,7 +58,7 @@ export function gtkButtonLayout(pref, themeLayout) {
 }
 
 // The look of the buttons those apps draw (lord-server's portal picks the GTK theme by it, server/src/ui/gtktheme.h):
-// 'round' (LordOS / LordOS-dark: Flow's traffic lights; Luna's rounded squares are nearer to them than to flat glyphs)
+// 'round' (MurrayOS / MurrayOS-dark: Flow's traffic lights; Luna's rounded squares are nearer to them than to flat glyphs)
 // or 'flat' (Flat / Flat-dark: plain glyphs on the bar, a tint on hover, close red, as Classic's and
 // Workspaces' frames draw theirs). A theme declares it with the gtkButtonStyle token, a community one too; anything
 // else is 'round'. It goes with the side (gtkButtonLayout): either look works on either side.

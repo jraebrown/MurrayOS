@@ -1,8 +1,8 @@
 ## Em poucas palavras
 
-O LordOS é uma distribuição GNU/Linux baseada no Debian 13. O que o torna diferente é o desktop: em vez de trazer o GNOME ou o KDE, o LordOS tem um ambiente de desktop próprio, construído a partir dos seus componentes fundamentais sobre o Debian e o Wayland.
+O MurrayOS é uma distribuição GNU/Linux baseada no Debian 13. O que o torna diferente é o desktop: em vez de trazer o GNOME ou o KDE, o MurrayOS tem um ambiente de desktop próprio, construído a partir dos seus componentes fundamentais sobre o Debian e o Wayland.
 
-Pense numa casa. O Debian e o kernel Linux são a fundação, o encanamento e a fiação: são reaproveitados, bem testados e mantidos por uma grande comunidade. O LordOS constrói os cômodos onde você de fato vive: a tela que você vê, as janelas que você move, os apps que você abre e os guardas nas portas.
+Pense numa casa. O Debian e o kernel Linux são a fundação, o encanamento e a fiação: são reaproveitados, bem testados e mantidos por uma grande comunidade. O MurrayOS constrói os cômodos onde você de fato vive: a tela que você vê, as janelas que você move, os apps que você abre e os guardas nas portas.
 
 [[shot:0]]
 
@@ -12,7 +12,7 @@ Pense numa casa. O Debian e o kernel Linux são a fundação, o encanamento e a 
 
 Aqui a precisão importa, porque é fácil exagerar no "próprio".
 
-**Escrito para o LordOS (neste repositório):**
+**Escrito para o MurrayOS (neste repositório):**
 
 - **O servidor gráfico e compositor Wayland** (`lord-server`, em C). Ele define os modos de tela usando diretamente a interface DRM/KMS do kernel, sem libdrm; lê teclados, mouses, touchpads e telas sensíveis ao toque pelo evdev, sem libinput; compõe todas as janelas; e fala o protocolo Wayland com os apps Linux.
 - **O motor de interface.** O desktop e os apps nativos são escritos em JavaScript com React. Eles rodam no QuickJS (um motor JavaScript pequeno, incluído como código-fonte) dentro do `lord-server`, com uma árvore de nós nativa, um motor de layout flexbox, um rasterizador 2D e um motor de texto escritos em C. Não há nenhum motor de navegador web por trás da interface.
@@ -28,9 +28,9 @@ Aqui a precisão importa, porque é fácil exagerar no "próprio".
 - o próprio protocolo Wayland, via `libwayland-server` e `libwayland-client`;
 - a `libxkbcommon`, para os layouts de teclado;
 - bibliotecas usadas só dentro de processos ajudantes em sandbox: FFmpeg (mídia), Poppler e libarchive (documentos), OpenSSL (TLS para e-mail e área de trabalho remota), o núcleo do FreeRDP (RDP no Remote Desk), Monocypher (a criptografia do cofre), libpipewire (compartilhar a tela, `lord-screencast`), Tesseract (reconhecimento de texto), audio.cpp (leitura em voz alta), nanosvg (ícones SVG);
-- WPE WebKit, só no `lord-web`, o LordOS Web Runtime opcional, com o sandbox do próprio WebKit em volta dos seus processos web e de rede.
+- WPE WebKit, só no `lord-web`, o MurrayOS Web Runtime opcional, com o sandbox do próprio WebKit em volta dos seus processos web e de rede.
 
-A regra que o projeto segue está escrita em `docs/ARCHITECTURE.md`: X11, wlroots, libdrm, libinput, WebKit, GTK e Qt não são usados dentro do próprio LordOS; a única exceção é o runtime opcional de apps web, `lord-web`. Apps GTK e Qt continuam rodando, como clientes Wayland.
+A regra que o projeto segue está escrita em `docs/ARCHITECTURE.md`: X11, wlroots, libdrm, libinput, WebKit, GTK e Qt não são usados dentro do próprio MurrayOS; a única exceção é o runtime opcional de apps web, `lord-web`. Apps GTK e Qt continuam rodando, como clientes Wayland.
 
 ## Como um quadro chega à tela
 
@@ -47,20 +47,20 @@ Se houver uma GPU com aceleração 3D, a composição passa pelo Mesa (GBM, EGL 
 
 ## Onde os apps Linux se encaixam
 
-Há quatro tipos de janela num desktop LordOS, e elas se conectam em camadas diferentes:
+Há quatro tipos de janela num desktop MurrayOS, e elas se conectam em camadas diferentes:
 
 - **Os apps incluídos e o tema** (barra de menus, Dock, Arquivos, Ajustes…) rodam dentro do próprio contexto JavaScript do `lord-server`, no motor de interface. As exceções são Senhas e, desde a 0.8.2, Mail, Calendário, Contatos e Lembretes, que rodam como processos isolados, como os apps `.lpk`.
 - **Os apps `.lpk` instalados** rodam cada um como um processo separado (`lord-server --app <id>`, o mesmo binário em "modo app"). Esse processo tem sua própria cópia do motor de interface, se tranca num sandbox e desenha num buffer de memória compartilhada, que entrega ao compositor como um cliente Wayland comum.
 - **Os apps Linux** (GTK, Qt, Chromium, Firefox…) se conectam ao socket Wayland do compositor. Eles se desenham sozinhos; o tema coloca sua moldura de janela em volta deles.
-- **Os apps web** (0.8.8.8, o pacote opcional `lordos-web`) rodam cada um num processo `lord-web` próprio por app e perfil, sobre o WPE WebKit, como cliente Wayland do compositor (veja [LordOS Web Runtime](/pt/features/web-apps/)).
+- **Os apps web** (0.8.8.8, o pacote opcional `murrayos-web`) rodam cada um num processo `lord-web` próprio por app e perfil, sobre o WPE WebKit, como cliente Wayland do compositor (veja [MurrayOS Web Runtime](/pt/features/web-apps/)).
 
-Ou seja, o compositor é o ponto de encontro. O motor de interface é usado pela interface e pelos apps do próprio LordOS, não pelos apps Linux.
+Ou seja, o compositor é o ponto de encontro. O motor de interface é usado pela interface e pelos apps do próprio MurrayOS, não pelos apps Linux.
 
 [[shot:3]]
 
 ## Leve por projeto
 
-O LordOS mira máquinas modestas. Algumas medições reais dos registros de teste do projeto:
+O MurrayOS mira máquinas modestas. Algumas medições reais dos registros de teste do projeto:
 
 - A ISO do teste final, ociosa um minuto após o login numa VM com 4 GB e 4 núcleos: **465 MB de RAM em uso** para o sistema inteiro na sessão live e **487 MB** no sistema instalado, com a CPU **99 % ociosa**. O boot levou 16,3 s (`docs/ISO.md`, "Final ISO test").
 - Num Raspberry Pi 5 (16 GB), na tela de login e sem monitor: `lord-server` com **36 MB de RSS** e 0,6 % de CPU (`docs/RASPBERRY.md`).
@@ -68,12 +68,12 @@ O LordOS mira máquinas modestas. Algumas medições reais dos registros de test
 - **A 0.8.9.1, medido num PC real:** uma sessão com três monitores 1080p, Workspaces, 7 widgets e um Terminal com o Claude Code passou de **269 para 183 MB** de memória do `lord-server` em repouso (−32 %). O método e os dados, para qualquer um repetir: `docs/perf/MEMORY-HEAPTRACK.md`.
 - **A 0.8.9 no mesmo PC, e o Raspberry Pi 5:** com a apresentação de papéis de parede do Workspaces ligada, o `lord-server` usou **19 % de um núcleo** durante duas horas; desligada, **2 %**. Num Raspberry Pi 5 sem monitor, uma hora em repouso: o `lord-server` em cerca de **113 MB** e **6,1 %** de um núcleo, contra 116 MB e 3,4 % na 0.8.8.9; com o Workspaces, **99 MB** e **0,06 %** (0.8.9.1). Cada medição e os seus dados: `docs/PERFORMANCE-0.8.9.md`.
 - Desde a 0.8.5 a tela de login não fica mais na memória atrás da sua sessão: ela fecha 10 segundos depois que uma sessão assume a tela e volta a iniciar em poucos milissegundos quando você bloqueia ou troca de usuário. Numa VM do VMware o sistema inteiro passou de **603 para 548 MB** em uso, e bloquear a tela passou de 903 ms para **141 ms**.
-- Em placas de vídeo virtuais que concluem cada troca de quadro na hora (`vmwgfx`, do VMware), a 0.8.5 ajusta os quadros à frequência da tela em vez de desenhar 500–580 por segundo: **59,8 quadros por segundo** a 60 Hz, percentil 99 de 18,4 ms. O tempo de cada boot aparece em Sobre o LordOS → Tempo de inicialização e fica guardado para comparar versões (`docs/RESULTS.md`).
+- Em placas de vídeo virtuais que concluem cada troca de quadro na hora (`vmwgfx`, do VMware), a 0.8.5 ajusta os quadros à frequência da tela em vez de desenhar 500–580 por segundo: **59,8 quadros por segundo** a 60 Hz, percentil 99 de 18,4 ms. O tempo de cada boot aparece em Sobre o MurrayOS → Tempo de inicialização e fica guardado para comparar versões (`docs/RESULTS.md`).
 - **Na 0.8.6, medido em builds anteriores ao lançamento:** num Raspberry Pi 5 com um monitor de 1920×1080, o teste de desktop do LordBench move uma janela com um quadrado que gira dentro a **59,8–60 quadros por segundo** (53–58 antes do trabalho no quadro de uma janela arrastada, que deixa cada pixel igual), e a cerca de 31 (30,5–31,1) enquanto todos os núcleos estão ocupados com uma carga de baixa prioridade (24–25 antes; `docs/BENCHMARK.md`). Desenhar a janela arrastada no chip gráfico e pintar o quadro seguinte enquanto o anterior espera a tela também foram medidos ali e estavam desligados por padrão na 0.8.6: o primeiro era exato mas não deu ganho mensurável, o segundo deu 33–36 quadros por segundo com carga mas o ponteiro chegou à tela 17–29 ms mais tarde. Na 0.8.7 o primeiro cobre todo o arrasto e está ligado por padrão (veja os limites abaixo).
 
 [[chart:memory-0891]]
 
-Esses números vêm de máquinas virtuais, de uma placa e do PC do mantenedor. Os relatórios de 32 máquinas reais, alguns com medições do LordBench, estão nos [relatórios de hardware](https://github.com/lordbasex/LordOS/blob/main/docs/HARDWARE-REPORT.md). São um ponto de partida, não uma promessa para toda máquina.
+Esses números vêm de máquinas virtuais, de uma placa e do PC do mantenedor. Os relatórios de 32 máquinas reais, alguns com medições do LordBench, estão nos [relatórios de hardware](https://github.com/jraebrown/MurrayOS/blob/main/docs/HARDWARE-REPORT.md). São um ponto de partida, não uma promessa para toda máquina.
 
 [[shot:2]]
 
@@ -88,7 +88,7 @@ Na 0.8.9: um terceiro estilo de desktop, o **Workspaces**. Cada atividade é uma
 Tudo na 0.8.7.
 
 - **Conectar a um servidor.** Rede lista cada computador como uma pasta, e seus compartilhamentos se abrem ali mesmo; você entra com usuário e senha ou como convidado, o que passou contra uma pasta compartilhada real e um servidor de teste. Ir → Conectar ao servidor aceita endereços smb, nfs, sftp, ftp, ftps e WebDAV, e todos abrem como pastas no Arquivos, com chaves SSH e certificados verificados antes.
-- **Telas remotas.** Remote Desk, um só app para RDP e VNC, vem com o sistema e desenha com o motor do LordOS: sem janela de cliente, sem sessão X11, sem toolkit. Os dois protocolos foram testados contra uma máquina de teste descartável; RDP para uma sessão de desktop real e as pastas compartilhadas do RDP ainda não foram verificados.
+- **Telas remotas.** Remote Desk, um só app para RDP e VNC, vem com o sistema e desenha com o motor do MurrayOS: sem janela de cliente, sem sessão X11, sem toolkit. Os dois protocolos foram testados contra uma máquina de teste descartável; RDP para uma sessão de desktop real e as pastas compartilhadas do RDP ainda não foram verificados.
 - **Discos de outros sistemas.** Disk Formats, um único item da Loja, abre NTFS, exFAT e FAT em leitura e escrita, HFS+ com journal somente leitura e, em amd64 como parte opcional, APFS somente leitura. São formatos comerciais; os drivers são software livre e sem custo. Desde a 0.8.8.9: com dois sistemas no mesmo disco, um administrador pode montar a partição do outro sistema pelo Arquivos ou pelo Discos, e um volume NTFS que ficou hibernado abre somente leitura.
 - **Do seu jeito.** Escolha, reordene e ajuste as colunas da lista, aumente ou diminua os ícones e a lista (o controle deslizante da barra de status, Ctrl e + ou −, ou Ctrl e a roda) com cada pasta lembrando o próprio tamanho, use os Ajustes próprios do Arquivos e abra o Terminal na pasta onde você está.
 
@@ -101,22 +101,22 @@ Tudo na 0.8.7, menos os dois itens marcados 0.8.8.
 - **Fundos em movimento.** Laços curtos para a área de trabalho e a tela de login, por seção, baixados quando você escolhe, com créditos de cada clipe. Você pode adicionar seu próprio vídeo de até 10 segundos. Precisam de uma GPU compatível e pausam quando ninguém os vê.
 - **Sua própria imagem de fundo (0.8.8).** Ajustes → Papel de parede aceita um PNG ou JPEG seu para a área de trabalho e a tela de login, em todos os temas. Um processo que roda como você o converte, e a tela de login recebe uma cópia própria numa pasta do sistema, então nunca lê a sua pasta pessoal.
 - **Um novo alternador de apps (0.8.8).** De 1 a 9 você vai direto a um app, as janelas do app selecionado aparecem ao vivo numa fileira, e Z ou a tecla abaixo do Esc passa por elas; Ajustes → Teclado escolhe as teclas, quais apps aparecem, o tamanho e a aparência.
-- **Teclado na tela.** Abre-se manualmente pelo botão ao lado do relógio, para um computador sem teclado físico, em campos do LordOS, apps Linux, apps isolados e nas telas de entrada e de bloqueio. Recebe uma lista fechada de teclas, então não pode ser um atalho, nada guarda o que é digitado, e seu painel sai preto em capturas e gravações. Não há registro de teste numa tela de toque real.
-- **As janelas abrem onde estavam.** Tamanho, posição, maximizada e tela, por app, nos dois temas, para apps do LordOS e Linux; se uma tela sumiu ou o lugar ficou fora da tela, a janela abre num lugar visível. Sem teste entre duas telas.
-- **Restauração da sessão.** Os apps abertos ao sair, reiniciar ou desligar voltam com suas janelas e sua área de trabalho, e depois de uma queda de energia ou de uma falha o LordOS pergunta antes. Só identificadores de apps são salvos, nunca caminhos de documentos. Testado numa máquina virtual, com reinicializações, um desligamento real e um desligamento forçado.
+- **Teclado na tela.** Abre-se manualmente pelo botão ao lado do relógio, para um computador sem teclado físico, em campos do MurrayOS, apps Linux, apps isolados e nas telas de entrada e de bloqueio. Recebe uma lista fechada de teclas, então não pode ser um atalho, nada guarda o que é digitado, e seu painel sai preto em capturas e gravações. Não há registro de teste numa tela de toque real.
+- **As janelas abrem onde estavam.** Tamanho, posição, maximizada e tela, por app, nos dois temas, para apps do MurrayOS e Linux; se uma tela sumiu ou o lugar ficou fora da tela, a janela abre num lugar visível. Sem teste entre duas telas.
+- **Restauração da sessão.** Os apps abertos ao sair, reiniciar ou desligar voltam com suas janelas e sua área de trabalho, e depois de uma queda de energia ou de uma falha o MurrayOS pergunta antes. Só identificadores de apps são salvos, nunca caminhos de documentos. Testado numa máquina virtual, com reinicializações, um desligamento real e um desligamento forçado.
 
 ## Novo na 0.8.9
 
 Lançado na 0.8.9 Beta, em 18 de novembro de 2026; o último lançamento é a 0.8.9.6.3 Beta (30 de novembro de 2026).
 
-- **Escolha seu desktop.** Na primeira vez que uma conta nova entra num sistema instalado, o LordOS mostra o Flow, o Classic e o Workspaces lado a lado, numa ordem aleatória e sem nenhum escolhido por você, deixa você experimentar ao vivo o que escolher e mostra onde mudar depois.
+- **Escolha seu desktop.** Na primeira vez que uma conta nova entra num sistema instalado, o MurrayOS mostra o Flow, o Classic e o Workspaces lado a lado, numa ordem aleatória e sem nenhum escolhido por você, deixa você experimentar ao vivo o que escolher e mostra onde mudar depois.
 - **Widgets de área de trabalho em todos os temas.** "Adicionar widget" no menu do fundo: um relógio (com ponteiro de segundos, se quiser), o clima da cidade que você escolhe numa lista que nunca sai do computador, um calendário, as baterias dos seus dispositivos, uma onda de som que segue a música, uma câmera ou um canal de TV, os limites do Claude Code e mais. Eles leem seus dados só enquanto você pode vê-los.
 - **Baterias.** Ajustes → Bateria para qualquer notebook, com o histórico guardado no computador e uma carga otimizada que um administrador pode ativar; as abas Bateria e Dispositivos do Monitor; e a carga exata de muitos mouses e teclados Logitech. Ainda não testado em hardware de notebook.
 - **Câmeras, transmissões e TV.** As Transmissões do Player e o widget de Vídeo reproduzem endereços RTSP, HLS, SRT e outros, e listas M3U, num ajudante em sandbox com sua própria linha no firewall.
-- **Consoles de texto.** Ctrl+Alt+F1…F12 passam para um console de texto e antes bloqueiam o desktop; uma entrada de boot em "modo texto" e o `startlordos` iniciam o desktop à mão, como o `startx`.
-- **Um fundo por tela, em todos os temas,** e o Cyberpunk City HD, dezessete imagens feitas para o LordOS.
+- **Consoles de texto.** Ctrl+Alt+F1…F12 passam para um console de texto e antes bloqueiam o desktop; uma entrada de boot em "modo texto" e o `startmurrayos` iniciam o desktop à mão, como o `startx`.
+- **Um fundo por tela, em todos os temas,** e o Cyberpunk City HD, dezessete imagens feitas para o MurrayOS.
 - **Encaixar janelas nas bordas também no Flow,** com um botão para todos os temas, e escalas de tela de 75 % e 80 % para ter mais espaço em telas pequenas.
-- **Correções a partir dos seus relatos no GitHub,** entre elas arrastar e soltar em apps Linux, menus do GTK 4 que travavam, a tela cheia com vários monitores, um notebook que acordava logo depois de dormir com a tampa aberta e reiniciar o LordOS com sessões abertas em systemd mais novo.
+- **Correções a partir dos seus relatos no GitHub,** entre elas arrastar e soltar em apps Linux, menus do GTK 4 que travavam, a tela cheia com vários monitores, um notebook que acordava logo depois de dormir com a tampa aberta e reiniciar o MurrayOS com sessões abertas em systemd mais novo.
 
 O Workspaces, os ajustes de bateria, as escalas de 75 % e 80 % e a correção da tampa ainda não foram verificados em monitores nem notebooks reais.
 
@@ -125,18 +125,18 @@ O Workspaces, os ajustes de bateria, as escalas de 75 % e 80 % e a correção da
 Lançada em 12 de novembro de 2026.
 
 - **O Terminal trabalha pelo `ssh` da aba.** Redirecionamentos de porta a partir de um perfil (um selo na aba, Abrir no navegador, Copiar, Fechar), arquivos arrastados do Arquivos para um painel com `ssh` enviados à pasta do shell remoto, ❖ + clique num nome da saída do `ls` para baixá-lo, e Abrir, Abrir com e Editar para um arquivo do servidor no modo Arquivos, onde cada salvamento volta ao servidor. Tudo pela mesma conexão, sem um segundo login e sem executar programa nenhum.
-- **Os campos de texto selecionam como em qualquer desktop,** em todos os apps do LordOS: Ctrl/⌘+A, Shift com as setas, um arraste com o mouse, um duplo clique numa palavra, digitar sobre a seleção, copiar e recortar (nunca de um campo de senha).
+- **Os campos de texto selecionam como em qualquer desktop,** em todos os apps do MurrayOS: Ctrl/⌘+A, Shift com as setas, um arraste com o mouse, um duplo clique numa palavra, digitar sobre a seleção, copiar e recortar (nunca de um campo de senha).
 - **Arrastar arquivos.** O que você arrasta do Arquivos segue o ponteiro acima de todas as janelas e mostra um + sobre uma que aceita arquivos; o Editor de texto abre um arquivo solto numa aba e uma pasta solta como seu projeto.
 - **Cores.** Uma pasta etiquetada é desenhada com a cor da sua etiqueta no Arquivos, e um grupo de favoritos do Bancos de dados tem uma cor própria.
 - **Listas de nomes em ordem.** A grade de Apps e todas as outras listas de nomes são ordenadas do mesmo jeito, então um app cujo nome começa com minúscula não fica mais depois da última linha.
-- **O teclado chega a tudo.** Tab e Shift+Tab passam de um controle a outro em todos os apps do LordOS, com um anel de foco que só aparece quando você usa o teclado; Espaço e Enter pressionam, as setas movem controles deslizantes e seletores, e os menus dos dois temas funcionam com as setas, letras digitadas e Escape. F10, ou o ⌥ esquerdo sozinho, abre a barra de menus.
+- **O teclado chega a tudo.** Tab e Shift+Tab passam de um controle a outro em todos os apps do MurrayOS, com um anel de foco que só aparece quando você usa o teclado; Espaço e Enter pressionam, as setas movem controles deslizantes e seletores, e os menus dos dois temas funcionam com as setas, letras digitadas e Escape. F10, ou o ⌥ esquerdo sozinho, abre a barra de menus.
 - **Os campos de senha** têm um olho para ver o que você digitou, que volta a ficar oculto quando você sai do campo, e avisam quando o Caps Lock está ativado.
-- **O clique do meio cola** o que você selecionou, nos campos de texto do próprio LordOS e no Terminal assim como nos apps Linux; Ajustes → Mouse e trackpad desliga isso.
-- **Os apps Linux se integram.** Arrastar e soltar e arquivos copiados entre o Arquivos e os apps Linux, os métodos de entrada do LordOS dentro deles, os ícones de bandeja e os players na Central de Controle (veja *Seus apps Linux também*). Também compartilhar uma tela ou uma janela, ícones SVG, apps que tomam os atalhos, atalhos globais, arrastar com apps X11 e apps X11 nítidos em HiDPI.
+- **O clique do meio cola** o que você selecionou, nos campos de texto do próprio MurrayOS e no Terminal assim como nos apps Linux; Ajustes → Mouse e trackpad desliga isso.
+- **Os apps Linux se integram.** Arrastar e soltar e arquivos copiados entre o Arquivos e os apps Linux, os métodos de entrada do MurrayOS dentro deles, os ícones de bandeja e os players na Central de Controle (veja *Seus apps Linux também*). Também compartilhar uma tela ou uma janela, ícones SVG, apps que tomam os atalhos, atalhos globais, arrastar com apps X11 e apps X11 nítidos em HiDPI.
 - **Listas, tabelas e escolhas pelo teclado.** As listas e tabelas do SDK selecionam com as setas, Shift e Ctrl e acham uma linha enquanto você digita; menus suspensos, abas, botões de opção, caixas de seleção, popovers, dicas e barras de progresso também funcionam pelo teclado, e a roda move os controles deslizantes.
 - **O cursor segue o texto como ele é desenhado.** Em hebraico ou árabe misturados com números a seleção é desenhada por trechos, as setas andam na tela, e nunca se parte um emoji, uma bandeira ou uma letra com seus acentos.
-- **Apps web.** Instale apps web pela Loja, cada um numa janela e num processo próprios, com várias contas e permissões perguntadas uma vez (Ajustes → Apps web). Eles precisam do pacote opcional `lordos-web`; um app fechado pode continuar rodando atrás do ícone da bandeja. Eles seguem o modo claro ou escuro do desktop, ao vivo, exceto as páginas cujas cores vêm só de media queries de CSS. Testado na nossa máquina de testes. O catálogo da Loja tem 37 apps web; por enquanto um está marcado como testado no LordOS.
-- **Os registros num só lugar.** Todos os registros do LordOS ficam em `/var/log/lordos`, um arquivo por app, rotacionados, e o registro da sessão anterior é mantido; o app Registros mostra a hora e o nível de cada linha.
+- **Apps web.** Instale apps web pela Loja, cada um numa janela e num processo próprios, com várias contas e permissões perguntadas uma vez (Ajustes → Apps web). Eles precisam do pacote opcional `murrayos-web`; um app fechado pode continuar rodando atrás do ícone da bandeja. Eles seguem o modo claro ou escuro do desktop, ao vivo, exceto as páginas cujas cores vêm só de media queries de CSS. Testado na nossa máquina de testes. O catálogo da Loja tem 37 apps web; por enquanto um está marcado como testado no MurrayOS.
+- **Os registros num só lugar.** Todos os registros do MurrayOS ficam em `/var/log/murrayos`, um arquivo por app, rotacionados, e o registro da sessão anterior é mantido; o app Registros mostra a hora e o nível de cada linha.
 - **Dos seus relatos no GitHub.** Recolher uma conta inteira do Mail, Arquivo → Abrir recentes no Editor de texto, remover pela Loja → Instalados qualquer app Linux que um pacote Debian trouxe e desativar os apps incluídos que você não usa, desligar uma conta da Nuvem sem perder o login, um Dock menor, e uns vinte consertos, dos apps X11 rodando como root a voltar a entrar numa rede Wi-Fi salva.
 - **Bloqueio pelo logind.** `loginctl lock-sessions` e outras ferramentas de administração bloqueiam a tela; só a sua senha a desbloqueia.
 
@@ -146,7 +146,7 @@ Os widgets com teclado, o cursor, os atalhos globais e o bloqueio do logind est�
 
 Lançada em 9 de novembro de 2026.
 
-- **O Terminal mostra os arquivos de um servidor.** Numa aba conectada com `ssh`, o modo Arquivos põe este computador à esquerda e o servidor à direita, pela mesma conexão, sem um segundo login. O protocolo SFTP é falado pelo `lord-sftp`, um ajudante em sandbox que recebe descritores abertos e nunca um caminho, e o LordOS não executa nenhum programa para isso. Os Ajustes do Terminal e uma nova janela de Perfis abrem em janelas próprias, e o rodapé do Claude Code agora funciona dentro do `screen`, do `tmux` e do `ssh`.
+- **O Terminal mostra os arquivos de um servidor.** Numa aba conectada com `ssh`, o modo Arquivos põe este computador à esquerda e o servidor à direita, pela mesma conexão, sem um segundo login. O protocolo SFTP é falado pelo `lord-sftp`, um ajudante em sandbox que recebe descritores abertos e nunca um caminho, e o MurrayOS não executa nenhum programa para isso. Os Ajustes do Terminal e uma nova janela de Perfis abrem em janelas próprias, e o rodapé do Claude Code agora funciona dentro do `screen`, do `tmux` e do `ssh`.
 - **Bancos de dados.** Um app novo para MySQL e MariaDB, com cada conexão no seu próprio ajudante em sandbox, `lord-sql`, e uma linha própria no firewall e no Monitor.
 - **Botões da janela em qualquer lado.** Ajustes → Mesa e Dock → Botões da janela os coloca à esquerda ou à direita nos dois temas, e os apps Linux que desenham a própria barra de título acompanham.
 - **Opções de janela (desde a 0.8.9.5; #151, #219).** Ajustes → Aparência → Opções de janela: botões da janela Normal, Grande ou Muito grande, com prévia ao vivo; mover e redimensionar uma janela de qualquer parte com ❖ + arrastar ou Alt + arrastar (desligado por padrão; os apps Linux também); e as opções lado a lado do menu da janela à vista ou ocultas.
@@ -170,23 +170,23 @@ O compositor controla várias telas ao mesmo tempo, estendidas ou espelhadas, e 
 
 ## Limites honestos
 
-- **Placas NVIDIA foram verificadas em apenas quatro máquinas.** A composição pela GPU funciona em gráficos Intel reais de 2010 (Ironlake) a 2019 (Whiskey Lake), Skylake, Tiger Lake, Raptor Lake de 2023, Cherry Trail, Braswell e Gemini Lake, e em cinco gerações da AMD, do TeraScale 2 (uma Radeon HD 5450) ao RDNA 4, entre as 32 máquinas dos [relatórios de hardware](https://github.com/lordbasex/LordOS/blob/main/docs/HARDWARE-REPORT.md). Quatro placas NVIDIA foram relatadas desenhando a área de trabalho: uma GT 730 com o driver livre nouveau do Mesa é composta na GPU e roda de forma fluida, e três com o driver da NVIDIA: numa RTX 3060 com o driver proprietário o desktop funciona e foi desenhado com a CPU (0.8.8.9), numa GTX 1070 com o driver proprietário 580 foi composto na GPU e roda de forma fluida, e numa RTX 5070 Ti com os módulos de kernel abertos roda de forma fluida. O nouveau do Mesa foi relatado só nessa placa e o NVK em nenhuma, e ninguém relatou ainda gráficos integrados da AMD nem gráficos Intel Ice Lake, Alder Lake ou mais novos que o Raptor Lake (`docs/GPU.md`).
+- **Placas NVIDIA foram verificadas em apenas quatro máquinas.** A composição pela GPU funciona em gráficos Intel reais de 2010 (Ironlake) a 2019 (Whiskey Lake), Skylake, Tiger Lake, Raptor Lake de 2023, Cherry Trail, Braswell e Gemini Lake, e em cinco gerações da AMD, do TeraScale 2 (uma Radeon HD 5450) ao RDNA 4, entre as 32 máquinas dos [relatórios de hardware](https://github.com/jraebrown/MurrayOS/blob/main/docs/HARDWARE-REPORT.md). Quatro placas NVIDIA foram relatadas desenhando a área de trabalho: uma GT 730 com o driver livre nouveau do Mesa é composta na GPU e roda de forma fluida, e três com o driver da NVIDIA: numa RTX 3060 com o driver proprietário o desktop funciona e foi desenhado com a CPU (0.8.8.9), numa GTX 1070 com o driver proprietário 580 foi composto na GPU e roda de forma fluida, e numa RTX 5070 Ti com os módulos de kernel abertos roda de forma fluida. O nouveau do Mesa foi relatado só nessa placa e o NVK em nenhuma, e ninguém relatou ainda gráficos integrados da AMD nem gráficos Intel Ice Lake, Alder Lake ou mais novos que o Raptor Lake (`docs/GPU.md`).
 - **O GPU drag, ligado por padrão na 0.8.7, está verificado só em V3D e SVGA3D.** Num Raspberry Pi 5, em arrastos reais, reduz pela metade a CPU da sessão sem carga e leva uma carga de memória de 29 para 35 quadros por segundo. Em qualquer outra GPU só o autoteste o protege, e `LORD_GPU_DRAG=0` o desliga (`docs/GPU.md`).
-- **Várias telas foram testadas com duas saídas virtuais e num PC com uma Radeon RX 580 e três monitores** (`docs/DISPLAYS.md`), a máquina em que o autor usa o LordOS todos os dias, instalado direto no computador desde novembro de 2026. Esse PC trouxe o tamanho do cursor por hardware e a tela de login na tela principal escolhida na 0.8.8.6, e na 0.8.8.7 a passagem que mantém os monitores DisplayPort acesos ao bloquear, sair e entrar na sessão. Além dele, [mais 21 máquinas da comunidade](https://github.com/lordbasex/LordOS/blob/main/docs/HARDWARE-REPORT.md) (9 relatórios de hardware e 12 máquinas citadas em outros issues) cobrem gráficos Intel (14) e AMD (mais 3: uma FirePro W6150M, uma RX 7800 XT com dois monitores de 120 Hz e uma RX 9060 XT), de notebooks a tablets x86; ninguém relatou uma placa NVIDIA ainda, e hubs DisplayPort não foram testados.
+- **Várias telas foram testadas com duas saídas virtuais e num PC com uma Radeon RX 580 e três monitores** (`docs/DISPLAYS.md`), a máquina em que o autor usa o MurrayOS todos os dias, instalado direto no computador desde novembro de 2026. Esse PC trouxe o tamanho do cursor por hardware e a tela de login na tela principal escolhida na 0.8.8.6, e na 0.8.8.7 a passagem que mantém os monitores DisplayPort acesos ao bloquear, sair e entrar na sessão. Além dele, [mais 21 máquinas da comunidade](https://github.com/jraebrown/MurrayOS/blob/main/docs/HARDWARE-REPORT.md) (9 relatórios de hardware e 12 máquinas citadas em outros issues) cobrem gráficos Intel (14) e AMD (mais 3: uma FirePro W6150M, uma RX 7800 XT com dois monitores de 120 Hz e uma RX 9060 XT), de notebooks a tablets x86; ninguém relatou uma placa NVIDIA ainda, e hubs DisplayPort não foram testados.
 - **O Raspberry Pi 5 só foi testado com um monitor HDMI.** Desde a 0.8.4.1 a imagem mostra a tela de login e o desktop num monitor HDMI desde o primeiro boot, e o LordBench o mediu assim; dois monitores e 4K ainda não foram testados na placa (`docs/RASPBERRY.md`).
 - **No Raspberry Pi 5 um app ocupado ainda reduz pela metade os quadros por segundo do desktop:** cerca de 31 em vez de 60 no teste de desktop do LordBench enquanto todos os núcleos estão ocupados. Com essa carga o chip gráfico leva 14–16 ms por quadro em vez de 1,5, sem reduzir a frequência nem por temperatura; na 0.8.7, uma medição apontou a causa na memória: 28 ms por quadro com quatro núcleos lendo memória, 1,4 ms com quatro núcleos só girando. Quanto disso o compositor pode evitar continua em aberto (`docs/GPU.md`).
 - **Os fundos em movimento copiam cada quadro no caminho até a tela.** No Raspberry Pi 5, na tela de login, em 1080p e 60 quadros por segundo, o `lord-media` usou 41 % de um núcleo e o `lord-server` 147 %; um caminho sem essa cópia está planejado para uma versão futura. O decodificador por hardware do Pi 5 lida só com HEVC, então clipes H.264, VP9 e AV1 não tocam ali.
-- **Trocar de tema fecha e reabre as janelas do LordOS,** e o texto não salvo se perde, sem aviso.
-- **Os apps X11 rodam pelo Xwayland desde a 0.8.3** e podem ver uns aos outros, como em qualquer desktop X11. Desde a 0.8.8.8 eles se escalam sozinhos em HiDPI (antes eram nítidos só em 100 %) e aceitam arrastes por XDND, as duas coisas já construídas mas ainda não verificadas na nossa máquina de testes. Os métodos de entrada do LordOS compõem nos apps Wayland, não nos X11 (`docs/WAYLAND.md`).
+- **Trocar de tema fecha e reabre as janelas do MurrayOS,** e o texto não salvo se perde, sem aviso.
+- **Os apps X11 rodam pelo Xwayland desde a 0.8.3** e podem ver uns aos outros, como em qualquer desktop X11. Desde a 0.8.8.8 eles se escalam sozinhos em HiDPI (antes eram nítidos só em 100 %) e aceitam arrastes por XDND, as duas coisas já construídas mas ainda não verificadas na nossa máquina de testes. Os métodos de entrada do MurrayOS compõem nos apps Wayland, não nos X11 (`docs/WAYLAND.md`).
 - **A acessibilidade ainda está quase toda pela frente:** hoje existe um ajuste para "reduzir movimento", um teclado na tela e, desde a 0.8.8.6, ler em voz alta e a Fala ao vivo, e desde a 0.8.8.8 a navegação pelo teclado com um anel de foco; leitor de tela e zoom estão no roadmap, e o alto contraste existe só no Workspaces, desde a 0.8.9.
 
 ## Leia o código
 
-- [docs/ARCHITECTURE.md](https://github.com/lordbasex/LordOS/blob/main/docs/ARCHITECTURE.md): as camadas e a política de dependências
-- [server/src/kms.c](https://github.com/lordbasex/LordOS/blob/main/server/src/kms.c): modos de tela com ioctls DRM, sem libdrm
-- [server/src/input.c](https://github.com/lordbasex/LordOS/blob/main/server/src/input.c): entrada via evdev
-- [server/src/gpu/gpu.c](https://github.com/lordbasex/LordOS/blob/main/server/src/gpu/gpu.c): composição opcional na GPU com Mesa
-- [server/src/ui/layout.c](https://github.com/lordbasex/LordOS/blob/main/server/src/ui/layout.c) e [server/src/ui/paint.c](https://github.com/lordbasex/LordOS/blob/main/server/src/ui/paint.c): layout e pintura
-- [runtime/index.js](https://github.com/lordbasex/LordOS/blob/main/runtime/index.js): o renderizador React para o motor nativo
-- [server/src/wl/wl.c](https://github.com/lordbasex/LordOS/blob/main/server/src/wl/wl.c): o compositor Wayland
-- [docs/GPU.md](https://github.com/lordbasex/LordOS/blob/main/docs/GPU.md), [docs/DISPLAYS.md](https://github.com/lordbasex/LordOS/blob/main/docs/DISPLAYS.md), [docs/ISO.md](https://github.com/lordbasex/LordOS/blob/main/docs/ISO.md)
+- [docs/ARCHITECTURE.md](https://github.com/jraebrown/MurrayOS/blob/main/docs/ARCHITECTURE.md): as camadas e a política de dependências
+- [server/src/kms.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/kms.c): modos de tela com ioctls DRM, sem libdrm
+- [server/src/input.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/input.c): entrada via evdev
+- [server/src/gpu/gpu.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/gpu/gpu.c): composição opcional na GPU com Mesa
+- [server/src/ui/layout.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/ui/layout.c) e [server/src/ui/paint.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/ui/paint.c): layout e pintura
+- [runtime/index.js](https://github.com/jraebrown/MurrayOS/blob/main/runtime/index.js): o renderizador React para o motor nativo
+- [server/src/wl/wl.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/wl/wl.c): o compositor Wayland
+- [docs/GPU.md](https://github.com/jraebrown/MurrayOS/blob/main/docs/GPU.md), [docs/DISPLAYS.md](https://github.com/jraebrown/MurrayOS/blob/main/docs/DISPLAYS.md), [docs/ISO.md](https://github.com/jraebrown/MurrayOS/blob/main/docs/ISO.md)

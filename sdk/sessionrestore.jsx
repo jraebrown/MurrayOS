@@ -13,7 +13,7 @@
 //
 // Never on a live system, the login screen or in an isolated app's process.
 import { createElement as h, useEffect } from 'react';
-import { View, Text, screen, mainDisplay, addListener } from '@lordos/runtime';
+import { View, Text, screen, mainDisplay, addListener } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t } from './i18n.js';
 import { useTheme } from './theme.js';
@@ -212,7 +212,7 @@ function restore(list, active = 0) {
     const p = parseDockId(e.id);
     restoredIds.add(e.id);
     try {
-      // a Linux app (desktop:), a web app (web:) or a Flatpak app (flatpak:) isn't a LordOS app: it is launched as a
+      // a Linux app (desktop:), a web app (web:) or a Flatpak app (flatpak:) isn't a MurrayOS app: it is launched as a
       // Dock click, and its window takes its saved place, activity and state when it arrives (setLinuxPlacement above)
       const outside = p.kind === 'desktop' || p.kind === 'web' || p.kind === 'flatpak';
       const a = outside ? null : getApp(p.key);

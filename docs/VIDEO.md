@@ -2,12 +2,12 @@
 
 Video sites send VP9 or AV1 when the browser says it can play them. Without a hardware decoder
 for those codecs the browser decodes them on the processor, and on a slow or shared processor the
-video stutters. The real case that started this: a LordOS virtual machine on VMware, YouTube at
+video stutters. The real case that started this: a MurrayOS virtual machine on VMware, YouTube at
 1080p in AV1, decoded by Chromium in software (`media-internals`: `kIsPlatformVideoDecoder` false,
 `Dav1dVideoDecoder`), the tab at about 68 % CPU and the video choppy. The Raspberry Pi 5 has no
 hardware decoder for H.264, VP9 or AV1 (only HEVC), and many older PCs lack VP9 or AV1 decoding.
 
-H.264 costs far less to decode in software. Since 0.8.2 LordOS finds out at every boot what the
+H.264 costs far less to decode in software. Since 0.8.2 MurrayOS finds out at every boot what the
 hardware decodes and, when VP9 or AV1 is missing, asks the browsers for H.264 instead. When a video
 still drops frames, a small notice offers a lower quality.
 
@@ -25,18 +25,18 @@ browsers read it from local files.
           media/hwdec.c ── render nodes (open fds) ──▶ lm_hwprobe.c: VA-API profiles with the
             · virtual GPU? (DRM driver name)           decode (VLD) entrypoint → JSON
             · V4L2 m2m decoders (/dev/videoN)
-            · cache ~/.cache/lordos/video-hw.json (per boot_id)
+            · cache ~/.cache/murrayos/video-hw.json (per boot_id)
                 │  lord.media.hwDecode()
                 ▼
           sdk/video.js (at login and when the setting changes)
                 │  admin.run('video-optimize', '<mode> <on|off> <vp9 yes|no> <av1 yes|no>')
                 ▼
           admin helper (root, hw/hw_admin.c): fixed text only
-            /etc/chromium/policies/managed/lordos-video.json   ── managed storage of the extension
-            /etc/firefox-esr/lordos-video.js                    ── a default pref (AV1 off)
+            /etc/chromium/policies/managed/murrayos-video.json   ── managed storage of the extension
+            /etc/firefox-esr/murrayos-video.js                    ── a default pref (AV1 off)
                 │
                 ▼
-          Chromium + /usr/share/chromium/extensions/lordos-video (Debian loads every folder there)
+          Chromium + /usr/share/chromium/extensions/murrayos-video (Debian loads every folder there)
             stutter.js (extension world) ── reads the policy ── tells page.js which codecs to hold back
             page.js (page world)        ── MediaSource / canPlayType / mediaCapabilities say "no"
 ```
@@ -44,7 +44,7 @@ browsers read it from local files.
 ## 1. Detecting hardware decoding (`server/src/media/hwdec.c`)
 
 Asked once per boot (the first `lord.media.hwDecode()` call starts it; `sdk/video.js` makes that
-call at login) and cached in `~/.cache/lordos/video-hw.json` with `/proc/sys/kernel/random/boot_id`,
+call at login) and cached in `~/.cache/murrayos/video-hw.json` with `/proc/sys/kernel/random/boot_id`,
 because a live USB boots on a different computer each time.
 
 1. **Virtual GPU:** each `/dev/dri/renderD*` is opened and its DRM driver asked with
@@ -71,7 +71,7 @@ The answer (`lord.media.hwDecode()`):
 ```
 
 `reason` is `ok`, `virtualGpu`, `noDriver` (no VA-API driver and no V4L2 decoder) or `noProfiles`.
-`LORD_MEDIA_HW=0` (no hardware decoding for LordOS's own player) also makes this answer "no".
+`LORD_MEDIA_HW=0` (no hardware decoding for MurrayOS's own player) also makes this answer "no".
 
 `build/hwdec-test` checks the virtual GPU list and the virtual machine names.
 
@@ -96,18 +96,18 @@ texts, so it needs no administrator. Every value is checked against its closed l
 (`hw_video_files` in `server/src/hw/hw_admin.c`, tested in `build/settings-hw-test`), and it writes,
 through a temporary file and `rename`, only when the text changes:
 
-- `/etc/chromium/policies/managed/lordos-video.json`: the extension's managed storage
+- `/etc/chromium/policies/managed/murrayos-video.json`: the extension's managed storage
   (`"3rdparty" → "extensions" → kadhcpnkalbaminbojfmbmlgoheicmjo`): `mode`, `autoLower`, `hwVp9`,
   `hwAv1`. The extension makes the decision.
-- `/etc/firefox-esr/lordos-video.js` (only if `/etc/firefox-esr` exists): `pref("media.av1.enabled",
+- `/etc/firefox-esr/murrayos-video.js` (only if `/etc/firefox-esr` exists): `pref("media.av1.enabled",
   false);` when AV1 is held back, nothing otherwise.
 
 Neither is a conffile: the package doesn't ship them, and its `postrm` removes them.
 
 ## 3. The extension (`assets/browser/video/`)
 
-Written for LordOS (MIT), no third-party code. Installed by the `lordos` package into
-`/usr/share/chromium/extensions/lordos-video/`; Debian's Chromium wrapper (`/etc/chromium.d/extensions`)
+Written for MurrayOS (MIT), no third-party code. Installed by the `murrayos` package into
+`/usr/share/chromium/extensions/murrayos-video/`; Debian's Chromium wrapper (`/etc/chromium.d/extensions`)
 passes every folder there to `--load-extension`, the same way Debian's own `webext-*` packages
 work. The manifest carries a public `key`, so its id is always `kadhcpnkalbaminbojfmbmlgoheicmjo`
 (the id the policy names). No background page, no network permission, only `storage`.
@@ -116,7 +116,7 @@ work. The manifest carries a public `key`, so its id is always `kadhcpnkalbaminb
 |---|---|---|
 | `page.js` | the page's, at `document_start` | wraps `MediaSource.isTypeSupported` (and `ManagedMediaSource`), `HTMLMediaElement.canPlayType` and `navigator.mediaCapabilities.decodingInfo` so they answer "not supported" for the held-back codecs (`vp09`/`vp9`, `av01`/`av1`); lowers the player's quality one step when asked |
 | `policy.js` | the extension's | reads the managed policy and decides: Never → nothing, Always → VP9 and AV1, Automatic → the codecs with `hwVp9`/`hwAv1` false; without a policy (another system) → nothing |
-| `stutter.js` | the extension's, at `document_start` | tells `page.js` the decision (a `lordos-video-codecs` event: the page's world can't read the policy), then watches the playing video's `getVideoPlaybackQuality()` |
+| `stutter.js` | the extension's, at `document_start` | tells `page.js` the decision (a `murrayos-video-codecs` event: the page's world can't read the policy), then watches the playing video's `getVideoPlaybackQuality()` |
 
 **Scope: YouTube only** (`www.`, `m.`, `music.` and `youtube-nocookie.com`, also embedded in other
 sites through its iframe). It is where the problem shows up most and where we can test it; the
@@ -150,10 +150,10 @@ the same extension (`manifest.firefox.json`, id `video@lordos.org`) forced throu
 `/usr/lib/firefox-esr/distribution/policies.json` (`ExtensionSettings`, `force_installed`, a local
 `file://` XPI) is refused, and
 `about:policies` shows "Not fully applied"; with `xpinstall.signatures.required` set to false it
-installs and runs. LordOS doesn't turn signature checking off for every extension to get this.
+installs and runs. MurrayOS doesn't turn signature checking off for every extension to get this.
 
 So for now Firefox gets only what a preference can do: `media.av1.enabled = false` (a default
-pref in `/etc/firefox-esr/lordos-video.js`, which the user can still change in `about:config`).
+pref in `/etc/firefox-esr/murrayos-video.js`, which the user can still change in `about:config`).
 YouTube then sends VP9, which costs less than AV1. VP9 has no switch of its own in Firefox:
 `media.mediasource.vp9.enabled` doesn't change what `MediaSource.isTypeSupported` answers for WebM,
 and `media.webm.enabled` would turn off every WebM video. There is no stutter notice in Firefox.
@@ -167,13 +167,13 @@ action would then write that file). To build the XPI to sign:
 
 ```sh
 cd assets/browser/video && mkdir -p /tmp/xpi && cp -r _locales *.js *.png schema.json /tmp/xpi/ &&
-  cp manifest.firefox.json /tmp/xpi/manifest.json && (cd /tmp/xpi && zip -r ../lordos-video.xpi .)
+  cp manifest.firefox.json /tmp/xpi/manifest.json && (cd /tmp/xpi && zip -r ../murrayos-video.xpi .)
 ```
 
 ## Measurements (VM 122)
 
 Proxmox q35 VM, 4 vCPUs of a Xeon Silver 4108 (1.8 GHz), virtio-gpu without 3D (so: no hardware
-decoding, `reason: virtualGpu`), LordOS compositing on the CPU, the browser window not maximized. YouTube, quality
+decoding, `reason: virtualGpu`), MurrayOS compositing on the CPU, the browser window not maximized. YouTube, quality
 forced through the player. CPU is the whole browser process tree over 20 s, in % of one core
 (400 % = all four). Decoder names from Chromium's media-internals (DevTools `Media` domain), codecs
 from the player's own statistics. The host is shared with other VMs, so runs vary; each cell lists
@@ -214,6 +214,6 @@ make -C server test          # settings-hw-test (video-optimize), hwdec-test
 node tools/i18n-check.mjs
 ```
 
-On a VM: log in, then `cat ~/.cache/lordos/video-hw.json` and the two files above. On a YouTube
+On a VM: log in, then `cat ~/.cache/murrayos/video-hw.json` and the two files above. On a YouTube
 page in Chromium, `MediaSource.isTypeSupported('video/webm; codecs="vp9"')` answers false when VP9
 is held back.

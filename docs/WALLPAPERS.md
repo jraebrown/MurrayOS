@@ -1,6 +1,6 @@
 # Wallpapers
 
-Settings → Wallpaper is a gallery (0.8.9.6.2, "The gallery" below) of four kinds of wallpaper: LordOS's built-in pictures
+Settings → Wallpaper is a gallery (0.8.9.6.2, "The gallery" below) of four kinds of wallpaper: MurrayOS's built-in pictures
 (`assets/wallpapers/index.json`), the catalog's still pictures (Abstract, Epic, Anime; downloaded when chosen), the moving
 wallpapers (most of this document) and your own pictures.
 
@@ -86,13 +86,13 @@ Videos are downloaded on demand by closed admin actions (`server/src/hw/wallpape
 
 | Action | Who | What |
 |---|---|---|
-| `wallpaper-get "<id> <variant>"` | anyone | downloads a catalog file to `/var/lib/lordos/wallpapers/<sha256>.mp4` (codec `hevc`, `h264`) or `<sha256>.jpg` (codec `jpeg`, a still picture) |
+| `wallpaper-get "<id> <variant>"` | anyone | downloads a catalog file to `/var/lib/murrayos/wallpapers/<sha256>.mp4` (codec `hevc`, `h264`) or `<sha256>.jpg` (codec `jpeg`, a still picture) |
 | `wallpaper-remove "<id> <variant>"` | admin | deletes it, either kind |
 | `wallpaper-login "<id> <variant>"` or `default` | admin | the login screen plays it (`login.mp4`; a video variant only) or the built-in one |
 | `wallpaper-login "still <id>"` or `"still cat:<id>"` | admin | the login screen shows that built-in or catalog picture, with no video (`login-still`) |
 
 JS names an entry, never a URL or a path. The base must be the project's GitHub owner on `raw.githubusercontent.com`, the
-bytes go through `fetch_batch` (a child as `nobody`, in the Store's scope, so the firewall sees `lordos:store`), and a file
+bytes go through `fetch_batch` (a child as `nobody`, in the Store's scope, so the firewall sees `murrayos:store`), and a file
 whose size or hash isn't the catalog's is deleted. The extension a file is kept with comes from the variant's `codec`, read
 as root (`hw_wallpaper_find`): `hevc` and `h264` are `.mp4` and their `file` must end in `.mp4`, `jpeg` is `.jpg` and its
 `file` must end in `.jpg`; any other codec is no entry. The `file` must be a relative `[a-z0-9._/-]` name with no `..`,
@@ -106,10 +106,10 @@ An added video stays in the user's files. It needs at most 10 s and a format thi
 
 ## The login screen
 
-The greeter can't read a user's settings, so the choice reaches it as a file: `/var/lib/lordos/wallpapers/login.mp4`, else
+The greeter can't read a user's settings, so the choice reaches it as a file: `/var/lib/murrayos/wallpapers/login.mp4`, else
 the built-in `crown.hevc.mp4` or `crown.h264.mp4`.
 
-Before 0.8.7 the login screen composed on the CPU: `lordos-greeter` couldn't open `/dev/dri/renderD128`. It now joins
+Before 0.8.7 the login screen composed on the CPU: `murrayos-greeter` couldn't open `/dev/dri/renderD128`. It now joins
 `render` and `video` (`install.sh`, the ISO, the Pi image, migration 006). That gives the login screen's process the GPU
 driver's attack surface; it already ran Mesa in software.
 
@@ -129,7 +129,7 @@ reads `/sys/class`, `/sys/bus` and `/run/udev`, and gets the V4L2 and media cont
 
 Decoding is in hardware; each frame is then read back and converted to BGRA in `lord-media`, and `lord-server` paints it. That copy is why the total stays high. Showing the decoder's buffer directly on the GPU is the next step, planned for a later release.
 
-Settings → Wallpaper has a switch at the top, Desktop or Login screen, and the same tiles choose for that target: a video (`wallpaper-login "<id> <variant>"`) or a still wallpaper (`wallpaper-login "still <id>"`, kept in `/var/lib/lordos/wallpapers/login-still`, shown with no video at all).
+Settings → Wallpaper has a switch at the top, Desktop or Login screen, and the same tiles choose for that target: a video (`wallpaper-login "<id> <variant>"`) or a still wallpaper (`wallpaper-login "still <id>"`, kept in `/var/lib/murrayos/wallpapers/login-still`, shown with no video at all).
 
 ## Your own pictures
 
@@ -137,9 +137,9 @@ Settings → Wallpaper → Your pictures takes a PNG or JPEG, for the desktop or
 
 | Action | Who | What |
 |---|---|---|
-| `wallpaper-image "<path>"` | anyone | makes the user's copy, `~/.local/share/lordos/wallpapers/<name>.jpg` and `.thumb.jpg`, and answers its name, 16 hex digits |
+| `wallpaper-image "<path>"` | anyone | makes the user's copy, `~/.local/share/murrayos/wallpapers/<name>.jpg` and `.thumb.jpg`, and answers its name, 16 hex digits |
 | `wallpaper-image "remove <name>"` | anyone | deletes that copy |
-| `wallpaper-login-image "<name>"` | admin | the login screen shows that copy: `/var/lib/lordos/wallpapers/login-<name>.jpg`, with `image:<name>` in `login-still` |
+| `wallpaper-login-image "<name>"` | admin | the login screen shows that copy: `/var/lib/murrayos/wallpapers/login-<name>.jpg`, with `image:<name>` in `login-still` |
 
 Root never opens the user's file and never decodes it. A child gives up root for good (`setresuid`, no new privileges, a CPU limit, 30 s from the parent) and closes every file of the helper before it reads anything, so a link to a file only root can read fails, as it would for the user. The file must be a regular file and the last step of its path can't be a link (`O_NOFOLLOW`, and `O_NONBLOCK` so a pipe can't hang it). `wallpaper-login-image` takes a name, not a path; the child reconverts the copy and sends the bytes through a pipe, and root only checks that they are a finished JPEG of an allowed size before writing them to a root-owned file, readable by all, with a name that follows its content. So the greeter, a separate user with no access to any home, only reads a system folder, and a new choice is never hidden by an image cached under the old name. Every other choice for the login screen deletes the stored picture.
 
@@ -153,7 +153,7 @@ A moving wallpaper plays with `hwOnly`: if the hardware decoder doesn't start, o
 
 ## The collection
 
-Files live in a separate repository, `LordOS-wallpapers`, because 353 MB of video doesn't belong in the code's history. Its
+Files live in a separate repository, `MurrayOS-wallpapers`, because 353 MB of video doesn't belong in the code's history. Its
 README credits each clip; licenses come from each file's own page. Only public domain, CC0, CC BY and CC BY-SA sources are
 used.
 
@@ -161,7 +161,7 @@ used.
 
 ## The catalog's still pictures
 
-The catalog (`assets/wallpapers/motion.json`, a copy of the `LordOS-wallpapers` repository's `catalog.json`) keeps its
+The catalog (`assets/wallpapers/motion.json`, a copy of the `MurrayOS-wallpapers` repository's `catalog.json`) keeps its
 structure. A still picture is an item like a moving one, in the section `abstract`, `epic` or `anime`, whose variants have
 codec `jpeg`, `fps` and `seconds` 0:
 
@@ -172,7 +172,7 @@ codec `jpeg`, `fps` and `seconds` 0:
 
 and the same with `2160.jpeg`, 3840 × 2160. Its 320 × 180 thumbnail ships as `assets/wallpapers/motion/<id>.thumb.jpg`,
 next to the moving wallpapers'. 0.8.9.6.2 ships the 50 Epic pictures; nothing in the code depends on how many there
-are. The pictures are made with AI for LordOS and released as CC0. `sdk/motion.jsx` plays only the video items
+are. The pictures are made with AI for MurrayOS and released as CC0. `sdk/motion.jsx` plays only the video items
 (`motionCatalog`): a `jpeg` variant is never a moving wallpaper.
 
 ## How a chosen picture is saved and drawn
@@ -183,7 +183,7 @@ A catalog picture is saved as **`cat:<catalog id>`** wherever a wallpaper id goe
 as they were: no migration.
 
 `findWallpaper` (sdk/wallpapers.js) resolves `cat:<id>` after the theme's own list and your pictures: it lists
-`/var/lib/lordos/wallpapers` (at most every 10 s, or at once after a download or a removal in this session) and offers
+`/var/lib/murrayos/wallpapers` (at most every 10 s, or at once after a download or a removal in this session) and offers
 the variants whose `<sha256>.jpg` is there at the catalog's size. Every theme (Flow, Classic, Workspaces,
 Luna), the greeter and the slideshow already go through `findWallpaper` and `wallpaperSrc`, so each display draws the
 smallest file that covers it. A picture whose files are gone (removed, or settings brought from another computer)

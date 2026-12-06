@@ -71,7 +71,7 @@ const MOCK = `globalThis.__lordTest = (() => {
 const dir = mkdtempSync(path.join(tmpdir(), 'lord-workspaces-'));
 let bad = 0, n = 0;
 try {
-  // the theme's startShell hands its element to the scene; @lordos/apps has the taskbar's default pins and Calculator
+  // the theme's startShell hands its element to the scene; @murrayos/apps has the taskbar's default pins and Calculator
   const shim = path.join(dir, 'sdk-shim.js');
   writeFileSync(shim, `export * from ${JSON.stringify(path.join(root, 'sdk', 'index.js'))};\n`
     + 'export function startShell(element) { globalThis.__shellElement = element; }\n');
@@ -82,7 +82,7 @@ try {
   const out = await esbuild.build({
     entryPoints: [path.join(here, scene)], bundle: true, write: false, format: 'esm',
     platform: 'node', target: 'es2022', nodePaths, logLevel: 'error', jsx: 'automatic',
-    alias: { '@lordos/runtime': path.join(root, 'runtime', 'index.js'), '@lordos/sdk': shim, '@lordos/apps': appsStub },
+    alias: { '@murrayos/runtime': path.join(root, 'runtime', 'index.js'), '@murrayos/sdk': shim, '@murrayos/apps': appsStub },
     define: { 'process.env.NODE_ENV': '"production"' },
     banner: { js: `${MOCK}\nglobalThis.__themeUnderTest = ${JSON.stringify(theme)};` },
   });

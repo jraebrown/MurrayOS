@@ -1,19 +1,19 @@
 name: Translation review
-description: You speak one of LordOS's languages natively? Tell us whether a translation reads right, or report a text that is wrong.
+description: You speak one of MurrayOS's languages natively? Tell us whether a translation reads right, or report a text that is wrong.
 title: "Translation review: "
 labels: ["translation-review"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for checking LordOS in your language. Many languages were translated quickly and have had no review by native speakers yet, so your eyes help. Confirming that a language reads well is as useful as reporting mistakes.
+        Thanks for checking MurrayOS in your language. Many languages were translated quickly and have had no review by native speakers yet, so your eyes help. Confirming that a language reads well is as useful as reporting mistakes.
 
-        If you prefer to fix texts yourself, the [translators' guide](https://github.com/lordbasex/LordOS/blob/main/docs/TRANSLATING.md) shows how to edit the files in `assets/locales/<code>/` and open a pull request. This issue is public.
+        If you prefer to fix texts yourself, the [translators' guide](https://github.com/jraebrown/MurrayOS/blob/main/docs/TRANSLATING.md) shows how to edit the files in `assets/locales/<code>/` and open a pull request. This issue is public.
   - type: input
     id: language
     attributes:
       label: Language
-      description: Its name and code as LordOS shows it (for example "Deutsch, de").
+      description: Its name and code as MurrayOS shows it (for example "Deutsch, de").
       placeholder: Deutsch, de
     validations:
       required: true

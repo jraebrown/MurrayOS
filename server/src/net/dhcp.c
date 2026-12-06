@@ -5,7 +5,7 @@
  * and when it comes back it confirms the same address (INIT-REBOOT). On Wi-Fi it also translates
  * wpa_supplicant's notices (connected/disconnected) into EVENTs. SIGTERM: DHCPRELEASE and cleanup. If the process that
  * started it dies (lord-netd, which lord-sessiond restarts right away) it gets SIGUSR1: it keeps
- * the address and leaves the lease in /run/lordos/dhcp/<if>.lease, and the new client confirms it
+ * the address and leaves the lease in /run/murrayos/dhcp/<if>.lease, and the new client confirms it
  * (INIT-REBOOT) without dropping connections. SIGUSR2 (lord-netd, after the computer wakes from sleep):
  * confirm the lease now (INIT-REBOOT), since the network may have changed and the timers, on
  * CLOCK_MONOTONIC, stood still while asleep.

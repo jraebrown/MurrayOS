@@ -1,6 +1,6 @@
 /* js_pkg.c — lord.pkg: queries about Debian packages (read-only).
  *
- * Reads the index built by the helper (/var/lib/lordos/pkg/index.bin, via mmap) and the dpkg
+ * Reads the index built by the helper (/var/lib/murrayos/pkg/index.bin, via mmap) and the dpkg
  * database (/var/lib/dpkg/status). None of this modifies the system: installing, removing and upgrading
  * are actions of the privileged helper (admin.run('pkg-install', …) in the SDK). See
  * docs/PACKAGES.md. */
@@ -468,7 +468,7 @@ static JSValue f_apps(JSContext *c, JSValueConst this_val, int argc, JSValueCons
     return arr;
 }
 
-/* Dependencies installed by LordOS that nobody uses anymore (what pkg-autoremove would remove). */
+/* Dependencies installed by MurrayOS that nobody uses anymore (what pkg-autoremove would remove). */
 static JSValue f_orphans(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc; (void)argv;
     refresh();
@@ -657,7 +657,7 @@ static JSValue f_release_notes(JSContext *c, JSValueConst this_val, int argc, JS
 }
 
 /* lord.pkg.rebootRequired() → null, or the packages that asked for a restart ([] if none named):
- * the Debian convention /run/reboot-required(.pkgs), written by LordOS's postinst and its kernel hook. */
+ * the Debian convention /run/reboot-required(.pkgs), written by MurrayOS's postinst and its kernel hook. */
 static JSValue f_reboot_required(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc; (void)argv;
     if (access("/run/reboot-required", F_OK)) return JS_NULL;

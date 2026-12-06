@@ -1,7 +1,7 @@
 #!/bin/bash
 # vm_usb_e2e.sh — a real host USB device into a running machine, end to end (docs/VIRTUALIZATION.md 6.6; AGENTS.md
 # "Machines' USB devices"). Not in `make test`: it needs root (sudo -n), KVM, QEMU, a USB device nobody uses, a Linux guest
-# image with qemu-guest-agent, and a LordOS install's /usr/lib/lordos/lib folder (where lord-vm-usb.so goes; the test
+# image with qemu-guest-agent, and a MurrayOS install's /usr/lib/murrayos/lib folder (where lord-vm-usb.so goes; the test
 # mounts its own copy over it in a private mount namespace, the system's files never change).
 # Run it from the session on the monitor: vm-usb-allow serves only the user lord-sessiond has there (remote/seat.h).
 #
@@ -21,15 +21,15 @@ B=$(pwd)/build
 for f in lord-vm lordvm-dev vm-usb-cli lord-server lord-vm-usb.so; do [ -e "$B/$f" ] || { echo "skipped: needs build/$f (make build/$f)"; exit 77; }; done
 [ -n "${VM_USB_DEV:-}" ] && [ -n "${VM_USB_HUB:-}" ] && [ -f "${VM_USB_IMAGE:-}" ] || { echo "skipped: needs VM_USB_DEV, VM_USB_HUB and VM_USB_IMAGE"; exit 77; }
 sudo -n true 2>/dev/null && [ -r /dev/kvm ] && command -v python3 >/dev/null && command -v unshare >/dev/null || { echo "skipped: needs sudo -n, KVM, python3 and unshare"; exit 77; }
-[ -d /usr/lib/lordos/lib ] || { echo "skipped: needs /usr/lib/lordos/lib (a LordOS install) to mount the test's lord-vm-usb.so over"; exit 77; }
+[ -d /usr/lib/murrayos/lib ] || { echo "skipped: needs /usr/lib/murrayos/lib (a MurrayOS install) to mount the test's lord-vm-usb.so over"; exit 77; }
 read -r BUS DEV VP <<< "$VM_USB_DEV"
 read -r HBUS HDEV HVP <<< "$VM_USB_HUB"
 U=$(id -u); G=$(id -g); ME=$(id -un); REALHOME=$(getent passwd "$U" | cut -d: -f6)
-D=$(mktemp -d /var/tmp/lordos-usbe2e.XXXXXX) || exit 1
+D=$(mktemp -d /var/tmp/murrayos-usbe2e.XXXXXX) || exit 1
 chmod 711 "$D"
 mkdir -p "$D/home/Machines" "$D/run" "$D/lib"
 chmod 700 "$D/run" "$D/home"
-cp -a /usr/lib/lordos/lib/. "$D/lib/" 2>/dev/null
+cp -a /usr/lib/murrayos/lib/. "$D/lib/" 2>/dev/null
 cp "$B/lord-vm-usb.so" "$D/lib/"
 M="$D/home/Machines/UsbE2E.lordvm"
 R=0
@@ -88,7 +88,7 @@ q 'v4l2-ctl -d /dev/video0 --set-fmt-video=width=640,height=480,pixelformat=YUYV
     echo poweroff; echo 'sleep 5'
 } > "$D/cmds"
 WANT=${VP/:/}
-sudo -n "$B/vm-usb-cli" "$ID $BUS $DEV $VP" -- unshare -Urm sh -c "mount --bind $D/lib /usr/lib/lordos/lib && exec unshare --user --map-user=$U --map-group=$G \"\$0\" \"\$@\"" \
+sudo -n "$B/vm-usb-cli" "$ID $BUS $DEV $VP" -- unshare -Urm sh -c "mount --bind $D/lib /usr/lib/murrayos/lib && exec unshare --user --map-user=$U --map-group=$G \"\$0\" \"\$@\"" \
     env XDG_RUNTIME_DIR="$D/run" python3 -I "$D/drive.py" "$D/a.log" "$D/cmds" -- "$B/lordvm-dev" run "$M" --dev-qmp >"$D/a.out" 2>&1
 grep -q '"ev":"usb","n":1' "$D/a.log" && ok "A: lord-vm put the device in (VM_USB_STATE 1)" || bad "A: not in"
 outs=$(grep '"text":"exited' "$D/a.log")
@@ -114,10 +114,10 @@ chmod 644 "$D/theme.js"
 # LORD_IDLE_HEADLESS=1 (development only, as in tests/lock_e2e.sh): the headless session counts as the one on the screen,
 # standing in for the person's, so usb_auto's rules run (lord-server skips them in a session that isn't on the screen);
 # root's vm-usb-allow still checks lord-sessiond's own record, where this user must be the one on the monitor.
-sudo -n unshare -m --propagation private sh -c "mount --bind $D/home $REALHOME && mount -t tmpfs -o mode=700,uid=$U,gid=$G tmpfs /run/user/$U && mount --bind $D/lib /usr/lib/lordos/lib && \
+sudo -n unshare -m --propagation private sh -c "mount --bind $D/home $REALHOME && mount -t tmpfs -o mode=700,uid=$U,gid=$G tmpfs /run/user/$U && mount --bind $D/lib /usr/lib/murrayos/lib && \
     exec env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=$REALHOME XDG_RUNTIME_DIR=/run/user/$U LANG=C.UTF-8 LORD_GPU=0 LORD_IDLE_HEADLESS=1 $B/lord-server --headless 800x600 --user $ME --theme $D/theme.js --timeout 400" >"$D/server.log" 2>&1 &
 SP=$!
-L="$D/home/.cache/lordos/shell.log"           # what the theme's console.log writes (the scratch home, mounted over the real one)
+L="$D/home/.cache/murrayos/shell.log"           # what the theme's console.log writes (the scratch home, mounted over the real one)
 usbfds() { sudo -n find /proc/[0-9]*/fd -lname '/dev/bus/usb/*' 2>/dev/null | cut -d/ -f3 | sort -u; }
 seen_js=0; seen_in=0
 for i in $(seq 1 1600); do

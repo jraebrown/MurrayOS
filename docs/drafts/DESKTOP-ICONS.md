@@ -5,9 +5,9 @@
 folder, plus optional places and app launchers, shown as icons on the desktop of every desktop style (Flow,
 Classic, Workspaces, Luna), and handled the way Files handles them.
 
-**Note (2026-11-28).** This draft was written while Celeste was one of LordOS's themes. Since 0.8.9.6.3 it is a
-community theme (LordOS-themes-community), outside this tree: the rows and phases that name Celeste below are kept as
-design history and don't apply to LordOS; a community theme would get desktop icons only through what the theme facade
+**Note (2026-11-28).** This draft was written while Celeste was one of MurrayOS's themes. Since 0.8.9.6.3 it is a
+community theme (MurrayOS-themes-community), outside this tree: the rows and phases that name Celeste below are kept as
+design history and don't apply to MurrayOS; a community theme would get desktop icons only through what the theme facade
 (`sdk/themeapi.js`) gives it, a separate decision. Luna's defaults and look are still to be decided (as Classic's, by
 default).
 
@@ -62,7 +62,7 @@ How to read it:
   `themes/default/index.jsx:190-207`, `themes/classic/index.jsx:197-212`, `themes/workspaces/index.jsx:334-366`,
   `themes/celeste/index.jsx:222-240`. A right click on the wallpaper opens the theme's own menu (Flow: Change Wallpaper,
   Add Widget, App Launcher, Overview, Settings, About; Classic: Overview, Personalize, Wallpaper, Add Widget, Display
-  Settings; Workspaces and Celeste similar). `docs/FILES.md` says so: "LordOS's desktops … don't show files on the
+  Settings; Workspaces and Celeste similar). `docs/FILES.md` says so: "MurrayOS's desktops … don't show files on the
   desktop, so Files is its only user today" (of `sdk/slowclick.js`).
 - **Widgets** (`sdk/widgets.js`, `sdk/deskwidgets.jsx`, `sdk/widgetgrid.js`): every theme calls `startDeskWidgets()`.
   A widget belongs to one activity (desktop) and one display (`dk`, the connector, `#<id>` when there is none), and
@@ -83,7 +83,7 @@ How to read it:
 - **Files has no folder watching** (`docs/FILES.md`, "Pending": "today the view reloads on re-entering or after one of
   its own operations"); there is no `lord.fs.watch` (`server/src/ui/js_sys.c:1634-1662`). inotify is used only by
   `admin.c`, `remote/monitor.c`, `ui/js_logs.c` and `netperm.c`. Files has **no undo**.
-- **Drops from Linux apps** (`docs/WAYLAND.md`, "Drag and drop"): a `text/uri-list` drag released over LordOS is held
+- **Drops from Linux apps** (`docs/WAYLAND.md`, "Drag and drop"): a `text/uri-list` drag released over MurrayOS is held
   by the compositor; only the UI's handling of that very release may claim it (`wayland.takeDrop(fn)`, `DropGate` in
   `server/src/wl/dndgate.c`), otherwise it is cancelled without its list being read. Files claims it when a folder of
   its window is under the pointer (`apps/files/index.jsx:772-779`). Nothing on the desktop claims it, so a message
@@ -153,7 +153,7 @@ settings.desktopIcons.launchers = [{ id: 'desktop:firefox-esr', dk: 'DP-2', col:
 - **Adding:** "Add to Desktop" in the app launcher's and the start menu's context menu, and dragging an app from the
   app launcher or the start menu onto the desktop (the desktop registers as a `registerDockTarget` target that accepts
   only `source !== 'dock'` drags: dragging an item *out of the Dock* keeps meaning "remove it from the Dock", as today).
-- **Opening:** `launchApp(id)` (`sdk/apps.js:208`), the Dock's path: `wm.open` for a LordOS app,
+- **Opening:** `launchApp(id)` (`sdk/apps.js:208`), the Dock's path: `wm.open` for a MurrayOS app,
   `lord.apps.launchPackage` for an `.lpk`, `lord.apps.launch(desktopId)` for an installed `.desktop` (a Terminal=true
   app opens in a Terminal tab through the one-shot token), `lord.apps.launchFlatpak` for a Flatpak, `launchWebApp` for
   a web app. No new argument, path or launch path.
@@ -270,7 +270,7 @@ All of it uses the existing protocols; nothing in C changes.
 | Desktop → Files (a folder, a tab, the sidebar) | the desktop's drag carries the same `dropPath` contract: it reads the target's `dropPath` | move (⌥ copies), same disk; copy across disks, as Files |
 | Files → desktop | the desktop's empty space carries `dropPath = <Desktop folder>`, a folder icon its own path: Files' existing code moves or copies there | as Files |
 | Desktop or Files → the Dock's Trash / the Trash icon | `dropTrash` (as Files) | trash |
-| Desktop → a LordOS app that takes files (Terminal, Editor, Notes, Photos…) | the target's `onFilesDrop` / `onFilesOver` (`sdk/filedrop.js`) | as from Files |
+| Desktop → a MurrayOS app that takes files (Terminal, Editor, Notes, Photos…) | the target's `onFilesDrop` / `onFilesOver` (`sdk/filedrop.js`) | as from Files |
 | Desktop → a Linux app | `wayland.dragFiles(paths)` when the drag starts, `wayland.endDrag()` at the release | copy; Shift moves if the app takes a move |
 | A Linux app (Thunderbird `.eml` in `/tmp/dnd_file/`, Chromium's download bar, a GTK file chooser, an X11 app through XDND) → desktop | at the **release** over the desktop, `wayland.takeDrop((paths) => transfer(paths, dir, false))`, `dir` being the folder icon under the pointer or the Desktop folder | copy (sources outside the home are allowed by `fsops_resolve_copy_source`: regular files only) |
 | App launcher / start menu → desktop | `beginDockDrag` with `source: 'launcher'`, the desktop as a dock target | add a launcher |
@@ -283,7 +283,7 @@ Hover feedback during a **Linux** app's drag (a folder icon lit while Thunderbir
 see pointer moves during a compositor-held drag. That is not confirmed by reading; if it doesn't, the drop still lands
 in the folder under the pointer at the release, without the highlight (open question Q1).
 
-Sandboxed sources stay refused, as today: an isolated LordOS app or a Flatpak hands LordOS no files (`dndgate`).
+Sandboxed sources stay refused, as today: an isolated MurrayOS app or a Flatpak hands MurrayOS no files (`dndgate`).
 
 ### 3.8 Trash and delete
 
@@ -423,7 +423,7 @@ Everything runs on lord-server's main thread with the compositor (`docs/THEMES-G
 ### 5.2 Thumbnails
 
 `useThumb` from `sdk/media.js` / `sdk/thumbcache.js`: `lord-media` (sandboxed) makes them off the main thread into
-`~/.cache/lordos/thumbs`, shared with Files, Photos and the file dialog; a file shows its type glyph until its
+`~/.cache/murrayos/thumbs`, shared with Files, Photos and the file dialog; a file shows its type glyph until its
 thumbnail comes, and for good when it has none. The cache's rate limits (`RETRY_MS`, `KEEP_MS`) and the batched
 wake-ups already keep a folder of thousands of videos from flooding lord-server. A "Show previews" switch turns them off
 (on by default; decision D11 on whether PDFs and videos are included, since `lord-doc`/`lord-media` cost more for them).
@@ -466,7 +466,7 @@ attachment, an archive extracted there, a Linux app, a script. Everything in it 
 | **Huge folders** (100,000 files, a folder on a stalled share) | Listing off the thread, capped at 5000 entries; icons capped at the grid; the watch is coalesced; a share that stops answering only delays the async listing (`fsops_share_down`), never the UI. |
 | **A race with another process of the same user** (a file renamed or replaced between the listing and an action; a folder swapped for a link to `~/.config/autostart` just before a drop) | The C side already decides on the resolved path at the moment of the operation: `RENAME_NOREPLACE`, `O_EXCL` copies, `fsops_protected` on the resolved destination, the Trash never overwriting on restore. The desktop never decides on what it listed: a refused operation is shown as Files shows it. Undo re-checks before acting (3.9). Such a process can already write the home folder directly; the desktop adds no power it didn't have. |
 | **A drag from a sandboxed app** carrying paths it can't itself reach | Refused by `dndgate` today; nothing changes. |
-| **Settings tampering** (a launcher list naming something nasty) | A launcher is only a validated typed id (`parseDockId`), and `launchApp` only launches what the launcher already lists. `settings.json` is on the deny list, so no LordOS app or theme can write it through `lord.fs`. |
+| **Settings tampering** (a launcher list naming something nasty) | A launcher is only a validated typed id (`parseDockId`), and `launchApp` only launches what the launcher already lists. `settings.json` is on the deny list, so no MurrayOS app or theme can write it through `lord.fs`. |
 | **Thumbnail parsers** on hostile images, videos and PDFs | Already inside `lord-media` / `lord-doc` sandboxes (`sandbox_apply_helper`, fds only). No new parser in lord-server. |
 
 ### 6.2 The deny list (`fsops_protected`)
@@ -525,7 +525,7 @@ nothing to anyone.
   is new, so by the convention of `sdk/settings.js` ("new key, no migration") it needs none: a missing key reads as
   the defaults. A migration (schema 10) is needed only if decision D1 is "existing users start with icons off": it
   would set `desktopIcons.on = { default: false, classic: false }` for anyone with `schema < 10` who already used
-  LordOS (`markExistingUser`'s test).
+  MurrayOS (`markExistingUser`'s test).
 - **The per-theme default** comes from a new optional `theme.json` field, `"desktopIcons": { "default": true }`, read
   by `sdk/thememeta.js` like `displayApps` (a boolean; anything else dropped), so a community theme chooses its own.
   Flow and Classic declare `true`, Workspaces and Celeste `false` (or nothing).
@@ -567,7 +567,7 @@ draft) for that phase.
 | 1 | `lord.fs.watch`/`unwatch` in C with `build/fswatch-test` and the broker refusal, `lord.fs.stat`'s `protected` flag; Files watches its open folders (closes `FILES.md`'s pending item) | M | 2–3 |
 | 2 | `sdk/deskiconsmodel.js` and its node test (grid, flow, RTL, obstacles, modes, displays, keys, matching, names) | M | 3 |
 | 3 | `sdk/deskicons.js(x)`, desktop keyboard focus, selection, rubber band, rename (slow click, F2, Enter), open, context menus, copy/paste, Trash; wired into **Flow and Classic**; Settings → Desktop icons; strings in every UI language | L | 5–7 |
-| 4 | Drag and drop: within the desktop, desktop ↔ Files, to the Trash, to LordOS apps, to Linux apps, **from Linux apps** (`takeDrop`); VM 127 with Thunderbird and Chromium, Wayland and X11 | M | 3–4 |
+| 4 | Drag and drop: within the desktop, desktop ↔ Files, to the Trash, to MurrayOS apps, to Linux apps, **from Linux apps** (`takeDrop`); VM 127 with Thunderbird and Chromium, Wayland and X11 | M | 3–4 |
 | 5 | Places (Home, Trash, drives, network) and launchers (Add to Desktop, drag from the launcher/start menu), `.desktop` matching | M | 3 |
 | 6 | **Workspaces and Celeste** (obstacles, looks, activities), several displays and mixed DPI on the maintainer's three monitors, `theme.json` `desktopIcons` | M | 2–3 |
 | 7 | Undo shared with Files (`sdk/fileundo.js`); Quick Preview lifted to the SDK for Space on the desktop | M | 3 |

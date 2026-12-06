@@ -1,7 +1,7 @@
-// packages.js — native LordOS apps installed as a package (.lpk; see docs/NATIVE-APPS.md).
+// packages.js — native MurrayOS apps installed as a package (.lpk; see docs/NATIVE-APPS.md).
 //
 // A package brings its app already bundled (tools/lpk.mjs) without React or the SDK inside: it uses
-// the theme's, which are shared here through globalThis.__lordos.require(). The app is only loaded
+// the theme's, which are shared here through globalThis.__murrayos.require(). The app is only loaded
 // when its first window opens.
 //
 //   packages.list()                 → [{ id, name, version, description, permissions, size… }]
@@ -10,7 +10,7 @@
 //   const { instance } = await loadWasm('fractal', 'mandel.wasm', imports)   // from the app
 import * as React from 'react';
 import * as jsxRuntime from 'react/jsx-runtime';
-import * as runtime from '@lordos/runtime';
+import * as runtime from '@murrayos/runtime';
 import * as sdk from './index.js';
 import { createStore } from './store.js';
 import { locale } from './i18n.js';
@@ -22,9 +22,9 @@ import { perms } from './privacy.js';
 
 const h = React.createElement;
 const shared = {
-  react: React, 'react/jsx-runtime': jsxRuntime, '@lordos/runtime': runtime, '@lordos/sdk': sdk,
+  react: React, 'react/jsx-runtime': jsxRuntime, '@murrayos/runtime': runtime, '@murrayos/sdk': sdk,
 };
-globalThis.__lordos = {
+globalThis.__murrayos = {
   require(name) {
     if (!(name in shared)) throw new Error(`module not available to installed apps: ${name}`);
     return shared[name];

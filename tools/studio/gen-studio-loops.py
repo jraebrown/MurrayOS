@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procedural backgrounds for LordOS Studio (license MIT, author LordOS).
+"""Procedural backgrounds for MurrayOS Studio (license MIT, author MurrayOS).
 
 Renders slow, low-contrast animated loops and a few stills that sit behind a person in a video call.
 Every loop is periodic by construction (all motion is a function of sin/cos of whole multiples of the

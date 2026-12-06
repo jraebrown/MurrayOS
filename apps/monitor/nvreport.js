@@ -103,8 +103,8 @@ export function nvReportText({ diag, version = '', kernel = '', arch = '' } = {}
   const d = diag && typeof diag === 'object' ? diag : {};
   const st = stateOf(d) || 'unknown';
   const n = int(d.detail);
-  const lines = ['LordOS NVIDIA report (Monitor > GPU, lord-nvgpu)', ''];
-  lines.push(`LordOS: ${clean(version, VER_RE) || 'unknown'}`);
+  const lines = ['MurrayOS NVIDIA report (Monitor > GPU, lord-nvgpu)', ''];
+  lines.push(`MurrayOS: ${clean(version, VER_RE) || 'unknown'}`);
   lines.push(`Kernel: ${clean(kernel, KERNEL_RE) || 'unknown'}${clean(arch, ARCH_RE) ? ` (${arch})` : ''}`);
   const pci = (Array.isArray(d.pci) ? d.pci : []).slice(0, 8);
   if (!pci.length) lines.push('GPU: none found in sysfs');

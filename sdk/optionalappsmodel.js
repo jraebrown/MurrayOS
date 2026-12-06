@@ -1,26 +1,26 @@
-// optionalappsmodel.js — optional LordOS apps (0.8.9.6.3; docs/PACKAGES.md, "Optional LordOS apps"). Machines and
+// optionalappsmodel.js — optional MurrayOS apps (0.8.9.6.3; docs/PACKAGES.md, "Optional MurrayOS apps"). Machines and
 // Databases are built into the desktop like every app in apps/, but the programs they run (lord-vm, lord-vmdisplay,
-// lord-sql…) are packages of their own, lordos-machines and lordos-databases, which a new system doesn't install. The
+// lord-sql…) are packages of their own, murrayos-machines and murrayos-databases, which a new system doesn't install. The
 // manifest says so:
 //
-//   "optional": { "package": "lordos-machines", "store": "machines" }
+//   "optional": { "package": "murrayos-machines", "store": "machines" }
 //
-// package: the Debian package of LordOS's repository that brings the app's programs; store: its card in Store → Apps
-// LordOS (assets/store/lordos-apps.json). The app's index.jsx exports available(): whether those programs are there.
+// package: the Debian package of MurrayOS's repository that brings the app's programs; store: its card in Store → Apps
+// MurrayOS (assets/store/murrayos-apps.json). The app's index.jsx exports available(): whether those programs are there.
 // Not installed, the app is left out of the launcher, the Dock and "Open With"; search offers it as "Install from the
 // Store", and anything that opens it (a .lordvm folder in Files, Monitor's "Show in Machines"…) gets a notice with
 // Install instead of a window.
 //
 // Pure rules: no `lord`, no React (node tests: server/tests/optional_apps_test.mjs). sdk/optionalapps.js applies them.
 
-const PKG = /^lordos-[a-z0-9][a-z0-9-]{0,40}$/;
+const PKG = /^murrayos-[a-z0-9][a-z0-9-]{0,40}$/;
 const STORE = /^[a-zA-Z][a-zA-Z0-9]{1,40}$/;
 
 // An app's "optional" field, checked: { package, store } or null (not an optional app, or a malformed field, which
-// leaves the app an ordinary one: a hand-edited manifest never hides an app it can't offer again). Only LordOS's own
+// leaves the app an ordinary one: a hand-edited manifest never hides an app it can't offer again). Only MurrayOS's own
 // apps (apps/, built into the desktop) can be optional: an .lpk's manifest saying so is ignored.
 export function optionalOf(app) {
-  if (!app || app.package) return null;        // an installed .lpk is never one of LordOS's optional apps
+  if (!app || app.package) return null;        // an installed .lpk is never one of MurrayOS's optional apps
   const o = app.optional;
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
   if (typeof o.package !== 'string' || !PKG.test(o.package) || typeof o.store !== 'string' || !STORE.test(o.store)) return null;

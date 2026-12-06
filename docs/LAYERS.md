@@ -57,7 +57,7 @@ session (`lord-sessiond`, see `SESSIONS.md`), above all of this. Menus of Waylan
 ## Using it
 
 ```js
-import { Layer, Overlay, LAYERS } from '@lordos/sdk';
+import { Layer, Overlay, LAYERS } from '@murrayos/sdk';
 
 // a shell surface (themes): drawn in its layer wherever it is rendered from
 <Layer name="popover"><ControlCenter … /></Layer>
@@ -89,7 +89,7 @@ import { Layer, Overlay, LAYERS } from '@lordos/sdk';
   ([PRIVACY.md](PRIVACY.md#system-prompts-take-the-keyboard-082)). `popover` (the clipboard and emoji panels, which
   paste into the app in front; desktop widgets) keeps the app's keyboard, except for a shell menu (the menu bar's, the
   Dock's, a right-click's: the themes' `Menu.jsx`), which holds it while it shows (`holdKeyboard()` in
-  `@lordos/runtime`, in development): its keys, Escape included, are the menu's and never reach the app or a machine's
+  `@murrayos/runtime`, in development): its keys, Escape included, are the menu's and never reach the app or a machine's
   guest behind it (`server/tests/vm_keys_scene.mjs`).
 - **A window's sheets (0.8.9.6.2).** A dialog over one app window (Settings' file dialogs, a model's or a wallpaper's
   details, its confirmations) is a `<WindowSheet>` (`sdk/layers.js`): drawn in the window's own overlay host (the node

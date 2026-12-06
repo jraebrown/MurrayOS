@@ -9,7 +9,7 @@ laptop hardware yet: the tests use a fake sysfs (`tests/settings_hw_test.c`) and
 - **Settings → Battery** (shown when the computer has a battery or something connected has one): the state with three
   marks (plug in, resume, limit), the last charge, the daily use of the last 8 days and the level by hour today, screen
   active and idle time on battery, the estimated use per app today, the battery's condition (normal or needs service,
-  maximum capacity, cycles, manufacture date, first use with LordOS, maker and model), the optimized charging and the
+  maximum capacity, cycles, manufacture date, first use with MurrayOS, maker and model), the optimized charging and the
   devices with their notices. History and condition live here.
 - **Monitor → Battery**: only what happens now (charge, power, time, temperature, voltage, current, energy, state; the
   power of the last 60 s), read every 2 s while the tab is shown (`lord.power.live()`). See docs/DEVICES.md for the
@@ -39,8 +39,8 @@ them at boot. Nothing runs while nobody is logged in except what the firmware ke
 
 ## History (`src/hw/batthist.c`)
 
-Kept by lord-server in `~/.local/state/lordos/battery-history`, never sent anywhere, only on a computer with a battery:
+Kept by lord-server in `~/.local/state/murrayos/battery-history`, never sent anywhere, only on a computer with a battery:
 the level every 10 minutes for 30 days; the discharge per day and in total; screen seen / not seen time on battery; each
 session cgroup scope's CPU time on battery per day (the estimate per app: today's discharge split by CPU share); the last
-time charging ended; the first day seen. When the battery reports no `cycle_count` (many don't), LordOS counts cycles: each
+time charging ended; the first day seen. When the battery reports no `cycle_count` (many don't), MurrayOS counts cycles: each
 100 % discharged is one. `lord.power.history()`; `tests/batthist_test.c`.

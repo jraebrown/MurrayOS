@@ -1,8 +1,8 @@
-¿Encontraste algo que no funciona, o tenés una idea para mejorar LordOS? Esta página explica dónde contarnos y qué incluir, para que podamos actuar rápido.
+¿Encontraste algo que no funciona, o tenés una idea para mejorar MurrayOS? Esta página explica dónde contarnos y qué incluir, para que podamos actuar rápido.
 
 ## Dónde reportar
 
-Usá [GitHub Issues](https://github.com/lordbasex/LordOS/issues). Elegí la plantilla de reporte de error o de pedido de función; los issues en blanco están desactivados para que cada reporte traiga la información que necesitamos.
+Usá [GitHub Issues](https://github.com/jraebrown/MurrayOS/issues). Elegí la plantilla de reporte de error o de pedido de función; los issues en blanco están desactivados para que cada reporte traiga la información que necesitamos.
 
 Antes de escribir, revisá las [preguntas frecuentes](/faq/) y los issues que ya existen: quizás alguien ya lo reportó.
 
@@ -12,8 +12,8 @@ Antes de escribir, revisá las [preguntas frecuentes](/faq/) y los issues que ya
 
 ## Qué incluir en un reporte de error
 
-- **La salida de `lordos-issue`** (desde la 0.8.8): ejecutá `lordos-issue` en una terminal. Escribe `~/lordos-issue-<fecha>.txt` con los nombres y las direcciones reemplazados, y no envía nada. Leelo y después pegalo en el reporte: ya trae la versión y los datos del hardware de abajo.
-- **La versión de LordOS**, como aparece en la app Acerca de LordOS (por ejemplo "0.8.8 · Beta").
+- **La salida de `murrayos-issue`** (desde la 0.8.8): ejecutá `murrayos-issue` en una terminal. Escribe `~/murrayos-issue-<fecha>.txt` con los nombres y las direcciones reemplazados, y no envía nada. Leelo y después pegalo en el reporte: ya trae la versión y los datos del hardware de abajo.
+- **La versión de MurrayOS**, como aparece en la app Acerca de MurrayOS (por ejemplo "0.8.8 · Beta").
 - **Cómo la instalaste:** la ISO (live o instalada), la imagen para Raspberry Pi 5 o el `.deb` en Debian 13.
 - **Tu hardware:** el modelo de la computadora o de la placa, la placa de video, la memoria y cualquier dispositivo que tenga que ver (impresora, touchpad, adaptador Wi-Fi, monitor).
 - **Pasos para reproducirlo:** qué hiciste, un paso por línea, desde un arranque limpio si podés.
@@ -43,7 +43,7 @@ Somos un equipo chico, así que esto son objetivos, no garantías:
 
 - confirmamos los reportes que llegan por el formulario de contacto en unos **5 días hábiles**;
 - clasificamos cada reporte: intentamos reproducirlo, pedimos más información si hace falta y le ponemos etiquetas y una prioridad;
-- los arreglos salen en la próxima versión que pueda incluirlos, y las notas de versión en [GitHub Releases](https://github.com/lordbasex/LordOS/releases) los mencionan.
+- los arreglos salen en la próxima versión que pueda incluirlos, y las notas de versión en [GitHub Releases](https://github.com/jraebrown/MurrayOS/releases) los mencionan.
 
 ## Etiquetas
 

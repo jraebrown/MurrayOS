@@ -1,6 +1,6 @@
-/* mkguestiso — the "LordOS Guest Tools" disc (docs/VIRTUALIZATION.md 6.17, "Install Agent without qemu-guest-agent"):
+/* mkguestiso — the "MurrayOS Guest Tools" disc (docs/VIRTUALIZATION.md 6.17, "Install Agent without qemu-guest-agent"):
  * a small read-only ISO 9660 image made at build time (server/mk/vm.mk), never at run time and never on the host from
- * anything a guest, a person or JS gave. It holds lordos-guest for this build's architecture, install.sh and a README;
+ * anything a guest, a person or JS gave. It holds murrayos-guest for this build's architecture, install.sh and a README;
  * lord-vm attaches it as the machine's CD only when its SHA-256 is the one compiled into lord-vm (build/gen/guesttools.h).
  *
  *   mkguestiso OUT LABEL NAME=FILE...
@@ -129,10 +129,10 @@ int main(int argc, char **argv) {
     le32(v + 140, 18);
     be32(v + 148, 19);
     dir_rec(v + 156, "\0", 1, 20, SEC, 1);
-    pad(v + 190, 128, "LORDOS");
-    pad(v + 318, 128, "LORDOS");
-    pad(v + 446, 128, "LORDOS");
-    pad(v + 574, 128, "LORDOS GUEST TOOLS");
+    pad(v + 190, 128, "MURRAYOS");
+    pad(v + 318, 128, "MURRAYOS");
+    pad(v + 446, 128, "MURRAYOS");
+    pad(v + 574, 128, "MURRAYOS GUEST TOOLS");
     pad(v + 702, 37, ""); pad(v + 739, 37, ""); pad(v + 776, 37, "");
     vol_date(v + 813); vol_date(v + 830);
     memcpy(v + 847, "0000000000000000", 16); v[863] = 0;

@@ -13,7 +13,7 @@
 import { useStore } from './store.js';
 import { settings } from './settings.js';
 import { windows, getApp, activeDesktop, wm } from './windows.js';
-import { displays as runtimeDisplays, displayFor } from '@lordos/runtime';
+import { displays as runtimeDisplays, displayFor } from '@murrayos/runtime';
 import { launcherIdOf } from './dock.js';
 import { useLauncherApps, launchApp } from './apps.js';
 import { displayWallpaperKey } from './wallpapermodel.js';

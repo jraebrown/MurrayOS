@@ -1,9 +1,9 @@
-/* sources_admin.c — vendor repositories from LordOS's catalog (0.8.5; Store → Artificial Intelligence,
+/* sources_admin.c — vendor repositories from MurrayOS's catalog (0.8.5; Store → Artificial Intelligence,
  * docs/UPDATES.md "Mirrored apps (catalog)"). Administrators only:
  *
  *   pkg-source-add <id>      the catalog entry <id> (source type "apt", delivery "direct") becomes
- *                            /etc/apt/sources.list.d/lordos-<id>.sources and its vendor key
- *                            /usr/share/keyrings/lordos-<id>.asc
+ *                            /etc/apt/sources.list.d/murrayos-<id>.sources and its vendor key
+ *                            /usr/share/keyrings/murrayos-<id>.asc
  *   pkg-source-remove <id>   removes both
  *
  * A vendor whose package adds a one-line .list unless one already names its repository (Spotify)
@@ -20,15 +20,15 @@
  * conffile /etc/apt/sources.list.d/steam-stable.list and /usr/share/keyrings/steam.gpg) can't be given those
  * names in advance: dpkg would find a file it doesn't own. Its entry says so
  * ("files": {"list": "steam-stable.list", "keyring": "steam.gpg", "ownedBy": "steam-launcher"}):
- * pkg-source-add writes the usual lordos-<id> bootstrap source and key for the first installation, and
+ * pkg-source-add writes the usual murrayos-<id> bootstrap source and key for the first installation, and
  * once that package is installed with its own source naming the same repository and its own keyring
  * holding the pinned key, pkg_sources_handover() (run by the engine after dpkg and before pkg-update)
- * removes LordOS's two files, so apt never sees two entries for one repository. pkg-source-remove then
+ * removes MurrayOS's two files, so apt never sees two entries for one repository. pkg-source-remove then
  * removes the bootstrap files if they are still there, and the vendor's list only once its package is
  * gone (removed, its configuration left) and the list names nothing but that repository.
  *
  * Nothing comes from the caller but the id: the repository, suite, components, architectures and key
- * come from the catalog the lordos package ships (<LordOS dir>/apt/catalog.json and apt/keys/, root's,
+ * come from the catalog the murrayos package ships (<MurrayOS dir>/apt/catalog.json and apt/keys/, root's,
  * not writable by others), every field is checked against a strict character set, the key file must
  * hold a primary key with exactly the catalog's fingerprint, and the files are fixed text written
  * whole and renamed. The engine then verifies that repository's InRelease with that key only (its
@@ -53,8 +53,8 @@
 #define KEYRINGS    "/usr/share/keyrings"
 #define CATALOG_MAX (512 * 1024)
 
-/* <LordOS dir> (the folder that holds bin/lord-server) */
-static int lordos_dir(char *out, size_t cap) {
+/* <MurrayOS dir> (the folder that holds bin/lord-server) */
+static int murrayos_dir(char *out, size_t cap) {
     char exe[PATH_MAX];
     ssize_t k = readlink("/proc/self/exe", exe, sizeof exe - 1);
     if (k <= 0) return -1;
@@ -137,7 +137,7 @@ static int parse_fpr(const char *s, uint8_t out[20]) {
 
 static int write_atomic(const char *path, const char *data, size_t n) {
     char tmp[PATH_MAX];
-    snprintf(tmp, sizeof tmp, "%s.lordos", path);
+    snprintf(tmp, sizeof tmp, "%s.murrayos", path);
     int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0644);
     if (fd < 0) return -1;
     int ok = write(fd, data, n) == (ssize_t)n && !fchmod(fd, 0644);
@@ -162,23 +162,23 @@ static int good_keyname(const char *s) {
     return 1;
 }
 
-/* a one-line list file name of the vendor's: lowercase letters, digits and ._-, ending in .list, never lordos* */
+/* a one-line list file name of the vendor's: lowercase letters, digits and ._-, ending in .list, never murrayos* */
 static int good_listname(const char *s) {
     size_t n = s ? strlen(s) : 0;
-    if (n < 6 || n > 47 || strcmp(s + n - 5, ".list") || !strncmp(s, "lordos", 6) || !islower((unsigned char)s[0])) return 0;
+    if (n < 6 || n > 47 || strcmp(s + n - 5, ".list") || !strncmp(s, "murrayos", 6) || !islower((unsigned char)s[0])) return 0;
     for (size_t i = 0; i < n; i++) if (!islower((unsigned char)s[i]) && !isdigit((unsigned char)s[i]) && !strchr(".-_", s[i])) return 0;
     return 1;
 }
 
-/* the paths of id's .sources and keyring: the vendor's names from the catalog, else lordos-<id> (also the
+/* the paths of id's .sources and keyring: the vendor's names from the catalog, else murrayos-<id> (also the
  * bootstrap files of a vendor package that owns its own source) */
 static void repo_paths(const char *id, const Repo *r, char *spath, size_t scap, char *kpath, size_t kcap) {
     if (r && r->sname[0]) {
         snprintf(spath, scap, SOURCES_DIR "/%s.sources", r->sname);
         snprintf(kpath, kcap, KEYRINGS "/%s", r->kname);
     } else {
-        snprintf(spath, scap, SOURCES_DIR "/lordos-%s.sources", id);
-        snprintf(kpath, kcap, KEYRINGS "/lordos-%s.asc", id);
+        snprintf(spath, scap, SOURCES_DIR "/murrayos-%s.sources", id);
+        snprintf(kpath, kcap, KEYRINGS "/murrayos-%s.asc", id);
     }
 }
 /* One catalog entry (app a, already known to be "apt"/"direct") as a Repo. NULL, or the error code. */
@@ -213,7 +213,7 @@ static const char *repo_from(const JVal *a, const char *dir, const char *id, Rep
     const char *oo = json_str(src, "optout");
     if (oo) {
         size_t on = strlen(oo);
-        int ok = on > 5 && on < sizeof r->optout && !strcmp(oo + on - 5, ".list") && strncmp(oo, "lordos", 6) && islower((unsigned char)oo[0]);
+        int ok = on > 5 && on < sizeof r->optout && !strcmp(oo + on - 5, ".list") && strncmp(oo, "murrayos", 6) && islower((unsigned char)oo[0]);
         for (size_t i = 0; ok && i < on; i++) if (!islower((unsigned char)oo[i]) && !isdigit((unsigned char)oo[i]) && !strchr(".-_", oo[i])) ok = 0;
         if (!ok) return "pkg.catalogBad";
         snprintf(r->optout, sizeof r->optout, "%s", oo);
@@ -223,13 +223,13 @@ static const char *repo_from(const JVal *a, const char *dir, const char *id, Rep
         const char *sn = json_str(files, "sources"), *kn = json_str(files, "keyring");
         const char *ln = json_str(files, "list"), *ob = json_str(files, "ownedBy");
         if (ob || ln) {                 /* the vendor package owns its source: bootstrap, then hand over */
-            if (sn || r->optout[0] || !good_listname(ln) || !good_keyname(kn) || !strncmp(kn, "lordos", 6) ||
+            if (sn || r->optout[0] || !good_listname(ln) || !good_keyname(kn) || !strncmp(kn, "murrayos", 6) ||
                 !ob || strlen(ob) >= sizeof r->owner || !deb_valid_name(ob, strlen(ob))) return "pkg.catalogBad";
             snprintf(r->lname, sizeof r->lname, "%s", ln);
             snprintf(r->kname, sizeof r->kname, "%s", kn);
             snprintf(r->owner, sizeof r->owner, "%s", ob);
         } else {
-            if (!good_id(sn) || !good_keyname(kn) || !strncmp(sn, "lordos", 6)) return "pkg.catalogBad";
+            if (!good_id(sn) || !good_keyname(kn) || !strncmp(sn, "murrayos", 6)) return "pkg.catalogBad";
             snprintf(r->sname, sizeof r->sname, "%s", sn);
             snprintf(r->kname, sizeof r->kname, "%s", kn);
         }
@@ -255,7 +255,7 @@ static int direct_apt(const JVal *a) {
 
 static int find_repo(const char *id, Repo *r) {
     char dir[PATH_MAX];
-    if (lordos_dir(dir, sizeof dir)) { admin_err("pkg.catalogMissing", NULL); return -1; }
+    if (murrayos_dir(dir, sizeof dir)) { admin_err("pkg.catalogMissing", NULL); return -1; }
     JDoc doc;
     const char *err = NULL;
     char *text = catalog_read(dir, &doc, &err);
@@ -356,7 +356,7 @@ static int vendor_present(const char *root, const char *owner) {
     return inst;
 }
 
-/* removes LordOS's bootstrap files of r under root; 1 when something was removed */
+/* removes MurrayOS's bootstrap files of r under root; 1 when something was removed */
 static int bootstrap_remove(const char *root, const Repo *r) {
     char sp[PATH_MAX], kp[PATH_MAX], a[PATH_MAX], b[PATH_MAX];
     repo_paths(r->id, NULL, sp, sizeof sp, kp, sizeof kp);
@@ -383,7 +383,7 @@ static int handover_in(const char *root, const char *dir) {
         snprintf(full, sizeof full, "%s%s", root, sp);
         if (access(full, F_OK) || !vendor_ready(root, &r)) continue;
         if (bootstrap_remove(root, &r)) {
-            fprintf(stderr, "pkg: %s: %s installed its own source (%s); LordOS's bootstrap source removed\n", r.id, r.owner, r.lname);
+            fprintf(stderr, "pkg: %s: %s installed its own source (%s); MurrayOS's bootstrap source removed\n", r.id, r.owner, r.lname);
             done++;
         }
     }
@@ -394,7 +394,7 @@ static int handover_in(const char *root, const char *dir) {
 
 void pkg_sources_handover(const char *root) {
     char dir[PATH_MAX];
-    if (!lordos_dir(dir, sizeof dir)) handover_in(root ? root : "", dir);
+    if (!murrayos_dir(dir, sizeof dir)) handover_in(root ? root : "", dir);
 }
 
 /* For tests: the same with the catalog in <dir>/apt (pkg_test.c). */
@@ -435,7 +435,7 @@ void pkg_act_source_add(const AdminReq *req, const char *arg, size_t len) {
     free(key);
     if (bad) { admin_err("sys.writeFailed", "path", kpath, NULL); return; }
     int n = snprintf(text, sizeof text,
-                     "# Added by LordOS (Store): %s. Removing it in the Store removes this file.\n"
+                     "# Added by MurrayOS (Store): %s. Removing it in the Store removes this file.\n"
                      "Types: deb\nURIs: %s\nSuites: %s\nComponents: %s\nArchitectures: %s\nSigned-By: %s\n",
                      r.name, r.url, r.suites, r.comps, r.arches, kpath);
     if (n <= 0 || n >= (int)sizeof text || write_atomic(spath, text, (size_t)n)) { unlink(kpath); admin_err("sys.writeFailed", "path", spath, NULL); return; }

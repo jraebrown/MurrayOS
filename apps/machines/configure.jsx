@@ -2,7 +2,7 @@
 // pane. What lord-vm can change (name, CPU, memory, network, disk size, the ISO) goes through `lord-vm --set`, only
 // while the machine is off; what the app keeps (system, notes) is saved at once. The name is the exception (6.26): while
 // the machine runs it changes alone (`lord-vm --rename`), and its folders follow it once it's off.
-import { View, Text, TextInput, Stepper, Segmented, Toggle, Slider, FilePicker, ScrollView, ConfirmDialog, useAppWindow, wm, revealPath, openFolder, clipboard, t as tr, useSidebar, SidebarToggle, SidebarOverlay, screen, useSound, microphones, settings, formatNumber, firewall, netModel } from '@lordos/sdk';
+import { View, Text, TextInput, Stepper, Segmented, Toggle, Slider, FilePicker, ScrollView, ConfirmDialog, useAppWindow, wm, revealPath, openFolder, clipboard, t as tr, useSidebar, SidebarToggle, SidebarOverlay, screen, useSound, microphones, settings, formatNumber, firewall, netModel } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { changedSections, sectionsMatching, atLoginToggle, stateView, memLimit, systemOf, closeChoice, CLOSE_CHOICES, shareTag, mountCommand, NET_MODES, PORTS_MAX, PORT_HOST_MIN, usesPorts, portRule,
   portProblems, isolationGaps, newPortRule, portsForMode, portInput, defaultCard, netSummary, renameNote, folderOffer, renameOutcome, folderOf, no3dReason, gfxFor, soundOf, soundSummary, soundDevs, soundDevChosen, bootList, bootMove, bootSummary, resolutions, gvtGpu, gvtSpare, gvtType, gpuIds, memlockNeed, memlockFits, memlockMaxMemory, toolsAutoOn, vcpuAdvice, parseTags, TAGS_MAX, usbAutoRows, guestChannels, channelSet, kbootBlocked } from './model.js';
@@ -187,9 +187,9 @@ function NetworkPane({ m, cur, set, running, offNote, host, issues, onNewMac }) 
   </>;
 }
 
-// (Machines to 100 %) the machine's own row in LordOS's firewall (fw/rules.h): "lordos:vm-<id>", the Machines rules
-// deciding for it too; a group's Tor gateway is "lordos:tor-gateway". Opens Settings → Privacy on its rules.
-const firewallAppOf = (m) => (m?.role === 'gateway' ? 'lordos:tor-gateway' : netModel.vmAppOf(m?.id));
+// (Machines to 100 %) the machine's own row in MurrayOS's firewall (fw/rules.h): "murrayos:vm-<id>", the Machines rules
+// deciding for it too; a group's Tor gateway is "murrayos:tor-gateway". Opens Settings → Privacy on its rules.
+const firewallAppOf = (m) => (m?.role === 'gateway' ? 'murrayos:tor-gateway' : netModel.vmAppOf(m?.id));
 function openFirewallRules(app) {
   if (!app) return;
   firewall.focus.set(() => app);
@@ -296,13 +296,13 @@ export function Configure({ dir, group, onMember, section: section0, onClose }) 
   const cur = { name: m.name, vcpus: m.vcpus, memoryMb: m.memoryMb, diskGb: m.diskGb, network: m.network, bridge: m.bridge || '', ports: (m.ports || []).map(portRule),
     agent: !!m.agent, clipboard: m.clipboard || 'off', clipboardAsk: !!m.clipboardAsk, shares: m.shares || [], transfer: !!m.transfer,
     graphics: m.graphics || '2d', resolution: m.resolution || 'follow', bootOrder: m.bootOrder || 'auto', bootMenu: !!m.bootMenu,
-    pointer: m.pointer || 'lordos', gpu: m.gpu || '', captureFullscreen: !!m.captureFullscreen, perfProfile: !!m.perfProfile, cpuPin: m.cpuPin || 'off', cpuModel: m.cpuModel || 'host',
+    pointer: m.pointer || 'murrayos', gpu: m.gpu || '', captureFullscreen: !!m.captureFullscreen, perfProfile: !!m.perfProfile, cpuPin: m.cpuPin || 'off', cpuModel: m.cpuModel || 'host',
     guestLinks: !!m.guestLinks, guestNotify: !!m.guestNotify, automation: !!m.automation, guestFiles: m.guestFiles !== false, vulkan: !!m.vulkan,
     kernelBoot: !!m.kernelBoot, cmdline: m.kernelCmdline || '', ...draft };
   const set = (patch) => { setMsg(null); setDraft((d) => ({ ...d, ...patch })); };
   // the shares list is compared by value
   const differs = (k, val) => (Array.isArray(val) ? JSON.stringify(val) !== JSON.stringify(k === 'ports' ? (m.ports || []).map(portRule) : m[k] || [])
-    : val !== (k === 'bridge' ? m.bridge || '' : k === 'bootOrder' ? m.bootOrder || 'auto' : k === 'bootMenu' ? !!m.bootMenu : k === 'pointer' ? m.pointer || 'lordos' : k === 'gpu' ? m.gpu || '' : k === 'captureFullscreen' ? !!m.captureFullscreen : k === 'perfProfile' ? !!m.perfProfile : k === 'guestLinks' ? !!m.guestLinks : k === 'guestNotify' ? !!m.guestNotify : k === 'automation' ? !!m.automation : k === 'guestFiles' ? m.guestFiles !== false : k === 'cpuPin' ? m.cpuPin || 'off' : k === 'cpuModel' ? m.cpuModel || 'host' : k === 'kernelBoot' ? !!m.kernelBoot : k === 'cmdline' ? m.kernelCmdline || '' : m[k]));
+    : val !== (k === 'bridge' ? m.bridge || '' : k === 'bootOrder' ? m.bootOrder || 'auto' : k === 'bootMenu' ? !!m.bootMenu : k === 'pointer' ? m.pointer || 'murrayos' : k === 'gpu' ? m.gpu || '' : k === 'captureFullscreen' ? !!m.captureFullscreen : k === 'perfProfile' ? !!m.perfProfile : k === 'guestLinks' ? !!m.guestLinks : k === 'guestNotify' ? !!m.guestNotify : k === 'automation' ? !!m.automation : k === 'guestFiles' ? m.guestFiles !== false : k === 'cpuPin' ? m.cpuPin || 'off' : k === 'cpuModel' ? m.cpuModel || 'host' : k === 'kernelBoot' ? !!m.kernelBoot : k === 'cmdline' ? m.kernelCmdline || '' : m[k]));
   // the network's rules are checked as lord-vm checks them: Save waits until they are right
   const portIssues = portProblems(cur.ports, cur.network);
   const netBad = (usesPorts(cur.network) && portIssues.length > 0) || (cur.network === 'bridged' && !cur.bridge);
@@ -557,14 +557,14 @@ export function Configure({ dir, group, onMember, section: section0, onClose }) 
       {cur.graphics === '3d' ? <Row label={tr('machines.cfg.vulkan')} note={[tr('machines.cfg.vulkanNote'), offNote].filter(Boolean).join(' ')}>
         <Off off={running}><Toggle on={!!cur.vulkan} onChange={(x) => set({ vulkan: x })} /></Off>
       </Row> : null}
-      {/* who draws a Windows guest's pointer (7.1.2): LordOS, from the shape the guest hands over (no round trip through
+      {/* who draws a Windows guest's pointer (7.1.2): MurrayOS, from the shape the guest hands over (no round trip through
           the guest for each move), or its display driver, into the picture; applied by the guest tools at the next start.
           Not with an Intel graphics card: HWCursor is the virtio driver's, and Intel's puts the pointer on the vGPU's cursor
-          plane, which LordOS always draws */}
+          plane, which MurrayOS always draws */}
       {gpuRow}
       {m.windowsDevices && !cur.gpu ? <Row label={tr('machines.cfg.pointerDraw')} last note={[tr('machines.cfg.pointerDrawNote'), offNote].filter(Boolean).join(' ')}>
         <Off off={running}><Segmented small value={cur.pointer} onChange={(x) => set({ pointer: x })}
-          options={[['lordos', tr('machines.cfg.pointerLordos')], ['guest', tr('machines.cfg.pointerGuest')]]} /></Off>
+          options={[['murrayos', tr('machines.cfg.pointerMurrayos')], ['guest', tr('machines.cfg.pointerGuest')]]} /></Off>
       </Row> : null}
     </Group>
     {/* the input: "Capture mouse" on entering full screen (machine.json capture_fullscreen, 6.25) */}
@@ -747,7 +747,7 @@ export function Configure({ dir, group, onMember, section: section0, onClose }) 
         <Off off={running}><Toggle on={!!cur.agent} onChange={(x) => set({ agent: x, ...(!x ? { clipboard: 'off' } : {}) })} /></Off>
       </Row>
       <Row label={tr('machines.cfg.agentInstall')} note={tr('machines.cfg.agentInstallNote')} />
-      {/* the guest's performance profile (7.1.4, machine.json perf_profile): applied by the LordOS tools for Windows (w11;
+      {/* the guest's performance profile (7.1.4, machine.json perf_profile): applied by the MurrayOS tools for Windows (w11;
           Windows Search through lord-vm's fixed script) or the Linux clipboard helper (7) while the machine runs, put
           back after; off by default */}
       <Row label={tr('machines.cfg.perfProfile')} note={[tr(m.windowsDevices ? 'machines.win.perfProfileNote' : 'machines.cfg.perfProfileNote'), offNote].filter(Boolean).join(' ')}>
@@ -761,7 +761,7 @@ export function Configure({ dir, group, onMember, section: section0, onClose }) 
       </Row>
       {askAuto ? <ConfirmDialog handsDeny title={tr('machines.cfg.automationAsk')} detail={tr('machines.cfg.automationAskDetail', { name: m.name })} okLabel={tr('machines.cfg.automationAllow')}
         cancelLabel={tr('machines.cancel')} onOk={() => { setAskAuto(false); set({ automation: true }); }} onCancel={() => setAskAuto(false)} /> : null}
-      {/* the LordOS tools brought up to date by themselves (model.js toolsAutoStep): app.json, at once, also while it runs */}
+      {/* the MurrayOS tools brought up to date by themselves (model.js toolsAutoStep): app.json, at once, also while it runs */}
       <Row label={tr('machines.cfg.toolsAuto')} last note={tr('machines.cfg.toolsAutoNote')}>
         <Toggle on={toolsAutoOn(meta, defaultsOf(settings.get().machinesDefaults))} onChange={(x) => { writeMeta(dir, { toolsAuto: x }); setMeta(readMeta(dir)); }} />
       </Row>
@@ -840,7 +840,7 @@ export function Configure({ dir, group, onMember, section: section0, onClose }) 
       // the sandbox's line says what this kernel can't give ("Weaker isolation on this kernel", 3.3)
       const note = k === 'sandbox' ? (isolationGaps(host, null).includes('landlock') ? 'sandboxWeak' : k)
         : k !== 'network' ? k : m.network === 'bridged' ? 'networkBridged' : usesPorts(m.network) && m.ports?.length ? 'networkPorts' : k;
-      // a guest on passt is decided by LordOS's firewall as its own app, with the Machines rules too
+      // a guest on passt is decided by MurrayOS's firewall as its own app, with the Machines rules too
       const fw = k === 'network' && m.network !== 'bridged' && m.network !== 'isolated' ? ` ${tr('machines.cfg.secNote.firewall')}` : '';
       return <Row key={k} label={tr(`machines.cfg.sec.${k}`)} last={i === a.length - 1} note={tr(`machines.cfg.secNote.${note}`, { limit: gb(memLimit(m)) }) + fw} />;
     })}
@@ -898,7 +898,7 @@ export function Configure({ dir, group, onMember, section: section0, onClose }) 
           setPickShare(false);
           const path = Array.isArray(x) ? x[0] : x;
           if (!path || cur.shares.some((y) => y.path === path)) return;
-          set({ shares: [...cur.shares, { tag: shareTag(path.split('/').pop(), [...cur.shares.map((y) => y.tag), 'LordOS']), path, writable: false }] });
+          set({ shares: [...cur.shares, { tag: shareTag(path.split('/').pop(), [...cur.shares.map((y) => y.tag), 'MurrayOS']), path, writable: false }] });
         }} /> : null}
       {exporting ? <ExportSheet m={m} running={running} onClose={() => setExporting(false)} /> : null}
       {pickKernel ? <FilePicker title={tr(`machines.cfg.kboot.${pickKernel}`)} onClose={() => setPickKernel('')}

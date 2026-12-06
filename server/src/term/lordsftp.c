@@ -461,7 +461,7 @@ int main(void) {
     signal(SIGPIPE, SIG_IGN);
     prctl(PR_SET_DUMPABLE, 0);
     SandboxHelperCfg cfg = {
-        .name = "lordos-sftp",              /* cgroup scope lordos-sftp.scope */
+        .name = "murrayos-sftp",              /* cgroup scope murrayos-sftp.scope */
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

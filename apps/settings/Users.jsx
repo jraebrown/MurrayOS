@@ -4,7 +4,7 @@
 // (never in argv) and with quiet, so they do not end up in the "in progress" notice.
 import {
   View, Text, Image, Button, Toggle, TextInput, useTheme, useLocale, admin, useSystemInfo, remote, fs, spacing, typeScale,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { Stack, Section, SettingRow, FieldRow, Note, Message, Actions } from './ui.jsx';
 import { AvatarEditor } from './AvatarEditor.jsx';
@@ -83,7 +83,7 @@ export function UsersSettings() {
       {busy && <Note>{tr('settings.users.working')}</Note>}
       <Message msg={msg} />
       {isAdmin && !adding && (
-        // the whole computer's: no login screen at the next boots, a login prompt on tty1 and startlordos there (as startx)
+        // the whole computer's: no login screen at the next boots, a login prompt on tty1 and startmurrayos there (as startx)
         <Section title={tr('settings.users.loginTitle')} footer={tr('settings.users.textModeHint')}>
           <SettingRow label={tr('settings.users.textMode')}>
             <Toggle small pending on={!!data.textMode} onChange={(on) => run('boot-text', on ? 'on' : 'off', tr('settings.users.saved'))} />
@@ -174,7 +174,7 @@ function UserDetail({ user, isAdmin, run, autologin, admins }) {
             <AvatarEditor onClose={() => setEditing(false)}
               onSave={(path) => {
                 setEditing(false);
-                // the fitted copy (~/.cache/lordos/avatar.jpg) goes to /var/lib/lordos/users
+                // the fitted copy (~/.cache/murrayos/avatar.jpg) goes to /var/lib/murrayos/users
                 run('user-avatar', [user.name, user.color || '', path].join('\n'), tr('settings.users.avatarSaved'));
               }} />
           ) : null}

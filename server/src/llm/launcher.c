@@ -1,10 +1,10 @@
 /* launcher.c — lord-llm: runs the local model engine for Sentinela in its sandbox (docs/SENTINELA.md, "Sandbox").
  *
  * Started only by lord-server (llm/engine.c), from the fixed path next to it, with no arguments and three descriptors
- * (llmjail.h): the model at 3 (read-only), the runtime folder at 4 ($XDG_RUNTIME_DIR/lordos/llm, the user's, 0700)
+ * (llmjail.h): the model at 3 (read-only), the runtime folder at 4 ($XDG_RUNTIME_DIR/murrayos/llm, the user's, 0700)
  * and the engine's executable at 5 (/usr/bin/llama-server, O_PATH). It never gets a path. In order:
  *   - checks the descriptors (a regular file, the user's 0700 folder, a regular executable owned by root);
- *   - low priority: nice 15, SCHED_BATCH, idle I/O; its own cgroup scope lordos-sentinela.scope with at most as many
+ *   - low priority: nice 15, SCHED_BATCH, idle I/O; its own cgroup scope murrayos-sentinela.scope with at most as many
  *     cores as the engine's threads (LORD_LLM_THREADS) and a memory cap of the model's size plus 1.5 GB (without a delegated cgroup, an address-space limit);
  *   - umask 0177 and the runtime folder as its working directory, so the socket is engine.sock there, mode 0600;
  *   - llmjail_apply (namespaces, Landlock, seccomp), stdin and stdout /dev/null; stderr is what lord-server gave it
@@ -84,7 +84,7 @@ int main(int argc, char **argv) {
     if (llmjail_argv(backend, threads, tbuf, sizeof tbuf, args, LLMJAIL_ARGV_MAX)) { errno = EINVAL; return fail(2, "arguments"); }
     long model_mb = (long)(m.st_size >> 20);
     CgroupLimits lim = { .mem_high_mb = model_mb + 1280, .mem_max_mb = model_mb + 1536, .cpu_percent = 100 * threads };
-    if (cgroup_enter("lordos-sentinela.scope", &lim)) {
+    if (cgroup_enter("murrayos-sentinela.scope", &lim)) {
         /* without a cgroup, an address-space limit; a GPU driver maps the card's memory and reserves address space of
          * its own (CUDA's unified memory reserves far more than any limit), so the limit is the processor's only */
         if (backend == LLMJAIL_CPU) {

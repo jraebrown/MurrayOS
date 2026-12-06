@@ -1,19 +1,19 @@
 #!/bin/sh
-# Writes an SPDX 2.3 JSON software bill of materials (SBOM) for a built LordOS package: the
-# lordos .deb itself, what is compiled or bundled into it (third_party/, fonts, data, the React
+# Writes an SPDX 2.3 JSON software bill of materials (SBOM) for a built MurrayOS package: the
+# murrayos .deb itself, what is compiled or bundled into it (third_party/, fonts, data, the React
 # packages in the theme bundle) and the Debian packages it depends on, at the versions installed
 # on the machine that runs this script (the build VM). See docs/COMPLIANCE.md.
 #
-#   tools/release/make-sbom.sh <lordos_VERSION_ARCH.deb> [out.spdx.json]
+#   tools/release/make-sbom.sh <murrayos_VERSION_ARCH.deb> [out.spdx.json]
 #
 # Run it on the Debian 13 build VM, after building the package and with its dependencies
 # installed, so the versions resolved are the ones the release was built against. Default output:
-# lordos_<version>_<arch>.spdx.json next to the .deb. Put it in the release folder before
+# murrayos_<version>_<arch>.spdx.json next to the .deb. Put it in the release folder before
 # tools/release/sign-release.sh, so SHA256SUMS (and its signature) covers it.
 #
-# Environment: LORDOS_TAG (release tag for the download URL; default v<version>).
+# Environment: MURRAYOS_TAG (release tag for the download URL; default v<version>).
 set -eu
-deb=${1:?usage: make-sbom.sh <lordos_VERSION_ARCH.deb> [out.spdx.json]}
+deb=${1:?usage: make-sbom.sh <murrayos_VERSION_ARCH.deb> [out.spdx.json]}
 [ -r "$deb" ] || { echo "make-sbom.sh: cannot read $deb" >&2; exit 1; }
 for t in dpkg-deb dpkg-query python3; do
     command -v "$t" >/dev/null || { echo "make-sbom.sh: $t is needed (run it on the Debian build VM)" >&2; exit 1; }
@@ -25,9 +25,9 @@ root=$(cd "$here/../.." && pwd)
 version=$(dpkg-deb -f "$deb" Version)
 arch=$(dpkg-deb -f "$deb" Architecture)
 name=$(dpkg-deb -f "$deb" Package)
-[ "$name" = lordos ] || { echo "make-sbom.sh: $deb is the package '$name', not lordos" >&2; exit 1; }
-out=${2:-$(dirname "$deb")/lordos_${version}_${arch}.spdx.json}
-tag=${LORDOS_TAG:-v$version}
+[ "$name" = murrayos ] || { echo "make-sbom.sh: $deb is the package '$name', not murrayos" >&2; exit 1; }
+out=${2:-$(dirname "$deb")/murrayos_${version}_${arch}.spdx.json}
+tag=${MURRAYOS_TAG:-v$version}
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT INT TERM
@@ -58,13 +58,13 @@ resolve() { # $1 = kind (depends|recommends), $2 = the control field
 } > "$tmp/deps.tsv"
 
 # Bundled files that are in the package: "published-path<TAB>sha256"
-( cd "$tmp/root" && find . -type f \( -path '*/assets/fonts/*.ttf' -o -path '*/share/fonts/truetype/lordos/*.ttf' -o -path '*/assets/monitor/*' \) | LC_ALL=C sort ) |
+( cd "$tmp/root" && find . -type f \( -path '*/assets/fonts/*.ttf' -o -path '*/share/fonts/truetype/murrayos/*.ttf' -o -path '*/assets/monitor/*' \) | LC_ALL=C sort ) |
     while IFS= read -r f; do printf '%s\t%s\n' "${f#./}" "$(sha "$tmp/root/$f")"; done > "$tmp/files.tsv"
 
 # Font versions, when fontconfig's fc-scan is there: "file<TAB>version"
 : > "$tmp/fontver.tsv"
 if command -v fc-scan >/dev/null; then
-    for f in "$tmp"/root/usr/lib/lordos/assets/fonts/*.ttf; do
+    for f in "$tmp"/root/usr/lib/murrayos/assets/fonts/*.ttf; do
         [ -f "$f" ] || continue
         printf '%s\t%s\n' "$(basename "$f")" "$(fc-scan --format '%{fontversion}\n' "$f" 2>/dev/null | head -n 1)" >> "$tmp/fontver.tsv"
     done
@@ -78,7 +78,7 @@ E = os.environ
 root, tmp = E["SBOM_ROOT"], E["SBOM_TMP"]
 version, arch, tag = E["SBOM_VERSION"], E["SBOM_ARCH"], E["SBOM_TAG"]
 debname = E["SBOM_DEB_NAME"]
-REPO = "https://github.com/lordbasex/LordOS"
+REPO = "https://github.com/jraebrown/MurrayOS"
 
 def read(p, default=""):
     try:
@@ -129,12 +129,12 @@ def pkg(spdx, name, ver, lic, supplier, home="NOASSERTION", purl=None, comment=N
         p["checksums"] = [{"algorithm": "SHA256", "checksumValue": c} for c in checksums]
     return p
 
-main_id = "SPDXRef-Package-lordos"
-packages = [pkg(main_id, "lordos", version, "MIT", "Organization: IPERFEX",
-                purl=f"pkg:deb/lordos/lordos@{version}?arch={arch}",
+main_id = "SPDXRef-Package-murrayos"
+packages = [pkg(main_id, "murrayos", version, "MIT", "Organization: IPERFEX",
+                purl=f"pkg:deb/murrayos/murrayos@{version}?arch={arch}",
                 checksums=[E["SBOM_DEB_SHA"]],
                 copyright="Copyright (c) 2026 iPERFEX and the LordOS contributors",
-                comment=f"The LordOS package ({debname}); source: {REPO}")]
+                comment=f"The MurrayOS package ({debname}); source: {REPO}")]
 packages[0]["downloadLocation"] = f"{REPO}/releases/download/{tag}/{debname}"
 packages[0]["homepage"] = "https://lordos.org"
 packages[0]["primaryPackagePurpose"] = "APPLICATION"
@@ -184,12 +184,12 @@ for name, prefix, home in fonts:
     sid = spdxid("Font-" + name)
     packages.append(pkg(sid, name, ver, "OFL-1.1", "NOASSERTION", home=home,
                         checksums=files_like(r"/fonts/" + re.escape(prefix)) or None,
-                        comment="Font shipped in usr/lib/lordos/assets/fonts, Inter and JetBrains Mono also in usr/share/fonts/truetype/lordos (checksums of its .ttf files)"))
+                        comment="Font shipped in usr/lib/murrayos/assets/fonts, Inter and JetBrains Mono also in usr/share/fonts/truetype/murrayos (checksums of its .ttf files)"))
     contains.append(sid)
 sid = spdxid("Font-Noto-subsets")
 packages.append(pkg(sid, "Noto Sans Arabic, Devanagari, Thai and CJK SC (subsets)", "NOASSERTION", "OFL-1.1", "NOASSERTION",
                     home="https://github.com/notofonts",
-                    comment="Subsets built into usr/lib/lordos/bin/lord-bench, not separate files (tools/gen-lbfonts.py)"))
+                    comment="Subsets built into usr/lib/murrayos/bin/lord-bench, not separate files (tools/gen-lbfonts.py)"))
 contains.append(sid)
 
 data = [("DB-IP Lite Country", r"/monitor/geoip-country", "CC-BY-4.0", "https://db-ip.com",
@@ -215,12 +215,12 @@ for kind, wanted, name, ver, darch in (r + [""] * (5 - len(r)) for r in tsv("dep
             packages.append(pkg(sid, name, ver, "NOASSERTION", "Organization: Debian",
                                 home=f"https://packages.debian.org/trixie/{name}",
                                 purl=f"pkg:deb/debian/{name}@{ver}?arch={darch}&distro=debian-13",
-                                comment=f"Debian package; relation in lordos {kind.capitalize()}: {wanted}. "
+                                comment=f"Debian package; relation in murrayos {kind.capitalize()}: {wanted}. "
                                         f"License: /usr/share/doc/{name}/copyright"))
         else:
             missing.append(name)
             packages.append(pkg(sid, name, "NOASSERTION", "NOASSERTION", "Organization: Debian",
-                                comment=f"Not installed on the build machine; relation in lordos {kind.capitalize()}: {wanted}"))
+                                comment=f"Not installed on the build machine; relation in murrayos {kind.capitalize()}: {wanted}"))
     if kind == "depends":
         rels.append({"spdxElementId": main_id, "relationshipType": "DEPENDS_ON", "relatedSpdxElement": sid})
     else:
@@ -232,7 +232,7 @@ doc = {
     "spdxVersion": "SPDX-2.3",
     "dataLicense": "CC0-1.0",
     "SPDXID": "SPDXRef-DOCUMENT",
-    "name": f"lordos-{version}-{arch}",
+    "name": f"murrayos-{version}-{arch}",
     "documentNamespace": f"https://lordos.org/spdx/lordos-{version}-{arch}-{ns_hash}",
     "creationInfo": {"created": now, "creators": ["Tool: make-sbom.sh", "Organization: IPERFEX"],
                      "comment": "Debian package versions are the ones installed on the build machine."},

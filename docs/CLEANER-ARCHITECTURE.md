@@ -31,7 +31,7 @@ download cache to clean. And `lord.pkg.plan` already gives the read-only removal
 ## Pieces
 
 ```
-apps/cleaner/            the interface (JSX, @lordos/sdk)
+apps/cleaner/            the interface (JSX, @murrayos/sdk)
 sdk/cleaner.js           the SDK module over lord.clean
 server/src/ui/js_clean.c lord.clean: start, poll, cancel, results, plan, execute, status
 server/src/clean/        the lord-server side: job thread, rule table, plans, execution
@@ -48,7 +48,7 @@ of broker operations for all of this, while the authority here belongs in C anyw
 ### `lord-clean`, the scanner
 
 A helper in the pattern of `lord-bench` and `lord-doc`: fixed path next to `lord-server`, no arguments, minimal
-environment, channel on fd 3, its own scope (`lordos-cleaner`). lord-server opens each root as an `O_DIRECTORY` fd and
+environment, channel on fd 3, its own scope (`murrayos-cleaner`). lord-server opens each root as an `O_DIRECTORY` fd and
 passes it over `SCM_RIGHTS`. The helper lists them in `ro_dir_fds` and calls `sandbox_apply_helper` before reading.
 
 It has no network, no exec and no write access to anything. A bug in parsing a hostile file name can't reach further
@@ -67,7 +67,7 @@ The helper reports records with a kind, a rule id, the path relative to a root, 
 allocated bytes and modification time. lord-server validates each one and keeps them in memory for that scan. JS gets
 pages with a `candidate id` and a display path, never anything it can use as authority.
 
-Nothing of a scan outlives it except one thing: the folder names and sizes of the last tree scan of the home folder or `/`, in `~/.cache/lordos/cleaner-map.txt` (Storage map below). That file holds no candidates.
+Nothing of a scan outlives it except one thing: the folder names and sizes of the last tree scan of the home folder or `/`, in `~/.cache/murrayos/cleaner-map.txt` (Storage map below). That file holds no candidates.
 
 Hard links count once. Sizes come in two columns: logical and allocated. What a cleanup will free is always an estimate:
 reflinks, compression, snapshots and open files change it.
@@ -124,7 +124,7 @@ Other rules (`review`) use the Trash. Project outputs are `review` for that reas
 Tests that delete run only in throwaway folders, never in a real home folder.
 
 Found during this audit and fixed first: `fsops_protected` matched a protected path and what is under it, so trashing a
-*parent* such as `~/.config/lordos` passed. `lord.fs.rename`, `trash`, a move and a restore now refuse a parent of a
+*parent* such as `~/.config/murrayos` passed. `lord.fs.rename`, `trash`, a move and a restore now refuse a parent of a
 protected path, as source or destination (`fsops_protected_below`, `fsops-test`).
 
 ## Performance
@@ -183,4 +183,4 @@ Deliberate differences:
 Build order for Phase 1: `lord-clean` and one safe rule end to end, then the rest of the rules, then large files and the
 storage map, then duplicates.
 
-Names: the interface uses generic words only ("Scan", "Storage map"), as for every LordOS app.
+Names: the interface uses generic words only ("Scan", "Storage map"), as for every MurrayOS app.

@@ -3,7 +3,7 @@
  *
  * The devices come from tablet.c (evdev). A pen's tool goes to the surface under it when that surface's app bound
  * tablet-v2 (Xwayland does, for X apps): proximity_in/out, down/up, motion, pressure, distance, tilt, rotation,
- * slider, buttons and frame. While the tip is down the tool stays on the surface it pressed. Anywhere else — LordOS's
+ * slider, buttons and frame. While the tip is down the tool stays on the surface it pressed. Anywhere else — MurrayOS's
  * own UI, an app without tablet-v2, a window under a modal dialog — main.c moves the pointer with it and clicks as a
  * mouse. A pad's buttons, rings, strips and dials go to the window with the keyboard. */
 #ifndef LORD_WL_TABLET_H

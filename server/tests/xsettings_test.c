@@ -41,7 +41,7 @@ int main(void) {
     uint8_t buf[1024];
     Got g[8];
     uint32_t serial = 0;
-    XsString v[] = { { "Net/ThemeName", "LordOS-dark" }, { "Net/IconThemeName", "Adwaita" },
+    XsString v[] = { { "Net/ThemeName", "MurrayOS-dark" }, { "Net/IconThemeName", "Adwaita" },
                      { "Gtk/DecorationLayout", "close,minimize,maximize:" }, { "Gtk/FontName", "Inter 10" } };
     size_t len = xsettings_build(buf, sizeof buf, 7, v, 4);
     CHECK("built", len > 12);
@@ -49,16 +49,16 @@ int main(void) {
     int k = decode(buf, len, &serial, g, 8);
     CHECK("four settings decoded", k == 4);
     CHECK("serial", serial == 7);
-    CHECK("Net/ThemeName", k == 4 && !strcmp(g[0].name, "Net/ThemeName") && !strcmp(g[0].value, "LordOS-dark"));
+    CHECK("Net/ThemeName", k == 4 && !strcmp(g[0].name, "Net/ThemeName") && !strcmp(g[0].value, "MurrayOS-dark"));
     CHECK("Gtk/DecorationLayout", k == 4 && !strcmp(g[2].name, "Gtk/DecorationLayout") && !strcmp(g[2].value, "close,minimize,maximize:"));
     CHECK("Gtk/FontName", k == 4 && !strcmp(g[3].value, "Inter 10"));
     CHECK("last-change serial", k == 4 && g[1].serial == 7);
 
     /* light mode: a new serial, the light theme (GTK compares serials to see a change) */
-    XsString l[] = { { "Net/ThemeName", "LordOS" } };
+    XsString l[] = { { "Net/ThemeName", "MurrayOS" } };
     len = xsettings_build(buf, sizeof buf, 8, l, 1);
     k = decode(buf, len, &serial, g, 8);
-    CHECK("light: one setting, serial 8", k == 1 && serial == 8 && !strcmp(g[0].value, "LordOS"));
+    CHECK("light: one setting, serial 8", k == 1 && serial == 8 && !strcmp(g[0].value, "MurrayOS"));
 
     /* every padding length, an empty value */
     const char *names[] = { "A", "Ab", "Abc", "Abcd", "Abcde" };

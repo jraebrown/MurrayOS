@@ -51,11 +51,11 @@ a bundle already installed from those sources:
 
 ```sh
 LORD_SOURCEMAP=1 node tools/build-theme.mjs default
-grep 'stall:' ~/.cache/lordos/compositor.log | node tools/stall-where.mjs
+grep 'stall:' ~/.cache/murrayos/compositor.log | node tools/stall-where.mjs
 #   … at xo (sdk/collate.js:8) < <anonymous> (sdk/apps.js:144) < sort (native) < hs (sdk/apps.js:144) < … (apps/store/debian.js:206)
 ```
 
-(`/var/log/lordos/users/<user>/compositor.log` in an installed session.) `LORD_NOMINIFY=1` builds bundles
+(`/var/log/murrayos/users/<user>/compositor.log` in an installed session.) `LORD_NOMINIFY=1` builds bundles
 with readable names, for a diagnosis.
 
 ## Measuring: `server/tests/perf_headless.sh`
@@ -200,7 +200,7 @@ other builds, so a few tens of ms move between runs; the second run was the busi
 | Software Update | 14.3 | 14 / 51.7 | 12.5 | 14 | |
 | Session | 14.1 | 14.3 / 18.8 | 8.8 | 12.9 | |
 
-- **Every settings write cost 60–70 ms on a computer with webcams.** LordOS Studio (`sdk/studio.jsx`) subscribes to the
+- **Every settings write cost 60–70 ms on a computer with webcams.** MurrayOS Studio (`sdk/studio.jsx`) subscribes to the
   settings and called `lord.media.cameras()` (it opens every `/dev/video*`) on each write, whoever made it: a switch
   in any page, a window moved, the session saved. In the run above the session was saved every 3 s, which is the
   "next 1.5 s" column of AI to Software Update before. It now returns at once when its own settings are as last
@@ -228,7 +228,7 @@ seeded with 200 000 small files for Get Info; one USB webcam); "before" is the c
 |---|---|---|---|
 | Files → Get Info on a folder of 200 000 files (`filesInfo`) | 146 / 189 | 11 / 8 | `lord.fs.du` (up to 900 ms on a big folder, cold cache): now `fs.duAsync` |
 | The Camera app's camera list, every 3 s while open (`cameraNatives`) | 62–68 per listing | 0.3 (the call; the answer 62 ms later from a worker) | `lord.media.cameras` opens every `/dev/video*`, and a USB camera suspended after 2 s wakes up to answer: now `lord.media.camerasAsync`, when a picker shows and on a `video4linux` uevent, never on a timer |
-| LordOS Studio's panel and window | 62–68 on every render with the camera asleep | 0.3 | the same list, now `useCameras()` |
+| MurrayOS Studio's panel and window | 62–68 on every render with the camera asleep | 0.3 | the same list, now `useCameras()` |
 | The Store's page of an installed web app | up to 300 per profile (audit) | — (not measured: needs an installed web app) | `lord.fs.du` per profile: now `fs.duAsync` |
 | Imager → Options, the cache size | up to 200 (audit) | — (not measured: needs a downloaded image) | `lord.fs.du`: now `fs.duAsync` |
 | A copy or move on a Cloud account or a network share | one `lstat` per name, as long as the server takes | 0 (on the job's thread) | `fsjob_start`'s checks: on those mounts, now the job's first step |
@@ -261,14 +261,14 @@ was shared with builds). No native call over 50 ms in any of them; the only nati
 | System Information | 78.5 | 45.5 | rendering and `sysinfo.report` (30–34 ms) |
 | Disks | 36.1 | 36.8 | |
 
-- Camera and LordOS Studio were not opened headless: both would turn a real webcam on (Studio's preview, the Camera's
+- Camera and MurrayOS Studio were not opened headless: both would turn a real webcam on (Studio's preview, the Camera's
   viewfinder). Their list is what `cameraNatives` times; their other calls open the camera through lord-media, which
   already answers later (`media.camera` is a promise).
 - The stall lines of `appsOpen` between steps (`__lordTick [shell; react made 0, changed 0]`, 50–67 ms) are the driver's
   own full garbage collection at each scenario's start and end (`lord.stats(2)`), not an app.
 - At the session's start, `media.hwDecode` costs ~65 ms once per boot and user: the first call probes the render nodes
   and every `/dev/video*` for a hardware decoder (`server/src/media/hwdec.c` `start`, `v4l2_probe`; the webcam wakes up
-  for it), then caches the answer in `~/.cache/lordos/video-hw.json` for the rest of the boot. Not moved: it writes
+  for it), then caches the answer in `~/.cache/murrayos/video-hw.json` for the rest of the boot. Not moved: it writes
   the probe's shared state, and it happens once, before anything is open.
 - The Cloud copy's destination folder is still resolved (`realpath`) on the main thread before the job starts (the
   security check needs the real path); the existing check for a share that stopped answering guards it.

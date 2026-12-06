@@ -28,7 +28,7 @@ cleanup() { [ -n "$P" ] && { kill "$P" 2>/dev/null; wait "$P" 2>/dev/null; }; [ 
 trap cleanup EXIT
 chmod 700 "$D"
 L="$D/home/Machines"
-mkdir -p "$L" "$D/home/.config/lordos"
+mkdir -p "$L" "$D/home/.config/murrayos"
 machine() {
     mkdir -p "$1"
     if [ "$4" = uefi ]; then fw="\"firmware\":\"uefi\",\"firmware_code\":\"$FW\",\"firmware_sha256\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\","
@@ -53,7 +53,7 @@ cat >"$G/group.json" <<'EOF'
 EOF
 machine "$G/Gateway.lordvm" "0b6c1a2e-1111-4222-8333-444455556666" Gateway bios 50
 machine "$G/Workstation.lordvm" "0b6c1a2e-2222-4222-8333-444455556666" Workstation bios 51
-printf '{"schema": 9, "desktopChosen": true, "language": "en", "guestLauncherKept": []}\n' >"$D/home/.config/lordos/settings.json"
+printf '{"schema": 9, "desktopChosen": true, "language": "en", "guestLauncherKept": []}\n' >"$D/home/.config/murrayos/settings.json"
 cat >"$D/theme.js" <<EOF
 (() => {
   const STARTUP_MS = $STARTUP_S * 1000;
@@ -88,11 +88,11 @@ cat >"$D/theme.js" <<EOF
 })();
 EOF
 cat "$THEME" >>"$D/theme.js"
-env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=C.UTF-8 \
     "$SERVER" --headless 1280x800 --theme "$D/theme.js" --timeout $((STARTUP_S + IDLE_S + 60)) >"$D/out.log" 2>&1 &
 P=$!
-LOGS="$D/out.log $D/home/.cache/lordos/shell.log $D/home/.cache/lordos/compositor.log"
+LOGS="$D/out.log $D/home/.cache/murrayos/shell.log $D/home/.cache/murrayos/compositor.log"
 for k in $(seq 1 $(((STARTUP_S + IDLE_S + 40) * 10))); do grep -aqs 'VMIDLE done' $LOGS && break; kill -0 $P 2>/dev/null || break; sleep 0.1; done
 grep -aqs 'VMIDLE done' $LOGS || { echo "FAIL: the scene did not finish"; tail -20 $LOGS 2>/dev/null; exit 1; }
 grep -ah 'VMIDLE \(all\|idle\)' $LOGS | sed 's/.*VMIDLE /  /' | sort -u

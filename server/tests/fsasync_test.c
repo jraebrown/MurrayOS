@@ -107,8 +107,8 @@ int main(void) {
     put("slow2/c.txt", "!");
     put("fast/del.txt", "bye");
     snprintf(p, sizeof p, "%s/.config", H); mkdir(p, 0755);
-    snprintf(p, sizeof p, "%s/.config/lordos", H); mkdir(p, 0755);
-    put(".config/lordos/settings.json", "{}");
+    snprintf(p, sizeof p, "%s/.config/murrayos", H); mkdir(p, 0755);
+    put(".config/murrayos/settings.json", "{}");
     CHECK(fsasync_fd() == -1);                      /* nothing is created before the first request */
 
     /* 1. a slow folder: the call returns at once, and the worker is held */
@@ -176,12 +176,12 @@ int main(void) {
     CHECK(has(wait_for(r, 3000), "\"error\":\"fs.outsideHome\""));
     r = submit(FSA_TRASH, "/etc/hostname");                    /* outside the writable roots */
     CHECK(has(wait_for(r, 3000), "\"error\":\"fs.outsideHome\""));
-    r = submit(FSA_TRASH, ".config/lordos/settings.json");     /* the deny list (fsops_protected) */
+    r = submit(FSA_TRASH, ".config/murrayos/settings.json");     /* the deny list (fsops_protected) */
     CHECK(has(wait_for(r, 3000), "\"error\":\"fs.protected\""));
-    CHECK(exists(".config/lordos/settings.json"));
-    r = submit(FSA_TRASH, ".config/lordos");                   /* a parent of a protected path */
+    CHECK(exists(".config/murrayos/settings.json"));
+    r = submit(FSA_TRASH, ".config/murrayos");                   /* a parent of a protected path */
     CHECK(has(wait_for(r, 3000), "\"error\":\"fs.protected\""));
-    CHECK(exists(".config/lordos/settings.json"));
+    CHECK(exists(".config/murrayos/settings.json"));
     char err[256] = "";
     CHECK(fsasync_submit(99, H, err, sizeof err) < 0 && !strncmp(err, "sys.badArgument", 15));
     CHECK(fsasync_submit(FSA_LIST, "", err, sizeof err) < 0);
@@ -197,7 +197,7 @@ int main(void) {
     r = submit(FSA_MKDIR, "fast/New folder");
     CHECK(has(wait_for(r, 3000), "\"ok\":true"));
     CHECK(exists("fast/New folder"));
-    r = submit(FSA_MKDIR, ".config/lordos/settings.json");
+    r = submit(FSA_MKDIR, ".config/murrayos/settings.json");
     CHECK(has(wait_for(r, 3000), "\"error\":\"fs.protected\""));
     char from[512], to[512];
     snprintf(from, sizeof from, "%s/fast/New folder", H);
@@ -209,7 +209,7 @@ int main(void) {
     snprintf(to, sizeof to, "%s/fast/Photos", H);
     r = fsasync_submit2(FSA_RENAME, from, to, err, sizeof err);   /* never over an existing name */
     CHECK(has(wait_for(r, 3000), "\"error\":\"fs.exists"));
-    snprintf(to, sizeof to, "%s/.config/lordos/settings.json", H);
+    snprintf(to, sizeof to, "%s/.config/murrayos/settings.json", H);
     r = fsasync_submit2(FSA_RENAME, from, to, err, sizeof err);   /* nor onto a protected one */
     CHECK(has(wait_for(r, 3000), "\"error\":\"fs.protected"));
     snprintf(to, sizeof to, "/tmp/fsasync-escape-%d", (int)getpid());
@@ -260,11 +260,11 @@ int main(void) {
         FILE *f = fopen(path, "r");
         if (f) { size_t n = fread(buf, 1, sizeof buf - 1, f); buf[n] = 0; fclose(f); }
         CHECK(!strcmp(buf, "two!"));                   /* the newer text landed last */
-        snprintf(path, sizeof path, "%s/.config/lordos/settings.json", H);
+        snprintf(path, sizeof path, "%s/.config/murrayos/settings.json", H);
         err[0] = 0;
         CHECK(fsasync_submit_write(path, "{}", 2, err, sizeof err) < 0 && strstr(err, "fs.protected"));
         err[0] = 0;
-        CHECK(fsasync_submit_write("/etc/lordos-fsasync-test", "x", 1, err, sizeof err) < 0 && strstr(err, "fs.outsideHome"));
+        CHECK(fsasync_submit_write("/etc/murrayos-fsasync-test", "x", 1, err, sizeof err) < 0 && strstr(err, "fs.outsideHome"));
         snprintf(path, sizeof path, "%s/fast/sub", H);
         CHECK(has(wait_for(fsasync_submit_write(path, "x", 1, err, sizeof err), 3000), "fs.notRegular"));
         err[0] = 0;

@@ -1,7 +1,7 @@
 // The pieces the Databases screens share (the approved mocks: Main, Structure, Content, Query, Table Info, Console):
 // the palette from the theme's tokens, icons drawn from boxes, the mocks' buttons, check boxes, pop-up fields, form
 // rows, boxes, sheets, the footer bar and its icon buttons.
-import { View, Text, MenuButton, Overlay, addListener, useTheme, t as tr } from '@lordos/sdk';
+import { View, Text, MenuButton, Overlay, addListener, useTheme, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 
 // surfaces: the theme's tokens, with the mocks' darker bars in dark mode

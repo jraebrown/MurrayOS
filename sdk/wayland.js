@@ -1,5 +1,5 @@
 // wayland.js — ventanas de apps Linux (GTK, Qt, foot…) que se conectan al compositor Wayland
-// de lord-server (server/src/wl). Para el tema son ventanas como las de las apps LordOS: entran
+// de lord-server (server/src/wl). Para el tema son ventanas como las de las apps MurrayOS: entran
 // en el gestor con la app interna 'linux' y su id es 'linux#<superficie>'.
 //
 // Those that ask for server-side decoration (Qt, foot) get the theme's frame; those that draw their
@@ -7,7 +7,7 @@
 // draws only the content. The app may switch while open ('deco'). Moving, resizing and the window
 // menu from the app's own bar arrive as requests from the compositor.
 import { createElement as h, Fragment } from 'react';
-import { View, Text, Surface, addListener, onShellKeyboard, shellHasKeyboard, displayFor, screen, onScreenChange } from '@lordos/runtime';
+import { View, Text, Surface, addListener, onShellKeyboard, shellHasKeyboard, displayFor, screen, onScreenChange } from '@murrayos/runtime';
 import { windows, wm, registerBuiltinApp, windowChrome, pointerWorkArea, openingArea, getApp, placeLinuxWindow, activeDesktop, overviewShowing, workAreaOf, isWindowLocked, windowLocks } from './windows.js';
 import { followParents, overParent, lateParentFrame } from './dialogmodel.js';
 import { tiledEdges } from './snap.js';
@@ -105,7 +105,7 @@ function followDrag(px, py) {
 }
 addListener('pointermove', (e) => { if (tdrag) followDrag(e.x, e.y); });
 
-// a Linux app's drag of files released over LordOS: who claimed it at the release (wayland.takeDrop) gets the
+// a Linux app's drag of files released over MurrayOS: who claimed it at the release (wayland.takeDrop) gets the
 // paths once lord-server has read them ('filesdrop' on window 0)
 let dropTaker = null;
 // when each Linux window showed and where: a dialog told its parent late goes over it (case 'parent')
@@ -167,7 +167,7 @@ globalThis.__lordWayland = (sid, type, d = {}) => {
         break;
       }
       const args = { surface: sid, csd: !!d.csd, appId: d.appId || '', x11: !!d.x11, pkg: !!(d.appId && (getApp(d.appId)?.package || getApp(d.appId)?.isolated)) };
-      // a web app's window (lordos-web.<app>.<profile>): lord-server says whether its process is that lord-web
+      // a web app's window (murrayos-web.<app>.<profile>): lord-server says whether its process is that lord-web
       const web = d.x11 ? null : webOwnerOf(sid, d.appId);
       if (web) args.web = web;
       // the size it asked for, with the theme's frame (and menu strip) around it
@@ -273,7 +273,7 @@ globalThis.__lordWayland = (sid, type, d = {}) => {
     case 'deco': if (win && !!win.args?.csd !== !!d.csd) { if (win.windowMenu) wm.closeWindowMenu(id); wm.setArgs(id, { csd: !!d.csd }); } break;
     // right click on the app's own bar (xdg_toplevel.show_window_menu): the theme's window menu
     case 'menu': if (acceptsAppRequest(win, activeDesktop.get())) { wm.focus(id); wm.showWindowMenu(id, d.x, d.y); } break;
-    // xdg_activation_v1.activate: 'activate' with a token LordOS issued or the app in front handed over
+    // xdg_activation_v1.activate: 'activate' with a token MurrayOS issued or the app in front handed over
     // (a link opened in the browser already running), 'attention' with any other (desktopmodel.js)
     // a VM, remote desktop or game asks for ❖, ⌥Tab and the rest while it's in front (keyboard-shortcuts-inhibit,
     // server/src/wl/kbinhibit.h): asked once per app, lord-server keeps the answer as its "shortcuts" permission
@@ -286,7 +286,7 @@ globalThis.__lordWayland = (sid, type, d = {}) => {
       break;
     }
     // an app asks to be told when the person is away from the computer (ext-idle-notify, server/src/wl/idlenotify.h):
-    // asked once per app, lord-server keeps the answer as its "idle" permission. d.app is an isolated LordOS app's id
+    // asked once per app, lord-server keeps the answer as its "idle" permission. d.app is an isolated MurrayOS app's id
     // (d.lpk) or who lord-server checked a Linux app is; d.name an installed app's name for it, or ''.
     case 'idlenotify': {
       const who = shortcutsWho(d.app);
@@ -336,7 +336,7 @@ function linuxRestored(sid, inset) {
   const main = Math.max(0, (screen.displays || []).findIndex((x) => x.main));
   return { frame: fitFrame(f, screen.displays, (x) => workAreaOf(x), main), max: !!r.max };
 }
-// xdg-system-bell: LordOS's alert sound, unless Do Not Disturb is on; a window not in front wants attention.
+// xdg-system-bell: MurrayOS's alert sound, unless Do Not Disturb is on; a window not in front wants attention.
 function ringBell(win) {
   const what = bellAction({ window: !!win, focused: !!win && wm.focused() === win.id, dnd: dndActive() });
   if (what.sound) sound.play('error');
@@ -353,7 +353,7 @@ function applyEffects() {
 applyEffects();
 settings.subscribe(applyEffects);
 
-// LordOS's input method composes into the Linux app's field (server/src/wl/wl_textinput.c): the app
+// MurrayOS's input method composes into the Linux app's field (server/src/wl/wl_textinput.c): the app
 // draws the composition itself (inline), the candidate window goes at its caret, read from the
 // compositor each time (the window can move). A window that closes with the field takes it along.
 let imeWindow = null;
@@ -416,7 +416,7 @@ function sync() {
     if (lastState.get(s) !== key) { lastState.set(s, key); lord.wayland.state(s, st.maximized, false, st.iconic, st.parked, cov, fixed, edges, layer); }
   }
   sendWorkAreas();
-  // search, the launcher, a sheet or a system prompt is open: the keys are LordOS's, not the app's
+  // search, the launcher, a sheet or a system prompt is open: the keys are MurrayOS's, not the app's
   const f = keyboardSurface(list, active, shellHasKeyboard(), surfaceOf);
   if (f !== lastFocus) { lastFocus = f; lord.wayland.focus(f, !!f && isTerminalEmulator(focusedOn(list, active))); }
   // the window in front no longer wants attention, however it got there (the one above it closed)
@@ -433,9 +433,9 @@ overviewShowing.subscribe(sync);
 if (typeof onShellKeyboard === 'function') onShellKeyboard(() => sync());
 
 // X11 apps on HiDPI displays (Settings → Displays, docs/WAYLAND.md "X11 apps on HiDPI displays"): 'self', the
-// default, gives them X pixels that are device pixels and Xft.dpi to draw larger (sharp); 'lordos' enlarges
+// default, gives them X pixels that are device pixels and Xft.dpi to draw larger (sharp); 'murrayos' enlarges
 // them (the right size, blurry). lord-server applies it the next time Xwayland starts.
-export const x11SelfScale = (s = settings.get()) => s.x11Scaling !== 'lordos';
+export const x11SelfScale = (s = settings.get()) => s.x11Scaling !== 'murrayos';
 let x11Sent = null;
 function applyX11Scaling() {
   const on = x11SelfScale();
@@ -445,7 +445,7 @@ function applyX11Scaling() {
 }
 applyX11Scaling();
 settings.subscribe(applyX11Scaling);
-export const setX11Scaling = (mode) => settings.set((s) => ({ ...s, x11Scaling: mode === 'lordos' ? 'lordos' : 'self' }));
+export const setX11Scaling = (mode) => settings.set((s) => ({ ...s, x11Scaling: mode === 'murrayos' ? 'murrayos' : 'self' }));
 
 export const wayland = {
   info: () => (typeof lord.wayland !== 'undefined' ? lord.wayland.info() : { socket: '', windows: 0 }),

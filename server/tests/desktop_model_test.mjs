@@ -34,7 +34,7 @@ eq('a window without a desktop is on the first', ids(visibleOn([{ id: 'old' }], 
 eq('pip is sticky', [onDesktop(list[5], 1), onDesktop(list[5], 2), onDesktop(list[5], 3)], [true, true, true]);
 eq('hidden', [windowHidden(list[0], 2), windowHidden(list[0], 1), windowHidden(list[3], 1), windowHidden(null, 1)], [true, false, true, true]);
 
-// a LordOS app stays mounted when it is minimized or on a hidden desktop, a Linux window doesn't
+// a MurrayOS app stays mounted when it is minimized or on a hidden desktop, a Linux window doesn't
 eq('mounted on 1', ids(mountedOn(list, 1)), ['a', 'b', 'm']);
 eq('mounted on 2', ids(mountedOn(list, 2)), ['a', 'linux#5', 'b', 'm']);
 const iconic = [L(5, 1, { minimized: true }), L(6, 2, { minimized: true }), L(7, 1)];
@@ -55,7 +55,7 @@ eq('pip alone is not in front', focusedOn([win('p', 1, { pip: {} })], 1), null);
   eq('keyboard: active desktop 2', keyboardSurface(top, 2, false, surf), 7);
   eq('keyboard: empty desktop has nobody', keyboardSurface(top, 3, false, surf), 0);
   eq('keyboard: shell surface open', keyboardSurface(top, 1, true, surf), 0);
-  eq('keyboard: a LordOS app in front of a Linux one', keyboardSurface([L(8, 1), win('files', 1)], 1, false, surf), 0);
+  eq('keyboard: a MurrayOS app in front of a Linux one', keyboardSurface([L(8, 1), win('files', 1)], 1, false, surf), 0);
   eq('keyboard: pip above does not take it', keyboardSurface([L(8, 1), win('p', 2, { pip: {} })], 1, false, surf), 8);
   // every order of windows on 3 desktops: the surface chosen is always on the active desktop or 0
   const pool = [L(1, 1), L(2, 2), L(3, 3), win('x', 2), L(4, 1, { minimized: true }), L(6, 2, { minimized: true })];
@@ -230,7 +230,7 @@ eq('index clamped', [moveDesktopTo([1, 2, 3], 1, 99), moveDesktopTo([1, 2, 3], 3
   eq('nothing sends transform to setStyle', ['sdk', 'themes', 'apps', 'runtime'].flatMap((d) => sent(path.join(root, d))).map((p) => path.relative(root, p)), []);
 }
 
-// a minimized Linux window has a placeholder behind its body in the overview, and only there; a LordOS app's body would show it through
+// a minimized Linux window has a placeholder behind its body in the overview, and only there; a MurrayOS app's body would show it through
 const lin = { minimized: true, args: { surface: 5 } };
 eq('placeholder: minimized Linux window, in the overview', [overviewPlaceholder(lin, true), overviewPlaceholder(lin, false), overviewPlaceholder({ args: { surface: 5 } }, true), overviewPlaceholder({ minimized: true }, true)], [true, false, false, false]);
 
@@ -269,10 +269,10 @@ eq('notice: not a window with an app id, a title, a parent, a dialog or X11', [
   const opaque = (w) => !!w.args?.web || (!w.args?.surface && !w.transparent);
   const ids = (list, ov = false) => [...M.coveredIds(list, 1, ov, frame, opaque)].sort();
   const wa = S('linux#1', 100, 100, 600, 400);
-  eq('covered: under a larger LordOS window', ids([wa, N('files#1', 50, 50, 800, 600)]), ['linux#1']);
+  eq('covered: under a larger MurrayOS window', ids([wa, N('files#1', 50, 50, 800, 600)]), ['linux#1']);
   eq('covered: not when it sticks out', ids([wa, N('files#1', 150, 50, 800, 600)]), []);
   eq('covered: not by a window below it', ids([N('files#1', 50, 50, 800, 600), wa]), []);
-  eq('covered: not by a transparent LordOS app', ids([wa, N('term#1', 0, 0, 1280, 800, { transparent: true })]), []);
+  eq('covered: not by a transparent MurrayOS app', ids([wa, N('term#1', 0, 0, 1280, 800, { transparent: true })]), []);
   eq('covered: not by another Linux window (it may be translucent)', ids([wa, S('linux#22', 0, 0, 1280, 800)]), []);
   eq('covered: by a web app window', ids([wa, S('linux#33', 0, 0, 1280, 800, { args: { surface: 3, web: true } })]), ['linux#1']);
   eq('covered: by a maximized window', ids([wa, N('files#1', 0, 0, 10, 10, { maximized: true })]), ['linux#1']);
@@ -280,7 +280,7 @@ eq('notice: not a window with an app id, a title, a parent, a dialog or X11', [
   eq('covered: not by a minimized window', ids([wa, N('files#1', 0, 0, 1280, 800, { minimized: true })]), []);
   eq('covered: not by one on another desktop', ids([wa, N('files#1', 0, 0, 1280, 800, { desktop: 2 })]), []);
   eq('covered: never in the overview', ids([wa, N('files#1', 0, 0, 1280, 800)], true), []);
-  eq('covered: LordOS windows are never listed', ids([N('notes#1', 100, 100, 10, 10), N('files#1', 0, 0, 1280, 800)]), []);
+  eq('covered: MurrayOS windows are never listed', ids([N('notes#1', 100, 100, 10, 10), N('files#1', 0, 0, 1280, 800)]), []);
 }
 
 // the Overview's Up and Down keys: the nearest window above or below, the horizontal distance counting most
@@ -294,7 +294,7 @@ eq('notice: not a window with an app id, a title, a parent, a dialog or X11', [
   eq('grid: an unknown window stays', M.gridNeighbor(P, ids, 'x', 'down'), 'x');
 }
 
-// the keyboard of a LordOS window (wm.hasKeyboard): only the front window, never a full-screen window under another
+// the keyboard of a MurrayOS window (wm.hasKeyboard): only the front window, never a full-screen window under another
 // window brought forward, never while a shell surface (search, a system prompt) has it
 {
   const kw = M.keyboardWindow;

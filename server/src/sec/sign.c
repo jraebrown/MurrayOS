@@ -24,7 +24,7 @@
 static void seterr(char *e, size_t n, const char *m) { if (e && n) snprintf(e, n, "%s", m); }
 
 const char *sig_trust_name(LpkTrust t) {
-    return t == LPK_OFFICIAL ? "lordos" : t == LPK_VERIFIED ? "verified" : t == LPK_SIGNED ? "signed" : "unsigned";
+    return t == LPK_OFFICIAL ? "murrayos" : t == LPK_VERIFIED ? "verified" : t == LPK_SIGNED ? "signed" : "unsigned";
 }
 
 static int is_hex(const char *s, size_t n) {
@@ -40,7 +40,7 @@ void sig_test_official(const char *keyhex) { snprintf(test_official, sizeof test
 #endif
 
 int sig_official(const char *keyhex) {
-    for (int i = 0; lordos_official_keys[i]; i++) if (!strcmp(lordos_official_keys[i], keyhex)) return 1;
+    for (int i = 0; murrayos_official_keys[i]; i++) if (!strcmp(murrayos_official_keys[i], keyhex)) return 1;
 #ifdef LORD_SIGN_TEST
     if (test_official[0] && !strcmp(test_official, keyhex)) return 1;
 #endif
@@ -150,7 +150,7 @@ static int verify_signed(const void *cd, size_t cn, const void *sd, size_t sn, c
     }
     if (!r) {
         if (!sd) out->trust = LPK_UNSIGNED;
-        else if (sig_official(out->key)) { out->trust = LPK_OFFICIAL; snprintf(out->signer, sizeof out->signer, "LordOS"); }
+        else if (sig_official(out->key)) { out->trust = LPK_OFFICIAL; snprintf(out->signer, sizeof out->signer, "MurrayOS"); }
         else {
             const char *a = catalog_author(out->key);
             out->trust = a ? LPK_VERIFIED : LPK_SIGNED;
@@ -408,8 +408,8 @@ static int load_one(const char *json_path, Catalog *out, struct stat *st) {
 const Catalog *catalog_current(void) {
     char user[PATH_MAX];
     const char *home = getenv("HOME");
-    snprintf(user, sizeof user, "%s/.local/share/lordos/catalog/catalog.json", home ? home : "/nonexistent");
-    const char *paths[2] = { "/usr/share/lordos/catalog.json", user };
+    snprintf(user, sizeof user, "%s/.local/share/murrayos/catalog/catalog.json", home ? home : "/nonexistent");
+    const char *paths[2] = { "/usr/share/murrayos/catalog.json", user };
     struct stat st[2];
     int changed = 0;
     for (int i = 0; i < 2; i++) {

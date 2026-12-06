@@ -20,7 +20,7 @@ if [ -n "$LAUNCHPLACE_DIR" ]; then
     [ -d "$LAUNCHPLACE_DIR" ] && [ -O "$LAUNCHPLACE_DIR" ] && [ ! -L "$LAUNCHPLACE_DIR" ] || { echo "FAIL: $LAUNCHPLACE_DIR must be an existing folder of this user, not a link"; exit 1; }
     BASE=$LAUNCHPLACE_DIR
 else
-    BASE=$(mktemp -d "${TMPDIR:-/tmp}/lordos-ws-bar.XXXXXX") || exit 1
+    BASE=$(mktemp -d "${TMPDIR:-/tmp}/murrayos-ws-bar.XXXXXX") || exit 1
 fi
 chmod 700 "$BASE"
 D=$(mktemp -d "$BASE/run.XXXXXX") || exit 1
@@ -32,8 +32,8 @@ stop() { [ -n "$P" ] && { kill $P 2>/dev/null; sleep 0.3; kill -9 $P 2>/dev/null
 trap stop EXIT
 node tests/launchplace_scene.mjs "$D/theme" >"$D/scene.log" 2>&1 || { echo "skipped: the scene needs node with esbuild (npm install)"; cat "$D/scene.log"; exit 77; }
 cp build/launchplace-client "$D/launchplace-client"
-mkdir -p "$D/home/.config/lordos" "$D/home/.local/share/applications"
-printf '{"schema": 9, "desktopChosen": true, "language": "%s", "welcomeShown": true, "theme": "workspaces"}\n' "$LANG_UI" >"$D/home/.config/lordos/settings.json"
+mkdir -p "$D/home/.config/murrayos" "$D/home/.local/share/applications"
+printf '{"schema": 9, "desktopChosen": true, "language": "%s", "welcomeShown": true, "theme": "workspaces"}\n' "$LANG_UI" >"$D/home/.config/murrayos/settings.json"
 cat >"$D/home/.local/share/applications/fakechrome.desktop" <<DESK
 [Desktop Entry]
 Type=Application
@@ -43,24 +43,24 @@ StartupWMClass=fakechrome
 Icon=web-browser
 Categories=Network;WebBrowser;
 DESK
-env -u WAYLAND_DISPLAY -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+env -u WAYLAND_DISPLAY -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LORD_HEADLESS_DRAW=1 LANG=en_US.UTF-8 \
     ./build/lord-server-test --headless 1600x900 --theme "$D/theme/theme.bundle.js" --timeout 120 --user "$(id -un)" --test-hooks >"$D/server.log" 2>&1 &
 P=$!
-logs() { cat "$D/home/.cache/lordos/shell.log" "$D/server.log" 2>/dev/null; }
+logs() { cat "$D/home/.cache/murrayos/shell.log" "$D/server.log" 2>/dev/null; }
 python3 - "$D" "$SHOTS" <<'PY'
 import os, socket, sys, time, re, subprocess
 d, shots = sys.argv[1], sys.argv[2]
 def logs():
     out = ''
-    for f in (os.path.join(d, 'home/.cache/lordos/shell.log'), os.path.join(d, 'server.log')):
+    for f in (os.path.join(d, 'home/.cache/murrayos/shell.log'), os.path.join(d, 'server.log')):
         try: out += open(f, errors='replace').read()
         except OSError: pass
     return out
 sock = None
 for _ in range(200):
     try:
-        sock = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET); sock.connect(os.path.join(d, 'lordos-test-hooks.sock')); break
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET); sock.connect(os.path.join(d, 'murrayos-test-hooks.sock')); break
     except OSError:
         sock = None; time.sleep(0.2)
 if not sock: print('FAIL: no test hooks socket'); print(logs()[-2000:]); sys.exit(1)
@@ -72,7 +72,7 @@ while time.time() - t0 < 90:
         if name in taken: continue
         time.sleep(0.6)
         sock.send(b'frame output'); r = sock.recv(64).decode()
-        src = os.path.join(d, 'lordos-test-frame-output.ppm')
+        src = os.path.join(d, 'murrayos-test-frame-output.ppm')
         if r == 'ok' and os.path.exists(src):
             from PIL import Image
             Image.open(src).save(os.path.join(shots, name + '.png'))
@@ -87,7 +87,7 @@ while time.time() - t0 < 90:
         time.sleep(1.2)
         sock.send(b'frame output'); r = sock.recv(64).decode()
         from PIL import Image
-        Image.open(os.path.join(d, 'lordos-test-frame-output.ppm')).save(os.path.join(shots, 'menu.png'))
+        Image.open(os.path.join(d, 'murrayos-test-frame-output.ppm')).save(os.path.join(shots, 'menu.png'))
         print(f'shot menu: {r}')
         taken.add('menu')
     if 'SCENE done' in L: break

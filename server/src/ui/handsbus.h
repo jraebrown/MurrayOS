@@ -1,5 +1,5 @@
-/* handsbus.h — org.lordos.Hands1 on the session bus (docs/HANDS.md "The bus"), served by lord-server on portal.c's
- * connection for /usr/bin/lordos-mcp. Approved by the maintainer on 2026-11-26 (AGENTS.md).
+/* handsbus.h — org.murrayos.Hands1 on the session bus (docs/HANDS.md "The bus"), served by lord-server on portal.c's
+ * connection for /usr/bin/murrayos-mcp. Approved by the maintainer on 2026-11-26 (AGENTS.md).
  *
  *   Hello(s client) → (s state)                       "granted" | "asking" (the system layer's prompt is up)
  *   Status() → (s json)                               the displays, the allowlist and this client's state
@@ -17,7 +17,7 @@
  *   AppLog(s app, s pattern, u max) → (s)
  *
  * Only for the user lord-server runs as: the bus says each caller's uid (GetConnectionUnixUser) before its first call is
- * served (GetConnectionCredentials: UnixUserID), and another uid gets AccessDenied (as org.lordos.Writing1, writebus.c).
+ * served (GetConnectionCredentials: UnixUserID), and another uid gets AccessDenied (as org.murrayos.Writing1, writebus.c).
  * The same answer's ProcessFD, a pidfd of the process that opened the connection, is kept only so the grant ends when
  * that process exits (each call checks it); the program path read through it is shown in the prompt as reported, never
  * as an identity: same-user programs are one trust boundary (docs/HANDS.md "Threat model"). A grant is the

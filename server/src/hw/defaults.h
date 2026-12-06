@@ -1,7 +1,7 @@
 /* defaults.h — default applications on disk (Settings → Default Apps): the user's
  * ~/.config/mimeapps.list and the system ones, shared-mime-info's globs2, and the preferred
- * terminal in ~/.config/xdg-terminals.list (the xdg-terminal-exec convention). LordOS's own apps
- * are written as "lordos-<app>.desktop" (no such file exists; other desktops skip them). */
+ * terminal in ~/.config/xdg-terminals.list (the xdg-terminal-exec convention). MurrayOS's own apps
+ * are written as "murrayos-<app>.desktop" (no such file exists; other desktops skip them). */
 #ifndef LORD_HW_DEFAULTS_H
 #define LORD_HW_DEFAULTS_H
 
@@ -32,7 +32,7 @@ int  defaults_guess(const char *path, char *mime, size_t n);
 /* Tests only: a folder read in place of "/" for the system files (fake XDG trees). */
 void defaults_set_root(const char *root);
 const char *defaults_root(void);
-/* Preferred terminal ("foot.desktop", "lordos-terminal.desktop"). */
+/* Preferred terminal ("foot.desktop", "murrayos-terminal.desktop"). */
 int  defaults_terminal(char *id, size_t n);
 int  defaults_set_terminal(const char *id);
 

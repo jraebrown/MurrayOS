@@ -11,7 +11,7 @@
  * It applies the helpers' sandbox (no files, no network, no exec, the syscall allowlist, a memory cap) before it reads
  * a byte, and opens nothing. On fd 1: "progress <archive bytes read> <archive size>\n" lines, at most four a second,
  * then exactly one of "ok <gateway real size> <workstation real size> <data bytes>\n" (exit 0) or
- * "error <code>\n" (exit 1; vmu_code_name's words). Links libc and LordOS's own pkg/xz.c (no liblzma, no libarchive). */
+ * "error <code>\n" (exit 1; vmu_code_name's words). Links libc and MurrayOS's own pkg/xz.c (no liblzma, no libarchive). */
 #include "vmunpack.h"
 #include "../pkg/xz.h"
 
@@ -396,7 +396,7 @@ int main(int argc, char **argv) {
     setrlimit(RLIMIT_CORE, &nocore);
     if (argc != 1) return 2;
     SandboxHelperCfg cfg = {
-        .name = "lordos-vmunpack",
+        .name = "murrayos-vmunpack",
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

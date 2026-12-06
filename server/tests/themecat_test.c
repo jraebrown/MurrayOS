@@ -124,13 +124,13 @@ static void test_signature(const char *cat) {
     memset(big, 'A', sizeof big);
     CHECK(tc_sig_verify((const uint8_t *)cat, n, big, sizeof big, pub), "an oversized signature refused");
     /* a SHA256SUMS signed with the same key is not a catalog: the signature passes, the kind doesn't */
-    const char *sums = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  lordos.iso\n";
+    const char *sums = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  murrayos.iso\n";
     sign(sums, seed, sig);
     CHECK(!tc_sig_verify((const uint8_t *)sums, strlen(sums), sig, strlen(sig), pub) && !parses(sums), "a signed SHA256SUMS isn't a catalog");
 }
 
-/* forward compatibility (0.8.9.6.3): a field (or a language) this LordOS doesn't know, in any object of the catalog, is
- * ignored, so a catalog with a newer additive field (as `gallery` was) still verifies on an older LordOS; it is never
+/* forward compatibility (0.8.9.6.3): a field (or a language) this MurrayOS doesn't know, in any object of the catalog, is
+ * ignored, so a catalog with a newer additive field (as `gallery` was) still verifies on an older MurrayOS; it is never
  * handed to JavaScript; the known fields stay checked as strictly; "format" is the hard break */
 static void test_forward(const char *cat) {
     static const struct { const char *from, *to, *what, *marker; } cases[] = {
@@ -139,13 +139,13 @@ static void test_forward(const char *cat) {
         { "\"id\": \"default\",", "\"id\": \"default\", \"install\": \"FWDX hook\",", "an unknown style field", "FWDX" },
         { "\"id\": \"default\",", "\"id\": \"default\", \"badge\": { \"url\": \"https://FWDX.example/b.png\", \"n\": [1, 2] },", "an unknown style field holding an object", "FWDX" },
         { "\"id\": \"familiar\",", "\"id\": \"familiar\", \"icon\": \"FWDX\",", "an unknown category field", "FWDX" },
-        { "\"en\": \"Familiar\",", "\"en\": \"Familiar\", \"xx\": \"FWDX\",", "a language this LordOS doesn't know", "FWDX" },
+        { "\"en\": \"Familiar\",", "\"en\": \"Familiar\", \"xx\": \"FWDX\",", "a language this MurrayOS doesn't know", "FWDX" },
         { "\"Snap windows to the edges of the screen\"\n        ],", "\"Snap windows to the edges of the screen\"\n        ], \"xx\": [ \"FWDX\" ],",
-          "points in a language this LordOS doesn't know (any count)", "FWDX" },
+          "points in a language this MurrayOS doesn't know (any count)", "FWDX" },
         { "\"size\": 1106278,", "\"size\": 1106278, \"width\": \"FWDX\",", "an unknown field in a screenshot", "FWDX" },
         { "\"dark\": {\n          \"url\": \"https://raw.githubusercontent.com/lordbasex/LordOS-themes-official/26fe",
           "\"dusk\": { \"url\": \"https://FWDX.example/\" }, \"dark\": {\n          \"url\": \"https://raw.githubusercontent.com/lordbasex/LordOS-themes-official/26fe",
-          "a screenshot mode this LordOS doesn't know", "FWDX" },
+          "a screenshot mode this MurrayOS doesn't know", "FWDX" },
         { "\"size\": 86037,", "\"size\": 86037, \"mirror\": \"https://FWDX.example/z.zip\",", "an unknown field in a zip", "FWDX" },
     };
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
@@ -223,7 +223,7 @@ static void test_format(const char *cat) {
     CHECK(flow && flow->official && !flow->zip.have && flow->shot[0].have && !flow->shot[1].have, "flow: official, a dark shot");
     CHECK(c.expires > c.updated && c.updated == tc_time("2026-11-28T16:41:59Z"), "the times");
 
-    refused(cat, "\"kind\": \"lordos-themes-catalog\"", "\"kind\": \"lordos-system-code\"", "another kind");
+    refused(cat, "\"kind\": \"murrayos-themes-catalog\"", "\"kind\": \"murrayos-system-code\"", "another kind");
     refused(cat, "\"format\": 1", "\"format\": 2", "another format");
     refused(cat, "\"sequence\": 1", "\"sequence\": 0", "sequence 0");
     refused(cat, "\"sequence\": 1", "\"sequence\": 1.5", "a fractional sequence");
@@ -242,13 +242,13 @@ static void test_format(const char *cat) {
     refused(cat, "\"name\": \"Flow\"", "\"name\": \"\"", "an empty name");
     refused(cat, "\"name\": \"Flow\"", "\"name\": \"FlowFlowFlowFlowFlowFlowFlowFlowFlowFlowFlowFlowFlowFlowFlowFlowFlowFlowFlowFlowX\"", "a name over 80");
     refused(cat, "\"license\": \"MIT\"", "\"license\": \"MIT; rm -rf\"", "a license that isn't SPDX");
-    refused(cat, "\"minLordOS\": \"0.8.9.6.2\"", "\"minLordOS\": \"latest\"", "a bad minLordOS");
+    refused(cat, "\"minMurrayOS\": \"0.8.9.6.2\"", "\"minMurrayOS\": \"latest\"", "a bad minMurrayOS");
     refused(cat, "\"version\": \"0.8.9.6.2\"", "\"version\": \"0.8 beta\"", "a bad version");
     refused(cat, "\"familiar\"\n      ],\n      \"description\"", "\"hentai\"\n      ],\n      \"description\"", "an unknown category");
     refused(cat, "\"wallpaper\": \"lumo-celestial\"", "\"wallpaper\": \"../../etc\"", "a bad wallpaper id");
     refused(cat, "\"menubar\",", "\"menubar\", \"menubar\",", "a sketch part twice");
     refused(cat, "\"menubar\",", "\"rootkit\",", "an unknown sketch part");
-    refused(cat, "\"en\": \"Familiar\",", "\"xx\": \"Familiar\",", "a category without en (its text under a language this LordOS doesn't know)");
+    refused(cat, "\"en\": \"Familiar\",", "\"xx\": \"Familiar\",", "a category without en (its text under a language this MurrayOS doesn't know)");
     refused(cat, "\"es\": \"Conocidos\",", "", "a category without es");
     refused(cat, "\"Snap windows to the edges of the screen\"", "\"Snap windows to the edges of the screen\", \"One more\"", "points not the same count");
     /* addresses */
@@ -297,7 +297,7 @@ static void test_format(const char *cat) {
             { "{ \"dark\": [ " G_PIC("light-1.png") " ] }", 0, "a light picture in the dark list" },
             { "{ \"dark\": [ " G_PIC("dark.png") " ] }", 0, "the cover in the gallery" },
             { "{ \"dark\": [ " G_PIC("dark-1.gif") " ] }", 0, "a gallery picture that isn't png or jpg" },
-            { "{ \"dusk\": [ " G_PIC("dusk-1.png") " ] }", 1, "a mode this LordOS doesn't know (ignored)" },
+            { "{ \"dusk\": [ " G_PIC("dusk-1.png") " ] }", 1, "a mode this MurrayOS doesn't know (ignored)" },
             { "{ \"dark\": " G_PIC("dark-1.png") " }", 0, "a picture instead of a list" },
             { "[]", 0, "a gallery that isn't an object" },
             { "{ \"dark\": [ { \"url\": \"https://raw.githubusercontent.com/lordbasex/LordOS-themes-official/main/flow/screenshots/dark-1.png\", \"size\": 1, \"sha256\": \"0b8f2efd00000000000000000000000000000000000000000000000000000000\" } ] }", 0, "a gallery picture not pinned" },
@@ -397,7 +397,7 @@ static void test_accept_clean(const char *cat) {
     if (clean) json_free(&d);
     free(clean);
     clean = tc_clean_json(cat, strlen(cat), &c, tc_time("2027-03-01T00:00:00Z"), "0.8.9.6.1");
-    CHECK(clean && strstr(clean, "\"expired\":true") && strstr(clean, "\"compatible\":false"), "past its date: expired; an older LordOS: not compatible");
+    CHECK(clean && strstr(clean, "\"expired\":true") && strstr(clean, "\"compatible\":false"), "past its date: expired; an older MurrayOS: not compatible");
     free(clean);
     /* state */
     TcState s = { .sequence = 7, .checked = 1764000000 };
@@ -418,7 +418,7 @@ static void test_addresses(void) {
     CHECK(!tf_asset_ok("github.com", "/lordbasex/LordOS-themes-community/releases/download/../x/celeste-1.0.0.zip"), "a .. in the tag");
     CHECK(!tf_asset_ok("github.com", "/lordbasex/LordOS-themes-community/releases/download/a/b/c.zip"), "an extra level");
     CHECK(!tf_asset_ok("github.com", "/lordbasex/LordOS-themes-community/releases/download/a/b.zip?x=1"), "a query");
-    CHECK(!tf_asset_ok("github.com", "/evil/LordOS-themes-community/releases/download/a/b.zip"), "another owner");
+    CHECK(!tf_asset_ok("github.com", "/evil/MurrayOS-themes-community/releases/download/a/b.zip"), "another owner");
     CHECK(tf_asset_ok("raw.githubusercontent.com", "/lordbasex/LordOS-themes-official/26fe231484241a5f2d178b3c2dabec673f7a49ce/flow/screenshots/dark.png"), "a screenshot");
     CHECK(!tf_asset_ok("raw.githubusercontent.com", "/lordbasex/LordOS-themes-official/main/flow/screenshots/dark.png"), "a screenshot by branch");
     CHECK(!tf_asset_ok("raw.githubusercontent.com", "/lordbasex/LordOS-themes-official/26fe231484241a5f2d178b3c2dabec673f7a49ce/flow/theme.js"), "another file");
@@ -759,7 +759,7 @@ static void test_service(const char *cat) {
     CHECK(!tcs_zip_start("../x", err, sizeof err) && !strcmp(err, "unknown"), "a path as id");
     tcs_reset();
     tcs_init("/nonexistent", home, pub, "0.8.9.6.1");
-    CHECK(!tcs_zip_start("celeste", err, sizeof err) && !strcmp(err, "newer"), "a style that needs a newer LordOS (%s)", err);
+    CHECK(!tcs_zip_start("celeste", err, sizeof err) && !strcmp(err, "newer"), "a style that needs a newer MurrayOS (%s)", err);
     /* a catalog that revokes an older celeste: that archive is revoked, the listed one isn't */
     tcs_reset();
     char *v3 = repl(v2, "\"sequence\": 2", "\"sequence\": 3, \"revoked\": [ { \"id\": \"meridian\", \"sha256\": \"1111111111111111111111111111111111111111111111111111111111111111\", \"reason\": \"security\" } ]"), sig3[100];
@@ -780,12 +780,12 @@ static void test_service(const char *cat) {
 }
 
 /* the real catalog the site publishes (web/content/themes/catalog.json and .sig, signed by the maintainer): it verifies
- * with the LordOS release key (tools/release/lordos-release.pub.pem, the key compiled into lord-server) and passes
+ * with the MurrayOS release key (tools/release/murrayos-release.pub.pem, the key compiled into lord-server) and passes
  * every check */
 static void test_real(void) {
     size_t n = 0, sn = 0, pn = 0;
     char *cat = slurp("../web/content/themes/catalog.json", &n), *sig = slurp("../web/content/themes/catalog.json.sig", &sn);
-    char *pem = slurp("../tools/release/lordos-release.pub.pem", &pn);
+    char *pem = slurp("../tools/release/murrayos-release.pub.pem", &pn);
     if (!cat || !sig || !pem) { printf("the published catalog: skipped (not signed yet)\n"); free(cat); free(sig); free(pem); return; }
     /* the PEM's base64 line: an Ed25519 SubjectPublicKeyInfo of 44 bytes, the key its last 32 */
     char *b = strstr(pem, "\n");

@@ -1,9 +1,9 @@
 // download.js — Machines settings → Systems downloads a catalog system ahead of time with the same machinery as the New
 // Machine assistant (assistant.jsx): the admin helper reads the maker's signed SHA-256 list (vm-image-list), the app
-// names the newest image in it, and vm-image-get downloads it into /var/lib/lordos/machines/images/<sha256>.iso, kept
+// names the newest image in it, and vm-image-get downloads it into /var/lib/murrayos/machines/images/<sha256>.iso, kept
 // only with that hash (docs/VIRTUALIZATION.md 3.9, 4.1). A Windows card downloads the pinned evaluation in the person's
 // language. Nothing here takes an address: the catalog has them, root checks them.
-import { admin, fs, t as tr } from '@lordos/sdk';
+import { admin, fs, t as tr } from '@murrayos/sdk';
 import CATALOG from '../../assets/machines/systems.json';
 import { entryOf, listingNames, newest, pickImage, pinnedImage, progressOf, unattendedOf, downloadedImages, IMAGES_DIR } from './catalog.js';
 import { windowsEntry, evalFor } from './windows.js';

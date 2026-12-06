@@ -1,10 +1,10 @@
-/* wl.c — LordOS's own Wayland compositor: Linux apps (GTK, Qt, foot…) open as LordOS
+/* wl.c — MurrayOS's own Wayland compositor: Linux apps (GTK, Qt, foot…) open as MurrayOS
  * windows. It only uses libwayland-server (it serializes the protocol; the dependency policy
  * allows it since M1) and the code wayland-scanner generates for xdg-shell and xdg-decoration.
  *
  * Globals: wl_compositor 6, wl_subcompositor, wl_shm (from libwayland), wl_output 4, wl_seat 7
  * (pointer and keyboard with the XKB keymap from keyboard.c), wl_data_device_manager 3 (clipboard
- * shared with LordOS's, and drag and drop), xdg_wm_base 6, zxdg_decoration_manager_v1, and for dialogs over their window
+ * shared with MurrayOS's, and drag and drop), xdg_wm_base 6, zxdg_decoration_manager_v1, and for dialogs over their window
  * zxdg_exporter_v2/zxdg_importer_v2 (xdg-foreign) and xdg_wm_dialog_v1.
  *
  * Each surface copies its shared-memory buffer on commit (and releases it right away):
@@ -17,7 +17,7 @@
  * its X windows are surfaces of one more client, with the toplevel or popup role given here
  * (wlx_attach), and drag and drop with them is bridged to XDND by the window manager (xwm.c).
  *
- * xdg_activation_v1: a window asks to come forward with a token; only one LordOS issued when it
+ * xdg_activation_v1: a window asks to come forward with a token; only one MurrayOS issued when it
  * launched the app, or one the app in front asked for, raises it; any other marks it as wanting
  * attention (xdgact.c holds the tokens).
  *
@@ -284,7 +284,7 @@ static char socket_name[64];
 static struct wl_list pointers, keyboards, data_devices, outputs;
 
 static Surf *pointer_focus, *key_focus;
-static int prev_focus_id;               /* the window that had the keyboard before key_focus (0: LordOS had it) */
+static int prev_focus_id;               /* the window that had the keyboard before key_focus (0: MurrayOS had it) */
 static void key_focus_gone(Surf *s);
 static int buttons_held;
 static float last_x, last_y, press_x, press_y;     /* where it was pressed: base for move/resize */
@@ -350,8 +350,8 @@ static int fs_hides(Surf *s) {
 }
 /* The fullscreen window takes the keys instead of s (a window, or NULL for none): fsfocus.h. The keys follow the
  * window chosen, not the pointer: one chosen on another display keeps them when the pointer comes back (issue #175). */
-/* "No window" (a LordOS window or the desktop) was chosen with the pointer on the fullscreen window's display (1), on
- * another (0), or not since this fullscreen began (-1: the pointer now). Kept from that moment: a LordOS window chosen on
+/* "No window" (a MurrayOS window or the desktop) was chosen with the pointer on the fullscreen window's display (1), on
+ * another (0), or not since this fullscreen began (-1: the pointer now). Kept from that moment: a MurrayOS window chosen on
  * another display kept the keys only while the pointer stayed off the fullscreen display, so the person's pointer
  * resting there (or taken back there after an agent's click) gave the next key to the fullscreen window (BUG-30 of the
  * ws170 QA). */
@@ -361,7 +361,7 @@ static int fs_takes_keys(Surf *s) {
     return fsf_take(s == fs_surf, !s, s && fs_hides(s), fsf_none_ptr(s ? -1 : none_on_fs, ptr_on_fs()));
 }
 
-/* cursor of the app with the pointer: 0 LordOS arrow, 1 app image, 2 hidden */
+/* cursor of the app with the pointer: 0 MurrayOS arrow, 1 app image, 2 hidden */
 static Surf *cursor_surf;
 static int cursor_mode;
 static unsigned cursor_gen;
@@ -419,7 +419,7 @@ static void emit(Surf *s, const char *type, const char *fmt, ...) {
     va_end(ap);
 }
 
-/* An event that belongs to no window (id 0: LordOS's own, such as files an app dropped on it). */
+/* An event that belongs to no window (id 0: MurrayOS's own, such as files an app dropped on it). */
 static void emit_id(int id, const char *type, const char *json) {
     if (nev == 64) return;
     Ev *e = &evq[nev++];
@@ -2329,7 +2329,7 @@ static void bind_subcompositor(struct wl_client *c, void *data, uint32_t ver, ui
  * Each display is a slot with its own global. Resources keep the slot index + 1 as user data (0
  * once the display is gone). Geometry and xdg-output carry the position in the global logical
  * space; mode is the physical one; scale is the integer one for legacy clients (they render at it
- * and LordOS downscales), and fractional-scale-v1 tells the others the exact one. */
+ * and MurrayOS downscales), and fractional-scale-v1 tells the others the exact one. */
 typedef struct {
     WlOutput o;
     struct wl_global *global;
@@ -2354,7 +2354,7 @@ static void send_output(struct wl_resource *r, const WlOutput *o) {
     int ver = wl_resource_get_version(r);
     /* Xwayland sees the displays in X pixels, one per device pixel on the densest one: scale 1 */
     int xs = xw_scaled(wl_resource_get_client(r));
-    wl_output_send_geometry(r, xs ? xws_to_x(o->x, xw_pct) : o->x, xs ? xws_to_x(o->y, xw_pct) : o->y, o->mm_w, o->mm_h, WL_OUTPUT_SUBPIXEL_UNKNOWN, "LordOS", o->desc[0] ? o->desc : "lord-server",
+    wl_output_send_geometry(r, xs ? xws_to_x(o->x, xw_pct) : o->x, xs ? xws_to_x(o->y, xw_pct) : o->y, o->mm_w, o->mm_h, WL_OUTPUT_SUBPIXEL_UNKNOWN, "MurrayOS", o->desc[0] ? o->desc : "lord-server",
                             WL_OUTPUT_TRANSFORM_NORMAL);
     wl_output_send_mode(r, WL_OUTPUT_MODE_CURRENT | WL_OUTPUT_MODE_PREFERRED, o->pw, o->ph, o->refresh > 0 ? o->refresh : 60000);
     if (ver >= 2) wl_output_send_scale(r, xs ? 1 : int_scale(o->scale));
@@ -2422,7 +2422,7 @@ static void frac_gone(struct wl_resource *r) {
     if (s) s->frac = NULL;
 }
 static int pointer_scale = 100;         /* the display under the pointer: where a new window opens */
-/* What a client is asked to draw at: a display below 100 % (75, 80: GitHub #158) asks for 100 % and LordOS draws the
+/* What a client is asked to draw at: a display below 100 % (75, 80: GitHub #158) asks for 100 % and MurrayOS draws the
  * buffer smaller, since several toolkits don't handle a scale below 1 (docs/DISPLAYS.md). */
 static int client_pct(int pct) { return pct < 100 ? 100 : pct; }
 static void fsm_destroy(struct wl_client *c, struct wl_resource *r) { (void)c; wl_resource_destroy(r); }
@@ -2665,7 +2665,7 @@ static void ptr_set_cursor(struct wl_client *c, struct wl_resource *r, uint32_t 
 }
 static void res_release(struct wl_client *c, struct wl_resource *r) { (void)c; wl_resource_destroy(r); }
 
-/* cursor-shape-v1: the app asks for a shape by name (Chromium, GTK 4, Qt 6) and LordOS draws its own
+/* cursor-shape-v1: the app asks for a shape by name (Chromium, GTK 4, Qt 6) and MurrayOS draws its own
  * (cursor.c); cursor_mode 3. Only valid if the pointer is over a surface of that app. */
 static unsigned cursor_shape;
 static void csd_set_shape(struct wl_client *c, struct wl_resource *r, uint32_t serial, uint32_t shape) {
@@ -2729,7 +2729,7 @@ static void bind_iim(struct wl_client *c, void *data, uint32_t ver, uint32_t id)
     wl_resource_set_implementation(r, &iim_impl, NULL, NULL);
 }
 
-/* ---- xdg-activation: a window comes forward only with a token LordOS or the app in front gave (xdgact.c) ---- */
+/* ---- xdg-activation: a window comes forward only with a token MurrayOS or the app in front gave (xdgact.c) ---- */
 typedef struct { uint32_t serial; int has_serial, committed, surf; char app_id[128]; } ActReq;
 static void tok_gone(struct wl_resource *r) { free(wl_resource_get_user_data(r)); }
 static void tok_destroy(struct wl_client *c, struct wl_resource *r) { (void)c; wl_resource_destroy(r); }
@@ -2762,7 +2762,7 @@ static const char *client_identity(struct wl_client *c);
 /* Was the launch with this id (xact_take_launch: a .desktop id from apps.c, a Flatpak id from its launcher) for the
  * asking client? A Flatpak app by the identity lord-server checked itself (its .flatpak-info or security context); any
  * other app by a window it already shows whose app_id names that entry (apps_window_names), the same match that puts
- * its windows under the app in the Dock. Never for Xwayland (it speaks for every X11 app), an isolated LordOS app, or a
+ * its windows under the app in the Dock. Never for Xwayland (it speaks for every X11 app), an isolated MurrayOS app, or a
  * client of another sandbox's security context. Only beside a launch the person made, never alone: any app could set
  * any app_id, but one that did could already take the front by opening a new window. */
 static int launch_was_for(const char *id, void *ctx) {
@@ -2778,7 +2778,7 @@ static int launch_was_for(const char *id, void *ctx) {
     return 0;
 }
 /* Granted when the asking app has the keyboard (and the surface it names, if any, is that window or one of its
- * menus), or the serial it names is a click or key LordOS sent it a moment ago, or the person just launched it and
+ * menus), or the serial it names is a click or key MurrayOS sent it a moment ago, or the person just launched it and
  * this copy took the launch over (launch_was_for); otherwise the token exists but only asks for attention. The grant
  * ends when the keyboard leaves that app (wl_set_focus) or after XACT_CLIENT_MS. */
 static void tok_commit(struct wl_client *c, struct wl_resource *r) {
@@ -2956,10 +2956,10 @@ void wl_keymap_changed(void) {
 }
 
 /* ---- clipboard (wl_data_device_manager) ----
- * An app's text selection is read in full (text/plain) and goes to the LordOS
+ * An app's text selection is read in full (text/plain) and goes to the MurrayOS
  * clipboard; if it is only an image (image/png), it is kept here, so it stays available when the app
- * closes and LordOS shows it in the history. While the owning app lives, the other apps
- * receive from it any format it offers (the request is forwarded to it). The LordOS
+ * closes and MurrayOS shows it in the history. While the owning app lives, the other apps
+ * receive from it any format it offers (the request is forwarded to it). The MurrayOS
  * selection (terminal, text fields, an image from the history) is offered to the focused app. */
 
 #define MAX_MIMES 32
@@ -2969,16 +2969,16 @@ typedef struct DOffer DOffer;
  * set_actions (drag and drop); offer: its drag offer that may still read it (the one under the pointer, or the
  * dropped one until it finishes) */
 typedef struct { struct wl_resource *res; char mimes[MAX_MIMES][256]; int nmimes; uint32_t actions; int actions_set, used; DOffer *offer; } Source;
-static Source *selection;           /* source of the app owning the selection, or NULL (LordOS) */
+static Source *selection;           /* source of the app owning the selection, or NULL (MurrayOS) */
 /* Bumped whenever the selection changes: an offer is only good for the selection it was made for,
  * and only while its client has the keyboard (an app can't keep an old offer to read later copies). */
 static unsigned clip_offer_gen = 1;
-/* bumped by every new selection (an app's, an X app's, LordOS's own), not when its source goes: a text read still
+/* bumped by every new selection (an app's, an X app's, MurrayOS's own), not when its source goes: a text read still
  * coming from an app that copied and quit is kept, one from a selection replaced since is dropped (reader_ready) */
 static unsigned clip_sel_gen = 1;
 /* nofiles: an isolated or sandboxed app's selection offered to lord-web, without its file lists (dndg_file_mime) */
 typedef struct { Source *src; unsigned gen; int nofiles; } OfferRef;
-static unsigned clip_seen;          /* LordOS clipboard generation already offered */
+static unsigned clip_seen;          /* MurrayOS clipboard generation already offered */
 static unsigned char *clip_png;     /* last copied image */
 static size_t clip_png_len;
 static unsigned clip_img_gen;
@@ -2999,7 +2999,7 @@ static unsigned clip_html_pend_offer, clip_text_offer;
  * (its text/uri-list or x-special/gnome-copied-files, read beside its text and checked by urilist.c), valid
  * like the HTML while the text is the one it came with. Offered again in both formats. A cut counts only
  * when Files made it: what another app cut is pasted as a copy. Pasting them in Files copies real files, so
- * they are kept only from an app outside a sandbox (never an isolated LordOS app nor a Flatpak one, which could
+ * they are kept only from an app outside a sandbox (never an isolated MurrayOS app nor a Flatpak one, which could
  * name files they can't read for Files to copy where they can), and only when the selection's text is absent
  * or names exactly those paths (urilist.h uril_accept). Files asks before pasting them (apps/files/clipfiles.js).
  * X11 apps' lists are never read: an X client's sandbox can't be told, so their copy is text only (xwm.c). */
@@ -3042,12 +3042,12 @@ static void src_gone(struct wl_resource *r) {
     if (selection == s) {
         selection = NULL;
         clip_offer_gen++;
-        if (clip_is_image) offer_to_focus();    /* the image stays, now LordOS offers it */
+        if (clip_is_image) offer_to_focus();    /* the image stays, now MurrayOS offers it */
     }
     free(s);
 }
 
-/* The image is also saved as a file in $XDG_RUNTIME_DIR/lordos (user-only),
+/* The image is also saved as a file in $XDG_RUNTIME_DIR/murrayos (user-only),
  * for the history preview; the last 10 are kept. */
 static void store_png(const unsigned char *png, size_t n) {
     unsigned char *copy = malloc(n);
@@ -3062,7 +3062,7 @@ static void store_png(const unsigned char *png, size_t n) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     if (!rt) return;
     char dir[128], old[160];
-    snprintf(dir, sizeof dir, "%s/lordos", rt);
+    snprintf(dir, sizeof dir, "%s/murrayos", rt);
     mkdir(dir, 0700);
     if (clip_img_gen > 10) { snprintf(old, sizeof old, "%s/clip-%u.png", dir, clip_img_gen - 10); unlink(old); }
     snprintf(clip_png_path, sizeof clip_png_path, "%s/clip-%u.png", dir, clip_img_gen);
@@ -3087,7 +3087,7 @@ static void files_adopt(ClipFiles *f) {
     memset(f, 0, sizeof *f);
 }
 
-/* reading an app's selection into LordOS (files: 1 its text/uri-list, 2 its gnome-copied-files) */
+/* reading an app's selection into MurrayOS (files: 1 its text/uri-list, 2 its gnome-copied-files) */
 typedef struct {
     int fd, image, sensitive, primary, html, html_only, files, files_only, full /* cut short */, from /* URIL_FROM_* */;
     pid_t pid;
@@ -3180,7 +3180,7 @@ static int reader_ready(int fd, uint32_t mask, void *data) {
         } else if (f.list) { free(clip_files_pend.list); clip_files_pend = f; clip_files_pend_offer = rd->offer; f.list = NULL; }
         free(f.list);
     } else if (rd->sel != clip_sel_gen) {
-        /* an older selection's text or image that came after a newer copy (an X app's, LordOS's own, another Wayland
+        /* an older selection's text or image that came after a newer copy (an X app's, MurrayOS's own, another Wayland
          * app's): dropped, as the HTML, files and primary readers are. It overwrote the newer copy, and the X window
          * manager then took the X CLIPBOARD back from the X app that had just copied: that app pasted "another text"
          * (the toolkit audit's gtk3-x11 clipboard check, docs/TOOLKIT-AUDIT.md) */
@@ -3193,7 +3193,7 @@ static int reader_ready(int fd, uint32_t mask, void *data) {
     } else if (rd->len) {
         term_set_clipboard(rd->buf, rd->len);
         term_clipboard_mark(rd->origin, rd->sensitive);
-        clip_seen = term_clipboard_gen();       /* not a change from LordOS */
+        clip_seen = term_clipboard_gen();       /* not a change from MurrayOS */
         clip_is_image = 0;
         clip_text_offer = rd->offer;
         if (clip_html_pend && clip_html_pend_offer == rd->offer && !rd->sensitive) { html_adopt(clip_html_pend, clip_html_pend_len); clip_html_pend = NULL; }
@@ -3313,7 +3313,7 @@ static void send_bytes(int fd, const void *data, size_t n) {
     if (!w->ev) { close(fd); free(w->buf); free(w); }
 }
 
-/* offers: from another app (forwarded) or from the LordOS clipboard (written) */
+/* offers: from another app (forwarded) or from the MurrayOS clipboard (written) */
 static void ofr_accept(struct wl_client *c, struct wl_resource *r, uint32_t serial, const char *mime) {
     (void)c; (void)r; (void)serial; (void)mime;
 }
@@ -3321,7 +3321,7 @@ static void ofr_receive(struct wl_client *c, struct wl_resource *r, const char *
     OfferRef *ref = wl_resource_get_user_data(r);
     if (!ref || ref->gen != clip_offer_gen || !key_focus || key_focus->client != c) { close(fd); return; }   /* stale, or not focused */
     Source *src = ref->src;
-    /* LordOS's clipboard holding a secret (Passwords' copy) never goes to an app an AI agent's input is driving (Hands) */
+    /* MurrayOS's clipboard holding a secret (Passwords' copy) never goes to an app an AI agent's input is driving (Hands) */
     if (!src && term_clipboard_sensitive() && hands_active()) { close(fd); return; }
     if (ref->nofiles && dndg_file_mime(mime)) { close(fd); return; }
     if (src && src == selection) { wl_data_source_send_send(src->res, mime, fd); close(fd); return; }
@@ -3356,7 +3356,7 @@ static void offer_gone(struct wl_resource *r) { free(wl_resource_get_user_data(r
 static int dnd_contained(struct wl_client *c);
 static int dnd_relays_files(struct wl_client *c);
 
-/* An isolated LordOS app's or a sandboxed client's selection may name files that app can't reach: lord-web, which
+/* An isolated MurrayOS app's or a sandboxed client's selection may name files that app can't reach: lord-web, which
  * opens a pasted list's local files and hands them to the page, gets its offer without the file lists (as for a
  * drag, DOffer.nofiles), so such a copy pastes there as text only. */
 static void offer_selection(struct wl_resource *dev) {
@@ -3386,7 +3386,7 @@ static void offer_selection(struct wl_resource *dev) {
         if (wl_clip_html(&hn)) wl_data_offer_send_offer(o, "text/html");
         int count, cut, own;
         if (wl_clip_files(&hn, &count, &cut, &own)) { wl_data_offer_send_offer(o, MIME_URIS); wl_data_offer_send_offer(o, MIME_GNOME_FILES); }
-        /* a secret copied in LordOS (Passwords, password fields): Linux clipboard managers must not keep it */
+        /* a secret copied in MurrayOS (Passwords, password fields): Linux clipboard managers must not keep it */
         if (term_clipboard_sensitive()) wl_data_offer_send_offer(o, "x-kde-passwordManagerHint");
     }
     wl_data_device_send_selection(dev, o);
@@ -3444,16 +3444,16 @@ int wl_clip_set_files(const char *list, size_t len, int count, int cut) {
     return 0;
 }
 
-/* Only two places: the compositor's previews ($XDG_RUNTIME_DIR/lordos/clip-N.png) and the
- * saved history (~/.local/share/lordos/clipboard/img-*.png). */
+/* Only two places: the compositor's previews ($XDG_RUNTIME_DIR/murrayos/clip-N.png) and the
+ * saved history (~/.local/share/murrayos/clipboard/img-*.png). */
 static int clip_path_ok(const char *path) {
     const char *rt = getenv("XDG_RUNTIME_DIR"), *home = getenv("HOME");
     char dir[PATH_MAX];
     size_t n = strlen(path);
     if (n < 6 || strcmp(path + n - 4, ".png") || strstr(path, "..")) return 0;
     for (int k = 0; k < 2; k++) {
-        if (k == 0 && rt) snprintf(dir, sizeof dir, "%s/lordos/clip-", rt);
-        else if (k == 1 && home) snprintf(dir, sizeof dir, "%s/.local/share/lordos/clipboard/img-", home);
+        if (k == 0 && rt) snprintf(dir, sizeof dir, "%s/murrayos/clip-", rt);
+        else if (k == 1 && home) snprintf(dir, sizeof dir, "%s/.local/share/murrayos/clipboard/img-", home);
         else continue;
         size_t dl = strlen(dir);
         if (!strncmp(path, dir, dl) && n > dl + 4 && !strchr(path + dl, '/')) return 1;
@@ -3475,7 +3475,7 @@ int wl_clip_use_image(const char *path) {
     clip_offer_gen++;
     clip_sel_gen++;
     store_png(buf, got);
-    snprintf(clip_img_origin, sizeof clip_img_origin, "lordos");
+    snprintf(clip_img_origin, sizeof clip_img_origin, "murrayos");
     clip_img_sensitive = 0;
     free(buf);
     offer_to_focus();
@@ -3536,7 +3536,7 @@ static void bind_ddm(struct wl_client *c, void *data, uint32_t ver, uint32_t id)
  * Like the clipboard, but text only and kept here: what the focused app selects is read once
  * (text/plain) and offered to the app that gets the keyboard next, and to X11 apps through
  * Xwayland's PRIMARY (xwm.c). Only the app with the keyboard may set it, with the serial of a
- * recent click or key of its own. LordOS's own text fields and the Terminal set it too
+ * recent click or key of its own. MurrayOS's own text fields and the Terminal set it too
  * (wl_set_primary). With middle-click paste off (Settings → Mouse & Trackpad, wl_primary_paste)
  * it is still kept, but offered to no app. */
 static struct wl_list prim_devices;
@@ -4196,7 +4196,7 @@ static void wm_gone(struct wl_resource *r) {
 }
 /* Pings the client of a window that takes the keyboard (xdg_wm_base.ping): a client that has not answered the last one
  * for 5 s is logged as not responding (once until it answers). It is never disconnected for it: xdg-shell leaves
- * that to the compositor, and like Mutter and KWin LordOS keeps the app (the unresponsive error is never raised). */
+ * that to the compositor, and like Mutter and KWin MurrayOS keeps the app (the unresponsive error is never raised). */
 static void wm_ping(Surf *s) {
     WmBase *w = s && s->wmb ? wl_resource_get_user_data(s->wmb) : NULL;
     if (!w) return;
@@ -4507,7 +4507,7 @@ static void surface_commit_role(Surf *s) {
  * CPU path: each surface's pixels are copied into the UI canvas.
  * GPU path: the UI leaves a transparent hole where each window goes and the surface is noted;
  * when presenting, their textures are drawn below the UI (layer 0). App menus and
- * fullscreen go on top (layer 1). This keeps the order between LordOS windows and
+ * fullscreen go on top (layer 1). This keeps the order between MurrayOS windows and
  * app windows, and app content does not go through the CPU. */
 
 /* "Structural" clip of a node (overflow of its ancestors), without the frame's damage. */
@@ -5349,24 +5349,24 @@ static Surf *surface_under(float x, float y, Node *hit, float *lx, float *ly) { 
  * there; anywhere else, or Escape, cancels. The icon (role "dnd icon") is drawn under the pointer above
  * everything. A second start_drag while one runs is cancelled.
  *
- * LordOS's Files is a source too (lord.wayland.dragFiles, wl_drag_files): while its drag is over a Linux
+ * MurrayOS's Files is a source too (lord.wayland.dragFiles, wl_drag_files): while its drag is over a Linux
  * window the compositor offers the paths as text/uri-list and text/plain and writes them itself, from the event
  * loop and without blocking (send_bytes). And a target: an app's drag of files (text/uri-list) released over
- * LordOS itself is read by the compositor and handed to JS, where Files copies them into the folder under the
+ * MurrayOS itself is read by the compositor and handed to JS, where Files copies them into the folder under the
  * pointer (dnd_take_files). Only the UI's handling of that release may claim it (wl_drop_claim, DropGate);
  * one nobody claimed there is cancelled at once, and a claimed list has DNDG_READ_MS to arrive. The drags of
- * an isolated LordOS app or a sandboxed (Flatpak) app never hand files to LordOS: they may name files the app
+ * an isolated MurrayOS app or a sandboxed (Flatpak) app never hand files to MurrayOS: they may name files the app
  * itself can't reach (dnd_contained). Nor to a web app: lord-web opens a drop's local files itself and hands them to
  * the page, so a contained drag's offer to a lord-web client (wl_set_web_pid) leaves out its file lists
- * (dndg_file_mime; DOffer.nofiles) and the drop arrives there as text only. Isolated LordOS apps take no drop (a drop there needs a grant of its own,
+ * (dndg_file_mime; DOffer.nofiles) and the drop arrives there as text only. Isolated MurrayOS apps take no drop (a drop there needs a grant of its own,
  * docs/DESKTOP-PARITY.md).
  *
  * X11 apps (xwm.c, XDND): a drag over an Xwayland window goes to xwm, which is its XDND source (dnd_x_enter,
  * xdt: the drag's data is written for the X window through wlx_dnd_send). An X app's drag stays its own pointer
  * grab: the pointer keeps going to its window while a button is down; outside the X windows xwm's proxy takes
  * its XDND (xdrag_pointer) and it runs here as a drag with no Source (drag.xsrc: its types in xsrc_mimes, what a
- * Wayland window receives read by xwm). Its files reach LordOS only when xwm says its owner may hand them
- * (wlx_xdrag_trust: no sandboxed X client on the display); released over LordOS it is claimed like any other
+ * Wayland window receives read by xwm). Its files reach MurrayOS only when xwm says its owner may hand them
+ * (wlx_xdrag_trust: no sandboxed X client on the display); released over MurrayOS it is claimed like any other
  * (xdrag_release). */
 
 #define DND_COPY WL_DATA_DEVICE_MANAGER_DND_ACTION_COPY
@@ -5374,7 +5374,7 @@ static Surf *surface_under(float x, float y, Node *hit, float *lx, float *ly) { 
 #define DND_ASK WL_DATA_DEVICE_MANAGER_DND_ACTION_ASK
 #define DND_RECEIVES 16                 /* receive requests one offer may make */
 
-/* src: the client source while this is its offer (Source.offer), else NULL; lord: the generation of LordOS's
+/* src: the client source while this is its offer (Source.offer), else NULL; lord: the generation of MurrayOS's
  * paths it offers (0: none) */
 struct DOffer {
     struct wl_resource *res;
@@ -5387,14 +5387,14 @@ struct DOffer {
 
 static struct {
     int on;                             /* a drag is running */
-    struct wl_client *client;           /* who started it (NULL: LordOS's Files) */
-    Source *src;                        /* its source (NULL: LordOS's paths, or a drag inside one client) */
+    struct wl_client *client;           /* who started it (NULL: MurrayOS's Files) */
+    Source *src;                        /* its source (NULL: MurrayOS's paths, or a drag inside one client) */
     int lord;
     Surf *icon, *focus;                 /* the icon, and the surface under the pointer that got enter */
     struct wl_resource *dev;            /* the data device that got enter */
     DOffer *offer;                      /* the offer made for focus */
-    int over_lord;                      /* over LordOS itself, told to the source as a copy of its files */
-    int contained;                      /* started by an isolated or sandboxed app: no files for LordOS */
+    int over_lord;                      /* over MurrayOS itself, told to the source as a copy of its files */
+    int contained;                      /* started by an isolated or sandboxed app: no files for MurrayOS */
     int xtarget;                        /* focus is an X window: the drag goes to it through XDND (xwm.c) */
     int xsrc;                           /* an X app's drag (xwm.c): no Source, its types in xsrc_mimes */
     uint32_t xacts;                     /* the actions that X app's drag allows */
@@ -5406,7 +5406,7 @@ static char xsrc_mimes[MAX_MIMES][256];
 static int nxsrc;
 static unsigned xsrc_gen;
 /* The Wayland drag over (or dropped on) an X window, whose data xwm asks for (wlx_dnd_send): its Source, or
- * LordOS's paths (their generation); the X window's last status. */
+ * MurrayOS's paths (their generation); the X window's last status. */
 static struct { int on, dropped, accept; Source *src; unsigned lord; uint32_t action; } xdt;
 static SeatBtn seat = { 0, -1 };        /* buttons down, wherever they were pressed (seatbtn.h: a drag ends at its button's release) */
 static int shift_down;                  /* Shift held: a Files drag into a Linux app may move (it copies otherwise) */
@@ -5414,7 +5414,7 @@ static int shift_down;                  /* Shift held: a Files drag into a Linux
 static uint32_t press_serials[4];
 static int npress;
 static Surf *press_surf;
-/* LordOS's paths (wl_drag_files): kept after the drop for the offer reading them */
+/* MurrayOS's paths (wl_drag_files): kept after the drop for the offer reading them */
 static char *lord_uris, *lord_text;
 static size_t lord_uris_len, lord_text_len;
 static unsigned lord_gen;
@@ -5423,7 +5423,7 @@ static const char *const lord_mimes[] = { "text/uri-list", "text/plain;charset=u
 
 static const char *app_of_client(struct wl_client *cl);
 
-/* An app's files dropped on LordOS (dnd_take_files): claimed at the release, read from its source, then its
+/* An app's files dropped on MurrayOS (dnd_take_files): claimed at the release, read from its source, then its
  * local paths for JS. */
 static struct {
     Source *src;                        /* the source dropped (then being read), while it lives */
@@ -5630,14 +5630,14 @@ static void dnd_x_enter(Surf *t) {
     drag.xtarget = 1;
 }
 
-/* An app's drag that carries files and may copy them: LordOS itself takes it (Files, dnd_take_files). */
+/* An app's drag that carries files and may copy them: MurrayOS itself takes it (Files, dnd_take_files). */
 static int dnd_files_in(void) {
-    if (drag.xsrc) {                    /* an X app's: only once xwm said its files may reach LordOS */
+    if (drag.xsrc) {                    /* an X app's: only once xwm said its files may reach MurrayOS */
         for (int i = 0; !drag.contained && i < nxsrc; i++) if (!strcmp(xsrc_mimes[i], "text/uri-list")) return 1;
         return 0;
     }
     if (!drag.src || drag.contained || !(dnd_source_actions() & DND_COPY)) return 0;
-    if (tldrag_following()) return 0;   /* a tab torn off is a window, not files for LordOS (tldrag.c) */
+    if (tldrag_following()) return 0;   /* a tab torn off is a window, not files for MurrayOS (tldrag.c) */
     for (int i = 0; i < drag.src->nmimes; i++) if (!strcmp(drag.src->mimes[i], "text/uri-list")) return 1;
     return 0;
 }
@@ -5702,7 +5702,7 @@ static void dnd_cancel(void) {
     dnd_end();
 }
 
-/* The app's files dropped on LordOS: Files claims the drop while the UI handles that release (wl_drop_claim);
+/* The app's files dropped on MurrayOS: Files claims the drop while the UI handles that release (wl_drop_claim);
  * only then is its list asked for and read (at most URIL_DRAG_MAX_BYTES, from the event loop, within DNDG_READ_MS),
  * and the local paths go to JS ("filesdrop" on window 0). A drop not claimed at its release, a list that takes
  * too long or has no local path, is cancelled to its source. */
@@ -5724,8 +5724,8 @@ static void in_drop_cancel(void) {
     in_drop_close();
     dndg_reset(&in_drop.gate);
 }
-/* An isolated LordOS app or a sandboxed client: its drags may name files it can't reach, so they never hand
- * files to LordOS. Nothing known of the client counts as contained. */
+/* An isolated MurrayOS app or a sandboxed client: its drags may name files it can't reach, so they never hand
+ * files to MurrayOS. Nothing known of the client counts as contained. */
 static int dnd_contained(struct wl_client *c) {
     return !c || app_of_client(c) || client_sandboxed(c);
 }
@@ -5768,7 +5768,7 @@ static int in_drop_timeout(void *data) {
     in_drop_cancel();                       /* the list never ended: nothing is copied */
     return 0;
 }
-/* The release dropped files on LordOS: claimable while the UI handles it (wl_drop_release_done right after). */
+/* The release dropped files on MurrayOS: claimable while the UI handles it (wl_drop_release_done right after). */
 static void dnd_take_files(void) {
     Source *src = drag.src;
     in_drop_cancel();                       /* one still pending or being read gives way */
@@ -5822,7 +5822,7 @@ static void dnd_drop(void) {
     }
     DOffer *o = drag.offer;
     int ok = drag.focus && drag.dev && (o ? o->accepted && (wl_resource_get_version(o->res) < 3 || o->action) : !drag.src && !drag.lord);
-    if (!ok && drag.over_lord && drag.src) {   /* files on LordOS itself */
+    if (!ok && drag.over_lord && drag.src) {   /* files on MurrayOS itself */
         dnd_take_files();
         drag.over_lord = 0;
         dnd_end();
@@ -5888,12 +5888,12 @@ static void xdrag_pointer(float x, float y, Node *hit) {
     else dnd_focus(t, lx, ly);
 }
 /* Its last button is up: over a Wayland window it drops when the X app says (XdndDrop, wlx_xdrag_drop); files
- * over LordOS itself are claimable while the UI handles this release, and read from the X app once claimed. */
+ * over MurrayOS itself are claimable while the UI handles this release, and read from the X app once claimed. */
 static void xdrag_release(void) {
     if (getenv("LORD_WL_DEBUG"))
         fprintf(stderr, "wayland: X drag released: %s%s%s%s\n", drag.on && drag.xsrc ? "running" : "not running",
-                drag.focus ? ", over a Linux window" : "", drag.over_lord ? ", over LordOS with files" : "",
-                drag.contained ? ", files kept from LordOS" : "");
+                drag.focus ? ", over a Linux window" : "", drag.over_lord ? ", over MurrayOS with files" : "",
+                drag.contained ? ", files kept from MurrayOS" : "");
     xwm_xdrag_out(0);
     if (!drag.on || !drag.xsrc || drag.focus || !drag.over_lord) return;
     in_drop_cancel();
@@ -6063,7 +6063,7 @@ void wl_pointer_grab(int nbuttons, const int *down, const int *button) {
     if (buttons_held < 0) buttons_held = 0;
 }
 
-/* Pastes into the Linux app with the keyboard: a synthetic Ctrl+V only for that app (the LordOS
+/* Pastes into the Linux app with the keyboard: a synthetic Ctrl+V only for that app (the MurrayOS
  * clipboard panel uses it after copying something again). Control is XKB core
  * modifier 2 in all keymaps. 1 if there was an app with the keyboard. */
 int wl_has_key_focus(void) { return dpy && key_focus; }
@@ -6086,7 +6086,7 @@ int wl_text_caret(float *x, float *y, float *w, float *h) {
     *h = (float)in[3];
     return 1;
 }
-/* Hands (docs/HANDS.md): an isolated LordOS app's window has no node tree here; its own engine tells the broker where its
+/* Hands (docs/HANDS.md): an isolated MurrayOS app's window has no node tree here; its own engine tells the broker where its
  * handsDeny and protected nodes are (BOP_HANDS_MARKS). Before they are asked, the agent's input the app hasn't taken yet
  * is sent to it and it says its boxes again (brokersrv_hands_settle): what the agent's last click or key opened counts.
  * 0 free, 1 handsDeny, 2 protected, -1 not settled in time. */
@@ -6141,12 +6141,12 @@ static const char *app_of_client(struct wl_client *cl) {
     return brokersrv_app_of_pid((int)pid);
 }
 
-/* Where a client's clipboard file list comes from (urilist.h URIL_FROM_*): an isolated LordOS app (the broker
+/* Where a client's clipboard file list comes from (urilist.h URIL_FROM_*): an isolated MurrayOS app (the broker
  * knows its pid), a Flatpak app (its root holds /.flatpak-info, which is how xdg-desktop-portal tells one), or
  * an app outside a sandbox. The client's root is opened as a directory and only looked into, never following
  * a link out of it; a client whose root can't be looked at, now or when it connected, counts as sandboxed. */
 /* Who may open a security context: only a client known to be outside any sandbox (Flatpak's launcher runs
- * outside it); an isolated LordOS app or a sandboxed client could tag connections as another app. */
+ * outside it); an isolated MurrayOS app or a sandboxed client could tag connections as another app. */
 static int may_secctx(struct wl_client *c) {
     return !app_of_client(c) && !client_sandboxed(c);
 }
@@ -6179,7 +6179,7 @@ const char *wl_node_app(int node) {
     return NULL;
 }
 
-/* A paste the person asked for, reaching an isolated LordOS app: it may read the clipboard once for it (brokerclip.h).
+/* A paste the person asked for, reaching an isolated MurrayOS app: it may read the clipboard once for it (brokerclip.h).
  * mods: the core modifiers the app sees with the key (bit 0 Shift, bit 2 Ctrl). */
 static void note_paste(int code, uint32_t mods) {
     if (!key_focus) return;
@@ -6209,7 +6209,7 @@ static int focus_is_lord_app(void);
 static int node_protected(int node);
 static Surf *toplevel_of(Surf *s);
 
-/* Key latency trace (keylag.h): only keys for a Linux app, never an isolated LordOS app or a
+/* Key latency trace (keylag.h): only keys for a Linux app, never an isolated MurrayOS app or a
  * protected window. */
 static int keylag_traceable(void) {
     Surf *top = toplevel_of(key_focus);
@@ -6232,7 +6232,7 @@ static void send_key_to_focus(int code, int value) {
     mods_sent[0] = d; mods_sent[1] = l; mods_sent[2] = lk; mods_sent[3] = g;
 }
 
-/* The client with the keyboard is an isolated LordOS app (`lord-server --app`): its pid is the one
+/* The client with the keyboard is an isolated MurrayOS app (`lord-server --app`): its pid is the one
  * lord-server registered when it spawned it (brokersrv). A Linux app never matches. */
 static int focus_is_lord_app(void) {
     pid_t pid = 0;
@@ -6243,7 +6243,7 @@ static int focus_is_lord_app(void) {
     return brokersrv_app_of_pid((int)pid) != NULL;
 }
 
-/* ❖ shortcuts that stay with LordOS even when an isolated app has the keyboard: lock (❖L, ❖⌃Q),
+/* ❖ shortcuts that stay with MurrayOS even when an isolated app has the keyboard: lock (❖L, ❖⌃Q),
  * quit (❖Q), search and keyboard layout (❖Space, ❖⌥Space), clipboard history (❖V, ❖⇧V), emoji
  * (❖.), window switching (❖Tab, ❖`), screenshots (❖⇧3/4/5) and ❖Esc. */
 static int system_meta_key(int code, const KeyInfo *k) {
@@ -6292,9 +6292,9 @@ static void send_remapped(int code, int press) {
     mods_sent[0] = press ? held : d; mods_sent[1] = l; mods_sent[2] = lk; mods_sent[3] = g;
 }
 
-/* ---- zwp_keyboard_shortcuts_inhibitor_v1: VMs, remote desktops and games take LordOS's shortcuts (kbinhibit.h) ---- */
+/* ---- zwp_keyboard_shortcuts_inhibitor_v1: VMs, remote desktops and games take MurrayOS's shortcuts (kbinhibit.h) ---- */
 
-/* app: whose decision it is ("" when none can be named); never: an isolated LordOS app's or the login screen's,
+/* app: whose decision it is ("" when none can be named); never: an isolated MurrayOS app's or the login screen's,
  * never held whatever is saved. surf: NULL once the surface is gone (surface_gone). */
 typedef struct { struct wl_resource *res; Surf *surf; char app[KBI_ID_MAX]; int never; KbiState st; } KbInhib;
 static int greeter;
@@ -6570,7 +6570,7 @@ static void idnm_get(struct wl_client *c, struct wl_resource *r, uint32_t id, ui
     n->st.timeout_ms = (double)timeout;
     wl_list_insert(&idle_notes, &n->link);
     wl_resource_set_implementation(res, &idn_impl, n, idn_gone);
-    /* whose: an isolated LordOS app by its id, any other client by who lord-server checked it is, never by an app_id it
+    /* whose: an isolated MurrayOS app by its id, any other client by who lord-server checked it is, never by an app_id it
      * set; Xwayland speaks for every X11 app, so it is no one's */
     const char *iso = app_of_client(c);
     snprintf(n->app, sizeof n->app, "%s", iso ? iso : client_identity(c));
@@ -6647,7 +6647,7 @@ int wl_key(int code, int value, const KeyInfo *k) {
         if (drag.on && drag.offer) dnd_choose(drag.offer);
         if (drag.on && drag.xtarget) xwm_dnd_motion((int)lroundf(last_x), (int)lroundf(last_y), dnd_x_want());
     }
-    if (drag.on && !drag.xsrc && code == KEY_ESC) {        /* Escape cancels a drag (an X app's own takes it); LordOS still sees it for its own */
+    if (drag.on && !drag.xsrc && code == KEY_ESC) {        /* Escape cancels a drag (an X app's own takes it); MurrayOS still sees it for its own */
         int lord = drag.lord;
         if (value == 1) dnd_cancel();
         if (!lord) return 1;
@@ -6678,7 +6678,7 @@ int wl_key(int code, int value, const KeyInfo *k) {
     }
     if (fs_takes_keys(key_focus)) wl_set_focus(fs_surf->id);   /* not a window it hides (fsfocus.h) */
     /* An app holding the shortcuts gets every key but the few kbi_route keeps; ❖Esc turns that off, and with it
-     * a locked pointer and fullscreen, so everything is LordOS's again; pressed again it holds again. */
+     * a locked pointer and fullscreen, so everything is MurrayOS's again; pressed again it holds again. */
     KbInhib *ki = value == 1 && was_to_app ? focus_inhibitor() : NULL;
     if (ki) {
         int to = kbi_route(code, keygrab_letter(code, k->base), mods, ki->st.active);
@@ -6720,7 +6720,7 @@ int wl_key(int code, int value, const KeyInfo *k) {
     }
     int super = code == KEY_LEFTMETA || code == KEY_RIGHTMETA;
     if (k->meta || super) {
-        /* ❖ + key: LordOS shortcuts. An isolated LordOS app also gets the ones that are not the
+        /* ❖ + key: MurrayOS shortcuts. An isolated MurrayOS app also gets the ones that are not the
          * system's (❖N, ❖C, ❖A, ❖W…), with the ❖ key itself so it knows the modifier, as an app in
          * the theme would; the theme still sees them (it tracks ❖ pressed alone). A Linux app only
          * gets the release of ❖, as before. */
@@ -7366,7 +7366,7 @@ void wl_pointer_confine(int *x, int *y) {
     *y = by;
 }
 
-/* Cursor requested by the app with the pointer: 0 = LordOS arrow, 1 = image, 2 = hidden. */
+/* Cursor requested by the app with the pointer: 0 = MurrayOS arrow, 1 = image, 2 = hidden. */
 void wl_set_pointer_scale(int pct) { if (pct != pointer_scale) { pointer_scale = pct; cursor_gen++; } }
 
 int wl_cursor(const uint32_t **px, int *w, int *h, int *hx, int *hy, unsigned *gen) {
@@ -7399,8 +7399,8 @@ static void text_field_report(int on, int x, int y, int w, int h) {
  * to the window that had it just before, as the theme will decide a frame or more later (sdk/wayland.js sync, after
  * the "unmap" event). In that gap an app whose dialog or second window had just closed opened a menu or a tooltip,
  * and the keyboard arriving then made Qt close it: Qt 6's tooltip and Qt 5's combo box list on the toolkit audit
- * (docs/TOOLKIT-AUDIT.md). Only when the keyboard came from that window: from LordOS (a LordOS window, the shell) it
- * stays with nobody until the theme says, so keys typed into a LordOS window never reach another app meanwhile.
+ * (docs/TOOLKIT-AUDIT.md). Only when the keyboard came from that window: from MurrayOS (a MurrayOS window, the shell) it
+ * stays with nobody until the theme says, so keys typed into a MurrayOS window never reach another app meanwhile.
  * The theme still decides: its focus call that follows is the same window (nothing changes) or another one. */
 static void focus_back(void *data) {
     (void)data;
@@ -7448,7 +7448,7 @@ void wl_set_focus(int id) {
         prim_offer_focus();
         clip_seen = term_clipboard_gen();
     }
-    /* X11: the X focus follows (and with it whether X apps may read LordOS's clipboard) */
+    /* X11: the X focus follows (and with it whether X apps may read MurrayOS's clipboard) */
     xwm_focus(s && s->xw ? s->xw : NULL);
     wl_tablet_key_focus(s ? s->res : NULL);   /* tablet pads follow the keyboard (wl_tablet.c) */
     constraint_update();                /* a pointer lock holds only with the keyboard (ptrlock.h) */
@@ -7623,7 +7623,7 @@ void wl_set_covered(int id, int covered) {
 void wl_output_resized(void) {
     if (!dpy) return;
     int w = (int)ui.width, h = (int)ui.height;
-    WlOutput o = { 0, 0, w, h, w, h, 60000, 100, w * 254 / 960, h * 254 / 960, "LORD-1", "LordOS display", 0, { 0 } };
+    WlOutput o = { 0, 0, w, h, w, h, 60000, 100, w * 254 / 960, h * 254 / 960, "LORD-1", "MurrayOS display", 0, { 0 } };
     wl_set_outputs(&o, 1, 0);
 }
 
@@ -7747,10 +7747,10 @@ int wl_start(void) {
     wlfixes_init(dpy);                  /* wl_fixes: a client destroys a registry it no longer needs (wlfixes.c) */
     wlt_globals(dpy, timing_slot);      /* fifo, commit timing, tearing control, content type (timing.c) */
     drmlease_init(dpy, &(DrmlHooks){ drml_trusted, drml_identity, drml_ask });   /* a VR headset, if allowed (after secctx) */
-    /* inherited by apps opened from the LordOS terminal */
+    /* inherited by apps opened from the MurrayOS terminal */
     setenv("WAYLAND_DISPLAY", socket_name, 1);
     setenv("XDG_SESSION_TYPE", "wayland", 1);
-    setenv("XDG_CURRENT_DESKTOP", "LordOS", 1);
+    setenv("XDG_CURRENT_DESKTOP", "MurrayOS", 1);
     toolkit_env();                      /* GDK_BACKEND, QT_QPA_PLATFORM, …: Wayland first, X11 as the fallback (toolkitenv.h) */
     clip_seen = term_clipboard_gen();
     fprintf(stderr, "wayland: %s/%s\n", getenv("XDG_RUNTIME_DIR"), socket_name);
@@ -7772,7 +7772,7 @@ void wl_dispatch(void) { if (dpy) wl_event_loop_dispatch(loop, 0); }
 
 void wl_flush(void) {
     if (!dpy) return;
-    /* LordOS copied something (terminal, text field): the focused app sees it as the selection */
+    /* MurrayOS copied something (terminal, text field): the focused app sees it as the selection */
     unsigned g = term_clipboard_gen();
     if (g != clip_seen) {
         clip_seen = g;
@@ -8035,7 +8035,7 @@ void wlx_set_parent(int sid, int parent_sid, int modal) {
     set_owner(s, p, NULL);
     set_modal(s, modal);
 }
-/* WM_HINTS urgency or _NET_WM_STATE_DEMANDS_ATTENTION ("attention"), or a _NET_ACTIVE_WINDOW request LordOS grants
+/* WM_HINTS urgency or _NET_WM_STATE_DEMANDS_ATTENTION ("attention"), or a _NET_ACTIVE_WINDOW request MurrayOS grants
  * ("activate"): what xdg_activation_v1.activate tells the theme for a Wayland window (sdk/desktopmodel.js). */
 void wlx_attention(int sid, int granted) {
     Surf *s = find(sid);
@@ -8124,7 +8124,7 @@ void wlx_fullscreen_rect(int *x, int *y, int *w, int *h) {
 }
 
 /* Drag and drop with X apps (xwm.c, "drag and drop"). A Wayland drag over an X window: the data of the type
- * the X window asked for, from the drag's own source or LordOS's paths, only while it's over that window or
+ * the X window asked for, from the drag's own source or MurrayOS's paths, only while it's over that window or
  * dropped there. */
 int wlx_dnd_send(const char *mime, int fd) {
     if (xdt.on && xdt.lord && xdt.lord == lord_gen) {
@@ -8165,7 +8165,7 @@ void wlx_dnd_finished(int accepted, uint32_t action) {
 }
 
 /* An X app's drag outside the X windows: a drag with no Source while its button is still down on its window.
- * Its files are kept from LordOS until xwm says otherwise (wlx_xdrag_trust). */
+ * Its files are kept from MurrayOS until xwm says otherwise (wlx_xdrag_trust). */
 int wlx_xdrag_begin(const char *const *mimes, int n) {
     if (!dpy || !xwl_client || drag.on || buttons_held <= 0 || !pointer_focus || pointer_focus->client != xwl_client) return 0;
     memset(&drag, 0, sizeof drag);
@@ -8190,7 +8190,7 @@ void wlx_xdrag_action(uint32_t actions) {
 void wlx_xdrag_trust(int ok) {
     if (!drag.on || !drag.xsrc) return;
     drag.contained = !ok;
-    if (ok && drag.xmoved && !drag.focus) dnd_over_lord();    /* over LordOS already */
+    if (ok && drag.xmoved && !drag.focus) dnd_over_lord();    /* over MurrayOS already */
 }
 int wlx_xdrag_drop(void) {
     if (!dpy) return 0;
@@ -8211,7 +8211,7 @@ void wlx_xdrag_end(void) {
 }
 void wlx_send_bytes(int fd, const void *data, size_t n) { send_bytes(fd, data, n); }
 
-/* What an X11 app copied: LordOS's clipboard (the next wl_flush offers it to the focused Wayland app
+/* What an X11 app copied: MurrayOS's clipboard (the next wl_flush offers it to the focused Wayland app
  * and cancels a Wayland app's selection). */
 void wlx_clip_text(const char *t, size_t n, const char *origin) {
     term_set_clipboard(t, n);
@@ -8235,7 +8235,7 @@ void wlx_primary_text(const char *t, size_t n) {
     prim_store(t, n, key_focus ? client_pid(key_focus->client) : 0);     /* an X11 app's: Xwayland has the keyboard */
 }
 
-/* LordOS's own selection (a text field, the Terminal): the app that had it is told it no longer does. Empty or
+/* MurrayOS's own selection (a text field, the Terminal): the app that had it is told it no longer does. Empty or
  * over CLIP_MAX: nothing changes. */
 int wl_set_primary(const char *t, size_t n) {
     if (!t || !n || n > CLIP_MAX) return -1;

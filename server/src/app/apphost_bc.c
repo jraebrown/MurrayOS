@@ -71,7 +71,7 @@ static void *compile_thread(void *arg) {
         BcHeader h;
         header_of(src, got, &h);
         h.len = bl;
-        mfd = memfd_create("lordos-apphost-bc", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+        mfd = memfd_create("murrayos-apphost-bc", MFD_CLOEXEC | MFD_ALLOW_SEALING);
         int ok = mfd >= 0 && write(mfd, &h, sizeof h) == (ssize_t)sizeof h;
         size_t off = 0;
         while (ok && off < bl) { ssize_t w = write(mfd, bc + off, bl - off); if (w <= 0) ok = 0; else off += (size_t)w; }

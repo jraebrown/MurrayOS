@@ -344,7 +344,7 @@ int main(void) {
     CHECK(report(pen, 300, 200) == 1 && before("tool.proximity_in tablet s1", "tool.button 14b 1"));
     CHECK(before("tool.button 14b 1", "tool.frame"));
     clear();
-    /* a stroke that began outside (the tip down over LordOS's own UI) doesn't move into the app */
+    /* a stroke that began outside (the tip down over MurrayOS's own UI) doesn't move into the app */
     scene.under = 0;
     ev(pen, EV_KEY, BTN_STYLUS, 0); ev(pen, EV_ABS, ABS_X, 44800);
     CHECK(report(pen, 600, 200) == 0);

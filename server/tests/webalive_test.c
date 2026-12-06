@@ -1,6 +1,6 @@
 /* webalive_test.c — a web app that hangs is started again (docs/WEBAPPS.md, "When a web app stops answering"), end to end
  * on a private session bus (run by tests/run_suites.sh under dbus-run-session) against build/webalive-fake, a stand-in
- * lord-web that answers org.lordos.WebApp1.Ping until told to hang (tests/webalive_fake.c). lord-server's side is the
+ * lord-web that answers org.murrayos.WebApp1.Ping until told to hang (tests/webalive_fake.c). lord-server's side is the
  * real code: ui/webalive.c (the pings, the verdict, the restart and its event), web/webmgr.c (the processes) and
  * web/webwatch.c (the rules, with short limits here). Checked:
  *   - one that answers is left alone;

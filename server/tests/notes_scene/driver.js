@@ -7,7 +7,7 @@
 // Add widget catalog, typing, the emoji picker whole on the screen beside it, moving, resizing, pinning; and after a
 // restart (RESTART=1) that it is where it was. Lines start with "APP-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const T = globalThis.L_notes || {}, SH = globalThis.L_shell || {};
   const log = (s) => lord.log(`APP-SCENE ${s}`);

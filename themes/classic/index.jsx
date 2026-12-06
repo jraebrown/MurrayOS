@@ -1,4 +1,4 @@
-// "Classic" theme — the second full appearance of LordOS: a centered taskbar with a start menu,
+// "Classic" theme — the second full appearance of MurrayOS: a centered taskbar with a start menu,
 // pinned and open apps, a tray with quick settings and a notification panel, window snapping
 // (halves, thirds, quarters) and the SDK's Overview. The apps are the same as in Flow: this theme
 // only supplies the window frame and the shell, and restyles the SDK's shared controls through its
@@ -21,8 +21,8 @@ import {
   guestAppsMode,
   titleBarPx,
   windowFrameKey,
-} from '@lordos/sdk';
-import { apps } from '@lordos/apps';
+} from '@murrayos/sdk';
+import { apps } from '@murrayos/apps';
 import { useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import { makeTheme } from './tokens.js';
 import { Window, TITLE_H, MENU_H } from './components/Window.jsx';

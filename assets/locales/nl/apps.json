@@ -1,5 +1,5 @@
 {
-  "about": "Over LordOS",
+  "about": "Over MurrayOS",
   "appabout": "Over de app",
   "backup": "Reservekopieën",
   "calculator": "Rekenmachine",
@@ -15,8 +15,8 @@
   "fonts": "Lettertypen",
   "forcequit": "Geforceerd stoppen",
   "help": "Help",
-  "imager": "LordOS Imager",
-  "installer": "Installeer LordOS",
+  "imager": "MurrayOS Imager",
+  "installer": "Installeer MurrayOS",
   "logs": "Logboeken",
   "machines": "Machines",
   "mail": "Mail",
@@ -36,5 +36,5 @@
   "sysprobe": "Sandboxtest",
   "terminal": "Terminal",
   "databases": "Databases",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

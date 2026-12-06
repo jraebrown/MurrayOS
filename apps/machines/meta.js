@@ -1,7 +1,7 @@
 // meta.js — what the app keeps about a machine that lord-vm doesn't need: the system it runs (for the card's mark and
 // name), notes, whether its guest tools open files (opens: Files' "Open with", openwith.js), what closing its window does (onClose), whether it opens in apps mode (appsMode), the guest's apps for the launcher (guestApps, launcherApps) and whether it keeps this computer awake (keepAwake, read by
 // lord.vm.awake too). <machine>/app.json, written by the app as the person; machine.json stays lord-vm's alone.
-import { fs, cleanGuestApps } from '@lordos/sdk';
+import { fs, cleanGuestApps } from '@murrayos/sdk';
 import { cpuWindows, machineProtectedOf, tagsOf } from './model.js';
 
 const cache = new Map();         // dir → { mtime, meta }: the library reads it every 1.5 s
@@ -37,10 +37,10 @@ export function readMeta(dir) {
       // how a clone was made (clone.jsx): kept so writes don't drop it
       if (typeof j.cloneKind === 'string' && /^[a-z]{1,16}$/.test(j.cloneKind)) meta.cloneKind = j.cloneKind;
       if (typeof j.appsMode === 'boolean') meta.appsMode = j.appsMode;      // apps mode (7.2): the machine's window opens in it
-      // the profile it was made with: LordOS's ('productivity'…) or the person's own ('u-…', profiles.js)
+      // the profile it was made with: MurrayOS's ('productivity'…) or the person's own ('u-…', profiles.js)
       if (typeof j.profile === 'string' && /^[a-z][a-z0-9-]{0,31}$/.test(j.profile)) meta.profile = j.profile;
       // keyboard and mouse from its profile (profiles.js): the pointer captured when the window is in front (and on a click
-      // in its picture) or automatic, LordOS's shortcuts asked for or never taken. Capturing in full screen is machine.json's
+      // in its picture) or automatic, MurrayOS's shortcuts asked for or never taken. Capturing in full screen is machine.json's
       // capture_fullscreen (Configure, lord.vm.set), never kept here
       if (j.input && typeof j.input === 'object') {
         meta.input = { mouse: j.input.mouse === 'capture' ? 'capture' : 'auto', shortcuts: j.input.shortcuts === 'never' ? 'never' : 'ask' };
@@ -55,7 +55,7 @@ export function readMeta(dir) {
       // Configure → General: the card's own color (a key of systems.js COLOR_HEX, its mark then the name's first letter) and its tags
       if (typeof j.color === 'string' && /^[a-z]{3,8}$/.test(j.color)) meta.color = j.color;
       if (Array.isArray(j.tags)) meta.tags = tagsOf(j.tags);
-      // the LordOS tools brought up to date by themselves (Configure → Agent); absent: Machines settings' default
+      // the MurrayOS tools brought up to date by themselves (Configure → Agent); absent: Machines settings' default
       if (typeof j.toolsAuto === 'boolean') meta.toolsAuto = j.toolsAuto;
       // its guest tools open files sent from Files' "Open with" (7.3): 'windows' (the system they said), or false
       if (j.opens === 'windows' || j.opens === 'other' || j.opens === false) meta.opens = j.opens;

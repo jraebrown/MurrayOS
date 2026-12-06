@@ -7,7 +7,7 @@
 // entries can be watched again; (0.8.9.6) the blocklist with Remove. Prints "ok <name>" or "FAIL <name> <detail>".
 import './sentinela_scene_stubs.js';
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { settings } from '../../sdk/settings.js';
 import { sentinelaAlerts, sentinelaPrefs } from '../../sdk/sentinela.js';
@@ -62,7 +62,7 @@ check('the engine is not installed: says so', shows('sentinela.settings.engineMi
 // Download the first: the engine and the model, nothing else
 const dl = [...texts].filter(([id, x]) => x === 'sentinela.settings.download' && inTree(id)).map(([id]) => id)[0];
 await click(parents.get(dl));
-check('Download asks pkg-install for the engine and the model only', JSON.stringify(requests[0]) === '["pkg-install","llama.cpp lordos-llm-qwen3-1.7b"]', JSON.stringify(requests));
+check('Download asks pkg-install for the engine and the model only', JSON.stringify(requests[0]) === '["pkg-install","llama.cpp murrayos-llm-qwen3-1.7b"]', JSON.stringify(requests));
 globalThis.__lordAdmin(1, 'LOG', 'progress download 641219632 1282439264');
 await flush();
 check('the download\'s progress', shows('sentinela.settings.downloading'));

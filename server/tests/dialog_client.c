@@ -1,5 +1,5 @@
 /* dialog_client.c — a dialog over another process's window (docs/WAYLAND.md, "Dialogs"): run inside a
- * LordOS session, it checks xdg-foreign-v2 and xdg-dialog-v1 from two connections, as a portal and the
+ * MurrayOS session, it checks xdg-foreign-v2 and xdg-dialog-v1 from two connections, as a portal and the
  * app that asked it would be.
  *
  *   A maps a window and exports it: the handle is 32 hex digits and a second export gets another one;

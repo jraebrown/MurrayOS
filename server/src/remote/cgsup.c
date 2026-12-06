@@ -1,6 +1,6 @@
 /* cgsup.c — lord-sessiond's cgroup placement service (see sec/cgroup.h, docs/PRIVACY.md).
  *
- * A small root child of lord-sessiond listens on /run/lordos/cgroup.sock. lord-server (and the
+ * A small root child of lord-sessiond listens on /run/murrayos/cgroup.sock. lord-server (and the
  * children it forks right before exec: Linux apps, .lpk apps, lord-media, lord-doc…) ask it to be
  * placed into their app scope. The scopes and their cgroup.procs are root-owned, so a process of
  * the user can never move itself out of its scope. The child runs serially with short timeouts

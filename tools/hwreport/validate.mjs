@@ -35,7 +35,7 @@ async function api(method, route, body) {
     method,
     headers: {
       authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json',
-      'x-github-api-version': '2022-11-28', 'user-agent': 'lordos-hwreport-check', ...(body ? { 'content-type': 'application/json' } : {}),
+      'x-github-api-version': '2022-11-28', 'user-agent': 'murrayos-hwreport-check', ...(body ? { 'content-type': 'application/json' } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -92,7 +92,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   } else {
     let bad = 0;
     const formArg = args.find((a) => a.startsWith('--form='));
-    const form = formArg ? formVersion(`### LordOS version\n\n${formArg.slice(7)}`) : '';
+    const form = formArg ? formVersion(`### MurrayOS version\n\n${formArg.slice(7)}`) : '';
     for (const f of args.filter((a) => !a.startsWith('--form='))) {
       const st = fs.statSync(f);
       const r = st.size > MAX_BYTES ? { status: 'invalid', errors: [{ path: '/', message: 'too big' }], labels: [] } : checkText(fs.readFileSync(f, 'utf8'), { form });

@@ -2,8 +2,8 @@
  * gpu-min-freq; AGENTS.md "Machines' graphics cards", docs/MACHINES-GPU.md Mode A). Every argument is checked here
  * against the GPUs root reads itself from sysfs (vmgpu.c); the GPU that drives the desktop (the cards the session's
  * lord-server, this helper's parent, holds open) is always refused. Writes only: the two fixed configuration files
- * (and removes the two hand-written ones only when they say exactly what LordOS writes), an mdev's create/remove, the
- * iGPU's minimum frequency, and its own notes under /run/lordos/vm-gvt. Runs one program: update-initramfs -u.
+ * (and removes the two hand-written ones only when they say exactly what MurrayOS writes), an mdev's create/remove, the
+ * iGPU's minimum frequency, and its own notes under /run/murrayos/vm-gvt. Runs one program: update-initramfs -u.
  *
  * For the tests every path is under vmgpu_admin_root ("" here) and the desktop's descriptors are read from
  * vmgpu_admin_fd_dir (NULL: /proc/<parent>/fd); vmgpu_admin_initramfs runs update-initramfs. */
@@ -34,7 +34,7 @@ static int real_prlimit(pid_t pid, const struct rlimit *rl) { return prlimit(pid
 const char *vmgpu_admin_root = "";
 int (*vmgpu_admin_prlimit)(pid_t pid, const struct rlimit *rl) = real_prlimit;
 /* the one lord-vm whose QEMUs vm-memlock serves: the installed one (a test sets its fake root's own) */
-const char *vmgpu_admin_lordvm = "/usr/lib/lordos/bin/lord-vm";
+const char *vmgpu_admin_lordvm = "/usr/lib/murrayos/bin/lord-vm";
 const char *vmgpu_admin_fd_dir = NULL;
 int (*vmgpu_admin_initramfs)(void) = run_initramfs;
 
@@ -74,7 +74,7 @@ static int write_attr(const char *path, const char *text) {
 /* a configuration file replaced whole: a new file beside it, then rename; never through a link */
 static int write_file(const char *path, const char *text) {
     char tmp[1100];
-    snprintf(tmp, sizeof tmp, "%s.lordos-new", path);
+    snprintf(tmp, sizeof tmp, "%s.murrayos-new", path);
     unlink(tmp);
     int fd = open(tmp, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0644);
     if (fd < 0) return -1;
@@ -169,7 +169,7 @@ static long note_uid(const char *id) {
 
 static int note_write(const char *id, uid_t uid) {
     char d[1024], p[1024], b[32];
-    rpath(d, sizeof d, "/run/lordos%s%s", "", "");
+    rpath(d, sizeof d, "/run/murrayos%s%s", "", "");
     mkdir(d, 0755);
     rpath(d, sizeof d, VMGPU_RUN "%s%s", "", "");
     if (mkdir(d, 0700) && errno != EEXIST) return -1;
@@ -395,7 +395,7 @@ void vm_act_gpu_min_freq(const AdminReq *r, const char *arg, size_t len) {
         if (cur <= 0) { admin_err("gpu.writeFailed", "name", addr, NULL); return; }
         snprintf(b, sizeof b, "%d\n", cur);
         char d[1024];
-        rpath(d, sizeof d, "/run/lordos%s%s", "", "");
+        rpath(d, sizeof d, "/run/murrayos%s%s", "", "");
         mkdir(d, 0755);
         rpath(d, sizeof d, VMGPU_RUN "%s%s", "", "");
         mkdir(d, 0700);
@@ -489,7 +489,7 @@ static unsigned long long proc_start(int pid) {
     return 0;
 }
 
-/* The grant made on a vGPU, its own record beside the vGPU's note (/run/lordos/vm-gvt/grant-<id>, "<uid> <pid> <start>
+/* The grant made on a vGPU, its own record beside the vGPU's note (/run/murrayos/vm-gvt/grant-<id>, "<uid> <pid> <start>
  * <MB>"): it counts until the granted process ends, whatever happens to the vGPU; when the vGPU goes while that process
  * lives (vm-gvt-remove, the sweep), its limit goes back to the default first (grant_release). Inheritance can't carry a
  * raised limit past it: QEMU runs with its own -sandbox spawn=deny (fork, vfork, execve and clone without CLONE_THREAD
@@ -518,7 +518,7 @@ static void grant_unlink(const char *id) {
     unlink(p);
 }
 
-/* /run/lordos/vm-gvt/.lock, held (exclusive flock) until the returned descriptor is closed; -1 when it can't be (the
+/* /run/murrayos/vm-gvt/.lock, held (exclusive flock) until the returned descriptor is closed; -1 when it can't be (the
  * folder isn't there yet: no note, no grant to race with) */
 static int run_lock(void) {
     char lp[1024];
@@ -678,7 +678,7 @@ void vm_act_gpu_memlock_cap(const AdminReq *r, const char *arg, size_t len) {
     }
     if (total <= 0 || mb < VMGPU_MEMLOCK_MIN_MB || mb > total - VMGPU_MEMLOCK_MIN_MB) { admin_err("gpu.memlockRange", NULL); return; }
     char d[1024], b[48];
-    snprintf(d, sizeof d, "%s/etc/lordos", R);
+    snprintf(d, sizeof d, "%s/etc/murrayos", R);
     if (mkdir(d, 0755) && errno != EEXIST) { admin_err("gpu.writeFailed", "name", VMGPU_MEMLOCK_CONF, NULL); return; }
     snprintf(b, sizeof b, "cap_mb=%ld\n", mb);
     if (write_file(path, b)) { admin_err("gpu.writeFailed", "name", VMGPU_MEMLOCK_CONF, NULL); return; }

@@ -1,7 +1,7 @@
 /* agent_fuzz_test.c — the agent channel's parsers (vm/vmagent.c) under structured mutation (docs/VIRTUALIZATION.md 8).
  *
  * Both ends of the virtio-serial channel run these parsers on what the other end sent: lord-vm and lord-server on the
- * guest's frames (a hostile guest), lordos-guest on the host's. vm-test feeds most of them random bytes; random bytes
+ * guest's frames (a hostile guest), murrayos-guest on the host's. vm-test feeds most of them random bytes; random bytes
  * rarely get past a frame's first check, so this pass starts from well-formed payloads made by the writers (and by hand
  * where there is no writer) and changes them: bytes flipped, set to the edges (0, 0x7f, 0x80, 0xff), lengths cut and
  * grown, fields swapped between frames. Every parser, including the ones vm-test has no pass for (AGK_CLIPX, the frame
@@ -94,7 +94,7 @@ static size_t seed(int kind, uint8_t *b) {
                size_t n = 0; int k = 1 + (int)below(20);
                for (int i = 0; i < k && n < 900; i++) { const char *t = chance(50) ? tags[below(sizeof tags / sizeof *tags)] : "text \xc3\xa9 "; size_t l = strlen(t); memcpy(b + n, t, l); n += l; }
                return n; }
-    default: { const char *h = "lordos-guest 11 clipboard clipx clipreq windows perf shell links notify send"; size_t n = strlen(h); memcpy(b, h, n); return n; }
+    default: { const char *h = "murrayos-guest 11 clipboard clipx clipreq windows perf shell links notify send"; size_t n = strlen(h); memcpy(b, h, n); return n; }
     }
 }
 

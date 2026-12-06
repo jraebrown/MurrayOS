@@ -15,7 +15,7 @@ const yes = (name, c) => eq(name, !!c, true);
 // ---- the scrub ----
 const who = { user: 'secretuser', host: 'secrethost', home: '/home/secretuser/' };
 const dirty = [
-  'home /home/secretuser/.cache/lordos/x and /home/bob/y',
+  'home /home/secretuser/.cache/murrayos/x and /home/bob/y',
   'mac de:ad:be:ef:00:11 DE-AD-BE-EF-00-11 slot 0000:01:00.0',
   'uuid 0b1e6c1a-1111-2222-3333-444455556666',
   'serial: ABC123, SerialNumber=XYZ9',
@@ -27,7 +27,7 @@ const clean = scrubReport(dirty, who);
 for (const leak of ['secretuser@', '/home/secretuser', '/home/bob', 'de:ad', 'DE-AD', '0b1e6c1a', 'ABC123', 'XYZ9', 'example.org', 'secrethost', ' secretuser ']) {
   eq(`no ${leak}`, clean.includes(leak), false);
 }
-yes('home → ~', clean.includes('home ~/.cache/lordos/x and /home/<user>/y'));
+yes('home → ~', clean.includes('home ~/.cache/murrayos/x and /home/<user>/y'));
 yes('PCI slot stays', clean.includes('slot 0000:01:00.0'));
 yes('whole words only', clean.includes('user <user> host <host>; secretuser2 and nosecretuser stay'));
 yes('versions and ids stay', clean.includes('nvidia 560.35.03 [10de:2504] Mesa 25.0.7-2+deb13u1'));
@@ -38,8 +38,8 @@ eq('regex characters in a name', scrubReport('x a.b+c y axbxc', { user: 'a.b+c' 
 eq('nothing', scrubReport(undefined), '');
 
 // ---- the form's address ----
-const short = gpuIssueUrl({ report: 'LordOS graphics report (format 1)\nGPU 1: x', version: '0.8.10-beta', gpu: 'NVIDIA GA106 [10de:2504]', driver: 'nvidia 560.35.03 (open)' });
-yes('template', short.startsWith(`https://github.com/lordbasex/LordOS/issues/new?template=${GPU_TEMPLATE}&title=`));
+const short = gpuIssueUrl({ report: 'MurrayOS graphics report (format 1)\nGPU 1: x', version: '0.8.10-beta', gpu: 'NVIDIA GA106 [10de:2504]', driver: 'nvidia 560.35.03 (open)' });
+yes('template', short.startsWith(`https://github.com/jraebrown/MurrayOS/issues/new?template=${GPU_TEMPLATE}&title=`));
 yes('fields', ['&version=0.8.10-beta', '&gpu=NVIDIA%20GA106%20%5B10de%3A2504%5D', '&driver=nvidia%20560.35.03%20%28open%29', '&report='].every((f) => short.includes(f)));
 yes('no raw parentheses (lord.apps.launchUri refuses them)', !/[!'()*]/.test(short));
 const long = Array.from({ length: 400 }, (_, i) => `line ${i} ${'x'.repeat(30)}`).join('\n');

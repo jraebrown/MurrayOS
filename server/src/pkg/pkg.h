@@ -1,4 +1,4 @@
-/* pkg.h — LordOS's own Debian packages (see pkg.c and docs/PACKAGES.md).
+/* pkg.h — MurrayOS's own Debian packages (see pkg.c and docs/PACKAGES.md).
  *
  * Everything that modifies the system is an action of the privileged helper (admin.c); lord-server
  * only reads the index (idx.h) and the dpkg database (status.h). */
@@ -13,13 +13,13 @@ void pkg_act_remove(const AdminReq *r, const char *arg, size_t len);
 void pkg_act_autoremove(const AdminReq *r, const char *arg, size_t len);
 void pkg_act_upgrade(const AdminReq *r, const char *arg, size_t len);
 void pkg_act_install_file(const AdminReq *r, const char *arg, size_t len);
-/* (0.8.5) a vendor repository from LordOS's catalog: sources_admin.c */
+/* (0.8.5) a vendor repository from MurrayOS's catalog: sources_admin.c */
 void pkg_act_source_add(const AdminReq *r, const char *arg, size_t len);
 void pkg_act_source_remove(const AdminReq *r, const char *arg, size_t len);
 /* (0.8.8.9) i386 multiarch: dpkg --add-architecture i386, the only value, on amd64 only (pkg.c) */
 void pkg_act_foreign_arch(const AdminReq *r, const char *arg, size_t len);
 /* (0.8.8.9) A catalog entry whose vendor package ships its own source ("files": {"list", "keyring",
- * "ownedBy"}): once that package is installed with its own files, LordOS's bootstrap source and keyring for
+ * "ownedBy"}): once that package is installed with its own files, MurrayOS's bootstrap source and keyring for
  * it are removed (sources_admin.c). Run after dpkg changed something and before pkg-update reads the
  * sources. root: "" for the real system, or a test tree. */
 void pkg_sources_handover(const char *root);

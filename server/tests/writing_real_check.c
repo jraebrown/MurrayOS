@@ -1,7 +1,7 @@
 /* writing_real_check.c — ✨ AI Writing's fixed prompts (src/llm/writing.c) on the real engine and a real model, headless
  * (docs/AI.md "Writing"). By hand, from server/ (minutes on two threads):
  *
- *   build/writing-real-check [model.gguf] [threads]      default /usr/share/lordos/llm/qwen3-1.7b.gguf, 2
+ *   build/writing-real-check [model.gguf] [threads]      default /usr/share/murrayos/llm/qwen3-1.7b.gguf, 2
  *
  * Starts its own llama-server (/usr/bin/llama-server) with the engine's arguments (llmjail.c: a socket in a private
  * folder, a 4096-token context, one request, no web interface, no GPU, no network, no thinking), sends each test
@@ -93,7 +93,7 @@ static const Case CASES[] = {
 };
 
 int main(int argc, char **argv) {
-    const char *model = argc > 1 ? argv[1] : "/usr/share/lordos/llm/qwen3-1.7b.gguf";
+    const char *model = argc > 1 ? argv[1] : "/usr/share/murrayos/llm/qwen3-1.7b.gguf";
     const char *threads = argc > 2 ? argv[2] : "2";
     if (access("/usr/bin/llama-server", X_OK) || access(model, R_OK)) {
         printf("skipped: needs /usr/bin/llama-server and %s\n", model);

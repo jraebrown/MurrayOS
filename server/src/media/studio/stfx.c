@@ -1,4 +1,4 @@
-/* stfx.c — LordOS Studio's frame pipeline (see st.h). */
+/* stfx.c — MurrayOS Studio's frame pipeline (see st.h). */
 #include "st.h"
 #include "stgl.h"
 #include "nn.h"

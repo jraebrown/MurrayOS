@@ -10,7 +10,7 @@
 #include <strings.h>
 
 #define BLUEZ "org.bluez"
-#define AGENT_PATH "/org/lordos/BluetoothAgent"
+#define AGENT_PATH "/org/murrayos/BluetoothAgent"
 #define AGENT_IFACE "org.bluez.Agent1"
 
 static BtModel model;

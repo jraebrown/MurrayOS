@@ -5,7 +5,7 @@
 // way tests/studio_scene/driver.js finds them: by the text they show (pre.js keeps it), in the scene's language.
 // Lines start with "STORE-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__storeScene;
   const F = sdk.flathub;
   const t = sdk.t;

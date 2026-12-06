@@ -1,5 +1,5 @@
 /** @file
-  Register offsets and fields used by the LordOS GVT-g GOP driver.
+  Register offsets and fields used by the MurrayOS GVT-g GOP driver.
 
   Gen9 (Skylake, Kaby Lake, Coffee Lake, Comet Lake) display engine as the
   Linux GVT-g mediator emulates it for a vGPU. Offsets and bit fields are taken

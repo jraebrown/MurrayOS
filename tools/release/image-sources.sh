@@ -1,5 +1,5 @@
 #!/bin/sh
-# image-sources.sh — the list of source packages in a LordOS image, published next to the image so the
+# image-sources.sh — the list of source packages in a MurrayOS image, published next to the image so the
 # corresponding source of every GPL (and other copyleft) binary in it can be found. See
 # docs/SOURCE-OFFER.md and docs/COMPLIANCE.md.
 #
@@ -8,11 +8,11 @@
 # The input is one of:
 #   - a root folder (the image's system, what tools/iso/build.sh, build-ova.sh and tools/rpi/build-img.sh
 #     pass while they build): read in place; its APT lists, when still there, say where each package came from
-#   - a live ISO (lordos-live-<version>-<arch>.iso): live/filesystem.squashfs is read in place inside the ISO
+#   - a live ISO (murrayos-live-<version>-<arch>.iso): live/filesystem.squashfs is read in place inside the ISO
 #     with unsquashfs -o (no mount, no copy)
-#   - a Raspberry Pi image (lordos-<version>-rpi5-arm64.img.xz, or .img): decompressed into a temporary
+#   - a Raspberry Pi image (murrayos-<version>-rpi5-arm64.img.xz, or .img): decompressed into a temporary
 #     folder (several GB), then the ext4 system partition is read with debugfs (no mount)
-#   - an OVA (lordos-<version>-amd64.ova) or a .vmdk: the disk is converted to a temporary raw file with
+#   - an OVA (murrayos-<version>-amd64.ova) or a .vmdk: the disk is converted to a temporary raw file with
 #     qemu-img (sparse, a few GB on disk), then read with debugfs
 # None of them needs root or a loop device. Needs dpkg-query and python3; unsquashfs (squashfs-tools) for an
 # ISO, debugfs (e2fsprogs, in /usr/sbin) and xz for an image, qemu-img (qemu-utils) and tar for an OVA.
@@ -24,17 +24,17 @@
 #   origin  source  source_version  binaries  source_url  note
 #
 # origin is debian (the source is on snapshot.debian.org, which keeps every version Debian ever published),
-# raspberrypi (Raspberry Pi's archive; LordOS's own copy of the source when tools/release/rpi-mirror.list pins
-# it), lordos (built by LordOS from this repository at the release tag; the Raspberry Pi kernel from
-# Raspberry Pi's tree at a fixed commit plus tools/rpi/build-kernel.sh, pointing at LordOS's copy of the tree,
-# .config and script in lordos.org/apt/pool/rpi/source/ when a "tarball" line pins it; a Debian package LordOS
-# rebuilds, version ~lordos<n>+<m> such as WPE WebKit, pointing at its .dsc in lordos.org/apt/pool/main/source/,
+# raspberrypi (Raspberry Pi's archive; MurrayOS's own copy of the source when tools/release/rpi-mirror.list pins
+# it), murrayos (built by MurrayOS from this repository at the release tag; the Raspberry Pi kernel from
+# Raspberry Pi's tree at a fixed commit plus tools/rpi/build-kernel.sh, pointing at MurrayOS's copy of the tree,
+# .config and script in lordos.org/apt/pool/rpi/source/ when a "tarball" line pins it; a Debian package MurrayOS
+# rebuilds, version ~murrayos<n>+<m> such as WPE WebKit, pointing at its .dsc in lordos.org/apt/pool/main/source/,
 # docs/WPEWEBKIT.md) or vendor (an upstream binary
-# repackaged by LordOS, with its upstream source). Lines starting with # are comments.
+# repackaged by MurrayOS, with its upstream source). Lines starting with # are comments.
 #
-# Environment: LORDOS_TAG (the release tag; default v<lordos version>-<channel>, the channel from this
+# Environment: MURRAYOS_TAG (the release tag; default v<murrayos version>-<channel>, the channel from this
 # repository's package.json), KERNEL_SOURCE (the SOURCE file tools/rpi/build-kernel.sh writes next to its
-# packages, for the LordOS kernel's exact commit; without it the commits known in docs/RASPBERRY.md are used),
+# packages, for the MurrayOS kernel's exact commit; without it the commits known in docs/RASPBERRY.md are used),
 # SOURCE_DATE_EPOCH (the date written in the header; default now).
 set -eu
 in=${1:?usage: image-sources.sh <image.iso|image.img[.xz]|image.ova|root folder> [out.tsv]}
@@ -201,22 +201,22 @@ dpkg-query --admindir="$tmp/admin" -W \
 
 channel=$(sed -n 's/.*"channel": *"\([^"]*\)".*/\1/p' "$repo/package.json" 2>/dev/null | head -n 1)
 IS_ROOT=$R IS_TMP=$tmp IS_OUT=$out IS_INPUT=$base IS_REPO=$repo IS_CHANNEL=$channel \
-IS_TAG=${LORDOS_TAG:-} IS_KSRC=${KERNEL_SOURCE:-} python3 -I - <<'PY'
+IS_TAG=${MURRAYOS_TAG:-} IS_KSRC=${KERNEL_SOURCE:-} python3 -I - <<'PY'
 import datetime, fnmatch, glob, hashlib, os, re, sys, urllib.parse
 
 E = os.environ
 root, tmp, out = E["IS_ROOT"], E["IS_TMP"], E["IS_OUT"]
-REPO = "https://github.com/lordbasex/LordOS"
+REPO = "https://github.com/jraebrown/MurrayOS"
 SNAPSHOT = "https://snapshot.debian.org/package/{}/{}/"
 RPI_POOL = "https://archive.raspberrypi.com/debian/pool/main/{}/{}/"
-# LordOS's copy: the pool has no folder listings, so the link is a file in it (the .dsc, which `dget` takes,
+# MurrayOS's copy: the pool has no folder listings, so the link is a file in it (the .dsc, which `dget` takes,
 # or the kernel's SOURCE, which lists its files); "+" must be %2B there (the storage reads "+" as a space)
 RPI_MIRROR = "https://lordos.org/apt/pool/rpi/source/{}/{}/{}"
-# Debian packages LordOS rebuilds (version ~lordos13+N: WPE WebKit, tools/pkg/build-wpewebkit.sh, docs/WPEWEBKIT.md):
+# Debian packages MurrayOS rebuilds (version ~murrayos13+N: WPE WebKit, tools/pkg/build-wpewebkit.sh, docs/WPEWEBKIT.md):
 # the exact source package is published next to the binaries, the .dsc in pool/main/source/<prefix>/<source>/
-LORDOS_SRC = "https://lordos.org/apt/pool/main/source/{}/{}/{}"
-# the LordOS Raspberry Pi kernel's source commit by upstream version, when no SOURCE file is given
-# (docs/RASPBERRY.md, "The LordOS kernel": every revision of 6.18.57 is commit 2341883150378...)
+MURRAYOS_SRC = "https://lordos.org/apt/pool/main/source/{}/{}/{}"
+# the MurrayOS Raspberry Pi kernel's source commit by upstream version, when no SOURCE file is given
+# (docs/RASPBERRY.md, "The MurrayOS kernel": every revision of 6.18.57 is commit 2341883150378...)
 KNOWN_KERNELS = {"6.18.57": ("https://github.com/raspberrypi/linux.git", "rpi-6.18.y",
                              "234188315037848e5b07d65b85d38edc64095caa")}
 
@@ -265,8 +265,8 @@ for stanza in re.split(r"\n\s*\n", read(os.path.join(root, "etc/apt/preferences.
         rpi_globs += fields.get("Package", "").split()
 is_pi = bool(rpi_globs) or os.path.exists(os.path.join(root, "etc/apt/sources.list.d/raspberrypi.list"))
 
-# the Raspberry Pi sources LordOS keeps a copy of (tools/release/rpi-mirror.list, architecture "source" or
-# "source-pool"), and the LordOS kernels whose source it keeps ("tarball": the tree, .config and build script)
+# the Raspberry Pi sources MurrayOS keeps a copy of (tools/release/rpi-mirror.list, architecture "source" or
+# "source-pool"), and the MurrayOS kernels whose source it keeps ("tarball": the tree, .config and build script)
 mirrored, kept_kernels = set(), set()
 for line in read(os.path.join(E["IS_REPO"], "tools/release/rpi-mirror.list")).splitlines():
     f = line.split()
@@ -276,8 +276,8 @@ for line in read(os.path.join(E["IS_REPO"], "tools/release/rpi-mirror.list")).sp
         elif f[2] == "tarball":
             kept_kernels.add((f[0], f[1]))
 
-lordos_ver = next((p["ver"] for p in pkgs if p["name"] == "lordos"), "")
-tag = E.get("IS_TAG") or (("v" + lordos_ver + ("-" + E["IS_CHANNEL"] if E.get("IS_CHANNEL") else "")) if lordos_ver else "")
+murrayos_ver = next((p["ver"] for p in pkgs if p["name"] == "murrayos"), "")
+tag = E.get("IS_TAG") or (("v" + murrayos_ver + ("-" + E["IS_CHANNEL"] if E.get("IS_CHANNEL") else "")) if murrayos_ver else "")
 tag_url = f"{REPO}/tree/{tag}" if tag else REPO
 
 ksrc = dict(l.split("=", 1) for l in read(E["IS_KSRC"]).splitlines() if "=" in l) if E.get("IS_KSRC") else {}
@@ -286,7 +286,7 @@ warnings = []
 def classify(p):
     """(origin, source_url, note) for one binary package"""
     src, sver, name = p["src"], p["sver"], p["name"]
-    if src.startswith("linux-lordos-") or re.match(r"linux-(image|headers)-.*-lordos", name):
+    if src.startswith("linux-murrayos-") or re.match(r"linux-(image|headers)-.*-murrayos", name):
         upstream = sver.split("-")[0]
         rel = re.sub(r"^linux-(image|headers)-", "", name)
         repo_url, branch, commit = ksrc.get("source"), ksrc.get("branch"), ksrc.get("commit")
@@ -300,27 +300,27 @@ def classify(p):
         kept = (src, sver) in kept_kernels
         if kept:
             url = RPI_MIRROR.format(src[0], q(src), "SOURCE")
-        return ("lordos", url,
+        return ("murrayos", url,
                 f"Linux {upstream} from Raspberry Pi's tree ({branch or 'rpi-' + '.'.join(upstream.split('.')[:2]) + '.y'}"
                 f"{', commit ' + commit if commit else ''}); configured and built by tools/rpi/build-kernel.sh "
                 f"at {tag_url}; the complete configuration is /boot/config-{rel} in the image"
-                + ("; LordOS keeps this source: the tree at that commit, the .config and the build script" if kept else ""))
-    if re.search(r"~lordos\d+\+\d+$", sver) and not src.startswith("lordos"):
+                + ("; MurrayOS keeps this source: the tree at that commit, the .config and the build script" if kept else ""))
+    if re.search(r"~murrayos\d+\+\d+$", sver) and not src.startswith("murrayos"):
         prefix = src[:4] if src.startswith("lib") and len(src) > 3 else src[0]
-        return ("lordos", LORDOS_SRC.format(prefix, q(src), q(f"{src}_{sver.split(':', 1)[-1]}.dsc")),
-                "Debian's source package rebuilt for Debian 13 by LordOS (tools/pkg/, docs/WPEWEBKIT.md); this exact source "
-                "(the .dsc and the files it lists, in the same folder) is kept by LordOS; the license is "
+        return ("murrayos", MURRAYOS_SRC.format(prefix, q(src), q(f"{src}_{sver.split(':', 1)[-1]}.dsc")),
+                "Debian's source package rebuilt for Debian 13 by MurrayOS (tools/pkg/, docs/WPEWEBKIT.md); this exact source "
+                "(the .dsc and the files it lists, in the same folder) is kept by MurrayOS; the license is "
                 "/usr/share/doc/<package>/copyright in the image")
-    if p["maint"].startswith("LordOS ") or name.startswith("lordos"):
-        if name == "lordos-rclone":
+    if p["maint"].startswith("MurrayOS ") or name.startswith("murrayos"):
+        if name == "murrayos-rclone":
             up = re.sub(r"-[^-]*$", "", p["ver"])
             return ("vendor", f"https://github.com/rclone/rclone/tree/v{up}",
                     f"rclone's own release binary v{up}, unmodified (MIT); packaged by tools/iso/mkdeb-rclone.sh at {tag_url}")
-        note = "LordOS (MIT) at the release tag"
-        if name == "lordos":
+        note = "MurrayOS (MIT) at the release tag"
+        if name == "murrayos":
             note += ("; lord-doc links Poppler and lord-media Debian's FFmpeg, both GPL-2.0-or-later as built "
                      "by Debian: their complete source is this tree (THIRD_PARTY.md)")
-        return ("lordos", tag_url, note)
+        return ("murrayos", tag_url, note)
     org = origin_of.get((name, p["ver"]))
     if org is None:
         if is_pi and (any(fnmatch.fnmatchcase(name, g) for g in rpi_globs) or re.search(r"\+rp[it]\d", p["ver"])):
@@ -332,7 +332,7 @@ def classify(p):
     if org == "raspberrypi":
         if (src, sver) in mirrored:
             return ("raspberrypi", RPI_MIRROR.format(src[0], q(src), q(f"{src}_{sver.split(':', 1)[-1]}.dsc")),
-                    "Raspberry Pi's archive; this exact source is kept by LordOS (the .dsc and the files it lists, in the same folder)")
+                    "Raspberry Pi's archive; this exact source is kept by MurrayOS (the .dsc and the files it lists, in the same folder)")
         prefix = src[:4] if src.startswith("lib") and len(src) > 3 else src[0]
         return ("raspberrypi", RPI_POOL.format(prefix, q(src)), "Raspberry Pi's archive")
     return ("debian", SNAPSHOT.format(q(src), q(sver)), "")
@@ -343,7 +343,7 @@ for p in pkgs:
     key = (org, p["src"], p["sver"])
     g = groups.setdefault(key, dict(url=url, note=note, bins=[]))
     g["bins"].append(f"{p['name']}={p['ver']}")
-order = {"debian": 0, "raspberrypi": 1, "lordos": 2, "vendor": 3}
+order = {"debian": 0, "raspberrypi": 1, "murrayos": 2, "vendor": 3}
 rows = sorted(groups.items(), key=lambda kv: (order.get(kv[0][0], 9), kv[0][1], kv[0][2]))
 count = {}
 for (org, _, _), _ in rows:
@@ -354,7 +354,7 @@ when = datetime.datetime.fromtimestamp(int(sde), datetime.timezone.utc) if sde.i
 now = when.strftime("%Y-%m-%dT%H:%M:%SZ")
 status_sha = hashlib.sha256(open(os.path.join(tmp, "admin/status"), "rb").read()).hexdigest()
 lines = [
-    f"# Source packages of {E['IS_INPUT']} (LordOS {lordos_ver or '?'}), generated {now} by tools/release/image-sources.sh",
+    f"# Source packages of {E['IS_INPUT']} (MurrayOS {murrayos_ver or '?'}), generated {now} by tools/release/image-sources.sh",
     f"# from its dpkg database (var/lib/dpkg/status, SHA-256 {status_sha}): {len(pkgs)} binary packages,",
     "# " + ", ".join(f"{count[o]} {o}" for o in sorted(count, key=lambda o: order.get(o, 9))) + " source packages.",
     "# The written offer for this source, valid for three years: https://lordos.org/legal/source-code/",
@@ -371,12 +371,12 @@ print(f"wrote {out}: {len(pkgs)} binary packages from {len(rows)} source package
       + ", ".join(f"{o} {count[o]}" for o in sorted(count, key=lambda o: order.get(o, 9))) + ")")
 not_kept = sorted(f"{s} {v}" for (o, s, v), _ in rows if o == "raspberrypi" and (s, v) not in mirrored)
 if not_kept:
-    print("note: Raspberry Pi sources LordOS keeps no copy of (pin the copyleft ones with architecture 'source' "
+    print("note: Raspberry Pi sources MurrayOS keeps no copy of (pin the copyleft ones with architecture 'source' "
           "in tools/release/rpi-mirror.list, or 'source-pool' once Raspberry Pi's index has dropped them): "
           + ", ".join(not_kept))
 for (o, s, v), _ in rows:
-    if o == "lordos" and s.startswith("linux-lordos-") and (s, v) not in kept_kernels:
-        warnings.append(f"kernel {s} {v}: LordOS keeps no copy of its source (a 'tarball' line in "
+    if o == "murrayos" and s.startswith("linux-murrayos-") and (s, v) not in kept_kernels:
+        warnings.append(f"kernel {s} {v}: MurrayOS keeps no copy of its source (a 'tarball' line in "
                         "tools/release/rpi-mirror.list and tools/rpi/kernel/<name>_<version>/, docs/RELEASING.md)")
 for w in warnings:
     print("warning: " + w, file=sys.stderr)

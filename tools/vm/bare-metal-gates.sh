@@ -1,11 +1,11 @@
 #!/bin/sh
 # bare-metal-gates.sh — Machines' three release gates (disk integrity, failure recovery, leaks; docs/VIRTUALIZATION.md
-# 12 and 3.9, "Bare-metal gates") on a physical amd64 PC with VT-x or AMD-V, from the LordOS live USB or an installed
-# LordOS, and one results file to attach to the release notes or an issue. Runs as the session user, never as root.
+# 12 and 3.9, "Bare-metal gates") on a physical amd64 PC with VT-x or AMD-V, from the MurrayOS live USB or an installed
+# MurrayOS, and one results file to attach to the release notes or an issue. Runs as the session user, never as root.
 #
 #   sh tools/vm/bare-metal-gates.sh [--lord-vm DIR] [--image FILE] [--work DIR] [--cycles N] [--out FILE]
 #
-#   --lord-vm DIR  folder with lord-vm (default: the installed one, /usr/lib/lordos/bin)
+#   --lord-vm DIR  folder with lord-vm (default: the installed one, /usr/lib/murrayos/bin)
 #   --image FILE   a Debian 13 "nocloud" amd64 qcow2 (default: downloaded from cloud.debian.org into the work
 #                  folder and checked against Debian's SHA512SUMS)
 #   --work DIR     where the machines are made; needs about 15 GB free on a real disk. On the live USB /var/tmp is
@@ -19,8 +19,8 @@
 # Exit status: 0 when the three gates pass, 1 when one fails, 2 when the PC can't run them.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
-tests=$(cd "$here/../../server/tests" 2>/dev/null && pwd) || { echo "run it from the LordOS source tree (server/tests is missing)"; exit 2; }
-BIN=/usr/lib/lordos/bin IMG= WORK=/var/tmp N=100 OUT=
+tests=$(cd "$here/../../server/tests" 2>/dev/null && pwd) || { echo "run it from the MurrayOS source tree (server/tests is missing)"; exit 2; }
+BIN=/usr/lib/murrayos/bin IMG= WORK=/var/tmp N=100 OUT=
 while [ $# -gt 0 ]; do
     case $1 in
         --lord-vm) BIN=$2; shift 2 ;;
@@ -34,7 +34,7 @@ while [ $# -gt 0 ]; do
 done
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 OUT=${OUT:-$PWD/machines-gates-$(hostname)-$stamp.txt}
-R=$WORK/lordos-gates-$stamp
+R=$WORK/murrayos-gates-$stamp
 die() { echo "can't run the gates: $*"; rm -rf "$R"; exit 2; }   # $R is only this run's folder
 
 # ---- is this PC fit to run them ----
@@ -71,9 +71,9 @@ fi
 
 # ---- the results file: this PC, then each gate ----
 {
-    echo "LordOS Machines release gates, $([ "$virt" = none ] && echo 'bare metal' || echo "NOT bare metal: a $virt virtual machine (GATES_ALLOW_VM)")"
+    echo "MurrayOS Machines release gates, $([ "$virt" = none ] && echo 'bare metal' || echo "NOT bare metal: a $virt virtual machine (GATES_ALLOW_VM)")"
     echo "date:      $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    echo "system:    $(. /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-?}"), LordOS $(dpkg-query -W -f '${Version}' lordos 2>/dev/null || echo 'not installed')$( [ -d /run/live ] && echo ', live USB')"
+    echo "system:    $(. /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-?}"), MurrayOS $(dpkg-query -W -f '${Version}' murrayos 2>/dev/null || echo 'not installed')$( [ -d /run/live ] && echo ', live USB')"
     echo "kernel:    $(uname -r)"
     echo "cpu:       $(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -1), $(nproc) threads, $(grep -qw vmx /proc/cpuinfo && echo VT-x || echo AMD-V)"
     echo "board:     $(cat /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name 2>/dev/null | tr '\n' ' ')"

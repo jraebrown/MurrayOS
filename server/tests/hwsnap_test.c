@@ -52,9 +52,9 @@ static HwSnapState check_signed(const char *text, char *err, size_t n) {
 }
 
 #define DEV(key, comp, ver, w, l, no, rep, ref) \
-    "{\"key\":\"" key "\",\"component\":\"" comp "\",\"name\":\"A device\",\"lordos\":\"" ver "\",\"works\":" #w ",\"limits\":" #l \
+    "{\"key\":\"" key "\",\"component\":\"" comp "\",\"name\":\"A device\",\"murrayos\":\"" ver "\",\"works\":" #w ",\"limits\":" #l \
     ",\"no\":" #no ",\"reports\":" #rep ",\"references\":" #ref "}"
-#define SNAP(devs) "{\"format\":\"lordos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[" devs "]}\n"
+#define SNAP(devs) "{\"format\":\"murrayos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[" devs "]}\n"
 
 static const char GOOD[] = SNAP(DEV("pci:1af4:1050", "gpu", "0.8.7", 1, 0, 0, 1, 1) "," DEV("gpu:v3d", "gpu", "0.8.7", 1, 1, 0, 2, 1));
 
@@ -85,12 +85,12 @@ static void test_check(void) {
 
     /* the structure */
     static const char *const invalid[] = {
-        "{\"format\":\"lordos-hwsnapshot\",\"version\":2,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[]}",
+        "{\"format\":\"murrayos-hwsnapshot\",\"version\":2,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[]}",
         "{\"format\":\"other\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[]}",
-        "{\"format\":\"lordos-hwsnapshot\",\"version\":1,\"generated\":\"29/10/2026\",\"reports\":2,\"devices\":[]}",
-        "{\"format\":\"lordos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":-1,\"devices\":[]}",
-        "{\"format\":\"lordos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":{}}",
-        "{\"format\":\"lordos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[],\"extra\":1}",
+        "{\"format\":\"murrayos-hwsnapshot\",\"version\":1,\"generated\":\"29/10/2026\",\"reports\":2,\"devices\":[]}",
+        "{\"format\":\"murrayos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":-1,\"devices\":[]}",
+        "{\"format\":\"murrayos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":{}}",
+        "{\"format\":\"murrayos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[],\"extra\":1}",
         "[1,2,3]",
         SNAP(DEV("nocolon", "gpu", "0.8.7", 1, 0, 0, 1, 0)),
         SNAP(DEV("pci:1:2", "camera", "0.8.7", 1, 0, 0, 1, 0)),
@@ -101,9 +101,9 @@ static void test_check(void) {
         SNAP(DEV("pci:1:2", "gpu", "0.8.7", 1, 0, 0, 2, 0)),           /* counts don't add up */
         SNAP(DEV("pci:1:2", "gpu", "0.8.7", 1, 0, 0, 1, 2)),           /* more references than reports */
         SNAP(DEV("pci:1:2", "gpu", "0.8.7", 0, 0, 0, 0, 0)),           /* no report */
-        SNAP("{\"key\":\"pci:1:2\",\"component\":\"gpu\",\"name\":\"bad\\u0007name\",\"lordos\":\"0.8.7\",\"works\":1,\"limits\":0,\"no\":0,\"reports\":1,\"references\":0}"),
-        SNAP("{\"key\":\"pci:1:2\",\"component\":\"gpu\",\"name\":\"x\",\"lordos\":\"0.8.7\",\"works\":1,\"limits\":0,\"no\":0,\"reports\":1}"),
-        SNAP("{\"key\":\"pci:1:2\",\"component\":\"gpu\",\"name\":\"x\",\"lordos\":\"0.8.7\",\"works\":1,\"limits\":0,\"no\":0,\"reports\":1,\"references\":0,\"x\":1}"),
+        SNAP("{\"key\":\"pci:1:2\",\"component\":\"gpu\",\"name\":\"bad\\u0007name\",\"murrayos\":\"0.8.7\",\"works\":1,\"limits\":0,\"no\":0,\"reports\":1,\"references\":0}"),
+        SNAP("{\"key\":\"pci:1:2\",\"component\":\"gpu\",\"name\":\"x\",\"murrayos\":\"0.8.7\",\"works\":1,\"limits\":0,\"no\":0,\"reports\":1}"),
+        SNAP("{\"key\":\"pci:1:2\",\"component\":\"gpu\",\"name\":\"x\",\"murrayos\":\"0.8.7\",\"works\":1,\"limits\":0,\"no\":0,\"reports\":1,\"references\":0,\"x\":1}"),
     };
     for (size_t i = 0; i < sizeof invalid / sizeof invalid[0]; i++) {
         HwSnapState s = check_signed(invalid[i], err, sizeof err);
@@ -115,10 +115,10 @@ static void test_check(void) {
     memset(key, 'k', sizeof key);
     key[0] = 'p'; key[1] = ':';
     key[HWSNAP_KEY_MAX] = 0;
-    snprintf(text, sizeof text, SNAP("{\"key\":\"%s\",\"component\":\"gpu\",\"name\":\"x\",\"lordos\":\"0.8.7\",\"works\":1,\"limits\":0,\"no\":0,\"reports\":1,\"references\":0}"), key);
+    snprintf(text, sizeof text, SNAP("{\"key\":\"%s\",\"component\":\"gpu\",\"name\":\"x\",\"murrayos\":\"0.8.7\",\"works\":1,\"limits\":0,\"no\":0,\"reports\":1,\"references\":0}"), key);
     CHECK(check_signed(text, err, sizeof err) == HWSNAP_OK, "a key at the limit");
     key[HWSNAP_KEY_MAX] = 'k'; key[HWSNAP_KEY_MAX + 1] = 0;
-    snprintf(text, sizeof text, SNAP("{\"key\":\"%s\",\"component\":\"gpu\",\"name\":\"x\",\"lordos\":\"0.8.7\",\"works\":1,\"limits\":0,\"no\":0,\"reports\":1,\"references\":0}"), key);
+    snprintf(text, sizeof text, SNAP("{\"key\":\"%s\",\"component\":\"gpu\",\"name\":\"x\",\"murrayos\":\"0.8.7\",\"works\":1,\"limits\":0,\"no\":0,\"reports\":1,\"references\":0}"), key);
     CHECK(check_signed(text, err, sizeof err) == HWSNAP_INVALID, "a key past the limit");
     /* too big: refused before the signature */
     char *big = malloc(HWSNAP_MAX + 2);
@@ -130,11 +130,11 @@ static void test_check(void) {
 
 /* The optional "toolkits" field (format 1 kept; catalog.mjs --toolkits). This reader accepts a snapshot with or
  * without it and checks it as strictly as the devices; any other extra field is still refused. */
-#define TK(id, ver, rep, fail, score) "{\"id\":\"" id "\",\"lordos\":\"" ver "\",\"reports\":" #rep ",\"fail\":" #fail ",\"score\":" #score "}"
-#define SNAPTK(devs, tks) "{\"format\":\"lordos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[" devs "],\"toolkits\":[" tks "]}\n"
+#define TK(id, ver, rep, fail, score) "{\"id\":\"" id "\",\"murrayos\":\"" ver "\",\"reports\":" #rep ",\"fail\":" #fail ",\"score\":" #score "}"
+#define SNAPTK(devs, tks) "{\"format\":\"murrayos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[" devs "],\"toolkits\":[" tks "]}\n"
 
-/* The root check of LordOS 0.8.9.6.1 and older (hwsnap.c before the field): exactly 5 fields. A snapshot the
- * catalogue writes by default must still pass it, since lordos-hwdata reaches those releases too. */
+/* The root check of MurrayOS 0.8.9.6.1 and older (hwsnap.c before the field): exactly 5 fields. A snapshot the
+ * catalogue writes by default must still pass it, since murrayos-hwdata reaches those releases too. */
 static int old_reader_accepts(const char *text, size_t n) {
     JDoc d;
     if (json_parse(text, n, &d, NULL, 0)) return 0;
@@ -160,11 +160,11 @@ static void test_toolkits(void) {
         SNAPTK("", TK("gtk4-wayland", "0.8.9.7", 1, 0, 101)),        /* score over 100 */
         SNAPTK("", TK("gtk4-wayland", "0.8.9.7", 1, 0, -1)),
         SNAPTK("", TK("gtk4-wayland", "0.8.9.7", 1.5, 0, 50)),
-        SNAPTK("", "{\"id\":\"gtk4-wayland\",\"lordos\":\"0.8.9.7\",\"reports\":1,\"fail\":0,\"score\":\"50\"}"),
-        SNAPTK("", "{\"id\":\"gtk4-wayland\",\"lordos\":\"0.8.9.7\",\"reports\":1,\"fail\":0}"),
-        SNAPTK("", "{\"id\":\"gtk4-wayland\",\"lordos\":\"0.8.9.7\",\"reports\":1,\"fail\":0,\"score\":5,\"x\":1}"),
-        "{\"format\":\"lordos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[],\"toolkits\":{}}",
-        "{\"format\":\"lordos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[],\"toolkits\":[],\"extra\":1}",
+        SNAPTK("", "{\"id\":\"gtk4-wayland\",\"murrayos\":\"0.8.9.7\",\"reports\":1,\"fail\":0,\"score\":\"50\"}"),
+        SNAPTK("", "{\"id\":\"gtk4-wayland\",\"murrayos\":\"0.8.9.7\",\"reports\":1,\"fail\":0}"),
+        SNAPTK("", "{\"id\":\"gtk4-wayland\",\"murrayos\":\"0.8.9.7\",\"reports\":1,\"fail\":0,\"score\":5,\"x\":1}"),
+        "{\"format\":\"murrayos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[],\"toolkits\":{}}",
+        "{\"format\":\"murrayos-hwsnapshot\",\"version\":1,\"generated\":\"2026-10-29\",\"reports\":2,\"devices\":[],\"toolkits\":[],\"extra\":1}",
     };
     for (size_t i = 0; i < sizeof invalid / sizeof invalid[0]; i++) {
         HwSnapState st = check_signed(invalid[i], err, sizeof err);

@@ -3,7 +3,7 @@
 // secondary click, three-finger drag, scrolling and its speed, inertia, pinch and swipe). Each
 // trackpad row comes with a small drawing of the gesture that animates on mouse hover. Saved in
 // settings.trackpad and applied live (sdk/trackpad.js → lord.input.configure). See docs/TRACKPAD.md.
-import { View, Text, useTheme, useLocale, Toggle, Segmented, Slider, useSettings, useTrackpads, TRACKPAD_DEFAULTS, setTrackpad, spacing, typeScale } from '@lordos/sdk';
+import { View, Text, useTheme, useLocale, Toggle, Segmented, Slider, useSettings, useTrackpads, TRACKPAD_DEFAULTS, setTrackpad, spacing, typeScale } from '@murrayos/sdk';
 import { Stack, Section, SettingRow, Note } from './ui.jsx';
 import { useEffect, useState } from 'react';
 

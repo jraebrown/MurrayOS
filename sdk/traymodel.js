@@ -8,7 +8,7 @@
 // A Passive item is one the app says needs no place in the bar (a sync client that is idle, for one).
 export const trayShown = (item) => !!item && item.status !== 'Passive';
 
-// The letter drawn when the app sent neither an icon name LordOS has nor pixels.
+// The letter drawn when the app sent neither an icon name MurrayOS has nor pixels.
 export function trayInitial(item) {
   const s = String((item && (item.title || item.tooltip)) || '').trim();
   return s ? Array.from(s)[0].toUpperCase() : '•';

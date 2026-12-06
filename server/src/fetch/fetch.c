@@ -75,7 +75,7 @@ static void get(uint32_t id, const char *json, size_t len, int fd) {
     }
     HttpResp r;
     memset(&r, 0, sizeof r);
-    int rc = http_request(c, "GET", host, path, "Accept-Encoding: identity\r\nUser-Agent: LordOS-blocklists/1\r\n", NULL, 0,
+    int rc = http_request(c, "GET", host, path, "Accept-Encoding: identity\r\nUser-Agent: MurrayOS-blocklists/1\r\n", NULL, 0,
                           FWL_RAW_MAX, 180000, &r);
     conn_close(c);
     json_free(&d);
@@ -142,7 +142,7 @@ static void weather(uint32_t id, const char *json, size_t len, int fd) {
     }
     HttpResp r;
     memset(&r, 0, sizeof r);
-    int rc = http_request(c, "GET", WX_HOST, path, "Accept-Encoding: identity\r\nAccept: application/json\r\nUser-Agent: LordOS-weather/1\r\n",
+    int rc = http_request(c, "GET", WX_HOST, path, "Accept-Encoding: identity\r\nAccept: application/json\r\nUser-Agent: MurrayOS-weather/1\r\n",
                           NULL, 0, WX_ANSWER_MAX, 30000, &r);
     conn_close(c);
     if (rc == -2) { fail(id, "big", ""); return; }
@@ -276,7 +276,7 @@ int main(void) {
     if (fstat(SOCK, &st) || !S_ISSOCK(st.st_mode)) { fprintf(stderr, "lord-fetch: started by lord-server only\n"); return 2; }
     if (net_init()) { fprintf(stderr, "lord-fetch: TLS init failed\n"); return 3; }
     SandboxHelperCfg cfg = {
-        .name = "lordos-fetch",          /* cgroup scope lordos-fetch.scope (lord-sessiond creates it) */
+        .name = "murrayos-fetch",          /* cgroup scope murrayos-fetch.scope (lord-sessiond creates it) */
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

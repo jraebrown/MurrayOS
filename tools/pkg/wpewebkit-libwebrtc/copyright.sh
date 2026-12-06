@@ -28,7 +28,7 @@ S=$L/Source/third_party
 {
     stanza 'libwebrtc/*' BSD-3-clause-webrtc "$L/Source/webrtc/LICENSE" \
         '2011-2026 The WebRTC project authors|2017-2026 Apple Inc.' \
-        "WebKit's copy of Google's libwebrtc (WebKit's Source/ThirdParty/libwebrtc, at the commit of the release tag; LordOS adds it as the libwebrtc component of the source package). Google's patent grant for WebRTC is libwebrtc/Source/webrtc/PATENTS. WebKit's own build files and changes in libwebrtc/ are Apple Inc.'s, under WebKit's BSD-2-clause licence. The third-party code below has its own licences; libwebrtc/Source/LICENSE_THIRD_PARTY lists more files that carry their own notices."
+        "WebKit's copy of Google's libwebrtc (WebKit's Source/ThirdParty/libwebrtc, at the commit of the release tag; MurrayOS adds it as the libwebrtc component of the source package). Google's patent grant for WebRTC is libwebrtc/Source/webrtc/PATENTS. WebKit's own build files and changes in libwebrtc/ are Apple Inc.'s, under WebKit's BSD-2-clause licence. The third-party code below has its own licences; libwebrtc/Source/LICENSE_THIRD_PARTY lists more files that carry their own notices."
     stanza 'libwebrtc/WebKit/* libwebrtc/CMakeLists.txt libwebrtc/WebRTCPrefix.h libwebrtc/WebRTCObjCPrefix.h libwebrtc/LibWebRTCWebKitMacros.h.in libwebrtc/cmake/* libwebrtc/Configurations/* libwebrtc/Scripts/*' \
         BSD-2-clause - '2017-2026 Apple Inc.'
     stanza 'libwebrtc/Source/third_party/abseil-cpp/*' Apache-2.0 - '2017-2026 The Abseil Authors' \
@@ -51,7 +51,7 @@ S=$L/Source/third_party
         'Patent grant: libwebrtc/Source/third_party/libyuv/PATENTS.'
     stanza 'libwebrtc/Source/third_party/opus/*' BSD-3-clause-opus "$S/opus/src/COPYING" \
         '2001-2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon' \
-        'Not built: LordOS links Debian'"'"'s libopus.'
+        'Not built: MurrayOS links Debian'"'"'s libopus.'
     stanza 'libwebrtc/Source/third_party/pffft/*' BSD-like-pffft "$S/pffft/LICENSE" \
         '2013 Julien Pommier|2004 the University Corporation for Atmospheric Research ("UCAR")'
     stanza 'libwebrtc/Source/third_party/rnnoise/*' BSD-3-clause-rnnoise "$S/rnnoise/COPYING" \

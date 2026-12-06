@@ -1,5 +1,5 @@
 ## @file
-#  Builds the LordOS GVT-g GOP driver for X64 (see firmware/gvt-gop/README.md).
+#  Builds the MurrayOS GVT-g GOP driver for X64 (see firmware/gvt-gop/README.md).
 #
 #  Copyright (c) 2026 iPERFEX and the LordOS contributors
 #  SPDX-License-Identifier: MIT

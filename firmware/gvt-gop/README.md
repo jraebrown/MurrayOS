@@ -1,9 +1,9 @@
-# LordOS GVT-g GOP option ROM
+# MurrayOS GVT-g GOP option ROM
 
 A UEFI Graphics Output Protocol driver for Intel GVT-g virtual GPUs, shipped as a PCI option ROM. With it, a
 machine that gets a GVT-g vGPU (Machines, Mode A in `docs/MACHINES-GPU.md`) shows its UEFI screen and its OS on
-the vGPU's own display, and QEMU hands that display to LordOS as dmabufs. Written for LordOS from public
-documentation; MIT, like the rest of LordOS. `NOTICE.md` lists every source consulted.
+the vGPU's own display, and QEMU hands that display to MurrayOS as dmabufs. Written for MurrayOS from public
+documentation; MIT, like the rest of MurrayOS. `NOTICE.md` lists every source consulted.
 
 Status: tested with a Comet Lake GT2 vGPU (8086:9BC5, mdev type `i915-GVTg_V5_4`), QEMU 10.0, Debian's OVMF
 2025.02 and Windows 11 with Intel's driver 27.20.100.8681. Machines gives it to QEMU for a machine with an Intel graphics card (lord-vm, in development).
@@ -37,7 +37,7 @@ panel fitting, a VGA BIOS (UEFI only), and other platforms (Broadwell and Broxto
 
 ```sh
 tools/firmware/build-gvt-gop.sh                 # out: firmware/gvt-gop/out/
-tools/firmware/build-gvt-gop.sh --device-id 0x9BC5 --work ~/.cache/lordos-firmware --out /tmp/gvt-gop
+tools/firmware/build-gvt-gop.sh --device-id 0x9BC5 --work ~/.cache/murrayos-firmware --out /tmp/gvt-gop
 ```
 
 The script downloads `edk2-stable202502` from GitHub, checks the tarball's SHA-256 and the commit embedded in it
@@ -51,12 +51,12 @@ QEMU's debug console: `-debugcon file:debug.log -global isa-debugcon.iobase=0x40
 
 ## Prebuilt
 
-`prebuilt/lordos-gvt-gop.rom` is the RELEASE ROM this script builds from this folder (device ID 0x9BC5), committed with
+`prebuilt/murrayos-gvt-gop.rom` is the RELEASE ROM this script builds from this folder (device ID 0x9BC5), committed with
 its SHA-256 in `prebuilt/SHA256SUMS` (`aca1ff08…0759`). The package (`tools/iso/mkdeb.sh`) checks that hash and installs
-it as `/usr/lib/lordos/firmware/lordos-gvt-gop.rom`, the fixed path lord-vm passes as `romfile=`: building EDK2 in every
+it as `/usr/lib/murrayos/firmware/murrayos-gvt-gop.rom`, the fixed path lord-vm passes as `romfile=`: building EDK2 in every
 package build would need a download and several minutes for an 8.7 KB file that never changes between builds. Anyone
-can check it: `tools/firmware/build-gvt-gop.sh --out /tmp/g && cmp /tmp/g/lordos-gvt-gop-release.rom
-firmware/gvt-gop/prebuilt/lordos-gvt-gop.rom` (two builds in different work folders gave these same bytes, 2026-11-21).
+can check it: `tools/firmware/build-gvt-gop.sh --out /tmp/g && cmp /tmp/g/murrayos-gvt-gop-release.rom
+firmware/gvt-gop/prebuilt/murrayos-gvt-gop.rom` (two builds in different work folders gave these same bytes, 2026-11-21).
 After a change to the driver, rebuild and replace both files in the same commit.
 
 The ROM's PCI header names device 0x9BC5 (Comet Lake GT2); OVMF loads a `romfile=` image without comparing the device ID,
@@ -67,7 +67,7 @@ is tested).
 
 ```sh
 -device vfio-pci-nohotplug,sysfsdev=/sys/bus/mdev/devices/<uuid>,display=on,x-igd-opregion=on,\
-xres=1920,yres=1080,romfile=/path/lordos-gvt-gop-release.rom
+xres=1920,yres=1080,romfile=/path/murrayos-gvt-gop-release.rom
 ```
 
 The first boot after the vGPU is added to a machine with an existing NVRAM resets once: the framebuffer grows
@@ -82,7 +82,7 @@ is in the machine's `db`, then wrap it again:
 
 ```sh
 sbsign --key db.key --cert db.crt --output GvtGopDxe-signed.efi out/GvtGopDxe-release.efi
-EfiRom -f 0x8086 -i 0x9BC5 -l 0x030000 -ec GvtGopDxe-signed.efi -o lordos-gvt-gop-signed.rom
+EfiRom -f 0x8086 -i 0x9BC5 -l 0x030000 -ec GvtGopDxe-signed.efi -o murrayos-gvt-gop-signed.rom
 ```
 
 ## Layout

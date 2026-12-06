@@ -1,4 +1,4 @@
-// node server/tests/kbinhibit_model_test.mjs — a LordOS window holding the desktop's shortcuts (sdk/kbinhibitmodel.js):
+// node server/tests/kbinhibit_model_test.mjs — a MurrayOS window holding the desktop's shortcuts (sdk/kbinhibitmodel.js):
 // the same keys as kbi_route in server/src/wl/kbinhibit.c, and a release goes where its press went.
 import assert from 'node:assert/strict';
 import { routeKey, keyOutcome, shortcutsWho, SHIFT, ALT, CTRL, META } from '../../sdk/kbinhibitmodel.js';
@@ -17,7 +17,7 @@ assert.equal(routeKey({ code: ESC, mods: META | SHIFT }, true), 'app');
 assert.equal(routeKey({ code: ESC, mods: 0 }, true), 'app');
 assert.equal(routeKey({ code: A, mods: 0, key: 'a' }, true), 'app');
 assert.equal(routeKey({ code: F2, mods: META | CTRL | ALT }, true), 'app');
-// …but ❖Esc, the lock, the console switch and the media row stay LordOS's
+// …but ❖Esc, the lock, the console switch and the media row stay MurrayOS's
 assert.equal(routeKey({ code: ESC, mods: META }, true), 'toggle');
 assert.equal(routeKey({ code: L, mods: META, key: 'l' }, true), 'lord');
 assert.equal(routeKey({ code: L, mods: META, key: 'L' }, true), 'lord');
@@ -42,10 +42,10 @@ assert.equal(keyOutcome(pressed, up(ESC), null), 'taken');
 assert.equal(keyOutcome(pressed, up(SUPER), null), 'app');               // ❖ pressed before it turned off: still the window's
 assert.equal(pressed.size, 0);
 assert.equal(keyOutcome(pressed, down(TAB), 'lord'), null);
-assert.equal(keyOutcome(pressed, up(TAB), null), null);                  // pressed for LordOS, released for LordOS
+assert.equal(keyOutcome(pressed, up(TAB), null), null);                  // pressed for MurrayOS, released for MurrayOS
 assert.equal(keyOutcome(pressed, down(A), null), null);                  // no window holding them
 assert.equal(keyOutcome(pressed, up(A), 'app'), null);
-// whose decision: what lord-server checked (a Flatpak app's id, the program it runs) or a LordOS app's id;
+// whose decision: what lord-server checked (a Flatpak app's id, the program it runs) or a MurrayOS app's id;
 // the first format's names ("desktop:<app_id>", "exe:<path>") are ignored
 assert.deepEqual(shortcutsWho('flatpak:org.virt_manager.virt-viewer'), { kind: 'flatpak', id: 'org.virt_manager.virt-viewer', short: 'org.virt_manager.virt-viewer' });
 assert.deepEqual(shortcutsWho('program:/usr/bin/remote-viewer'), { kind: 'program', path: '/usr/bin/remote-viewer', short: 'remote-viewer' });

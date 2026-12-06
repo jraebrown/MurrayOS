@@ -2,22 +2,22 @@
 // package through the Store's package job, then the remote and the catalog), a home like other app centres' (a banner,
 // the categories, the collections; docs/FLATPAK.md, "The Store's home"; with Flathub's rankings when they are on, E10,
 // "Rankings from Flathub's API": ids only, shown with the catalog's names and icons) over the catalog as cards (Flathub's verified
-// apps unless the setting shows the rest), a category's subcategories, each app's page with what it declares and what LordOS changes before it is
+// apps unless the setting shows the rest), a category's subcategories, each app's page with what it declares and what MurrayOS changes before it is
 // installed, and (the second column's Installed, FlathubInstalled) the installed ones with Update, Remove and Open. Chromium and Electron apps install like any other: their
-// helpers' sub-sandboxes are served by LordOS (docs/FLATPAK.md, "Sub-sandboxes"). The jobs and state are
+// helpers' sub-sandboxes are served by MurrayOS (docs/FLATPAK.md, "Sub-sandboxes"). The jobs and state are
 // sdk/flathub.js's; the logic sdk/flathubmodel.js's.
 import { createElement as h, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, Image, Button, GroupBox, Toggle, LetterIcon, useTheme, useStore, useLauncherApps, launchApp, admin, formatBytes, errorText, settings,
   flathubModel as M, typeScale, spacing, t,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { debian } from './debian.js';
 import { ConfirmRemove } from './confirmremove.js';
 import { Card, CardGrid, Facts, Featured, GLYPH, Pill, Shelf, Tag, nameColor, tint } from './ui.js';
 import { MoreButton, usePaged } from './endless.js';
 import { DisplayToolkit } from './fhlook.js';
 import { SettingsPage, About as AboutText, Group, Row } from './sectionsettings.js';
-import { flathub as F } from '@lordos/sdk';
+import { flathub as F } from '@murrayos/sdk';
 
 const SHELF = 8;            // cards in a Discover or category shelf
 

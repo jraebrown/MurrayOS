@@ -192,7 +192,7 @@ static const char *load(int slot_fd, const char *file, const char *backend, int 
 static int wav_memfd(const float *s, size_t frames, int rate, int ch, size_t *size) {
     size_t n = frames, bytes = n * 2;
     if (bytes > 0x7fffffffu - 44) return -1;
-    int fd = memfd_create("lordos-tts", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-tts", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (fd < 0 || ftruncate(fd, (off_t)(44 + bytes))) { if (fd >= 0) close(fd); return -1; }
     uint8_t *p = mmap(NULL, 44 + bytes, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     if (p == MAP_FAILED) { close(fd); return -1; }

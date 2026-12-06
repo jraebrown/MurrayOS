@@ -202,7 +202,7 @@ int main(void) {
                             "PrepareForShutdown", old_cb, NULL);
         sd_bus_message *rep = NULL;
         sd_bus_call_method(old, "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Inhibit", NULL, &rep,
-                           "ssss", "shutdown", "LordOS Machines", "old", "delay");
+                           "ssss", "shutdown", "MurrayOS Machines", "old", "delay");
         sd_bus_message_unref(rep);
     }
 

@@ -39,7 +39,7 @@ static char card[64] = "/dev/dri/card0";
 #define MAX_IN 32
 
 static int vt = -1, conn = -1, drm = -1;
-/* Text consoles (Ctrl+Alt+F1…F12, docs/SESSIONS.md "Text consoles"): our VT (tty1, lordos.service's TTYPath) in
+/* Text consoles (Ctrl+Alt+F1…F12, docs/SESSIONS.md "Text consoles"): our VT (tty1, murrayos.service's TTYPath) in
  * VT_PROCESS mode, so the kernel asks before switching away (SIGUSR1) and tells us when it comes back (SIGUSR2);
  * away: another console is in front, the monitor is lent to nobody. */
 #define OUR_VT 1
@@ -68,7 +68,7 @@ static int useful(int fd) {
 }
 
 /* Nothing can be shown. The caller reports it on tty1 (sessiond.c tell_no_display); the file makes the
- * boot splash end for real instead of keeping its last picture over that message (lordos-splash). */
+ * boot splash end for real instead of keeping its last picture over that message (murrayos-splash). */
 static int no_display(void) {
     mkdir(SD_RUN_DIR, 0755);
     int fd = open(SD_NO_DISPLAY, O_WRONLY | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0644);
@@ -78,7 +78,7 @@ static int no_display(void) {
 
 int sd_mon_open(void) {
     /* On ARM boards the display driver can show up well after boot (on a Raspberry Pi 5's first
-     * boot vc4 may come after lordos.service has started): wait up to 30 s for a card with KMS
+     * boot vc4 may come after murrayos.service has started): wait up to 30 s for a card with KMS
      * before giving up, instead of falling back to the text console for good. */
     int tries = 0, none;
     unlink(SD_NO_DISPLAY);
@@ -92,7 +92,7 @@ int sd_mon_open(void) {
      * would fail on it, quietly, once per attempt, while this process and the unit look fine. */
     if (none) {
         sd_log("no usable display driver: no /dev/dri/card* with connectors and CRTCs after 30 s, the login screen will not start "
-               "(lspci -k shows the graphics driver; once it is fixed, restart lordos.service)");
+               "(lspci -k shows the graphics driver; once it is fixed, restart murrayos.service)");
         return no_display();
     }
     sd_log("display: %s%s", card, tries ? " (after waiting)" : "");

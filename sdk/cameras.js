@@ -1,7 +1,7 @@
-// cameras.js — the list of cameras, shared by the Camera app and LordOS Studio (2026-11-23, docs/MAIN-THREAD.md).
+// cameras.js — the list of cameras, shared by the Camera app and MurrayOS Studio (2026-11-23, docs/MAIN-THREAD.md).
 //
 // lord.media.cameras() opens every /dev/video* and asks each one what it is: 60–70 ms with two webcams (a USB camera
-// wakes up to answer), on lord-server's main thread. The Camera app called it every 3 s and LordOS Studio's panel on
+// wakes up to answer), on lord-server's main thread. The Camera app called it every 3 s and MurrayOS Studio's panel on
 // every render. Here the list is made on one of lord-server's workers (lord.media.camerasAsync) when a picker shows,
 // and again when lord-server says a video device came or went (__lordHw('cameras') from the kernel's uevents,
 // sdk/hardware.jsx): nothing polls. The kernel announces a device before udev gives the user access to it, so a change

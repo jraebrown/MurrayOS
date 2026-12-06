@@ -157,10 +157,10 @@ int disk_admin_target(const AdminReq *r, const char *name, int need_admin, char 
 static volatile sig_atomic_t cancelled;
 static void on_cancel(int s) { (void)s; cancelled = 1; }
 
-static void job_path(const char *disk, char *out, size_t n) { snprintf(out, n, "/run/lordos/disk-%s.job", disk); }
+static void job_path(const char *disk, char *out, size_t n) { snprintf(out, n, "/run/murrayos/disk-%s.job", disk); }
 
 static void job_begin(const AdminReq *r, const char *disk) {
-    mkdir("/run/lordos", 0755);
+    mkdir("/run/murrayos", 0755);
     char p[96];
     job_path(disk, p, sizeof p);
     FILE *f = fopen(p, "we");
@@ -259,8 +259,8 @@ static int free_to_mount(const Target *t) {
  * first mounted read-only, nosuid, nodev, noexec in a folder only root can enter, hiberfil.sys's first bytes
  * are read through it (nothing is parsed here), and it is unmounted. 1 hibernated, 0 not, -1 can't tell. */
 static int ntfs_hibernated(const Target *t) {
-    mkdir("/run/lordos", 0755);
-    char probe[] = "/run/lordos/disk-probe-XXXXXX";
+    mkdir("/run/murrayos", 0755);
+    char probe[] = "/run/murrayos/disk-probe-XXXXXX";
     if (!mkdtemp(probe)) return -1;
     if (mount(t->dev, probe, "ntfs3", MS_RDONLY | MS_NOSUID | MS_NODEV | MS_NOEXEC, NULL)) { rmdir(probe); return -1; }
     int dfd = open(probe, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
@@ -293,7 +293,7 @@ void disk_act_mount(const AdminReq *r, const char *arg, size_t len) {
     /* the Store's Disk Formats item gates the desktop's mount of these; the kernel's drivers, the boot partition, the
      * installer and the live system don't come through here */
     if (k >= 0 && (!strcmp(fs, "vfat") || !strcmp(fs, "exfat") || !strcmp(fs, "ntfs") || !strcmp(fs, "hfsplus") || !strcmp(fs, "apfs")) &&
-        access("/usr/lib/lordos/disk-formats.enabled", F_OK)) { admin_err("disk.formatsNeeded", "fs", fs, NULL); return; }
+        access("/usr/lib/murrayos/disk-formats.enabled", F_OK)) { admin_err("disk.formatsNeeded", "fs", fs, NULL); return; }
     if (k < 0) { { if (fs[0]) admin_err("disk.cannotMountFs", "fs", fs, NULL); else admin_err("disk.unknownFs", "name", t.name, NULL); } return; }
     char base[96], dir[PATH_MAX], leaf[200];
     mkdir("/media", 0755);
@@ -324,7 +324,7 @@ void disk_act_mount(const AdminReq *r, const char *arg, size_t len) {
         int e = errno;
         rmdir(dir);
         /* Files offers the driver's package; APFS has none on an architecture without the item's marker */
-        if (e == ENODEV) { admin_err(!strcmp(fs, "apfs") && access("/usr/lib/lordos/disk-formats.apfs", F_OK) ? "disk.noDriverHere" : "disk.noDriver", "fs", fs, NULL); return; }
+        if (e == ENODEV) { admin_err(!strcmp(fs, "apfs") && access("/usr/lib/murrayos/disk-formats.apfs", F_OK) ? "disk.noDriverHere" : "disk.noDriver", "fs", fs, NULL); return; }
         admin_err("disk.mountFailed", "name", t.name, "errno", lerr_errno(e), NULL);
         return;
     }
@@ -850,7 +850,7 @@ void disk_act_eject(const AdminReq *r, const char *arg, size_t len) {
     admin_ok("disk.ejected", NULL);
 }
 
-/* ---- for the LordOS Imager (imager/imager_admin.c) ---- */
+/* ---- for the MurrayOS Imager (imager/imager_admin.c) ---- */
 
 int disk_admin_whole(const AdminReq *r, const char *name, DiskTarget *o) {
     Target t;

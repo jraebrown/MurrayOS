@@ -1,7 +1,7 @@
 /* vmnet_admin.c — Machines' bridged network in the admin helper (vm_admin.h: vm-net-bridge, vm-net-unbridge; docs/
  * VIRTUALIZATION.md 6.5). Our own netlink (net/nl.c), no program run besides udevadm settle. What it makes is one macvtap
  * per machine, named after the machine (vm_bridge_ifname), in bridge mode on a physical wired card, with the machine's
- * MAC and the alias "lordos-vm <uid> <id>" (only root can write an alias, so a user can't pass a card of theirs as one of
+ * MAC and the alias "murrayos-vm <uid> <id>" (only root can write an alias, so a user can't pass a card of theirs as one of
  * ours); its /dev/tap<index> belongs to the calling user, 0600. Nothing else: no address, no route, no forwarding. */
 #include "vm_admin.h"
 #include "vmnet.h"

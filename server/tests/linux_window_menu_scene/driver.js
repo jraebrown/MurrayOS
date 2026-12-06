@@ -1,12 +1,12 @@
 // driver.js — goes after the theme bundle in tests/app_scene_headless.sh linux_window_menu_scene (a test tool, never
 // shipped). (0.8.9.6.3) "Linux apps: one menu bar", in the theme given: a Linux office window (client.sh: build/deco-client
-// office, app id libreoffice-writer, drawing its own menu bar) gets no LordOS menu row, so only its own menus show;
-// Alt+Space opens the window menu (from the keyboard, its first row lit); "Show LordOS's menu row in this app" brings
+// office, app id libreoffice-writer, drawing its own menu bar) gets no MurrayOS menu row, so only its own menus show;
+// Alt+Space opens the window menu (from the keyboard, its first row lit); "Show MurrayOS's menu row in this app" brings
 // the row back for that app and takes it away again; and a window with its own title bar (a GNOME header bar) asking
 // for the window menu (xdg_toplevel.show_window_menu) gets it at the point it asked for. Each step keeps a screenshot.
 // Lines start with "APP-SCENE" in the shell log; "missing" fails the scene.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const step = (what, ok, extra) => log(`${what} ${ok ? 'done' : 'missing'}${extra ? ` (${extra})` : ''}`);
@@ -39,7 +39,7 @@
       sdk.wm.focus(w.id);
       await sleep(900);
       w = find(office);
-      step('no LordOS menu row in a Linux app: one menu bar, its own', !sdk.linuxMenuRowShown(w));
+      step('no MurrayOS menu row in a Linux app: one menu bar, its own', !sdk.linuxMenuRowShown(w));
       await shot('one-menu-bar');
 
       // Alt+Space (sdk/shortcuts.js runs openFocusedWindowMenu): the window menu, its first row lit
@@ -66,11 +66,11 @@
       if (find(office).windowMenu) sdk.wm.closeWindowMenu(w.id);
       await sleep(400);
 
-      // the checkbox: LordOS's row back for this app, then off again
+      // the checkbox: MurrayOS's row back for this app, then off again
       sdk.setLinuxMenuRow(w, true);
       await sleep(900);
       w = find(office);
-      step('"Show LordOS\'s menu row in this app" brings it back', sdk.linuxMenuRowShown(w), sdk.linuxMenuKey(w));
+      step('"Show MurrayOS\'s menu row in this app" brings it back', sdk.linuxMenuRowShown(w), sdk.linuxMenuKey(w));
       await shot('row-back-for-this-app');
       sdk.setLinuxMenuRow(w, false);
       await sleep(900);

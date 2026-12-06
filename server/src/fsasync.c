@@ -257,7 +257,7 @@ static char *op_write(const char *path, const char *data, size_t len) {
         mode = st.st_mode & 0777;      /* never carry set-id or sticky bits over */
     }
     char tmp[PATH_MAX + 64];
-    snprintf(tmp, sizeof tmp, "%s/.lordos-write-XXXXXX", dir);
+    snprintf(tmp, sizeof tmp, "%s/.murrayos-write-XXXXXX", dir);
     int fd = mkstemp(tmp);
     int ok = fd >= 0;
     if (ok) {

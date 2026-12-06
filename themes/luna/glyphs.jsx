@@ -1,7 +1,7 @@
 // glyphs.jsx — Luna's own icons, drawn with nodes in the style of the desktops of 2001 (glossy, rounded,
 // friendly colours). Original drawings: nothing here is copied or traced from another system's icons. They are the
 // theme's style pack (index.jsx registerStylePack): file-type icons, toolbar icons and a few app icons, by our names.
-import { View, Text } from '@lordos/sdk';
+import { View, Text } from '@murrayos/sdk';
 
 // a chevron drawn with two borders (no font glyph): dir 'left' | 'right' | 'up' | 'down'
 function Chevron({ size, color, dir, stroke }) {

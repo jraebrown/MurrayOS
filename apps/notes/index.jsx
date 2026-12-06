@@ -7,7 +7,7 @@ import {
   Markdown, markdownHeadings, toggleTask, wm, fs, formatBytes, addListener, screen, t, print, FilePicker as SysFilePicker, useFilesDrop, FilesDropHint, registerWidgetKind,
   useSidebar, SidebarToggle, SidebarOverlay, Layer, openFileWithApps, screenDisplays, displayFor, workAreaOf, SkinRegion, useSkinned, pickCommand, pickItem,
   editorMenuRows, WritingPanel,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { notesModels } from './skinmodel.js';
 import { useEffect, useRef, useState } from 'react';
 import { NoteEditor } from './NoteEditor.jsx';

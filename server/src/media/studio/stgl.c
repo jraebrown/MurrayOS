@@ -1,4 +1,4 @@
-/* stgl.c — LordOS Studio's GPU composite (see stgl.h and st.h). OpenGL ES 3.0 offscreen: GBM on the render node fd
+/* stgl.c — MurrayOS Studio's GPU composite (see stgl.h and st.h). OpenGL ES 3.0 offscreen: GBM on the render node fd
  * lord-server opened, a surfaceless EGL context, one framebuffer object the size of the frame. Each frame uploads the
  * camera picture and the small coefficient and blur planes, draws one full-screen triangle pair and reads the result
  * back (the small planes as half floats: ES 3 filters those, not 32-bit ones). Runs inside lord-studio's sandbox:

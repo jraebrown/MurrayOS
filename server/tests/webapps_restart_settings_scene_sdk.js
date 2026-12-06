@@ -1,9 +1,9 @@
-// webapps_restart_settings_scene's '@lordos/sdk': the SDK modules Settings → Web apps (apps/settings/WebApps.jsx, ui.jsx)
+// webapps_restart_settings_scene's '@murrayos/sdk': the SDK modules Settings → Web apps (apps/settings/WebApps.jsx, ui.jsx)
 // uses, over textfield_menu_test.mjs's stub lord (the same as webapps_icon_settings_scene_sdk.js). The app's icons and the
 // window manager are stand-ins: the real ones bring the whole desktop (the Dock's apps, windows).
 import { createElement as h } from 'react';
-import { View } from '@lordos/runtime';
-export { View, Text, screen, addListener } from '@lordos/runtime';
+import { View } from '@murrayos/runtime';
+export { View, Text, screen, addListener } from '@murrayos/runtime';
 export { createStore, useStore } from '../../sdk/store.js';
 export { settings, useSettings } from '../../sdk/settings.js';
 export { useTheme } from '../../sdk/theme.js';

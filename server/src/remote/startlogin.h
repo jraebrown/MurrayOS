@@ -1,5 +1,5 @@
-/* startlogin.h — who may ask lord-sessiond for the login screen in text mode (startlordos; docs/SESSIONS.md, "Text
- * mode"). Pure, tested by tests/startlogin_test.c. The request comes over /run/lordos/start.sock; lord-sessiond reads
+/* startlogin.h — who may ask lord-sessiond for the login screen in text mode (startmurrayos; docs/SESSIONS.md, "Text
+ * mode"). Pure, tested by tests/startlogin_test.c. The request comes over /run/murrayos/start.sock; lord-sessiond reads
  * the caller from the socket itself (SO_PEERCRED), never from what it sends, and gathers the rest as root:
  *   tty_nr       the caller's controlling terminal (/proc/<pid>/stat, field 7)
  *   active       the console in front (VT_GETSTATE)

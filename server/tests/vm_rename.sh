@@ -13,7 +13,7 @@ command -v qemu-img >/dev/null 2>&1 || { echo "needs qemu-img"; exit 77; }
 command -v python3 >/dev/null 2>&1 || { echo "needs python3"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lrn.XXXXXX") || exit 1
 L="$D/home/Machines"
-E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D HOME=$D/home LANG=C.UTF-8"
+E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D HOME=$D/home LANG=C.UTF-8"
 cleanup() {
     for m in "$L"/*.lordvm; do [ -d "$m" ] && $E ./build/lord-vm --poweroff "$m" >/dev/null 2>&1; done
     rm -rf "$D"

@@ -1,12 +1,12 @@
 /* guestwin_client.c — apps mode's guest side against a headless lord-server (tests/guestwin_headless.sh).
  *
- *   guestwin-client --direct PATH   connects to lord-server's endpoint (js_guestwin.c) like lordos-guest does
- *   guestwin-client --host PATH     listens on PATH as the host's end of org.lordos.agent would be, for lordos-guest
- *                                   started with --port PATH (the relay, tools/guest/lordos-guest.c)
- *   guestwin-client --clip LORDOS_GUEST LINK   the clipboard of a LordOS guest (tools 8): a pseudo-terminal plays the
+ *   guestwin-client --direct PATH   connects to lord-server's endpoint (js_guestwin.c) like murrayos-guest does
+ *   guestwin-client --host PATH     listens on PATH as the host's end of org.murrayos.agent would be, for murrayos-guest
+ *                                   started with --port PATH (the relay, tools/guest/murrayos-guest.c)
+ *   guestwin-client --clip MURRAYOS_GUEST LINK   the clipboard of a MurrayOS guest (tools 8): a pseudo-terminal plays the
  *                                   agent port (LINK, a symlink to its other end, is what lord-server was told the port
- *                                   is: LORD_GUESTWIN_PORT); lordos-guest is started on it twice. The host's text goes in
- *                                   through lordos-guest to lord-server's clipboard, and the next lordos-guest hands it
+ *                                   is: LORD_GUESTWIN_PORT); murrayos-guest is started on it twice. The host's text goes in
+ *                                   through murrayos-guest to lord-server's clipboard, and the next murrayos-guest hands it
  *                                   back; a peer that doesn't hold the port gets no clipboard (--direct, at its end)
  * Then: the hello says "windows", the app list and the window list arrive; launching a token that isn't listed opens
  * nothing; launching a listed app opens its window; a move puts its content where asked; an action on an id that
@@ -41,7 +41,7 @@ static int have_list;
 static LagAppList al;
 static int have_apps, icons;
 static int clip_in, hello_clip;            /* an AGK_CLIP arrived (its text in clip_text); a hello said "clipboard" without
-                                             * "clipx": lordos-guest uses lord-server's clipboard */
+                                             * "clipx": murrayos-guest uses lord-server's clipboard */
 static char clip_text[256];
 
 #define CHECK(c, ...) do { if (!(c)) { fails++; fprintf(stderr, "FAIL %s:%d: ", __FILE__, __LINE__); fprintf(stderr, __VA_ARGS__); fputc('\n', stderr); } else { printf("ok: "); printf(__VA_ARGS__); putchar('\n'); } } while (0)
@@ -64,7 +64,7 @@ static int pump(int ms, int (*done)(void)) {
         struct pollfd p = { fd, POLLIN, 0 };
         if (poll(&p, 1, (int)left) <= 0) continue;
         ssize_t r = read(fd, buf + have, sizeof buf - have);
-        /* --clip: a pseudo-terminal's master reads EIO while no lordos-guest has the other end open (between two runs) */
+        /* --clip: a pseudo-terminal's master reads EIO while no murrayos-guest has the other end open (between two runs) */
         if (r < 0 && errno == EIO && pty_mode) { usleep(50000); continue; }
         if (r <= 0) { fprintf(stderr, "the peer went away\n"); exit(1); }
         have += (size_t)r;
@@ -112,14 +112,14 @@ static int clip_hello(void) { return hello_clip; }
 static pid_t spawn_guest(const char *bin, const char *port) {
     pid_t p = fork();
     if (!p) {
-        /* never this computer's own session: no display to find (lordos-guest asks systemd for one when these are
+        /* never this computer's own session: no display to find (murrayos-guest asks systemd for one when these are
          * missing), so its clipboard tools can't reach the real clipboard */
-        setenv("DISPLAY", ":999", 1); setenv("WAYLAND_DISPLAY", "lordos-test-none", 1); setenv("XDG_CURRENT_DESKTOP", "test", 1);
+        setenv("DISPLAY", ":999", 1); setenv("WAYLAND_DISPLAY", "murrayos-test-none", 1); setenv("XDG_CURRENT_DESKTOP", "test", 1);
         prctl(PR_SET_PDEATHSIG, SIGTERM); execl(bin, bin, "--port", port, (char *)NULL); _exit(127); }
     return p;
 }
 
-/* --clip: the host's end of the port is the pty's master; lordos-guest opens LINK (the slave) */
+/* --clip: the host's end of the port is the pty's master; murrayos-guest opens LINK (the slave) */
 static int clip_test(const char *bin, const char *link) {
     int m = posix_openpt(O_RDWR | O_NOCTTY | O_CLOEXEC);
     if (m < 0 || grantpt(m) || unlockpt(m)) { perror("pty"); return 1; }
@@ -133,12 +133,12 @@ static int clip_test(const char *bin, const char *link) {
     pty_mode = 1;
     static const char host_hello[] = "lord-vm 2 clipboard";
     pid_t g = spawn_guest(bin, link);
-    CHECK(pump(10000, clip_hello), "lordos-guest says hello with \"clipboard\" through lord-server (its clipboard, no tool)");
+    CHECK(pump(10000, clip_hello), "murrayos-guest says hello with \"clipboard\" through lord-server (its clipboard, no tool)");
     /* the helper is non-dumpable: another program of the same person can't open its descriptors (nor attach to it) */
     char pfd[64];
     snprintf(pfd, sizeof pfd, "/proc/%d/fd", (int)g);
     DIR *pd = opendir(pfd);
-    CHECK(!pd && errno == EACCES, "lordos-guest is non-dumpable: its /proc fd folder is closed to its own user (%s)", pd ? "open" : strerror(errno));
+    CHECK(!pd && errno == EACCES, "murrayos-guest is non-dumpable: its /proc fd folder is closed to its own user (%s)", pd ? "open" : strerror(errno));
     if (pd) closedir(pd);
     send_frame(AGK_HELLO, (const uint8_t *)host_hello, sizeof host_hello - 1);
     pump(1500, NULL);           /* what lord-server had first comes through: not checked */
@@ -149,10 +149,10 @@ static int clip_test(const char *bin, const char *link) {
     clip_in = 0; hello_clip = 0; have = 0;
     usleep(300000);
     g = spawn_guest(bin, link);
-    CHECK(pump(10000, clip_hello), "a new lordos-guest says hello again");
+    CHECK(pump(10000, clip_hello), "a new murrayos-guest says hello again");
     send_frame(AGK_HELLO, (const uint8_t *)host_hello, sizeof host_hello - 1);
     want_clip = text;
-    CHECK(pump(8000, got_clip), "lord-server kept the host's text and hands it to the next lordos-guest (\"%s\")", clip_text);
+    CHECK(pump(8000, got_clip), "lord-server kept the host's text and hands it to the next murrayos-guest (\"%s\")", clip_text);
     kill(g, SIGTERM); waitpid(g, NULL, 0);
     unlink(link);
     close(m);
@@ -176,7 +176,7 @@ int main(int argc, char **argv) {
         unlink(argv[2]);
         if (bind(l, (struct sockaddr *)&a, sizeof a) || listen(l, 1)) { perror("listen"); return 1; }
         struct pollfd p = { l, POLLIN, 0 };
-        if (poll(&p, 1, 20000) <= 0 || (fd = accept(l, NULL, NULL)) < 0) { fprintf(stderr, "lordos-guest didn't connect\n"); return 1; }
+        if (poll(&p, 1, 20000) <= 0 || (fd = accept(l, NULL, NULL)) < 0) { fprintf(stderr, "murrayos-guest didn't connect\n"); return 1; }
         close(l);
     }
     CHECK(pump(20000, ready), "hello with \"windows\", the app list (%d apps) and the window list (%d windows)", al.n, wl.n);

@@ -1,5 +1,5 @@
-# Cloud (docs/CLOUD.md): lord-server's side of the person's cloud accounts. A thread runs rclone rcd (the lordos-rclone
-# package, /usr/lib/lordos/rclone/rclone) on a Unix socket, in its own scope, and is its only client (src/cloud, with
+# Cloud (docs/CLOUD.md): lord-server's side of the person's cloud accounts. A thread runs rclone rcd (the murrayos-rclone
+# package, /usr/lib/murrayos/rclone/rclone) on a Unix socket, in its own scope, and is its only client (src/cloud, with
 # lord.cloud in ui/js_cloud.c). Secrets go to the keyring through lord-vault (cloud_kr.c).
 CLOUD_SRV_SRC := src/cloud/cloud.c src/cloud/cloud_trust.c src/cloud/cloud_files.c src/cloud/cloud_rc.c src/cloud/cloud_pure.c src/cloud/cloud_kr.c src/ui/js_cloud.c
 CLOUD_SRV_OBJ := $(CLOUD_SRV_SRC:src/%.c=build/obj/%.o)

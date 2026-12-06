@@ -1,8 +1,8 @@
-/* bkclisrv.c — lord-server's end of the lordos-backup command's session channel (bkcli.h; docs/SYSTEM.md "Backups
- * from the terminal"; approved by the maintainer 2026-11-29; AGENTS.md "The lordos-backup command's session channel").
+/* bkclisrv.c — lord-server's end of the murrayos-backup command's session channel (bkcli.h; docs/SYSTEM.md "Backups
+ * from the terminal"; approved by the maintainer 2026-11-29; AGENTS.md "The murrayos-backup command's session channel").
  *
- * `lordos-backup` asks the person's running session, so the one backup thread (backup.c) does everything and no
- * second engine ever works on a destination. The endpoint: $XDG_RUNTIME_DIR/lordos-backup.sock, AF_UNIX stream,
+ * `murrayos-backup` asks the person's running session, so the one backup thread (backup.c) does everything and no
+ * second engine ever works on a destination. The endpoint: $XDG_RUNTIME_DIR/murrayos-backup.sock, AF_UNIX stream,
  * made 0600 under umask 0177, never replacing anything that isn't a socket of ours or one another lord-server still
  * listens on; only in a session's lord-server
  * whose backups run (never the login screen's: no backup_start there; an --app process has no backups). A peer is
@@ -76,7 +76,7 @@ int bkclisrv_start(void) {
         int t = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
         int live = t >= 0 && connect(t, (struct sockaddr *)&a, sizeof a) == 0;
         if (t >= 0) close(t);
-        if (live) { fprintf(stderr, "backup: another session answers on %s: no lordos-backup channel here\n", path); return -1; }
+        if (live) { fprintf(stderr, "backup: another session answers on %s: no murrayos-backup channel here\n", path); return -1; }
         unlink(path);
     }
     int s = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
@@ -86,7 +86,7 @@ int bkclisrv_start(void) {
     umask(old);
     if (r || chmod(path, 0600) || listen(s, BKCLISRV_PEERS)) { close(s); return -1; }
     lfd = s;
-    fprintf(stderr, "backup: the lordos-backup command's channel is listening (%s)\n", path);
+    fprintf(stderr, "backup: the murrayos-backup command's channel is listening (%s)\n", path);
     return 0;
 }
 
@@ -103,7 +103,7 @@ static void take_peers(void) {
         int procfd = kbi_peer_proc(c, (int)cr.pid);
         int sandboxed = dndg_proc_sandboxed(procfd);
         if (procfd >= 0) close(procfd);
-        if (sandboxed) { fprintf(stderr, "backup: refused a lordos-backup peer in a sandbox (pid %d)\n", (int)cr.pid); close(c); continue; }
+        if (sandboxed) { fprintf(stderr, "backup: refused a murrayos-backup peer in a sandbox (pid %d)\n", (int)cr.pid); close(c); continue; }
         char *buf = malloc(BKCLI_LINE_MAX);
         if (!buf) { close(c); continue; }
         memset(p, 0, sizeof *p);
@@ -210,7 +210,7 @@ static void handle(BcPeer *p, BkCliReq *q) {
         break;
     default: r = -1; break;
     }
-    fprintf(stderr, "backup: lordos-backup %s%s%s\n", bkcli_verb_name(q->verb), r || (json && !j) ? ": " : "",
+    fprintf(stderr, "backup: murrayos-backup %s%s%s\n", bkcli_verb_name(q->verb), r || (json && !j) ? ": " : "",
             r || (json && !j) ? (err[0] ? err : "failed") : "");
     if (json) {
         if (j) answer_owned(p, BKCLI_OK, j);

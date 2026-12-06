@@ -1,4 +1,4 @@
-/* LordOS's GTK 4 theme with flat window buttons (Flat-dark, dark mode): GTK 4's own style, as in the LordOS theme, with
+/* MurrayOS's GTK 4 theme with flat window buttons (Flat-dark, dark mode): GTK 4's own style, as in the MurrayOS theme, with
  * the window controls flat like the Classic and Workspaces frames: no circle behind the icon, a tint under the pointer,
  * close red. GTK 4 draws its own symbolic icons (restore while maximized) in the button's color. libadwaita apps ignore
  * gtk-theme and keep their own buttons.
@@ -19,7 +19,7 @@ windowcontrols > button.close:active { background-color: #b8322b; color: #ffffff
 windowcontrols > button:backdrop { opacity: 0.55; }
 windowcontrols > button:backdrop:hover { opacity: 1; }
 
-/* Maximized and tiled windows keep their corners, as LordOS's own frames do in every style but fullscreen (GTK 4
- * squares them); LordOS also clips the window to the running style's radius. Fullscreen stays square. */
+/* Maximized and tiled windows keep their corners, as MurrayOS's own frames do in every style but fullscreen (GTK 4
+ * squares them); MurrayOS also clips the window to the running style's radius. Fullscreen stays square. */
 window.csd.maximized, window.csd.tiled, window.csd.tiled-top, window.csd.tiled-left, window.csd.tiled-right,
 window.csd.tiled-bottom { border-radius: 8px 8px 0 0; }

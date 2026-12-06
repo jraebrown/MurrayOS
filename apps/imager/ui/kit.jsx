@@ -1,4 +1,4 @@
-// kit.jsx — the LordOS Imager's small building blocks, shared by the native app and the desktop
+// kit.jsx — the MurrayOS Imager's small building blocks, shared by the native app and the desktop
 // app (desktop/imager builds the same files against a DOM version of the few SDK primitives used).
 // Only View, Text, Image, ScrollView, TextInput, Button, Toggle, Segmented, SearchField, Lumo,
 // useTheme, useKeyboard, t, typeScale and spacing come from the SDK.
@@ -6,7 +6,7 @@
 // Keyboard: Tab / Shift+Tab move a focus ring through every Press and Field of the visible step,
 // Enter or Space activates, Escape goes back (docs/IMAGER.md, "Accessibility"). The desktop app
 // uses the browser's own focus instead (platform.domFocus) and gets real screen-reader labels.
-import { View, Text, ScrollView, TextInput, Lumo, useTheme, useKeyboard, typeScale, spacing, createStore, useStore } from '@lordos/sdk';
+import { View, Text, ScrollView, TextInput, Lumo, useTheme, useKeyboard, typeScale, spacing, createStore, useStore } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { platform } from '../platform.js';
 

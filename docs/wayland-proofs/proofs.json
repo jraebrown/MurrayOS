@@ -146,7 +146,7 @@
    "result": "pass",
    "app": "foot",
    "version": "foot 1.21.0-2",
-   "shows": "foot rang the terminal bell (BEL) through xdg-system-bell-v1 (its default bell.system=yes), on its own surface (LordOS plays its alert sound unless Do Not Disturb is on), and described its surfaces as sRGB through color-management-v1 (a parametric image description set on each). No protocol error.",
+   "shows": "foot rang the terminal bell (BEL) through xdg-system-bell-v1 (its default bell.system=yes), on its own surface (MurrayOS plays its alert sound unless Do Not Disturb is on), and described its surfaces as sRGB through color-management-v1 (a parametric image description set on each). No protocol error.",
    "alive": true,
    "errors": [],
    "found": [

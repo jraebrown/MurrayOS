@@ -4,7 +4,7 @@
  * on a socket pair WebKit hands the web process); the exportable view backend gives lord-web each frame:
  *   - with EGL up on lord-server's display (wpe_fdo_initialize_for_egl_display): the web process's linux-dmabuf
  *     buffers, as wl_resources of that nested compositor (webshm.c watches them);
- *   - without (LordOS's CPU path, wpe_fdo_initialize_shm): wl_shm buffers, read from webshm.c.
+ *   - without (MurrayOS's CPU path, wpe_fdo_initialize_shm): wl_shm buffers, read from webshm.c.
  * Input goes to libwpe's events with libwpe's xkb context (the compositor's keymap); coordinates are the buffer's
  * (surface times the scale). The pasteboard is libwpe's singleton. */
 #include "webback.h"

@@ -29,7 +29,7 @@ eq('2D offered after the 3D abort only', [offers2d('qemu-3d-crash'), offers2d('q
 // the guest's own stop with 3D (QEMU issue 4918, vmlog_3d_abort_end): a shutdown reads as one, a restart starts again,
 // a stop nobody could name is off with its own hint and no error, an abort not tied to a stop keeps the error screen
 eq('3D abort at a shutdown: a plain stop', stateView('stopped', 'guest-shutdown').why, null);
-eq('3D abort at a stop LordOS asked for: a plain stop', stateView('stopped', 'host-shutdown').why, null);
+eq('3D abort at a stop MurrayOS asked for: a plain stop', stateView('stopped', 'host-shutdown').why, null);
 eq('3D abort, guest stop without tools: off, no error', stateView('stopped', 'qemu-3d-stop'), { key: 'stopped', tone: 'off', active: false, why: null });
 eq('3D abort, guest stop without tools: no 2D offer', offers2d(stateView('stopped', 'qemu-3d-stop').why), false);
 // GitHub #267: the window closes once the machine stops cleanly, only when asked; a failure keeps it open
@@ -335,7 +335,7 @@ eq('agent connected', agentLines({ state: 'connected', caps: 1 | 2 | 16 | 32 }, 
 eq('agent helper missing', agentLines({ state: 'connected', caps: 1 }, { clipboard: 'to-guest' }).find((l) => l[0] === 'clipboard')[1], 'needsHelper');
 eq('windows guest without the tools', agentLines({ state: 'connected', caps: 1 | 4 | 8, system: 'Windows 11 Pro' }, { clipboard: 'both' }).filter((l) => ['clipboard', 'resolution'].includes(l[0])).map((l) => l[1]), ['needsTools', 'needsTools']);
 eq('windows guest with the tools', agentLines({ state: 'connected', caps: 1 | 4 | 8 | 32 | 128 | 256, system: 'Windows 11 Pro' }, { clipboard: 'both' }).filter((l) => ['clipboard', 'resolution'].includes(l[0])).map((l) => l[1]), ['works', 'works']);
-// the helper runs but the guest has no clipboard tool (lordos-guest's hello said "noclip": VAC_CLIP_NOTOOL 2048)
+// the helper runs but the guest has no clipboard tool (murrayos-guest's hello said "noclip": VAC_CLIP_NOTOOL 2048)
 eq('linux guest without xclip', agentLines({ state: 'connected', caps: 1 | 4 | 8 | 2048, system: 'Ubuntu 26.04' }, { clipboard: 'both' }).find((l) => l[0] === 'clipboard')[1], 'needsXclip');
 eq('without xclip but the clipboard off', agentLines({ state: 'connected', caps: 2048 }, { clipboard: 'off' }).find((l) => l[0] === 'clipboard')[1], 'off');
 eq('clipboard works wins over noclip', M.clipState({ caps: 32 | 2048 }, { clipboard: 'both' }), 'works');
@@ -361,7 +361,7 @@ eq('clip ways', [clipTo('both'), clipTo('from-guest'), clipFrom('from-guest'), c
 const LOG = ['2026-11-05T06:00:00.000Z lord-vm 1: machine old', '2026-11-05T06:00:01.000Z qemu: SIGSEGV failed',
   '2026-11-05T06:11:31.745Z lord-vm 9: machine 3bf "x" (amd64, kvm, 1 vCPU, 512 MB, pc-q35-10.0)',
   '2026-11-05T06:11:31.811Z recovery: an interrupted suspend was rolled back',
-  '2026-11-05T06:11:32.000Z cgroup: in app-lordos-lordos-vm-3bf.scope (memory.max 1024 MB, cpu 150%)',
+  '2026-11-05T06:11:32.000Z cgroup: in app-murrayos-murrayos-vm-3bf.scope (memory.max 1024 MB, cpu 150%)',
   '2026-11-05T06:11:32.100Z qemu: pid 5; sandbox: landlock-fs=1 landlock-net=1',
   '2026-11-05T06:11:32.200Z qemu: version 10.0.13 Debian',
   '2026-11-05T06:11:40.000Z note: the machine\'s network stopped: passt ended (signal 11)',
@@ -557,14 +557,14 @@ eq('auto setup', [M.autoTransferSetup({ transferSetup: true }, 'setup'), M.autoT
 // ---- apps mode (7.2) ----
 eq('apps blocker', [M.appsBlocker(null, { agent: true }), M.appsBlocker({ state: 'connected', caps: 32 }, { agent: false }), M.appsBlocker({ state: 'connected', caps: 32 }, { agent: true }),
   M.appsBlocker({ state: 'connected', caps: 288 }, { agent: true })], ['needsAgent', 'needsAgent', 'needsTools', null]);
-// (tools 11) a LordOS guest older than apps mode needs: update LordOS in it, not the tools; with "windows" it works anyway
-eq('apps blocker: old LordOS', [M.appsBlocker({ state: 'connected', caps: 32 | M.AGENT_CAPS.oldLordos }, { agent: true }),
-  M.appsBlocker({ state: 'connected', caps: 288 | M.AGENT_CAPS.oldLordos }, { agent: true }), M.APPS_GUEST_LORDOS], ['oldLordos', null, '0.8.9.5']);
-eq('apps mode needs LordOS = vmagent.h AG_APPS_LORDOS', M.APPS_GUEST_LORDOS,
-  (/#define AG_APPS_LORDOS "([^"]+)"/.exec(readSrc(path.join(here, '../../server/src/vm/vmagent.h'), 'utf8')) || [])[1]);
-eq('the oldLordos cap = vmproto.h VAC_OLD_LORDOS', M.AGENT_CAPS.oldLordos,
-  Number((/VAC_OLD_LORDOS = ([0-9]+)/.exec(readSrc(path.join(here, '../../server/src/vm/vmproto.h'), 'utf8')) || [])[1]));
-eq('the apps line says to update LordOS', M.agentLines({ state: 'connected', caps: M.AGENT_CAPS.oldLordos }, { agent: true }).find((x) => x[0] === 'apps')[1], 'oldLordos');
+// (tools 11) a MurrayOS guest older than apps mode needs: update MurrayOS in it, not the tools; with "windows" it works anyway
+eq('apps blocker: old MurrayOS', [M.appsBlocker({ state: 'connected', caps: 32 | M.AGENT_CAPS.oldMurrayos }, { agent: true }),
+  M.appsBlocker({ state: 'connected', caps: 288 | M.AGENT_CAPS.oldMurrayos }, { agent: true }), M.APPS_GUEST_MURRAYOS], ['oldMurrayos', null, '0.8.9.5']);
+eq('apps mode needs MurrayOS = vmagent.h AG_APPS_MURRAYOS', M.APPS_GUEST_MURRAYOS,
+  (/#define AG_APPS_MURRAYOS "([^"]+)"/.exec(readSrc(path.join(here, '../../server/src/vm/vmagent.h'), 'utf8')) || [])[1]);
+eq('the oldMurrayos cap = vmproto.h VAC_OLD_MURRAYOS', M.AGENT_CAPS.oldMurrayos,
+  Number((/VAC_OLD_MURRAYOS = ([0-9]+)/.exec(readSrc(path.join(here, '../../server/src/vm/vmproto.h'), 'utf8')) || [])[1]));
+eq('the apps line says to update MurrayOS', M.agentLines({ state: 'connected', caps: M.AGENT_CAPS.oldMurrayos }, { agent: true }).find((x) => x[0] === 'apps')[1], 'oldMurrayos');
 eq('agent lines say apps', agentLines({ state: 'connected', caps: 256 }, { agent: true }).find((x) => x[0] === 'apps')[1], 'works');
 eq('apps guest size', [M.appsGuestSize({ w: 1920, h: 1080 }), M.appsGuestSize({ w: 1367, h: 769 }), M.appsGuestSize({ w: 100, h: 50 }), M.appsGuestSize({ w: 10000, h: 9000 })],
   [[1920, 1080], [1366, 768], [320, 200], [8192, 8192]]);
@@ -576,7 +576,7 @@ eq('crop of', M.cropOf({ x: 10, y: 20, w: 30, h: 40 }), [10, 20, 30, 40]);
 eq('crop point 1:1', M.cropPoint(110, 220, [100, 200, 300, 400], [500, 600, 300, 400], 1920, 1080), [510, 620]);
 eq('crop point scaled', M.cropPoint(250, 400, [100, 200, 300, 400], [500, 600, 600, 800], 1920, 1080), [800, 1000]);
 eq('crop point clamped to the screen', M.cropPoint(399, 599, [100, 200, 300, 400], [1800, 1000, 300, 400], 1920, 1080), [1919, 1079]);
-// a drag on the guest's own title bar: mapped as at the press, whatever the guest's window and the LordOS one did since
+// a drag on the guest's own title bar: mapped as at the press, whatever the guest's window and the MurrayOS one did since
 {
   const anchor = { box: [100, 200, 300, 400], crop: [500, 600, 300, 400] };
   eq('anchor point at the press', M.anchorPoint(110, 220, anchor, 1920, 1080), [510, 620]);
@@ -605,13 +605,13 @@ eq('crop point outside', [M.cropPoint(99, 220, [100, 200, 300, 400], [0, 0, 300,
   eq('inside work: fits', M.insideWork({ x: 47, y: 60, w: 320, h: 500 }, inset, work), null);
   eq('inside work: a left bar', M.insideWork({ x: 10, y: 200, w: 320, h: 500 }, { l: 0, t: 30 }, { x: 64, y: 0, w: 1856, h: 1080 }), { x: 64, y: 200, w: 320, h: 500 });
   eq('inside work: no inset, no area', [M.insideWork({ x: 0, y: 0, w: 5, h: 5 }, null, { x: 0, y: 0, w: 9, h: 9 }), M.insideWork({ x: 0, y: 0, w: 5, h: 5 }, null, null)], [null, null]);
-  // the place asked of the guest is where the LordOS window shows: the crop stays 1:1 once the guest moves there
+  // the place asked of the guest is where the MurrayOS window shows: the crop stays 1:1 once the guest moves there
   const d = { x: 0, y: 0, w: 1920, h: 1080 }, k = M.guestScale(1920, 1080, d);
   const to = M.insideWork(M.toHostRect({ x: 47, y: -10, w: 320, h: 500 }, k, d), inset, work);
   eq('inside work: the guest asked', M.toGuestRect(to, k, d), { x: 47, y: 60, w: 320, h: 500 });
 }
 // the guest tools' install errors: lord-vm's words → a translated line, its text kept only as a detail
-eq('install error: missing', M.installError("the LordOS guest tools for Windows aren't on this computer"), { key: 'missing', detail: '' });
+eq('install error: missing', M.installError("the MurrayOS guest tools for Windows aren't on this computer"), { key: 'missing', detail: '' });
 eq('install error: busy', [M.installError('busy').key, M.installError('the guest agent is busy').key], ['busy', 'busy']);
 eq('install error: no exec', M.installError("the guest agent can't write files or run commands").key, 'noExec');
 eq('install error: timeout', M.installError("the guest's script took too long").key, 'timeout');
@@ -631,7 +631,7 @@ eq('install error: empty', M.installError(''), { key: 'other', detail: '' });
   eq('play starts', [M.playStarts(0, false, false), M.playStarts(0, true, false), M.playStarts(5, false, false), M.playStarts(0, false, 'shutdown')], [true, false, false, false]);
 }
 eq('near rect', [M.nearRect({ x: 0, y: 0, w: 10, h: 10 }, { x: 2, y: -2, w: 11, h: 9 }), M.nearRect({ x: 0, y: 0, w: 10, h: 10 }, { x: 3, y: 0, w: 10, h: 10 }), M.nearRect(null, {})], [true, false, false]);
-// the guest didn't take the place asked of its window (its minimum size): after a while the LordOS window goes back
+// the guest didn't take the place asked of its window (its minimum size): after a while the MurrayOS window goes back
 {
   const asked = { x: 401, y: 321, w: 900, h: 379 }, got = { x: 401, y: 321, w: 900, h: 493 };
   eq('guest kept its size', [M.guestKept(asked, 1000, got, 1400), M.guestKept(asked, 1000, got, 2600), M.guestKept(asked, 1000, { ...asked, w: 901 }, 9000),
@@ -669,7 +669,7 @@ eq('near rect', [M.nearRect({ x: 0, y: 0, w: 10, h: 10 }, { x: 2, y: -2, w: 11, 
   // (a window opened from a later list than its icon came with, as after a re-attach, kept a letter tile)
   {
     const a = { gid: 1, winId: 'machines#ga-m-1' }, b = { gid: 2, winId: 0 }, c = { gid: 3, winId: 'machines#ga-m-3', icon: true, iconSeq: 4 };
-    eq('icons: windows without one, not those without a LordOS window', M.iconsToAsk([a, b, c], 4).map((x) => x.gid), [1]);
+    eq('icons: windows without one, not those without a MurrayOS window', M.iconsToAsk([a, b, c], 4).map((x) => x.gid), [1]);
     eq('icons: all again when the guest\'s icons changed', M.iconsToAsk([a, b, c], 5).map((x) => x.gid), [1, 3]);
     a.icon = true; a.iconSeq = 4;
     eq('icons: nothing to ask once each has its own', M.iconsToAsk(new Map([[1, a], [3, c]]).values(), 4), []);
@@ -977,7 +977,7 @@ eq('boot summary', [M.bootSummary('auto'), M.bootSummary(undefined), M.bootSumma
   eq('kboot: draft fields in the boot section', [M.FIELD_SECTION.kernelBoot, M.FIELD_SECTION.cmdline], ['boot', 'boot']);
 }
 
-// ---- the LordOS Guest Tools disc (6.17, lordvm.c VAG_DISC): when the popover offers it, and what it shows ----
+// ---- the MurrayOS Guest Tools disc (6.17, lordvm.c VAG_DISC): when the popover offers it, and what it shows ----
 {
   const fsm = await import('node:fs');
   const en = JSON.parse(fsm.readFileSync(path.join(here, '../../assets/locales/en/machines.json'), 'utf8'));
@@ -999,7 +999,7 @@ eq('boot summary', [M.bootSummary('auto'), M.bootSummary(undefined), M.bootSumma
   const cmds = M.discCommands();
   eq('disc: three lines (Debian/Ubuntu, others, by hand)', cmds.map((c) => c.key), ['debian', 'others', 'manual']);
   eq('disc: every line names install.sh on the disc\'s label', cmds.every((c) => /\binstall\.sh$/.test(c.cmd) && (c.key === 'manual' || c.cmd.includes(`/${M.DISC_LABEL}/`))), true);
-  eq('disc: the label is mkguestiso\'s', M.DISC_LABEL, 'LORDOS_TOOLS');
+  eq('disc: the label is mkguestiso\'s', M.DISC_LABEL, 'MURRAYOS_TOOLS');
   eq('disc: no line carries a password or sudo -S', cmds.some((c) => /-S\b|passw/i.test(c.cmd)), false);
   for (const k of ['debian', 'others', 'manual']) eq(`disc: en has agent.disc.${k}`, typeof en[`agent.disc.${k}`], 'string');
   for (const k of ['discHint', 'discBtn', 'discErr', 'discTitle', 'discStep', 'discPassword', 'discCopy', 'discOut']) eq(`disc: en has agent.${k}`, typeof en[`agent.${k}`], 'string');
@@ -1009,12 +1009,12 @@ eq('boot summary', [M.bootSummary('auto'), M.bootSummary(undefined), M.bootSumma
   ], [true, true, false, false, false]);
 }
 
-// ---- the LordOS tools: older than the ones shipped (the popover's Update, the bar's dot) ----
+// ---- the MurrayOS tools: older than the ones shipped (the popover's Update, the bar's dot) ----
 {
   const fsm = await import('node:fs');
   const verIn = (f) => (/#define VERSION "([^"]+)"/.exec(fsm.readFileSync(path.join(here, '../..', f), 'utf8')) || [])[1];
-  eq('shipped Windows tools = lordos-guest-win.c VERSION', M.TOOLS_SHIPPED.windows, verIn('tools/guest-win/lordos-guest-win.c'));
-  eq('shipped Linux helper = lordos-guest.c VERSION', M.TOOLS_SHIPPED.linux, verIn('tools/guest/lordos-guest.c'));
+  eq('shipped Windows tools = murrayos-guest-win.c VERSION', M.TOOLS_SHIPPED.windows, verIn('tools/guest-win/murrayos-guest-win.c'));
+  eq('shipped Linux helper = murrayos-guest.c VERSION', M.TOOLS_SHIPPED.linux, verIn('tools/guest/murrayos-guest.c'));
   const on = (tools) => ({ state: 'connected', caps: 0, tools });
   const S = { windows: 'w4', linux: '5' };
   eq('Windows tools w1 < w4: outdated', M.toolsOutdated(on('w1'), S), true);
@@ -1037,7 +1037,7 @@ eq('boot summary', [M.bootSummary('auto'), M.bootSummary(undefined), M.bootSumma
   eq('tools want', [M.toolsWant(on('w1'), S), M.toolsWant(on('w4'), S), M.toolsWant(on('3'), S)], ['w4', '', '5']);
 }
 
-// ---- the LordOS tools updated by themselves: when, once per run and version, backoff, settings, the notification ----
+// ---- the MurrayOS tools updated by themselves: when, once per run and version, backoff, settings, the notification ----
 {
   const S = { windows: 'w9', linux: '5' };
   const ag = (tools, install = 0, state = 'connected') => ({ state, caps: 0, tools, install });
@@ -1243,7 +1243,7 @@ eq('boot summary', [M.bootSummary('auto'), M.bootSummary(undefined), M.bootSumma
 
 // ---- the keyboard to the guest (security): never a key typed while another window has the keyboard ----
 {
-  // a session of two windows: the machine ('vm') and LordOS's Terminal ('term'); `front` is wm.hasKeyboard's answer
+  // a session of two windows: the machine ('vm') and MurrayOS's Terminal ('term'); `front` is wm.hasKeyboard's answer
   let front = 'vm';
   const calls = [];                // lord.vm.key(sid, code, down) and lord.vm.release(sid), in order
   const gk = M.guestKeys({ send: (c, v) => calls.push(['key', c, v]), release: () => calls.push(['release']), owns: () => front === 'vm' });
@@ -1382,8 +1382,8 @@ eq('boot summary', [M.bootSummary('auto'), M.bootSummary(undefined), M.bootSumma
   // Detect (over lord.vm.isoInfo's answer): the boot files decide; the name, then this computer, when they don't say
   const deb = { label: 'Debian 13.2.0 amd64 n', arch: 'amd64', archFrom: 'boot', bios: true, efi: true, efiArchs: ['amd64'], windows: false };
   eq('detect native', detectPlan(deb, 'debian-13.2.0-amd64-netinst.iso', 'amd64'), { arch: 'amd64', from: 'boot', starts: ['uefi', 'bios'], conflict: false, emulated: false, both: false, unknownArch: false, efi: ['amd64'] });
-  const arm = { label: 'LORDOS_LIVE', arch: 'arm64', archFrom: 'boot', bios: false, efi: true, efiArchs: ['arm64'] };
-  eq('detect arm64 disc on amd64: emulated', [detectPlan(arm, 'lordos.iso', 'amd64').arch, detectPlan(arm, 'lordos.iso', 'amd64').emulated], ['arm64', true]);
+  const arm = { label: 'MURRAYOS_LIVE', arch: 'arm64', archFrom: 'boot', bios: false, efi: true, efiArchs: ['arm64'] };
+  eq('detect arm64 disc on amd64: emulated', [detectPlan(arm, 'murrayos.iso', 'amd64').arch, detectPlan(arm, 'murrayos.iso', 'amd64').emulated], ['arm64', true]);
   eq('detect: a name that lies', detectPlan(arm, 'something-amd64.iso', 'arm64').conflict, true);
   const two = { label: '', arch: '', archFrom: '', bios: false, efi: true, efiArchs: ['amd64', 'arm64'] };
   eq('detect: both architectures, the name picks', detectPlan(two, 'x-arm64.iso', 'amd64').arch, 'arm64');

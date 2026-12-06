@@ -7,10 +7,10 @@ import {
   View, Text, Image, MediaView, Segmented, ScrollView, fs, FilePicker, Toggle, Terminal, Overlay, term, addListener, media, screen, openFileWithApps, useAppWindow, useWindowState, useStore, wm, windows, clipboard, notify, revealPath, openFolder,
   inhibitShortcuts, useNarrow, requestPermission, markDeviceUse, useFilesDrop, FilesDropHint, admin, t as tr, useSound, microphones,
   hasTextFocus, settings, useWindowsOutOfSight, displayFor, workAreaOf, direction,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import CATALOG from '../../assets/machines/systems.json';
 import { useEffect, useRef, useState } from 'react';
-import { installError, startPhase, playStarts, stateView, offers2d, restartsAgain, closesOnStop, offHint, actionsFor, toPicture, guestSize, refreshRate, wheelSteps, budgetPlan, failCause, failActions, pipFrame, actualFrame, infoLines, isolationGaps, usage, CTRL_ALT_DEL, windowTitle, closeChoice, resolutions, agentLines, agentTone, clipNeedsTool, clipTo, clipFrom, clipInUse, clipBlocked, unreadableOf, clipAskEmpty, clipAskRequest, clipAskPush, clipAskCopied, clipAskAnswer, clipAskTick, clipAskShown, thumbSrc, AGENT_CAPS, guestWindows, mountCommand, noSuspend, soundOf, soundDevs, audible, muteToggle, micLive, micAsk, dropBlocker, copyLine, midName, guestFolder, followStuck, appsBlocker, transferState, dropWay, winfspFor, autoTransferSetup, toolsOutdated, runningWindows, runningKey, launcherApps, latchToggle, latchKeyUp, comboSend, familyOf, guestKeys, toolsWant, toolsLine, toolsAutoStep, toolsAutoOn, toolsAutoFailed, TOOLS_TRIES, launchPending, discOffer, discCommands, discCanCopy, scaleFrame, shapeFrame, SCALES, deviceDots, cableOffered, usbRows, usbCamLive, usbMicLive, usbNeedsPerm, toolsSnapOk, APPS_GUEST_LORDOS } from './model.js';
+import { installError, startPhase, playStarts, stateView, offers2d, restartsAgain, closesOnStop, offHint, actionsFor, toPicture, guestSize, refreshRate, wheelSteps, budgetPlan, failCause, failActions, pipFrame, actualFrame, infoLines, isolationGaps, usage, CTRL_ALT_DEL, windowTitle, closeChoice, resolutions, agentLines, agentTone, clipNeedsTool, clipTo, clipFrom, clipInUse, clipBlocked, unreadableOf, clipAskEmpty, clipAskRequest, clipAskPush, clipAskCopied, clipAskAnswer, clipAskTick, clipAskShown, thumbSrc, AGENT_CAPS, guestWindows, mountCommand, noSuspend, soundOf, soundDevs, audible, muteToggle, micLive, micAsk, dropBlocker, copyLine, midName, guestFolder, followStuck, appsBlocker, transferState, dropWay, winfspFor, autoTransferSetup, toolsOutdated, runningWindows, runningKey, launcherApps, latchToggle, latchKeyUp, comboSend, familyOf, guestKeys, toolsWant, toolsLine, toolsAutoStep, toolsAutoOn, toolsAutoFailed, TOOLS_TRIES, launchPending, discOffer, discCommands, discCanCopy, scaleFrame, shapeFrame, SCALES, deviceDots, cableOffered, usbRows, usbCamLive, usbMicLive, usbNeedsPerm, toolsSnapOk, APPS_GUEST_MURRAYOS } from './model.js';
 import { useAppsMode, appsMenuItems, guests, guestFocus, CLIP_HOLD_MS, launchGuest } from './appsmode.jsx';
 import { launchAsks, dropLaunchAsk } from './guestlaunch.js';
 import { launchAskStep } from '../../sdk/guestappsmodel.js';
@@ -40,7 +40,7 @@ const INFO_MS = 2000;
 const TOOLS_WIDE = 920, TOOLS_COMPACT = 660;
 const now = () => (typeof lord !== 'undefined' && lord.now ? lord.now() : Date.now());
 const THUMB_MS = 5000;
-// dir → the LordOS tools' automatic update (model.js toolsAutoStep) for the machine's current run
+// dir → the MurrayOS tools' automatic update (model.js toolsAutoStep) for the machine's current run
 const toolsRuns = new Map();
 // what changes the screen (frames don't: the media node repaints by itself)
 const jobKey = (j) => (j ? `${j.kind}.${j.status}.${j.pct}` : '');
@@ -58,7 +58,7 @@ function AgentButton({ ctl }) {
   const tone = ctl.a.start ? 'off' : agentTone(g, cfg.agent);
   const label = !cfg.agent ? tr('machines.agent.off') : g?.state === 'connected' ? tr('machines.agent.connected') : ctl.a.start ? tr('machines.agent.idle')
     : g?.lost ? tr('machines.agent.lost') : tr('machines.agent.waiting');
-  // the guest's LordOS tools are older than the ones this LordOS ships: a dot, and Update in the popover
+  // the guest's MurrayOS tools are older than the ones this MurrayOS ships: a dot, and Update in the popover
   const old = toolsOutdated(g);
   return (
     <View ref={ref}>
@@ -100,8 +100,8 @@ function AgentPop({ ctl, onClose }) {
           <StateDot tone={tone} size={10} />
           <Text style={{ flex: 1, fontSize: 15, fontWeight: 700, color: p.text, textAlign: 'start' }}>{!cfg.agent ? tr('machines.agent.off') : on ? tr('machines.agent.connected') : g?.lost ? tr('machines.agent.lost') : tr('machines.agent.waiting')}</Text>
         </View>
-        {/* the system and qemu-guest-agent's version, then the LordOS tools' own line: up to date, or which version
-            this LordOS brings (and whether it's on its way) */}
+        {/* the system and qemu-guest-agent's version, then the MurrayOS tools' own line: up to date, or which version
+            this MurrayOS brings (and whether it's on its way) */}
         {on ? <Text style={{ fontSize: 12, color: p.dim, textAlign: 'start' }}>{[g.system, tr('machines.agent.version', { v: g.version })].filter(Boolean).join(' · ')}</Text>
           : <Text style={{ fontSize: 12, lineHeight: 1.45, color: p.dim, textAlign: 'start' }}>{!cfg.agent ? tr('machines.agent.offHint') : g?.lost ? tr('machines.agent.lostHint') : ctl.st?.state === 'running' ? tr('machines.agent.installHint') : tr('machines.agent.bootHint')}</Text>}
         {on && tl ? <Text style={{ fontSize: 12, fontWeight: tl.key === 'old' ? 600 : 400, color: tl.key === 'old' ? '#0a84ff' : p.dim, textAlign: 'start' }}>
@@ -117,8 +117,8 @@ function AgentPop({ ctl, onClose }) {
             </View>
           ))}
         </View>
-        {/* a LordOS guest too old for apps mode: the tools can't fix it, updating LordOS in the machine does */}
-        {on && appsBlocker(g, cfg) === 'oldLordos' ? <Text style={{ fontSize: 12, lineHeight: 1.45, color: p.dim, textAlign: 'start' }}>{tr('machines.win.appsOldLordos', { version: APPS_GUEST_LORDOS })}</Text> : null}
+        {/* a MurrayOS guest too old for apps mode: the tools can't fix it, updating MurrayOS in the machine does */}
+        {on && appsBlocker(g, cfg) === 'oldMurrayos' ? <Text style={{ fontSize: 12, lineHeight: 1.45, color: p.dim, textAlign: 'start' }}>{tr('machines.win.appsOldMurrayos', { version: APPS_GUEST_MURRAYOS })}</Text> : null}
         {on ? (
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
             <Pill label={g.install === 1 ? tr('machines.agent.installing') : old ? tr('machines.agent.updateTools') : guestWindows(g) ? tr('machines.agent.installTools') : tr('machines.agent.installHelper')}
@@ -128,10 +128,10 @@ function AgentPop({ ctl, onClose }) {
               ? <Pill label={ctl.xfer.state === 'settingUp' ? tr('machines.tb.transferSettingUp') : tr('machines.tb.transferSetup')} disabled={ctl.xfer.state === 'settingUp'} onClick={ctl.xfer.setup} /> : null}
           </View>
         ) : null}
-        {/* a Linux guest without qemu-guest-agent (or one that doesn't let Install copy files): the LordOS Guest Tools
+        {/* a Linux guest without qemu-guest-agent (or one that doesn't let Install copy files): the MurrayOS Guest Tools
             disc, and once it is in, what to run in the machine (model.js discOffer) */}
         <DiscPanel ctl={ctl} g={g} cfg={cfg} mode={discOffer(g, cfg, ctl.st?.state === 'running', ctl.prot)} />
-        {/* a second display in the guest that LordOS doesn't show (not on a PCI adapter): the tools turn it off when the
+        {/* a second display in the guest that MurrayOS doesn't show (not on a PCI adapter): the tools turn it off when the
             person says so, and back on */}
         {on && (g.caps & AGENT_CAPS.extra) ? (
           <View style={{ gap: 6 }}>
@@ -179,7 +179,7 @@ function DeviceDots({ dots }) {
   );
 }
 
-// The LordOS Guest Tools disc (docs/VIRTUALIZATION.md 6.17): 'insert' offers it; 'guide' says what to run in the machine,
+// The MurrayOS Guest Tools disc (docs/VIRTUALIZATION.md 6.17): 'insert' offers it; 'guide' says what to run in the machine,
 // whose own prompt asks for the password (nothing is typed into the guest from here). The commands are shown to be
 // typed; Copy only where the machine's clipboard can take them (discCanCopy). lord-vm takes the disc out by itself once
 // the agent answers; "Take the Disc Out" does it now.
@@ -545,7 +545,7 @@ export function MachineWindow({ dir, name: name0, loadvm, followed }) {
   const [shell, setShell] = useWindowState('vm.shell', false);
   const [cfgSheet, setCfgSheet] = useState(null);     // Configure as a sheet over the machine's picture
   const [shellKeys, setShellKeys] = useState(false);
-  // which shell the pane shows: the agent's (the signed-in person's own shell in the guest, 6.18, with the LordOS tools 8
+  // which shell the pane shows: the agent's (the signed-in person's own shell in the guest, 6.18, with the MurrayOS tools 8
   // or w12) or the serial console; the agent's when the tools have it, unless the person picked the console
   const [shellSrc, setShellSrc] = useWindowState('vm.shellSrc', 'agent');
   const agentShell = !!(st?.agent?.state === 'connected' && st.agent.caps & AGENT_CAPS.shell);
@@ -615,7 +615,7 @@ export function MachineWindow({ dir, name: name0, loadvm, followed }) {
     if (!has()) { setErr(tr('machines.noBackend')); return; }
     const m = lord.vm.list().find((x) => x.dir === dir);
     if (!m) { setErr(tr('machines.win.gone')); return; }
-    // a description this LordOS can't read (a newer one wrote it, or it's damaged): never started
+    // a description this MurrayOS can't read (a newer one wrote it, or it's damaged): never started
     if (unreadableOf(m) && !stateView(m.state, m.reason).active) { setName(m.name); setErr(tr(`machines.unreadable.${unreadableOf(m)}Hint`, { name: m.name })); return; }
     setName(m.name); setIso(m.iso || '');
     setLog('');
@@ -951,7 +951,7 @@ export function MachineWindow({ dir, name: name0, loadvm, followed }) {
   }, [live, focused, sid]);
   // ❖, ⌥Tab and the desktop's other shortcuts go to the machine too, once the person allowed it (asked the first
   // time); ❖Esc gives them back and takes them again (sdk/kbinhibit.js)
-  // never, when the machine's profile says so (app.json input.shortcuts 'never'): LordOS keeps them, not even asked
+  // never, when the machine's profile says so (app.json input.shortcuts 'never'): MurrayOS keeps them, not even asked
   useEffect(() => (live && focused && readMeta(dir).input?.shortcuts !== 'never' ? inhibitShortcuts(winId, 'machines') : undefined), [live, focused, winId]);
 
   const at = (e) => (box.current && st?.w ? toPicture(e.x, e.y, lord.getLayout(box.current.id), st.w, st.h) : null);
@@ -1205,7 +1205,7 @@ export function MachineWindow({ dir, name: name0, loadvm, followed }) {
   const heard = audible(snd);
   const soundTo = (patch) => { if (has() && !lord.vm.sound(dir, patch)) notify({ app: 'machines', label: tr('machines.title'), title: tr('machines.cfg.soundFailed'), body: '', sound: false }); };
   const toggleSound = () => soundTo(muteToggle(snd));
-  // the guest records and the machine allows the microphone: LordOS's own permission prompt, once per window (C checks
+  // the guest records and the machine allows the microphone: MurrayOS's own permission prompt, once per window (C checks
   // it again before it opens the microphone)
   const micAsked = useRef(false);
   useEffect(() => { if (micAsk(st?.sound, micAsked.current)) { micAsked.current = true; requestPermission('machines', 'microphone'); } }, [st?.sound?.mic]);
@@ -1234,7 +1234,7 @@ export function MachineWindow({ dir, name: name0, loadvm, followed }) {
   const usbErrs = st?.usb?.errs || 0;
   const usbErrSeen = useRef(0);
   useEffect(() => { if (usbErrs > usbErrSeen.current && st?.usb?.err) setUsbErr(st.usb.err); usbErrSeen.current = usbErrs; }, [usbErrs]);
-  // a device in or out; a camera or a device with sound first asks for LordOS's permission (the system prompt, once)
+  // a device in or out; a camera or a device with sound first asks for MurrayOS's permission (the system prompt, once)
   const usbToggle = async (r) => {
     setUsbErr('');
     if (r.on) { lord.vm.usbDetach(sid, r.bus, r.dev); return; }
@@ -1321,7 +1321,7 @@ export function MachineWindow({ dir, name: name0, loadvm, followed }) {
     for (const f of failed) notify({ app: 'machines', label: tr('machines.title'), title: tr('machines.drop.failed', { machine: name, name: f.name }), body: f.message, sound: false });
   };
   const line = copyLine(copies);
-  // files the guest sends ("Send to LordOS", 6.21): kept in the machine's quarantine folder; a notification when one is
+  // files the guest sends ("Send to MurrayOS", 6.21): kept in the machine's quarantine folder; a notification when one is
   onReceived.current = (list) => {
     if (!Array.isArray(list)) return;
     setXfers((x) => xferStep(x, { recvs: list }, Date.now()));
@@ -1375,7 +1375,7 @@ export function MachineWindow({ dir, name: name0, loadvm, followed }) {
   // the machine's tools said whether they open files: kept, so Files lists it while it's off too
   const opensNow = opensOf(st?.agent);
   useEffect(() => { if (opensNow !== undefined && (readMeta(dir).opens ?? false) !== opensNow) writeMeta(dir, { opens: opensNow }); }, [opensNow]);
-  // The LordOS tools brought up to date by themselves (model.js toolsAutoStep): the same install as the popover's
+  // The MurrayOS tools brought up to date by themselves (model.js toolsAutoStep): the same install as the popover's
   // button, only while nothing is on its way; off or given up, a notification with Update. Its state lives for the
   // machine's run (toolsRuns), so the window closed and opened again doesn't try again.
   const toolsBusy = useRef(false);
@@ -1415,7 +1415,7 @@ export function MachineWindow({ dir, name: name0, loadvm, followed }) {
     }, 1000);
     return () => clearInterval(timer);
   }, [sid, name]);
-  // apps mode (7.2): the guest's windows as LordOS windows (appsmode.jsx); this window becomes a small controller
+  // apps mode (7.2): the guest's windows as MurrayOS windows (appsmode.jsx); this window becomes a small controller
   const appsBlocked = appsBlocker(st?.agent, cfg);
   appsBlockedRef.current = appsBlocked;
   const setApps = (on) => {
@@ -1448,7 +1448,7 @@ export function MachineWindow({ dir, name: name0, loadvm, followed }) {
     if (!lask) return undefined;
     const check = () => {
       // the guest's tools answered and can't list windows (no apps mode in this guest): no use waiting
-      const cant = st?.agent?.state === 'connected' && (appsBlockedRef.current === 'needsTools' || appsBlockedRef.current === 'oldLordos');
+      const cant = st?.agent?.state === 'connected' && (appsBlockedRef.current === 'needsTools' || appsBlockedRef.current === 'oldMurrayos');
       const step = cant ? 'timeout' : launchAskStep(lask, appsActive ? gApps?.apps : [], Date.now());
       if (step === 'wait') return;
       dropLaunchAsk(dir);
@@ -1460,9 +1460,9 @@ export function MachineWindow({ dir, name: name0, loadvm, followed }) {
     const t2 = setInterval(check, 5000);
     return () => clearInterval(t2);
   }, [lask, appsActive, gApps?.apps, st?.agent?.state, st?.agent?.caps]);
-  // why it can't be on: the agent, or a guest whose helper can't list its windows (it needs LordOS or Windows inside)
+  // why it can't be on: the agent, or a guest whose helper can't list its windows (it needs MurrayOS or Windows inside)
   const appsWhy = appsBlocked === 'needsTools' ? tr('machines.win.appsNeedsTools')
-    : appsBlocked === 'oldLordos' ? tr('machines.win.appsOldLordos', { version: APPS_GUEST_LORDOS })
+    : appsBlocked === 'oldMurrayos' ? tr('machines.win.appsOldMurrayos', { version: APPS_GUEST_MURRAYOS })
       : appsBlocked ? tr('machines.apps.needsAgent') : '';
   const appsLabel = appsOn ? tr('machines.apps.leave') : appsWhy || tr('machines.apps.enter');
   // the Keys panel: a Windows guest gets the Windows key and its combinations, any other the Super key and Linux's

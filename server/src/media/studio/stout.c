@@ -1,4 +1,4 @@
-/* stout.c — LordOS Studio's loopback output, the pure parts (stout.h). */
+/* stout.c — MurrayOS Studio's loopback output, the pure parts (stout.h). */
 #include "stout.h"
 
 #include <math.h>

@@ -123,7 +123,7 @@ int main(void) {
     snprintf(home, sizeof home, "/tmp/lord-termapps-XXXXXX");
     if (!mkdtemp(home)) { perror("mkdtemp"); return 1; }
     setenv("HOME", home, 1);
-    unsetenv("LORDOS_SESSIOND");
+    unsetenv("MURRAYOS_SESSIOND");
     char path[512];
     const char *dirs[] = { "%s/.local", "%s/.local/share", "%s/.local/share/applications", "%s/.local/bin", NULL };
     for (int i = 0; dirs[i]; i++) { snprintf(path, sizeof path, dirs[i], home); mkdir(path, 0700); }

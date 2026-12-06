@@ -9,7 +9,7 @@
 //   share.grants()          → [{ id, exe, perm, state }]
 //   share.set(id, perm, state, exe) / share.forget(id) / share.stop()
 import { createElement as h } from 'react';
-import { View, Text } from '@lordos/runtime';
+import { View, Text } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t } from './i18n.js';
 import { admin } from './admin.js';

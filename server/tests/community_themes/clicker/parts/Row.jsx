@@ -1,5 +1,5 @@
 // imports its colour from the theme's top folder (a parent import inside the theme, the kit's layout)
-import { View, Text } from '@lordos/sdk';
+import { View, Text } from '@murrayos/sdk';
 import { FG } from '../tokens.js';
 
 export default function Row({ app }) {

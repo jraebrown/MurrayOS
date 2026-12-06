@@ -1,7 +1,7 @@
 /* seat.h — is this user the one on the monitor (the physical seat)? For root actions that must only serve the person at the
  * computer, never a session in the background (fast user switching) or one reached through the remote desktop.
  *
- * The answer is lord-sessiond's own record, never the request's: /run/lordos/status.json (root's, written by sessiond.c
+ * The answer is lord-sessiond's own record, never the request's: /run/murrayos/status.json (root's, written by sessiond.c
  * write_status from rd_shared->monitor, "" while the login screen or a locked screen is shown), read only when the file is
  * owned by `owner` (root), is a regular file reached without a symlink, and the pid it names is a running lord-sessiond.
  * Anything else (no lord-sessiond, a file left by one that died, the login screen in front, another user in front) is "no".
@@ -12,7 +12,7 @@
 #include <stddef.h>
 #include <sys/types.h>
 
-#define SEAT_STATUS "/run/lordos/status.json"
+#define SEAT_STATUS "/run/murrayos/status.json"
 
 /* The user status.json says is on the monitor, into out: 0, or -1 when it can't be told (copied only when it is a
  * plain user name). The last "monitor" key counts: it comes after every list a stranger's text can reach. */

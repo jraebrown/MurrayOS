@@ -17,7 +17,7 @@
 // while it runs, and changes it with updateNotification; a click on a running one's banner does nothing unless it has a
 // defaultAction (its first button is Cancel, never run by a click on the message).
 import { createElement as h, useEffect, useState } from 'react';
-import { View, Text } from '@lordos/runtime';
+import { View, Text } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { useTheme } from './theme.js';
 import { direction, formatTime, appName } from './i18n.js';
@@ -26,7 +26,7 @@ import { sound } from './sound.js';
 import { toneOf } from './notifytones.js';
 import { settings } from './settings.js';
 import { perms } from './privacy.js';
-import { screen } from '@lordos/runtime';
+import { screen } from '@murrayos/runtime';
 
 const MAX_SHOWN = 4, HISTORY = 50;
 const BODY_LINES = 4, BODY_LINES_HOVER = 12;   // a banner's message: lines shown, and while the pointer is on it
@@ -41,7 +41,7 @@ const timers = new Map();
 //   grouping: 'app' | 'off', apps: { [app]: { allow, style: 'banner' | 'alert' | 'none', sound, lock } },
 //   (sound: true the default sound, false none, or one of notifytones.js NOTIFY_TONES)
 //   seen: [app ids that have notified] }
-// app is an app id ('backup'), a package id, 'lordos-web.<app>' for a web app (lord-server checked it is that
+// app is an app id ('backup'), a package id, 'murrayos-web.<app>' for a web app (lord-server checked it is that
 // app's lord-web; its sound also follows Settings → Web apps), or 'linux:<desktop id or name>' for Linux apps
 // (org.freedesktop.Notifications, server/src/hw/notifyd.c). For .lpk packages "allow" is the
 // sandbox's "notifications" permission (the same switch as in Privacy & Security).
@@ -75,15 +75,15 @@ function remember(app) {
 
 // Firewall restriction "no notifications" (Settings → Privacy → Apps' network, docs/FIREWALL.md):
 // checked in lord-server's rule store before anything is shown, above the per-app setting. A
-// built-in app is "lordos", an isolated one (.lpk, Passwords) "lpk:<id>". Settings' own system
+// built-in app is "murrayos", an isolated one (.lpk, Passwords) "lpk:<id>". Settings' own system
 // warnings (battery) are exempt; Linux apps ('linux:…') are checked where their D-Bus call arrives.
 function fwNotifyBlocked(app) {
   try {
     if (typeof lord === 'undefined' || !lord.fw || typeof lord.fw.blocks !== 'function') return false;
-    // Linux apps and web apps ('lordos-web.…', from lord-web) are checked where their D-Bus call arrives
-    if (!app || app === 'settings' || app.startsWith('linux:') || app.startsWith('lordos-web.')) return false;
+    // Linux apps and web apps ('murrayos-web.…', from lord-web) are checked where their D-Bus call arrives
+    if (!app || app === 'settings' || app.startsWith('linux:') || app.startsWith('murrayos-web.')) return false;
     const a = getApp(app);
-    return !!lord.fw.blocks(a && (a.package || a.isolated) ? `lpk:${app}` : 'lordos', 'no-notifications');
+    return !!lord.fw.blocks(a && (a.package || a.isolated) ? `lpk:${app}` : 'murrayos', 'no-notifications');
   } catch (e) { return false; }
 }
 

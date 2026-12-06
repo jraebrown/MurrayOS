@@ -42,7 +42,7 @@ eq('past the end', nameAt('abc', ''), null);
 eq('dot entries are not names', at('drwxr-xr-x  3 a b 4096 Nov  9 22:07 ..', '..'), null);
 eq('a quote escape', at("x  'it'\\''s'", 'it'), { name: "it's", dir: false });
 
-// where that ls ran, on a server without the LordOS integration (the Pi's case: ~/Downloads, the file not in ~)
+// where that ls ran, on a server without the MurrayOS integration (the Pi's case: ~/Downloads, the file not in ~)
 const PI = [
   'lordbasex@lordos-pi:~$ cd Downloads',
   'lordbasex@lordos-pi:~/Downloads$ ls -la',

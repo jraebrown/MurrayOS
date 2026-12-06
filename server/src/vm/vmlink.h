@@ -2,7 +2,7 @@
  * on 2026-11-23, AGENTS.md "Machine groups: the internal link").
  *
  * One socketpair(AF_UNIX, SOCK_STREAM) per pairing, made here, one end to each member's lord-vm with VM_LINK (through each
- * one's runtime socket, $XDG_RUNTIME_DIR/lordos-vm/<id>.sock, which checks the peer's uid). The pair is anonymous: no
+ * one's runtime socket, $XDG_RUNTIME_DIR/murrayos-vm/<id>.sock, which checks the peer's uid). The pair is anonymous: no
  * path, no port, nothing another process can connect to. Neither end is kept here: after both lord-vms answered, the
  * only holders are the two QEMUs. Which machines are paired comes from the group's own group.json and its members'
  * machine.json (vm_link_group), never from JS.

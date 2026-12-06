@@ -21,7 +21,7 @@
 // while it is open over the area that had the keys, Tab goes round its controls; opened from the keyboard, the focus
 // moves to its first control, and when it closes the focus goes back to the control it was opened from.
 import { useEffect, useRef } from 'react';
-import { setKeyFocus, addListener, setFocusRing, keyboardLayer, onCommit, onShellKeyboard, modifiers } from '@lordos/runtime';
+import { setKeyFocus, addListener, setFocusRing, keyboardLayer, onCommit, onShellKeyboard, modifiers } from '@murrayos/runtime';
 import { NO_FOCUS, focusAfter, nextStop, tabKey, activates, within, canFocus, isHidden, pressFocus } from './focusmodel.js';
 import { dialogStack } from './dialogkeys.js';
 import { reachUp, lentWindow, lentKey } from './handsmodel.js';

@@ -1,19 +1,19 @@
-// guestwin.js — apps mode's guest side (docs/VIRTUALIZATION.md 7.2): when this LordOS runs inside a Machines guest,
+// guestwin.js — apps mode's guest side (docs/VIRTUALIZATION.md 7.2): when this MurrayOS runs inside a Machines guest,
 // the host shows each of its windows as a window of the host's own desktop. lord-server's endpoint
-// (server/src/ui/js_guestwin.c) is there only inside a guest; lordos-guest (tools/guest) relays it to the host.
+// (server/src/ui/js_guestwin.c) is there only inside a guest; murrayos-guest (tools/guest) relays it to the host.
 //
-// Every 100 ms while the endpoint exists: what the host asked (through lordos-guest) is applied — apps mode on or off,
+// Every 100 ms while the endpoint exists: what the host asked (through murrayos-guest) is applied — apps mode on or off,
 // an action on a window this side listed, opening an app from the launcher's list — and the windows are published:
 // id (a number kept per window), title, app name, the content's area in framebuffer pixels (without the theme's title
 // bar), focused/minimized, owner (a Linux dialog's parent window). lord-server sends only what changed. Apps are
 // opened only through launchApp, with an id from the list this side published (lord-server checks it too).
 // While apps mode is on, `guestAppsMode` is true: the themes leave out the wallpaper, the Dock and the bars, so the
-// host's picture of a window is the window alone; off (or lordos-guest gone) they come back.
+// host's picture of a window is the window alone; off (or murrayos-guest gone) they come back.
 import { createStore } from './store.js';
 import { windows, wm, listApps, appContentNodes, windowTitle, onActiveDesktop } from './windows.js';
 import { launchApp, windowAppName, windowLinuxApp } from './apps.js';
 import { appName, locale } from './i18n.js';
-import { mainDisplay } from '@lordos/runtime';
+import { mainDisplay } from '@murrayos/runtime';
 
 export const guestAppsMode = createStore(false);
 
@@ -63,7 +63,7 @@ export function guestWindowList() {
   return out;
 }
 
-// the launcher's apps: LordOS apps by id, Linux apps as desktop:<id>, Flatpak apps as flatpak:<id> (launchApp's ids)
+// the launcher's apps: MurrayOS apps by id, Linux apps as desktop:<id>, Flatpak apps as flatpak:<id> (launchApp's ids)
 export function guestAppList() {
   const lang = locale.get().lang;
   const out = listApps().filter((a) => !a.builtin && !a.hidden).map((a) => ({ name: appName(a) || a.id, token: a.id }));

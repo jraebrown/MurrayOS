@@ -1,6 +1,6 @@
 /* wallpaper_admin.c — catalog wallpapers on disk (docs/WALLPAPERS.md). Closed actions of the admin helper:
  *
- *   wallpaper-get "<id> <variant>"     downloads one file of the catalog to /var/lib/lordos/wallpapers/<sha256>.mp4 (a
+ *   wallpaper-get "<id> <variant>"     downloads one file of the catalog to /var/lib/murrayos/wallpapers/<sha256>.mp4 (a
  *                                      video: codec hevc or h264) or <sha256>.jpg (a still picture: codec jpeg); the
  *                                      extension comes from the catalog's codec, read here, never from the caller
  *   wallpaper-remove "<id> <variant>"  deletes it
@@ -9,7 +9,7 @@
  *   wallpaper-login "<id> <variant>"   the login screen plays it; "default" goes back to the built-in one
  *   wallpaper-image "<path>"           the session user's own copy of a picture they chose, made by a child running as
  *                                      them; answers its name, 16 hex digits. "remove <name>" deletes that copy
- *   wallpaper-login-image "<name>"     the login screen shows that copy: stored in /var/lib/lordos/wallpapers
+ *   wallpaper-login-image "<name>"     the login screen shows that copy: stored in /var/lib/murrayos/wallpapers
  *
  * What is fetched comes only from the catalog in the package, read here as root: JS names an entry, never a URL or
  * a path. The bytes go through fetch_batch (a child as nobody, in the Store's scope), and a file whose size or
@@ -40,17 +40,17 @@
 #include <unistd.h>
 
 #ifndef WALLPAPER_CATALOG
-#define WALLPAPER_CATALOG "/usr/share/backgrounds/lordos/motion.json"
+#define WALLPAPER_CATALOG "/usr/share/backgrounds/murrayos/motion.json"
 #endif
 #ifndef WALLPAPER_STORE
-#define WALLPAPER_STORE "/var/lib/lordos/wallpapers"
+#define WALLPAPER_STORE "/var/lib/murrayos/wallpapers"
 #endif
 #ifndef WALLPAPER_OWNER_OK                              /* the tests run as a user: their catalog is theirs */
 #define WALLPAPER_OWNER_OK(st) ((st).st_uid == 0)
 #endif
 #define CATALOG WALLPAPER_CATALOG
 #define STORE   WALLPAPER_STORE
-#define MINE    "/.local/share/lordos/wallpapers"     /* under the user's home: their copies */
+#define MINE    "/.local/share/murrayos/wallpapers"     /* under the user's home: their copies */
 #define IMAGE_SECONDS 30                              /* a picture takes far less; a stuck disk doesn't wait forever */
 
 static int entry(const char *arg, size_t len, char *url, size_t un, char *sha, size_t sn, unsigned long long *size, const char **ext) {
@@ -231,7 +231,7 @@ static int become_user(const AdminReq *r, int out) {
 
 static int save_mine(const char *home, const char *name, const unsigned char *d, size_t n) {
     char dir[PATH_MAX], path[PATH_MAX], tmp[PATH_MAX];
-    if (snprintf(dir, sizeof dir, "%s/.local/share/lordos/wallpapers", home) >= (int)sizeof dir) return WP_WRITE;
+    if (snprintf(dir, sizeof dir, "%s/.local/share/murrayos/wallpapers", home) >= (int)sizeof dir) return WP_WRITE;
     for (char *p = dir + strlen(home) + 1; (p = strchr(p, '/')); *p++ = '/') { *p = 0; mkdir(dir, 0755); }
     mkdir(dir, 0755);
     snprintf(path, sizeof path, "%.4000s/%s", dir, name);
@@ -367,7 +367,7 @@ void hw_act_wallpaper_login_image(const AdminReq *r, const char *arg, size_t len
     snprintf(name, sizeof name, "login-%s.jpg", hex);
     snprintf(dst, sizeof dst, STORE "/%s", name);
     snprintf(tmp, sizeof tmp, STORE "/.login-image.%d", (int)getpid());
-    mkdir("/var/lib/lordos", 0755);
+    mkdir("/var/lib/murrayos", 0755);
     mkdir(STORE, 0755);
     int fd = open(tmp, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0644);
     int bad = fd < 0 || fchmod(fd, 0644) || write_all(fd, jpg, n) || fsync(fd);

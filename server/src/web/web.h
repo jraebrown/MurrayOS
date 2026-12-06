@@ -1,4 +1,4 @@
-/* web.h — lord-web, the LordOS Web Runtime (docs/WEBAPPS.md): one process per installed web app and profile, the only
+/* web.h — lord-web, the MurrayOS Web Runtime (docs/WEBAPPS.md): one process per installed web app and profile, the only
  * binary that links WPE WebKit. What its parts share:
  *
  *   webmain.c     argv, the registry check, isolation, then the app or a probe
@@ -9,7 +9,7 @@
  *   webback.h     the seam to WPE WebKit's view: webback_legacy.c (libwpe + wpebackend-fdo, WPE 2.48; webshm.c reads
  *                 wpebackend-fdo's own buffers) or webback_platform.c (WPEPlatform, WPE 2.50 and later), one of them
  *                 built (mk/web.mk)
- *   webbus.c      the session bus: notifications, the OpenURI and FileChooser portals, org.lordos.WebApps1.Ask
+ *   webbus.c      the session bus: notifications, the OpenURI and FileChooser portals, org.murrayos.WebApps1.Ask
  *   webmain.c     also --inspect: WebKit's remote inspector on 127.0.0.1 for this window only (webinspect.h), behind
  *                 webproxy.c's gate (webguard.h: a one-time address, then a cookie; Host and Origin checked)
  *   webtray.c     the StatusNotifierItem of an app that keeps running in the background (when its "tray" is on)
@@ -23,7 +23,7 @@
  *   webargs.c, webreg.c, weburl.c, webmanifest.c, webdl.c, webaxis.c, webpage.c, webdrop.c, weboffline.h   the pure parts
  *                 (tests/webapp_test.c)
  *
- * No LordOS API reaches the page: no lord.*, no broker, no script with privileges. The scripts of lord-web's the page
+ * No MurrayOS API reaches the page: no lord.*, no broker, no script with privileges. The scripts of lord-web's the page
  * can see are the Async Clipboard API's write and writeText that WPE 2.48 lacks (webxfer.c): what it hands over
  * becomes the session's clipboard only right after the person's own key or click in the window; and matchMedia's
  * answers about prefers-color-scheme (webdark.c), which tell lord-web nothing. lord-web is a plain
@@ -57,10 +57,10 @@ typedef struct {
     WebApp app;
     const WebProfile *profile;
     char home[PATH_MAX];
-    char config_dir[PATH_MAX];          /* ~/.config/lordos/web */
-    char profile_dir[PATH_MAX];         /* ~/.local/share/lordos/web/<app>/<profile> */
+    char config_dir[PATH_MAX];          /* ~/.config/murrayos/web */
+    char profile_dir[PATH_MAX];         /* ~/.local/share/murrayos/web/<app>/<profile> */
     char icon_path[PATH_MAX];           /* the app's icon file, or "" */
-    char window_id[3 * WEBREG_ID_MAX];  /* lordos-web.<app>.<profile>: the toplevel's app id */
+    char window_id[3 * WEBREG_ID_MAX];  /* murrayos-web.<app>.<profile>: the toplevel's app id */
     GMainLoop *loop;
     WebKitWebContext *context;
     WebKitNetworkSession *session;
@@ -73,11 +73,11 @@ typedef struct {
     int badge;                          /* the unread count last reported to lord-server (SetBadge) */
     WebPageState state;                 /* <profile>/state.json: what lord-web learned about the page */
     double audio_ms;                    /* when the page last started playing audio (monotonic ms), or -1 */
-    double note_ms;                     /* when its last notification went out with LordOS's sound, or -1 */
+    double note_ms;                     /* when its last notification went out with MurrayOS's sound, or -1 */
     pid_t server_pid;                   /* the lord-server that started this lord-web (its parent): Edit comes only from it */
     int menu_open;                      /* a context menu is waiting for the person (Menu on lord-server) */
     int user_agent;                     /* the WEBREG_UA_* the view has now (the registry's at start, SetUserAgent) */
-    int scheme;                         /* the desktop's WEBSCHEME_LIGHT or WEBSCHEME_DARK (LORDOS_WEB_SCHEME, SetColorScheme) */
+    int scheme;                         /* the desktop's WEBSCHEME_LIGHT or WEBSCHEME_DARK (MURRAYOS_WEB_SCHEME, SetColorScheme) */
     char scheme_key[WEBSCHEME_KEY_LEN + 1]; /* webscheme.js's hook on window, random per process ("" none: no script) */
     WebKitUserScript *scheme_script;    /* the one added for the scheme now: replaced when it changes */
     int loading;                        /* between a load's start and its end (the dark background) */
@@ -118,18 +118,18 @@ void web_edit(Web *w, int cmd);
  * WEBMENU_AT_SELECTION, the media states (WEBMENU_AT_PAUSED…), and the page's strings (each may be NULL): a link's
  * address, an image's, a video's or audio's source, the selected text (text_cut: the page had more of it) */
 typedef struct { unsigned at; const char *link, *image, *media, *text; int text_cut; } WebMenuAt;
-/* webmenu.c: LordOS's menu at the pointer with the items for it (org.lordos.WebApps1.Menu); addresses of the wrong
+/* webmenu.c: MurrayOS's menu at the pointer with the items for it (org.murrayos.WebApps1.Menu); addresses of the wrong
  * kind are dropped, and what the person chooses runs here */
 void web_context_menu(Web *w, const WebMenuAt *a);
 /* WebKit asked for its own menu (the view's "context-menu"): its spelling suggestions, Ignore Spelling and Learn
- * Spelling are kept for LordOS's menu of the same right click */
+ * Spelling are kept for MurrayOS's menu of the same right click */
 void web_menu_webkit(Web *w, WebKitContextMenu *m);
 /* ✨ AI's Replace from the shell (WriteReplace, lord-server only): text into the field the last menu's selection was in,
  * only if it still has the focus and that very selection (webmenu.c); it waits for the window to have the keyboard
  * again (web_menu_ai_focused, from webwin.c's keyboard enter) */
 void web_menu_ai_replace(Web *w, const char *text);
 void web_menu_ai_focused(Web *w);
-#define WEBSELECT_WORLD "lordos-web-select"         /* the page script's world (webselect.c SELECT_WORLD) */
+#define WEBSELECT_WORLD "murrayos-web-select"         /* the page script's world (webselect.c SELECT_WORLD) */
 /* 1 when WebKit asks for its menu on a right click in a text field the page left alone (WPEPlatform): the page
  * script lets it then, for the spelling items */
 int web_menu_webkit_asks(void);
@@ -202,7 +202,7 @@ void webselect_media(Web *w, const char *what);
 /* webbus.c */
 void webbus_init(Web *w);
 typedef void (*WebAskDone)(Web *w, int kind, const char *answer, void *data);
-/* the registry's word for kind, asking lord-server (org.lordos.WebApps1.Ask) when it is "ask"; cb gets "allow",
+/* the registry's word for kind, asking lord-server (org.murrayos.WebApps1.Ask) when it is "ask"; cb gets "allow",
  * "deny" or "once" (an error or no answer is "deny") */
 void webbus_ask(Web *w, int kind, WebAskDone cb, void *data);
 void webbus_open_uri(Web *w, const char *uri);
@@ -210,13 +210,13 @@ void webbus_notify(Web *w, WebKitNotification *n);
 void webbus_notify_text(Web *w, const char *summary, const char *body);
 /* the developer tools' notification: its action ("default") calls web_inspect_open; its id in w->inspect_note */
 void webbus_notify_inspect(Web *w, const char *summary, const char *body);
-void webbus_set_badge(Web *w, unsigned count);           /* org.lordos.WebApps1.SetBadge, no answer awaited */
+void webbus_set_badge(Web *w, unsigned count);           /* org.murrayos.WebApps1.SetBadge, no answer awaited */
 void webbus_choose_files(Web *w, WebKitFileChooserRequest *req);
-/* org.lordos.WebApp1.Edit(command) from sender: run only once the bus says sender is w->server_pid's */
+/* org.murrayos.WebApp1.Edit(command) from sender: run only once the bus says sender is w->server_pid's */
 void webbus_edit(Web *w, const char *sender, int cmd);
-/* org.lordos.WebApp1.SetColorScheme(scheme) from sender: the same check, then web_set_scheme */
+/* org.murrayos.WebApp1.SetColorScheme(scheme) from sender: the same check, then web_set_scheme */
 void webbus_scheme(Web *w, const char *sender, int scheme);
-/* org.lordos.WebApp1.SetUserAgent(chrome|edge|firefox|lordos) from sender: the same check, then web_set_user_agent */
+/* org.murrayos.WebApp1.SetUserAgent(chrome|edge|firefox|murrayos) from sender: the same check, then web_set_user_agent */
 void webbus_user_agent(Web *w, const char *sender, int kind);
 void webbus_write_replace(Web *w, const char *sender, const char *text);
 

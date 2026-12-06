@@ -2,7 +2,7 @@
  *
  * The answer drives "Optimize video for this computer" (Settings → Displays): with Automatic,
  * the browsers are asked for H.264 instead of the codecs the hardware can't decode. Asked once per
- * boot and cached in ~/.cache/lordos/video-hw.json (keyed by /proc/sys/kernel/random/boot_id), since
+ * boot and cached in ~/.cache/murrayos/video-hw.json (keyed by /proc/sys/kernel/random/boot_id), since
  * a live USB boots on a different computer every time.
  *
  *   1. Virtual GPU (virtio-gpu, VMware SVGA, QXL, Bochs, Hyper-V, VirtualBox): no, without asking.
@@ -159,13 +159,13 @@ static void build_json(void) {
              H.boot, vm, gpu, b(H.virt), b(H.vaapi), vendor, b(H.v4l2), b(vp9), b(av1), b(h264), b(hevc), why);
 }
 
-static void cache_path(char *out, size_t n) { snprintf(out, n, "%s/.cache/lordos/video-hw.json", media_home()); }
+static void cache_path(char *out, size_t n) { snprintf(out, n, "%s/.cache/murrayos/video-hw.json", media_home()); }
 
 static void save_cache(void) {
     char dir[4096], path[4200], tmp[4300];
     snprintf(dir, sizeof dir, "%s/.cache", media_home());
     mkdir(dir, 0700);
-    snprintf(dir, sizeof dir, "%s/.cache/lordos", media_home());
+    snprintf(dir, sizeof dir, "%s/.cache/murrayos", media_home());
     mkdir(dir, 0700);
     cache_path(path, sizeof path);
     snprintf(tmp, sizeof tmp, "%s.%d.part", path, (int)getpid());

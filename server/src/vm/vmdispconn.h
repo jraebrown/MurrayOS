@@ -10,8 +10,8 @@
  * when the bound is reached, looks for it in its own network namespace's /proc/net/unix (opened before lord-vm's own
  * Landlock, read again from the start each time): a socket the client closed is gone from it. When the list can't be
  * read, nothing is given back (the old bound). Pure functions here; tests/vm_test.c checks them. */
-#ifndef LORDOS_VMDISPCONN_H
-#define LORDOS_VMDISPCONN_H
+#ifndef MURRAYOS_VMDISPCONN_H
+#define MURRAYOS_VMDISPCONN_H
 
 #include <stddef.h>
 

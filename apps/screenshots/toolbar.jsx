@@ -12,7 +12,7 @@
 import {
   View, Text, Tooltip, Popover, DisclosureGlyph, useTheme, useStore, useSettings, useSound, microphones, useAppWindow,
   wm, windows, addListener, screenDisplays, displayAt, workAreaOf, placeFloatingBar, rememberFloatingBar, direction, ScrollView, t as tr,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef } from 'react';
 import { APP, bar, recent, setOptions } from './state.js';
 import { normalizeOptions, isRecordMode, SAVE_TO, TIMERS, PRINT_KEY } from './toolbarmodel.js';

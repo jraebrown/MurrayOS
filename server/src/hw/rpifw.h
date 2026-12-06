@@ -5,7 +5,7 @@
  * can feed fake trees.
  *
  * Two sources, either, both or none:
- *  - the hwmon "rpi_volt" (drivers/hwmon/raspberrypi-hwmon.c), the only one the LordOS rpi-6.18.y kernel has:
+ *  - the hwmon "rpi_volt" (drivers/hwmon/raspberrypi-hwmon.c), the only one the MurrayOS rpi-6.18.y kernel has:
  *    it asks GET_THROTTLED every 2 s with the sticky bits cleared each time and exposes in0_lcrit_alarm, the
  *    "under-voltage has occurred" bit of the last answer, so "under-voltage in the last 2 s window";
  *  - the firmware node's get_throttled of older Raspberry Pi kernels (the whole GET_THROTTLED word). With

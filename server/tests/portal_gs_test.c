@@ -56,12 +56,12 @@ int webalive_reply(const DMsg *m) { (void)m; return 0; }
 void webask_gone(const char *name) { (void)name; }
 void webask_appeared(const char *name) { (void)name; }
 void webask_lost(void) {}
-/* lumo's org.lordos.Writing1 (ui/writebus.c) is not under test here */
+/* lumo's org.murrayos.Writing1 (ui/writebus.c) is not under test here */
 void writebus_call(DConn *c, const DMsg *m) { (void)c; (void)m; }
 int writebus_reply(DConn *c, const DMsg *m) { (void)c; (void)m; return 0; }
 void writebus_gone(const char *name) { (void)name; }
 void writebus_lost(void) {}
-/* Hands' org.lordos.Hands1 (ui/handsbus.c) is not under test here */
+/* Hands' org.murrayos.Hands1 (ui/handsbus.c) is not under test here */
 void handsbus_call(DConn *c, const DMsg *m) { (void)c; (void)m; }
 int handsbus_reply(DConn *c, const DMsg *m) { (void)c; (void)m; return 0; }
 void handsbus_gone(const char *name) { (void)name; }
@@ -295,7 +295,7 @@ static int settings_key(const char *ns_want, const char *key, const char *patter
 }
 
 /* what the portal may name, as the system has it: a theme with gtk-3.0/gtk.css in /usr/share/themes, and for the flat
- * ones the lordos package's index.theme line too (gtktheme.h) */
+ * ones the murrayos package's index.theme line too (gtktheme.h) */
 static int sys_theme(const char *name) {
     char p[256];
     struct stat st;
@@ -334,8 +334,8 @@ int main(void) {
         /* the text keys GTK reads (docs/FLATPAK.md, "Fonts"): without them a Flatpak GTK app drew its built-in
          * "Adwaita Sans 11", which fell back to DejaVu Sans 11. Inter when the package put it where fontconfig sees it. */
         struct stat st;
-        int inter = !stat("/usr/share/fonts/truetype/lordos/Inter-Regular.ttf", &st);
-        int jbm = !stat("/usr/share/fonts/truetype/lordos/JetBrainsMono-Regular.ttf", &st);
+        int inter = !stat("/usr/share/fonts/truetype/murrayos/Inter-Regular.ttf", &st);
+        int jbm = !stat("/usr/share/fonts/truetype/murrayos/JetBrainsMono-Regular.ttf", &st);
         const char *ui = inter ? "s:Inter 10" : "s:Sans 10", *mono = jbm ? "s:JetBrains Mono 10" : "s:Monospace 10";
         static const struct { const char *ns, *key; int ui, mono; const char *want; } want[] = {
             { "org.gnome.desktop.interface", "font-name", 1, 0, NULL },
@@ -387,7 +387,7 @@ int main(void) {
         CHECK(strstr(text, "\ncolor-scheme='prefer-dark'\n") && strstr(text, "\naccent-color='purple'\n"));
 
         /* gtk-theme from the style's button look (gtktheme.h): a flat style gets Flat(-dark) only when it is the copy
-         * the lordos package installs (/usr/share/themes, with its X-LordOS-Theme line); one in the home folder, even
+         * the murrayos package installs (/usr/share/themes, with its X-MurrayOS-Theme line); one in the home folder, even
          * with the line, is never picked. An unknown look is round; the names never come from the string JS sent. */
         char th[300];
         const char *made[] = { ".local", ".local/share", ".local/share/themes", ".local/share/themes/Flat-dark",
@@ -399,13 +399,13 @@ int main(void) {
         char idx[300];
         snprintf(idx, sizeof idx, "%s/.local/share/themes/Flat-dark/index.theme", home);
         f = fopen(idx, "w");
-        if (f) { fputs("[Desktop Entry]\nName=Flat-dark\nX-LordOS-Theme=Flat-dark\n", f); fclose(f); }
+        if (f) { fputs("[Desktop Entry]\nName=Flat-dark\nX-MurrayOS-Theme=Flat-dark\n", f); fclose(f); }
         snprintf(th, sizeof th, "%s/.local/share/themes/Flat-dark/gtk-3.0/gtk.css", home);
         f = fopen(th, "w");
         if (f) fclose(f);
-        const char *dflat = sys_flat("Flat-dark") ? "Flat-dark" : sys_theme("LordOS-dark") ? "LordOS-dark" : "Adwaita-dark";
-        const char *lflat = sys_flat("Flat") ? "Flat" : sys_theme("LordOS") ? "LordOS" : "Adwaita";
-        const char *dround = sys_theme("LordOS-dark") ? "LordOS-dark" : "Adwaita-dark";
+        const char *dflat = sys_flat("Flat-dark") ? "Flat-dark" : sys_theme("MurrayOS-dark") ? "MurrayOS-dark" : "Adwaita-dark";
+        const char *lflat = sys_flat("Flat") ? "Flat" : sys_theme("MurrayOS") ? "MurrayOS" : "Adwaita";
+        const char *dround = sys_theme("MurrayOS-dark") ? "MurrayOS-dark" : "Adwaita-dark";
         const char *gt, *bl, *fo, *ic;
         portal_set(1, rgb, "purple", ":minimize,maximize,close", "flat");
         portal_gtk_values(&gt, &bl, &fo, &ic);
@@ -493,7 +493,7 @@ int main(void) {
 
     /* the file was written, and lord.fs can't write it */
     char path[700];
-    snprintf(path, sizeof path, "%s/.config/lordos/global-shortcuts.json", home);
+    snprintf(path, sizeof path, "%s/.config/murrayos/global-shortcuts.json", home);
     CHECK(access(path, R_OK) == 0);
     FILE *f = fopen(path, "r");
     char text[2048] = "";
@@ -607,7 +607,7 @@ int main(void) {
     CHECK(portal_shortcut_key(KEY_N, 1, 'n', KG_CTRL | KG_ALT) == 0);
 
     unlink(path);
-    snprintf(path, sizeof path, "%s/.config/lordos", home);
+    snprintf(path, sizeof path, "%s/.config/murrayos", home);
     rmdir(path);
     snprintf(path, sizeof path, "%s/.config", home);
     rmdir(path);

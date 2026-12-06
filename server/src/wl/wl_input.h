@@ -34,7 +34,7 @@ void wl_input_get_touch(struct wl_client *c, struct wl_resource *seat, uint32_t 
 void wl_textinput_globals(struct wl_display *dpy, void (*fn)(int on, int x, int y, int w, int h));
 void wl_textinput_focus(struct wl_client *client, struct wl_resource *surface);    /* NULL: nobody */
 void wl_textinput_gone(void);           /* the surface with the keyboard is being destroyed */
-/* LordOS's input method into that field: 1 if keys compose into it now (enabled, not a password). */
+/* MurrayOS's input method into that field: 1 if keys compose into it now (enabled, not a password). */
 int  wl_textinput_composing(void);
 /* The composition (preedit, cursor over the focused bytes [fb, fe), or at the end) and the finished
  * text (commit, "" if none), closed with done. Nothing is sent when nothing changes for the app. */

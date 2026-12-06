@@ -1,5 +1,5 @@
 #!/bin/sh
-# guest_shell_test.sh — lordos-guest 8's agent shell and its links and notifications for the host (tools/guest/gshell.c;
+# guest_shell_test.sh — murrayos-guest 8's agent shell and its links and notifications for the host (tools/guest/gshell.c;
 # docs/VIRTUALIZATION.md 6.12, 6.18). A Python listener plays lord-vm on a Unix socket (--port takes one for tests):
 #   - the hello says "shell links notify";
 #   - a shell opens as this user (their login shell, never one the host names), runs what is typed, sizes itself, and
@@ -10,9 +10,9 @@
 #   - `--open-on-host` sends the link percent-encoded only while the host's hello says "links"; `--notify-host` is
 #     refused (exit 3, nothing sent) while it doesn't say "notify"; a file: link is refused before anything is sent;
 #   - another uid can't use the helper's socket (checked as far as this test can: the socket is 0600).
-# Run from server/ (tests/run_suites.sh does). Exit 77 when build/lordos-guest or python3 is missing, 1 on a failure.
+# Run from server/ (tests/run_suites.sh does). Exit 77 when build/murrayos-guest or python3 is missing, 1 on a failure.
 cd "$(dirname "$0")/.." || exit 1
-[ -x build/lordos-guest ] && command -v python3 >/dev/null 2>&1 || { echo "needs build/lordos-guest and python3"; exit 77; }
+[ -x build/murrayos-guest ] && command -v python3 >/dev/null 2>&1 || { echo "needs build/murrayos-guest and python3"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lgsh.XXXXXX") || exit 1
 L='' G=''
 trap 'kill $L $G 2>/dev/null; rm -rf "$D"' EXIT
@@ -49,14 +49,14 @@ def check(ok, what):
 hello = None
 for k, p in frames():
     if k == 1: hello = p.decode(); break
-check(hello is not None and ' shell' in hello and ' links notify' in hello and hello.startswith('lordos-guest 11'), 'hello: ' + str(hello))
+check(hello is not None and ' shell' in hello and ' links notify' in hello and hello.startswith('murrayos-guest 11'), 'hello: ' + str(hello))
 c.sendall(frame(1, b'lord-vm 2 clipboard clipx clipreq elevated links'))
 env = dict(os.environ, XDG_RUNTIME_DIR=run, HOME=home)
 time.sleep(0.3)
 
 # a shell: typed, sized, exit status
 c.sendall(frame(27, struct.pack('<IHH', 5, 100, 30)))
-c.sendall(frame(28, struct.pack('<I', 5) + b'stty size; echo hi-$((6*7)) $LORDOS_AGENT_SHELL; exit 3\n'))
+c.sendall(frame(28, struct.pack('<I', 5) + b'stty size; echo hi-$((6*7)) $MURRAYOS_AGENT_SHELL; exit 3\n'))
 out, status = b'', None
 for k, p in frames(15):
     if k == 28:
@@ -110,7 +110,7 @@ seen = [k for k, p in frames(1.5)]
 check(r.returncode == 3 and 26 not in seen, 'a notification is refused while the host says no "notify" (%d)' % r.returncode)
 r = subprocess.run([guest, '--open-on-host', 'file:///etc/passwd'], env=env, capture_output=True, timeout=10)
 check(r.returncode == 2, 'a file: link is refused (%d)' % r.returncode)
-st = os.stat(run + '/lordos-guest.sock')
+st = os.stat(run + '/murrayos-guest.sock')
 check((st.st_mode & 0o777) == 0o600, 'the socket is 0600')
 # the host says notify now
 c.sendall(frame(1, b'lord-vm 2 clipboard links notify'))
@@ -127,11 +127,11 @@ check(ok, 'a notification went on, its control character a space and its body cu
 sys.exit(1 if fails else 0)
 EOF
 SOCK="$D/port"
-python3 "$D/py/host.py" "$SOCK" "$(pwd)/build/lordos-guest" "$D/run" "$D/home" & L=$!
+python3 "$D/py/host.py" "$SOCK" "$(pwd)/build/murrayos-guest" "$D/run" "$D/home" & L=$!
 i=0; while [ ! -e "$SOCK.ready" ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i+1)); done
-XDG_RUNTIME_DIR="$D/run" HOME="$D/home" build/lordos-guest --port "$SOCK" --windows "$D/none.sock" 2>"$D/guest.log" & G=$!
+XDG_RUNTIME_DIR="$D/run" HOME="$D/home" build/murrayos-guest --port "$SOCK" --windows "$D/none.sock" 2>"$D/guest.log" & G=$!
 wait $L; rc=$?
 L=''
 kill $G 2>/dev/null
-[ $rc -eq 0 ] || { echo "--- lordos-guest's log"; cat "$D/guest.log"; exit 1; }
+[ $rc -eq 0 ] || { echo "--- murrayos-guest's log"; cat "$D/guest.log"; exit 1; }
 echo "guest-shell: ok"

@@ -38,7 +38,7 @@ int main(void) {
     char home[] = "/tmp/lord-actions-XXXXXX";
     if (!mkdtemp(home)) { perror("mkdtemp"); return 1; }
     setenv("HOME", home, 1);
-    unsetenv("LORDOS_SESSIOND");
+    unsetenv("MURRAYOS_SESSIOND");
     char path[512];
     const char *dirs[] = { "%s/.local", "%s/.local/share", "%s/.local/share/applications", NULL };
     for (int i = 0; dirs[i]; i++) { snprintf(path, sizeof path, dirs[i], home); mkdir(path, 0700); }
@@ -276,7 +276,7 @@ int main(void) {
         CHECK("Open with a Flatpak app's second export by its own name is refused", apps_launch_flatpak_with("org.example.NoMime.writer", doc) != 0);
         CHECK("Open with an app that isn't installed is refused", apps_launch_flatpak_with("org.example.Gone", doc) != 0);
         CHECK("Open with the home folder itself is refused", apps_launch_flatpak_with("org.example.Opens", home) != 0);
-        snprintf(doc, sizeof doc, "%s/.config/lordos", home);
+        snprintf(doc, sizeof doc, "%s/.config/murrayos", home);
         mkdir(doc, 0700);
         CHECK("Open with a protected folder is refused", apps_launch_flatpak_with("org.example.Opens", doc) != 0);
         snprintf(doc, sizeof doc, "%s/.config", home);

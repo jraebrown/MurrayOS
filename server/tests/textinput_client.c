@@ -1,5 +1,5 @@
-/* textinput_client.c — LordOS's input method inside a Linux app (docs/WAYLAND.md, "Input methods"): run
- * inside a LordOS session, it checks zwp_text_input_v3 as GTK and Qt use it.
+/* textinput_client.c — MurrayOS's input method inside a Linux app (docs/WAYLAND.md, "Input methods"): run
+ * inside a MurrayOS session, it checks zwp_text_input_v3 as GTK and Qt use it.
  *
  *   A window takes the keyboard and its text input gets enter; enable, content type, cursor rectangle
  *   and surrounding text are committed; commits alone never bring a done (an app that commits on every

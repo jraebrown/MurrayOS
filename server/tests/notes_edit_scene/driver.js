@@ -3,7 +3,7 @@
 // within the editor's width), and the main thread's busy time per keystroke (lord.stats(1): JS, layout and paint) while
 // typing in the middle of the note, printed as "APP-SCENE perf …".
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const T = globalThis.L_notes || {};
   const log = (s) => lord.log(`APP-SCENE ${s}`);

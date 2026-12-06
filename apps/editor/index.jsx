@@ -5,7 +5,7 @@
 import {
   View, Text, TextInput, Button, ScrollView, ToolbarButton, direction, useTheme, useLocale, useAppWindow, useKeyboard, wm, fs, formatBytes, addListener, hasTextFocus, print, speechItems, registerSelection, ContextMenu, settings, useSettings,
   useSidebar, SidebarToggle, SidebarOverlay, SkinRegion, useSkinned,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { editorViewModel, skinCommand } from './skinmodel.js';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Doc, cursorAt, hasSel, selStart, selEnd } from './buffer.js';

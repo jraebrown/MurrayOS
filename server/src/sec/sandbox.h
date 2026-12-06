@@ -2,7 +2,7 @@
  *
  * Our own code: no bubblewrap, flatpak or firejail. Uses kernel 6.12 features directly:
  *   - Landlock (ABI up to 6): read-only access to the package folder, the runtime and the fonts;
- *     read and write of ~/.local/share/lordos/appdata/<id>; nothing else from $HOME. TCP
+ *     read and write of ~/.local/share/murrayos/appdata/<id>; nothing else from $HOME. TCP
  *     rules and abstract unix socket scoping.
  *   - seccomp-bpf: a syscall allowlist; no ptrace, mount, kexec, bpf, perf, keyctl or
  *     module loading. Without the `network` permission, it also blocks network sockets.
@@ -20,8 +20,8 @@
 
 typedef struct {
     const char *id;             /* package id (already validated) */
-    const char *pkg_dir;        /* ~/.local/share/lordos/apps/<id>  (read-only) */
-    const char *data_dir;       /* ~/.local/share/lordos/appdata/<id> (read and write) */
+    const char *pkg_dir;        /* ~/.local/share/murrayos/apps/<id>  (read-only) */
+    const char *data_dir;       /* ~/.local/share/murrayos/appdata/<id> (read and write) */
     const char *runtime_dir;    /* XDG_RUNTIME_DIR (for the Wayland socket; just what's needed) */
     const char *const *ro_extra;/* extra read-only folders (fonts, assets); NULL-terminated */
     const char *const *dev_files;/* exact device files opened for read and write; NULL-terminated */
@@ -34,7 +34,7 @@ typedef struct {
 enum { SB_CGROUP = 1, SB_LANDLOCK_FS = 2, SB_LANDLOCK_NET = 4, SB_SECCOMP = 8, SB_NOPRIV = 16, SB_NOCAPS = 32 };
 int sandbox_apply(const SandboxConfig *cfg);
 
-/* cgroup scope name of a .lpk app: "app-lordos-lpk-<id>.scope". */
+/* cgroup scope name of a .lpk app: "app-murrayos-lpk-<id>.scope". */
 void sandbox_scope_name(const char *id, char *out, size_t n);
 
 /* ---- variant for decoding helpers (lord-media, lord-doc) ----
@@ -70,7 +70,7 @@ typedef struct {
     const char *const *list_dirs;
     /* 1: internet sockets (AF_INET/AF_INET6 socket, connect, bind) and no Landlock TCP limit; never AF_UNIX,
      * netlink or socketpair. Only lord-stream (0.8.8.10, maintainer's approval 2026-11-16: cameras and IPTV), which
-     * runs in its own firewall scope lordos-net-streams.scope. 0 for every other helper. */
+     * runs in its own firewall scope murrayos-net-streams.scope. 0 for every other helper. */
     int network;
     /* 1: what the filter refuses with EPERM (a syscall off the lists, an ioctl of a type not allowed) returns
      * SECCOMP_RET_TRAP instead, and the helper's own SIGSYS handler records the number and returns -EPERM itself, so
@@ -156,11 +156,11 @@ typedef struct {
     const char *xauth;
     /* A Flatpak app's runtime folders, shared by every view of the same app with the same restrictions (docs/FLATPAK.md,
      * "Shared runtime folders"; approved by the maintainer 2026-11-22): share_src[i], a folder the launcher made under
-     * $XDG_RUNTIME_DIR/lordos/fpshare/ (owned by the user, mode 0700, no link on the way), is bound at
+     * $XDG_RUNTIME_DIR/murrayos/fpshare/ (owned by the user, mode 0700, no link on the way), is bound at
      * runtime_dir/share_dst[i] (".flatpak/<id>", "app/<id>"), so Flatpak's per-app /tmp and $XDG_RUNTIME_DIR/app/<id>
      * are the same folders in a second launch. NULL: none (every other view). */
     const char *share_src[2], *share_dst[2];
-    /* Lending a file the person chose in LordOS's file dialog to a Flatpak app (fplend.h; approved by the maintainer
+    /* Lending a file the person chose in MurrayOS's file dialog to a Flatpak app (fplend.h; approved by the maintainer
      * 2026-11-22). lend_sock > 0: lord-server's socket at that number, kept by the view's PID 1 alone (closed in the app);
      * lend_dir, relative to runtime_dir ("app/<id>/doc", inside a share_dst folder), is where the lent files appear,
      * read-only to the app. 0 / NULL: nothing is lent. */
@@ -169,7 +169,7 @@ typedef struct {
 } SandboxFilesCfg;
 
 /* ---- lending a chosen file into a running Flatpak app's view (lord-server ↔ the view's PID 1) ----
- * The view's PID 1 owns a small tmpfs, runtime_dir/.lordos-lend (shared propagation), bound read-only at lend_dir;
+ * The view's PID 1 owns a small tmpfs, runtime_dir/.murrayos-lend (shared propagation), bound read-only at lend_dir;
  * bubblewrap binds runtime_dir/app/<id> into the app (Flatpak 1.16: at /run/flatpak/app/<id>) with what is mounted under
  * it, as a slave, so a grant mounted later in the tmpfs shows up in the running app at
  * /run/flatpak/app/<id>/doc/<grant>/<name>. PID 1 opens the
@@ -207,7 +207,7 @@ int sandbox_x11_path_ok(const char *path);
  * and PID namespace (unprivileged; uid and gid map to themselves):
  *   - the home folder is an empty tmpfs with only rw[] and ro[] bound into it (ro[] read-only);
  *   - the runtime dir is an empty tmpfs with only sockets[] bound into it: no session bus, no
- *     systemd user manager, no agents, no LordOS sockets;
+ *     systemd user manager, no agents, no MurrayOS sockets;
  *   - /tmp, /var/tmp and /dev/shm are private tmpfs (no other program's sockets or shared memory),
  *     with its own IPC namespace, and /dev/pts is a new devpts instance (not the session's terminals);
  *   - the working directory is entered again inside the view (cwd, else the home folder): a

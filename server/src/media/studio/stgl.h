@@ -1,4 +1,4 @@
-/* stgl.h — LordOS Studio's GPU composite (see st.h): OpenGL ES 3 offscreen on the render node lord-server opened, with
+/* stgl.h — MurrayOS Studio's GPU composite (see st.h): OpenGL ES 3 offscreen on the render node lord-server opened, with
  * GBM and a surfaceless EGL context, as lord-bench does (bench/lbgpu.c). It does step 4 of the pipeline (alpha from the
  * guided filter's coefficients, the background, the mix, the mirror) at full size and reads the result back. */
 #ifndef LORD_STUDIO_STGL_H

@@ -3,7 +3,7 @@
 // light-blue tray at the end with the status items and the clock. Pinning and the pinned apps' menus are the SDK's
 // (sdk/dock.js), the same as in the other themes.
 import { View, Text, useWindows, wm, windowTitle, windowIcon, formatTime, t as tr, sharedTicker, useStore, useDockEntries, dockActivate, dockMenu,
-  StatusItems, PrivacyIndicators, mainDisplay } from '@lordos/sdk';
+  StatusItems, PrivacyIndicators, mainDisplay } from '@murrayos/sdk';
 import { memo, useState } from 'react';
 import { Menu } from '../../classic/components/Menu.jsx';
 import { StartMark } from '../glyphs.jsx';

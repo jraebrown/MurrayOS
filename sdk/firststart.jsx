@@ -14,7 +14,7 @@
 // Keys: Tab goes round its controls (the modal layer has the keyboard), Space and Enter press the focused one, Enter
 // alone the main button, Escape is Back. Who sees it and the steps are firststartmodel.js.
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, Image, addListener, mainDisplay, displayAt } from '@lordos/runtime';
+import { View, Text, Image, addListener, mainDisplay, displayAt } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t, direction } from './i18n.js';
 import { settings, saveSettingsNow } from './settings.js';
@@ -116,7 +116,7 @@ function Steps({ step }) {
   );
 }
 
-const Crown = () => <Image src="asset:icons/lordos-crown-512.png" style={{ width: 52, height: 52, alignSelf: 'center', marginBottom: 10 }} />;
+const Crown = () => <Image src="asset:icons/murrayos-crown-512.png" style={{ width: 52, height: 52, alignSelf: 'center', marginBottom: 10 }} />;
 const arrow = () => (direction() === 'rtl' ? '←' : '→');
 const settingsPath = (deep) => [t('apps.settings'), t('settings.section.appearance'), ...(deep ? [t('settings.style.title')] : [])];
 

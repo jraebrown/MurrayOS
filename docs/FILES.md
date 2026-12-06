@@ -27,7 +27,7 @@ drop, color tags and search. Disk operations belong to the server (`server/src/f
 | ![search](files-search.png) | ![recents](files-recents.png) |
 | Search in «Documents» or in Home, with each result's folder | Recents, by date |
 | ![group](files-group-by.png) | ![applications](files-applications.png) |
-| Grouped by kind | Applications (LordOS, packages and Linux) |
+| Grouped by kind | Applications (MurrayOS, packages and Linux) |
 | ![light](files-icons-light.png) | ![light list](files-list-light.png) |
 | Light theme | List in the light theme |
 | ![rtl](files-rtl.png) | ![background](files-background-menu.png) |
@@ -88,7 +88,7 @@ drop, color tags and search. Disk operations belong to the server (`server/src/f
   already focused window. Only what Rename changes without a notice: never in a read-only folder, the Trash, an
   archive, Applications, the Network page or on a mount point. A key, a double click or the window losing the focus
   cancels a rename that is waiting. The timing rule is the SDK's `sdk/slowclick.js` (pure; `server/tests/slowclick_test.mjs`)
-  for every view that shows files; LordOS's desktops (Flow, Classic, Workspaces, Luna) don't
+  for every view that shows files; MurrayOS's desktops (Flow, Classic, Workspaces, Luna) don't
   show files on the desktop, so Files is its only user today. Headless scene: `tests/app_scene_headless.sh
   files_slowrename_scene`.
 - **Copy, cut and paste files:** Files keeps its own list (a cut moves only between Files windows) and
@@ -155,14 +155,14 @@ drop, color tags and search. Disk operations belong to the server (`server/src/f
   registered with `registerOpenProvider` / `registerOpenProviders` by the session's own code only. A provider can
   also be a hint, `{ id, hint(file) }`: it opens nothing, and when no provider opens the file its text closes Open with
   as a dim note (`openHintsFor`; a context menu row `{ note }`). Machines adds one for a Windows program while it has a
-  Windows machine whose LordOS tools are too old to open files ("No machine can open it yet: update the LordOS tools…");
+  Windows machine whose MurrayOS tools are too old to open files ("No machine can open it yet: update the MurrayOS tools…");
   a double click on the program says the same.
 - **Recents:** the files in the home folder modified in the last 30 days. It is a bounded walk: 5
   levels, 60,000 entries, no hidden files and no `node_modules`.
-- **Applications:** those from `useLauncherApps()` (LordOS, packages, Linux and, since 0.8.8.8, web apps); double-click
+- **Applications:** those from `useLauncherApps()` (MurrayOS, packages, Linux and, since 0.8.8.8, web apps); double-click
   opens them.
 - **Tags:** red, orange, yellow, green, blue, purple and gray, stored in
-  `~/.local/share/lordos/tags.json` (path → colors). Since 0.8.8.8 a tagged folder is drawn in its first
+  `~/.local/share/murrayos/tags.json` (path → colors). Since 0.8.8.8 a tagged folder is drawn in its first
   tag's color, in every view and in Get Info, and in the list view the tag dots sit right after the name.
 - **Path bar** at the bottom, clickable on each segment, and **status bar** («N items, X
   available», «N of M selected» or a copy's progress).
@@ -172,9 +172,9 @@ drop, color tags and search. Disk operations belong to the server (`server/src/f
 
 ## Settings (0.8.7)
 
-**Files → Settings** (❖,), kept in `settings.json` under `files` (`apps/files/prefs.js`). General: what a new window shows, and a double click opening a folder in a new tab. Tags: a name for each color and which show in the sidebar. Sidebar: each item. Advanced: show extensions (the name shown only; renaming still works on the real one), warn before changing an extension or emptying the Trash, remove items over 30 days old from the Trash when Files opens (there is no background job), folders first, and where a search looks. What the reference has and LordOS doesn't (desktop icons, cloud sync) isn't offered.
+**Files → Settings** (❖,), kept in `settings.json` under `files` (`apps/files/prefs.js`). General: what a new window shows, and a double click opening a folder in a new tab. Tags: a name for each color and which show in the sidebar. Sidebar: each item. Advanced: show extensions (the name shown only; renaming still works on the real one), warn before changing an extension or emptying the Trash, remove items over 30 days old from the Trash when Files opens (there is no background job), folders first, and where a search looks. What the reference has and MurrayOS doesn't (desktop icons, cloud sync) isn't offered.
 
-**List columns** are data in `apps/files/columns.js`, tested without a screen. Extra columns read `lord.fs.stat`, once per file until something changes. Date Changed is the inode's. Comments live in `~/.local/share/lordos/comments.json`, like tags. There is no Version column, and no "date added", because Linux keeps neither.
+**List columns** are data in `apps/files/columns.js`, tested without a screen. Extra columns read `lord.fs.stat`, once per file until something changes. Date Changed is the inode's. Comments live in `~/.local/share/murrayos/comments.json`, like tags. There is no Version column, and no "date added", because Linux keeps neither.
 
 ## Connect to Server (0.8.7)
 
@@ -188,9 +188,9 @@ server remember (`looksDav`, `davOf` in `connect.js`).
 **The address field** (and every one-line `TextInput`) has a caret that ←, →, Home, End and a click move; typing,
 Backspace, Delete and a paste work where it is (`sdk/textfieldmodel.js`, `server/tests/textfield_model_test.mjs`).
 
-**sftp, ssh, ftp, ftps and WebDAV are folders in Files.** `lan/rconnect.c` starts `rclone mount` as the session user, in scope `app-lordos-lordos-rclone.scope` (firewall app `desktop:lordos-rclone`), on `~/.local/share/lordos/remote/<kind> on <host>`, and the folder is a volume in the sidebar with its eject button (`fusermount3 -u`). The configuration, with the password obscured by `rclone obscure -` over a pipe, is a memfd read through `/proc/self/fd/3`: there is no file to protect, nothing is on a command line or in the environment, and it ends with the process. It stays open in rclone for as long as the folder is mounted: emptying it once mounted hung the mount on the first reconnection (tried on VM 116 against the test server, with a control that kept it), so the obscured password stays readable by the session user's own processes while mounted. Sftp's `shell_type` and hash commands are set to none: nothing runs on the server, and rclone has nothing to save to that config. `ssh-keyscan`, `openssl` and `rclone obscure` run through `rconnect_run`: in the same scope, with `sandbox_exec_child` (Landlock: the system's folders read-only, nothing written, no TCP unless they need the server), killed at 15 s, so a stalled server can't hold the job or the password. On a kernel with no Landlock only the scope and the deadline hold (Pi 4 on the archive kernel). `rconnect_config` refuses control characters in any value, so nothing can start another key (`lan_test`). rclone, fuse3, openssh-client and openssl are dependencies of `lordos`; rclone has no sandbox beyond its scope.
+**sftp, ssh, ftp, ftps and WebDAV are folders in Files.** `lan/rconnect.c` starts `rclone mount` as the session user, in scope `app-murrayos-murrayos-rclone.scope` (firewall app `desktop:murrayos-rclone`), on `~/.local/share/murrayos/remote/<kind> on <host>`, and the folder is a volume in the sidebar with its eject button (`fusermount3 -u`). The configuration, with the password obscured by `rclone obscure -` over a pipe, is a memfd read through `/proc/self/fd/3`: there is no file to protect, nothing is on a command line or in the environment, and it ends with the process. It stays open in rclone for as long as the folder is mounted: emptying it once mounted hung the mount on the first reconnection (tried on VM 116 against the test server, with a control that kept it), so the obscured password stays readable by the session user's own processes while mounted. Sftp's `shell_type` and hash commands are set to none: nothing runs on the server, and rclone has nothing to save to that config. `ssh-keyscan`, `openssl` and `rclone obscure` run through `rconnect_run`: in the same scope, with `sandbox_exec_child` (Landlock: the system's folders read-only, nothing written, no TCP unless they need the server), killed at 15 s, so a stalled server can't hold the job or the password. On a kernel with no Landlock only the scope and the deadline hold (Pi 4 on the archive kernel). `rconnect_config` refuses control characters in any value, so nothing can start another key (`lan_test`). rclone, fuse3, openssh-client and openssl are dependencies of `murrayos`; rclone has no sandbox beyond its scope.
 
-**Who the server is.** SFTP: `ssh-keyscan` reads the key first; a key seen for the first time shows its fingerprint and is kept in `~/.config/lordos/remote_known_hosts` (0600) only if the person accepts, a different one is refused outright, and rclone checks that file on the real connection (`known_hosts_file`, always set). ftps and https WebDAV: TLS is verified with `openssl s_client`, hostname included, and `no_check_certificate` is never set. A certificate the system doesn't trust shows its fingerprint; accepted, that certificate alone is kept per host and port under `~/.config/lordos/remote_certs` (0600) and given to rclone as `SSL_CERT_FILE`, with `SSL_CERT_DIR` pointing nowhere, so that certificate alone is trusted for that connection. An accepted certificate is checked before the system's verdict: a different one is refused even if a public authority signed it. Every SSH key that goes in the file is shown first, and an answer counts only for the fingerprint on screen. The certificate must still name the host (a subject alternative name for it): rclone's TLS has no way to accept a name mismatch except switching all checks off, which is never done, so such a server says so and doesn't connect. Plain ftp and http WebDAV say on the sheet that the password travels readable. ssh:// also offers Terminal with the line typed and **not run**: Terminal checks it against a fixed pattern, so an app that opens Terminal this way can't run anything.
+**Who the server is.** SFTP: `ssh-keyscan` reads the key first; a key seen for the first time shows its fingerprint and is kept in `~/.config/murrayos/remote_known_hosts` (0600) only if the person accepts, a different one is refused outright, and rclone checks that file on the real connection (`known_hosts_file`, always set). ftps and https WebDAV: TLS is verified with `openssl s_client`, hostname included, and `no_check_certificate` is never set. A certificate the system doesn't trust shows its fingerprint; accepted, that certificate alone is kept per host and port under `~/.config/murrayos/remote_certs` (0600) and given to rclone as `SSL_CERT_FILE`, with `SSL_CERT_DIR` pointing nowhere, so that certificate alone is trusted for that connection. An accepted certificate is checked before the system's verdict: a different one is refused even if a public authority signed it. Every SSH key that goes in the file is shown first, and an answer counts only for the fingerprint on screen. The certificate must still name the host (a subject alternative name for it): rclone's TLS has no way to accept a name mismatch except switching all checks off, which is never done, so such a server says so and doesn't connect. Plain ftp and http WebDAV say on the sheet that the password travels readable. ssh:// also offers Terminal with the line typed and **not run**: Terminal checks it against a fixed pattern, so an app that opens Terminal this way can't run anything.
 
 A connected server can be pinned: the secondary click on its row in Locations offers Pin to Locations. It stays there, dim, while it isn't connected, and a click connects again. The address is kept in Files' settings and never the password, which comes from the keyring if it was remembered and is asked for if not.
 
@@ -200,7 +200,7 @@ Tested against a real Windows 11 Pro server with a local account: the sign-in, t
 
 ## Remote desktop (0.8.7)
 
-Remote Desk (`apps/remote-desk`, `sdk/remotedesk.jsx`), one app for RDP and VNC with a switch between them, draws the remote screen with LordOS's own engine, as a media node. There is no client window, X11, Xwayland or toolkit. `lord.rdesk` (`ui/js_rdesk.c`) starts `lord-rdesk` (`rdesk/`) in `app-lordos-lordos-rdesk.scope`; it resolves and connects, then applies the helper sandbox (no new sockets, no exec, read-only `/etc/ssl` and `/usr/lib` for RDP), and paints BGRA into a memfd lord-server shares. The picture's size is sealed (`F_SEAL_SHRINK`, `F_SEAL_GROW`), lord-server takes at most 256 messages per poll and never blocks on the helper, and the scope has lord-server's memory limits (256 MB high, 512 MB max). VNC is our own RFB 3.8 client (`rdesk/rfb.c`: None and VNC auth, refusing a server that offers only None when a password was given, password wiped after the handshake, Raw, CopyRect, Hextile, resize; `tests/rdesk_test.c` with a fuzz run). VNC auth's DES is required by the protocol and is weak: the traffic is not encrypted. RDP allows only TLS and NLA (`FreeRDP_RdpSecurity` off, proved by `tests/rdesk_rdp_test.c`: no credentials go to a server that picks RDP's own security). A certificate that differs from the accepted one gets its own warning with both fingerprints (`sdk/remotecert.js`). RDP is libfreerdp's core with its software GDI, and its client library only for shared folders, handed the connected socket; `libfreerdp3-3`, `libfreerdp-client3-3` and `libwinpr3-3` are dependencies of `lordos`. An unknown or changed certificate shows its fingerprint and the person decides; a trusted one is kept in settings with the address. Passwords reach the helper in one message and go to the keyring only if asked.
+Remote Desk (`apps/remote-desk`, `sdk/remotedesk.jsx`), one app for RDP and VNC with a switch between them, draws the remote screen with MurrayOS's own engine, as a media node. There is no client window, X11, Xwayland or toolkit. `lord.rdesk` (`ui/js_rdesk.c`) starts `lord-rdesk` (`rdesk/`) in `app-murrayos-murrayos-rdesk.scope`; it resolves and connects, then applies the helper sandbox (no new sockets, no exec, read-only `/etc/ssl` and `/usr/lib` for RDP), and paints BGRA into a memfd lord-server shares. The picture's size is sealed (`F_SEAL_SHRINK`, `F_SEAL_GROW`), lord-server takes at most 256 messages per poll and never blocks on the helper, and the scope has lord-server's memory limits (256 MB high, 512 MB max). VNC is our own RFB 3.8 client (`rdesk/rfb.c`: None and VNC auth, refusing a server that offers only None when a password was given, password wiped after the handshake, Raw, CopyRect, Hextile, resize; `tests/rdesk_test.c` with a fuzz run). VNC auth's DES is required by the protocol and is weak: the traffic is not encrypted. RDP allows only TLS and NLA (`FreeRDP_RdpSecurity` off, proved by `tests/rdesk_rdp_test.c`: no credentials go to a server that picks RDP's own security). A certificate that differs from the accepted one gets its own warning with both fingerprints (`sdk/remotecert.js`). RDP is libfreerdp's core with its software GDI, and its client library only for shared folders, handed the connected socket; `libfreerdp3-3`, `libfreerdp-client3-3` and `libwinpr3-3` are dependencies of `murrayos`. An unknown or changed certificate shows its fingerprint and the person decides; a trusted one is kept in settings with the address. Passwords reach the helper in one message and go to the keyring only if asked.
 
 ### Remote Desk's window, credentials and pictures (0.8.8.4)
 
@@ -241,14 +241,14 @@ is `RS_DROPPED`: with "Reconnect if the connection is dropped" the window tries 
 password it still holds; a sign-out or a disconnect from the remote side ends the session.
 
 **Pictures.** 3 s after a session connects, and again at 12 s (after a sign-in), lord-server scales the shared picture
-down to 640 px wide and writes `~/.local/share/lordos/remote-desk/thumbs/<id>.png` (`rdesk/thumb.c`: the folder 0700,
+down to 640 px wide and writes `~/.local/share/murrayos/remote-desk/thumbs/<id>.png` (`rdesk/thumb.c`: the folder 0700,
 the file 0600, written beside it and renamed, no links followed; `tests/rdesk_thumb_test.c`). The device keeps when
 (`shot`), and the card loads `<file>#<shot>`: `ui/image.c` reads a `#<digits>` suffix as a version and loads the same
 cached image again when it changes. Removing a computer, changing its address or Settings → Delete All Pictures
 deletes the file.
 
 **Sound.** "On this computer" adds FreeRDP's `rdpsnd` channel with a device of our own (`rdesk/rdesksnd.c`,
-`sys:lordos`): it offers 16-bit PCM at 44.1 or 48 kHz and writes 48 kHz stereo into the audio ring that lord-server
+`sys:murrayos`): it offers 16-bit PCM at 44.1 or 48 kHz and writes 48 kHz stereo into the audio ring that lord-server
 makes for the session (`media/maudio.c`, the same shared-memory ring as the media player's). The ring travels to the
 helper right after the job, before its sandbox; the helper never gets the PipeWire socket. lord-server owns the
 stream ("Remote Desk", with the computer's address, in Settings → Sound) and serves it from the session's media node.
@@ -261,13 +261,13 @@ Each folder keeps its view and sort in `settings.files.folderViews` (400 at most
 
 ### Zoom (0.8.8.4)
 
-The icon and list views have a **zoom** ([#33](https://github.com/lordbasex/LordOS/issues/33)): the icon (or thumbnail) and the name grow or shrink together, in seven steps from −2 to +4, with 0 the usual size. Icons go from 32 to 160 px, with cards from 76 to 196 px wide and names from 10 to 16 px; list rows go from 20 to 48 px, with icons from 12 to 40 px (thumbnails from 32 px up, as in the icon view) and names from 11 to 19 px, the other columns one size smaller. Ways to change it: the slider between a small and a large square at the end of the status bar (the squares step; a double click on the slider goes back to 0; narrow windows keep only the squares), View → Zoom In / Zoom Out / Actual Size, Ctrl and + (or =), Ctrl and −, Ctrl and 0, and Ctrl with the mouse wheel or a two-finger touchpad scroll over the files. The columns and gallery views don't zoom, and the control isn't shown there.
+The icon and list views have a **zoom** ([#33](https://github.com/jraebrown/MurrayOS/issues/33)): the icon (or thumbnail) and the name grow or shrink together, in seven steps from −2 to +4, with 0 the usual size. Icons go from 32 to 160 px, with cards from 76 to 196 px wide and names from 10 to 16 px; list rows go from 20 to 48 px, with icons from 12 to 40 px (thumbnails from 32 px up, as in the icon view) and names from 11 to 19 px, the other columns one size smaller. Ways to change it: the slider between a small and a large square at the end of the status bar (the squares step; a double click on the slider goes back to 0; narrow windows keep only the squares), View → Zoom In / Zoom Out / Actual Size, Ctrl and + (or =), Ctrl and −, Ctrl and 0, and Ctrl with the mouse wheel or a two-finger touchpad scroll over the files. The columns and gallery views don't zoom, and the control isn't shown there.
 
 The step is kept **per place and per view** with the place's view and sort (`folderViews[path].zoom`, e.g. `{ "icons": 2, "list": -1 }`), so a picture folder can keep big icons and a small list while every other folder stays at the usual size; a step of 0 isn't stored. It lives in `settings.json`, like the rest of the view settings: nothing is written into the folder itself (no hidden file), so read-only folders, disks of other systems and servers keep it too and their contents don't change. The sizes and the stored value are checked by `server/tests/files_model_test.mjs` (`iconMetrics`, `listMetrics`, `zoomWith`).
 
 ## Disks' file systems (0.8.7)
 
-NTFS, exFAT, FAT, HFS+ and APFS come as one Store item, **Disk Formats** (`lordos-disk-formats`, Commercial group, label "Commercial format"), installed and removed as one after a page lists each driver with its license and source. All of them are free software at no cost. The package adds a marker, `/usr/lib/lordos/disk-formats.enabled`, that `disk-mount` checks, and depends on ntfs-3g, exfatprogs and dosfstools, plus apfs-dkms and kernel headers on amd64 (323 MB, not on the Pi, whose kernel is LordOS's own).
+NTFS, exFAT, FAT, HFS+ and APFS come as one Store item, **Disk Formats** (`murrayos-disk-formats`, Commercial group, label "Commercial format"), installed and removed as one after a page lists each driver with its license and source. All of them are free software at no cost. The package adds a marker, `/usr/lib/murrayos/disk-formats.enabled`, that `disk-mount` checks, and depends on ntfs-3g, exfatprogs and dosfstools, plus apfs-dkms and kernel headers on amd64 (323 MB, not on the Pi, whose kernel is MurrayOS's own).
 
 APFS is a switch on that page and not a dependency: its driver is `apfs-dkms`, built for the running kernel with compilers and headers (about 500 MB, measured on VM 125 and the VMware guest), on Debian's amd64 kernel only. The item alone is about 2 MB. Without the switch an APFS volume doesn't mount; Files, Disks and the notice then lead to the same page, which offers the driver again once the item is installed. On the Pi, without the driver, the error says so and sends nowhere. `dpkg -i` on the package alone stops at missing dependencies, as with any package: the Store and `apt` resolve them.
 
@@ -291,7 +291,7 @@ right-click menu has *Show every device* (`settings.files.netAllDevices`). These
 
 **State of the feature:** the maintainer approved the `lan` connector on 2026-10-31, so inside a session
 `lan_socket` gets its sockets from it (`sec/netconn.h`, `NC_LAN`), counted and decided as the firewall app
-`lordos:lan` in `lordos-net-lan.scope` (`FIREWALL.md`, "Files → Network and the connectors"). The tests below come from
+`murrayos:lan` in `murrayos-net-lan.scope` (`FIREWALL.md`, "Files → Network and the connectors"). The tests below come from
 before that, outside a session (see "What was tested"). **SMB with a password:** listing was run against a throwaway test server on the loopback; see "Not tested" for a real mount and desktop systems.
 
 **How a pass works** (`server/src/lan/lan.c`, on a thread of its own):
@@ -316,7 +316,7 @@ The page opening keeps what a pass under 5 minutes old found; *Search again* nee
 
 **`lord-lan`** (`lan/lanhelper.c`, `lan/lanparse.c`, protocol in `lan/lanproto.h`) reads everything that comes back.
 Same rules as `lord-fetch`: fixed path next to lord-server (owned by root or the user, not writable by others), no
-arguments, `LANG` and `LORDOS_SESSIOND` only, the channel on fd 3, `sandbox_apply_helper` before anything is read (no socket, connect,
+arguments, `LANG` and `MURRAYOS_SESSIOND` only, the channel on fd 3, `sandbox_apply_helper` before anything is read (no socket, connect,
 bind or exec, no files, 64 MB). It links libc only. It gets datagrams and sockets lord-server already connected and
 never chooses where to connect: the one port it names, mountd's, is connected by lord-server on that same host.
 Its answers are parsed again with `sec/json.c` and every text goes through `lan_clean_text`. `lord.lan`
@@ -397,11 +397,11 @@ which Settings → Flatpak and Web apps, Get Info, the Store's web-app pages and
 **The traffic of a mounted share isn't in the firewall.** The kernel's client opens its own sockets, outside any
 app's cgroup, and reconnects from a kernel thread, so it can't be a firewall app as `ROADMAP.md` first said.
 
-**What was tested** (2026-10-31; everything outside a LordOS session, before the connector, as said above):
+**What was tested** (2026-10-31; everything outside a MurrayOS session, before the connector, as said above):
 
 | What | Where | Seen |
 |---|---|---|
-| A pass with the real helper in its sandbox | VM 116 and VM 125 on the real LAN | about 19 s for 506 connections on one /24; two of the maintainer's desktop computers (name, `_smb._tcp`, SSH, SFTP; SMB 3.0.2, signing required, anonymous session refused), `lordos-pi` at 172.17.0.24 (name by reverse mDNS, SSH), VM 116, VM 125, and three machines with SSH and no name |
+| A pass with the real helper in its sandbox | VM 116 and VM 125 on the real LAN | about 19 s for 506 connections on one /24; two of the maintainer's desktop computers (name, `_smb._tcp`, SSH, SFTP; SMB 3.0.2, signing required, anonymous session refused), `murrayos-pi` at 172.17.0.24 (name by reverse mDNS, SSH), VM 116, VM 125, and three machines with SSH and no name |
 | Share list, export list | test server on VM 125 | Samba's `Public` and `Private`, its export; reached over a veth to a network namespace, not over the LAN |
 | `share-mount` / `share-unmount` | VM 125 (kernel 6.12) against that server | guest, password, wrong password (`share.denied`), NFS 4.2, writing as the user, refusals (public address, `..`, a folder that isn't a share) |
 | The page and the sheet in a real `lord-server` | VM 125, a private headless session (as root with `--user`, so with the admin helper), built with `LAN_ANY_LINK` so the veth counted | the list, Connect as guest, with a typed password, NFS, ⏏, the keyring's "not remembered" note, a dead server |
@@ -457,7 +457,7 @@ mocks (Files, FilesMenu, ShareLink, GetInfo, States); the code is `apps/files/cl
   account, and the status bar ends with "… of … used in <account> · … on this computer" instead of the disk's free space.
 - **Move to Trash** on items of an account (the menu, ❖⌫, Delete, dragging onto the Trash) asks "Delete from
   <provider>?" and deletes them in the cloud (`cloud.delete`): they go to the provider's own trash where it has one,
-  otherwise for good. Nothing goes to LordOS's Trash and no `.Trash-<uid>` folder is made in the cloud, so Restore isn't
+  otherwise for good. Nothing goes to MurrayOS's Trash and no `.Trash-<uid>` folder is made in the cloud, so Restore isn't
   offered for them. Local items chosen with them go to the Trash as usual (docs/CLOUD.md 17.2, 18.1).
 - **Offline**: opening a file only in the cloud while its account is offline shows "<name> isn't on this computer",
   with OK and Keep on This Computer.
@@ -465,7 +465,7 @@ mocks (Files, FilesMenu, ShareLink, GetInfo, States); the code is `apps/files/cl
 - **File dialog**: a Cloud section with the accounts (not one whose keyring is locked), between Favorites and
   Locations (`cloudPlaces` in `sdk/filepickermodel.js`).
 
-Which providers are verified on LordOS, Add Account's **Not verified yet** part and **Check This Account** (Settings →
+Which providers are verified on MurrayOS, Add Account's **Not verified yet** part and **Check This Account** (Settings →
 Cloud → an account) are in docs/CLOUD.md section 19; Files shows every account the same way, verified or not.
 
 Tests: `server/tests/cloud_model_test.mjs` (in `run_suites.sh`). Screenshots of every screen, light and dark, were taken
@@ -531,7 +531,7 @@ on VM 116 with the development stand-in for `lord.cloud` (`sdk/cloudmock.js`, `"
   that drop failed with "That location is outside your home folder".
 - Writing, copying to, moving and sending to the Trash reject the protected folders
   (`fsops_protected`: `~/.local/share/applications`, `~/.config/autostart`,
-  `~/.local/share/lordos/apps`, `~/.config/lordos/settings.json`, the permission and firewall
+  `~/.local/share/murrayos/apps`, `~/.config/murrayos/settings.json`, the permission and firewall
   decisions `permisos.json` and `firewall.json`, the blocklists (0.8.5), `backup.json`, the Mail
   accounts and cache, and the Passwords vaults). Copying *from* them is allowed.
 - There is no general `remove`.
@@ -557,7 +557,7 @@ powerbox) the dialog looks and works like Files, built from Files' own pieces
 
 - **Sidebar:** Home and the user's folders under Favorites, and under Locations the local disks mounted for the user
   in `/media` and `/run/media`. Network disks (`cifs`, `smb3`, `nfs`, `nfs4`, rclone and sshfs mounts, and the
-  servers Files connected under `~/.local/share/lordos/remote/`) are left out: one that goes away over the network
+  servers Files connected under `~/.local/share/murrayos/remote/`) are left out: one that goes away over the network
   would hold the interface.
 - **List and path:** name, date and size, sorted by a click on the column title, with the path's crumbs above. It
   never starts above the home folder or a disk.
@@ -565,17 +565,17 @@ powerbox) the dialog looks and works like Files, built from Files' own pieces
   under the cursor (with none, it is the primary button); Esc cancels; the arrows move. Saving asks before replacing
   a file.
 - **List or Thumbnails (0.8.8.3):** two buttons at the end of the toolbar switch the files between the list and
-  tiles with small pictures ([#13](https://github.com/lordbasex/LordOS/issues/13),
-  [#22](https://github.com/lordbasex/LordOS/issues/22)). A dialog that takes only pictures (Settings → Wallpaper,
+  tiles with small pictures ([#13](https://github.com/jraebrown/MurrayOS/issues/13),
+  [#22](https://github.com/jraebrown/MurrayOS/issues/22)). A dialog that takes only pictures (Settings → Wallpaper,
   Notes' images, a contact's photo, a Linux app's `image/*` filter) opens in Thumbnails, any other in the list; the
   person's choice is remembered in `settings.json` (`pickerView`, `{ files, images }`, one for each kind of dialog).
-  The pictures are lord-media's thumbnails, the same `~/.cache/lordos/thumbs` cache Files and Photos use
+  The pictures are lord-media's thumbnails, the same `~/.cache/murrayos/thumbs` cache Files and Photos use
   (`useThumb`), asked for only for the tiles in sight and a row either side, so a big folder asks for a screenful and
   the dialog never waits for one: a file shows its type icon until its thumbnail arrives, and for good when it has
   none (folders, documents, SVG). Videos and music show a frame or the cover. In Thumbnails the arrows move by tile
   and by row (reversed right to left) and sorting keeps the list's last choice. In an isolated app's own process
   (Mail, Contacts, Passwords) the switch works but is not remembered: that process has no settings file.
-- **Thumbnail size (0.8.8.7, [#58](https://github.com/lordbasex/LordOS/issues/58)):** in Thumbnails the toolbar has
+- **Thumbnail size (0.8.8.7, [#58](https://github.com/jraebrown/MurrayOS/issues/58)):** in Thumbnails the toolbar has
   Files' size control (`ZoomControl` in `sdk/fileparts.jsx`, now shared: a small and a large glyph around a slider; a
   double click on the slider goes back to the usual size; a narrow dialog keeps only the glyphs) and Ctrl + / Ctrl −
   step it. It takes Files' seven steps (`ZOOM_MIN`…`ZOOM_MAX`, `sdk/filepickermodel.js`): pictures of 48 to 200 px,

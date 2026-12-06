@@ -267,7 +267,7 @@ int main(void) {
     unsetenv("LORD_MAIN_SCALE");
 
     char dir[64];                       /* displays.json is only written on "Keep" */
-    snprintf(dir, sizeof dir, "%s/.config/lordos", home);
+    snprintf(dir, sizeof dir, "%s/.config/murrayos", home);
     rmdir(dir);
     snprintf(dir, sizeof dir, "%s/.config", home);
     rmdir(dir);

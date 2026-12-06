@@ -1,7 +1,7 @@
 # Machines' end-to-end harness (tools/vm/e2e/machines/README.md): a headless lord-server-test with the real default theme
 # in private user and mount namespaces, a scratch library, the Machines app driven through the test hooks (the remote
 # desktop's own injection) and checked on screen and on disk, real guests booted under KVM. Not in `make test`: it needs
-# KVM, the network once (the guest image is downloaded and prepared in /var/tmp/lordos-m100-images) and several minutes.
+# KVM, the network once (the guest image is downloaded and prepared in /var/tmp/murrayos-m100-images) and several minutes.
 # Each target says "skipped: …" and exits 0 when this computer can't run it.
 #   make e2e-machines [E2E_FLOWS="library assistant …"]   the app's flows (tools/vm/e2e/machines/flows.py)
 #   make e2e-machines-matrix [E2E_ROWS=kvm-uefi-2d,…]       the boot matrix (boot-matrix.py)
@@ -22,5 +22,5 @@ e2e-machines-matrix: build/lord-vm e2e-machines-image
 GATES_ARCH := $(subst x86_64,amd64,$(subst aarch64,arm64,$(shell uname -m)))
 e2e-machines-gates: build/lord-vm
 	@python3 -I $(E2E_MH)/images.py >/dev/null; s=$$?; [ $$s = 0 ] || { echo "skipped: no guest image (images.py)"; exit 0; }; \
-	sh $(E2E_MH)/ns-run.sh sh ../tools/vm/bare-metal-gates.sh --lord-vm build --image /var/tmp/lordos-m100-images/debian13-$(GATES_ARCH).qcow2 \
+	sh $(E2E_MH)/ns-run.sh sh ../tools/vm/bare-metal-gates.sh --lord-vm build --image /var/tmp/murrayos-m100-images/debian13-$(GATES_ARCH).qcow2 \
 		--work /var/tmp $(if $(GATES_CYCLES),--cycles $(GATES_CYCLES)) --out build/machines-gates.txt; s=$$?; [ $$s = 0 ] || [ $$s = 2 ] || [ $$s = 77 ] || exit 1

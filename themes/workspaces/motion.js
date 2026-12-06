@@ -7,7 +7,7 @@
 //   EASE.out (cubic), EASE.back (a small overshoot: "drop and settle"), EASE.spring (an underdamped spring)
 //
 // Durations stay between 120 and 260 ms (docs/WORKSPACES.md, "Motion").
-import { settings } from '@lordos/sdk';
+import { settings } from '@murrayos/sdk';
 
 export const EASE = {
   out: (p) => 1 - (1 - p) ** 3,

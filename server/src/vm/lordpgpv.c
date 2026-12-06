@@ -9,7 +9,7 @@
  *   fd 5  its detached signature (sealed memfd, at most 64 KB)
  *   fd 1  where the one answer line goes; fd 2 is /dev/null
  * It applies the helpers' sandbox (no network, no files, no exec, a syscall allowlist, 32 MB) before it reads a byte
- * of any of them, verifies with LordOS's own OpenPGP code (pkg/pgp.c, through vmsig.c) and prints exactly
+ * of any of them, verifies with MurrayOS's own OpenPGP code (pkg/pgp.c, through vmsig.c) and prints exactly
  * "valid <fingerprint>\n" or "invalid <reason>\n". Nothing else: lord-server reads that line strictly (vmsig_reply)
  * and looks for the image's SHA-256 in the checksum file itself. */
 #include "vmsig.h"
@@ -63,7 +63,7 @@ int main(int argc, char **argv) {
     alarm(10);
     if (argc != 1) return 2;
     SandboxHelperCfg cfg = {
-        .name = "lordos-pgpv",
+        .name = "murrayos-pgpv",
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

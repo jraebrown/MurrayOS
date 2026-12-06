@@ -8,8 +8,8 @@
 /* built from constants only (never a printf format); run with -EncodedCommand like PTR_PS and GVTWIN_PS */
 #define PW_HEAD(O)                                                                                                        \
     "$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';trap{[Console]::Error.Write($_.Exception.Message);exit 1};\n" \
-    "$O='" O "';$K='HKLM:\\SOFTWARE\\LordOS\\GuestWin';$N='WSearchStartWas';$S='HKLM:\\SYSTEM\\CurrentControlSet\\Services\\WSearch';\n" \
-    "$mx=New-Object System.Threading.Mutex($false,'Global\\LordOS-wsearch');$own=$false;\n"                             \
+    "$O='" O "';$K='HKLM:\\SOFTWARE\\MurrayOS\\GuestWin';$N='WSearchStartWas';$S='HKLM:\\SYSTEM\\CurrentControlSet\\Services\\WSearch';\n" \
+    "$mx=New-Object System.Threading.Mutex($false,'Global\\MurrayOS-wsearch');$own=$false;\n"                             \
     "try{$own=$mx.WaitOne(120000)}catch [System.Threading.AbandonedMutexException]{$own=$true};\n"                      \
     "if(-not $own){[Console]::Out.Write($O+' busy -');exit 0};\n"                                                         \
     "try{\n"                                                                                                              \

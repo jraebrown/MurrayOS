@@ -1,4 +1,4 @@
-/* dbusmin.c — lordos-guest's own D-Bus client, just enough for the performance profile (dbusmin.h). */
+/* dbusmin.c — murrayos-guest's own D-Bus client, just enough for the performance profile (dbusmin.h). */
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
@@ -349,7 +349,7 @@ int db_open(Db *b, const char *path, int timeout_ms) {
     return 0;
 }
 
-/* ---- the guest desktop's own notifications (lordos-guest 10, gnotes.c) ---- */
+/* ---- the guest desktop's own notifications (murrayos-guest 10, gnotes.c) ---- */
 
 long db_msg_total(const uint8_t *p, size_t n) {
     if (!p) return -1;

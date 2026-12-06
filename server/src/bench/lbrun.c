@@ -169,7 +169,7 @@ static char *build_result(const Job *j, int st, const char *why, const Res *r, c
     hb_printf(&b, "{\"lordbench\":%d,\"mode\":\"%s\",\"at\":%lld,\"seconds\":%.0f,\"status\":\"%s\",\"stopReason\":",
               LB_VERSION, j->desktop ? "desktop" : j->full ? "full" : "quick", (long long)time(NULL), secs, st_name[st]);
     hb_str(&b, why ? why : "");
-    hb_printf(&b, ",\"lordos\":\"%s%s%s\",\"kernel\":", LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL);
+    hb_printf(&b, ",\"murrayos\":\"%s%s%s\",\"kernel\":", LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL);
     hb_str(&b, u.release);
     hb_printf(&b, ",\"arch\":");
     hb_str(&b, u.machine);
@@ -240,13 +240,13 @@ static char *build_result(const Job *j, int st, const char *why, const Res *r, c
     return hb_take(&b);
 }
 
-/* ~/.local/state/lordos/lordbench.json, the previous one kept as lordbench-prev.json */
+/* ~/.local/state/murrayos/lordbench.json, the previous one kept as lordbench-prev.json */
 static const char *saving;
 static void write_saving(FILE *f) { fputs(saving, f); fputc('\n', f); }
 static int state_dir(char *out, size_t n) {
     const char *st = getenv("XDG_STATE_HOME"), *home = getenv("HOME");
-    if (st && st[0] == '/') snprintf(out, n, "%s/lordos", st);
-    else if (home && home[0] == '/') snprintf(out, n, "%s/.local/state/lordos", home);
+    if (st && st[0] == '/') snprintf(out, n, "%s/murrayos", st);
+    else if (home && home[0] == '/') snprintf(out, n, "%s/.local/state/murrayos", home);
     else return -1;
     return 0;
 }
@@ -302,8 +302,8 @@ static int spawn_helper(const char *path, const LbGo *go, const int *fds, int nf
     posix_spawnattr_setsigmask(&at, &none);
     posix_spawnattr_setsigdefault(&at, &all);
     posix_spawnattr_setflags(&at, POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
-    char sessiond[32] = "LORDOS_SESSIOND=1";
-    char *envp[] = { "LANG=C.UTF-8", getenv("LORDOS_SESSIOND") ? sessiond : NULL, NULL };
+    char sessiond[32] = "MURRAYOS_SESSIOND=1";
+    char *envp[] = { "LANG=C.UTF-8", getenv("MURRAYOS_SESSIOND") ? sessiond : NULL, NULL };
     char *argv[] = { "lord-bench", NULL };
     int e = posix_spawn(pid, path, &fa, &at, argv, envp);
     posix_spawn_file_actions_destroy(&fa);

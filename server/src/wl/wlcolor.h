@@ -1,10 +1,10 @@
 /* wlcolor.h — color-management-v1 (wp_color_manager_v1) and color-representation-v1
- * (wp_color_representation_manager_v1): what an app says about its pixels' colour, and what LordOS converts.
+ * (wp_color_representation_manager_v1): what an app says about its pixels' colour, and what MurrayOS converts.
  * See docs/WAYLAND.md, "Colour management", and colorconv.h for the conversion itself.
  *
  * What is advertised is only what colorconv.c converts:
  *   - features: parametric, set_primaries, set_tf_power (no ICC, no luminances or mastering metadata, no
- *     Windows-scRGB: LordOS has no HDR output);
+ *     Windows-scRGB: MurrayOS has no HDR output);
  *   - rendering intents: perceptual and relative (the same mapping: white adapted to D65, gamut clipped);
  *   - transfer functions: gamma22, srgb, ext_linear, bt1886, gamma28, and power curves;
  *   - every named set of primaries (converted to sRGB's with a matrix);

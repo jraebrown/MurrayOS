@@ -6,7 +6,7 @@
 // move, a badge for an account that needs the person or for changes waiting. Everything comes from the pushed
 // state (cloud.js), so the item has no timer of its own. Its panel opens toward the middle of the screen (#29).
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, addListener } from '@lordos/runtime';
+import { View, Text, addListener } from '@murrayos/runtime';
 import { useStore } from './store.js';
 import { settings } from './settings.js';
 import { useTheme, popupBg } from './theme.js';

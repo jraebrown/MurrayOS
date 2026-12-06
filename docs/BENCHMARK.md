@@ -1,17 +1,17 @@
 # System Information, LordBench and hardware reports
 
-**Status: built and released** (first a design proposal). **Built and released in 0.8.5-beta (2026-10-27; see "Work plan for 0.8.5" below): the collector, `lordos-sysreport report|fetch`, the System Information app (Overview, Hardware, Compatibility, Checks, Report), the Sandbox Probe and the shared measurement library `server/src/bench`. LordBench's first part was released in 0.8.6-beta (2026-10-30): the `lord-bench` helper, its CPU, memory, GPU, storage and sustained workloads, the interface (layout, paint, shaping) and video workloads, the desktop-impact mode (the compositor's frames, their phases and pointer-to-screen latency under load), the boot test, the guards, `lordos-sysreport bench` and System Information's Performance tab are built, with two of the three reference machines (VM 116 and the Raspberry Pi 5 16 GB; see "Built so far" under 0.8.6); the modest x86 PC reference is not, and moved to 0.8.7 with hardware video decoding (2026-10-29). Community reports were released in 0.8.7-beta (2026-11-01; see "Built so far" under 0.8.7: the report format, Share on GitHub, the issue form and its workflow, the catalogue and its signed snapshot in the Compatibility panel); a `checks` subcommand of `lordos-sysreport` is not built.** What has been reported so far (32 physical machines, 14 of them with a report's data and five with a graphics card report only, and 4 virtual machines), compared by GPU, CPU, kind and version, is in `HARDWARE-REPORT.md`; the catalogue and the signed snapshot hold only the accepted ones (so far #42). It plans three releases and a later stage:
+**Status: built and released** (first a design proposal). **Built and released in 0.8.5-beta (2026-10-27; see "Work plan for 0.8.5" below): the collector, `murrayos-sysreport report|fetch`, the System Information app (Overview, Hardware, Compatibility, Checks, Report), the Sandbox Probe and the shared measurement library `server/src/bench`. LordBench's first part was released in 0.8.6-beta (2026-10-30): the `lord-bench` helper, its CPU, memory, GPU, storage and sustained workloads, the interface (layout, paint, shaping) and video workloads, the desktop-impact mode (the compositor's frames, their phases and pointer-to-screen latency under load), the boot test, the guards, `murrayos-sysreport bench` and System Information's Performance tab are built, with two of the three reference machines (VM 116 and the Raspberry Pi 5 16 GB; see "Built so far" under 0.8.6); the modest x86 PC reference is not, and moved to 0.8.7 with hardware video decoding (2026-10-29). Community reports were released in 0.8.7-beta (2026-11-01; see "Built so far" under 0.8.7: the report format, Share on GitHub, the issue form and its workflow, the catalogue and its signed snapshot in the Compatibility panel); a `checks` subcommand of `murrayos-sysreport` is not built.** What has been reported so far (32 physical machines, 14 of them with a report's data and five with a graphics card report only, and 4 virtual machines), compared by GPU, CPU, kind and version, is in `HARDWARE-REPORT.md`; the catalogue and the signed snapshot hold only the accepted ones (so far #42). It plans three releases and a later stage:
 
 | Release | What |
 |---|---|
-| **0.8.5 — System Information** | Every piece of hardware detected, what LordOS uses (above all the GPU), the services, the paper's claims checked on this machine, JSON/Markdown reports. |
+| **0.8.5 — System Information** | Every piece of hardware detected, what MurrayOS uses (above all the GPU), the services, the paper's claims checked on this machine, JSON/Markdown reports. |
 | **0.8.6 — LordBench** | Measurements of CPU, memory, GPU, the compositor, video and storage under recorded, reproducible conditions, with versioned results. |
 | **0.8.7 — Community hardware reports** | Publishing reports as GitHub issues, validating them, and a tested-hardware catalogue on lordos.org that the app also reads. Also LordBench's x86 PC reference and hardware video decoding, moved from 0.8.6 (2026-10-29), and GPU drag for the whole drag and the rest of the desktop under load on the Pi 5 (fewer pixels per frame, what slows V3D), moved on 2026-10-30. |
 | **Later — Lumo and AutoTune** | `ROADMAP.md`, "Lumo, the local assistant": explains a report and tunes settings from what the machine measured. |
 
 Each claim of the paper, how it is checked today and what is still missing: `PAPER-VALIDATION.md`.
 
-The aim is that every claim LordOS makes (memory at idle, GPU use, isolation) can be backed by a
+The aim is that every claim MurrayOS makes (memory at idle, GPU use, isolation) can be backed by a
 reproducible report, not only a screenshot. Results must be technically defensible first and
 attractive second.
 
@@ -25,19 +25,19 @@ server/src/sysreport/        collector + checks (library, read-only, no root)
 server/src/bench/            LordBench workloads (library)
         │
         ├── lord-server: lord.sysinfo (js_hw.c) → apps/sysinfo        (the app)
-        ├── lordos-sysreport  report | fetch | bench [--quick|--full] [--json]  (CLI, runs as the user)
+        ├── murrayos-sysreport  report | fetch | bench [--quick|--full] [--json]  (CLI, runs as the user)
         └── tests (fake sysfs trees, fixtures) and, later, Lumo's tools
 ```
 
-- **`lordos-sysreport`** is an ordinary user command in `/usr/bin` that the user or a test script
+- **`murrayos-sysreport`** is an ordinary user command in `/usr/bin` that the user or a test script
   runs; `lord-server` never runs it. It writes the same JSON as the app, so reports can be made on
   a machine without a session (a headless Pi, a VM over SSH, CI).
-- **Shared with the Test Bench.** `lordos-testbench` (0.8.5, `src/testbench`, a Wayland client that checks
+- **Shared with the Test Bench.** `murrayos-testbench` (0.8.5, `src/testbench`, a Wayland client that checks
   the display server from the outside) and LordBench keep their own names and jobs, but the measurement
   pieces live once, in `server/src/bench/`, and both link them: `bench.c` (the clock; frame times with
   average, p50, p99 and frames that missed the refresh budget; presentation accounting with vblanks skipped
   and zero-copy frames; input-to-screen latency; the GL renderer's kind; JSON strings; the report written
-  atomically to `~/.local/state/lordos/<name>.json`) and `glscene.c` (the fixed 3D scene, drawn with GLES2
+  atomically to `~/.local/state/murrayos/<name>.json`) and `glscene.c` (the fixed 3D scene, drawn with GLES2
   in whatever context is current: the bench's wayland-egl window, LordBench's offscreen context). Tested by
   `build/bench-test`. LordBench's workloads go next to them.
 - **`lord-bench`** is the helper the app starts for workloads, launched like `lord-doc` and
@@ -48,7 +48,7 @@ server/src/bench/            LordBench workloads (library)
 
 ## 0.8.5 — System Information
 
-One native app, **System Information** (`apps/sysinfo`), also opened from About LordOS →
+One native app, **System Information** (`apps/sysinfo`), also opened from About MurrayOS →
 **System Report…**. Tabs: **Overview**, **Hardware**, **Compatibility**, **Checks**, **Report**
 (LordBench adds **Performance** in 0.8.6).
 
@@ -63,8 +63,8 @@ scale, card, scanout), storage (interface and link speed, size, SMART health), U
 Thunderbolt, PCI with drivers and missing firmware, audio, network, Bluetooth, power, thermal and
 fans, cameras and input, Raspberry Pi (revision, bootloader, the firmware's under-voltage alarm and, where the
 kernel exposes them, its throttling flags,
-fan header, kernel revision), software (Debian, kernel, the kernel options LordOS depends on, the
-LordOS services and their state, the code manifest).
+fan header, kernel revision), software (Debian, kernel, the kernel options MurrayOS depends on, the
+MurrayOS services and their state, the code manifest).
 
 Serials, UUIDs, MAC addresses and EDID serials are shown only on screen, on request, and never
 enter a report.
@@ -88,7 +88,7 @@ window is protected while they show (`wm.setProtected`), so screenshots, recordi
 (with their HID++ battery) and a laptop's built-in keyboard and touchpad (`lord.sysinfo.peripherals()`,
 `sysreport/periph.c`), plus BlueZ's paired or connected devices (`lord.bt`, with Battery1 where BlueZ has it, which for
 an LE device usually means only while it is connected). This list is not in the report: a device names itself and
-that name can carry a person's, so `SysReport` has no place for these strings, `lordos-sysreport` and `lordos-fetch`
+that name can carry a person's, so `SysReport` has no place for these strings, `murrayos-sysreport` and `murrayos-fetch`
 don't link `periph.c`, and `apps/sysinfo/model.js` builds each row field by field, so no address or D-Bus path can come
 along. USB `serial`, an input device's `uniq` and `phys` and a power supply's `serial_number` are never read.
 
@@ -151,7 +151,7 @@ Thresholds are constants in `apps/sysinfo/checks.js`, signed with the theme bund
 A panel per component (GPU, display, storage, network, Wi-Fi, Bluetooth, audio, power, suspend)
 with its state: **Works**, **Works with limits** (and which), **Doesn't work**, **Not checked**. In
 0.8.5 it comes only from this machine's detection and checks; from 0.8.7 it also shows what other
-users confirmed for the same device and LordOS version, marked as community data.
+users confirmed for the same device and MurrayOS version, marked as community data.
 
 ### Reports
 
@@ -178,13 +178,13 @@ A versioned JSON (`schema: 1`) and a Markdown summary, saved to `~/Documents`:
 
 | Category | Workloads |
 |---|---|
-| CPU, one core and all cores | SHA-256 (`pkg/crypto.c`), deflate (built as xz decoding, below), a matrix multiply; LordOS's own work: layout and paint of a fixed scene, shaping a fixed paragraph in several scripts, QuickJS running a fixed script |
+| CPU, one core and all cores | SHA-256 (`pkg/crypto.c`), deflate (built as xz decoding, below), a matrix multiply; MurrayOS's own work: layout and paint of a fixed scene, shaping a fixed paragraph in several scripts, QuickJS running a fixed script |
 | Memory | bandwidth (copy, triad) and latency (pointer chase) |
 | GPU | offscreen GLES on the render node: fill rate, texture upload, composing N screen-size layers, timed with fences |
 | Compositor | `lord-server`'s own frame counters during a scripted window drag, CPU path and GPU path |
 | Video | short test clips we generate (H.264, HEVC, VP9, AV1; 1080p and 4K) decoded in `lord-media`, hardware and software (only software decoding is built, below); the remote desktop's encoders |
 | Storage | sequential and random I/O on a size-limited temporary file (Full only, with a warning on SD cards) |
-| Boot | the seconds from the kernel's start to the first frame on the monitor, recorded by `lord-sessiond` on every boot with the version and build (`/var/lib/lordos/boot-times.jsonl`, built in 0.8.5; [RESULTS.md](RESULTS.md), "Boot time"): LordBench reads that history, shows each version's median and spread over its boots (the first boot after an update apart: it builds caches), and with the user's consent can reboot N times in a row to measure it |
+| Boot | the seconds from the kernel's start to the first frame on the monitor, recorded by `lord-sessiond` on every boot with the version and build (`/var/lib/murrayos/boot-times.jsonl`, built in 0.8.5; [RESULTS.md](RESULTS.md), "Boot time"): LordBench reads that history, shows each version's median and spread over its boots (the first boot after an update apart: it builds caches), and with the user's consent can reboot N times in a row to measure it |
 | Sustained | several minutes of all-core load (Full only) |
 
 ### Frame times against the refresh budget
@@ -207,7 +207,7 @@ the 99th percentile fits the budget of the refresh rate actually in use.
 
 Each result carries what affects it: resolution, scale and refresh rate of every display, GPU path
 on or off, power source and profile, governor, temperatures at start and end, throttling seen, the
-system load before starting, kernel, Mesa and LordOS versions, LordBench version. Two results are
+system load before starting, kernel, Mesa and MurrayOS versions, LordBench version. Two results are
 compared only when the LordBench version matches; differing conditions are shown next to the
 comparison.
 
@@ -226,17 +226,17 @@ Three separate verdicts, never folded into one score:
 Released in 0.8.6-beta. Checked during development on VM 116 (Proxmox VE, 8 vCPU of a Xeon Silver
 4108, 4 GB, virtio disk, no GPU passthrough: Mesa's llvmpipe) from a terminal (`build/lordbench-cli`) and
 in an isolated headless session through System Information → Performance, and on a Raspberry Pi 5 16 GB
-(SD card, the LordOS kernel 6.18.57-lordos.3, V3D 7.1, the fan on its header) from a terminal and in the
+(SD card, the MurrayOS kernel 6.18.57-murrayos.3, V3D 7.1, the fan on its header) from a terminal and in the
 maintainer's own session on a 1920×1080 60 Hz monitor (HDMI-A-1 and HDMI-A-2 both tried), with a 0.8.6
 development package.
 
 - **`lord-bench`** (`server/src/bench/lbmain.c`, `mk/lordbench.mk`): launched by lord-server
   (`bench/lbrun.c`) from its own folder only (owned by root or the user, not writable by others), no
-  arguments, `LANG` only (and `LORDOS_SESSIOND` in a lord-sessiond session), the channel on fd 3. It
+  arguments, `LANG` only (and `MURRAYOS_SESSIOND` in a lord-sessiond session), the channel on fd 3. It
   receives one fixed-size request (`LbGo`, `bench/lbproto.h`) with at most two fds lord-server opened: the
   GPU's render node (`/dev/dri/renderD128…`) and, for Full, an unnamed scratch file (`O_TMPFILE` in
   `~/.cache`, at most 1 GB and a quarter of the free space). Then it locks itself in with
-  `sandbox_apply_helper` before any work (scope `lordos-bench.scope`, 2 GB memory cap, read-only
+  `sandbox_apply_helper` before any work (scope `murrayos-bench.scope`, 2 GB memory cap, read-only
   `/usr/lib`, `/usr/share`, `/sys/dev/char`, `/sys/devices`, `/sys/firmware/devicetree` and `/dev/dri` for
   Mesa (without the last two, Mesa's loader on the Pi 5 could not identify the V3D device and every GPU
   measurement was skipped; the GPU itself is still reached only through the render node fd), DRM and dma-buf ioctls only when
@@ -250,7 +250,7 @@ development package.
     decoder (`pkg/xz.c`; the text is generated at build time by `bench/lbcorpus.c` and compressed with
     `xz -9`), instead of the deflate in the design above; QuickJS running a fixed script (strings, JSON,
     sorting, objects, a regular expression), one runtime per thread.
-  - LordOS's own interface work (`bench/lbui.c`), with the engine's real code linked into `lord-bench`
+  - MurrayOS's own interface work (`bench/lbui.c`), with the engine's real code linked into `lord-bench`
     (`ui/node.c`, `style.c`, `layout.c`, `paint.c`, `text.c`, `canvas.c`, the shaper `otf.c`, `shape*.c`,
     `bidi.c`; the Wayland, terminal, media and GPU hooks of `paint.c` are stubs, as in `tests/engine_test.c`):
     - **Layout and paint** (`cpu.ui.1`, `cpu.ui.n`, frames per second): a fixed 1920×1080 scene built in C,
@@ -273,7 +273,7 @@ development package.
       font, script and direction through `shape_run` (GSUB, the Arabic, Indic and Thai shapers, GPOS), then the
       visual order of the paragraph as one line. Each thread has its own shaper and font tables.
     - **No files.** The scene is fixed data and the fonts are bytes inside the binary (`build/gen/lb_fonts.h`,
-      made at build time by `bench/lbcorpus.c`): LordOS's Inter Regular (the scene draws every weight with it and
+      made at build time by `bench/lbcorpus.c`): MurrayOS's Inter Regular (the scene draws every weight with it and
       uses only characters it covers, so the engine never looks for a fallback font), and Debian 13's Noto Sans Arabic,
       Devanagari, Thai and CJK SC subset to exactly the characters of those paragraphs and their decompositions,
       with every layout feature and lookup they reach (`tools/gen-lbfonts.py`, run by hand when a paragraph
@@ -286,9 +286,9 @@ development package.
       from a file. A trace of a run shows these workloads open nothing; the helper's sandbox, seccomp list and fds
       are unchanged. `lord-bench` grows from 1.48 to 2.42 MB of code (about 0.63 MB of fonts) and 0.46 MB of
       static data.
-    - **They measure LordOS's engine together with the machine.** An optimisation of `paint.c`, `layout.c` or the
+    - **They measure MurrayOS's engine together with the machine.** An optimisation of `paint.c`, `layout.c` or the
       shaper changes these four numbers on the same hardware. So a reference value of one of them carries the
-      LordOS version it was measured with (`"lordos"` in `apps/sysinfo/references.js`; `ENGINE_IDS` in
+      MurrayOS version it was measured with (`"murrayos"` in `apps/sysinfo/references.js`; `ENGINE_IDS` in
       `perf.js`) and gives a "×N" only to a result of that same version; a release re-measures them on the
       reference machines.
   - Memory: copy and triad bandwidth on all cores (32 MB arrays in Quick, 128 MB in Full) and the
@@ -341,7 +341,7 @@ development package.
   latency is "failed". On VM 116 without a monitor: 14.6 ms median and 25.2 ms p99 alone, 15.1 and 30.9 ms under
   load; on the Pi 5 (no monitor): about 15.7 and 27 ms alone, 22 and 52 ms under load ("The desktop under load").
 - **Boot time test** (Performance → Boot time, administrators): N boots in a row (3, 5 or 10). The closed admin
-  action `boot-test <n>` writes `/var/lib/lordos/boot-test` in a fixed format (`bench/boottest.c`) and the session
+  action `boot-test <n>` writes `/var/lib/murrayos/boot-test` in a fixed format (`bench/boottest.c`) and the session
   restarts as usual (its confirmation included). At each boot's first frame lord-sessiond records the boot with its
   number in the test and, while boots are left, writes the file again and restarts 30 s later; the login screen
   shows the boot and the countdown with **Stop the test**, and a login there stops it too (`docs/SESSIONS.md`,
@@ -359,7 +359,7 @@ development package.
   in the sustained test throttling is recorded with its time and temperature instead. The kind of disk under
   the scratch file is recorded (NVMe, SD/eMMC, SSD, HDD, USB, virtual, or RAM in the live session). Unit tests
   on fake sysfs trees (`tests/lordbench_test.c`): an x86 laptop on battery, a Raspberry Pi 5 with the kernel
-  LordOS ships, a Pi known only from its device tree, and an older Pi kernel with `get_throttled`.
+  MurrayOS ships, a Pi known only from its device tree, and an older Pi kernel with `get_throttled`.
 - **The Raspberry Pi firmware's throttling** (0.8.6, 2026-10-28; `bench/lbcond.c`; run on the Pi 5
   on 2026-10-29, below). On a Pi the firmware itself lowers the ARM clock on under-voltage, at its temperature limit
   or when the clock is capped, and cpufreq may not show it. What the kernel tells an unprivileged process,
@@ -401,22 +401,22 @@ development package.
   "It reached 80 °C, where the board's firmware starts slowing the processor down", and "The board reports low
   supply voltage" from `piFirmware` (older results keep using the end's bits), and Conditions gets a "Board
   firmware" row listing what happened, or what was watched when nothing did. Machines that are not a Pi get no
-  `piFirmware` and behave as before. **On the Pi 5** (2026-10-29, the LordOS kernel 6.18.57-lordos.3, the official
+  `piFirmware` and behave as before. **On the Pi 5** (2026-10-29, the MurrayOS kernel 6.18.57-murrayos.3, the official
   supply, LordBench → Desktop impact): `piFirmware` was `{"flags": false, "voltageAlarm": true, "underVoltage": false,
   "tempLimit": false, "tempLimitC": 80}`, `rpiUnderVoltageAlarm` 0 before and after and `in0_lcrit_alarm` 0: the
   `rpi_volt` alarm is there and reads 0, and `get_throttled` is absent as the source says (`vcgencmd get_throttled`,
   run by hand as root, said `0x0` throughout). Not verified yet: that the alarm reads `1` during an actual
   under-voltage, and how fast the Pi 5 reaches 80 °C without a cooler in the peak tests.
 
-  The reader is shared (`hw/rpifw.c`, `rpifw_read`: lord-server, `lordos-sysreport` and the tests link it), and
+  The reader is shared (`hw/rpifw.c`, `rpifw_read`: lord-server, `murrayos-sysreport` and the tests link it), and
   System Information's Raspberry Pi section uses it too (2026-10-29; before, it looked only for `get_throttled`, so on
-  the Pi 5 with the LordOS kernel its Power and Throttling rows were always empty). It shows what the kernel shows
-  and leaves out the rest: with only `rpi_volt` (the LordOS kernel), a Power row for the last few seconds ("No
+  the Pi 5 with the MurrayOS kernel its Power and Throttling rows were always empty). It shows what the kernel shows
+  and leaves out the rest: with only `rpi_volt` (the MurrayOS kernel), a Power row for the last few seconds ("No
   under-voltage in the last few seconds" or "Under-voltage in the last few seconds: use the official power supply")
   and no Throttling row; with only `get_throttled` (an older kernel), Power and Throttling "now" and "since boot";
   with both, the sticky bits cover only the last 2 s window, so the rows say so; with neither, model and revision
   only. The report's `raspberryPi` has `throttled` (the raw bits or `null`) and `underVoltageAlarm` (`true`,
-  `false` or `null`). Tested on fake sysfs trees (`tests/sysreport_test.c`: the LordOS kernel with the alarm clear,
+  `false` or `null`). Tested on fake sysfs trees (`tests/sysreport_test.c`: the MurrayOS kernel with the alarm clear,
   set, malformed and missing; older Pi 4 and Pi 5 kernels with `get_throttled`; both; neither; a machine that isn't
   a Pi); on the Pi 5 the shared reader gave LordBench the values above, while System Information's rows themselves
   were not looked at there.
@@ -434,13 +434,13 @@ development package.
   state (results from before have none); the tries are named to the user in their language ("run a program", …).
   On a kernel without Landlock (no `SB_LANDLOCK_FS` in the sandbox mask) the two file tries are expected to work:
   that is the kernel's limit, already recorded in the mask, so they make the verdict warn ("Without Landlock in
-  this kernel the benchmark helper could still: …"), not fail. `lordos-sysreport bench` checks the same six by
+  this kernel the benchmark helper could still: …"), not fail. `murrayos-sysreport bench` checks the same six by
   name: "helper sandbox: N of 6 tries refused", a `NOT REFUSED: <id>` line for each one that worked or is
   missing (and "allowed without Landlock" for the file tries on such a kernel). On VM 116 all six were refused:
   `EPERM` from seccomp for the sockets, exec and fork, `EACCES` from Landlock for the two files.
-- **The result** (`~/.local/state/lordos/lordbench.json`, the previous one kept as
+- **The result** (`~/.local/state/murrayos/lordbench.json`, the previous one kept as
   `lordbench-prev.json`; a refused run keeps the last result): LordBench's version, the mode, status and
-  stop reason, LordOS and kernel versions, live or installed, threads, the quiet wait, conditions before
+  stop reason, MurrayOS and kernel versions, live or installed, threads, the quiet wait, conditions before
   and after, the disk kind, the GPU kind (hardware, virtual or software), the sandbox mask and the
   helper-sandbox self-test's tries, this
   session's composition and each active display's connector, mode, refresh, scale and rotation (no
@@ -458,7 +458,7 @@ development package.
 - **Reference machines** (`apps/sysinfo/references.js`): VM 116 and the Raspberry Pi 5 16 GB, each a Full run
   copied from the `lordbench.json` it wrote (numbers below). A measurement added after a machine's run is listed in
   its `notMeasured` until it is measured again: the layout, paint and shaping numbers of both come from a later Full
-  run (VM 116 on 2026-10-28, the Pi 5 on 2026-10-30, below), each with the LordOS version it reported. The modest x86
+  run (VM 116 on 2026-10-28, the Pi 5 on 2026-10-30, below), each with the MurrayOS version it reported. The modest x86
   PC is added when measured (moved to 0.8.7 on 2026-10-29).
 
 VM 116, Full with 30 s sustained, LordBench 1 (2026-10-27, 159 s): SHA-256 166 MB/s on one core and 984 MB/s on
@@ -479,7 +479,7 @@ or more) are split into bands, so the paint threads gain about 8 %. Three Quick 
 (39 s before). After the review fixes (the shaping threads' shared script table set before they start, a clean
 paint pool for each run; ThreadSanitizer finds nothing in `lb_ui` and `lb_shape` repeated) a fourth Quick run gave
 36.4 fps, 40.6 fps, 631 runs/s and 3,607 runs/s, in 46 s, with all six sandbox tries refused. The reference values
-carry the LordOS version that run reported (`0.8.5-beta`, the version in `package.json` while 0.8.6 is in
+carry the MurrayOS version that run reported (`0.8.5-beta`, the version in `package.json` while 0.8.6 is in
 development).
 
 Raspberry Pi 5 16 GB, Full with 180 s sustained, LordBench 1 (2026-10-27, 339 s): SHA-256 933 MB/s on one core
@@ -494,18 +494,18 @@ throttling does not fire on the Pi; the `rpi_volt` under-voltage alarm is read);
 temperature are the evidence that it did not throttle. (Since then the alarm is watched during the whole run and
 the firmware's documented 80 °C limit counts as throttling on a Pi: "The Raspberry Pi firmware's throttling" above.)
 
-Raspberry Pi 5 16 GB, the interface workloads, two Quick runs from a terminal (`lordos-sysreport bench --quick
+Raspberry Pi 5 16 GB, the interface workloads, two Quick runs from a terminal (`murrayos-sysreport bench --quick
 --json`, the arm64 build of the `perf-frame` branch, 2026-10-29; 39 s each, 36.4 → 40.8 °C, the `ondemand` governor,
 4 threads): layout and paint 39.31–39.37 fps on one core and 45.38–45.41 fps with the paint threads; shaping
 630.0–632.3 runs/s on one core and 2,521.7–2,526.7 runs/s on four (4.0×). The Pi's paint threads gain about 15 %
 (VM 116: 8 %). These are not in `references.js`: a reference comes from a Full run (next paragraph).
 
 Raspberry Pi 5 16 GB, the interface workloads for its reference, two Full runs from a terminal over SSH, without the
-monitor (`lordos-sysreport bench --full --json`, the arm64 build of main at 601b5d5 run from a folder in the home
-with `lord-bench` and `lord-media` next to it, not the installed 0.8.5 package's; the LordOS kernel
-6.18.57-lordos.3, the `ondemand` governor, 4 threads, the fan on its header; 2026-10-30; the load average 0.00 and
+monitor (`murrayos-sysreport bench --full --json`, the arm64 build of main at 601b5d5 run from a folder in the home
+with `lord-bench` and `lord-media` next to it, not the installed 0.8.5 package's; the MurrayOS kernel
+6.18.57-murrayos.3, the `ondemand` governor, 4 threads, the fan on its header; 2026-10-30; the load average 0.00 and
 35.3 °C before, the quiet check 0.4–0.5 % busy; the under-voltage alarm read 0 throughout, no throttling). The
-first run took 178 s and had no sustained part: `lordos-sysreport bench --full` passed no sustained time, although
+first run took 178 s and had no sustained part: `murrayos-sysreport bench --full` passed no sustained time, although
 its help says 3 minutes, so it was fixed to the app's 180 s (`CLI_SUSTAINED_S` in `sysreport/cli.c`) and run
 again: 358 s, 37.0 → 49.6 °C, 59.0 °C at most. The second run is the reference: layout and paint 39.22 fps on one
 core (spread 0.06) and 45.23 fps with the paint threads (spread 0.53); shaping 628.3 runs/s on one core and 2,514.0
@@ -515,7 +515,7 @@ the 2026-10-27 run except the matrix product on four cores, 6.72 instead of 5.99
 sustained load with it, 6.55 → 6.56 instead of 5.86 → 5.88 GFLOP/s (+12 %; the same `lord-bench` workload code;
 the cause was not looked for), the random 4K reads, 2,429–2,437 instead of 2,692 (−10 %), the GPU upload, 3,687–3,738
 instead of 3,897 MB/s (−4 to −5 %), and xz, 64.0 and 244.0 instead of 67.0 and 254.0 MB/s (−4 %); the reference keeps the 2026-10-27 values for those, and adds only the four interface
-workloads, with `"lordos": "0.8.5-beta"`, the version the run reported.
+workloads, with `"murrayos": "0.8.5-beta"`, the version the run reported.
 
 Desktop impact:
 
@@ -536,7 +536,7 @@ sent a style key the engine lacked); with it turning, see "The drag frame's cost
 #### The desktop under load (2026-10-28)
 
 **Cause.** lord-sessiond puts the compositor in the session's `server` cgroup and every app and helper in a
-scope next to it (`lordos-bench.scope` for LordBench's load). A process's nice value only counts against
+scope next to it (`murrayos-bench.scope` for LordBench's load). A process's nice value only counts against
 processes in the same cgroup; between cgroups the kernel shares the CPU by `cpu.weight`, and every one of them had
 the default, 100. So the load's nice 19 did nothing against the compositor, and any app keeping every core busy
 would do the same. Measured from `/proc/<pid>/task/*/schedstat` during the test (Pi 5, the session without its
@@ -572,7 +572,7 @@ saved time, so it never acted.
 
 **Real-time priority (approved by the maintainer on 2026-10-28).** With the weight, the main thread under load
 still waited about 0.9 ms each time it woke up: a thread of the load that has a CPU keeps it until the next
-scheduler tick (4 ms on the LordOS Pi kernel, `CONFIG_HZ=250`). Now the compositor's main thread and its paint
+scheduler tick (4 ms on the MurrayOS Pi kernel, `CONFIG_HZ=250`). Now the compositor's main thread and its paint
 threads run at `SCHED_RR` priority 2 (the lowest real-time levels: ahead of every normal thread, behind the kernel's
 own), as KWin does for its compositor and Mutter for the thread that sends frames to the screen:
 
@@ -824,9 +824,9 @@ session, the variables set in the session's environment; the results above):
 1. LordBench → Desktop impact, twice with the build's defaults then (GPU drag where its self-test passes, the
    pipeline while frames are heavy), three times with `LORD_PIPELINE=0`, and twice with `LORD_PIPELINE=0
    LORD_GPU_DRAG=0` (the defaults now).
-2. From `/var/log/lordos/users/$USER/compositor.log`: the `gpu: GPU drag on|off` line, the `lord-server: frame pipeline …` line, the
+2. From `/var/log/murrayos/users/$USER/compositor.log`: the `gpu: GPU drag on|off` line, the `lord-server: frame pipeline …` line, the
    `lordbench: desktop … phases` lines and the `drag (scripted):` line, and from
-   `~/.local/state/lordos/lordbench-desktop.json` `frames.phases`.
+   `~/.local/state/murrayos/lordbench-desktop.json` `frames.phases`.
 3. Read under load: if most frames are `cpuLate`, the build is too long (`paintMs`, `uploadMs`, `beforeRenderMs`
    say which part, and `paintThreads` whether the pool helped); if `gpuLate`, the GPU's own work (`gpuMs`) is; if
    `onTime` is high and the rate still 30, the classification is wrong and the flip times must be looked at.
@@ -834,7 +834,7 @@ session, the variables set in the session's environment; the results above):
    with the pipeline, `prepared` and `heldMs` say how many frames were painted ahead and how long they waited.
 4. `LORD_GPU_VERIFY=1` once with GPU drag over a Desktop impact run: `gpu-verify: … differ=0` on every line.
 5. A real screenshot of a dragged window on the monitor (its rounded corners, `docs/WINDOWS.md`): clean.
-6. `vcgencmd` every 2 s during one run (clocks, temperature, `get_throttled`), and `lordos-sysreport bench --quick
+6. `vcgencmd` every 2 s during one run (clocks, temperature, `get_throttled`), and `murrayos-sysreport bench --quick
    --json` twice (the interface workloads above).
 
 Boot: the Pi 5 reaches the login screen on its monitor 5.99 s after the kernel starts (lord-sessiond's record;
@@ -850,10 +850,10 @@ screenshot predates the video and desktop parts):
 
 ![System Information → Performance](sysinfo-performance.png)
 
-**`lordos-sysreport bench [--quick | --full] [--json]`** (`sysreport/cli.c`): LordBench from a terminal, over SSH or
+**`murrayos-sysreport bench [--quick | --full] [--json]`** (`sysreport/cli.c`): LordBench from a terminal, over SSH or
 in CI, through lord-server's own code (`bench/lbrun.c`, the same guards, helpers and result file as the app, which
-then shows it). It is installed as `/usr/lib/lordos/bin/lordos-sysreport` with `/usr/bin/lordos-sysreport` and
-`lordos-fetch` as links, because `lbrun` only starts the `lord-bench` and `lord-media` next to its own binary
+then shows it). It is installed as `/usr/lib/murrayos/bin/murrayos-sysreport` with `/usr/bin/murrayos-sysreport` and
+`murrayos-fetch` as links, because `lbrun` only starts the `lord-bench` and `lord-media` next to its own binary
 (`/proc/self/exe`; a group- or world-writable helper is refused, so a build tree made with umask 002 needs `chmod
 g-w`). Without a session the helpers get no cgroup scope, and the desktop test needs a session. One line per
 measurement (or the JSON with `--json`); exit 0 when the run finished, 1 when it didn't, and 3 when it finished
@@ -876,22 +876,22 @@ composed per frame, what slows V3D under an all-core load, optionally a 1000 Hz 
 - **Share on GitHub** saves the report as a small HTML page and opens it with the default browser
   (the existing `lord.apps.launchWith('', path)` rule). That page opens GitHub's new-issue form with
   the `hardware-report` template, title and summary filled in; the user attaches the JSON and
-  submits it with their own account. LordOS sends nothing by itself and holds no token.
+  submits it with their own account. MurrayOS sends nothing by itself and holds no token.
 - A workflow validates each attached JSON against the schema, labels the issue by vendor and kind,
   and flags reports whose numbers are implausible for the hardware.
 - **lordos.org/hardware**: the catalogue built from accepted reports: GPUs and drivers tested,
   boards, laptops with suspend, battery and Wi-Fi, known problems and the version that fixed them,
-  real LordOS performance per device. The app's Compatibility panel reads a signed snapshot of it
+  real MurrayOS performance per device. The app's Compatibility panel reads a signed snapshot of it
   (downloaded with the package engine's checks), so it works offline.
 
 ### Built so far (released in 0.8.7-beta, 2026-11-01)
 
-- **The report format**: `apps/sysinfo/hwreport.schema.json`, a JSON Schema (`format: "lordos-hwreport"`,
+- **The report format**: `apps/sysinfo/hwreport.schema.json`, a JSON Schema (`format: "murrayos-hwreport"`,
   `version: 1`) that is an allow-list: every object closes its properties, and there is no field for serials,
   UUIDs, MAC or IP addresses, host or user names, Wi-Fi network names or paths. It holds a subset of System
   Information's report (machine, CPU, memory, GPUs, displays, storage, PCI and USB devices, network, audio,
   Bluetooth, power, thermal, the Raspberry Pi block, software, how the session composes), the Compatibility rows
-  as codes, and the last LordBench peak and desktop results measured with the same LordOS version (no timestamp, no
+  as codes, and the last LordBench peak and desktop results measured with the same MurrayOS version (no timestamp, no
   render node path, no sustained samples). The schema lives with the app because the app picks the fields with it
   (`share.js` `pick()`: a field the collector adds is never shared until the schema lists it); the workflow and the
   catalogue read the same file. The validator is our own subset of JSON Schema, `tools/hwreport/jsonschema.mjs`,
@@ -915,18 +915,18 @@ composed per frame, what slows V3D under an all-core load, optionally a 1000 Hz 
   classes, the speed (1–100,000) and the flag; the share preview, the issue summary (`boot: usb, 5000 Mbps`), the
   workflow's comment and a `boot:<class>` label show it; a copy to memory on an installed system, or a link speed on
   anything but USB, is flagged as implausible. System Information shows it in Software (*Started from*) and
-  `lordos-sysreport report` in the Overview (*Started*). VM 116 (ext4 on a SCSI disk) reports `internal`.
+  `murrayos-sysreport report` in the Overview (*Started*). VM 116 (ext4 on a SCSI disk) reports `internal`.
 - **Share on GitHub** (Report → *Share on GitHub…*, `apps/sysinfo/share.js`): a preview of the summary and of the
-  exact JSON first, then on every click (nothing remembered) the app writes `lordos-hwreport-<date>.json` and
+  exact JSON first, then on every click (nothing remembered) the app writes `murrayos-hwreport-<date>.json` and
   `.html` to Documents (never over an existing file) and opens the page with `lord.apps.launchWith('', path)`. The
   page is self-contained (no scripts, a CSP of `default-src 'none'`, light and dark, right to left for RTL
   languages, every value escaped), says in plain words what is shared and what never is, shows the summary, the
   steps, and one link to GitHub's new-issue form with the `hardware-report` template, the title, the version and
   the short summary in the URL (machine, kind, CPU, GPU, memory, architecture, versions, live, the boot medium's class, LordBench mode
-  and the Compatibility states; at most 600 characters). The full JSON is attached by the user. LordOS sends nothing
+  and the Compatibility states; at most 600 characters). The full JSON is attached by the user. MurrayOS sends nothing
   and holds no token.
 - **The issue form and its workflow**: `.github/ISSUE_TEMPLATE/hardware-report.yml` (label `hardware-report`, the
-  `lordos` and `summary` fields the link fills, the file box, two confirmations) and
+  `murrayos` and `summary` fields the link fills, the file box, two confirmations) and
   `.github/workflows/hardware-report.yml` running `tools/hwreport/validate.mjs --github` on `issues`
   opened/edited/labeled with that label. The script reads the issue from the event file (no issue text passes
   through an expression or a shell), takes only GitHub attachment links of a fixed form (`user-attachments/files`,
@@ -937,7 +937,7 @@ composed per frame, what slows V3D under an all-core load, optionally a 1000 Hz 
   for MAC, IPv4/IPv6, UUID, e-mail and home-folder paths (a report with one is refused); flags implausible numbers
   (beyond a per-unit ceiling, more than 50× the fastest reference machine of the same LordBench version, not
   positive, versions, architecture, live or thread counts that disagree, a future date, memory out of range), and
-  a file made on another LordOS version than the one the issue form's "LordOS version" field names (an older report
+  a file made on another MurrayOS version than the one the issue form's "MurrayOS version" field names (an older report
   attached again, #224: `report:check` and a note in the comment that names both versions);
   then comments once (updated on every edit) with report values only inside code spans, and labels the issue from
   fixed lists only: `report:valid|check|invalid|missing`, `kind:vm|board|laptop|server|desktop`,
@@ -951,22 +951,22 @@ composed per frame, what slows V3D under an all-core load, optionally a 1000 Hz 
   fixed them, how to add a computer; labelled in development while the package version is below 0.8.7), and (b)
   `assets/hwreport/snapshot.json`: one entry per device key (PCI ids, a GPU, network, Wi-Fi or Bluetooth driver, a
   sound card name, or the machine's vendor and product for displays, storage, battery and suspend), component and
-  LordOS version, with the counts of works / with limits / doesn't work and how many came from reference machines.
+  MurrayOS version, with the counts of works / with limits / doesn't work and how many came from reference machines.
   The output depends only on the reports, so the same folder gives the same bytes. Two fixtures are the project's
   own reference machines, marked `"source": "reference"`, not community reports: VM 116 (its real report, 2026-10-29)
   and the Raspberry Pi 5 16 GB (written from the documented machine until a captured report replaces it), both with
   the LordBench numbers of `references.js`.
 - **The signed snapshot**: `tools/release/sign-hwsnapshot.sh` rebuilds and signs it on the maintainer's machine with
   the release key (Ed25519, the same format as `code-manifest.sig`; the key never leaves it). It ships
-  in its own package, `lordos-hwdata` (`tools/iso/mkdeb-hwdata.sh`; a release build refuses an unsigned one),
-  which `lordos` depends on, and so it updates through the signed APT repository, also between releases (see
+  in its own package, `murrayos-hwdata` (`tools/iso/mkdeb-hwdata.sh`; a release build refuses an unsigned one),
+  which `murrayos` depends on, and so it updates through the signed APT repository, also between releases (see
   "Newer snapshots between releases" below, implemented on 2026-10-29).
   `lord.sysinfo.community()` (`ui/js_hw.c`, no arguments, no path from JS) reads the two files from
   `<assets>/hwreport/` without following links (`sysreport/hwsnap.c`), verifies the signature with the key the
   build trusts before parsing anything, checks the structure (format, version, at most 1 MB and 20,000 entries,
   known components, x.y.z versions, whole counts that add up) and only then gives JS the snapshot; otherwise only
   its state (`missing`, `unsigned`, `bad-signature`, `invalid`). The Compatibility panel shows, under each row,
-  what the snapshot says about this machine's devices with the same LordOS version (x.y.z), marked *Community*, or
+  what the snapshot says about this machine's devices with the same MurrayOS version (x.y.z), marked *Community*, or
   as a reference machine when only those reported it, and a footer with the snapshot's date and count, or why
   there is no community data.
 - **Tests**: `server/tests/hwreport_test.mjs` (138 checks: the schema with good reports and 22 bad ones, what the
@@ -988,7 +988,7 @@ composed per frame, what slows V3D under an all-core load, optionally a 1000 Hz 
   JSON passed `validate.mjs` (`report:valid`, `kind:vm`, `gpu:virtual`, `cpu:intel`, `installed`). The headless
   session has no browser, so it said where the page is instead of opening it.
 - **Opening the page, checked on VM 116** (2026-10-29, isolated headless session of this branch, Chromium 156 from
-  Debian installed on the VM): Share on GitHub wrote `lordos-hwreport-2026-10-29.json` and `.html` to Documents and
+  Debian installed on the VM): Share on GitHub wrote `murrayos-hwreport-2026-10-29.json` and `.html` to Documents and
   `lord.apps.launchWith('', path)` opened the page in the browser, inside the session, from the user's default for
   `text/html`; the page showed the summary (with *Started from: Internal disk*), the steps and the link to the
   `hardware-report` form, and the JSON passed `validate.mjs` (`report:valid`, `kind:vm`, `gpu:virtual`, `cpu:intel`,
@@ -1004,7 +1004,7 @@ composed per frame, what slows V3D under an all-core load, optionally a 1000 Hz 
     package, so with the stock `chromium.desktop` it exited ("Missing X server"). A system with `xwayland` (the
     Xwayland launcher gives launched apps `DISPLAY`) runs it as is. On the VM the test used a user entry in
     `~/.local/share/applications` with `--ozone-platform=wayland`, chosen as the default for `text/html`.
-  - **The test session's environment:** the isolated session must not set `LORDOS_SESSIOND` at all: with it set (even
+  - **The test session's environment:** the isolated session must not set `MURRAYOS_SESSIOND` at all: with it set (even
     empty) the launcher, which can't place the app in its own scope outside a real session, refuses to start it
     (fail closed, as designed: `apps.log` said "could not place the app in its own scope: not launched").
 
@@ -1018,26 +1018,26 @@ composed per frame, what slows V3D under an all-core load, optionally a 1000 Hz 
 
 ### Newer snapshots between releases (implemented, option B)
 
-Until 2026-10-29 the signed snapshot shipped inside the `lordos` package, so the Compatibility panel only learned
-about new reports when LordOS itself was released. The goal is a newer snapshot between releases **without giving
+Until 2026-10-29 the signed snapshot shipped inside the `murrayos` package, so the Compatibility panel only learned
+about new reports when MurrayOS itself was released. The goal is a newer snapshot between releases **without giving
 `lord-server` or any helper a new network power** (AGENTS.md: no generic network, the Store's download child and
 `lord-tls` only fetch packages, `lord-fetch` only fetches blocklists). The options:
 
 | | How | New network code | Verdict |
 |---|---|---|---|
-| A | Keep it in `lordos` (today) | none | Updates only with a release |
-| B | **A separate small package, `lordos-hwdata`**, in the signed APT repository | none: the existing package engine | **Chosen** (approved by the maintainer, 2026-10-29) and implemented |
+| A | Keep it in `murrayos` (today) | none | Updates only with a release |
+| B | **A separate small package, `murrayos-hwdata`**, in the signed APT repository | none: the existing package engine | **Chosen** (approved by the maintainer, 2026-10-29) and implemented |
 | C | `lord-server` downloads `snapshot.json` from lordos.org through the Store's download child and `lord-tls` | a new kind of download in the package engine (a URL that is not a package, a new admin action or engine call) | Not recommended: a new network job to review for one file |
 | D | `lord-fetch` downloads it next to the blocklists | a second job for `lord-fetch`, which AGENTS.md forbids | Rejected |
 | E | The user downloads it from lordos.org/hardware and opens it in System Information | none (a file the user picks, verified with the same key) | Possible later as a complement for machines that never update; clumsy as the main path |
 
-**B, in detail.** `lordos-hwdata` is an `Architecture: all` package holding only `snapshot.json` and
+**B, in detail.** `murrayos-hwdata` is an `Architecture: all` package holding only `snapshot.json` and
 `snapshot.json.sig` at the same place `lord.sysinfo.community()` already reads (`<assets>/hwreport/`), with a version
-of its own (the snapshot's date, `YYYY.MM.DD`, plus `.N` for a second one on the same day). The `lordos` package
-stops shipping the two files and `Depends: lordos-hwdata`; no released `lordos` has ever shipped them (they are new
+of its own (the snapshot's date, `YYYY.MM.DD`, plus `.N` for a second one on the same day). The `murrayos` package
+stops shipping the two files and `Depends: murrayos-hwdata`; no released `murrayos` has ever shipped them (they are new
 in 0.8.7), so no `Replaces`/`Breaks` dance is needed. Between releases the maintainer runs
 `tools/release/sign-hwsnapshot.sh` (as now), builds the package (a short `tools/iso/mkdeb-hwdata.sh`) and adds it to
-the repository with `tools/release/apt-repo.sh build live <deb>` and `publish`, exactly like a `lordos` build. On
+the repository with `tools/release/apt-repo.sh build live <deb>` and `publish`, exactly like a `murrayos` build. On
 every system the daily update check (`pkg-update`, `updates.autoCheck`) sees one available update and says so once,
 and Store → Updates → *Update all* (`pkg-upgrade`) installs it; `lord.sysinfo.community()` reads the files again on
 every call, so the panel shows the new data without restarting the session. Machines without internet get it from a
@@ -1048,37 +1048,37 @@ APT archive key, by our own package engine) and then the snapshot's own Ed25519 
 (`sysreport/hwsnap.c`, before any parsing), so a package from anywhere else still can't change what the panel
 shows. Rolling back to an older snapshot needs a downgrade, which the engine never does on its own. The cost:
 one more package in the repository and in the release steps (`RELEASING.md`), the ISO and the Raspberry Pi image
-builds installing it next to `lordos` (`tools/iso/build.sh`, `tools/rpi/build-img.sh`), and a rule for the format:
-while any supported `lordos` reads format 1, `lordos-hwdata` keeps writing format 1; a format 2 needs
-`Breaks: lordos (<< <first version that reads it>)`. An older `lordos` with a newer snapshot works, since entries
-are per LordOS version and it shows only its own.
+builds installing it next to `murrayos` (`tools/iso/build.sh`, `tools/rpi/build-img.sh`), and a rule for the format:
+while any supported `murrayos` reads format 1, `murrayos-hwdata` keeps writing format 1; a format 2 needs
+`Breaks: murrayos (<< <first version that reads it>)`. An older `murrayos` with a newer snapshot works, since entries
+are per MurrayOS version and it shows only its own.
 
 **Implemented** (2026-10-29, branch `v087-hwreports`):
 
-- **The package:** `tools/iso/mkdeb-hwdata.sh <folder>` builds `lordos-hwdata_<version>_all.deb` (`Architecture: all`,
+- **The package:** `tools/iso/mkdeb-hwdata.sh <folder>` builds `murrayos-hwdata_<version>_all.deb` (`Architecture: all`,
   `Multi-Arch: foreign`) with only the two files, a copyright and a changelog. The version is the snapshot's
   `generated` date as `YYYY.MM.DD`, plus `.N` from `HWDATA_SERIAL=N` (1–99) for a second, different snapshot with the
   same date. It is reproducible: file times, the changelog's date and the archive's times (`SOURCE_DATE_EPOCH`) come
   from that date, so the same snapshot and signature give the same bytes (checked: two builds compared equal), which
   lets `apt-repo.sh` accept it again unchanged at the next release and still refuse a different one under the same
   version. `REQUIRE_SIGNED_CODE=1` refuses a missing signature and checks it with `openssl` against
-  `lordos-release.pub.pem` (`CODE_PUB` for a test key). It refuses a snapshot whose header is not format 1: the
+  `murrayos-release.pub.pem` (`CODE_PUB` for a test key). It refuses a snapshot whose header is not format 1: the
   format rule above, enforced until someone adds the `Breaks`.
-- **`lordos`:** `tools/iso/mkdeb.sh` no longer ships `assets/hwreport/` and adds `Depends: lordos-hwdata (>=
+- **`murrayos`:** `tools/iso/mkdeb.sh` no longer ships `assets/hwreport/` and adds `Depends: murrayos-hwdata (>=
   2026.10.27)`, the first format-1 snapshot. No `Replaces`/`Breaks`: checked against every release tag
   (`v0.8.0-beta` to `v0.8.5-beta`), none has `assets/hwreport/` in the tree or in its `mkdeb.sh`.
-- **Images:** `tools/iso/build.sh` and `tools/rpi/build-img.sh` build the package next to `lordos` (the Pi build on
+- **Images:** `tools/iso/build.sh` and `tools/rpi/build-img.sh` build the package next to `murrayos` (the Pi build on
   the host, since it is the same for every architecture) and install both in one `apt-get install`.
-- **`install.sh`** (Debian 13, where the LordOS repository is not there yet): when the `lordos` package depends on
-  `lordos-hwdata`, it takes the newest `lordos-hwdata_<version>_all.deb` the release's signed `SHA256SUMS` lists
+- **`install.sh`** (Debian 13, where the MurrayOS repository is not there yet): when the `murrayos` package depends on
+  `murrayos-hwdata`, it takes the newest `murrayos-hwdata_<version>_all.deb` the release's signed `SHA256SUMS` lists
   (or, with `--deb`, the one in the same folder, checked against the `SHA256SUMS` there when present), checks it the
   same way as the main package (SHA-256, then again on root's copy, `Package` and `Architecture`), and installs both;
   with none it stops before apt, unless a configured repository has it. `--uninstall` removes it too.
 - **The repository:** `tools/release/apt-repo.sh` adds it like any `.deb` (`apt-ftparchive` lists `all` packages in
-  the amd64 and arm64 indexes), but only if its snapshot verifies with `lordos-release.pub.pem`
-  (`LORDOS_HWDATA_PUB`, a test key, is accepted only for `staging`), and refuses a `lordos` that depends on it while
+  the amd64 and arm64 indexes), but only if its snapshot verifies with `murrayos-release.pub.pem`
+  (`MURRAYOS_HWDATA_PUB`, a test key, is accepted only for `staging`), and refuses a `murrayos` that depends on it while
   the pool has none. `sign-hwsnapshot.sh` prints the version the package will have. The release folder and the
-  release notes' downloads table carry `lordos-hwdata_<date>_all.deb`.
+  release notes' downloads table carry `murrayos-hwdata_<date>_all.deb`.
 - **The steps:** a release adds the package to its folder and to `apt-repo.sh build`; a snapshot alone between
   releases is `sign-hwsnapshot.sh`, `mkdeb-hwdata.sh`, `apt-repo.sh build|publish|verify staging`, then `live`
   ([RELEASING.md](RELEASING.md), "A newer hardware snapshot between releases"; [UPDATES.md](UPDATES.md), "The
@@ -1091,14 +1091,14 @@ are per LordOS version and it shows only its own.
   all* plan (below, in a test copy of the theme with `lord.pkg`'s answers faked, so nothing was installed):
 
   ![Store → Updates with a faked snapshot update](hwreport-store-updates.png)
-- **Tests:** `build/pkg-test` (8 new checks, 112 in all): updating a 0.8.5 system's `lordos` to one that depends on
-  `lordos-hwdata` brings it in at its newest version, with *Update* (`pkg-install lordos`) and *Update all*
+- **Tests:** `build/pkg-test` (8 new checks, 112 in all): updating a 0.8.5 system's `murrayos` to one that depends on
+  `murrayos-hwdata` brings it in at its newest version, with *Update* (`pkg-install murrayos`) and *Update all*
   (`pkg-upgrade`); on a 0.8.7 system a newer snapshot alone is one upgrade and nothing else; the date versions sort
   as intended (`2026.11.05.1` > `2026.11.05` > `2026.10.29.9`). On VM 116: both packages built (`dpkg-deb --info` /
-  `--contents`: `lordos` has no `hwreport` entry and the `Depends`; `lordos-hwdata` has only its files, root-owned,
+  `--contents`: `murrayos` has no `hwreport` entry and the `Depends`; `murrayos-hwdata` has only its files, root-owned,
   644); the unsigned and the wrongly signed snapshot refused in release mode; `HWDATA_SERIAL` checked; `make -C server
-  test` passed (23 suites, 0 failed). In a `debian:trixie` container: apt refuses `lordos` alone ("Depends:
-  lordos-hwdata (>= 2026.10.27) but it is not installable"), installs both, upgrades `2026.10.27` to `2026.10.27.2`,
+  test` passed (23 suites, 0 failed). In a `debian:trixie` container: apt refuses `murrayos` alone ("Depends:
+  murrayos-hwdata (>= 2026.10.27) but it is not installable"), installs both, upgrades `2026.10.27` to `2026.10.27.2`,
   and removing the package leaves no `hwreport` folder; `install.sh`'s functions with a release signed by a test key
   (download through a `file:` URL, and `--deb`) take `2026.10.27.2`, refuse a changed file by its SHA-256, and stop
   before apt when there is none; `apt-repo.sh build staging` offline (a throwaway archive key, in the container) did
@@ -1109,20 +1109,20 @@ are per LordOS version and it shows only its own.
 
 Left after 0.8.7: the first real community reports, a captured Raspberry Pi 5 report to replace the documented
 one, the rest of "From the live USB" (live references, the overlay's size; the boot menu entry is done), the staging test of
-`lordos-hwdata` above, and deciding whether Default Apps should fall back to an installed app
+`murrayos-hwdata` above, and deciding whether Default Apps should fall back to an installed app
 that declares a type when the user chose none (so a fresh account's Share on GitHub opens the page without a visit
 to Settings).
 
 ## From the live USB, without installing
 
-The app and LordBench are in the ISO, so anyone can start a PC from the LordOS USB stick, check
+The app and LordBench are in the ISO, so anyone can start a PC from the MurrayOS USB stick, check
 the machine and send a report without installing anything or touching its disks. This is likely
-the main source of PC reports: it costs the tester nothing and answers "will LordOS work here"
+the main source of PC reports: it costs the tester nothing and answers "will MurrayOS work here"
 before installing.
 
 - **A boot menu entry**, *Check this computer*, starts the live session straight into System
   Information (0.8.5) and its Performance tab (0.8.6). Built in 0.8.7, see below. In the normal live session the app
-  is in the launcher and in About LordOS, not in the Dock (its manifest says `"dock": false`).
+  is in the launcher and in About MurrayOS, not in the Dock (its manifest says `"dock": false`).
 - **The report says it was live**: boot medium (USB, its link speed), the overlay in RAM, no
   persistence. (Built in 0.8.7: the live flag, the boot medium's class, a USB link speed and the copy to memory;
   the overlay's size is not.) Live and installed results are kept apart in comparisons and in the catalogue.
@@ -1140,19 +1140,19 @@ before installing.
 - **The installer reuses the same checks** (`server/src/sysreport/`): before installing it shows
   the Compatibility summary (for example "GPU: not used, software renderer" or "Wi-Fi: firmware
   missing") so the user knows before replacing their system.
-- **Limit:** machines with Secure Boot on can't start the stick until LordOS is signed for it
+- **Limit:** machines with Secure Boot on can't start the stick until MurrayOS is signed for it
   (paper §10.2); the website's download page says so next to the *Check this computer* guide.
 
 ### The boot entry (0.8.7; checked 2026-10-30)
 
-GRUB passes `lordos.check=1`. `lord.system.info().liveCheck` is a yes or no: `true` only on a live system and only for
+GRUB passes `murrayos.check=1`. `lord.system.info().liveCheck` is a yes or no: `true` only on a live system and only for
 that whole word in `/proc/cmdline` (`sysreport_cmdline_has`; nothing else of the command line reaches JS).
 `sdk/livestart.js` then opens System Information with `args: { tab: 'perf' }` instead of the installer, which stays in
 the launcher. The app takes only that one value and starts no measurement. No root work, no new power, no path from JS.
 
 ![The boot menu with the new entry](hwreport-boot-menu.png)
 
-![A real live boot with lordos.check=1](hwreport-boot-check.png)
+![A real live boot with murrayos.check=1](hwreport-boot-check.png)
 
 **Checked on VM 116, in QEMU with KVM, legacy BIOS:**
 
@@ -1160,17 +1160,17 @@ the launcher. The app takes only that one value and starts no measurement. No ro
   `grub-script-check` passes and the six lines show at 1024×768 and 800×600 (the first try, with a height of 300, hid
   the last line, which is how the count above was found). At 640×480, BIOS's last resort, also six, but the sixth
   line overlaps the keys hint at the bottom (both stay readable; the five lines above it don't overlap anything).
-- **The entry:** Down and Enter on that menu boot the 0.8.6 kernel with `lordos.check=1` on its command line (from the
+- **The entry:** Down and Enter on that menu boot the 0.8.6 kernel with `murrayos.check=1` on its command line (from the
   kernel's first line on the serial port; the test `grub.cfg` swapped `quiet loglevel=3` for a serial console, and the
   ISO has no system on it, so that run stops in the initramfs).
 - **The whole session:** the 0.8.6 live ISO, booted with that command line (QEMU's `-kernel`) and this branch's
   `lord-server`, bundles and an unsigned code manifest laid over it from an extra initramfs, reached the desktop with
   System Information on Performance and no installer window.
 - **In an isolated headless session** (a private mount namespace with a fake `/proc/cmdline` and `/run/live`): the same
-  with the flag; without it, and with `lordos.check=10`, the installer opens as always. With the flag and no live
+  with the flag; without it, and with `murrayos.check=10`, the installer opens as always. With the flag and no live
   system, it changes nothing: the first-login tour opens as on any new account, no System Information.
 - **Not tested:** a real ISO built from this branch (VM 116 has no room for a build), UEFI, the arm64 ISO, a USB stick, a
-  real PC. The windows behind System Information (Files, About LordOS) are the default theme's, as on every live boot.
+  real PC. The windows behind System Information (Files, About MurrayOS) are the default theme's, as on every live boot.
 
 ## New interfaces, all under the rules of `AGENTS.md`
 
@@ -1178,7 +1178,7 @@ the launcher. The app takes only that one value and starts no measurement. No ro
   0.8.5; the checks are evaluated in `apps/sysinfo/checks.js`); in 0.8.6
   `bench.start(mode, sustainedSeconds)`, `bench.poll()`, `bench.cancel()`, `bench.saved(which)`,
   `bench.boots()`, `bench.bootTest()`.
-- `lordos-sysreport`, a user command (not started by `lord-server`).
+- `murrayos-sysreport`, a user command (not started by `lord-server`).
 - One read-only admin action, `hw-memory-modules` (anyone, no arguments): SMBIOS memory device
   entries parsed strictly in C, returning slot, size, type, speed and manufacturer only.
 - The probe app for the effective checks: a signed system package started through the existing
@@ -1191,37 +1191,37 @@ the launcher. The app takes only that one value and starts no measurement. No ro
 ## Work plan for 0.8.5
 
 **Built (2026-10-26):** `server/src/sysreport/` (the collector, `ids.c` for `pci.ids`/`usb.ids`, the JSON
-and Markdown output), `lordos-sysreport report [--json | --markdown]` in `/usr/bin` (package `lordos`,
+and Markdown output), `murrayos-sysreport report [--json | --markdown]` in `/usr/bin` (package `murrayos`,
 which recommends `pci.ids` and `usb.ids`), and `tests/sysreport_test.c`: five fake machines (AMD desktop,
 Intel laptop, Nvidia desktop, Raspberry Pi 5, VM) full of serials, UUIDs, MAC addresses, a host name, a
 user name, monitor serials and a MAC inside an interface name, none of which may reach a report
 (`build/sysreport-test fixture <dir> <kind>` writes one for `--root`). Checked on VM 116 against the real
-machine. `lordos-fetch` (the same binary under that name; `lordos-sysreport fetch`) shows the crown in
+machine. `murrayos-fetch` (the same binary under that name; `murrayos-sysreport fetch`) shows the crown in
 the brand colors beside a short summary (system, computer, kernel, uptime, packages, shell, display, CPU,
 GPU, memory, disk, isolation); the user and host names appear only on screen and `--share` leaves them out
 for a screenshot to post; `--color=auto|always|never`, `NO_COLOR` respected, true color when `COLORTERM`
 says so, plain ASCII without color. **More lines (since 0.8.9.5):** what fastfetch-style tools show plus what
 About shows, all read locally, without root or network, in about 30 ms: `Host` (the machine model, formerly
-"Computer"), one `Display` line per kind of monitor ("3 × S27F350, 1920 × 1080, 27""), `DE` (the LordOS desktop in
+"Computer"), one `Display` line per kind of monitor ("3 × S27F350, 1920 × 1080, 27""), `DE` (the MurrayOS desktop in
 use: settings.json's `theme`, named by its `theme.json`), `Compositor` (lord-server's version, "C · DRM/KMS · evdev",
-Wayland, and Xwayland's version from dpkg when it runs for this user), `Terminal` (LordOS Terminal,
+Wayland, and Xwayland's version from dpkg when it runs for this user), `Terminal` (MurrayOS Terminal,
 `$TERM_PROGRAM`, SSH, the Linux console, or the nearest ancestor that is not a shell), `Swap` (or "none"),
 `Local IP` (the default route's interface, its IPv4 and first global IPv6 address; left out with `--share`),
 `Locale` (`LC_ALL`/`LANG` and settings.json's interface language), `UI engine` (QuickJS and React versions from the
-build), `Build` (the build id and the system code's state: "signed by LordOS · N components" when
+build), `Build` (the build id and the system code's state: "signed by MurrayOS · N components" when
 `code-manifest.json`'s signature verifies with the key this build trusts, "development build" without a signed
-manifest), `Boot time` (this boot's line in `/var/lib/lordos/boot-times.jsonl`, as About) and `Server RAM` (the
+manifest), `Boot time` (this boot's line in `/var/lib/murrayos/boot-times.jsonl`, as About) and `Server RAM` (the
 RSS of this user's session lord-server, not an `--app` one; the JS heap is only known inside lord-server, so it is
 not shown). The labels stay in English and there is still no `--json`. Parsing helpers in `fetch.h`, tested by
 `tests/sysreport_test.c` (`test_fetch_helpers`). **`fastfetch` and `neofetch` (since 0.8.9.5):** typed in a terminal, they
-run `lordos-fetch` until the real package is installed. `/usr/lib/lordos/fallback-bin/fastfetch` (and `neofetch`,
-a link to it; source `packaging/fallback-bin/fastfetch`) is the LAST folder in PATH: `/etc/profile.d/lordos-fallback.sh`
+run `murrayos-fetch` until the real package is installed. `/usr/lib/murrayos/fallback-bin/fastfetch` (and `neofetch`,
+a link to it; source `packaging/fallback-bin/fastfetch`) is the LAST folder in PATH: `/etc/profile.d/murrayos-fallback.sh`
 appends it for login shells (the Terminal's bash reads `/etc/profile`), and lord-sessiond's session PATH ends with
 it (zsh and fish keep that one). `apt install fastfetch` or `neofetch` puts the real command in `/usr/bin`,
 ahead of it: different paths, so no file conflict and nothing to undo; a shell whose command hash still points
 to the fallback is sent on to the real one too. The wrapper passes `--share` and `--color=…`, turns `--pipe`
 (fastfetch) and `--stdout` (neofetch) into `--color=never`, and drops any other option with one line on stderr
-("install the fastfetch package for its options"). Test: `server/tests/fetch_fallback_test.sh`. **The app (2026-10-26):** `apps/sysinfo` (also About LordOS → System Report…) with Overview, Hardware and
+("install the fastfetch package for its options"). Test: `server/tests/fetch_fallback_test.sh`. **The app (2026-10-26):** `apps/sysinfo` (also About MurrayOS → System Report…) with Overview, Hardware and
 Compatibility, from `lord.sysinfo.report()` (`ui/js_hw.c`): the same report plus `session`, how this
 session composes the screen now (`lord_composition()` in `main.c`: `gpu`, `headless`, `no-display`,
 `rotated`, `capture` or `gpu-off`) and the GPU context (`gpu_info()`: the last `gpu_init` outcome as a
@@ -1236,8 +1236,8 @@ Checked on VM 116 in an isolated headless session (own home, runtime folder and 
 ![Compatibility](sysinfo-compatibility.png)
 
 **Report tab (2026-10-26):** the exact text that would be saved, as Markdown (`lord.sysinfo.markdown()`:
-`lordos-sysreport`'s text plus a "This session" section) or JSON (the report as `lord.sysinfo.report()`
-gives it); **Copy** and **Save to Documents** (`lordos-report-<date>.md|json`, `-2`, `-3`… never over an
+`murrayos-sysreport`'s text plus a "This session" section) or JSON (the report as `lord.sysinfo.report()`
+gives it); **Copy** and **Save to Documents** (`murrayos-report-<date>.md|json`, `-2`, `-3`… never over an
 existing file), with **Show in Files**. Nothing is sent anywhere: publishing is Share on GitHub (0.8.7), and the user does it.
 
 ![The Report tab](sysinfo-report.png)
@@ -1259,7 +1259,7 @@ listens on port 5673 in `/proc/net/tcp{,6}`): display server without root (§2.2
 (§6.4), `lord-netperm` running with cgroup BPF and the BPF LSM (§6.6), verified system code
 (effective: every bundle loaded this session matched; §6.9), remote desktop closed when off
 (effective: nothing listens on its port; §11.4), the session's cgroup tree owned by root (only inside
-`…/lordos-session-<uid>/server`; §11.4), composition on the GPU (§7.3) and lord-server's memory now
+`…/murrayos-session-<uid>/server`; §11.4), composition on the GPU (§7.3) and lord-server's memory now
 (measured, no pass or fail; §7.1). On VM 116 it found two real things: `lord-netperm` isn't installed
 there (the unit doesn't exist), and the first run refused a stale `app-host.bundle.js` in the test
 tree. Part 2 is below.
@@ -1289,7 +1289,7 @@ package only, `app/probe.c` runs instead of the app's code:
 
 On VM 116, in the isolated headless session, every try was refused (9 + 4 + 4) and the process reported
 no_new_privs, seccomp mode 2 and no capabilities; the scope row is a warning there because that session
-isn't in a LordOS session tree (lord-sessiond refused the scope, as it must). Its first run also caught a
+isn't in a MurrayOS session tree (lord-sessiond refused the scope, as it must). Its first run also caught a
 mistake in the probe itself: stacking the helpers' profile inside the app's sandbox is refused by the
 app's seccomp (rightly), so the helper child now starts before it.
 
@@ -1300,9 +1300,9 @@ temporary rule), video decode and encode and Vulkan (shown as *Not checked*).
 
 1. `server/src/sysreport/`: collector, GPU layers, `pci.ids`/EDID readers, fake-sysfs fixtures
    (AMD desktop, Intel laptop, Nvidia desktop, Raspberry Pi 5, VM), the anonymization test,
-   `hw-memory-modules`, `lordos-sysreport report`.
+   `hw-memory-modules`, `murrayos-sysreport report`.
 2. The app: Overview, Hardware, Compatibility; About's button; en, es, pt; right to left.
-3. Checks, configured and effective, the probe app, thresholds signed in `apps/sysinfo/checks.js` (built); `lordos-sysreport checks` (not built yet).
+3. Checks, configured and effective, the probe app, thresholds signed in `apps/sysinfo/checks.js` (built); `murrayos-sysreport checks` (not built yet).
 4. Reports with preview; docs; screenshots on VMs; the first real reports: the Raspberry Pi 5 with a
    monitor and the maintainer's PC (Core i9-10900, Radeon RX 580), the first real AMD data in the
    project.

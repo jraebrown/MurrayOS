@@ -1,4 +1,4 @@
-/* vmagent.c — org.lordos.agent frames, UTF-8, base64, and what lord-vm checks of a clipboard the other side sent (see
+/* vmagent.c — org.murrayos.agent frames, UTF-8, base64, and what lord-vm checks of a clipboard the other side sent (see
  * vmagent.h).
  *
  * HTML (6.8): the guest is untrusted, and the HTML goes on to apps on this computer that render it. What stays:
@@ -443,13 +443,13 @@ int ag_drop_staging_ok(const char *p, int windows) {
     if (!p) return 0;
     size_t l = strlen(p);
     if (!windows) {
-        static const char pre[] = "/var/tmp/lordos-drop.";
+        static const char pre[] = "/var/tmp/murrayos-drop.";
         size_t pl = sizeof pre - 1;
         if (l != pl + 8 || strncmp(p, pre, pl)) return 0;
         for (size_t i = pl; i < l; i++) if (!((p[i] >= 'a' && p[i] <= 'z') || (p[i] >= 'A' && p[i] <= 'Z') || (p[i] >= '0' && p[i] <= '9'))) return 0;
         return 1;
     }
-    static const char tail[] = "\\Temp\\lordos-drop-";
+    static const char tail[] = "\\Temp\\murrayos-drop-";
     size_t tl = sizeof tail - 1;
     if (l < 3 + tl + 32 || l > 200 || !((p[0] >= 'A' && p[0] <= 'Z') || (p[0] >= 'a' && p[0] <= 'z')) || p[1] != ':' || p[2] != '\\') return 0;
     for (size_t i = 0; i < l; i++) if (p[i] < 0x20 || p[i] > 0x7e || p[i] == '/' || (p[i] == '.' && p[i + 1] == '.')) return 0;
@@ -778,7 +778,7 @@ int lag_launch_parse(const uint8_t *p, size_t n, const uint8_t **tok, uint16_t *
     return 0;
 }
 
-/* ---- apps mode, copied out (vmagent.h: lord-vm's and lordos-guest's relays, lord-server) ---- */
+/* ---- apps mode, copied out (vmagent.h: lord-vm's and murrayos-guest's relays, lord-server) ---- */
 
 static void lag_wr16(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
 static void lag_wr32(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24); }
@@ -945,12 +945,12 @@ unsigned ag_hello_caps(const uint8_t *p, size_t n) {
         else if (l == 5 && !memcmp(p + s0, "links", 5)) caps |= AG_HELLO_LINKS;
         else if (l == 6 && !memcmp(p + s0, "notify", 6)) caps |= AG_HELLO_NOTIFY;
         else if (l == 4 && !memcmp(p + s0, "send", 4)) caps |= AG_HELLO_SEND;
-        else if (l == 9 && !memcmp(p + s0, "oldlordos", 9)) caps |= AG_HELLO_OLDLORDOS;
+        else if (l == 9 && !memcmp(p + s0, "oldmurrayos", 9)) caps |= AG_HELLO_OLDMURRAYOS;
     }
     return caps;
 }
 
-int ag_lordos_older(const char *have, const char *need) {
+int ag_murrayos_older(const char *have, const char *need) {
     if (!have || !need || *have < '0' || *have > '9') return 0;
     const char *a = have, *b = need;
     for (int part = 0; part < 8; part++) {
@@ -966,7 +966,7 @@ int ag_lordos_older(const char *have, const char *need) {
     return 0;
 }
 
-int ag_dpkg_lordos(const char *status, size_t n, char *out, size_t cap) {
+int ag_dpkg_murrayos(const char *status, size_t n, char *out, size_t cap) {
     if (!status || !out || cap < 2) return 0;
     out[0] = 0;
     size_t i = 0;
@@ -979,7 +979,7 @@ int ag_dpkg_lordos(const char *status, size_t n, char *out, size_t cap) {
             while (i < n && status[i] != '\n') i++;
             size_t l = i - s0;
             const char *q = status + s0;
-            if (l == 15 && !memcmp(q, "Package: lordos", 15)) mine = 1;
+            if (l == 15 && !memcmp(q, "Package: murrayos", 15)) mine = 1;
             if (l > 8 && !memcmp(q, "Status: ", 8) && l >= 20 && !memcmp(q + l - 12, "ok installed", 12)) inst = 1;
             if (l > 9 && !memcmp(q, "Version: ", 9) && l - 9 < sizeof ver) { memcpy(ver, q + 9, l - 9); ver[l - 9] = 0; }
             if (i < n) i++;

@@ -1,4 +1,4 @@
-/* nn.h — LordOS Studio's own neural network inference (docs/CAMERA-STUDIO-PLAN.md 4.2, decision D3).
+/* nn.h — MurrayOS Studio's own neural network inference (docs/CAMERA-STUDIO-PLAN.md 4.2, decision D3).
  *
  * It runs exactly two models, MediaPipe's Selfie Segmenter (landscape, 144×256) and BlazeFace short range (128×128),
  * converted once by tools/studio/tflite2lnn.mjs into our flat ".lnn" file. Only the operators those two models use

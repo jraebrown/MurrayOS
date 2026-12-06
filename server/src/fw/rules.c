@@ -81,14 +81,14 @@ int fw_component_ok(const char *name) {
 
 int fw_component_scope(const char *scope, char *app, size_t n) {
     size_t l = scope ? strlen(scope) : 0;
-    if (l <= 17 || strncmp(scope, "lordos-net-", 11) || strcmp(scope + l - 6, ".scope")) return -1;
+    if (l <= 17 || strncmp(scope, "murrayos-net-", 11) || strcmp(scope + l - 6, ".scope")) return -1;
     char comp[32];
     size_t cl = l - 11 - 6;
     if (cl >= sizeof comp) return -1;
     memcpy(comp, scope + 11, cl);
     comp[cl] = 0;
     if (!fw_component_ok(comp)) return -1;
-    int w = snprintf(app, n, "lordos:%s", comp);
+    int w = snprintf(app, n, "murrayos:%s", comp);
     return w < 0 || (size_t)w >= n ? -1 : 0;
 }
 
@@ -146,14 +146,14 @@ int fw_vm_scope(const char *scope, char *id, size_t n) {
 int fw_scope_app(const char *scope, char *app, size_t n) {
     size_t l = scope ? strnlen(scope, FW_APP_MAX) : 0;
     if (!l || l >= FW_APP_MAX || !app || !n) return -1;
-    if (!strncmp(scope, "lordos-net-", 11)) return fw_component_scope(scope, app, n);
+    if (!strncmp(scope, "murrayos-net-", 11)) return fw_component_scope(scope, app, n);
     if (!fw_vm_scope(scope, NULL, 0)) {
         char id[40];
         if (fw_vm_scope_tor(scope) != 1) return fw_vm_scope(scope, id, sizeof id) ? -1 : fw_vm_app(id, app, n);
         int w = snprintf(app, n, "%s", FW_APP_TOR_GATEWAY);
         return w < 0 || (size_t)w >= n ? -1 : 0;
     }
-    if (l < 18 || strncmp(scope, "app-lordos-", 11) || strcmp(scope + l - 6, ".scope")) return -1;
+    if (l < 18 || strncmp(scope, "app-murrayos-", 11) || strcmp(scope + l - 6, ".scope")) return -1;
     /* the machines' prefix is reserved: a scope under it that isn't a machine's is no app */
     if (!strncmp(scope, FW_VM_SCOPE_PREFIX, sizeof FW_VM_SCOPE_PREFIX - 1)) return -1;
     return fw_app_canon(scope, app, n);
@@ -167,11 +167,11 @@ int fw_app_canon(const char *in, char *out, size_t n) {
     const char *pre = NULL, *mid = in;
     size_t mlen = len;
     /* cgroup scopes (sec/cgroup.h): the .lpk and Flatpak ones first, since they're the longest */
-    if (ends_with(in, len, ".scope") && !strncmp(in, "app-lordos-lpk-", 15) && len > 15 + 6) {
+    if (ends_with(in, len, ".scope") && !strncmp(in, "app-murrayos-lpk-", 15) && len > 15 + 6) {
         pre = "lpk:"; mid = in + 15; mlen = len - 15 - 6;
-    } else if (ends_with(in, len, ".scope") && !strncmp(in, "app-lordos-fp-", 14) && len > 14 + 6) {
+    } else if (ends_with(in, len, ".scope") && !strncmp(in, "app-murrayos-fp-", 14) && len > 14 + 6) {
         pre = "flatpak:"; mid = in + 14; mlen = len - 14 - 6;     /* a Flatpak app's scope (docs/FLATPAK.md, E2) */
-    } else if (ends_with(in, len, ".scope") && !strncmp(in, "app-lordos-", 11) && len > 11 + 6) {
+    } else if (ends_with(in, len, ".scope") && !strncmp(in, "app-murrayos-", 11) && len > 11 + 6) {
         pre = "desktop:"; mid = in + 11; mlen = len - 11 - 6;
     }
     if (pre) {

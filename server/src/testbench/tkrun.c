@@ -1,6 +1,6 @@
-/* tkrun.c — `lordos-testbench --toolkits`: runs the toolkit harnesses (tkrun.h, docs/TOOLKIT-AUDIT.md).
+/* tkrun.c — `murrayos-testbench --toolkits`: runs the toolkit harnesses (tkrun.h, docs/TOOLKIT-AUDIT.md).
  *
- * Each harness is a small Python 3 program installed in /usr/lib/lordos/toolkit-audit/. It runs only when its
+ * Each harness is a small Python 3 program installed in /usr/lib/murrayos/toolkit-audit/. It runs only when its
  * bindings are already installed (a quick import probe first); nothing is ever installed. It runs as this user,
  * in its own process group, with a clean environment: the session's display variables, the backend variable
  * (GDK_BACKEND or QT_QPA_PLATFORM), WAYLAND_DEBUG=1 and the C locale (so the stderr patterns are English). Its
@@ -94,7 +94,7 @@ int tk_env(const TkRunOpts *o, int combo, char *buf, size_t blen, char **out, in
      * one of GLib's backends. Without it GTK 3 read dconf's defaults and the theme check failed for nothing. */
     const char *gb = env_get(env, "GSETTINGS_BACKEND");
     env_put(&b, "GSETTINGS_BACKEND", gb && (!strcmp(gb, "keyfile") || !strcmp(gb, "dconf") || !strcmp(gb, "memory")) ? gb : "keyfile");
-    /* Qt follows LordOS's dark mode through the platform theme lord-server names for every app it starts
+    /* Qt follows MurrayOS's dark mode through the platform theme lord-server names for every app it starts
      * (QT_QPA_PLATFORMTHEME, wl/toolkitenv.h): the harness gets the same, or the caller's own when it is a plain
      * plugin name (lower case letters and digits, as Qt's own are: gnome, gtk3, xdgdesktopportal, qt5ct). */
     const char *qt = env_get(env, "QT_QPA_PLATFORMTHEME");
@@ -286,7 +286,7 @@ static int probe(const TkRunOpts *o, const TkCombo *c, char *const envp[]) {
 }
 
 /* A folder or file the harness may come from: no link, owned by root (the installed folder) or, for a development
- * folder (LORDOS_TOOLKIT_AUDIT_DIR), by root or this user, and writable by nobody else. A harness someone else could
+ * folder (MURRAYOS_TOOLKIT_AUDIT_DIR), by root or this user, and writable by nobody else. A harness someone else could
  * have changed is never run: it would run as this user, with this session's displays and bus. */
 static int trusted(const char *path, int want_dir, int installed) {
     struct stat st;
@@ -386,8 +386,8 @@ int tk_audit(const TkRunOpts *o, const int *which, int n, TkReport *rep) {
 int tk_cache_path(char *out, size_t n, char *const *env) {
     const char *c = env_get(env ? env : environ, "XDG_CACHE_HOME"), *h = env_get(env ? env : environ, "HOME");
     int k;
-    if (c && c[0] == '/') k = snprintf(out, n, "%s/lordos/toolkit-audit.json", c);
-    else if (h && h[0] == '/') k = snprintf(out, n, "%s/.cache/lordos/toolkit-audit.json", h);
+    if (c && c[0] == '/') k = snprintf(out, n, "%s/murrayos/toolkit-audit.json", c);
+    else if (h && h[0] == '/') k = snprintf(out, n, "%s/.cache/murrayos/toolkit-audit.json", h);
     else return -1;
     return k > 0 && (size_t)k < n ? 0 : -1;
 }
@@ -445,8 +445,8 @@ static void load_catalog(const char *lang, JDoc *d) {
     self[k > 0 ? k : 0] = 0;
     char *sl = strrchr(self, '/');
     if (sl) *sl = 0;
-    /* installed: /usr/lib/lordos/assets; built: server/build → assets */
-    snprintf(p, sizeof p, "/usr/lib/lordos/assets/locales/%s/toolkitaudit.json", lang);
+    /* installed: /usr/lib/murrayos/assets; built: server/build → assets */
+    snprintf(p, sizeof p, "/usr/lib/murrayos/assets/locales/%s/toolkitaudit.json", lang);
     load_json(p, d);
     if (d->root) return;
     snprintf(p, sizeof p, "%s/../../assets/locales/%s/toolkitaudit.json", self, lang);
@@ -470,7 +470,7 @@ static void texts_init(void) {
 }
 
 static void usage(void) {
-    fprintf(stderr, "%s\n       lordos-testbench --toolkits --last\n", T("usage"));
+    fprintf(stderr, "%s\n       murrayos-testbench --toolkits --last\n", T("usage"));
 }
 
 /* the saved result, read as it is: a regular file of the user's, no link, at most TK_LAST_MAX bytes */
@@ -498,12 +498,12 @@ out:
     return buf;
 }
 
-/* --toolkits --last: the saved result, summed up in fixed English lines (lordos-issue pastes them into a report) */
+/* --toolkits --last: the saved result, summed up in fixed English lines (murrayos-issue pastes them into a report) */
 static int last_main(void) {
     char path[PATH_MAX];
     size_t len = 0;
     char *j = tk_cache_path(path, sizeof path, environ) ? NULL : tk_read_saved(path, &len);
-    if (!j) { puts("no saved result (run lordos-testbench --toolkits in the LordOS Terminal)"); return 0; }
+    if (!j) { puts("no saved result (run murrayos-testbench --toolkits in the MurrayOS Terminal)"); return 0; }
     struct timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
     tk_last_summary(stdout, j, len, (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000);   /* "unreadable" is an answer too */
@@ -537,7 +537,7 @@ int tk_parse_only(const char *only, int *which, char *bad, size_t blen) {
 }
 
 const char *tk_harness_dir(void) {
-    const char *dir = getenv("LORDOS_TOOLKIT_AUDIT_DIR");
+    const char *dir = getenv("MURRAYOS_TOOLKIT_AUDIT_DIR");
     return dir && dir[0] == '/' ? dir : TK_HARNESS_DIR;
 }
 
@@ -587,7 +587,7 @@ int toolkits_main(int argc, char **argv) {
     TkRunOpts o = { tk_harness_dir(), TK_PYTHON, show ? TK_SHOW_KILL_MS : TK_KILL_MS, TK_PROBE_MS, isatty(2), T, environ,
                     show, show && isatty(2) ? term_event : NULL, NULL, NULL };
     TkReport rep;
-    if (tk_audit(&o, which, n, &rep)) { fprintf(stderr, "lordos-testbench: out of memory\n"); return 1; }
+    if (tk_audit(&o, which, n, &rep)) { fprintf(stderr, "murrayos-testbench: out of memory\n"); return 1; }
     if (json) tk_report_json(stdout, &rep);
     else tk_report_table(stdout, &rep, T);
     char path[PATH_MAX];
@@ -604,7 +604,7 @@ int toolkits_main(int argc, char **argv) {
     tk_report_free(&rep);
     int rc = ferror(stdout) ? 1 : 0;
     /* --wait (the launcher's Toolkit Audit entry, Terminal=true): keep the window open until Enter, so the table can be
-     * read; only with a terminal on stdin, so scripts and lordos-issue never block */
+     * read; only with a terminal on stdin, so scripts and murrayos-issue never block */
     if (wait && isatty(0)) {
         printf("\n%s", T("pressEnter"));
         fflush(stdout);

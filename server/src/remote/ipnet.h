@@ -35,7 +35,7 @@ int  rs_key_parse(const char *key, RsCidr *c);              /* the reverse; 0 if
 /* Private, loopback, link-local, CGNAT and unique-local ranges (never public internet). */
 int  rs_addr_is_local(const RsAddr *a);
 
-/* Manual lists (/etc/lordos/remote/access, written only by the admin actions):
+/* Manual lists (/etc/murrayos/remote/access, written only by the admin actions):
  *   allow <cidr>      networks for net=list
  *   block <cidr>      blocked until removed */
 typedef struct { RsCidr allow[RS_ACCESS_MAX]; int nallow; RsCidr block[RS_ACCESS_MAX]; int nblock; } RsAccess;
@@ -57,9 +57,9 @@ enum { RS_ACC_OK = 0, RS_ACC_BLOCKED = 1, RS_ACC_NOT_ALLOWED = 2 };
  * only the listed networks, net=lan (the default) local ranges or a connection that arrived on a
  * VPN interface (via_vpn). */
 int  rs_access_decide(const RsAccess *acc, int mode, const RsAddr *peer, int via_vpn);
-/* Interface names LordOS's VPN manager creates: wg-, ovpn-, ips-, ppp-, oc-, fvpn- + a name. */
+/* Interface names MurrayOS's VPN manager creates: wg-, ovpn-, ips-, ppp-, oc-, fvpn- + a name. */
 int  rs_vpn_ifname(const char *name);
-/* Does a connection count as "over a LordOS VPN" for net=lan? Only if the interface is one of those,
+/* Does a connection count as "over a MurrayOS VPN" for net=lan? Only if the interface is one of those,
  * the connection's local address is that interface's address, and the peer is inside the interface's
  * own subnet (prefix over the mapped form; at least /8 for IPv4, /16 for IPv6) or is its
  * point-to-point peer (ptp, may be NULL). */

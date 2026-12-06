@@ -5,13 +5,13 @@
  * .seven_day: used_percentage, resets_at), the model and the session. The Terminal's "Connect" puts this
  * program in front of the user's own command in ~/.claude/settings.json:
  *
- *   "statusLine": { "command": "/usr/lib/lordos/bin/lord-claude-status bash ~/.claude/statusline-command.sh" }
+ *   "statusLine": { "command": "/usr/lib/murrayos/bin/lord-claude-status bash ~/.claude/statusline-command.sh" }
  *
- * It keeps that JSON as ~/.cache/lordos/claude/<session_id>.json (0600, in a 0700 folder of the user's, written
+ * It keeps that JSON as ~/.cache/murrayos/claude/<session_id>.json (0600, in a 0700 folder of the user's, written
  * whole and renamed into place), then runs the rest of its arguments with the same stdin, so the user's status
- * line is unchanged. With no arguments it prints LordOS's own status line, the same as the Terminal's footer:
+ * line is unchanged. With no arguments it prints MurrayOS's own status line, the same as the Terminal's footer:
  *
- *   Opus 5.5 | LordOS | main | ctx 11% | 5h 37% | sem 5%
+ *   Opus 5.5 | MurrayOS | main | ctx 11% | 5h 37% | sem 5%
  *
  * (the model, the folder, its git branch, the context used and the plan's limits; "5h –" when Claude Code sends the
  * limits without the 5-hour window; the labels in the user's language). It is not lord-server's: Claude Code runs it,
@@ -75,7 +75,7 @@ static void keep(const char *data, size_t len) {
     if (h < 0) return;
     int a = sub_dir(h, ".cache");
     close(h);
-    int b = a >= 0 ? sub_dir(a, "lordos") : -1;
+    int b = a >= 0 ? sub_dir(a, "murrayos") : -1;
     if (a >= 0) close(a);
     int d = b >= 0 ? sub_dir(b, "claude") : -1;
     if (b >= 0) close(b);
@@ -102,7 +102,7 @@ static void keep(const char *data, size_t len) {
     close(d);
 }
 
-/* ---- LordOS's own status line (no command to wrap) ---- */
+/* ---- MurrayOS's own status line (no command to wrap) ---- */
 
 /* s with control characters (escape sequences) and '|' left out, at most n bytes, cut at a whole UTF-8 sequence */
 static void clean(char *out, size_t n, const char *s) {

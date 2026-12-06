@@ -1,8 +1,8 @@
-/* xwm.h — LordOS's X window manager for Xwayland (xwm.c) and its glue with the compositor (wl.c).
+/* xwm.h — MurrayOS's X window manager for Xwayland (xwm.c) and its glue with the compositor (wl.c).
  *
  * X11 apps are clients of Xwayland; Xwayland is one Wayland client of lord-server and gives every
  * mapped top-level X window a wl_surface. The window manager is a second X client (on the fd
- * Xwayland gets with -wm) that decides what those windows are: a LordOS window with the theme's
+ * Xwayland gets with -wm) that decides what those windows are: a MurrayOS window with the theme's
  * frame, a menu or tooltip drawn above everything (override-redirect), their title and app
  * (WM_CLASS), focus, stacking, close, fullscreen, the clipboard bridge and drag and drop (XDND). See docs/WAYLAND.md,
  * "X11 apps (Xwayland)", and docs/PRIVACY.md, "X11 apps". */
@@ -30,19 +30,19 @@ int  xwm_is_fixed(const XWin *w);              /* its minimum and maximum size a
 int  xwm_skip_taskbar(const XWin *w);          /* _NET_WM_STATE_SKIP_TASKBAR: no Dock entry of its own */
 int  xwm_skip_pager(const XWin *w);            /* _NET_WM_STATE_SKIP_PAGER: not in the Overview */
 int  xwm_layer(const XWin *w);                 /* 1 always on top (_NET_WM_STATE_ABOVE), -1 kept below (_BELOW), 0 */
-void xwm_set_layer(XWin *w, int layer);       /* the person set it in LordOS (the window menu's Always on Top) */
+void xwm_set_layer(XWin *w, int layer);       /* the person set it in MurrayOS (the window menu's Always on Top) */
 void xwm_surface_serial(int sid, uint64_t serial);   /* xwayland-shell-v1: surface sid committed this serial (xwshell.c) */
 void xwm_place(XWin *w, int x, int y);         /* where its content is on screen (logical, from wl_paint) */
 void xwm_resize(XWin *w, int width, int height);   /* the theme's frame gave it this size */
 void xwm_set_state(XWin *w, int maximized, int fullscreen, int minimized);
-void xwm_focus(XWin *w);                       /* NULL: a LordOS or Wayland window has the keyboard */
+void xwm_focus(XWin *w);                       /* NULL: a MurrayOS or Wayland window has the keyboard */
 void xwm_close(XWin *w);
 void xwm_tick(void);
 /* XSETTINGS for GTK 3 on X11 (xsettings.h): the GTK theme, title bar buttons, font and icon theme the portal gives
  * GTK on Wayland. Kept until Xwayland starts, and served live from then on. */
 void xwm_xsettings(const char *theme, const char *buttons, const char *font, const char *icons);                           /* once per loop (wl_flush): clipboard changes, output */
 /* Drag and drop with X apps (XDND, see xwm.c). Actions are wl_data_device_manager's bits (1 copy, 2 move, 4 ask).
- * A drag of LordOS's Files or of a Wayland app over an X window: xwm is its XDND source. mimes: its types;
+ * A drag of MurrayOS's Files or of a Wayland app over an X window: xwm is its XDND source. mimes: its types;
  * x, y: the pointer (logical; xwm turns them into the X root's X pixels, xwscale.h); want: the action asked for. */
 void xwm_dnd_enter(XWin *w, const char *const *mimes, int n, int x, int y, uint32_t want);
 void xwm_dnd_motion(int x, int y, uint32_t want);
@@ -81,7 +81,7 @@ void wlx_detach(int sid);                      /* the X window was unmapped or d
 void wlx_set_title(int sid, const char *title);
 void wlx_popup_moved(int sid, int x, int y);
 void wlx_set_parent(int sid, int parent_sid, int modal);   /* WM_TRANSIENT_FOR (0: none), _NET_WM_STATE_MODAL */
-void wlx_attention(int sid, int granted);      /* 0: wants attention (urgency); 1: a request LordOS grants (activate) */
+void wlx_attention(int sid, int granted);      /* 0: wants attention (urgency); 1: a request MurrayOS grants (activate) */
 void wlx_skip_taskbar(int sid, int skip);
 void wlx_skip_pager(int sid, int skip);
 void wlx_layer(int sid, int layer);            /* the app asked for _NET_WM_STATE_ABOVE / _BELOW (or dropped it) */
@@ -90,7 +90,7 @@ int  wlx_work_area(int *x, int *y, int *w, int *h);         /* the first display
 enum { XREQ_MOVE = 1, XREQ_RESIZE, XREQ_MAXIMIZE, XREQ_UNMAXIMIZE, XREQ_MINIMIZE, XREQ_FULLSCREEN, XREQ_UNFULLSCREEN };
 void wlx_request(int sid, int what, int arg);
 void wlx_fullscreen_rect(int *x, int *y, int *w, int *h);  /* the display a fullscreen X window covers */
-/* Clipboard: what an X app copied becomes LordOS's (and every Wayland app's) selection. */
+/* Clipboard: what an X app copied becomes MurrayOS's (and every Wayland app's) selection. */
 void wlx_clip_text(const char *text, size_t n, const char *origin);
 void wlx_clip_png(const unsigned char *png, size_t n, const char *origin);
 void wlx_primary_text(const char *text, size_t n);
@@ -102,8 +102,8 @@ int  wlx_dnd_send(const char *mime, int fd);
 void wlx_dnd_status(int accept, uint32_t action);
 void wlx_dnd_finished(int accepted, uint32_t action);
 /* An X app's drag outside the X windows, as a Wayland drag: begin (1 if it started; its MIME types), the
- * action its source asks for, whether its files may reach LordOS (x11_xdnd_trusted), the drop (1 on a
- * Wayland window, 2 on LordOS while Files reads it, 0 refused), and its end (left, or the X app gave up). */
+ * action its source asks for, whether its files may reach MurrayOS (x11_xdnd_trusted), the drop (1 on a
+ * Wayland window, 2 on MurrayOS while Files reads it, 0 refused), and its end (left, or the X app gave up). */
 int  wlx_xdrag_begin(const char *const *mimes, int n);
 void wlx_xdrag_action(uint32_t actions);
 void wlx_xdrag_trust(int ok);

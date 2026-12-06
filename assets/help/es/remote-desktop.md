@@ -6,7 +6,7 @@ keywords: remoto, acceso remoto, navegador, compartir pantalla, lan
 ---
 # Escritorio remoto
 
-Desde otra computadora de tu red podés usar LordOS con un navegador web, sin instalar nada.
+Desde otra computadora de tu red podés usar MurrayOS con un navegador web, sin instalar nada.
 
 1. Prendelo en [Ajustes → Compartir](settings:sharing) → «Permitir el acceso desde la red».
    Viene **apagado**.
@@ -16,7 +16,7 @@ Desde otra computadora de tu red podés usar LordOS con un navegador web, sin in
 
 - Con **tu mismo usuario** ves y manejás la misma sesión que está en el monitor.
 - Con **otro usuario**, esa persona tiene su propio escritorio, al mismo tiempo.
-- En Ajustes elegís quién puede entrar (todos o solo el grupo `lordos-remote`) y ves quién está
+- En Ajustes elegís quién puede entrar (todos o solo el grupo `murrayos-remote`) y ves quién está
   conectado, con un botón para desconectarlo.
 
 Funciona antes de que nadie entre en el equipo. Los intentos fallidos esperan cada vez más. Las

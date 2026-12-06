@@ -1,8 +1,8 @@
-/* vmagent.h — org.lordos.agent, Machines' own channel into a guest (docs/VIRTUALIZATION.md 6.8, 6.17, 7.1.1), and
+/* vmagent.h — org.murrayos.agent, Machines' own channel into a guest (docs/VIRTUALIZATION.md 6.8, 6.17, 7.1.1), and
  * the bits lord-vm needs to talk to qemu-guest-agent.
  *
- * A virtio-serial port named org.lordos.agent: no network, no port, no VNC; lordos-guest (tools/guest), or on Windows
- * lordos-guest-win (tools/guest-win), holds the guest's end as the person signed in at the guest's display. Frames,
+ * A virtio-serial port named org.murrayos.agent: no network, no port, no VNC; murrayos-guest (tools/guest), or on Windows
+ * murrayos-guest-win (tools/guest-win), holds the guest's end as the person signed in at the guest's display. Frames,
  * both ways:
  *
  *   u32 length (little endian, of the payload)  u16 kind  u16 channel  payload
@@ -10,7 +10,7 @@
  * At most AG_FRAME_MAX bytes of payload; anything longer, or a stream that doesn't parse, is dropped whole (the guest
  * is untrusted: lord-vm parses this inside its own sandbox, never lord-server). Kinds a side doesn't know are skipped,
  * so either side can grow.
- *   AGK_HELLO  guest → host  "lordos-guest <version> <capability>…" (text: clipboard, clipx, clipreq, display, windows, or
+ *   AGK_HELLO  guest → host  "murrayos-guest <version> <capability>…" (text: clipboard, clipx, clipreq, display, windows, or
  *                            noclip: a helper whose guest has no clipboard tool, said instead of "clipboard clipx"; a
  *                            helper says hello again when that changes; pointer: the Windows tools are new enough for
  *                            lord-vm to set the display driver's hardware pointer, docs/VIRTUALIZATION.md 7.1.2; gvt:
@@ -43,7 +43,7 @@
  *                            Files' "Open with", docs/VIRTUALIZATION.md 7.3): 32 lowercase hex digits (a token lord-vm
  *                            made for that drop), u64 size (little endian), 32 bytes of SHA-256; exactly 72 bytes. No
  *                            path: the person's own copy step in the guest (the drop's script, run as that person) wrote
- *                            where it put the file under that token (%LOCALAPPDATA%\LordOS\open\<token>); the guest opens
+ *                            where it put the file under that token (%LOCALAPPDATA%\MurrayOS\open\<token>); the guest opens
  *                            only that file, only when the record is fresh and the file's size and SHA-256 are these, with
  *                            the system's default handler (a program runs), as the person; the record goes either way.
  *   AGK_OPENED guest → host  the outcome: the 32 hex digits of the token, u8 status (AGOS_*), u32 the system's error code
@@ -60,7 +60,7 @@
  *   AGK_DISPLAY host → guest  u32 width, u32 height (little endian; 320..8192 × 200..8192): the size the machine's
  *                            window wants (capability "display" in the guest's hello; lord-vm sends it only then, and
  *                            again after each hello). The guest sets that size, or the closest it can, on the
- *                            display the machine's picture shows (on Windows the one lordos-guest-win takes for
+ *                            display the machine's picture shows (on Windows the one murrayos-guest-win takes for
  *                            the shown display, below; elsewhere the primary). guest → host: the same layout, the
  *                            size it set (lord-vm logs it).
  *   AGK_DISPLAYS guest → host  the guest's displays, for lord-vm's log only (nothing else uses them): u8 count
@@ -192,7 +192,7 @@ int ag_displays_parse(const uint8_t *p, size_t n, AgDisplay out[AG_DISPLAYS_MAX]
 size_t ag_displays_write(const AgDisplay *d, int n, int shown, uint8_t *out, size_t cap);
 /* one line for a log: "\\.\DISPLAY1 1022x724 at 0,0 primary; \\.\DISPLAY2 1920x1080 at 1022,0 (shown)" */
 void ag_displays_text(const AgDisplay *d, int n, int shown, char *out, size_t cap);
-/* Which display the machine's picture shows (lordos-guest-win; pure, so it is tested here). The picture only ever comes
+/* Which display the machine's picture shows (murrayos-guest-win; pure, so it is tested here). The picture only ever comes
  * from a PCI GPU (GVT-g, virtio-gpu, QXL, a passed-through card): while one display is on a PCI adapter (AGDS_HW), a
  * display that isn't (a basic or indirect display) is never chosen. Among the candidates: `locked` (an index, -1 none)
  * while it is still one; else one whose size is want_w × want_h (the size the host asked for: equal, or under it by less
@@ -211,7 +211,7 @@ int ag_displays_extra(const AgDisplay *d, int n, int shown);
  * box larger than the shown one, every side ≤ 32767); 1 none (L all 0: the picture is the whole desktop) */
 int ag_displays_layout(const AgDisplay *d, int n, int shown, int L[6]);
 /* AGK_TABLET guest → host (tools w10, "tablet" in their hello): exactly 1 byte, how the guest maps the absolute tablet
- * with several displays, as the guest's own input stack says it (lordos-guest-win reads it from the tablet's raw input:
+ * with several displays, as the guest's own input stack says it (murrayos-guest-win reads it from the tablet's raw input:
  * MOUSE_VIRTUAL_DESKTOP set or not): AG_TABLET_PRIMARY its range covers the primary display only (what Windows does for
  * a HID tablet through mouhid, whose input carries no MOUSE_VIRTUAL_DESKTOP), AG_TABLET_DESKTOP the whole desktop.
  * Sent when it is first seen and when it changes. 0 well formed */
@@ -225,7 +225,7 @@ int ag_tablet_parse(const uint8_t *p, size_t n, int *mode);
  * shown display at all (another display is the primary: the tools make the shown one primary again). 0 a layout. */
 int ag_tablet_layout(const AgDisplay *d, int n, int shown, int mode, int L[6]);
 /* AGK_STOPPING guest → host: exactly 1 byte, the guest's system is about to power off (AG_STOP_POWEROFF: poweroff or
- * halt) or restart (AG_STOP_REBOOT: reboot or kexec). Sent by `lordos-guest --stopping <verb>`, which systemd-shutdown
+ * halt) or restart (AG_STOP_REBOOT: reboot or kexec). Sent by `murrayos-guest --stopping <verb>`, which systemd-shutdown
  * runs from /usr/lib/systemd/system-shutdown/ with its verb once every service has stopped and the file systems are
  * read-only, just before the reboot(2) whose device shutdown resets virtio-gpu (QEMU issue 4918, docs/VIRTUALIZATION.md
  * "Graphics 3D"); no hello first (a fresh open of the port, the helper's own run is over by then). host → guest: the
@@ -257,7 +257,7 @@ int ag_perfstate_write(uint8_t out[AG_PERFSTATE_BYTES], int on, unsigned done, u
 
 /* Guest → host links and notifications (docs/VIRTUALIZATION.md 6.12; tools 8 and w12, "links" and "notify" in their
  * hello). The guest is hostile: neither ever runs anything on this computer by itself.
- *   AGK_LINK guest → host: a link a program in the guest (or the person, `lordos-guest --open-on-host`) wants opened on
+ *   AGK_LINK guest → host: a link a program in the guest (or the person, `murrayos-guest --open-on-host`) wants opened on
  *     this computer: 1..AG_LINK_MAX bytes, exactly what ag_link_ok takes, nothing else. lord-vm passes it on only while
  *     machine.json "guest_links" is on, at most AG_LINK_BURST at once and one per AG_LINK_EVERY_MS after; lord-server
  *     shows it in a bar over the machine ("‹machine› wants to open ‹link›" [Ignore] [Open]) only while the machine is
@@ -281,7 +281,7 @@ enum { AGK_LINK = 25, AGK_NOTIFY = 26 };
 #define AG_CLIP_BURST      4
 #define AG_CLIP_EVERY_MS   250
 /* apps mode's lists (LAG_WINDOWS, LAG_APPLIST) and icons (LAG_WINICON): each one is a memfd for lord-server, and a window
- * list opens and closes LordOS windows; a guest that alternates them is held to a burst, then one per interval. A list
+ * list opens and closes MurrayOS windows; a guest that alternates them is held to a burst, then one per interval. A list
  * that comes too soon waits (the latest wins) and goes once the interval allows; an icon that comes too soon is dropped
  * (a guest sends each window's icon once: the burst covers a whole list's, LAG_WIN_MAX). One the same as the last sent
  * isn't sent again. */
@@ -345,7 +345,7 @@ void ag_shell_pair_write(uint8_t out[8], uint32_t id, uint32_t v);      /* ACK a
 /* AGK_SHELL_CLOSE: 0 well formed (id ≥ 1, status AG_SHELL_NOSTART..511) */
 int ag_shell_close_parse(const uint8_t *p, size_t n, uint32_t *id, int *status);
 
-/* Files sent from the guest to this computer (docs/VIRTUALIZATION.md 6.21: "Send to LordOS"; tools 9 and w13, "send" in
+/* Files sent from the guest to this computer (docs/VIRTUALIZATION.md 6.21: "Send to MurrayOS"; tools 9 and w13, "send" in
  * their hello, the host's hello says "send" while machine.json takes them). Only the guest offers; one file at a time;
  * every file lands in this computer's quarantine folder for that machine (<library>/Received/<machine>), never anywhere
  * the guest names, marked as from that machine and never executable. The guest is hostile: every frame is parsed exactly,
@@ -496,12 +496,12 @@ int ag_drop_name(const char *in, char *out, size_t cap);
 /* qemu-guest-agent's guest-exec output (out-data) as text for the log or the person: base64-decoded, every byte that
  * isn't printable ASCII or part of valid UTF-8 replaced by '?', line ends as spaces, trimmed; at most cap - 1 bytes. */
 void ag_exec_text(const char *b64, char *out, size_t cap);
-/* the private folder a drop is written into, as the guest's script named it: Linux /var/tmp/lordos-drop.XXXXXXXX
- * (8 letters or digits); Windows <drive>:\...\Temp\lordos-drop-<32 lowercase hex> (printable ASCII, no "..", no '/').
+/* the private folder a drop is written into, as the guest's script named it: Linux /var/tmp/murrayos-drop.XXXXXXXX
+ * (8 letters or digits); Windows <drive>:\...\Temp\murrayos-drop-<32 lowercase hex> (printable ASCII, no "..", no '/').
  * 1 it is one, 0 not */
 int ag_drop_staging_ok(const char *p, int windows);
 
-/* ---- Apps mode, copied out (lord-vm's relay, lord-server, lordos-guest's relay and its lord-server endpoint) ----
+/* ---- Apps mode, copied out (lord-vm's relay, lord-server, murrayos-guest's relay and its lord-server endpoint) ----
  * The frames above, parsed with the lag_*_parse functions and then held as copies (NUL-terminated text) so they can
  * outlive the payload and be written again: nothing a guest sends passes on as it came. On top of the parsers' checks,
  * text must have no control character (lag_text_ok). A minimized window may have no place; it is kept, and written
@@ -511,7 +511,7 @@ int ag_drop_staging_ok(const char *p, int windows);
 enum { AG_HELLO_CLIPBOARD = 1, AG_HELLO_CLIPX = 2, AG_HELLO_WINDOWS = 4, AG_HELLO_NOCLIP = 8, AG_HELLO_CLIPREQ = 16, AG_HELLO_OPEN = 32, AG_HELLO_PLACE = 64,
        AG_HELLO_POINTER = 128, AG_HELLO_GVT = 256, AG_HELLO_EXTRA = 512, AG_HELLO_EXTRAOFF = 1024, AG_HELLO_STOPPING = 2048,
        AG_HELLO_PERF = 4096, AG_HELLO_SHELL = 8192, AG_HELLO_LINKS = 16384, AG_HELLO_NOTIFY = 32768, AG_HELLO_SEND = 65536,
-       AG_HELLO_OLDLORDOS = 131072 };
+       AG_HELLO_OLDMURRAYOS = 131072 };
 typedef struct { uint32_t id, flags, owner, pid; int32_t x, y, w, h; char title[LAG_TITLE_MAX + 1], app[LAG_APP_MAX + 1]; } LagWinEntry;
 typedef struct { uint32_t serial; int n; LagWinEntry w[LAG_WIN_MAX]; } LagWinList;
 typedef struct { char name[LAG_NAME_MAX + 1], token[LAG_TOKEN_MAX + 1]; } LagAppEntry;
@@ -520,14 +520,14 @@ typedef struct { int n; LagAppEntry a[LAG_APPS_MAX]; } LagAppList;
 #define LAG_APPLIST_BYTES (2 + LAG_APPS_MAX * (4 + LAG_NAME_MAX + LAG_TOKEN_MAX))
 
 unsigned ag_hello_caps(const uint8_t *p, size_t n);
-/* Apps mode in a guest that runs LordOS needs the guest's lord-server to list its windows (js_guestwin.c, first in
- * AG_APPS_LORDOS). The tools (11) say "oldlordos" in their hello when the guest's installed lordos package is older:
- * ag_lordos_older compares Debian-style versions by their numeric dot parts ("0.8.9.6.1+ws173" → 0 8 9 6 1), 1 when
- * `have` is older than `need`, 0 when it isn't or `have` doesn't start with a digit. ag_dpkg_lordos finds the installed
- * lordos package's Version in a dpkg status file's text (at most `cap` bytes of it into `out`): 1 found, 0 not. */
-#define AG_APPS_LORDOS "0.8.9.5"
-int ag_lordos_older(const char *have, const char *need);
-int ag_dpkg_lordos(const char *status, size_t n, char *out, size_t cap);
+/* Apps mode in a guest that runs MurrayOS needs the guest's lord-server to list its windows (js_guestwin.c, first in
+ * AG_APPS_MURRAYOS). The tools (11) say "oldmurrayos" in their hello when the guest's installed murrayos package is older:
+ * ag_murrayos_older compares Debian-style versions by their numeric dot parts ("0.8.9.6.1+ws173" → 0 8 9 6 1), 1 when
+ * `have` is older than `need`, 0 when it isn't or `have` doesn't start with a digit. ag_dpkg_murrayos finds the installed
+ * murrayos package's Version in a dpkg status file's text (at most `cap` bytes of it into `out`): 1 found, 0 not. */
+#define AG_APPS_MURRAYOS "0.8.9.5"
+int ag_murrayos_older(const char *have, const char *need);
+int ag_dpkg_murrayos(const char *status, size_t n, char *out, size_t cap);
 /* text from the other side: valid UTF-8, no NUL or other control character (C0, DEL, C1). 1 yes */
 int lag_text_ok(const uint8_t *p, size_t n);
 /* a rectangle a window may have (w, h 1..LAG_DIM_MAX, x, y within ±LAG_DIM_MAX). 1 yes */

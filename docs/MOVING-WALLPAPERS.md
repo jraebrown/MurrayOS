@@ -2,7 +2,7 @@
 
 A moving wallpaper is a short loop (6–10 s) played forever behind the desktop, often on several displays at once
 ([WALLPAPERS.md](WALLPAPERS.md) covers the catalog, the formats and the settings). Nobody looks at it most of the time, so
-every frame it costs is overhead. This document is how LordOS keeps that overhead small, what was measured, the security
+every frame it costs is overhead. This document is how MurrayOS keeps that overhead small, what was measured, the security
 rules of the zero-copy input, and how other desktops handle the same problem.
 
 **Status: in development** (after 0.8.9.6.1-beta, the latest release). Code: `server/src/media/mambient.c` (lord-server),
@@ -90,7 +90,7 @@ lord-server with Settings, Files, Notes and the Terminal open.
 
 Every view of a player (one per display) is looked at four times a second (`media_ambient_tick`):
 
-- **covered**: the union of the opaque nodes painted after it (windows, a fullscreen LordOS app, the lock screen) holds
+- **covered**: the union of the opaque nodes painted after it (windows, a fullscreen MurrayOS app, the lock screen) holds
   its whole box (`paint_node_hidden` in `paint.c`, with `ui/rectsub.h`: two windows side by side, or a window under an
   opaque bar, cover it together);
 - **fullscreen**: a fullscreen Linux window is on that display (`wl_fullscreen_box`);
@@ -255,7 +255,7 @@ copy match the CPU's (`nv12.c`) within one step in every matrix and range.
 | macOS, [Aerial's notes](https://codeclimate.com/github/JohnCoates/Aerial/Documentation/HardwareDecoding.md/source) | AVFoundation decodes in hardware; HEVC Main10 is not always hardware-accelerated | A project's documentation |
 | macOS Sonoma, WallpaperVideoExtension | CPU and RAM complaints ([Apple forum](https://discussions.apple.com/thread/255180158), [The Mac Observer](https://www.macobserver.com/tips/how-to/high-ram-usage-wallpapervideoextension/)) | User reports and a how-to article |
 
-Where LordOS differs:
+Where MurrayOS differs:
 
 - **The pause is per monitor**: a covered display's copy stops presenting while the others play; the decoder pauses
   only when no copy shows. The others above pause globally.

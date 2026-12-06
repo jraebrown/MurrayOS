@@ -14,7 +14,7 @@ size_t say_clean(char *s, size_t len);
  * Returns 0 when nothing but space is left. */
 size_t say_next(const char *s, size_t len, size_t max, size_t *skip);
 
-/* The language of s[0..len) among the ones LordOS has voices for, "es", "en", "pt", "fr", "de", "it" or "nl", from its
+/* The language of s[0..len) among the ones MurrayOS has voices for, "es", "en", "pt", "fr", "de", "it" or "nl", from its
  * most common words and the letters only one or two of them use (the first 4000 bytes). With too little to tell, the
  * fallback (when it is one of them; English otherwise). */
 const char *say_language(const char *s, size_t len, const char *fallback);

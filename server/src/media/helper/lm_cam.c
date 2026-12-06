@@ -320,7 +320,7 @@ void lm_camera(const char *params, int dev, int render) {
         if (got) {
             int64_t t = (int64_t)(lm_now_ms() - t_start);
 #ifdef LM_STUDIO
-            AVFrame *shown = stcam_frame(frame);    /* LordOS Studio: the same picture with its effects */
+            AVFrame *shown = stcam_frame(frame);    /* MurrayOS Studio: the same picture with its effects */
 #else
             AVFrame *shown = frame;
 #endif

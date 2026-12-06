@@ -4,7 +4,7 @@
 // a choice there is saved in settings.screenshots and checked, Recents is a page of its own; Color, Text, Close and the
 // primary button run their actions. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { AppWindowContext } from '../../sdk/components.jsx';
 import { windows } from '../../sdk/windows.js';

@@ -14,9 +14,9 @@
 // (0.8.9.6.3, "Linux apps: one menu bar") The window menu is Windows' system menu (sdk/windowmenu.js systemMenuItems:
 // Restore, Move, Size, Minimize, Maximize, Snap ›, Move to another display ›, Always on Top, Close): the app's icon at
 // the start of the title bar opens it, and so do a right click on the bar, Alt+Space and a Linux app's own bar
-// (w.windowMenu). A Linux app's window gets no strip of LordOS's menus (its own menus are the only row) and its icon
-// shows a small ▾; the window menu's "Show LordOS's menu row in this app" brings the strip back for that app.
-import { View, Text, Layer, addListener, wm, AppHost, windowTitle, windowAccent, WindowShell, windowIcon, snapZoneAt, screen, useMenusWithSpeech, getApp, appGroup, windowMenuItems, solidOver, useWindowButtons, addMenuBarKeys, barIndex, webHelpItems, SeamCover, t as tr, buttonSizeScale, windowMenuTiling, settings, systemMenuItems, openWindowMenu, useLinuxMenuRow, ownMenusWindow, direction } from '@lordos/sdk';
+// (w.windowMenu). A Linux app's window gets no strip of MurrayOS's menus (its own menus are the only row) and its icon
+// shows a small ▾; the window menu's "Show MurrayOS's menu row in this app" brings the strip back for that app.
+import { View, Text, Layer, addListener, wm, AppHost, windowTitle, windowAccent, WindowShell, windowIcon, snapZoneAt, screen, useMenusWithSpeech, getApp, appGroup, windowMenuItems, solidOver, useWindowButtons, addMenuBarKeys, barIndex, webHelpItems, SeamCover, t as tr, buttonSizeScale, windowMenuTiling, settings, systemMenuItems, openWindowMenu, useLinuxMenuRow, ownMenusWindow, direction } from '@murrayos/sdk';
 import { memo, useEffect, useRef, useState } from 'react';
 import { MinimizeGlyph, MaximizeGlyph, RestoreGlyph, CloseGlyph, LayoutGlyph } from '../glyphs.jsx';
 import { Menu } from './Menu.jsx';
@@ -139,7 +139,7 @@ function AppMenuStrip({ t, win, focused, transparent }) {
 const rtl = () => direction() === 'rtl';
 
 // The app's icon at the start of the title bar: a click opens the window menu (Windows' system menu). A Linux app's
-// window without LordOS's menu strip shows a small ▾ beside it, so the menu is found.
+// window without MurrayOS's menu strip shows a small ▾ beside it, so the menu is found.
 function TitleIcon({ t, Icon, win, anchor, onOpen, open }) {
   const [hover, setHover] = useState(false);
   const row = useLinuxMenuRow(win);

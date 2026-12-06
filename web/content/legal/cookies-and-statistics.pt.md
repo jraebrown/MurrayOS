@@ -9,7 +9,7 @@ O lordos.org **não usa cookies**: nem de sessão, nem de análise, nem de publi
 Nada roda no seu navegador para medir você:
 
 - **No site:** nenhum serviço de análise, nenhum pixel de rastreamento, nenhuma impressão digital do navegador, nenhum widget de redes sociais e nenhuma fonte ou script carregado de outros servidores.
-- **Na distribuição LordOS:** sem telemetria, sem relatórios de falhas e sem identificadores do aparelho, e o LordOS não envia nada a mais para nós contarmos. O que contamos, desde 12 de novembro de 2026, são as requisições que a procura de atualizações dele faz de qualquer forma a `lordos.org/apt` (veja abaixo). As conexões de rede que o LordOS faz estão listadas na [Política de privacidade](/legal/privacy/).
+- **Na distribuição MurrayOS:** sem telemetria, sem relatórios de falhas e sem identificadores do aparelho, e o MurrayOS não envia nada a mais para nós contarmos. O que contamos, desde 12 de novembro de 2026, são as requisições que a procura de atualizações dele faz de qualquer forma a `lordos.org/apt` (veja abaixo). As conexões de rede que o MurrayOS faz estão listadas na [Política de privacidade](/legal/privacy/).
 
 ## Estatísticas de visitas
 
@@ -26,9 +26,9 @@ De cada requisição guardamos:
 
 Não usamos esses registros para descobrir quem você é, não os cruzamos com outros dados e não os vendemos nem compartilhamos.
 
-- **Quem as vê:** só a equipe do LordOS, num painel privado da AWS: visitas por dia, semana, mês e ano, as páginas mais vistas, as visitas por país e por sistema e aparelho, e, à parte, os computadores com LordOS que procuram atualizações por dia, país, arquitetura, versão e pacote. Não publicamos essas estatísticas nem as compartilhamos com ninguém.
-- **As procuras de atualizações do LordOS (desde 12 de novembro de 2026):** o CloudFront grava as requisições que o LordOS faz a `lordos.org/apt` nos mesmos registros, com os mesmos dados. Até 11 de novembro de 2026 nós as deixávamos fora de todas as contagens. Desde 12 de novembro de 2026 contamos, a partir desses mesmos registros, quantos computadores distintos procuram atualizações por dia, e quantos baixam cada versão do LordOS e cada pacote (os pacotes do próprio LordOS, as vozes e os apps da Loja), por país, arquitetura (amd64 ou arm64) e canal de atualizações (o repositório normal ou o de testes). O endereço IP é usado só para não contar duas vezes o mesmo computador num dia (ou na semana ou no mês que um total abrange), e não é combinado com mais nada. Do agente de usuário tiramos só qual programa fez a requisição (o motor de pacotes do LordOS ou o apt, e a versão). Não guardamos nenhum identificador do computador nem seu, não há cookies e nada é instalado: são as requisições que o LordOS faz de qualquer forma para procurar atualizações. Esses registros são guardados pelos mesmos 13 meses.
-- **Como evitar:** desligue **Procurar atualizações automaticamente** em Loja → Atualizações. Quando você procura atualizações ou instala algo manualmente, o LordOS ainda pede o índice de pacotes (e os pacotes), e essas requisições são contadas do mesmo jeito.
+- **Quem as vê:** só a equipe do MurrayOS, num painel privado da AWS: visitas por dia, semana, mês e ano, as páginas mais vistas, as visitas por país e por sistema e aparelho, e, à parte, os computadores com MurrayOS que procuram atualizações por dia, país, arquitetura, versão e pacote. Não publicamos essas estatísticas nem as compartilhamos com ninguém.
+- **As procuras de atualizações do MurrayOS (desde 12 de novembro de 2026):** o CloudFront grava as requisições que o MurrayOS faz a `lordos.org/apt` nos mesmos registros, com os mesmos dados. Até 11 de novembro de 2026 nós as deixávamos fora de todas as contagens. Desde 12 de novembro de 2026 contamos, a partir desses mesmos registros, quantos computadores distintos procuram atualizações por dia, e quantos baixam cada versão do MurrayOS e cada pacote (os pacotes do próprio MurrayOS, as vozes e os apps da Loja), por país, arquitetura (amd64 ou arm64) e canal de atualizações (o repositório normal ou o de testes). O endereço IP é usado só para não contar duas vezes o mesmo computador num dia (ou na semana ou no mês que um total abrange), e não é combinado com mais nada. Do agente de usuário tiramos só qual programa fez a requisição (o motor de pacotes do MurrayOS ou o apt, e a versão). Não guardamos nenhum identificador do computador nem seu, não há cookies e nada é instalado: são as requisições que o MurrayOS faz de qualquer forma para procurar atualizações. Esses registros são guardados pelos mesmos 13 meses.
+- **Como evitar:** desligue **Procurar atualizações automaticamente** em Loja → Atualizações. Quando você procura atualizações ou instala algo manualmente, o MurrayOS ainda pede o índice de pacotes (e os pacotes), e essas requisições são contadas do mesmo jeito.
 - **Por quanto tempo:** esses registros são guardados por 13 meses e depois apagados.
 
 ## O que o site guarda no seu navegador
@@ -37,8 +37,8 @@ Duas pequenas preferências são salvas no `localStorage` do seu navegador, só 
 
 | Chave | Valor | Para quê |
 |---|---|---|
-| `lordos-theme` | `light` ou `dark` | lembra o tema que você escolheu com o botão de tema; no automático nada é salvo e o site segue o seu sistema |
-| `lordos-lang-seen` | `1` | mostra só uma vez a sugestão de ler o site no seu idioma |
+| `murrayos-theme` | `light` ou `dark` | lembra o tema que você escolheu com o botão de tema; no automático nada é salvo e o site segue o seu sistema |
+| `murrayos-lang-seen` | `1` | mostra só uma vez a sugestão de ler o site no seu idioma |
 
 Elas nunca são enviadas a um servidor, não identificam você e não são compartilhadas com ninguém. Se o seu navegador bloquear o armazenamento, o site continua funcionando; ele só esquece as suas escolhas. Para removê-las, apague os dados do site lordos.org nas configurações do navegador; as janelas privadas as apagam ao serem fechadas.
 
@@ -48,7 +48,7 @@ O site é servido por uma rede de distribuição de conteúdo (CDN). Para entreg
 
 ## Contagem de downloads
 
-Os arquivos de cada versão ficam no GitHub Releases. O GitHub mantém um contador de downloads por arquivo; ele é público, é um único total por arquivo e não diz nada sobre quem baixou. Se algum dia mencionarmos quantas vezes o LordOS foi baixado, esse número vem desses contadores.
+Os arquivos de cada versão ficam no GitHub Releases. O GitHub mantém um contador de downloads por arquivo; ele é público, é um único total por arquivo e não diz nada sobre quem baixou. Se algum dia mencionarmos quantas vezes o MurrayOS foi baixado, esse número vem desses contadores.
 
 ## Sites de doação
 

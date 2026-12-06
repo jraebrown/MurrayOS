@@ -1,5 +1,5 @@
 // xfer.js — the machine window's file copy panel (docs/VIRTUALIZATION.md 6.21): files on their way into the guest (drops,
-// lord.vm.files) and files the guest sends with "Send to LordOS" (lord.vm.received, into the machine's quarantine folder),
+// lord.vm.files) and files the guest sends with "Send to MurrayOS" (lord.vm.received, into the machine's quarantine folder),
 // one list, with speed and time left. Pure, so it is tested in server/tests/vm_xfer_test.mjs.
 //
 // A row: { key, dir: 'in' (into the guest) | 'out' (from the guest), id, name, size, done (bytes), state: 'running' |

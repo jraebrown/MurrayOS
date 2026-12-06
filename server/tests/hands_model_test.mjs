@@ -117,11 +117,11 @@ eq('a disabled one never', optionIndex(OPTS, 'Français'), -1);
 eq('none, or more than one meant', [optionIndex(OPTS, 'Klingon'), optionIndex([['a', 'Port A'], ['b', 'Port B']], 'Port')], [-1, -1]);
 eq('numbers as values', optionIndex([[25, '25 %'], [50, '50 %']], '50'), 1);
 // (ws170 QA BUG-23) a Linux app as the launcher's search finds it: Name[es] shown, its .desktop Name, its id
-const LA = [{ id: 'notes', name: 'Notas' }, { id: 'desktop:lordos-toolkit-audit', desktopId: 'lordos-toolkit-audit', name: 'Auditoría de toolkits', aliases: ['Toolkit Audit'] }];
-eq('a Linux app by its shown name', matchApp(LA, 'Auditoría de toolkits')?.id, 'desktop:lordos-toolkit-audit');
-eq('… by its .desktop Name in English', matchApp(LA, 'Toolkit Audit')?.id, 'desktop:lordos-toolkit-audit');
-eq('… by desktop:<id> and by <id>', [matchApp(LA, 'desktop:lordos-toolkit-audit')?.id, matchApp(LA, 'lordos-toolkit-audit')?.id], ['desktop:lordos-toolkit-audit', 'desktop:lordos-toolkit-audit']);
-eq('… by a word of its name', matchApp(LA, 'toolkits')?.id, 'desktop:lordos-toolkit-audit');
+const LA = [{ id: 'notes', name: 'Notas' }, { id: 'desktop:murrayos-toolkit-audit', desktopId: 'murrayos-toolkit-audit', name: 'Auditoría de toolkits', aliases: ['Toolkit Audit'] }];
+eq('a Linux app by its shown name', matchApp(LA, 'Auditoría de toolkits')?.id, 'desktop:murrayos-toolkit-audit');
+eq('… by its .desktop Name in English', matchApp(LA, 'Toolkit Audit')?.id, 'desktop:murrayos-toolkit-audit');
+eq('… by desktop:<id> and by <id>', [matchApp(LA, 'desktop:murrayos-toolkit-audit')?.id, matchApp(LA, 'murrayos-toolkit-audit')?.id], ['desktop:murrayos-toolkit-audit', 'desktop:murrayos-toolkit-audit']);
+eq('… by a word of its name', matchApp(LA, 'toolkits')?.id, 'desktop:murrayos-toolkit-audit');
 eq('no app of that name: null', matchApp(LA, 'Calculadora científica'), null);
 // (0.8.9.6.3) handoff's app: only the lendable person-only apps and Settings pages, by id or shown name
 const LT = [{ id: 'backup', names: ['Copias', 'Backups'] }, { id: 'disks', names: ['Discos'] },

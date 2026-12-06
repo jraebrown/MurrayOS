@@ -1,11 +1,11 @@
 /* webwin.c — lord-web's Wayland window (see web.h, webwin.h).
  *
  * WebKit draws each frame through the backend (webback.h: libwpe + wpebackend-fdo, or WPEPlatform), which hands it to
- * this file, which shows it on LordOS's compositor:
+ * this file, which shows it on MurrayOS's compositor:
  *   - dmabuf: when the compositor offers zwp_linux_dmabuf_v1 and EGL works on its display, the frame's planes become a
  *     wl_buffer of ours (no copy). A frame the compositor can't import, or one in a form we can't pass on, restarts
  *     lord-web once on the shared memory path.
- *   - shared memory (LordOS's CPU path; a computer with no GPU): the frame is copied into one of our own wl_shm
+ *   - shared memory (MurrayOS's CPU path; a computer with no GPU): the frame is copied into one of our own wl_shm
  *     buffers.
  * Either way the frame WebKit waits for is completed only after the compositor's frame callback. WebKit is told the view
  * is visible only while the window is mapped, configured and not suspended (xdg_toplevel's "suspended" state, which
@@ -87,7 +87,7 @@ typedef struct DmaBuf DmaBuf;
 struct DmaBuf {
     WebWin *win;
     void *res;                          /* the backend's buffer (WebFrame.key) */
-    struct wl_buffer *buf;              /* ours on LordOS's compositor, NULL until created */
+    struct wl_buffer *buf;              /* ours on MurrayOS's compositor, NULL until created */
     int w, h;
     int waiting;                        /* the newest frame: show it once created */
     int busy;                           /* attached, not released yet */

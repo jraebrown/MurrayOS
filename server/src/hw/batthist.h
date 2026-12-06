@@ -1,15 +1,15 @@
 /* batthist.h — the computer battery's history for Settings → Battery (docs/BATTERY.md): what the iPhone shows as
- * Battery Usage, kept by lord-server in ~/.local/state/lordos/battery-history, never sent anywhere.
+ * Battery Usage, kept by lord-server in ~/.local/state/murrayos/battery-history, never sent anywhere.
  *
  * Only on a computer with a battery. On every power reading (a uevent, or the 30 s poll in hw.c) it adds:
  *   - the level every 10 minutes, for the last 30 days;
- *   - how much was discharged (in tenths of a percent): per day, and in total for the cycles LordOS counts when the
+ *   - how much was discharged (in tenths of a percent): per day, and in total for the cycles MurrayOS counts when the
  *     battery reports none (100 % discharged = one cycle);
  *   - the time on battery with the screen seen and not seen, per day;
- *   - each app's CPU time on battery per day, from its cgroup scope's cpu.stat (the session's scopes: app-lordos-*,
- *     lordos-*, and lord-server's own leaf), for the estimated use per app;
+ *   - each app's CPU time on battery per day, from its cgroup scope's cpu.stat (the session's scopes: app-murrayos-*,
+ *     murrayos-*, and lord-server's own leaf), for the estimated use per app;
  *   - the last time charging ended, and at what level;
- *   - the first day LordOS saw this battery.
+ *   - the first day MurrayOS saw this battery.
  * The file is plain lines ("s <t> <p> <flags>"…), parsed strictly; anything malformed is skipped. */
 #ifndef LORD_HW_BATTHIST_H
 #define LORD_HW_BATTHIST_H
@@ -45,7 +45,7 @@ void bh_tick(BattHist *h, long long now, int today, const PowerSupply *bat, int 
 /* the saved text, and back; 0 ok */
 size_t bh_save(const BattHist *h, char *out, size_t n);
 void bh_load(BattHist *h, const char *text);
-/* JSON for lord.power.history(): { firstSeen, cycles (LordOS's count, one decimal), lastCharge {t,p}, samples
+/* JSON for lord.power.history(): { firstSeen, cycles (MurrayOS's count, one decimal), lastCharge {t,p}, samples
  * [[t,p,flags]] of the last 26 hours, days [{ ymd, drain, on, off, apps {scope: usec} }] } */
 size_t bh_json(const BattHist *h, long long now, char *out, size_t n);
 /* A scope name as the session's cgroups have them: [A-Za-z0-9._-], ends ".scope" or is "server". */

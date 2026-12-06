@@ -20,7 +20,7 @@ typedef enum {
     LPK_UNSIGNED = 0,                   /* "Unsigned" */
     LPK_SIGNED = 1,                     /* "Signed by <name>" (unknown key) */
     LPK_VERIFIED = 2,                   /* "Verified author" (key from the catalog) */
-    LPK_OFFICIAL = 3,                   /* "LordOS" (official key) */
+    LPK_OFFICIAL = 3,                   /* "MurrayOS" (official key) */
 } LpkTrust;
 
 typedef struct {
@@ -46,7 +46,7 @@ int sig_verify_tree(int dirfd, const char *id, const char *version, const char *
 /* Verifies a firma.json (alg, key, sig) over data. 0 on success; key (65) gets the key. */
 int sig_verify_detached(const char *sig_json, size_t siglen, const void *data, size_t len, char key[65], char *err, size_t errlen);
 
-/* Is it an official LordOS key? (keys.h) */
+/* Is it an official MurrayOS key? (keys.h) */
 int sig_official(const char *keyhex);
 
 /* firma.json text for data with seed `seed` (used by "Share my version"). */
@@ -73,14 +73,14 @@ typedef struct {
 int  catalog_parse(const char *json, size_t len, const char *sig, size_t siglen, Catalog *out, char *err, size_t errlen);
 void catalog_free(Catalog *c);
 
-/* The current catalog: the valid one with the highest serial between /usr/share/lordos/catalog.json and
- * ~/.local/share/lordos/catalog/catalog.json. Reread if the file changed. NULL if none. */
+/* The current catalog: the valid one with the highest serial between /usr/share/murrayos/catalog.json and
+ * ~/.local/share/murrayos/catalog/catalog.json. Reread if the file changed. NULL if none. */
 const Catalog *catalog_current(void);
 const char *catalog_author(const char *keyhex);
 /* Revoked? key, id, version and SHA-256 of contenido.json (any of them may be ""). */
 int catalog_revoked(const char *key, const char *id, const char *version, const char *contents_sha, char *why, size_t n);
 
-/* Level name for logs: "lordos", "verified", "signed", "unsigned". */
+/* Level name for logs: "murrayos", "verified", "signed", "unsigned". */
 const char *sig_trust_name(LpkTrust t);
 
 #endif

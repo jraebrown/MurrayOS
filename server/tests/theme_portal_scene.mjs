@@ -5,7 +5,7 @@
 // dark one, so the portal's color scheme went back and forth and Chrome's profile picker, which follows it,
 // flickered. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React, { useState } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { ThemeProvider, useTheme } from '../../sdk/theme.js';
 
 const h = React.createElement;

@@ -1,18 +1,18 @@
-// studio.jsx — LordOS Studio's popover (docs/CAMERA-STUDIO-PLAN.md 9.1; phases 1 to 3): a live preview, the camera it
+// studio.jsx — MurrayOS Studio's popover (docs/CAMERA-STUDIO-PLAN.md 9.1; phases 1 to 3): a live preview, the camera it
 // uses, Portrait (the background blurred), Background (a picture or a short loop behind the person, with a real green
 // screen if there is one, and the colours matched), Face Light, Auto Framing, Filters, Retouch, Mirror, Mic Mode
-// (Standard, Noise Reduction, Full Range) and "Every app": the "LordOS Studio" camera that browsers, OBS and every
-// other Linux app see once the Store's LordOS Studio Camera item (the lordos-studio-camera package, v4l2loopback) is
+// (Standard, Noise Reduction, Full Range) and "Every app": the "MurrayOS Studio" camera that browsers, OBS and every
+// other Linux app see once the Store's MurrayOS Studio Camera item (the murrayos-studio-camera package, v4l2loopback) is
 // installed. It opens from the capture item by the clock (sdk/capturestatus.jsx) in every theme, in the same panel and
 // style: "Video effects" while an app uses the camera, Mic Mode alone (MicModePanel, no preview) while one uses the
-// microphone. The LordOS Studio app (apps/studio, StudioWindow) shows the same controls in a window of their own, any
-// time, and shares the preview with the popover (one open of the camera). The effects reach every app that chose the "LordOS Studio" camera (sdk/cameras.js, device
+// microphone. The MurrayOS Studio app (apps/studio, StudioWindow) shows the same controls in a window of their own, any
+// time, and shares the preview with the popover (one open of the camera). The effects reach every app that chose the "MurrayOS Studio" camera (sdk/cameras.js, device
 // "studio": the Camera app, isolated .lpk apps, go-link Desk; and /dev/video50 for Linux apps), all at once; lord-server
 // runs them in the sandboxed lord-studio helper. Each row's "›" opens its detail page in the same popover.
 // Plain logic: sdk/studiomodel.js. Settings: settings.studio, applied to lord-server at start and on every change.
 // The background catalog and its downloads: sdk/studiobg.js.
 import { useEffect, useState } from 'react';
-import { View, Text, Image, MediaView } from '@lordos/runtime';
+import { View, Text, Image, MediaView } from '@murrayos/runtime';
 import { settings } from './settings.js';
 import { createStore, useStore } from './store.js';
 import { t, appName, direction } from './i18n.js';
@@ -24,7 +24,7 @@ import { useCameras, camerasNow, onCameras } from './cameras.js';
 import { markDeviceUse } from './privacy.js';
 import { getApp, wm } from './windows.js';
 import { castAppName } from './screencast.jsx';
-import { lordosWallpapers } from './wallpapers.js';
+import { murrayosWallpapers } from './wallpapers.js';
 import { sound, soundRaw, useSound } from './sound.js';
 import { studioCatalog, bgDownloads, fetchBackground, removeBackground } from './studiobg.js';
 import {
@@ -37,7 +37,7 @@ const has = () => typeof lord !== 'undefined' && !!lord.studio;
 const FILES = /\.(jpe?g|png|webp|mp4|webm|mkv|mov|m4v)$/i;
 
 // ---- settings → lord-server (the desktop's own process only: lord.studio exists nowhere else) ----
-// Runs on every settings change: when LordOS Studio's own settings are as last applied it stops there (2026-11-23,
+// Runs on every settings change: when MurrayOS Studio's own settings are as last applied it stops there (2026-11-23,
 // docs/MAIN-THREAD.md: it listed the cameras on every settings write). The cameras come from sdk/cameras.js (listed on
 // a worker, again when one is plugged in or out); a chosen camera waits for the first list, and a new list applies
 // again (the chosen camera may have another /dev/video number now).
@@ -79,8 +79,8 @@ function useStatus() {
   return st;
 }
 
-// The preview: a native app's LordOS Studio source when one runs (no second open of the camera), else one of the
-// desktop's own, shared by every Studio view on screen (the capture popover and the LordOS Studio app's window) and
+// The preview: a native app's MurrayOS Studio source when one runs (no second open of the camera), else one of the
+// desktop's own, shared by every Studio view on screen (the capture popover and the MurrayOS Studio app's window) and
 // closed when the last of them goes: the frames of the loopback's writer while it runs (lord.studio.endPreview lets go
 // of them; it isn't ours to close), else a source of its own. The capture indicator shows it like any camera.
 const ownPreview = createStore({ id: null, err: null });
@@ -201,7 +201,7 @@ function Preview({ th, status, pv, big }) {
   );
 }
 
-// LordOS Studio's camera for every app: on or off, or where to get it (the Store's "For this computer" card)
+// MurrayOS Studio's camera for every app: on or off, or where to get it (the Store's "For this computer" card)
 function EveryApp({ th, cfg, status }) {
   const st = loopbackState(status, cfg);
   if (st === 'missing') {
@@ -209,7 +209,7 @@ function EveryApp({ th, cfg, status }) {
       <View style={{ gap: 4 }}>
         <Row th={th} label={t('studio.everyApp')} detail={t('studio.notInstalled')} />
         <Hint th={th}>{t('studio.everyAppHint')}</Hint>
-        <Link th={th} label={t('studio.getCamera')} onClick={() => wm.open('store', { args: { page: 'lordos', native: 'studioCamera', nonce: Date.now() } })} />
+        <Link th={th} label={t('studio.getCamera')} onClick={() => wm.open('store', { args: { page: 'murrayos', native: 'studioCamera', nonce: Date.now() } })} />
       </View>
     );
   }
@@ -222,7 +222,7 @@ function EveryApp({ th, cfg, status }) {
 }
 
 // Mic Mode: the default microphone through lord.sound (sdk/studiomodel.js micPlan); Noise Reduction is the
-// lordos-voice.conf filter, there once PipeWire read that file (the next sign-in after the update)
+// murrayos-voice.conf filter, there once PipeWire read that file (the next sign-in after the update)
 function MicMode({ th, cfg }) {
   const snd = useSound();
   const [note, setNote] = useState('');
@@ -286,7 +286,7 @@ function MainPage({ th, cfg, status, pv, go, onBack, onOpenApp, wide }) {
         </>
       )}
       <Row th={th} label={t('studio.portrait')} toggle={portraitOn(cfg)} onToggle={(v) => update((c) => withPortrait(c, v))} onOpen={() => go('portrait')} />
-      <Row th={th} label={t('studio.background')} toggle={backgroundOn(cfg)} onToggle={(v) => update((c) => withBackground(c, v, lordosWallpapers))}
+      <Row th={th} label={t('studio.background')} toggle={backgroundOn(cfg)} onToggle={(v) => update((c) => withBackground(c, v, murrayosWallpapers))}
         onOpen={() => go('background')} />
       <Row th={th} label={t('studio.faceLight')} toggle={cfg.light} onToggle={(v) => set({ light: !!v })} onOpen={() => go('light')} />
       <Row th={th} label={t('studio.autoFraming')} toggle={cfg.stage} onToggle={(v) => set({ stage: !!v })} onOpen={() => go('stage')} />
@@ -431,7 +431,7 @@ function BackgroundPage({ th, cfg, status, go }) {
     setNote('');
     fetchBackground(it, { big: !!status?.gpu }).then((src) => { if (src) update((c) => withPicture(c, src)); }, (e) => setNote(t(`errors.${e?.code || 'studio.downloadFailed'}`)));
   };
-  const walls = lordosWallpapers.filter((w) => w.category !== 'gradients' && !/cyberpunk/.test(w.category || ''));
+  const walls = murrayosWallpapers.filter((w) => w.category !== 'gradients' && !/cyberpunk/.test(w.category || ''));
   const pictured = cfg.mode === 'picture' || cfg.mode === 'video';
   return (
     <View style={{ gap: 10 }}>
@@ -538,11 +538,11 @@ export function StudioPanel({ th, room, onBack, onOpenApp }) {
   );
 }
 
-// Opens the LordOS Studio app (apps/studio), or brings its window forward
+// Opens the MurrayOS Studio app (apps/studio), or brings its window forward
 export const openStudioApp = () => wm.open('studio');
 
 // Mic Mode alone, for the capture panel while only a microphone is in use: no preview, so the camera never turns on
-// for it. The LordOS Studio app is a link away where Studio's video effects can work.
+// for it. The MurrayOS Studio app is a link away where Studio's video effects can work.
 export function MicModePanel({ th, room, onBack, onOpenApp }) {
   const s = useStore(settings);
   const cfg = normalizeStudio(s.studio);
@@ -564,7 +564,7 @@ export function MicModePanel({ th, room, onBack, onOpenApp }) {
   );
 }
 
-// The LordOS Studio app's window (apps/studio): the preview large on one side with the camera, who uses it and Every
+// The MurrayOS Studio app's window (apps/studio): the preview large on one side with the camera, who uses it and Every
 // app; the effects and Mic Mode on the other, each row's detail page in place. The same settings and the same preview
 // as the capture popover.
 export function StudioWindow({ th }) {
@@ -601,7 +601,7 @@ export function StudioWindow({ th }) {
   );
 }
 
-// Is LordOS Studio there at all (lord-studio and its model installed)?
+// Is MurrayOS Studio there at all (lord-studio and its model installed)?
 export function studioAvailable() {
   try { return has() && !!lord.studio.status().available; } catch (e) { return false; }
 }

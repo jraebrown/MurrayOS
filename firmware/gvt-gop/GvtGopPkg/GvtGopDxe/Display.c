@@ -1,5 +1,5 @@
 /** @file
-  LordOS GVT-g GOP driver: MMIO access, the vGPU probe, the framebuffer in the
+  MurrayOS GVT-g GOP driver: MMIO access, the vGPU probe, the framebuffer in the
   global GTT, the DP AUX channel and the mode set.
 
   The mode set follows the Skylake-family DisplayPort enable order: power

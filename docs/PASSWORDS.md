@@ -1,10 +1,10 @@
 # Passwords and the system keyring (M9)
 
-**Passwords** ("Contraseñas" in Spanish, "Senhas" in Portuguese) is the LordOS password manager.
+**Passwords** ("Contraseñas" in Spanish, "Senhas" in Portuguese) is the MurrayOS password manager.
 The same machinery is also the **system keyring**: native apps keep their secrets there through
 `lord.keyring` / the SDK `keyring`, and Linux apps (Chromium, Firefox, `secret-tool`, anything
 using libsecret) through our own implementation of the freedesktop **Secret Service** D-Bus API.
-No gnome-keyring, kwallet, libsecret, libdbus or sd-bus is used by LordOS.
+No gnome-keyring, kwallet, libsecret, libdbus or sd-bus is used by MurrayOS.
 
 ## Screenshots (VM 116, real `lord-sessiond` session, user `pwtest`)
 
@@ -37,11 +37,11 @@ editor, generator, first run); the shots below are from the first version.
 | ![Chromium offers to save](passwords-browser-save.png) | ![Chromium Safe Storage in the session keyring](passwords-browser-keyring.png) |
 | Chromium (Wayland, `--password-store=gnome-libsecret`) saving a password | …its "Chromium Safe Storage" key lands in our Secret Service, visible in *Session keyring* |
 | ![Chromium autofills after a restart](passwords-browser-autofill.png) | ![Protected window in a capture](passwords-protected-capture.png) |
-| After restarting Chromium it decrypts and autofills the saved login: the key came back from our service | The Passwords window comes out black in LordOS screenshots, recordings, the remote desktop and (0.8.8.8) screens shared with Linux apps through the ScreenCast portal |
+| After restarting Chromium it decrypts and autofills the saved login: the key came back from our service | The Passwords window comes out black in MurrayOS screenshots, recordings, the remote desktop and (0.8.8.8) screens shared with Linux apps through the ScreenCast portal |
 
 | ![Categories tree and tags](passwords-categories.png) | ![The real screen at the same moment](passwords-real-screen.png) |
 |---|---|
-| Main window: user categories as a tree (Trabajo → Clientes, Hogar → Inventario, imported KeePass folders), tags with colours | The real monitor (QEMU screendump) when the black LordOS screenshot above was taken: only captures are blanked |
+| Main window: user categories as a tree (Trabajo → Clientes, Hogar → Inventario, imported KeePass folders), tags with colours | The real monitor (QEMU screendump) when the black MurrayOS screenshot above was taken: only captures are blanked |
 
 ## Architecture: where the secrets live
 
@@ -103,7 +103,7 @@ in-app file picker, the shell clipboard timer). The vault itself is unchanged ei
 Hidden in app mode: "Print" for the recovery key (the print dialog lives in the shell; saving it
 to a file works) and the "Open Settings" link on VPN items.
 
-| App mode: the system file dialog over the lock screen | App mode: a LordOS screenshot of the app window |
+| App mode: the system file dialog over the lock screen | App mode: a MurrayOS screenshot of the app window |
 |---|---|
 | ![Powerbox](passwords-app-file-picker.png) | ![Protected app window](passwords-app-screenshot.png) |
 
@@ -114,7 +114,7 @@ covered the whole form.
 ## The vault format (`.lvault`, version 1)
 
 One file, portable: copy it, back it up, carry it on a USB stick. The default vault is
-`~/.local/share/lordos/vault/contrasenas.lvault`; the session keyring is `login.lvault` next to
+`~/.local/share/murrayos/vault/contrasenas.lvault`; the session keyring is `login.lvault` next to
 it. Both folders are on the `lord.fs` deny list (`fsops_protected`): JavaScript cannot overwrite
 or delete them; only `lord-vault` writes there.
 
@@ -185,14 +185,14 @@ Several methods can coexist; at least one besides the recovery key must remain.
 (system prompt, stored in `permisos.json`, checked in C). `lord-server` finds FIDO devices by the
 HID report descriptor (usage page 0xF1D0, `src/vault/fidodev.c`), opens `/dev/hidrawN` and passes
 the fd to `lord-vault`. Neither the app nor its JavaScript ever sees the device.
-FIDO hidraw nodes need a udev rule because LordOS sessions are not logind seat sessions
+FIDO hidraw nodes need a udev rule because MurrayOS sessions are not logind seat sessions
 (`TAG+="uaccess"` does not apply):
 
 ```
-# /usr/lib/udev/rules.d/71-lordos-fido.rules
-ACTION=="remove", GOTO="lordos_fido_end"
+# /usr/lib/udev/rules.d/71-murrayos-fido.rules
+ACTION=="remove", GOTO="murrayos_fido_end"
 SUBSYSTEM=="hidraw", ENV{ID_FIDO_TOKEN}=="1", GROUP="plugdev", MODE="0660"
-LABEL="lordos_fido_end"
+LABEL="murrayos_fido_end"
 ```
 
 (`ID_FIDO_TOKEN` comes from systemd's `60-fido-id.rules`; the user must be in `plugdev`.)
@@ -219,9 +219,9 @@ Locking frees the model block by block; every arena block is wiped on free.
 ## Clipboard
 
 - Copying a password, PIN, card number or 2FA code calls `clipboard.set(value, { secure: true })`:
-  it never enters LordOS' clipboard history (Search / ❖V panel).
+  it never enters MurrayOS' clipboard history (Search / ❖V panel).
 - Wayland clients now see the extra MIME type `x-kde-passwordManagerHint` (value `secret`) on a
-  sensitive LordOS clipboard, the KDE/GNOME convention clipboard managers honour
+  sensitive MurrayOS clipboard, the KDE/GNOME convention clipboard managers honour
   (`src/wl/wl.c`). The bytes handed to Wayland clients are wiped after sending.
 - The clipboard is cleared after 30 s (configurable: 15/30/60/120 s) if it still holds the same
   value: by `lord-server` in app mode (`BOP_CLIP_SECRET`), by the app in the in-process fallback.
@@ -249,7 +249,7 @@ A separate vault, like the *login* keyring of other desktop systems:
 3. `lord-server` forwards it to `lord-vault` (`session-password` on the control channel) and wipes
    its buffers; `lord-vault` opens `login.lvault` (a `session` slot, Argon2id tuned to ~0.4 s) or
    creates it on first login.
-4. If the account password was changed outside LordOS, the slot no longer opens: `lord-vault` emits
+4. If the account password was changed outside MurrayOS, the slot no longer opens: `lord-vault` emits
    `keyring-mismatch` (the UI can ask for the old password; re-wrapping is a `password-change` on
    `v:"login"`).
 
@@ -273,7 +273,7 @@ at every boot).
 ### `lord.keyring` / SDK `keyring` (native apps)
 
 ```js
-import { keyring, AutofillButton } from '@lordos/sdk';
+import { keyring, AutofillButton } from '@murrayos/sdk';
 await keyring.set('mail', { service: 'imap.example.com', account: 'ana', secret: 'xxxx', label: 'Mail' });
 const item = await keyring.get('mail', { service: 'imap.example.com', account: 'ana' }); // { secret, … } | null
 await keyring.remove('mail', { service, account });
@@ -306,7 +306,7 @@ An isolated app (`lord-server --app <id>`) has no `lord.vault`; the same SDK cal
 broker instead, and the `app` argument is ignored:
 
 ```js
-import { keyring } from '@lordos/sdk';
+import { keyring } from '@murrayos/sdk';
 await keyring.set(lord.appId, { service: 'sync.example.org', account: 'ana', secret: token, label: 'Sync' });
 const item = await keyring.get(lord.appId, { service: 'sync.example.org', account: 'ana' }); // { secret, … } | null
 await keyring.remove(lord.appId, { service: 'sync.example.org', account: 'ana' });
@@ -382,7 +382,7 @@ the address found; Remote Desk the computer's saved address. The rules are in `s
 Used in Settings → Network (Wi-Fi password, VPN credentials), Settings → Cloud, Databases (each connection's password),
 Files (shared folders, Connect to Server for sftp, ftp and WebDAV) and Remote Desk (the sign-in and the credentials).
 
-**The eye and Caps Lock (0.8.8.8).** Every password field in LordOS shows an eye that reveals the text and a Caps
+**The eye and Caps Lock (0.8.8.8).** Every password field in MurrayOS shows an eye that reveals the text and a Caps
 Lock warning while it has focus with Caps Lock on. It is built once in the SDK's `TextInput` with `secure`
 (`sdk/components.jsx`, state in `sdk/passwordfieldmodel.js`); the text is hidden again on blur and on Enter, and the
 field stays a password field while shown (no undo history, no input method, Copy and Cut copy nothing).
@@ -444,7 +444,7 @@ ssh ec2-user@203.0.113.7 in Passwords?"** (**Save**, **Not Now**).
 ### Secret Service (`org.freedesktop.secrets`)
 
 Our own minimal D-Bus code (`src/vault/dbus.c`, `secretsvc.c`). Before writing it we checked: no
-LordOS binary links libdbus or libsystemd (sd-bus), so adding either would have been a new
+MurrayOS binary links libdbus or libsystemd (sd-bus), so adding either would have been a new
 dependency; the protocol subset needed (SASL EXTERNAL, Hello, RequestName, method calls and
 returns, signals, properties) is small. `lord-server` connects the session bus socket
 (`DBUS_SESSION_BUS_ADDRESS` or `$XDG_RUNTIME_DIR/bus`) and passes it already connected; the
@@ -456,11 +456,11 @@ sandboxed `lord-vault` authenticates and serves on it.
   HKDF-SHA256, AES-128-CBC). `secret-tool` (libsecret 0.21.7) negotiates the DH one.
 - Items are entries of `login.lvault` with `x.ss = {attrs, ctype}`; non-UTF-8 secrets are stored
   base64.
-- If another service already owns the name (gnome-keyring, kwallet), LordOS does not take it.
-  Two things keep it LordOS's (0.8.5): `lord-sessiond` starts a session only once the user's session
+- If another service already owns the name (gnome-keyring, kwallet), MurrayOS does not take it.
+  Two things keep it MurrayOS's (0.8.5): `lord-sessiond` starts a session only once the user's session
   bus exists (with automatic login it used to start a few milliseconds earlier, and `lord-vault` then
-  never got on the bus), and the lordos package ships
-  `/usr/lib/systemd/user/gnome-keyring-daemon.service.d/lordos.conf`, which starts gnome-keyring (when
+  never got on the bus), and the murrayos package ships
+  `/usr/lib/systemd/user/gnome-keyring-daemon.service.d/murrayos.conf`, which starts gnome-keyring (when
   an app pulls it in) with only its PKCS#11 component. Its D-Bus activation file runs only when
   nobody owns the name.
 - **Access control is the freedesktop one:** like gnome-keyring, any app of the session that can
@@ -468,7 +468,7 @@ sandboxed `lord-vault` authenticates and serves on it.
 - **Chromium:** current Chromium releases keep their saved logins in their own database and store
   only the encryption key ("Chromium Safe Storage", schema `chrome_libsecret_os_crypt_password_v2`)
   in the Secret Service. We verified the whole round trip: save a login, restart Chromium, it
-  fetches the key from our service and autofills. LordOS does not set `XDG_CURRENT_DESKTOP` to
+  fetches the key from our service and autofills. MurrayOS does not set `XDG_CURRENT_DESKTOP` to
   GNOME, so Chromium needs `--password-store=gnome-libsecret` to pick libsecret; without it, it
   uses its "basic" store.
 - Not implemented: delete prompts, more than one collection (`CreateCollection` returns `login`),
@@ -568,7 +568,7 @@ Not part of `make test` because they need the real helper or root:
   `vc_attach_app()`: requests over its own socket and the lock event reaching it).
 - App mode by hand on VM 116: the app process unlocks, reveals, copies (pasted in the Terminal,
   empty again after 30 s), attaches a file through the powerbox, locks, and its window is black in
-  a LordOS screenshot.
+  a MurrayOS screenshot.
 - `tests/fido-soft/run-pw-116.sh` (32/32): `softfido`, a software CTAP2 authenticator on
   `/dev/uhid` (CTAPHID, getInfo, clientPIN, makeCredential, getAssertion with hmac-secret), and the
   client against it: same salt → same secret, other salt or credential → different, wrong key →

@@ -1,8 +1,8 @@
 /* blockwatch.h — Sentinela's blocklist (docs/SENTINELA.md, "Blocklist"; approved by the maintainer on 2026-11-24): a
  * program the person chose to block, after "Investigate with Lumo" or from Get Info, is ended whenever it starts, as the
- * person's own user, with what LordOS already has: no new privilege, no root part.
+ * person's own user, with what MurrayOS already has: no new privilege, no root part.
  *
- * The list is ~/.config/lordos/sentinela/blocked.json, which only lord-server writes (fsops_protected: no app, no
+ * The list is ~/.config/murrayos/sentinela/blocked.json, which only lord-server writes (fsops_protected: no app, no
  * lord.fs). Each entry is a program file by its SHA-256 (and its size, its path when it was blocked, a script's
  * interpreter, optionally its package): {"version":1,"entries":[{"id":"<sha256>","kind":"binary|script","path":"…",
  * "size":N,"interp":"shell"|null,"pkg":"…"|null,"name":"…","at":ms}]}.
@@ -23,13 +23,13 @@
 #define BLOCKWATCH_MS 500
 #define BLOCKWATCH_MAX 256                   /* entries */
 
-/* Load the list (path: the file; NULL: ~/.config/lordos/sentinela/blocked.json) and run the thread while it has
+/* Load the list (path: the file; NULL: ~/.config/murrayos/sentinela/blocked.json) and run the thread while it has
  * entries. Called once by lord.sentinela's registration. */
 void blockwatch_init(const char *path);
 /* Block the program of process (pid, start) (with_pkg: its package too), or take an entry (its id, the SHA-256) off the
  * list: queued for the thread (hashing a program takes a while), a request id or -1 (EINVAL, EBUSY). Its result comes
  * once from blockwatch_take: {"ok":true,"entry":{…}} | {"ok":true} | {"ok":false,"error":"proc.gone" | "proc.notOwn" |
- * "sentinela.blockRefused" (LordOS's own programs, an interpreter itself, the system's core) | "sentinela.blockFull" |
+ * "sentinela.blockRefused" (MurrayOS's own programs, an interpreter itself, the system's core) | "sentinela.blockFull" |
  * "sentinela.notBlocked" | "sys.failed"}; NULL while it runs. */
 int blockwatch_block(int pid, unsigned long long start, int with_pkg);
 int blockwatch_unblock(const char *id);

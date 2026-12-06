@@ -17,5 +17,5 @@
     "fs:home"
   ],
   "category": "Development",
-  "optional": { "package": "lordos-databases", "store": "databases" }
+  "optional": { "package": "murrayos-databases", "store": "databases" }
 }

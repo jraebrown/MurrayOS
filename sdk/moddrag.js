@@ -2,14 +2,14 @@
 // (GitHub #219; docs/WINDOWS.md, "Modifier drag"). The rules are in moddragmodel.js.
 //
 // lord-server offers the press before the app under the pointer sees it (server/src/main.c: never while an app has the
-// pointer locked or confined, holds the shortcuts, is full screen, or LordOS's own pointer lock runs), the runtime finds
+// pointer locked or confined, holds the shortcuts, is full screen, or MurrayOS's own pointer lock runs), the runtime finds
 // the window (runtime/events.js setModGrab) and this module answers: taken, the window moves or resizes through the
 // same path as its title bar and borders (wm.beginMove / wm.beginResize: lord-server follows it in C, Workspaces'
-// tiler and snapping still apply), and the app gets neither the press nor its release. A native LordOS window, a
+// tiler and snapping still apply), and the app gets neither the press nor its release. A native MurrayOS window, a
 // Wayland app and an X11 app (Xwayland) alike.
 //
 //   startModDrag()   the session only (startShell): tells lord-server the person's modifier and listens
-import { setModGrab, addListener } from '@lordos/runtime';
+import { setModGrab, addListener } from '@murrayos/runtime';
 import { settings } from './settings.js';
 import { wm, getApp, isWindowLocked, overviewShowing, snapZoneAt, windowChrome } from './windows.js';
 import { dragModifierPref, modGrabAction, nearestCorner, DRAG_OUT, dragOutAt } from './moddragmodel.js';

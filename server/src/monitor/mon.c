@@ -539,7 +539,7 @@ static const char *user_name(unsigned uid) {
     return users[slot].name;
 }
 
-/* The app scope of a cgroup v2 path's leaf (app-lordos-<id>.scope, app-lordos-lpk-<id>.scope, app-lordos-fp-<id>.scope;
+/* The app scope of a cgroup v2 path's leaf (app-murrayos-<id>.scope, app-murrayos-lpk-<id>.scope, app-murrayos-fp-<id>.scope;
  * docs/FIREWALL.md): 'd', 'l' or 'f' and the id, or 0 */
 char mon_scope_parse(const char *cgroup, char *id, size_t n) {
     if (n) id[0] = 0;
@@ -549,9 +549,9 @@ char mon_scope_parse(const char *cgroup, char *id, size_t n) {
         const char *leaf = line + 3;
         for (const char *q = line + 3; q < line + ll; q++) if (*q == '/') leaf = q + 1;
         size_t l = (size_t)(line + ll - leaf);
-        /* one of LordOS's components (lordos-net-<name>.scope: the Terminal's programs, Mail's connector…), the
-         * firewall's lordos:<name> (fw_component_scope); a name of a-z, 0-9 and '-' */
-        if (l > 17 && !strncmp(leaf, "lordos-net-", 11) && !strncmp(leaf + l - 6, ".scope", 6)) {
+        /* one of MurrayOS's components (murrayos-net-<name>.scope: the Terminal's programs, Mail's connector…), the
+         * firewall's murrayos:<name> (fw_component_scope); a name of a-z, 0-9 and '-' */
+        if (l > 17 && !strncmp(leaf, "murrayos-net-", 11) && !strncmp(leaf + l - 6, ".scope", 6)) {
             size_t cl = l - 17;
             if (cl >= 32 || cl + 1 > n) return 0;
             for (size_t i = 0; i < cl; i++) {
@@ -562,19 +562,19 @@ char mon_scope_parse(const char *cgroup, char *id, size_t n) {
             id[cl] = 0;
             return 'n';
         }
-        if (l <= 17 || strncmp(leaf, "app-lordos-", 11) || strncmp(leaf + l - 6, ".scope", 6)) return 0;
+        if (l <= 17 || strncmp(leaf, "app-murrayos-", 11) || strncmp(leaf + l - 6, ".scope", 6)) return 0;
         const char *b = leaf + 11;
         size_t bl = l - 17;
         char k = 'd';
-        /* a machine's scope (app-lordos-lordos-vm-[tor-]<id>.scope) is one only where lord-sessiond made it, in the
-         * session's root-owned subtree (beside the server leaf or in lordos-machines.slice): anyone may name a scope so
+        /* a machine's scope (app-murrayos-murrayos-vm-[tor-]<id>.scope) is one only where lord-sessiond made it, in the
+         * session's root-owned subtree (beside the server leaf or in murrayos-machines.slice): anyone may name a scope so
          * under user@ (systemd-run --user --scope), and Sentinela leaves a machine's CPU and memory to its machine rules,
          * Monitor groups it as that machine (AGENTS.md: no exemption by unit name under user@) */
-        static const char SESS[] = "/system.slice/lordos.service/lordos-session-", VM[] = "lordos-vm-";
+        static const char SESS[] = "/system.slice/murrayos.service/murrayos-session-", VM[] = "murrayos-vm-";
         if (bl > sizeof VM - 1 && !strncmp(b, VM, sizeof VM - 1) && strncmp(line + 3, SESS, sizeof SESS - 1)) return 0;
-        /* an isolated .lpk app's scope (app-lordos-lpk-<id>.scope) likewise: Monitor gives it the verified seal and its
+        /* an isolated .lpk app's scope (app-murrayos-lpk-<id>.scope) likewise: Monitor gives it the verified seal and its
          * signer, so it counts only right inside the session's root-owned subtree
-         * (/system.slice/lordos.service/lordos-session-<uid>/app-lordos-lpk-<id>.scope), where only lord-sessiond makes
+         * (/system.slice/murrayos.service/murrayos-session-<uid>/app-murrayos-lpk-<id>.scope), where only lord-sessiond makes
          * scopes and only for lord-server's own requests (cgroup_place_serve); one of that name under user@ is just a
          * name (security finding F10). Without lord-sessiond (development) the app has no 'l' scope */
         if (bl > 4 && !strncmp(b, "lpk-", 4)) {

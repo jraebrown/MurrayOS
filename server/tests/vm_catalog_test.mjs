@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const C = await import(path.join(here, '../../apps/machines/catalog.js'));
 const CAT = JSON.parse(fs.readFileSync(path.join(here, '../../assets/machines/systems.json'), 'utf8'));
-const { systemsFor, entryOf, parseSums, listingNames, newest, pickImage, versionIn, progressOf, resumedOf, compareNames, sizeMb, downloadedImages, IMAGES_DIR, unattendedOf, checkSetup, hostnameFor, hostnameNext, userFor, cardSize, lordosLang } = C;
+const { systemsFor, entryOf, parseSums, listingNames, newest, pickImage, versionIn, progressOf, resumedOf, compareNames, sizeMb, downloadedImages, IMAGES_DIR, unattendedOf, checkSetup, hostnameFor, hostnameNext, userFor, cardSize, murrayosLang } = C;
 const M = await import(path.join(here, '../../apps/machines/model.js'));
 
 let n = 0, bad = 0;
@@ -22,8 +22,8 @@ const eq = (name, got, want) => {
 const H = (c) => c.repeat(64);
 
 // ---- the cards ----
-eq('amd64 cards, LordOS first', systemsFor(CAT, 'amd64').map((s) => s.id), ['lordos', 'debian', 'ubuntu', 'fedora', 'kali', 'windows']);
-eq('arm64 cards (with the virtio-win guest from its maker\'s Arm64 ISO, 4.3.2)', systemsFor(CAT, 'arm64').map((s) => s.id), ['lordos', 'debian', 'ubuntu', 'fedora', 'kali', 'windows']);
+eq('amd64 cards, MurrayOS first', systemsFor(CAT, 'amd64').map((s) => s.id), ['murrayos', 'debian', 'ubuntu', 'fedora', 'kali', 'windows']);
+eq('arm64 cards (with the virtio-win guest from its maker\'s Arm64 ISO, 4.3.2)', systemsFor(CAT, 'arm64').map((s) => s.id), ['murrayos', 'debian', 'ubuntu', 'fedora', 'kali', 'windows']);
 // ---- a pinned card (an ISO whose maker signs no list): the catalog pins its one file and hash ----
 {
   const PIN = { systems: [{ id: 'pinned-os', name: 'Pinned', release: '1', kind: 'iso', family: 'other', machine: { vcpus: 4, memoryMb: 4096, diskGb: 32, graphics: '3d' },
@@ -113,7 +113,7 @@ eq('sizes', [sizeMb(760, 0), sizeMb(760, 2925092864)], [760, 2790]);
 eq('resumed', [resumedOf('vm.downloadResumed from=412000000'), resumedOf('progress download 1 2'), resumedOf(null)], [412000000, 0, 0]);
 
 // ---- the makers' signed lists: every card names its signature, key file and fingerprints ----
-for (const s of CAT.systems.filter((x) => !pinnedOf(x) && x.signature?.type !== 'lordos-release')) {
+for (const s of CAT.systems.filter((x) => !pinnedOf(x) && x.signature?.type !== 'murrayos-release')) {
   eq(`${s.id}: signed`, [['detached', 'clearsigned'].includes(s.signature?.type), /^[a-z0-9-]+\.asc$/.test(s.keys), (s.fingerprints || []).every((f) => /^[0-9A-F]{40}$/.test(f)) && s.fingerprints.length > 0,
     typeof s.keySource === 'string' && typeof s.fingerprintChecked === 'string' && s.fingerprintChecked.includes('https://')], [true, true, true, true]);
   eq(`${s.id}: key file pinned in the package`, fs.existsSync(path.join(here, '../../packaging/keys/machines', s.keys)), true);
@@ -124,39 +124,39 @@ const signed = fed.slice(fed.indexOf('\n\n') + 2, fed.indexOf('-----BEGIN PGP SI
 eq('fedora signed text', pickImage(entryOf(CAT, 'fedora', 'amd64'), signed)?.name, 'Fedora-Workstation-Live-45-1.4.x86_64.iso');
 eq('debian published list', pickImage(entryOf(CAT, 'debian', 'amd64'), fs.readFileSync(path.join(here, 'vmimage/debian-amd64.sums'), 'utf8'))?.name, 'debian-13.7.0-amd64-netinst.iso');
 
-// ---- LordOS (its own release on GitHub, signed with the LordOS release key; vmcatalog.h VMCAT_SIG_LORDOS) ----
-const LOS = CAT.systems.find((s) => s.id === 'lordos');
-eq('lordos: the card', [card('lordos').name, card('lordos').kind, card('lordos', 'arm64').name, card('lordos').approxMb > 900 && card('lordos').approxMb < 2048], ['LordOS', 'iso', 'LordOS', true]);
-eq('lordos: the release key, no key file', [LOS.signature, LOS.keys, LOS.fingerprints], [{ type: 'lordos-release', name: 'SHA256SUMS.sig' }, undefined, undefined]);
+// ---- MurrayOS (its own release on GitHub, signed with the MurrayOS release key; vmcatalog.h VMCAT_SIG_MURRAYOS) ----
+const LOS = CAT.systems.find((s) => s.id === 'murrayos');
+eq('murrayos: the card', [card('murrayos').name, card('murrayos').kind, card('murrayos', 'arm64').name, card('murrayos').approxMb > 900 && card('murrayos').approxMb < 2048], ['MurrayOS', 'iso', 'MurrayOS', true]);
+eq('murrayos: the release key, no key file', [LOS.signature, LOS.keys, LOS.fingerprints], [{ type: 'murrayos-release', name: 'SHA256SUMS.sig' }, undefined, undefined]);
 const tagOf = (dir) => (/\/releases\/download\/(v[0-9]+(?:\.[0-9]+){2,3}(?:-[a-z0-9.]+)?)\/$/.exec(dir) || [])[1] || '';
-eq('lordos: one pinned release tag for both', [!!tagOf(LOS.arch.amd64.dir), tagOf(LOS.arch.amd64.dir) === tagOf(LOS.arch.arm64.dir), LOS.arch.amd64.dir.startsWith('https://github.com/lordbasex/LordOS/releases/download/')], [true, true, true]);
+eq('murrayos: one pinned release tag for both', [!!tagOf(LOS.arch.amd64.dir), tagOf(LOS.arch.amd64.dir) === tagOf(LOS.arch.arm64.dir), LOS.arch.amd64.dir.startsWith('https://github.com/jraebrown/MurrayOS/releases/download/')], [true, true, true]);
 // the signed list is read first from its copy on lordos.org (GitHub's release downloads sometimes answer 403), the same
 // tag as the ISO folder, with an extension (CloudFront serves extensionless paths as pages); GitHub's list is the fallback
-eq('lordos: the list from lordos.org, same tag, GitHub kept as fallback', ['amd64', 'arm64'].map((a) => {
+eq('murrayos: the list from lordos.org, same tag, GitHub kept as fallback', ['amd64', 'arm64'].map((a) => {
   const x = LOS.arch[a], l = x.list || {};
   return [l.dir === `https://lordos.org/releases/${tagOf(x.dir)}/`, l.sums, l.signature, x.sums, /\.[a-z]+$/.test(l.sums || '')];
 }), [[true, 'SHA256SUMS.txt', 'SHA256SUMS.sig', 'SHA256SUMS', true], [true, 'SHA256SUMS.txt', 'SHA256SUMS.sig', 'SHA256SUMS', true]]);
-eq('lordos: only LordOS mirrors its list', CAT.systems.filter((s) => Object.values(s.arch || {}).some((a) => a?.list)).map((s) => s.id), ['lordos']);
-eq('lordos: the card says the tag\'s version',tagOf(LOS.arch.amd64.dir).replace(/^v/, '').replace(/-.*$/, ''), LOS.release);
+eq('murrayos: only MurrayOS mirrors its list', CAT.systems.filter((s) => Object.values(s.arch || {}).some((a) => a?.list)).map((s) => s.id), ['murrayos']);
+eq('murrayos: the card says the tag\'s version',tagOf(LOS.arch.amd64.dir).replace(/^v/, '').replace(/-.*$/, ''), LOS.release);
 // the site's list of current images (web/content/downloads.json) is never newer than the release the card names: the release
 // process moves the tag (docs/RELEASING.md, step 1), so a release with new ISOs and an old card fails here
 const DL = JSON.parse(fs.readFileSync(path.join(here, '../../web/content/downloads.json'), 'utf8')).downloads;
 const vnum = (v) => String(v).replace(/^v/, '').replace(/-.*$/, '').split('.').map(Number);
 const cmpv = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 4; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
-eq('lordos: the card\'s release is the site\'s current ISO or newer', ['iso-amd64', 'iso-arm64'].every((k) => DL[k] && cmpv(tagOf(LOS.arch.amd64.dir), DL[k].release) >= 0), true);
-const lsums = fs.readFileSync(path.join(here, 'vmimage/lordos.sums'), 'utf8');
-eq('lordos: the live ISO from the signed list', [pickImage(entryOf(CAT, 'lordos', 'amd64'), lsums), pickImage(entryOf(CAT, 'lordos', 'arm64'), lsums)?.name],
-  [{ name: 'lordos-live-0.8.9-amd64.iso', sha: '2ef62214e5a5791bc03ccfbdc5fa0f310fa71fc14c810d23527840eaf0344848', size: 0 }, 'lordos-live-0.8.9-arm64.iso']);
-eq('lordos: the site\'s hash is the signed list\'s', [DL['iso-amd64'].sha256 === pickImage(entryOf(CAT, 'lordos', 'amd64'), lsums).sha || DL['iso-amd64'].release !== 'v0.8.9-beta'], [true]);
-eq('lordos: never the OVA or a source list', pickImage(entryOf(CAT, 'lordos', 'amd64'), `${H('a')}  lordos-0.8.9-amd64.ova\n${H('b')}  lordos-live-0.8.9-amd64.sources.tsv\n`), null);
-eq('lordos: the version', [versionIn('lordos-live-0.8.9-amd64.iso', '0.8.9'), versionIn('lordos-live-0.8.9.1-amd64.iso', '0.8.9')], ['0.8.9', '0.8.9.1']);
-eq('lordos: unattended from the live ISO itself', unattendedOf(CAT, 'lordos', 'arm64'), { kind: 'lordos', image: 'lordos', kernel: 'live/vmlinuz', initrd: 'live/initrd.img',
-  append: 'boot=live components loglevel=3 nosplash lordos.auto=1 console=tty1', release: '0.8.9' });
-eq('lordos: language', [lordosLang('es'), lordosLang('zh-Hans'), lordosLang(''), lordosLang('x y'), lordosLang(undefined)], ['es', 'zh-Hans', 'en', 'en', 'en']);
+eq('murrayos: the card\'s release is the site\'s current ISO or newer', ['iso-amd64', 'iso-arm64'].every((k) => DL[k] && cmpv(tagOf(LOS.arch.amd64.dir), DL[k].release) >= 0), true);
+const lsums = fs.readFileSync(path.join(here, 'vmimage/murrayos.sums'), 'utf8');
+eq('murrayos: the live ISO from the signed list', [pickImage(entryOf(CAT, 'murrayos', 'amd64'), lsums), pickImage(entryOf(CAT, 'murrayos', 'arm64'), lsums)?.name],
+  [{ name: 'murrayos-live-0.8.9-amd64.iso', sha: '2ef62214e5a5791bc03ccfbdc5fa0f310fa71fc14c810d23527840eaf0344848', size: 0 }, 'murrayos-live-0.8.9-arm64.iso']);
+eq('murrayos: the site\'s hash is the signed list\'s', [DL['iso-amd64'].sha256 === pickImage(entryOf(CAT, 'murrayos', 'amd64'), lsums).sha || DL['iso-amd64'].release !== 'v0.8.9-beta'], [true]);
+eq('murrayos: never the OVA or a source list', pickImage(entryOf(CAT, 'murrayos', 'amd64'), `${H('a')}  murrayos-0.8.9-amd64.ova\n${H('b')}  murrayos-live-0.8.9-amd64.sources.tsv\n`), null);
+eq('murrayos: the version', [versionIn('murrayos-live-0.8.9-amd64.iso', '0.8.9'), versionIn('murrayos-live-0.8.9.1-amd64.iso', '0.8.9')], ['0.8.9', '0.8.9.1']);
+eq('murrayos: unattended from the live ISO itself', unattendedOf(CAT, 'murrayos', 'arm64'), { kind: 'murrayos', image: 'murrayos', kernel: 'live/vmlinuz', initrd: 'live/initrd.img',
+  append: 'boot=live components loglevel=3 nosplash murrayos.auto=1 console=tty1', release: '0.8.9' });
+eq('murrayos: language', [murrayosLang('es'), murrayosLang('zh-Hans'), murrayosLang(''), murrayosLang('x y'), murrayosLang(undefined)], ['es', 'zh-Hans', 'en', 'en', 'en']);
 const small = { vcpus: 2, memoryMb: 2048, diskGb: 20, gfx: '2d', network: 'shared' };
-eq('lordos: its least size over a small profile', cardSize(CAT, 'lordos', small, { cpus: 8 }), { vcpus: 4, memoryMb: 4096, diskGb: 32, gfx: '3d', network: 'shared' });
-eq('lordos: a bigger profile stays', cardSize(CAT, 'lordos', { vcpus: 8, memoryMb: 16384, diskGb: 80, gfx: '2d' }, { cpus: 16 }), { vcpus: 8, memoryMb: 16384, diskGb: 80, gfx: '3d' });
-eq('lordos: never more processors than here', cardSize(CAT, 'lordos', small, { cpus: 2 }).vcpus, 2);
+eq('murrayos: its least size over a small profile', cardSize(CAT, 'murrayos', small, { cpus: 8 }), { vcpus: 4, memoryMb: 4096, diskGb: 32, gfx: '3d', network: 'shared' });
+eq('murrayos: a bigger profile stays', cardSize(CAT, 'murrayos', { vcpus: 8, memoryMb: 16384, diskGb: 80, gfx: '2d' }, { cpus: 16 }), { vcpus: 8, memoryMb: 16384, diskGb: 80, gfx: '3d' });
+eq('murrayos: never more processors than here', cardSize(CAT, 'murrayos', small, { cpus: 2 }).vcpus, 2);
 eq('other cards: the profile as is', cardSize(CAT, 'debian', small, { cpus: 8 }), small);
 
 // ---- downloaded images (Storage) ----
@@ -202,8 +202,8 @@ eq('setup ok', checkSetup({ user: 'ana', password: 'x', hostname: 'debian-13' })
 eq('setup errors', checkSetup({ user: 'Root', password: '', hostname: '-x' }).errors, { user: 'user', password: 'passwordEmpty', hostname: 'hostname' });
 eq('setup reserved', checkSetup({ user: 'root', password: 'x', hostname: 'h' }).errors, { user: 'userReserved' });
 eq('hostname from a name', [hostnameFor('Debian 13.7'), hostnameFor('Ubuntu Señal 26.04!'), hostnameFor('***')], ['debian-13-7', 'ubuntu-senal-26-04', 'machine']);
-eq('hostname follows the machine', [hostnameNext('', '', 'Debian 13'), hostnameNext('debian-13', 'debian-13', 'LordOS 0.8.9'),
-  hostnameNext('my-box', 'debian-13', 'LordOS 0.8.9'), hostnameNext('debian-13', '', 'LordOS 0.8.9')], ['debian-13', 'lordos-0-8-9', 'my-box', 'debian-13']);
+eq('hostname follows the machine', [hostnameNext('', '', 'Debian 13'), hostnameNext('debian-13', 'debian-13', 'MurrayOS 0.8.9'),
+  hostnameNext('my-box', 'debian-13', 'MurrayOS 0.8.9'), hostnameNext('debian-13', '', 'MurrayOS 0.8.9')], ['debian-13', 'murrayos-0-8-9', 'my-box', 'debian-13']);
 eq('user from home', [userFor('/home/federico'), userFor('/home/Root'), userFor('/root')], ['federico', 'user', 'user']);
 
 console.log(`== vm-catalog-test: ${n - bad} passed, ${bad} failed`);

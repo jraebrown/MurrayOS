@@ -34,7 +34,7 @@
  * hooks (its id comes from /sys/kernel/btf/vmlinux). opt: 1 = the device, Bluetooth and traffic
  * accounting programs; if the kernel refuses one (no bpf LSM, an old kernel) the network ones
  * still work. The accounting programs (BPF_CGROUP_INET_INGRESS / EGRESS) are attached only to
- * lordos.service, not to user@<uid>.service (np_attach_user). */
+ * murrayos.service, not to user@<uid>.service (np_attach_user). */
 typedef struct {
     const char *sec;
     uint32_t type, attach;
@@ -64,6 +64,6 @@ static inline int np_attach_user(uint32_t attach) { return attach != BPF_CGROUP_
 static inline int np_attach_system(uint32_t attach) { return !np_attach_user(attach); }
 
 /* The license the kernel sees: LSM programs must declare a GPL-compatible one (see bpfsys.h). */
-static inline const char *np_prog_license(const NpProgSpec *p) { return p->type == BPF_PROG_TYPE_LSM ? "Dual MIT/GPL" : "LordOS"; }
+static inline const char *np_prog_license(const NpProgSpec *p) { return p->type == BPF_PROG_TYPE_LSM ? "Dual MIT/GPL" : "MurrayOS"; }
 
 #endif

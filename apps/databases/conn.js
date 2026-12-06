@@ -2,7 +2,7 @@
 // the person send through them (one at a time per connection: lord-sql answers `busy` otherwise), and the console's
 // log of every one of them (in memory, gone at disconnect, passwords redacted). The Console window, another window
 // of the same app, reads the same store.
-import { createStore, sqlRequest, onSqlEvent, sqlFavorites, settings } from '@lordos/sdk';
+import { createStore, sqlRequest, onSqlEvent, sqlFavorites, settings } from '@murrayos/sdk';
 import { redactSql, normalizeFavorite, cleanFavorite, pushRecent, isReadOnlySql, groupColor } from './model.js';
 
 // sessions: [{ key, fav, conn, server, tls, threadId, db, openedAt, locked, closed, log, busy }]; active: key or null

@@ -188,7 +188,7 @@ static void on_add_buffer(void *data, struct pw_buffer *pb) {
     struct spa_data *d = &pb->buffer->datas[0];
     if (pb->buffer->n_datas < 1 || !(d->type & (1u << SPA_DATA_MemFd))) return;
     size_t size = (size_t)s->fw * 4 * s->fh;
-    int fd = size ? memfd_create("lordos-screencast", MFD_CLOEXEC | MFD_ALLOW_SEALING) : -1;
+    int fd = size ? memfd_create("murrayos-screencast", MFD_CLOEXEC | MFD_ALLOW_SEALING) : -1;
     if (fd < 0) return;
     void *m = MAP_FAILED;
     if (!ftruncate(fd, (off_t)size) && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL))
@@ -258,9 +258,9 @@ static int stream_set(const CastMsg *m, int fd) {
         return pw_stream_update_params(s->st, p, 1) < 0 ? -1 : 0;
     }
     char name[32];
-    snprintf(name, sizeof name, "lordos-screencast-%d", m->stream);
+    snprintf(name, sizeof name, "murrayos-screencast-%d", m->stream);
     s->st = pw_stream_new(core, name, pw_properties_new(PW_KEY_MEDIA_CLASS, "Video/Source", PW_KEY_MEDIA_ROLE, "Screen", PW_KEY_NODE_NAME, name,
-                                                        PW_KEY_NODE_DESCRIPTION, s->kind == CAST_SRC_WINDOW ? "LordOS window" : "LordOS screen",
+                                                        PW_KEY_NODE_DESCRIPTION, s->kind == CAST_SRC_WINDOW ? "MurrayOS window" : "MurrayOS screen",
                                                         NULL));
     if (!s->st) return -1;
     pw_stream_add_listener(s->st, &s->hook, &stream_events, s);
@@ -429,7 +429,7 @@ int main(void) {
     static const char *const ro[] = { "/usr", NULL };
     static const int extra[] = { SYS_timerfd_create, SYS_timerfd_settime, SYS_timerfd_gettime, -1 };
     SandboxHelperCfg cfg = {
-        .name = "lordos-screencast",    /* cgroup scope lordos-screencast.scope */
+        .name = "murrayos-screencast",    /* cgroup scope murrayos-screencast.scope */
         .ro_paths = ro,
         .extra_syscalls = extra,
         .allow_ioctl_classes = 0,

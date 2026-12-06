@@ -75,9 +75,9 @@ static void test_subscriptions(const char *root) {
            "{\"id\":\"nets\",\"url\":\"https://lists.example.org/nets.txt\",\"format\":\"ips\"}]}");
     CHECK(!fws_init(root, assets, "/nonexistent"));
     /* seeded downloads (what lord-fetch would have written) */
-    snprintf(p, sizeof p, "%s/.cache/lordos/fwlists/ads.txt", root);
+    snprintf(p, sizeof p, "%s/.cache/murrayos/fwlists/ads.txt", root);
     put(p, "d tracker.example\ns ads.example\n");
-    snprintf(p, sizeof p, "%s/.cache/lordos/fwlists/nets.txt", root);
+    snprintf(p, sizeof p, "%s/.cache/murrayos/fwlists/nets.txt", root);
     put(p, "n 203.0.113.0/24\n");
     char *j = fws_json();
     CHECK(j && strstr(j, "\"id\":\"ads\"") && strstr(j, "\"id\":\"nets\"") && !strstr(j, "bad id") && !strstr(j, "plain.example"));
@@ -94,7 +94,7 @@ static void test_subscriptions(const char *root) {
     CHECK(!fws_set("nets", 1) && wait_job());
     CHECK(fws_match(NULL, 0, 4, a) && !strcmp(fws_match(NULL, 0, 4, a), "nets"));
     /* the compiled file lord-netperm reads */
-    snprintf(p, sizeof p, "%s/.config/lordos/fwlists.txt", root);
+    snprintf(p, sizeof p, "%s/.config/murrayos/fwlists.txt", root);
     char *t = slurp(p);
     char err[64];
     FwLists *l = t ? fwl_load_text(t, strlen(t), err, sizeof err) : NULL;
@@ -109,7 +109,7 @@ static void test_subscriptions(const char *root) {
     CHECK(fws_add_custom("https://lists.example.org/ads.txt", "domains", id, e, sizeof e) == -1 && !strcmp(e, "fw.list.exists"));
     CHECK(!fws_add_custom("https://own.example/mine.txt", "hosts", id, e, sizeof e) && !strcmp(id, "custom-1"));
     wait_job();                         /* it tries to download it (no lord-fetch here: an error, no copy) */
-    snprintf(p, sizeof p, "%s/.config/lordos/fwlists.json", root);
+    snprintf(p, sizeof p, "%s/.config/murrayos/fwlists.json", root);
     t = slurp(p);
     CHECK(t && strstr(t, "\"enabled\":[\"ads\",\"nets\",\"custom-1\"]") && strstr(t, "own.example"));
     j = fws_json();
@@ -141,7 +141,7 @@ static int test_netapi(const char *root, const char *assets) {
     if (ph) { const char *e = strstr(ph + 1, "\"id\":"); snprintf(one, sizeof one, "%.*s", (int)(e ? e - ph : (long)strlen(ph)), ph); CHECK(strstr(one, "\"on\":false")); }
     if (at) { const char *e = strstr(at + 1, "\"id\":"); snprintf(one, sizeof one, "%.*s", (int)(e ? e - at : (long)strlen(at)), at); CHECK(strstr(one, "\"on\":false")); }
     free(j);
-    snprintf(p, sizeof p, "%s/.config/lordos/fwlists.json", root);
+    snprintf(p, sizeof p, "%s/.config/murrayos/fwlists.json", root);
     CHECK(access(p, F_OK) != 0);                                   /* nothing turned on, nothing written */
 
     /* the fixture, parsed as lord-fetch would (fwl_parse_raw), seeded as its copy */
@@ -150,12 +150,12 @@ static int test_netapi(const char *root, const char *assets) {
     char *out; size_t ol; FwlStats st; char err[64];
     memset(&st, 0, sizeof st);
     CHECK(!fwl_parse_raw(dom, strlen(dom), FWL_FMT_DOMAINS, 0, &out, &ol, &st, err, sizeof err) && st.domains == 3 && st.dups == 1 && !st.bad);
-    snprintf(p, sizeof p, "%s/.cache/lordos/fwlists/netapi-phishing.txt", root);
+    snprintf(p, sizeof p, "%s/.cache/murrayos/fwlists/netapi-phishing.txt", root);
     put(p, out);
     free(out);
     memset(&st, 0, sizeof st);
     CHECK(!fwl_parse_raw(ips, strlen(ips), FWL_FMT_IPS, 0, &out, &ol, &st, err, sizeof err) && st.nets == 3 && !st.bad);
-    snprintf(p, sizeof p, "%s/.cache/lordos/fwlists/netapi-attackers.txt", root);
+    snprintf(p, sizeof p, "%s/.cache/murrayos/fwlists/netapi-attackers.txt", root);
     put(p, out);
     free(out);
     /* garbage in the domains shape is refused whole, as for any list */
@@ -179,7 +179,7 @@ static int test_netapi(const char *root, const char *assets) {
     uint8_t a[16] = { 0 };
     inet_pton(AF_INET, "198.51.100.23", a);
     CHECK(fws_match(NULL, 0, 4, a) && !strcmp(fws_match(NULL, 0, 4, a), "netapi-attackers"));
-    snprintf(p, sizeof p, "%s/.config/lordos/fwlists.txt", root);
+    snprintf(p, sizeof p, "%s/.config/murrayos/fwlists.txt", root);
     char *t = slurp(p);
     CHECK(t && strstr(t, "d scam-shop.example.net") && strstr(t, "n 198.51.100.23\n"));
 
@@ -189,7 +189,7 @@ static int test_netapi(const char *root, const char *assets) {
     t = slurp(p);
     CHECK(t && !strncmp(t, FWL_HEADER "\n", strlen(FWL_HEADER) + 1) && strlen(t) == strlen(FWL_HEADER) + 1);
     CHECK(!fws_match(n2, 1, 0, NULL) && !fws_match(NULL, 0, 4, a));
-    snprintf(p, sizeof p, "%s/.config/lordos/fwlists.json", root);
+    snprintf(p, sizeof p, "%s/.config/murrayos/fwlists.json", root);
     t = slurp(p);
     CHECK(t && strstr(t, "\"enabled\":[]"));
     return fails;
@@ -247,7 +247,7 @@ int main(int argc, char **argv) {
     signal(SIGPIPE, SIG_IGN);
     char root[] = "/tmp/fwsub-test.XXXXXX";
     if (!mkdtemp(root)) return 2;
-    unsetenv("LORDOS_SESSIOND");
+    unsetenv("MURRAYOS_SESSIOND");
     test_urls();
     char root2[] = "/tmp/fwsub-netapi.XXXXXX";
     if (!mkdtemp(root2)) return 2;

@@ -14,7 +14,7 @@ The rule is **analyse, review, plan, confirm, execute, verify**. A scan only rea
 | Large files | Files found by a tree scan, filtered by size, age by modification time and type |
 | Storage | Volumes (`/`, the home folder, the user's mounts); bubbles of the largest folders (the default, 14 at most, the rest grouped), each a glass sphere with an icon and colour for what the folder is, a map, a folder list with logical and allocated sizes, a summary by type. A selected folder goes to Large files to be reviewed. In the map, bands in each tile show what rebuilds by itself and what to check first, and a line above gives free space, both amounts and what wasn't scanned (`Storage map` below) |
 | Duplicates | Exact copies in chosen folders, or similar images: resized and recompressed versions of a picture. Nothing is selected for the user |
-| Apps | Installed apps, largest first, each removed by the package engine with its plan shown first; what removed LordOS apps left behind |
+| Apps | Installed apps, largest first, each removed by the package engine with its plan shown first; what removed MurrayOS apps left behind |
 | Activity | What ran: counts and sizes, never a path |
 | Settings | Excluded folders, the large file threshold, the look, the item by the clock, whether the storage map is kept |
 
@@ -24,7 +24,7 @@ Compiled in `server/src/clean/rules.c`: 61 rules. Every rule applies only if its
 
 | Category | Rules | Risk | Action |
 |---|---|---|---|
-| Caches | image thumbnails, LordOS thumbnails, font cache, shader cache and database, media plugin list | regenerable | deleted |
+| Caches | image thumbnails, MurrayOS thumbnails, font cache, shader cache and database, media plugin list | regenerable | deleted |
 | Caches | Flatpak app caches (`.var/app/*/cache`) | review | Trash: no lock of the running app can be read |
 | Developer tools | pip, npm, yarn, Go build cache, browsers kept by Playwright and Puppeteer, Go module download cache (only `go/pkg/mod/cache/download`: extracted modules are read-only) | regenerable | deleted |
 | Developer tools | pnpm store | review | Trash: projects hard-link into it |
@@ -38,7 +38,7 @@ Compiled in `server/src/clean/rules.c`: 61 rules. Every rule applies only if its
 | AI models | Hugging Face and LM Studio models, a folder each | review | Trash, chosen one by one and named in the confirmation |
 | AI models | unfinished Hugging Face downloads | regenerable | deleted, chosen one by one |
 | AI models | Ollama | review | shown only: models share their blobs, so moving files can't remove one model |
-| Apps | the data folder of a LordOS app that is no longer installed | review | Trash, chosen one by one and named in the confirmation; reviewed in Apps |
+| Apps | the data folder of a MurrayOS app that is no longer installed | review | Trash, chosen one by one and named in the confirmation; reviewed in Apps |
 | Information | Downloads over 90 days, Rust registry, Gradle caches, container storage | review | shown only |
 | Information | your own files in `/tmp` over 7 days | review | shown only: other programs may still use them; left out of the estimate |
 | Trash | the home Trash, the Trash on mounted disks | review | measured; the real empty is one confirmed action |
@@ -87,17 +87,17 @@ The map view colours a band rising from the bottom of each tile: what rebuilds b
 
 The line above the views gives the free space, both amounts, and what wasn't scanned: the disk's used space minus what this scan walked, so other folders, other users' files and what the system reserves. Space that goes to the Trash isn't free until the Trash is emptied, so it is never added to the free space.
 
-**Kept between sessions.** A tree scan of the home folder or `/` writes `~/.cache/lordos/cleaner-map.txt`, mode 0600: folder names and sizes, for the session user. It is on by default. Turning off the switch in Settings removes the file, and Clear in Activity removes it with the history. Opening Storage with no scan yet shows it with its date. It holds no candidates, so nothing can be acted on from it: Large files, the summary by type, the bands, the line above the views (its date takes that place) and Review are not there until a new scan. Files in Show still opens the folder.
+**Kept between sessions.** A tree scan of the home folder or `/` writes `~/.cache/murrayos/cleaner-map.txt`, mode 0600: folder names and sizes, for the session user. It is on by default. Turning off the switch in Settings removes the file, and Clear in Activity removes it with the history. Opening Storage with no scan yet shows it with its date. It holds no candidates, so nothing can be acted on from it: Large files, the summary by type, the bands, the line above the views (its date takes that place) and Review are not there until a new scan. Files in Show still opens the folder.
 
 The file is replaced at each scan. A scan of another disk doesn't save a map, and removes the one there was.
 
 ## Apps
 
-Only apps the package index knows as desktop applications appear, plus LordOS `.lpk` apps. Essential packages and `lordos`
-itself are left out, and a plan that would take `lordos` is refused. So is a removal the engine won't do alone because other packages need that app: Cleaner shows a message and doesn't offer to take them too. Without administrator rights, Linux apps are listed with no
+Only apps the package index knows as desktop applications appear, plus MurrayOS `.lpk` apps. Essential packages and `murrayos`
+itself are left out, and a plan that would take `murrayos` is refused. So is a removal the engine won't do alone because other packages need that app: Cleaner shows a message and doesn't offer to take them too. Without administrator rights, Linux apps are listed with no
 Remove button.
 
-A removed `.lpk` app keeps its data folder (`~/.local/share/lordos/appdata/<id>`). That folder is a leftover only while no installed
+A removed `.lpk` app keeps its data folder (`~/.local/share/murrayos/appdata/<id>`). That folder is a leftover only while no installed
 app and no system app has that id, checked at the scan and again right before acting. Removing it is a choice by name, to the
 Trash, since it may hold what the user made there.
 
@@ -125,7 +125,7 @@ there is no scan yet. Cleaner's settings are reached from inside the app.
 **The status word** (`statusWord` in `sdk/cleanerstatus.jsx`) has one written rule:
 
 - under 10 % of the home disk free: low on space;
-- otherwise, with a newer `lordos` package known to the last update check: an update is waiting. It is read once, as the panel opens, and fetches nothing;
+- otherwise, with a newer `murrayos` package known to the last update check: an update is waiting. It is read once, as the panel opens, and fetches nothing;
 - otherwise: good;
 - with no disk reading: no word.
 

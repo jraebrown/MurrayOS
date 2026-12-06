@@ -1,4 +1,4 @@
-/* mcpimg.h — a PNG back to RGB for lordos-mcp's recordings (mcpimg.c) */
+/* mcpimg.h — a PNG back to RGB for murrayos-mcp's recordings (mcpimg.c) */
 #ifndef LORD_HANDS_MCPIMG_H
 #define LORD_HANDS_MCPIMG_H
 

@@ -573,7 +573,7 @@ int main(void) {
         rofd[i] = rootfds[i];
     }
     rofd[nroots] = -1;
-    SandboxHelperCfg cfg = { .name = "lordos-cleaner", .ro_paths = NULL, .extra_syscalls = NULL, .mem_max_mb = 512,
+    SandboxHelperCfg cfg = { .name = "murrayos-cleaner", .ro_paths = NULL, .extra_syscalls = NULL, .mem_max_mb = 512,
                              .ro_dir_fds = rofd, .rw_dir_fds = NULL };
     /* a tiny 16-bit PNG can ask for more than the scope allows: malloc fails and that image is left out, where the
      * scope would kill the helper and fail the whole scan */

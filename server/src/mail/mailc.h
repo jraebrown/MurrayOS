@@ -6,7 +6,7 @@
  *
  * This side also owns the network policy: lord-maild cannot open sockets, and asks us for a
  * connection to host:port. We connect only to the servers of the configured accounts (read from
- * ~/.config/lordos/mail/accounts.json, which only lord.mail.saveConfig can write) and, for ten
+ * ~/.config/murrayos/mail/accounts.json, which only lord.mail.saveConfig can write) and, for ten
  * minutes, to the image hosts of a message whose remote images the user chose to load. */
 #ifndef LORD_MAIL_MAILC_H
 #define LORD_MAIL_MAILC_H
@@ -31,8 +31,8 @@ void  mail_reload_config(void);
 int   mail_save_config(const char *json, size_t len);
 /* Remote images of one message: allow these http(s) hosts for a while. */
 void  mail_allow_hosts(const char *const *urls, int n, int seconds);
-const char *mail_config_path(void);         /* ~/.config/lordos/mail/accounts.json */
-const char *mail_cache_path(void);          /* ~/.local/share/lordos/mail */
+const char *mail_config_path(void);         /* ~/.config/murrayos/mail/accounts.json */
+const char *mail_cache_path(void);          /* ~/.local/share/murrayos/mail */
 
 /* Decoded images (ARGB32 premultiplied) returned by lord-maild. */
 const uint32_t *mail_image_lock(int handle, int *w, int *h);

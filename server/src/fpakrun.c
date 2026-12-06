@@ -1,5 +1,5 @@
 /* fpakrun.c — runs one command of fpak_cmd_argv's closed list (docs/FLATPAK.md, E3): its own child, in
- * lordos-net-flathub.scope (the firewall component lordos:flathub), /usr/bin/flatpak with a minimal environment, stdin
+ * murrayos-net-flathub.scope (the firewall component murrayos:flathub), /usr/bin/flatpak with a minimal environment, stdin
  * /dev/null and stdout and stderr read back line by line as printable UTF-8. Used by lord.flatpak (ui/js_flatpak.c) and
  * the test tool tests/fpak_cli.c. */
 #ifndef _GNU_SOURCE
@@ -85,12 +85,12 @@ int fpak_run(int cmd, const char *ref, void (*on_line)(void *ud, const char *lin
         for (int s = 1; s < 32; s++) signal(s, SIG_DFL);
         const char *home = getenv("HOME");
         if (home && chdir(home)) {}
-        /* its own firewall component; in a LordOS session a command that can't be placed there never runs. The scope's
+        /* its own firewall component; in a MurrayOS session a command that can't be placed there never runs. The scope's
          * memory.max is the one the flathub connector writes too (netconn.h): enough for an OSTree pull of a large
          * runtime, still bounded */
         CgroupLimits lim = { .mem_max_mb = NC_FLATHUB_MEM_MAX_MB };
-        if (cgroup_enter("lordos-net-flathub.scope", &lim) && getenv("LORDOS_SESSIOND")) {
-            static const char msg[] = "flatpak: could not enter lordos-net-flathub.scope: not run\n";
+        if (cgroup_enter("murrayos-net-flathub.scope", &lim) && getenv("MURRAYOS_SESSIOND")) {
+            static const char msg[] = "flatpak: could not enter murrayos-net-flathub.scope: not run\n";
             if (write(2, msg, sizeof msg - 1) < 0) {}
             _exit(126);
         }

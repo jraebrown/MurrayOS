@@ -90,7 +90,7 @@ static void test_exchange(void) {
     rc = exchange(TF_ASSET, "release-assets.githubusercontent.com", "/github-production-release-asset/1/a?sp=r&sig=x", 1000,
                   "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nPK", &r, err, &s);
     CHECK(rc == 0 && r.blen == 2);
-    CHECK(count(s.request, "\r\nUser-Agent:") == 1 && strstr(s.request, "\r\nUser-Agent: LordOS\r\n"));
+    CHECK(count(s.request, "\r\nUser-Agent:") == 1 && strstr(s.request, "\r\nUser-Agent: MurrayOS\r\n"));
     CHECK(count(s.request, "\r\nAccept-Encoding:") == 1 && count(s.request, "\r\nHost:") == 1 && count(s.request, "\r\nAccept:") == 1);
     CHECK(strstr(s.request, "GET /github-production-release-asset/1/a?sp=r&sig=x HTTP/1.1\r\n"));
     http_resp_free(&r);
@@ -177,7 +177,7 @@ static void test_helper(const char *bin) {
 
 int main(int argc, char **argv) {
     signal(SIGPIPE, SIG_IGN);
-    unsetenv("LORDOS_SESSIOND");
+    unsetenv("MURRAYOS_SESSIOND");
     test_exchange();
     test_helper(argc > 1 ? argv[1] : "build/lord-fetch");
     printf("themes-fetch-test: %d/%d ok\n", checks - fails, checks);

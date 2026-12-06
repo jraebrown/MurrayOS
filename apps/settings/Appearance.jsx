@@ -1,5 +1,5 @@
 // Settings → Appearance (0.8.9.6.3; the mockup approved by the maintainer on 2026-11-28, docs/design/THEMES-CATALOG.md):
-// a gallery of desktop styles, official and community, installed or listed in LordOS's verified styles catalog.
+// a gallery of desktop styles, official and community, installed or listed in MurrayOS's verified styles catalog.
 //   - the hero: the selected style's large picture split dark | light (its real screenshots when the catalog has them,
 //     else drawn from its wallpaper and chrome), its name, ★ Official or Community, In use, author, categories, version,
 //     description, the Preview control (Dark / Light: only the pictures of the hero and the cards, never the system's
@@ -9,7 +9,7 @@
 //   - the categories as stacked cards that fan out under the pointer (a style can be in several), and a category's
 //     grid of style cards (lift and "See How It Looks" under the pointer; a click selects it into the hero);
 //   - each style's page ("ficha") with tabs: General (Mode, accent, transparency, scroll bars, its wallpaper: they apply
-//     to all of LordOS), Windows (the window options), "<Style> Options" (its theme.json options and parts) and About.
+//     to all of MurrayOS), Windows (the window options), "<Style> Options" (its theme.json options and parts) and About.
 //     General and Windows show only what the style follows (theme.json "supports", sdk/thememeta.js themeSupports) and
 //     say so when they leave something out.
 // Install, Update, Remove and Apply are final buttons for Hands (an agent never presses them); installing from a file
@@ -18,10 +18,10 @@
 // sdk/themecatalog.js (server/tests/theme_catalog_model_test.mjs).
 import {
   View, Text, Image, useTheme, useLocale, useSettings, themes, wm, spacing, typeScale, SearchField, Segmented, Button, Toggle,
-  direction, openUrl, lordosVersion, useKeyboard, FilePicker, WindowSheet, ConfirmDialog, createStore, useStore, tOptional,
-  lordosWallpapers, wallpaperThumb, themeWallpaperRef, stillItems, stillThumb, useFilesDrop, FilesDropHint, sunTimes, useStyleParts,
+  direction, openUrl, murrayosVersion, useKeyboard, FilePicker, WindowSheet, ConfirmDialog, createStore, useStore, tOptional,
+  murrayosWallpapers, wallpaperThumb, themeWallpaperRef, stillItems, stillThumb, useFilesDrop, FilesDropHint, sunTimes, useStyleParts,
   themeSupports, themeHides,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { GENERAL_SUPPORTS, WINDOWS_SUPPORTS } from '../../sdk/thememeta.js';
 import { galleryEntry, themeIssueUrl } from '../../sdk/themegallery.js';
@@ -47,10 +47,10 @@ const installing = createStore({});
 const answers = createStore({});
 
 function versionOf() {
-  try { return lordosVersion().version; } catch (e) { return ''; }
+  try { return murrayosVersion().version; } catch (e) { return ''; }
 }
 function versionText() {
-  try { const v = lordosVersion(); return `${v.version}${v.channel ? ` · ${v.channel}` : ''}`; } catch (e) { return ''; }
+  try { const v = murrayosVersion(); return `${v.version}${v.channel ? ` · ${v.channel}` : ''}`; } catch (e) { return ''; }
 }
 
 // The installed styles as gallery entries, with what lord.themes.list says about a community style's origin.
@@ -59,7 +59,7 @@ function installedEntries() {
   let list = [];
   try { list = themes.list(); } catch (e) { list = []; }
   return list.map((t) => ({
-    ...galleryEntry(t, { lordosVersion: version }), wallpaperId: t.wallpaperId || '', displayApps: !!t.displayApps,
+    ...galleryEntry(t, { murrayosVersion: version }), wallpaperId: t.wallpaperId || '', displayApps: !!t.displayApps,
     source: t.source || '', zipSha256: t.zipSha256 || '', installedVersion: t.installedVersion || '', revoked: t.revoked === true,
   }));
 }
@@ -83,7 +83,7 @@ function useCatalog() {
 
 function useStyles(catalog, lang) {
   useStore(galleryRev);
-  return mergeStyles(installedEntries(), catalog, { lang, lordosVersion: versionOf() });
+  return mergeStyles(installedEntries(), catalog, { lang, murrayosVersion: versionOf() });
 }
 
 // A style's own wallpaper (theme.json "wallpaper": { "id" }, or the catalog's): { thumb, name } or null.
@@ -94,7 +94,7 @@ function styleWallpaper(e) {
     const it = stillItems.find((x) => x.id === ref.slice(4));
     return it ? { thumb: stillThumb(it), name: tOptional(`settings.wallpaperItem.${it.id}`) || it.name || it.id } : null;
   }
-  const w = (lordosWallpapers || []).find((x) => x.id === ref);
+  const w = (murrayosWallpapers || []).find((x) => x.id === ref);
   return w ? { thumb: wallpaperThumb(w), name: tOptional(`settings.wallpaperItem.${w.id}`) || w.name || w.id } : null;
 }
 
@@ -224,7 +224,7 @@ function StyleActions({ e, small, onAsk }) {
   const row = [];
   if (busy) row.push(<Text key="busy" style={{ fontSize: typeScale.callout, color: t.textDim, textAlign: 'start' }}>{tr(busy === 'build' ? 'settings.appearance.building' : 'settings.appearance.downloading')}</Text>);
   else if (e.action === 'inUse') row.push(<Button key="use" small={small} primary disabled final label={tr('settings.style.inUse')} />);
-  else if (e.action === 'apply') row.push(<Button key="apply" small={small} primary final disabled={e.failed || !!e.needsLordOS} label={tr('settings.appearance.apply', { name: e.name })} onClick={() => onAsk('apply')} />);
+  else if (e.action === 'apply') row.push(<Button key="apply" small={small} primary final disabled={e.failed || !!e.needsMurrayOS} label={tr('settings.appearance.apply', { name: e.name })} onClick={() => onAsk('apply')} />);
   else if (e.action === 'update') {
     row.push(<Button key="apply" small={small} primary final disabled={e.failed} label={tr('settings.appearance.apply', { name: e.name })} onClick={() => onAsk('apply')} />);
     row.push(<Button key="update" small={small} final label={tr('settings.appearance.update', { version: e.catalogVersion })} onClick={() => startInstall(e)} />);
@@ -235,7 +235,7 @@ function StyleActions({ e, small, onAsk }) {
       {row.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, alignItems: 'center' }}>{row}</View> : null}
       {e.action === 'revoked' ? <Note tone="error">{tr('settings.appearance.revokedHint', { reason })}</Note> : null}
       {e.action === 'blocked' && e.revoked ? <Note tone="error">{tr('settings.appearance.revokedBlocked', { reason })}</Note> : null}
-      {e.action === 'blocked' && !e.revoked && e.needsLordOS ? <Note tone="warn">{tr('settings.style.needsLordOS', { version: e.needsLordOS })}</Note> : null}
+      {e.action === 'blocked' && !e.revoked && e.needsMurrayOS ? <Note tone="warn">{tr('settings.style.needsMurrayOS', { version: e.needsMurrayOS })}</Note> : null}
       {e.action === 'unavailable' ? <Note>{tr('settings.appearance.unavailable')}</Note> : null}
       {answer && !answer.ok ? <Note tone="error">{tr(`settings.${installErrorKey(answer)}`)}</Note> : null}
       {answer && answer.ok && e.installed && !e.trusted ? <Note>{tr('settings.appearance.installedNote')}</Note> : null}
@@ -677,7 +677,7 @@ function AboutTab({ e, catName }) {
       {e.email ? <ValueRow label={tr('settings.style.email')} value={e.email} /> : null}
       <ValueRow label={tr('settings.style.license')} value={e.license || tr('settings.style.notStated')} />
       <ValueRow label={tr('settings.style.versionLabel')} value={(e.installed ? e.installedVersion || e.version : e.catalogVersion || e.version) || tr('settings.style.notStated')} />
-      {e.minLordOS ? <ValueRow label={tr('settings.style.requires')} value={tr('settings.style.requiresValue', { version: e.minLordOS })} /> : null}
+      {e.minMurrayOS ? <ValueRow label={tr('settings.style.requires')} value={tr('settings.style.requiresValue', { version: e.minMurrayOS })} /> : null}
       <ValueRow label={tr('settings.appearance.about.categories')} value={cats.join(', ')} />
       {repo ? (
         <ValueRow label={tr('settings.appearance.about.repo')} value={repo}>

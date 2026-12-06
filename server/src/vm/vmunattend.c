@@ -163,7 +163,7 @@ int vmu_parse(const char *json, size_t n, VmUnattend *u, char *err, size_t errle
     }
     const char *bad = NULL;
     u->kind = !k ? 0 : !strcmp(k, "preseed") || !strcmp(k, "kali") ? VMU_PRESEED : !strcmp(k, "autoinstall") ? VMU_AUTOINSTALL :
-              !strcmp(k, "kickstart") ? VMU_KICKSTART : !strcmp(k, "lordos") ? VMU_LORDOS : 0;
+              !strcmp(k, "kickstart") ? VMU_KICKSTART : !strcmp(k, "murrayos") ? VMU_MURRAYOS : 0;
     u->kali = k && !strcmp(k, "kali");
     /* the strings must fit their fields: a longer one is refused, not cut */
     static const char *const keys[] = { "user", "fullname", "hash", "hostname", "timezone", "keymap", "variant", "locale", "release", "arch", "kernel", "initrd", "append", "keydesc", "lang" };
@@ -191,7 +191,7 @@ int vmu_parse(const char *json, size_t n, VmUnattend *u, char *err, size_t errle
     else if (!isopath_ok(u->initrd)) bad = "initrd";
     else if (!append_ok(u->append)) bad = "append";
     else if (u->lang[0] && !word_of(u->lang, sizeof u->lang, "-", 1)) bad = "lang";
-    else if (u->kind == VMU_LORDOS && !strstr(u->append, "lordos.auto=1")) bad = "append";
+    else if (u->kind == VMU_MURRAYOS && !strstr(u->append, "murrayos.auto=1")) bad = "append";
     if (bad) { snprintf(err, errlen, "the unattended spec's %s isn't valid", bad); memset(u, 0, sizeof *u); return -1; }
     /* an installer wants a real locale: the host's C.UTF-8 becomes en_US.UTF-8 */
     if (!strncmp(u->locale, "C.", 2) || !strcmp(u->locale, "C") || !strcmp(u->locale, "POSIX")) snprintf(u->locale, sizeof u->locale, "en_US.UTF-8");
@@ -222,7 +222,7 @@ static void bput(Buf *b, const char *fmt, ...) {
 
 static char *preseed(const VmUnattend *u) {
     Buf b = { 0 };
-    bput(&b, "#_preseed_V1\n# Made by Machines (LordOS) for an unattended install: the account's password is only a hash here.\n");
+    bput(&b, "#_preseed_V1\n# Made by Machines (MurrayOS) for an unattended install: the account's password is only a hash here.\n");
     bput(&b, "d-i debian-installer/locale string %s\n", u->locale);
     bput(&b, "d-i keyboard-configuration/xkb-keymap select %s\n", u->keymap);
     /* the installed system's keyboard-configuration asks for a layout again when only the keymap is given (seen with
@@ -262,7 +262,7 @@ static char *preseed(const VmUnattend *u) {
 
 static char *autoinstall(const VmUnattend *u) {
     Buf b = { 0 };
-    bput(&b, "#cloud-config\n# Made by Machines (LordOS) for an unattended install: the account's password is only a hash here.\n");
+    bput(&b, "#cloud-config\n# Made by Machines (MurrayOS) for an unattended install: the account's password is only a hash here.\n");
     bput(&b, "autoinstall:\n  version: 1\n  locale: \"%s\"\n  keyboard:\n    layout: \"%s\"\n    variant: \"%s\"\n", u->locale, u->keymap, u->variant);
     bput(&b, "  timezone: \"%s\"\n", u->timezone);
     bput(&b, "  identity:\n    hostname: \"%s\"\n    realname: \"%s\"\n    username: \"%s\"\n    password: \"%s\"\n",
@@ -280,7 +280,7 @@ static char *autoinstall(const VmUnattend *u) {
 static char *kickstart(const VmUnattend *u) {
     Buf b = { 0 };
     const char *a = !strcmp(u->arch, "arm64") ? "aarch64" : "x86_64";
-    bput(&b, "# Made by Machines (LordOS) for an unattended install: the account's password is only a hash here.\n");
+    bput(&b, "# Made by Machines (MurrayOS) for an unattended install: the account's password is only a hash here.\n");
     bput(&b, "text\nlang %s\n", u->locale);
     bput(&b, "keyboard --xlayouts='%s%s%s%s'\n", u->keymap, u->variant[0] ? " (" : "", u->variant, u->variant[0] ? ")" : "");
     bput(&b, "timezone %s --utc\n", u->timezone);
@@ -300,12 +300,12 @@ static char *kickstart(const VmUnattend *u) {
     return b.p;
 }
 
-/* LordOS's lordos-auto.conf (docs/UNATTENDED.md): key = value lines that lord-autoinstall checks again; every value here
+/* MurrayOS's murrayos-auto.conf (docs/UNATTENDED.md): key = value lines that lord-autoinstall checks again; every value here
  * passed vmu_parse's checks (no '=', '#' or line ends in them; spaces only in the full name) */
-static char *lordos_conf(const VmUnattend *u) {
+static char *murrayos_conf(const VmUnattend *u) {
     if (!u->disk_bytes || !word_of(u->disk, sizeof u->disk, "", 1)) return NULL;
     Buf b = { 0 };
-    bput(&b, "# Made by Machines (LordOS) for an unattended install: the account's password is only a hash here.\n");
+    bput(&b, "# Made by Machines (MurrayOS) for an unattended install: the account's password is only a hash here.\n");
     bput(&b, "disk = %s\ndisk_bytes = %llu\nmode = erase\nerase = yes\n", u->disk, u->disk_bytes);
     bput(&b, "user = %s\n", u->user);
     if (u->fullname[0]) bput(&b, "fullname = %s\n", u->fullname);
@@ -343,7 +343,7 @@ static char *windows_xml(const VmUnattend *u) {
     const char *comp = "processorArchitecture=\"%s\" publicKeyToken=\"31bf3856ad364e35\" language=\"neutral\" versionScope=\"nonSxS\"";
     char attrs[160];
     snprintf(attrs, sizeof attrs, comp, arch);
-    bput(&b, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- Made by Machines (LordOS) for an unattended install. This disk is wiped when the install is done. -->\n");
+    bput(&b, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- Made by Machines (MurrayOS) for an unattended install. This disk is wiped when the install is done. -->\n");
     bput(&b, "<unattend xmlns=\"urn:schemas-microsoft-com:unattend\" xmlns:wcm=\"http://schemas.microsoft.com/WMIConfig/2002/State\">\n");
     bput(&b, " <settings pass=\"windowsPE\">\n  <component name=\"Microsoft-Windows-International-Core-WinPE\" %s>\n", attrs);
     bput(&b, "   <SetupUILanguage><UILanguage>"); xput(&b, u->uilang); bput(&b, "</UILanguage></SetupUILanguage>\n");
@@ -410,7 +410,7 @@ char *vmu_answer(const VmUnattend *u, const char **name) {
     case VMU_PRESEED: *name = "preseed.cfg"; return preseed(u);
     case VMU_AUTOINSTALL: *name = "user-data"; return autoinstall(u);
     case VMU_KICKSTART: *name = "ks.cfg"; return kickstart(u);
-    case VMU_LORDOS: *name = "lordos-auto.conf"; return lordos_conf(u);
+    case VMU_MURRAYOS: *name = "murrayos-auto.conf"; return murrayos_conf(u);
     }
     *name = NULL;
     return NULL;
@@ -418,7 +418,7 @@ char *vmu_answer(const VmUnattend *u, const char **name) {
 
 char *vmu_meta_data(const VmUnattend *u, const char *instance) {
     Buf b = { 0 };
-    bput(&b, "instance-id: %s\nlocal-hostname: %s\n", instance && word_of(instance, 64, "-", 0) ? instance : "lordos-machine", u->hostname);
+    bput(&b, "instance-id: %s\nlocal-hostname: %s\n", instance && word_of(instance, 64, "-", 0) ? instance : "murrayos-machine", u->hostname);
     if (b.oom) { free(b.p); return NULL; }
     return b.p;
 }
@@ -514,7 +514,7 @@ int vmu_fat_image(const char *label, const VmuFile *files, int n, uint8_t **img,
     if (!d) return -1;
     static const uint8_t jmp[3] = { 0xEB, 0x3C, 0x90 };
     memcpy(d, jmp, 3);
-    memcpy(d + 3, "LORDOS  ", 8);
+    memcpy(d + 3, "MURRAYOS  ", 8);
     le16(d + 11, 512); d[13] = 1; le16(d + 14, 1); d[16] = 2; le16(d + 17, FAT_ROOT); le16(d + 19, FAT_SECTORS);
     d[21] = 0xF8; le16(d + 22, FAT_LEN); le16(d + 24, 32); le16(d + 26, 64);
     d[36] = 0x80; d[38] = 0x29; le32(d + 39, 0x4C4F5244u);
@@ -763,7 +763,7 @@ int vmu_prepare(const char *disks, const char *iso, const VmUnattend *u, const c
     else if (vmu_iso_find(fd, u->kernel, &ko, &ks) || ks > (64u << 20) || ks < 4096) snprintf(err, errlen, "the ISO has no installer kernel at %s", u->kernel);
     else if (vmu_iso_find(fd, u->initrd, &io, &is) || is > (512u << 20) || is < 4096) snprintf(err, errlen, "the ISO has no installer initrd at %s", u->initrd);
     else if (vmu_cmdline(u, label, cmd, sizeof cmd)) snprintf(err, errlen, "the kernel command line doesn't fit (or the ISO's label isn't a plain word)");
-    else if (!(answer = vmu_answer(u, &answer_name))) snprintf(err, errlen, u->kind == VMU_LORDOS ? "the system disk isn't known" : "out of memory");
+    else if (!(answer = vmu_answer(u, &answer_name))) snprintf(err, errlen, u->kind == VMU_MURRAYOS ? "the system disk isn't known" : "out of memory");
     else {
         VmuFile f[2] = { { answer_name, answer, strlen(answer) }, { NULL, NULL, 0 } };
         int nf = 1;
@@ -780,7 +780,7 @@ int vmu_prepare(const char *disks, const char *iso, const VmUnattend *u, const c
             if (vmu_cpio(f, 1, &extra, &extra_len) || append_file(p, extra, extra_len)) snprintf(err, errlen, "can't add the answers to the initrd");
             else rc = 0;
         } else {
-            if (vmu_fat_image(u->kind == VMU_AUTOINSTALL ? "CIDATA" : u->kind == VMU_LORDOS ? "LORDOSAUTO" : "OEMDRV", f, nf, &extra, &extra_len)) snprintf(err, errlen, "can't make the seed disk");
+            if (vmu_fat_image(u->kind == VMU_AUTOINSTALL ? "CIDATA" : u->kind == VMU_MURRAYOS ? "MURRAYOSAUTO" : "OEMDRV", f, nf, &extra, &extra_len)) snprintf(err, errlen, "can't make the seed disk");
             else if (snprintf(p, sizeof p, "%s/seed.img", dir), write_file(p, extra, extra_len)) snprintf(err, errlen, "can't write the seed disk: %s", strerror(errno));
             else rc = 0;
         }
@@ -835,7 +835,7 @@ int vmu_prepare_windows(const char *disks, const char *drivers_iso, const VmUnat
         if (!(answer = vmu_answer(u, &aname))) { snprintf(err, errlen, "out of memory"); goto out; }
         f[nf++] = (VmuFile){ aname, answer, strlen(answer) };
     }
-    if (vmu_fat_image("LORDOS", f, nf, &img, &il)) { snprintf(err, errlen, "can't make the seed disk"); goto out; }
+    if (vmu_fat_image("MURRAYOS", f, nf, &img, &il)) { snprintf(err, errlen, "can't make the seed disk"); goto out; }
     snprintf(p, sizeof p, "%s/seed.img", dir);
     if (write_file(p, img, il)) { snprintf(err, errlen, "can't write the seed disk: %s", strerror(errno)); goto out; }
     snprintf(p, sizeof p, "%s/windows", dir);

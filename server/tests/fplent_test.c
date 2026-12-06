@@ -3,7 +3,7 @@
  * writes) and a fake Flatpak-like app (a child process that saves the way LibreOffice does: a lock file next to the
  * document, a temporary file renamed over it):
  *   1. what is never lent as a copy (a key, a hidden file, a link, a second name, a folder, a non-canonical path);
- *   2. the copy: alone in a folder of its own under ~/.var/app/<id>/lordos-lent/, the same text, a record;
+ *   2. the copy: alone in a folder of its own under ~/.var/app/<id>/murrayos-lent/, the same text, a record;
  *   3. saved: put back atomically (a new inode at the original's name, its mode kept, the siblings untouched, no
  *      temporary file left);
  *   4. the original changed meanwhile: both kept, "<name> (from <App>)<.ext>", the person told; later saves go there;
@@ -40,9 +40,9 @@ static int fails, checks;
 static char home[1024], cg[1200], rec[1200];
 static const char *ID = "org.example.App";
 
-/* the launcher's grant rule, as apps.c's (string compares): never the home, keys or LordOS's folders */
+/* the launcher's grant rule, as apps.c's (string compares): never the home, keys or MurrayOS's folders */
 int apps_grant_ok(const char *path) {
-    static const char *const deny[] = { "/.ssh", "/.config/autostart", "/.local/share/lordos", NULL };
+    static const char *const deny[] = { "/.ssh", "/.config/autostart", "/.local/share/murrayos", NULL };
     char full[1200];
     if (!strcmp(path, home)) return 0;
     for (int i = 0; deny[i]; i++) {
@@ -105,9 +105,9 @@ static ino_t inode(const char *p) { struct stat st; return lstat(p, &st) ? 0 : s
 
 static void scope(const char *id, int populated) {
     char p[1400];
-    snprintf(p, sizeof p, "%s/app-lordos-fp-%s.scope", cg, id);
+    snprintf(p, sizeof p, "%s/app-murrayos-fp-%s.scope", cg, id);
     mkdir(p, 0755);
-    snprintf(p, sizeof p, "%s/app-lordos-fp-%s.scope/cgroup.events", cg, id);
+    snprintf(p, sizeof p, "%s/app-murrayos-fp-%s.scope/cgroup.events", cg, id);
     put(p, populated ? "populated 1\nfrozen 0\n" : "populated 0\nfrozen 0\n");
 }
 
@@ -178,10 +178,10 @@ int main(void) {
     fsops_init(home, "tester");
     char p[1600], q[2100], copy[2048], copy2[2048];
     const char *dirs[] = { "/.ssh", "/.var", "/.var/app", "/.var/app/org.example.App", "/.var/app/org.example.Other", "/.local",
-                           "/.local/share", "/.local/share/lordos", "/Projects", "/cg", NULL };
+                           "/.local/share", "/.local/share/murrayos", "/Projects", "/cg", NULL };
     for (int i = 0; dirs[i]; i++) { snprintf(p, sizeof p, "%s%s", home, dirs[i]); mkdir(p, 0700); }
     snprintf(cg, sizeof cg, "%s/cg", home);
-    snprintf(rec, sizeof rec, "%s/.local/share/lordos/lent", home);
+    snprintf(rec, sizeof rec, "%s/.local/share/murrayos/lent", home);
     snprintf(p, sizeof p, "%s/.ssh/id", home); put(p, "key");
     snprintf(p, sizeof p, "%s/.notes", home); put(p, "hidden");
     snprintf(p, sizeof p, "%s/Projects/report.odt", home); put(p, "v1");
@@ -207,7 +207,7 @@ int main(void) {
     /* 2 */
     int h = lend("/Projects/report.odt", copy, sizeof copy);
     CHECK(h >= 0, "2: an ordinary file is lent");
-    snprintf(p, sizeof p, "%s/.var/app/%s/lordos-lent/", home, ID);
+    snprintf(p, sizeof p, "%s/.var/app/%s/murrayos-lent/", home, ID);
     CHECK(!strncmp(copy, p, strlen(p)) && strlen(copy) == strlen(p) + 33 + strlen("report.odt"), "2: in the app's own lent folder");
     CHECK(is(copy, "v1"), "2: the same text");
     snprintf(q, sizeof q, "%s", copy);
@@ -344,7 +344,7 @@ int main(void) {
     CHECK(hc >= 0 && hd >= 0 && he >= 0 && is(q, "d2") && is(p, "c1"), "8: before the crash");
     char bad[1600];
     snprintf(bad, sizeof bad, "%s/0123456789abcdef0123456789abcdef", rec);
-    put(bad, "lordos-lent 1\nid=org.example.App\napp=X\nsrc=/etc/passwd\norig=/etc/passwd\nname=passwd\n");
+    put(bad, "murrayos-lent 1\nid=org.example.App\napp=X\nsrc=/etc/passwd\norig=/etc/passwd\nname=passwd\n");
     fplent_reset();
     events = 0;
     CHECK(fplent_init(home, rec, cg) == 0 && fplent_idle(30000) == 0, "8: the next start");
@@ -434,7 +434,7 @@ int main(void) {
         for (int i = 0; i < (1 << 20); i++) mb[i] = (char)(i * 7);
         for (int i = 0; fd >= 0 && i < 8; i++) if (write(fd, mb, 1 << 20) < 0) {}
         if (fd >= 0) close(fd);
-        int xa = !setxattr(p, "user.lordos.test", "tag", 3, 0);
+        int xa = !setxattr(p, "user.murrayos.test", "tag", 3, 0);
         fplent_test_delay_ms = 100;             /* 8 MB: at least 0.8 s in the worker */
         ready_h = -9;
         double t0 = now_ms();
@@ -486,7 +486,7 @@ int main(void) {
         if (fd >= 0) { if (read(fd, got, 3) < 0) {} close(fd); }
         CHECK(inode(p) != old && got[1] == (char)13 && got[2] == (char)26, "10: then put back");
         char v[16] = "";
-        if (xa) CHECK(getxattr(p, "user.lordos.test", v, sizeof v) == 3 && !memcmp(v, "tag", 3), "10: the original's user.* attribute kept");
+        if (xa) CHECK(getxattr(p, "user.murrayos.test", v, sizeof v) == 3 && !memcmp(v, "tag", 3), "10: the original's user.* attribute kept");
         else printf("skipped: user.* attributes on this filesystem\n");
         fplent_test_delay_ms = 0;
         scope(ID, 0);

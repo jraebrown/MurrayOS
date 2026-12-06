@@ -2,7 +2,7 @@
 // grouped by tag, and ONE CLICK OPENS the profile (no Enter, no double click) in a new tab, a new window or a split of
 // the last terminal window used. The arrows move the selection and Enter opens it. "Close this window after opening a
 // profile" and where it opens are remembered (terminal.json: profilesWindow).
-import { View, Text, DisclosureGlyph, SearchField, Segmented, ScrollView, Button, Hairline, useTheme, useAppWindow, useKeyboard, wm, spacing, typeScale, t as T } from '@lordos/sdk';
+import { View, Text, DisclosureGlyph, SearchField, Segmented, ScrollView, Button, Hairline, useTheme, useAppWindow, useKeyboard, wm, spacing, typeScale, t as T } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { terminalSettings, saveTerminalSettings, profileGroups, profileName } from './profiles.js';
 import { addTab, split, openWindowWithProfile, lastTermWin } from './state.js';

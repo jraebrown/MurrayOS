@@ -173,7 +173,7 @@ void hw_act_suspend(const AdminReq *r, const char *arg, size_t len) {
 /* ---- power button and lid (logind) ---- */
 
 /* The same short list for the power button and the lid (lid = 1): what logind can do without a
- * session lock of its own (LordOS locks from the theme). */
+ * session lock of its own (MurrayOS locks from the theme). */
 int hw_button_action_valid(const char *a, int lid) {
     static const char *const ok[] = { "poweroff", "suspend", "hibernate", "ignore", NULL };
     (void)lid;
@@ -200,7 +200,7 @@ void hw_act_buttons(const AdminReq *r, const char *arg, size_t len) {
         return;
     }
     mkdir("/etc/systemd/logind.conf.d", 0755);
-    const char *tmp = "/etc/systemd/logind.conf.d/.lordos.conf.tmp", *dst = "/etc/systemd/logind.conf.d/lordos.conf";
+    const char *tmp = "/etc/systemd/logind.conf.d/.murrayos.conf.tmp", *dst = "/etc/systemd/logind.conf.d/murrayos.conf";
     int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0644);
     int ok = fd >= 0 && write(fd, text, strlen(text)) == (ssize_t)strlen(text);
     if (fd >= 0) { ok = fsync(fd) == 0 && ok; close(fd); }
@@ -263,13 +263,13 @@ void hw_act_bt_unblock(const AdminReq *r, const char *arg, size_t len) {
 
 /* ---- Raspberry Pi 5 case accessories (docs/FANS.md, "Argon ONE V5 case") ---- */
 
-/* The cases LordOS knows. The text is fixed here; the file is included from config.txt
- * ("include lordos-case.txt", tools/rpi). Never user text. */
+/* The cases MurrayOS knows. The text is fixed here; the file is included from config.txt
+ * ("include murrayos-case.txt", tools/rpi). Never user text. */
 const char *hw_rpi_case_text(const char *id) {
     if (!strcmp(id, "none"))
-        return "# lordos-case.txt: written by LordOS (Settings, Cooling). No case accessories.\n";
+        return "# murrayos-case.txt: written by MurrayOS (Settings, Cooling). No case accessories.\n";
     if (!strcmp(id, "argon-one-v5"))
-        return "# lordos-case.txt: written by LordOS (Settings, Cooling). Do not edit by hand.\n"
+        return "# murrayos-case.txt: written by MurrayOS (Settings, Cooling). Do not edit by hand.\n"
                "# Argon ONE V5 case: its board puts the two front USB 2.0 ports and the audio chip\n"
                "# (USB) on the USB-C controller, which has to work as a host. Its fan is on the fan\n"
                "# header and is driven by lord-fand: nothing to set for it.\n"
@@ -281,8 +281,8 @@ const char *hw_rpi_case_text(const char *id) {
 
 /* The boot partition is root's alone: this copy is what Settings reads (js_fan.c). */
 static void case_note(const char *id) {
-    mkdir("/var/lib/lordos", 0755);
-    const char *tmp = "/var/lib/lordos/case.tmp", *dst = "/var/lib/lordos/case";
+    mkdir("/var/lib/murrayos", 0755);
+    const char *tmp = "/var/lib/murrayos/case.tmp", *dst = "/var/lib/murrayos/case";
     int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0644);
     if (fd < 0) return;
     size_t l = strlen(id);
@@ -304,7 +304,7 @@ void hw_act_rpi_case(const AdminReq *r, const char *arg, size_t len) {
         return;
     }
     /* written next to config.txt: temporary file, then rename (the FAT partition has no links) */
-    const char *tmp = "/boot/firmware/lordos-case.tmp", *dst = "/boot/firmware/lordos-case.txt";
+    const char *tmp = "/boot/firmware/murrayos-case.tmp", *dst = "/boot/firmware/murrayos-case.txt";
     fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0644);
     if (fd < 0) { admin_err("hw.caseFailed", "errno", lerr_errno(errno), NULL); return; }
     size_t l = strlen(text);
@@ -758,7 +758,7 @@ int hw_video_files(const char *arg, char *chromium, size_t cn, char *firefox, si
      * has no such switch without turning off all of WebM, so it stays */
     int no_av1 = !strcmp(mode, "always") || (!strcmp(mode, "auto") && !hw_av1);
     snprintf(firefox, fn,
-             "// Written by LordOS (Settings → Displays → Video in the browser). Changes here are overwritten.\n"
+             "// Written by MurrayOS (Settings → Displays → Video in the browser). Changes here are overwritten.\n"
              "// See docs/VIDEO.md.\n%s",
              no_av1 ? "pref(\"media.av1.enabled\", false);\n" : "");
     return 0;
@@ -774,7 +774,7 @@ static int write_atomic(const char *path, const char *text) {
         if (n >= 0) { cur[n] = 0; if (!strcmp(cur, text)) return 0; }
     }
     char tmp[PATH_MAX];
-    snprintf(tmp, sizeof tmp, "%s.lordos-tmp", path);
+    snprintf(tmp, sizeof tmp, "%s.murrayos-tmp", path);
     fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0644);
     if (fd < 0) return -1;
     int ok = write(fd, text, strlen(text)) == (ssize_t)strlen(text);
@@ -792,13 +792,13 @@ void hw_act_video(const AdminReq *r, const char *arg, size_t len) {
         admin_err("admin.invalidArgument", NULL);
         return;
     }
-    const char *cp = "/etc/chromium/policies/managed/lordos-video.json";
+    const char *cp = "/etc/chromium/policies/managed/murrayos-video.json";
     mkdir("/etc/chromium", 0755);
     mkdir("/etc/chromium/policies", 0755);
     mkdir("/etc/chromium/policies/managed", 0755);
     if (write_atomic(cp, chromium)) { admin_err("sys.writeFailed", "path", cp, NULL); return; }
     struct stat st;
-    const char *fp = "/etc/firefox-esr/lordos-video.js";
+    const char *fp = "/etc/firefox-esr/murrayos-video.js";
     if (stat("/etc/firefox-esr", &st) == 0 && S_ISDIR(st.st_mode) && write_atomic(fp, firefox)) {
         admin_err("sys.writeFailed", "path", fp, NULL);
         return;
@@ -812,8 +812,8 @@ void hw_act_browser_restore(const AdminReq *r, const char *arg, size_t len) {
     (void)r;
     char a[8];
     if (arg_copy(arg, len, a, sizeof a) || (strcmp(a, "on") && strcmp(a, "off"))) { admin_err("admin.invalidArgument", NULL); return; }
-    const char *cp = "/etc/chromium/policies/recommended/lordos-session.json";
-    const char *fp = "/etc/firefox-esr/lordos-session.js";
+    const char *cp = "/etc/chromium/policies/recommended/murrayos-session.json";
+    const char *fp = "/etc/firefox-esr/murrayos-session.js";
     if (!strcmp(a, "off")) {
         if ((unlink(cp) && errno != ENOENT) || (unlink(fp) && errno != ENOENT)) { admin_err("sys.writeFailed", "path", cp, NULL); return; }
         admin_say("OK", "%s", a);   /* i18n-ok */
@@ -824,7 +824,7 @@ void hw_act_browser_restore(const AdminReq *r, const char *arg, size_t len) {
     mkdir("/etc/chromium/policies/recommended", 0755);
     if (write_atomic(cp, "{\n  \"RestoreOnStartup\": 1\n}\n")) { admin_err("sys.writeFailed", "path", cp, NULL); return; }
     struct stat st;
-    if (stat("/etc/firefox-esr", &st) == 0 && S_ISDIR(st.st_mode) && write_atomic(fp, "// LordOS: Settings -> Session\npref(\"browser.startup.page\", 3);\n")) {
+    if (stat("/etc/firefox-esr", &st) == 0 && S_ISDIR(st.st_mode) && write_atomic(fp, "// MurrayOS: Settings -> Session\npref(\"browser.startup.page\", 3);\n")) {
         admin_err("sys.writeFailed", "path", fp, NULL);
         return;
     }
@@ -832,19 +832,19 @@ void hw_act_browser_restore(const AdminReq *r, const char *arg, size_t len) {
 }
 
 /* boot-text on|off: the next boots start in text mode (docs/SESSIONS.md, "Text mode"): on writes the fixed file
- * /etc/lordos/text-mode, off removes it. lord-sessiond then leaves the monitor alone and lordos-text-login.service puts
- * a login prompt on tty1, where startlordos starts the desktop. Nothing else is touched (the boot menu's
- * "LordOS (text mode)" entry is the package's, /etc/grub.d/11_lordos_text). */
+ * /etc/murrayos/text-mode, off removes it. lord-sessiond then leaves the monitor alone and murrayos-text-login.service puts
+ * a login prompt on tty1, where startmurrayos starts the desktop. Nothing else is touched (the boot menu's
+ * "MurrayOS (text mode)" entry is the package's, /etc/grub.d/11_murrayos_text). */
 void hw_act_boot_text(const AdminReq *r, const char *arg, size_t len) {
     (void)r;
     char a[8];
     if (arg_copy(arg, len, a, sizeof a) || (strcmp(a, "on") && strcmp(a, "off"))) { admin_err("admin.invalidArgument", NULL); return; }
-    const char *p = "/etc/lordos/text-mode";
+    const char *p = "/etc/murrayos/text-mode";
     if (!strcmp(a, "off")) {
         if (unlink(p) && errno != ENOENT) { admin_err("sys.writeFailed", "path", p, NULL); return; }
     } else {
-        mkdir("/etc/lordos", 0755);
-        if (write_atomic(p, "# LordOS: Settings -> Users & Login -> Start in text mode. Remove this file for the login screen.\n")) {
+        mkdir("/etc/murrayos", 0755);
+        if (write_atomic(p, "# MurrayOS: Settings -> Users & Login -> Start in text mode. Remove this file for the login screen.\n")) {
             admin_err("sys.writeFailed", "path", p, NULL);
             return;
         }
@@ -864,7 +864,7 @@ void hw_act_boot_test(const AdminReq *r, const char *arg, size_t len) {
     if (n < BT_MIN || n > BT_MAX) { admin_err("admin.invalidArgument", NULL); return; }
     struct stat st;
     if (!stat("/run/live", &st)) { admin_err("bench.bootTestLive", NULL); return; }   /* nothing survives a restart there */
-    mkdir("/var/lib/lordos", 0755);
+    mkdir("/var/lib/murrayos", 0755);
     BootTest b = { n, n, (long long)time(NULL) };
     if (bt_write(BT_PATH, &b)) { admin_err("bench.bootTestFailed", "errno", lerr_errno(errno), NULL); return; }
     admin_ok("bench.bootTestSet", "n", v, NULL);

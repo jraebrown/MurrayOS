@@ -12,10 +12,10 @@ build/webcalls-check (tests/webcalls_check.c: a WebKit view set up as lord-web s
              the functions read as native code; getUserMedia's failure (a device that can't exist: no real microphone
              is opened) in the call log by its name
   isolation  SharedArrayBuffer: never on a page that isn't cross-origin isolated; with --webrtc (an engine built with
-             LordOS's patch) present on one served with COOP same-origin and COEP require-corp, in the same run
+             MurrayOS's patch) present on one served with COOP same-origin and COEP require-corp, in the same run
   DIP        a page served with exactly a messaging web app's headers (COEP require-corp, COOP same-origin-allow-popups,
              Document-Isolation-Policy isolate-and-require-corp, Origin-Agent-Cluster ?1): with --dip (an engine with
-             lordos-document-isolation-policy.patch, +4.1) cross-origin isolated, SharedArrayBuffer in the page and in a
+             murrayos-document-isolation-policy.patch, +4.1) cross-origin isolated, SharedArrayBuffer in the page and in a
              dedicated worker, a SharedArrayBuffer shared with that worker, "DIP isolate-and-require-corp" in the call
              log's page line; on any engine: a cross-origin script without CORP still blocked there (one with CORP
              loads), and COOP same-origin-allow-popups with COEP, or DIP without COEP, still not isolated
@@ -34,22 +34,22 @@ build/webcalls-check (tests/webcalls_check.c: a WebKit view set up as lord-web s
              app's call window plays it; each must show frames (requestVideoFrameCallback). WPE WebKit 2.54 suspended
              such a muted MediaStream <video> before it was laid out and never resumed it (no frame at all: the call
              window's own tile and the other side's video stayed empty, 2026-11-28); lord-web turns that suspension off
-             (webcalls_engine_env), LordOS's build +4.3 fixes it in the engine. --bare-engine: without lord-web's switch
+             (webcalls_engine_env), MurrayOS's build +4.3 fixes it in the engine. --bare-engine: without lord-web's switch
              (WEBCALLS_BARE_ENGINE=1), so only the engine's own fix passes. The received audio-and-video stream
              stops after 1 to 5 frames when the tracks were sending a few seconds before the call was negotiated,
              on +4.2 and +4.3 alike: still open, so it is printed as "open", not failed
 
-  swnotify   (--swnotify: an engine with lordos-sw-notifications.patch, +4.2; needs dbus-run-session) a page's service
+  swnotify   (--swnotify: an engine with murrayos-sw-notifications.patch, +4.2; needs dbus-run-session) a page's service
              worker calls registration.showNotification, under a session bus of its own with webcalls-check's own
              notification server on it. With the page open: two notifications with one tag reach the view's
              show-notification with their title, body and tag, the first closed when the second replaces it, none on
              D-Bus; webcalls-check clicks the second (webkit_notification_clicked, as lord-web does) and the worker's
-             notificationclick gets it, its clients.focus() resolves and the view's lordos-focus-from-service-worker
+             notificationclick gets it, its clients.focus() resolves and the view's murrayos-focus-from-service-worker
              fires. With no view of the worker's origin (the page gone to another origin first): the notification goes
              to D-Bus as before (Notify, the app name set), and the server's click (ActionInvoked) reaches the worker's
              notificationclick
 
-Without --webrtc (an engine without WebRTC, Debian's or LordOS's build before +3) the WebRTC checks are reported as
+Without --webrtc (an engine without WebRTC, Debian's or MurrayOS's build before +3) the WebRTC checks are reported as
 "not built" and the rest must pass. Prints one line per check and exits 1 on the first failure."""
 import http.server
 import json
@@ -62,7 +62,7 @@ import threading
 
 CHECK = sys.argv[1] if len(sys.argv) > 1 else "build/webcalls-check"
 WEBRTC = "--webrtc" in sys.argv
-# Known on LordOS's +3 build (docs/WEBAPPS.md "Calls", "The network"): WebKit's web process has no network of its own
+# Known on MurrayOS's +3 build (docs/WEBAPPS.md "Calls", "The network"): WebKit's web process has no network of its own
 # (its sandbox's --unshare-net) and, without librice, ICE runs there, so libnice finds only the loopback interface,
 # which it ignores, and gathers no candidate. With this flag a loopback that gathered no candidate at all is reported
 # as that known block, not a failure; anything else (a candidate gathered and still no connection, no frames, a
@@ -103,7 +103,7 @@ UA_PAGE = b"""<!doctype html><title>ua</title><script>
            turnQuery: (() => { if (!window.RTCPeerConnection) return null; const t = q => { try { new RTCPeerConnection({ iceServers: [{ urls: 'turn:127.0.0.1:3478' + q, username: 'u', credential: 'p' }] }).close(); return 'ok'; } catch (e) { return e.name; } };
              return [t('?transport=tcp'), t('?transport=udp'), t('?foo=bar')].join(' '); })() } };
   // a device that can't exist: the request fails by its name and no real microphone is opened
-  try { await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: 'lordos-no-such-device' } } }); } catch (e) { o.gum = e.name; }
+  try { await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: 'murrayos-no-such-device' } } }); } catch (e) { o.gum = e.name; }
   await fetch('/report/ua', { method: 'POST', body: JSON.stringify(o) });
   document.title = 'done';
 })();
@@ -303,8 +303,8 @@ SW_VIEW_PAGE = b"""<!doctype html><title>sw</title><script>
   try {
     const reg = await navigator.serviceWorker.register('/sw.js');
     await navigator.serviceWorker.ready;
-    reg.active.postMessage({ name: 'view', show: [{ title: 'LordOS first', body: 'uno', tag: 't1' },
-                                                  { title: 'LordOS second', body: 'dos \\u00f1', tag: 't1' }] });
+    reg.active.postMessage({ name: 'view', show: [{ title: 'MurrayOS first', body: 'uno', tag: 't1' },
+                                                  { title: 'MurrayOS second', body: 'dos \\u00f1', tag: 't1' }] });
     for (let i = 0; i < 150 && (await (await fetch('/status/swclick-t1')).text()) !== 'yes'; i++) await new Promise(f => setTimeout(f, 200));
   } catch (e) { o.error = e.name + ': ' + e.message; }
   await fetch('/report/swview', { method: 'POST', body: JSON.stringify(o) });
@@ -317,7 +317,7 @@ SW_AWAY_PAGE = b"""<!doctype html><title>sw away</title><script>
 (async () => {
   const reg = await navigator.serviceWorker.register('/sw.js');
   await navigator.serviceWorker.ready;
-  reg.active.postMessage({ name: 'away', delay: 3000, show: [{ title: 'LordOS away', body: 'no view', tag: 't2' }] });
+  reg.active.postMessage({ name: 'away', delay: 3000, show: [{ title: 'MurrayOS away', body: 'no view', tag: 't2' }] });
   location.href = XORIGIN + '/away';
 })();
 </script>"""
@@ -489,7 +489,7 @@ engine = next((l for l in out if l.startswith("engine: ")), "engine: ?")
 print(engine)
 r = reports.get("/report/ua") or fail("no report from the identity page")
 ua = r["ua"]
-if "Chrome/" not in ua or "LordOS" in ua:
+if "Chrome/" not in ua or "MurrayOS" in ua:
     fail("the user agent isn't Chrome's: " + ua)
 MAJOR = int(ua.split("Chrome/")[1].split(".")[0])
 full = r["he"]["uaFullVersion"] if r.get("he") else None
@@ -549,7 +549,7 @@ ok("call log: " + " | ".join(c[len("webcall: "):] for c in calls))
 api = r["api"]
 if api["RTCPeerConnection"] == "function":
     if api.get("turnQuery") != "ok ok SyntaxError":
-        fail("TURN URLs with ?transport=: %r, want 'ok ok SyntaxError' (lordos-turn-transport-query.patch)" % api.get("turnQuery"))
+        fail("TURN URLs with ?transport=: %r, want 'ok ok SyntaxError' (murrayos-turn-transport-query.patch)" % api.get("turnQuery"))
     ok("TURN URLs with ?transport=tcp and ?transport=udp accepted, another query refused")
 print("     APIs:", json.dumps(api, sort_keys=True))
 
@@ -584,7 +584,7 @@ if not pl or not pl[0].endswith(", DIP isolate-and-require-corp"):
 wk = d.get("worker") or {}
 if DIP:
     if not d["coi"] or d["sab"] != "function":
-        fail("the DIP page isn't cross-origin isolated (lordos-document-isolation-policy.patch): %r" % d)
+        fail("the DIP page isn't cross-origin isolated (murrayos-document-isolation-policy.patch): %r" % d)
     if wk.get("sab") != "function" or not wk.get("wrote") or d.get("sharedValue") != 42:
         fail("the DIP page's dedicated worker: %r, shared value %r (want SharedArrayBuffer there and 42 written)" % (wk, d.get("sharedValue")))
     ok("DIP page (COOP same-origin-allow-popups, COEP require-corp, DIP isolate-and-require-corp): crossOriginIsolated, "
@@ -613,32 +613,32 @@ if SWNOTIFY:
     if v.get("error") or not shown.get("ok"):
         fail("service-worker page: %r, worker: %r" % (v, shown))
     sn = [l for l in out if l.startswith("show-notification: ")]
-    want = ["show-notification: title=LordOS first body=uno tag=t1", "show-notification: title=LordOS second body=dos \u00f1 tag=t1"]
+    want = ["show-notification: title=MurrayOS first body=uno tag=t1", "show-notification: title=MurrayOS second body=dos \u00f1 tag=t1"]
     if sn != want:
         fail("the view's show-notification: %r, want %r (output %r)" % (sn, want, out))
     if any(l.startswith("dbus Notify") for l in out):
         fail("a service worker's notification went to D-Bus though its page's view is open: %r" % out)
     ok("service worker: two notifications with one tag reached the view's show-notification (title, body, tag), none on D-Bus")
-    if "notification closed: title=LordOS first body=uno tag=t1" not in out:
+    if "notification closed: title=MurrayOS first body=uno tag=t1" not in out:
         fail("the first notification wasn't closed when the second took its tag: %r" % out)
     ok("the second replaced the first (same tag, same origin): the first closed (getNotifications: %r)" % shown.get("open"))
     c = reports.get("/report/swclick-t1") or fail("the click (webkit_notification_clicked) didn't reach the worker's notificationclick: %r" % out)
-    if c.get("title") != "LordOS second" or c.get("body") != "dos \u00f1" or c.get("data") != {"n": "LordOS second"}:
+    if c.get("title") != "MurrayOS second" or c.get("body") != "dos \u00f1" or c.get("data") != {"n": "MurrayOS second"}:
         fail("notificationclick got %r" % c)
     ok("webkit_notification_clicked reached the worker's notificationclick (title, body, data; %d window client)" % c.get("clients", 0))
     if c.get("focus") != "resolved" or "focus-from-service-worker" not in out:
-        fail("clients.focus(): %r, lordos-focus-from-service-worker %s" % (c.get("focus"), "focus-from-service-worker" in out))
-    ok("the worker's clients.focus() resolved and the view emitted lordos-focus-from-service-worker")
+        fail("clients.focus(): %r, murrayos-focus-from-service-worker %s" % (c.get("focus"), "focus-from-service-worker" in out))
+    ok("the worker's clients.focus() resolved and the view emitted murrayos-focus-from-service-worker")
     _, out = run("/page/swaway", 60, swnotify=True)
     away = reports.get("/report/swshown-away") or fail("the worker didn't report its notification after the page left: %r" % out)
     if not away.get("ok"):
         fail("the worker's notification with no view: %r" % away)
     dn = [l for l in out if l.startswith("dbus Notify: ")]
-    if len(dn) != 1 or not dn[0].startswith("dbus Notify: app=webcalls-check title=LordOS away body=no view ") or any(l.startswith("show-notification") for l in out):
+    if len(dn) != 1 or not dn[0].startswith("dbus Notify: app=webcalls-check title=MurrayOS away body=no view ") or any(l.startswith("show-notification") for l in out):
         fail("with no view of the worker's origin, want one D-Bus Notify and no show-notification: %r" % out)
     ok("no view of the worker's origin: WebKit's D-Bus notification as before (%s)" % dn[0][len("dbus Notify: "):])
     c = reports.get("/report/swclick-t2") or fail("the D-Bus click (ActionInvoked) didn't reach the worker's notificationclick: %r" % out)
-    if c.get("title") != "LordOS away":
+    if c.get("title") != "MurrayOS away":
         fail("notificationclick after the D-Bus click got %r" % c)
     ok("the D-Bus click reached the worker's notificationclick (%d window clients)" % c.get("clients", 0))
 

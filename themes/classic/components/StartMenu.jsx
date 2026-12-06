@@ -11,7 +11,7 @@ import {
   useLauncherApps, launchApp, dockIdOf, dock, beginDockDrag, dockDragJustEnded, session, wm, useSystemInfo, useSelfAccount, searchEverything,
   mainDisplay, direction, compareNames, formatNumber, Segmented, groupApps, startView, groupRows, groupKey, keepSelection,
   focusToken, restoreFocus,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Menu } from './Menu.jsx';
 import { PowerGlyph, Chevron, FolderGlyph, PageGlyph, GearGlyph, SearchGlyph } from '../glyphs.jsx';

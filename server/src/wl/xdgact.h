@@ -7,7 +7,7 @@
 
 #define XACT_TOKEN_LEN 32               /* hex characters, without the NUL */
 #define XACT_MAX 32                     /* tokens kept at once; a new one replaces the oldest */
-#define XACT_LAUNCH_MS 60000            /* issued by LordOS when it launches something (a cold start can be slow) */
+#define XACT_LAUNCH_MS 60000            /* issued by MurrayOS when it launches something (a cold start can be slow) */
 #define XACT_CLIENT_MS 10000            /* asked for by an app (xdg_activation_token_v1.commit); the most it gets */
 #define XACT_SERIAL_MS 10000            /* an input serial counts this long after it was sent */
 #define XACT_HANDOFF_MS 10000           /* a launch the copy already running took over (xact_take_launch) */
@@ -24,7 +24,7 @@ const char *xact_issue(double now_ms, int ttl_ms, int granted, const char *app_i
 
 /* The same for a token an app asked for: client is who asked (only compared, never used), and the
  * life is at most XACT_CLIENT_MS. Its grant is revoked when the keyboard moves away from that client
- * (xact_focus_moved) or the client leaves (xact_client_gone); a token LordOS issued (xact_issue) is
+ * (xact_focus_moved) or the client leaves (xact_client_gone); a token MurrayOS issued (xact_issue) is
  * never revoked this way. A revoked token is still used up by xact_take and returns XACT_DENIED. */
 const char *xact_issue_for(double now_ms, int ttl_ms, int granted, const char *app_id, const void *client);
 
@@ -39,7 +39,7 @@ int xact_take(const char *token, double now_ms, char *app_id, size_t n);
 
 /* The copy of an app already running took the launch over (a browser's single instance: Google Chrome hands its
  * command line to the running process and exits, and that process asks for a token of its own, with no keyboard and
- * no input serial, to bring its window forward, without the launch's token). The newest token LordOS issued (never an
+ * no input serial, to bring its window forward, without the launch's token). The newest token MurrayOS issued (never an
  * app's), still granting, unused and issued at most within_ms ago, whose app id is_app(app_id, ctx) says is the asking
  * app's, is used up: 1, and the app's own token may grant, once per launch; 0 if there is none. An empty app id never
  * matches (a notification's button names no app). */

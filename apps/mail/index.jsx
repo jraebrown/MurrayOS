@@ -7,7 +7,7 @@ import {
   Toolbar, ToolbarButton, ToolbarSpacer, ToolbarDivider, SearchField, Hairline, direction, textDirection, Disclosure as SdkDisclosure,
   mailRequest, onMailEvent, mailStatus, mailConfig, mailAccounts, mailAvailable, addListener, clipboard, registerDockActions,
   trackMailStatus, isolatedPim, saveFile, useSidebar, useNarrow, SidebarToggle, SidebarOverlay, isOauthAccount, accountNames, accountColor,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { HtmlView, TextView } from './HtmlView.jsx';
 import { Compose } from './Compose.jsx';
@@ -923,7 +923,7 @@ function ThreadItem({ it, expanded, onToggle, width, onLink, cfg, onTrustSender 
   );
 }
 
-// A link: there is no web engine in LordOS, so the address is shown and can be copied. A link
+// A link: there is no web engine in MurrayOS, so the address is shown and can be copied. A link
 // whose visible text names another site is called out.
 function LinkSheet({ link, onClose }) {
   const th = useTheme();

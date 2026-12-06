@@ -16,10 +16,10 @@
 // Windows 11 (windows.js, 4.3): the person's own multi-edition ISO from Microsoft's page (found in Downloads and checked
 // against Microsoft's published SHA-256) or Microsoft's 90-day evaluation (downloaded by the helper); the machine is
 // made ready for it (secure boot, TPM 2.0, virtio-win drivers) and installs without questions or with Windows' own.
-import { View, Text, TextInput, FilePicker, Toggle, ScrollView, admin, fs, openUrl, userDirs, settings, locale, useFilesDrop, FilesDropHint, t as tr } from '@lordos/sdk';
+import { View, Text, TextInput, FilePicker, Toggle, ScrollView, admin, fs, openUrl, userDirs, settings, locale, useFilesDrop, FilesDropHint, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import CATALOG from '../../assets/machines/systems.json';
-import { systemsFor, entryOf, listingNames, newest, pickImage, pinnedImage, cardSize, versionIn, progressOf, resumedOf, unattendedOf, checkSetup, hostnameNext, userFor, lordosLang } from './catalog.js';
+import { systemsFor, entryOf, listingNames, newest, pickImage, pinnedImage, cardSize, versionIn, progressOf, resumedOf, unattendedOf, checkSetup, hostnameNext, userFor, murrayosLang } from './catalog.js';
 import { newKey } from './keyflow.js';
 import { validateDraft, createRequest, missingFor, systemOf, versionOf, archOf, isoArch, suggestName, gfxFor, no3dReason, winfspFor, gvtGpu, defaultCard, detectPlan, dropSource } from './model.js';
 import { allProfiles, profileById, builtinProfile, defaultProfileId, onHost, setPatch, shareAbs, DEFAULT_PROFILE } from './profiles.js';
@@ -69,7 +69,7 @@ export function Assistant({ host, mode, names, groupNames, onClose, onCreated, o
   const [arch, setArch] = useState(host.arch);
   // where a chosen ISO's architecture came from (isoArch): its boot files, its name, or an architecture Machines doesn't run
   const [isoA, setIsoA] = useState(null);
-  // profiles (Machines settings → Profiles): LordOS's five and the person's own; the default one first chosen
+  // profiles (Machines settings → Profiles): MurrayOS's five and the person's own; the default one first chosen
   const [own] = useState(loadProfiles);
   const [customs] = useState(loadSystems);
   const [profile, setProfile] = useState(() => defaultProfileId(defaultsOf(settings.get().machinesDefaults).profile, own));
@@ -99,7 +99,7 @@ export function Assistant({ host, mode, names, groupNames, onClose, onCreated, o
   const [alt, setAlt] = useState(null);
   const altSeq = useRef(0);
   // the computer's name filled in by itself: it follows the machine's while it is still that one (going back from
-  // Debian to LordOS, or from Windows), never one the person typed
+  // Debian to MurrayOS, or from Windows), never one the person typed
   const autoHost = useRef('');
   // Windows: { mode: 'own' | 'eval', phase: 'wait' | 'hashing' | 'ready' | 'error', iso: { path, name, lang, label }, pct, err, lang }
   const [win, setWin] = useState(null);
@@ -115,7 +115,7 @@ export function Assistant({ host, mode, names, groupNames, onClose, onCreated, o
   // card only when one is set up for machines)
   const pv = onHost(prof, host, { gpuReady, no3d: arch !== host.arch ? 'arch' : no3dReason(host, windows, arch) });
   const base = { vcpus: pv.vcpus, memoryMb: pv.memoryMb, diskGb: pv.diskGb, network: pv.network, gfx: prof.resources.graphics };
-  // Windows' minimums (4.3); a download card's own size: its "machine" whatever the profile, LordOS's least (4 processors, 4 GB, 32 GB, 3D)
+  // Windows' minimums (4.3); a download card's own size: its "machine" whatever the profile, MurrayOS's least (4 processors, 4 GB, 32 GB, 3D)
   const size = windows ? windowsSize(base, host) : source === 'download' && dl ? cardSize(CATALOG, dl.id, base, host) : base;
   const home = typeof lord !== 'undefined' && lord.fs?.home ? lord.fs.home() : '';
   const shareDir = pv.share ? shareAbs(pv.share.path, home) : '';
@@ -411,8 +411,8 @@ export function Assistant({ host, mode, names, groupNames, onClose, onCreated, o
     if (iso && unOn) {
       req.unattended = { kind: uo.kind, user: un.user, password: un.password, fullname: '', hostname: un.hostname, timezone: un.timezone,
         keymap: un.keymap, variant: '', locale: hd.locale || 'en_US.UTF-8', release: uo.release, kernel: uo.kernel, initrd: uo.initrd, append: uo.append, desktop: true };
-      // a LordOS machine starts in this LordOS's language
-      if (uo.kind === 'lordos') req.unattended.lang = lordosLang(locale.get().lang);
+      // a MurrayOS machine starts in this MurrayOS's language
+      if (uo.kind === 'murrayos') req.unattended.lang = murrayosLang(locale.get().lang);
     }
     const id = lord.vm.create(req);
     if (req.unattended) { req.unattended.password = ''; setUn((u) => ({ ...u, password: '' })); }

@@ -212,7 +212,7 @@ function run(tr, n, f, base = {}) {
   const tr = createTracker({ uid: 1000, home: '/home/ana' });
   let fired = false;
   for (let i = 0; i <= 35; i++) {
-    const ev = tr.feed([{ pid: 77, st: 1, uid: 1000, name: 'qemu-system-x86', exe: '/usr/bin/qemu-system-x86_64', cpu: 2, rss: 4 << 30, app: 'desktop:lordos-vm-aaaa-1' }], T0 + i * VM_SAMPLE_MS);
+    const ev = tr.feed([{ pid: 77, st: 1, uid: 1000, name: 'qemu-system-x86', exe: '/usr/bin/qemu-system-x86_64', cpu: 2, rss: 4 << 30, app: 'desktop:murrayos-vm-aaaa-1' }], T0 + i * VM_SAMPLE_MS);
     if (ev.some((e) => e.rule === 'cpu')) fired = true;
   }
   assert.equal(fired, false);

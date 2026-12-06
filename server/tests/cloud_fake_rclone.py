@@ -11,7 +11,7 @@
 # using it (each mount) gives it a newer cookie, in memory, as rclone's does when the provider refreshes the session;
 # config/get shows the current one and config/create logs the one it was given, so a test sees whether lord-server
 # kept the newest one across a restart of rclone.
-# Every rc call is appended to its "log" file as "method state result" lines. Test builds only (LORDOS_CLOUD_RCLONE).
+# Every rc call is appended to its "log" file as "method state result" lines. Test builds only (MURRAYOS_CLOUD_RCLONE).
 import base64, json, os, socketserver, sys, time
 from http.server import BaseHTTPRequestHandler
 

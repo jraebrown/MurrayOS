@@ -1,8 +1,8 @@
 #!/bin/sh
 # build-librice.sh — librice (rice-proto and rice-io, the ICE library WPE WebKit runs in its network process for
-# WebRTC) as a Debian 13 package built by LordOS (docs/WPEWEBKIT.md, "librice"). Debian has no librice.
+# WebRTC) as a Debian 13 package built by MurrayOS (docs/WPEWEBKIT.md, "librice"). Debian has no librice.
 #
-#   tools/pkg/build-librice.sh [lordos-revision]          ->  librice 0.4.3-1~lordos13+<revision> (default 1)
+#   tools/pkg/build-librice.sh [murrayos-revision]          ->  librice 0.4.3-1~murrayos13+<revision> (default 1)
 #
 # 1. fetch    upstream's tag tarball (github.com/ystreet/librice, v$UPV), checked against its pinned SHA-256
 #             (tools/pkg/librice.sums)
@@ -19,7 +19,7 @@
 # 4. test     in a second clean trixie chroot: the packages install, pkg-config finds rice-proto and rice-io at the
 #             version, and a C program built against both libraries runs (tools/pkg/librice-test.c)
 #
-# Output: $LORDOS_WPE_WORK/librice/<version>/<arch>/out/ (default /var/tmp/lordos-wpewebkit): the .debs, the source
+# Output: $MURRAYOS_WPE_WORK/librice/<version>/<arch>/out/ (default /var/tmp/murrayos-wpewebkit): the .debs, the source
 # package (.dsc, both orig tarballs, .debian.tar.xz: publish it next to the binaries, MIT or Apache-2.0 and the crates'
 # licenses), .changes, .buildinfo, lintian.txt, test/report.txt. Nothing is signed or published here.
 # ARCH=arm64 builds under qemu-user as tools/pkg/build-wpewebkit.sh does. JOBS, TMPFS, KEEP as there.
@@ -28,13 +28,13 @@ set -eu
 UPV=0.4.3
 CBV=0.29.2          # cbindgen, for the headers (Debian 13's cargo-c has 0.27: see librice-chroot.sh)
 REV=${1:-1}
-case "$REV" in *[!0-9]*|'') echo "build-librice.sh: the LordOS revision is a number" >&2; exit 1 ;; esac
-NEWVER="$UPV-1~lordos13+$REV"
+case "$REV" in *[!0-9]*|'') echo "build-librice.sh: the MurrayOS revision is a number" >&2; exit 1 ;; esac
+NEWVER="$UPV-1~murrayos13+$REV"
 HERE=$(cd "$(dirname "$0")" && pwd)
 SUMS=$HERE/librice.sums
 ARCH=${ARCH:-$(dpkg --print-architecture)}
 case "$ARCH" in amd64|arm64) ;; *) echo "build-librice.sh: ARCH is amd64 or arm64" >&2; exit 1 ;; esac
-WORK=${LORDOS_WPE_WORK:-/var/tmp/lordos-wpewebkit}/librice/$NEWVER/$ARCH
+WORK=${MURRAYOS_WPE_WORK:-/var/tmp/murrayos-wpewebkit}/librice/$NEWVER/$ARCH
 MIRROR=${DEBIAN_MIRROR:-http://deb.debian.org/debian}
 SECURITY=${DEBIAN_SECURITY:-http://security.debian.org/debian-security}
 SUITE=trixie
@@ -57,7 +57,7 @@ drop_dir() {
 fresh_dir() {
     drop_dir "$1"
     mkdir -p "$1"
-    [ -z "$TMPFS" ] || $SUDO mount -t tmpfs -o "size=$TMPFS,mode=0755" lordos-librice "$1"
+    [ -z "$TMPFS" ] || $SUDO mount -t tmpfs -o "size=$TMPFS,mode=0755" murrayos-librice "$1"
 }
 pinned() { awk -v f="$1" '$2 == f { print $1 }' "$SUMS"; }
 

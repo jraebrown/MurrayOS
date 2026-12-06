@@ -1,6 +1,6 @@
 /* tlsproxy.c — lord-tls: TLS for the package engine's downloads (0.8.5; docs/PACKAGES.md, "HTTPS").
  *
- * The package engine's download child (nobody, in lordos-net-store.scope; src/pkg/http.c) connects the
+ * The package engine's download child (nobody, in murrayos-net-store.scope; src/pkg/http.c) connects the
  * TCP socket itself and starts this program with a fixed path, no arguments and an empty environment:
  *   fd 3  the connected TCP socket to the server
  *   fd 4  a socketpair to the download child: first a line "<host>\n", then plain HTTP both ways
@@ -94,7 +94,7 @@ int main(void) {
     if (!have_ca || !s) { write_all(PLAIN, "0", 1); return 3; }
 
     SandboxHelperCfg cfg = {
-        .name = NULL,                     /* stays in the caller's scope (lordos-net-store.scope) */
+        .name = NULL,                     /* stays in the caller's scope (murrayos-net-store.scope) */
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

@@ -1,7 +1,7 @@
 /* colorconv.h — the colour conversion behind color-management-v1 and color-representation-v1 (wlcolor.c; see
  * docs/WAYLAND.md, "Colour management"). No Wayland here: plain pixel arithmetic, tested by tests/colorconv_test.c.
  *
- * Every LordOS output is driven as an SDR sRGB display: sRGB (BT.709) primaries and D65 white, encoded for a
+ * Every MurrayOS output is driven as an SDR sRGB display: sRGB (BT.709) primaries and D65 white, encoded for a
  * gamma 2.2 display, no HDR. A surface that describes its content otherwise is converted into that encoding when its
  * buffer is taken (wl.c's take_buffer), on the CPU, into the surface's own copy of the pixels. Both compositing
  * paths (the CPU's and the GPU's) then draw those same converted pixels, so there is one conversion and one result.
@@ -50,7 +50,7 @@ double cc_decode(const CcDesc *d, double e);
 double cc_encode_out(double l);
 
 typedef struct CcConv CcConv;
-/* 1 if pixels in this description and alpha mode must be converted to be shown right on an LordOS output */
+/* 1 if pixels in this description and alpha mode must be converted to be shown right on an MurrayOS output */
 int  cc_needed(const CcDesc *d, int alpha);
 /* A converter, or NULL: nothing to convert (cc_needed is 0), out of memory or primaries cc_matrix refuses. */
 CcConv *cc_conv_new(const CcDesc *d, int alpha);

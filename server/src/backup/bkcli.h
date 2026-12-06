@@ -1,8 +1,8 @@
-/* bkcli.h — the `lordos-backup` command's session channel (cli/lordosbackup.c, backup/bkclisrv.c; docs/SYSTEM.md
- * "Backups from the terminal"; approved by the maintainer 2026-11-29; AGENTS.md "The lordos-backup command's session
+/* bkcli.h — the `murrayos-backup` command's session channel (cli/murrayosbackup.c, backup/bkclisrv.c; docs/SYSTEM.md
+ * "Backups from the terminal"; approved by the maintainer 2026-11-29; AGENTS.md "The murrayos-backup command's session
  * channel"). Pure: lord-server, the command and tests/bkcli_test.c use it; no I/O here.
  *
- * The channel: $XDG_RUNTIME_DIR/lordos-backup.sock, an AF_UNIX stream socket of the person's own lord-server, 0600.
+ * The channel: $XDG_RUNTIME_DIR/murrayos-backup.sock, an AF_UNIX stream socket of the person's own lord-server, 0600.
  * lord-server keeps a peer only when SO_PEERCRED says it runs as its own uid and the peer is not in a sandbox (a
  * Flatpak app, another root or another mount, pid or user namespace: wl/dndgate.h). One request per connection, one
  * line, then one answer, then lord-server closes it. The backups themselves are only ever done by lord-server's
@@ -37,7 +37,7 @@
 
 #include <stddef.h>
 
-#define BKCLI_SOCK        "lordos-backup.sock"
+#define BKCLI_SOCK        "murrayos-backup.sock"
 #define BKCLI_RELS        64                    /* items in one restore (backup.h BACKUP_RESTORE_MAX) */
 #define BKCLI_REL_MAX     2048                  /* bytes of a relative path, its NUL included (engine.c PATH_MAX / 2) */
 #define BKCLI_PATH_MAX    4096                  /* an absolute path, its NUL included */
@@ -60,8 +60,8 @@ enum {
     BKCLI_FAILED = 1,       /* refused or failed (the payload says why) */
     BKCLI_USAGE = 2,        /* wrong command line, or a request that doesn't parse */
     BKCLI_INTERRUPTED = 3,  /* the backup or restore was stopped before the end */
-    BKCLI_LOCKED = 4,       /* the destination is encrypted and locked: `lordos-backup unlock` */
-    BKCLI_NO_SESSION = 5,   /* it needs the person's LordOS session, and there's none */
+    BKCLI_LOCKED = 4,       /* the destination is encrypted and locked: `murrayos-backup unlock` */
+    BKCLI_NO_SESSION = 5,   /* it needs the person's MurrayOS session, and there's none */
 };
 
 typedef struct {
@@ -99,7 +99,7 @@ int bkcli_rel_valid(const char *rel);         /* engine.c bk_rel_valid, and shor
 int bkcli_abs_valid(const char *p);           /* "/…" without control characters, shorter than BKCLI_PATH_MAX */
 int bkcli_suffix_valid(const char *s);
 
-/* A host or user name as it is in the snapshots' folder, <dest>/LordOS-Backups/<host>-<user> (backup.c
+/* A host or user name as it is in the snapshots' folder, <dest>/MurrayOS-Backups/<host>-<user> (backup.c
  * backup_start): host keeps ASCII letters, digits and '-', user lowercase letters, digits, '_' and '-'; any other
  * byte is '_'. out (n bytes) is cut to fit. */
 void bkcli_host_part(const char *host, char *out, size_t n);

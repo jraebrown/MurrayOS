@@ -1,5 +1,5 @@
 /* seat2_client.c — one client that binds wl_seat twice, as Firefox does (GTK 3 binds it for itself and Firefox's own
- * WaylandDisplay binds it again: docs/WAYLAND.md, "Two wl_seat bindings"). Run inside a LordOS session; it needs a
+ * WaylandDisplay binds it again: docs/WAYLAND.md, "Two wl_seat bindings"). Run inside a MurrayOS session; it needs a
  * person or the VM's end-to-end driver (tools/vm/e2e/ui.py) to click and type in its window.
  *
  * Seat A is bound at version 5 and seat B at the newest the compositor has (up to 9), each with its own wl_pointer and

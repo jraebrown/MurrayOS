@@ -13,13 +13,13 @@
 // (0.8.9.6.3, "Linux apps: one menu bar") The window menu (sdk/windowmenu.js systemMenuItems, with Workspaces' own
 // rows: tile or float, Move to another activity ›, Move to group ›, Snap layouts, Pin to this activity) opens from the
 // app's icon in the title bar, a right click on it, Alt+Space and a Linux app's own bar (w.windowMenu). A Linux app's
-// window gets no strip of LordOS's menus: its icon shows a small ▾ and a ⋯ button beside the window buttons opens the
-// same menu, for whoever doesn't know the icon can be pressed ("Show LordOS's menu row in this app" brings the strip back).
+// window gets no strip of MurrayOS's menus: its icon shows a small ▾ and a ⋯ button beside the window buttons opens the
+// same menu, for whoever doesn't know the icon can be pressed ("Show MurrayOS's menu row in this app" brings the strip back).
 import {
   View, Text, addListener, wm, AppHost, windowTitle, windowAccent, WindowShell, windowIcon, useMenusWithSpeech, getApp, appGroup, windowMenuItems, alwaysOnTopItem,
   solidOver, useWindowButtons, addMenuBarKeys, barIndex, webHelpItems, desktopList, desktopName, activeDesktop, useStore, SeamCover, t as tr,
   buttonSizeScale, windowMenuTiling, settings, systemMenuItems, openWindowMenu, useLinuxMenuRow, ownMenusWindow, linuxMenuKey, direction,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { memo, useEffect, useRef, useState } from 'react';
 import { MinimizeGlyph, MaximizeGlyph, RestoreGlyph, CloseGlyph, LockGlyph, ActivityIcon } from '../glyphs.jsx';
 import { flyout, FLYOUT_DELAY } from './SnapTargets.jsx';
@@ -100,7 +100,7 @@ function FrameButton({ t, focused, onClick, danger, children, label, onHover, si
   );
 }
 
-// ⋯ beside the window buttons: the window menu (a Linux app's window without LordOS's strip)
+// ⋯ beside the window buttons: the window menu (a Linux app's window without MurrayOS's strip)
 function MoreButton({ t, focused, onClick, anchor, size = 'normal' }) {
   const [hover, setHover] = useState(false);
   const k = buttonSizeScale(size), b = Math.round(BTN * k);
@@ -129,7 +129,7 @@ function groupItems(win) {
     .filter((g) => g.id !== cur).map((g) => ({ label: g.name, onClick: () => moveWindowToGroup(win.id, g.id) }));
 }
 
-// The app's icon at the start of the title (the window menu under it); a Linux app's window without LordOS's strip
+// The app's icon at the start of the title (the window menu under it); a Linux app's window without MurrayOS's strip
 // shows a small ▾ beside it
 function TitleIcon({ t, Icon, win, anchor, onOpen, open, mark }) {
   const [hover, setHover] = useState(false);
@@ -271,7 +271,7 @@ export const Window = memo(function Window({ win, t, focused, app, tight, leavin
     )
     : (
       <View style={{ flexDirection: 'row', gap: px(4) }}>
-        {/* ⋯: the window menu, for a Linux app's window without LordOS's strip (next to the buttons, on their outer side's
+        {/* ⋯: the window menu, for a Linux app's window without MurrayOS's strip (next to the buttons, on their outer side's
             other end) */}
         {linuxNoRow && !atStart ? <MoreButton t={t} focused={focused} size={size} anchor={moreRef} onClick={() => menuUnder(moreRef, true)} /> : null}
         {order.map(button)}

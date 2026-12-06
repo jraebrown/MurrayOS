@@ -2,7 +2,7 @@
  * computer, only with the person's permission (docs/WAYLAND.md, "Idle notifications"; approved by the maintainer
  * 2026-11-22). Pure, header only: tests/idlenotify_test.c checks it; wl.c speaks the protocol.
  *
- * Whose decision it is: an isolated LordOS app's id, or the identity lord-server checked for any other client
+ * Whose decision it is: an isolated MurrayOS app's id, or the identity lord-server checked for any other client
  * (wl/kbinhibit.h kbi_identity: "program:<path>" or "flatpak:<id>"); the answer is the "idle" permission in
  * permisos.json (sec/perms.c), asked once per app with the system-drawn prompt and changed in Settings → Privacy. Never
  * for Xwayland (it speaks for every X11 app), on the login screen, or for a client with no identity. A denied or

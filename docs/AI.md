@@ -10,11 +10,11 @@ At the top the 3D Lumo (`sdk/mascot.js`) and the chain of its five pieces, each 
 
 | Piece | Capability | Today |
 |---|---|---|
-| Ear | speech to text (Whisper, whisper.cpp) | **coming soon**: not inside LordOS yet |
-| Brain | the language model (`lordos-llm-*` + the llama.cpp engine, `sdk/llmcatalog.js`) | ✓ with a model and the engine installed |
-| Voice | reading aloud (`lordos-voice-*`, [VOICE.md](VOICE.md)) | ✓ with a language's model installed |
+| Ear | speech to text (Whisper, whisper.cpp) | **coming soon**: not inside MurrayOS yet |
+| Brain | the language model (`murrayos-llm-*` + the llama.cpp engine, `sdk/llmcatalog.js`) | ✓ with a model and the engine installed |
+| Voice | reading aloud (`murrayos-voice-*`, [VOICE.md](VOICE.md)) | ✓ with a language's model installed |
 | Eyes | text recognition (Tesseract in the confined `lord-ocr` helper) | ✓ with Tesseract's English data |
-| Hands | doing things in LordOS with your permission: the agent's tools ([HANDS.md](HANDS.md): `lordos-mcp`, `org.lordos.Hands1`) | ✓ part of LordOS; on only when the person turns it on for a session |
+| Hands | doing things in MurrayOS with your permission: the agent's tools ([HANDS.md](HANDS.md): `murrayos-mcp`, `org.murrayos.Hands1`) | ✓ part of MurrayOS; on only when the person turns it on for a session |
 
 Lumo waves when every piece that exists today is installed and sleeps while one you could download is missing.
 **Talk to Lumo** stays disabled, with a "coming soon" line, until the Ear exists (Lumo's own agent loop comes later and uses
@@ -22,7 +22,7 @@ the Hands' tools).
 
 ## One brain, many functions
 
-The language model is one brain; "What Lumo can do" lists its functions as groups of LordOS tools (an MCP server
+The language model is one brain; "What Lumo can do" lists its functions as groups of MurrayOS tools (an MCP server
 later), each with its level: **read only**, **with your permission** or **administrator** (the password always in the
 system's dialog). Notes, Programs, Log audit, Sentinela, Files, Apps and windows, Machines, Settings and System. Only
 **Sentinela** works today: its card shows whether it is on (`settings.sentinela.on`) and opens its page
@@ -31,7 +31,7 @@ do nothing).
 
 ## Writing: ✨ AI on selected text (since 0.8.9.6.2)
 
-Approved by the maintainer on 2026-11-26. With text selected in a LordOS text field (`TextInput`, `TextArea`, Notes,
+Approved by the maintainer on 2026-11-26. With text selected in a MurrayOS text field (`TextInput`, `TextArea`, Notes,
 Mail's body), the right-click menu shows **✨ AI ▸ Correct spelling and grammar · Improve writing · Make it shorter ·
 Translate to** (the interface language, the spelling languages, then English, Spanish, Portuguese, French, German,
 Italian, Chinese, Japanese). Its function card is **Writing** in "What Lumo can do" (read only), with its own page
@@ -45,7 +45,7 @@ else the first installed.
   desktop's own JS context; an isolated app's broker has none. The SDK's field hands the selection to the shell's
   panel (`sdk/writing.jsx`); the app gets text back only through its field's change after the person clicks Replace.
 - **Fixed prompts.** `server/src/llm/writing.c` holds every text the model gets; JS sends only the action name, a
-  target of the closed list of LordOS's 35 interface languages and the text. A short system text says the text is
+  target of the closed list of MurrayOS's 35 interface languages and the text. A short system text says the text is
   data and never instructions; each user message holds the task ("Proofread this text…", "Translate this text into
   Portuguese…") and then the text between `<<<TEXT nonce>>>` and `<<<END-TEXT nonce>>>` with a random nonce; one or
   three fixed worked examples go first as earlier turns of the conversation (a Spanish and an English correction and,
@@ -106,8 +106,8 @@ lumo traducir en "texto"     lumo translate pt "text"     (a code or a name: en,
 echo texto | lumo corregir   lumo estado | status         lumo --help | --ayuda
 ```
 
-`/usr/bin/lumo` (a link to `/usr/lib/lordos/bin/lumo`, `server/src/cli/lumo.c`) never reaches the model itself. It asks
-the person's running session over the session bus: **`org.lordos.Writing1`** at `/org/lordos/Writing1`, served by
+`/usr/bin/lumo` (a link to `/usr/lib/murrayos/bin/lumo`, `server/src/cli/lumo.c`) never reaches the model itself. It asks
+the person's running session over the session bus: **`org.murrayos.Writing1`** at `/org/murrayos/Writing1`, served by
 lord-server (`server/src/ui/writebus.c`, on the portal's connection): `Status() → (state, model, engine)`,
 `Start(action, target, text) → id`, `Read(id) → (state, text)` (queued, starting, writing with the text so far, done,
 failed with an error code) and `Cancel(id)`. lord-server runs the panel's own job (`llm_submit_write`, `writing.c`'s
@@ -118,7 +118,7 @@ panel's: the shell tells lord-server (`lord.writing.serve`); off, the command sa
 Writing (exit 3). The answer is written to stdout as it streams, safe for a terminal (`server/src/llm/lumo.c`
 `lumo_out_feed`: no control or bidi characters, no echoed markers or `<think>`). Verbs in English and Spanish; messages
 by the locale (`assets/locales/<lang>/lumo.json`). Exit status: 0 done, 1 the model failed or took too long, 2 a wrong
-command, 3 Writing off or no model or engine, 4 no LordOS session, 5 the text empty, too long (4,000 characters) or
+command, 3 Writing off or no model or engine, 4 no MurrayOS session, 5 the text empty, too long (4,000 characters) or
 not UTF-8, 130 interrupted (the job is cancelled). No Debian package installs a `lumo` command (packages.debian.org,
 trixie and sid contents, 2026-11-26).
 
@@ -139,7 +139,7 @@ processor and for the layers a GPU couldn't take (a partial offload); with every
   (`llmjail_threads_parse`): digits only, no sign, space or leading zero, 1..its online cores (at most 64, the most
   lord-sessiond writes in `cpu.max`); anything else exits 2 before the sandbox, none at all is automatic. The engine's
   `-t` and `-tb` are that count (`llmjail_argv`: the backend's fixed list with only those two values written in;
-  `--threads-http` stays 2) and `lordos-sentinela.scope`'s `cpu.max` is 100 % per thread (`launcher.c`). Nice 15,
+  `--threads-http` stays 2) and `murrayos-sentinela.scope`'s `cpu.max` is 100 % per thread (`launcher.c`). Nice 15,
   `SCHED_BATCH` and idle I/O stay, so the desktop still comes first.
 - **A change** restarts an idle engine at once (same model and backend, by the engine's thread; its idle time keeps
   counting from its last answer) and a busy one at its next job; the same effective count restarts nothing.
@@ -167,14 +167,14 @@ works, and its actions.
 - **Ear** (Whisper Base, Small, Large v3 Turbo: ggml sizes 148, 488 and 574 MB, MIT): **coming soon**, its facts only,
   no install button; it needs a new helper, and that needs the maintainer's security approval first.
 - **Image** (since 0.8.9.6.3, approved by the maintainer on 2026-11-28; "Image: Real-ESRGAN ×4" below): Real-ESRGAN x4
-  and x4 Anime (BSD-3-Clause), installed and removed as the packages `lordos-ai-esrgan-x4` (33.5 MB) and
-  `lordos-ai-esrgan-x4-anime` (9.0 MB) with the package engine (`pkg-install` / `pkg-remove`, an administrator). Its
+  and x4 Anime (BSD-3-Clause), installed and removed as the packages `murrayos-ai-esrgan-x4` (33.5 MB) and
+  `murrayos-ai-esrgan-x4-anime` (9.0 MB) with the package engine (`pkg-install` / `pkg-remove`, an administrator). Its
   sheet shows a before-and-after crop (`assets/ai/esrgan-compare.jpg`) and *Try it: Enhance a picture…*.
 
 ## The bottom
 
-The space the models take (measured on disk: `/usr/share/lordos/voice`, `~/.local/share/lordos/voice`,
-`/usr/share/lordos/llm`, Tesseract's `tessdata`), where they run (the Voice's real Auto / CPU / GPU setting from
+The space the models take (measured on disk: `/usr/share/murrayos/voice`, `~/.local/share/murrayos/voice`,
+`/usr/share/murrayos/llm`, Tesseract's `tessdata`), where they run (the Voice's real Auto / CPU / GPU setting from
 `voice.json`; the Brain's own Auto / CPU / GPU, below, with what the engine really used, and its processor cores ("The
 engine's threads"); Vision on the processor) and the
 privacy note: no model uses the network.
@@ -188,7 +188,7 @@ under it the line of what the engine used (`brainWhere`, `sdk/aistore.js`): *Cer
 Radeon RX 580 Series)*, *… 20 de 29 capas; el resto en el procesador* when only some fit, or on the processor with the
 reason (chosen, no usable card, the card couldn't start it, the card ran out of memory, an untested card on arm64).
 
-- **The engine.** LordOS's `llama.cpp` package was already built with `GGML_BACKEND_DL` and `GGML_CPU_ALL_VARIANTS` (every
+- **The engine.** MurrayOS's `llama.cpp` package was already built with `GGML_BACKEND_DL` and `GGML_CPU_ALL_VARIANTS` (every
   CPU variant a module, the best loaded at run time) and `GGML_VULKAN` (`libggml-vulkan.so`, used only when a Vulkan
   device exists; it needs `libvulkan1` and Mesa's `mesa-vulkan-drivers`, which the package recommends; built with
   `libvulkan-dev`, `glslc` and `spirv-headers`). Nothing changes in it. **CUDA** is a separate, optional package,
@@ -218,7 +218,7 @@ reason (chosen, no usable card, the card couldn't start it, the card ran out of 
 
 ### Measured (2026-11-26, the development PC)
 
-Intel Core i9-10900 (10 cores), AMD Radeon RX 580 8 GB (RADV, Mesa 25.0.7), Debian 13, LordOS's llama.cpp 0.7.0
+Intel Core i9-10900 (10 cores), AMD Radeon RX 580 8 GB (RADV, Mesa 25.0.7), Debian 13, MurrayOS's llama.cpp 0.7.0
 (b11669). `llama-bench -p 512 -n 128 -r 3`, tokens per second (prompt reading / generating):
 
 | Model | Processor, 2 threads (the engine's setting until the cores slider) | Processor, 8 threads | RX 580, Vulkan (every layer) |
@@ -251,12 +251,12 @@ processor, without network, in a confined helper.
   Settings' own-picture path (`addWallpaperImage`, person-only under Hands); rotation (up to 50 pictures) writes a new
   file through lord-media, sends the original to the Trash and takes its name, so it can be undone from the Trash
   (other formats than PNG and JPEG get a rotated PNG copy). The notification's progress bar is
-  `notify({ progress })` and `updateNotification(id, patch)` (`sdk/notify.js`). The Store's LordOS apps shop has an
+  `notify({ progress })` and `updateNotification(id, patch)` (`sdk/notify.js`). The Store's MurrayOS apps shop has an
   "AI image tools" card that opens Settings → AI → Image. `sdk/upscale.js` (`enhanceImage`), `sdk/upscalemodel.js`
   (`imageMenu`), `apps/files/imageactions.js`, `server/tests/upscale_model_test.mjs` (37 checks).
 - **The path of the pixels.** lord-media decodes the file (`lord.media.image`, turned upright by its orientation);
   lord-server copies the pixels into a sealed memfd and starts `lord-upscale` (`lord.media.upscale`), one process per
-  job, at most two at once, with the models folder `/usr/share/lordos/ai/esrgan` as a read-only directory fd; the
+  job, at most two at once, with the models folder `/usr/share/murrayos/ai/esrgan` as a read-only directory fd; the
   helper answers the enlarged pixels in a sealed memfd; lord-server takes them only when they are exactly the size it
   asked for (`lord.media.upscaleTake`, `ups_check_reply`) and lord-media encodes the PNG into a new file
   (`O_EXCL`, renamed with `RENAME_NOREPLACE`). Cancel kills the helper (`lord.media.upscaleCancel`). No pixel goes
@@ -275,7 +275,7 @@ processor, without network, in a confined helper.
   area filter to at most **3840 × 2160's area** (and 7680 a side), **for both models**: 960 × 540 → 3840 × 2160 (the
   whole 4×), 1920 × 1080 → 3840 × 2160, 640 × 480 → 2560 × 1920. Why not 8K for the anime model: the result travels
   through lord-server and lord-media to become a PNG, and an 8K picture is 133 MB at each step (33 MB at 4K); 4K is the
-  largest screen LordOS supports, which is what the wallpapers and screenshots it is for are shown on; and an 8K PNG of
+  largest screen MurrayOS supports, which is what the wallpapers and screenshots it is for are shown on; and an 8K PNG of
   a drawing is 50 to 100 MB on disk. The request (`{"w","h","model","tile","threads"}`) is parsed strictly on both
   sides: no unknown field, whole numbers only, the memfd sealed and large enough (`build/upscale-proto-test` fuzzes it,
   300,000 inputs). Tiles of 200 pixels on a card with 1.9 GB or more (100, 64, 32 below, as upstream's
@@ -325,5 +325,5 @@ default en dark` (and `ar` for right to left) drives the page headless and keeps
 
 `assets/ai/icons/<name>-symbolic.svg` are the capability icons; `<name>-96.png` are the white renders the page draws
 (`rsvg-convert -w 96` of the SVG with `stroke="#fff"`: an SVG icon from the assets is drawn by lord-media only from
-the installed `/usr/lib/lordos/assets`, and PNGs work in the headless scenes too). `assets/ai/esrgan-compare.jpg` is a
+the installed `/usr/lib/murrayos/assets`, and PNGs work in the headless scenes too). `assets/ai/esrgan-compare.jpg` is a
 crop of one 4K wallpaper, ordinary scaling against Real-ESRGAN. `tools/iso/mkdeb.sh` installs `assets/ai`.

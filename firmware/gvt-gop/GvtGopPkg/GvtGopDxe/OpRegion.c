@@ -1,5 +1,5 @@
 /** @file
-  LordOS GVT-g GOP driver: hand the vGPU's OpRegion to the guest OS.
+  MurrayOS GVT-g GOP driver: hand the vGPU's OpRegion to the guest OS.
 
   With x-igd-opregion=on QEMU exposes the OpRegion (and its VBT) that GVT-g
   provides for the vGPU as the fw_cfg file "etc/igd-opregion" and makes the

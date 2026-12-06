@@ -16,7 +16,7 @@ import {
   useAppWindow, useStore, useWindows, wm, windows, getApp,
   t as tr, media, userDirs, fs, addListener, addShortcuts, createStore, windowTitle, settings, notify, microphones, soundState, toast, errorText, dndActive, appNotifyPrefs, direction,
   workAreaOf, screenDisplays, SkinRegion, useSkinned, commandBar, pickCommand, useSettings,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import {
   captureRect, displaysToCapture, displayAt, dragRect, capturePixel, magnify, middleColor, LOUPE_PX, LOUPE_ZOOM,

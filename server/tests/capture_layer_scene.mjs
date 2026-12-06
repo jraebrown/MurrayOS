@@ -3,7 +3,7 @@
 // layers on, a sheet open in the modal layer, Screenshots' selection (a capture window) and a plain
 // fullscreen window. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { FloatingWindows } from '../../sdk/components.jsx';
 import { enableShellLayers, Layer, LAYERS } from '../../sdk/layers.js';
 import { wm, windows, registerBuiltinApp } from '../../sdk/windows.js';

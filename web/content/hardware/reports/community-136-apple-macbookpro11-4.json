@@ -1,9 +1,9 @@
 {
-  "format": "lordos-hwreport",
+  "format": "murrayos-hwreport",
   "version": 1,
   "createdAt": "2026-11-12",
   "source": "community",
-  "lordos": "0.8.8.8-beta",
+  "murrayos": "0.8.8.8-beta",
   "live": false,
   "system": {
     "machine": {
@@ -458,7 +458,7 @@
       "osId": "debian",
       "osVersion": "13",
       "kernel": "6.12.116+deb13-amd64",
-      "lordos": "0.8.8.8-beta",
+      "murrayos": "0.8.8.8-beta",
       "lsm": "lockdown,capability,landlock,yama,apparmor,tomoyo,bpf,ipe,ima,evm",
       "landlockAbi": 6,
       "bpfLsm": true,
@@ -556,7 +556,7 @@
     "seconds": 12,
     "status": "stopped",
     "stopReason": "thermal",
-    "lordos": "0.8.8.8-beta",
+    "murrayos": "0.8.8.8-beta",
     "kernel": "6.12.116+deb13-amd64",
     "arch": "x86_64",
     "live": false,
@@ -673,7 +673,7 @@
     "seconds": 24,
     "status": "stopped",
     "stopReason": "thermal",
-    "lordos": "0.8.8.8-beta",
+    "murrayos": "0.8.8.8-beta",
     "kernel": "6.12.116+deb13-amd64",
     "arch": "x86_64",
     "live": false,

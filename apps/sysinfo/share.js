@@ -3,7 +3,7 @@
 // explains it. Pure functions with no UI and no SDK, tested by server/tests/hwreport_test.mjs; the workflow's
 // validator and the catalogue (tools/hwreport) use the same summary, kind and vendor rules.
 //
-// LordOS sends nothing by itself and holds no token: the app writes the report and the page to the user's
+// MurrayOS sends nothing by itself and holds no token: the app writes the report and the page to the user's
 // Documents, opens the page with the default browser (lord.apps.launchWith('', path)), and the user attaches
 // the file to the issue and submits it with their own account.
 //
@@ -13,8 +13,8 @@
 
 import { toolkitRows } from './toolkits.js';
 
-export const FORMAT = 'lordos-hwreport';
-export const REPO_URL = 'https://github.com/lordbasex/LordOS';
+export const FORMAT = 'murrayos-hwreport';
+export const REPO_URL = 'https://github.com/jraebrown/MurrayOS';
 export const ISSUE_TEMPLATE = 'hardware-report.yml';
 export const TITLE_MAX = 100;
 export const SUMMARY_MAX = 600;
@@ -91,20 +91,20 @@ const baseVersion = (v) => { const m = /^(\d+\.\d+\.\d+(?:\.\d+)?)/.exec(String(
 export const sameVersion = (a, b) => !!baseVersion(a) && baseVersion(a) === baseVersion(b);
 
 // report: lord.sysinfo.report(); bench / desktop: the last LordBench peak and desktop results (or null);
-// compat: model.js compatibility(report). A bench result is kept only when it was measured with this LordOS
+// compat: model.js compatibility(report). A bench result is kept only when it was measured with this MurrayOS
 // version, so the catalogue never files an old version's numbers under the new one.
 // toolkits: toolkits.js toolkitSection() of the last toolkit audit, only when the person ticked "Include framework
 // compatibility"; otherwise the key is left out, so a report without it is exactly what older checkers know.
 export function buildShareReport({ report, bench = null, desktop = null, compat = [], toolkits = null, schema, date, source = 'community' }) {
   const rep = report || {};
   const sw = rep.software || {};
-  const lordos = String(sw.lordos || '');
-  const keepBench = (b) => (b && sameVersion(b.lordos, lordos) ? pick(b, { $ref: '#/$defs/bench' }, schema) || null : null);
+  const murrayos = String(sw.murrayos || '');
+  const keepBench = (b) => (b && sameVersion(b.murrayos, murrayos) ? pick(b, { $ref: '#/$defs/bench' }, schema) || null : null);
   const b = keepBench(bench), d = keepBench(desktop);
   const out = {
     format: FORMAT, version: 1,
     createdAt: /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : String(rep.date || ''),
-    source, lordos,
+    source, murrayos,
     live: sw.live === true || !!(b && b.live === true) || !!(d && d.live === true),
     system: pick(rep, { $ref: '#/$defs/system' }, schema) || {},
     compatibility: (compat || []).map((c) => ({ id: c.id, state: c.state, note: c.note || null })),
@@ -183,7 +183,7 @@ export function bootText(rep) {
 }
 
 // The short, non-identifying summary that goes into the issue's link: the machine, CPU, GPU, memory,
-// LordOS version, live or installed, the boot medium's class, and the compatibility states. Nothing else of the report travels in
+// MurrayOS version, live or installed, the boot medium's class, and the compatibility states. Nothing else of the report travels in
 // the URL; the full JSON is attached by the user.
 export function summaryRows(rep) {
   const s = (rep && rep.system) || {};
@@ -196,7 +196,7 @@ export function summaryRows(rep) {
     ['gpu', g ? [[g.vendor, g.device].filter(Boolean).join(' '), g.driver ? `(${g.driver})` : ''].filter(Boolean).join(' ') : ''],
     ['memory', memGB != null ? `${memGB} GB` : ''],
     ['arch', (s.cpu && s.cpu.arch) || ''],
-    ['lordos', rep && rep.lordos],
+    ['murrayos', rep && rep.murrayos],
     ['kernel', (s.software && s.software.kernel) || ''],
     ['live', rep && rep.live ? 'yes' : 'no'],
     ['boot', bootText(rep)],
@@ -209,7 +209,7 @@ export function summaryRows(rep) {
 
 export function issueTitle(rep) {
   const name = machineLabel(rep) || 'unknown machine';
-  return oneLine(`Hardware report: ${name} (LordOS ${rep && rep.lordos ? rep.lordos : '?'}${rep && rep.live ? ', live' : ''})`, TITLE_MAX);
+  return oneLine(`Hardware report: ${name} (MurrayOS ${rep && rep.murrayos ? rep.murrayos : '?'}${rep && rep.live ? ', live' : ''})`, TITLE_MAX);
 }
 
 export function summaryText(rep) {
@@ -218,12 +218,12 @@ export function summaryText(rep) {
 }
 
 // GitHub's issue forms take a field's value from the query string by its id (the template's "summary" and
-// "lordos" fields); the title too.
+// "murrayos" fields); the title too.
 export function issueUrl(rep) {
   const q = [
     ['template', ISSUE_TEMPLATE],
     ['title', issueTitle(rep)],
-    ['lordos', String((rep && rep.lordos) || '')],
+    ['murrayos', String((rep && rep.murrayos) || '')],
     ['summary', summaryText(rep)],
   ].map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   return `${REPO_URL}/issues/new?${q}`;
@@ -231,9 +231,9 @@ export function issueUrl(rep) {
 
 // ---- the files ----
 
-// lordos-hwreport-<date>.json and .html in the given folder, or -2, -3… when either name is taken.
+// murrayos-hwreport-<date>.json and .html in the given folder, or -2, -3… when either name is taken.
 export function shareFileNames(date, exists) {
-  const base = `lordos-hwreport-${/^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : 'today'}`;
+  const base = `murrayos-hwreport-${/^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : 'today'}`;
   for (let i = 1; i < 100; i++) {
     const b = `${base}${i > 1 ? `-${i}` : ''}`;
     if (!exists(`${b}.json`) && !exists(`${b}.html`)) return { json: `${b}.json`, html: `${b}.html` };
@@ -250,7 +250,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</
 // language is. `text`: the page's strings, already translated (sysinfo.share.page.*); `rows`: [label, value].
 // The report inside the page too (issue #171: people attach the page, which is what opens), in a data block the browser
 // never runs; "<" is written as \u003c so the text can't close the block. tools/hwreport reads it back (embeddedReport).
-export const EMBED_ID = 'lordos-hwreport';
+export const EMBED_ID = 'murrayos-hwreport';
 export const embedReport = (json) => (json ? `<script type="application/json" id="${EMBED_ID}">${String(json).replace(/</g, '\\u003c')}</script>\n` : '');
 
 export function sharePage({ text, rows, url, jsonName, lang = 'en', rtl = false, json = '' }) {

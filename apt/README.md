@@ -1,6 +1,6 @@
 # apt/ — the curated app catalog
 
-`apt/catalog.json` lists the third-party apps LordOS offers through its Store with the normal package
+`apt/catalog.json` lists the third-party apps MurrayOS offers through its Store with the normal package
 engine. It is the only source of truth: nothing goes into the repository unless it is pinned here, and
 every change is reviewed in a pull request like code. See `docs/UPDATES.md`, "Mirrored apps
 (catalog)", for how it fits into the signed repository on lordos.org.
@@ -8,7 +8,7 @@ every change is reviewed in a pull request like code. See `docs/UPDATES.md`, "Mi
 ```
 apt/catalog.json        the apps (schema 1, below)
 apt/keys/<vendor>.asc   the vendors' APT signing keys (public), pinned by fingerprint in the catalog
-apt/recipes/<recipe>/   how LordOS builds its own .deb of an app that has no vendor .deb
+apt/recipes/<recipe>/   how MurrayOS builds its own .deb of an app that has no vendor .deb
 apt/recipes/lib.sh      helpers shared by the recipes
 apt/build.sh            check | fetch | list   (POSIX sh; jq, gpg/gpgv, curl and docker on the Mac)
 ```
@@ -24,7 +24,7 @@ apt/build.sh            check | fetch | list   (POSIX sh; jq, gpg/gpgv, curl and
 - **Mirrored** (everything else, and an `apt` entry with `"delivery": "mirror"`): the files are
   downloaded on the maintainer's Mac, verified, packaged when they are not a .deb, and added to
   `pool/catalog/` of lordos.org/apt by `tools/release/apt-repo.sh build <target> --catalog …`, signed
-  with the LordOS archive key together with everything else. Today: llama.cpp, whisper.cpp and codex-cli (built by LordOS) and goose, opencode and ArtCraft (the vendor's .deb).
+  with the MurrayOS archive key together with everything else. Today: llama.cpp, whisper.cpp and codex-cli (built by MurrayOS) and goose, opencode and ArtCraft (the vendor's .deb).
 
 ## Schema (version 1)
 
@@ -74,12 +74,12 @@ apt/build.sh            check | fetch | list   (POSIX sh; jq, gpg/gpgv, curl and
 
 | type | fields | versions come from |
 |---|---|---|
-| `apt` | `delivery` (`direct`/`mirror`), `url`, `suite` (the `dists/` name: the Suite, or the Codename when Suite is empty, as Cursor's), `components` [], `arches` [], `key` (`keys/<name>.asc`), `fingerprint` (40 hex digits, the key's primary fingerprint), `package`, optional `files` (`sources`, `keyring`: the vendor's own file names, for a package that always writes its own source, as Cursor's; or, since 0.8.8.9, `list`, `keyring`, `ownedBy`: a package that ships its source as its own files, as Steam's, which replaces LordOS's bootstrap `lordos-<id>` files once installed; `docs/UPDATES.md`), optional `multiarch` (`["i386"]` only, for an amd64-only app whose repository also serves its 32-bit libraries: Steam) | the vendor's signed index: the newest version per architecture |
+| `apt` | `delivery` (`direct`/`mirror`), `url`, `suite` (the `dists/` name: the Suite, or the Codename when Suite is empty, as Cursor's), `components` [], `arches` [], `key` (`keys/<name>.asc`), `fingerprint` (40 hex digits, the key's primary fingerprint), `package`, optional `files` (`sources`, `keyring`: the vendor's own file names, for a package that always writes its own source, as Cursor's; or, since 0.8.8.9, `list`, `keyring`, `ownedBy`: a package that ships its source as its own files, as Steam's, which replaces MurrayOS's bootstrap `murrayos-<id>` files once installed; `docs/UPDATES.md`), optional `multiarch` (`["i386"]` only, for an amd64-only app whose repository also serves its 32-bit libraries: Steam) | the vendor's signed index: the newest version per architecture |
 | `deb` | `version`, `files.<arch>.{url, sha256}` | the catalog |
 | `build` | `recipe`, `version`, `revision`, `source_date_epoch`, `tag`, `commit`, `url` + `sha256` of the source tarball, `inputs` [{`name`, `url`, `sha256`}], `notes.<arch>`, optional `image` (`nvidia-cuda`: the build image plus NVIDIA's CUDA 13.5 compiler from its Debian 13 repository, key `keys/nvidia-cuda.asc` checked by fingerprint; amd64 only) | the catalog |
 | `binary` | `recipe`, `version`, `revision`, `source_date_epoch`, `files.<arch>.{url, sha256, sigstore?}`, `sigstore.{identity, issuer}`, `inputs` [] | the catalog |
 
-A package LordOS builds is versioned `<version>-<revision>` (`0.7.0-1lordos1`). A `deb822` source a
+A package MurrayOS builds is versioned `<version>-<revision>` (`0.7.0-1murrayos1`). A `deb822` source a
 system writes for a direct entry is exactly:
 
 ```
@@ -93,12 +93,12 @@ Signed-By: <the key from apt/keys/, fingerprint <fingerprint>>
 
 ## Updating an app
 
-1. Mirrored or built app: change `version` (and `revision`, back to `1lordos1` for a new upstream
+1. Mirrored or built app: change `version` (and `revision`, back to `1murrayos1` for a new upstream
    version) and every `sha256`, `url`, `tag`/`commit` and `source_date_epoch` in the same entry. Take
    the hashes from the vendor's own published digests (a GitHub release asset's `digest`, a
    `sha256sum.txt`), then confirm them on a second download. For codex-cli, also the sigstore bundle
    and the identity (`…/rust-release.yml@refs/tags/rust-v<version>`).
-2. A LordOS packaging change without a new upstream version: bump `revision` (`1lordos2`). A
+2. A MurrayOS packaging change without a new upstream version: bump `revision` (`1murrayos2`). A
    published version is never replaced: the pool is append-only, and `apt-repo.sh` refuses a file
    with the same name and different contents. Built packages are kept in the cache and not rebuilt.
 3. Direct or `apt` app: nothing to bump; the newest version in the vendor's signed index is used.
@@ -124,6 +124,6 @@ Signed-By: <the key from apt/keys/, fingerprint <fingerprint>>
   `token.actions.githubusercontent.com` issuer), with a local `cosign` or the pinned cosign container.
 - **Vendor .debs are never modified**, including their maintainer scripts (`docs/UPDATES.md` lists
   what they do when the Store installs them).
-- **Cached, so it can be republished.** `$WORKDIR/catalog-cache` (`~/.local/share/lordos-apt`) keeps
+- **Cached, so it can be republished.** `$WORKDIR/catalog-cache` (`~/.local/share/murrayos-apt`) keeps
   every verified download and every built package; a version that vanished upstream can still be
   published, and a built package is never rebuilt for the same version.

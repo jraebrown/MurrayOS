@@ -1,6 +1,6 @@
 // fileglyphs.jsx — file icons, for Files and the system file dialog: folder, document by kind (with
 // the extension) and image thumbnails. Drawn with nodes (no images), except the thumbnails.
-import { View, Text, Image } from '@lordos/runtime';
+import { View, Text, Image } from '@murrayos/runtime';
 import { useThumb } from './media.js';
 import { kindOf, extOf, isImage, thumbSrc, KIND_COLOR } from './filekinds.js';
 import { PackIcon } from './appskins.jsx';

@@ -1,6 +1,6 @@
-# LordOS roadmap
+# MurrayOS roadmap
 
-Every milestone is verified on the `lordos-dev` VM (see `VM-SETUP.md`) with real
+Every milestone is verified on the `murrayos-dev` VM (see `VM-SETUP.md`) with real
 screenshots (QEMU `screendump`) and documented.
 
 ## M1 — Minimal display server ✅ (2026-10-15)
@@ -42,10 +42,10 @@ input (keyboard → characters per layout), copying only the damaged region to t
 - [x] Security: `lord-server` drops root after opening the display/input; it runs as the user with
       only `CAP_SYS_TTY_CONFIG` (verified in `/proc/<pid>/status`).
 - [x] Native APIs: `lord.fs` (read-only, confined to `$HOME`), `lord.system` (/proc),
-      `lord.settings` (`~/.config/lordos/settings.json`), `lord.themes`, `lord.quit`.
+      `lord.settings` (`~/.config/murrayos/settings.json`), `lord.themes`, `lord.quit`.
 - [x] Input: right click, wheel, double click; keyboard with `latam` and `us` layouts,
       accents with dead keys, keypad.
-- [x] `@lordos/sdk` (`sdk/`): window manager, persistent settings, token contract
+- [x] `@murrayos/sdk` (`sdk/`): window manager, persistent settings, token contract
       (`ThemeProvider`/`useTheme`), `TextInput`, `ScrollView`, controls, system hooks.
 - [x] Apps as packages (`apps/<id>/manifest.json`): Files (real FS), Settings, About
       (real data), Calculator, Terminal (M4 notice).
@@ -62,7 +62,7 @@ real per-app isolation by permissions, a development environment in the developm
 
 ## M4 — Native terminal ✅ (2026-10-15)
 
-Moved ahead of Wayland at the project's request: the LordOS terminal is our own, not a Linux
+Moved ahead of Wayland at the project's request: the MurrayOS terminal is our own, not a Linux
 app. Full details, shortcuts and the parity table with popular terminal emulators in `TERMINAL.md`.
 
 - [x] C engine (`server/src/term/`): xterm-256color emulator (VT500 parser, direct color,
@@ -101,7 +101,7 @@ Details in `LANGUAGES.md`. It comes before Wayland so GTK/Qt apps receive the sa
       windows or terminals; English fallback. 391 keys.
 - [x] Spanish, English and Portuguese complete; `tools/i18n-check.mjs` and `tools/i18n-pack.mjs`;
       test French pack installed from Settings.
-- [x] Language packs: LordOS catalogs (user, no root) + glibc region + the language's Debian
+- [x] Language packs: MurrayOS catalogs (user, no root) + glibc region + the language's Debian
       packages (manpages, hunspell, aspell, hyphen, mythes, fonts for the script).
 - [x] Keyboard with libxkbcommon + xkb-data: every layout and variant, up to 4 at
       once, dead keys and compose.
@@ -137,7 +137,7 @@ Details in `WAYLAND.md`.
       (windows and popups), `wl_seat` (pointer and XKB keyboard), `wl_output`.
 - [x] GTK4 (own frame) and Qt6 (theme frame) app windows inside both themes:
       title, focus, move, resize, maximize, minimize, close, Dock.
-- [x] Clipboard shared with LordOS in both directions, `xdg-decoration`.
+- [x] Clipboard shared with MurrayOS in both directions, `xdg-decoration`.
 - [ ] Launching `.desktop` apps from the app launcher (needs an approved exception to "the server
       doesn't execute commands"), `linux-dmabuf`, app cursors, drag and drop,
       `text-input`, Xwayland. (Later: the launcher in M7, `linux-dmabuf` with the GPU path, app
@@ -146,7 +146,7 @@ Details in `WAYLAND.md`.
 
 ## M7 — Apps, packages and system services ✅ (2026-10-16)
 
-Defined with the user on 2026-10-16: our own store (Debian apps and native LordOS apps),
+Defined with the user on 2026-10-16: our own store (Debian apps and native MurrayOS apps),
 our own installer, and network, VPN, sound and clipboard with our own interface.
 
 - [x] Launcher for installed Linux apps (`.desktop`) in the app launcher, the start menu and the
@@ -173,7 +173,7 @@ our own installer, and network, VPN, sound and clipboard with our own interface.
       Trash, Quick Preview, Get Info, background copy/move (`fsops.c`),
       drag and drop, tags, search, mounted disks and «Open With» (`launchWith`).
 - [ ] Left over from M7: OpenConnect and IPsec (strongSwan), WPA3/Enterprise, real per-app
-      permissions (done in M8, `PRIVACY.md`), a signed LordOS app repository. (OpenConnect and IPsec/IKEv2
+      permissions (done in M8, `PRIVACY.md`), a signed MurrayOS app repository. (OpenConnect and IPsec/IKEv2
       came in M9, `NETWORK.md`; WPA-Enterprise is still missing.)
 - [x] `flexWrap` in our own layout engine (`layout.c`).
 - [x] Notes: sticky notes on the desktop (widgets), markdown with reading view and index, images,
@@ -202,8 +202,8 @@ our own installer, and network, VPN, sound and clipboard with our own interface.
     prompts requested by the app. The malicious app (`tests/lpk-evil`) fails at everything at
     run time; the legitimate one (`tests/lpk-legit`) works after consent.
   - [x] Per-session delegated cgroup (`Delegate=yes`, `lord-sessiond` in the `supervisor` leaf):
-    `app-lordos-lpk-<id>.scope` and `app-lordos-<id>.scope` (Linux apps) under
-    `lordos-session-<uid>`; tested with fast user switching and remote desktop.
+    `app-murrayos-lpk-<id>.scope` and `app-murrayos-<id>.scope` (Linux apps) under
+    `murrayos-session-<uid>`; tested with fast user switching and remote desktop.
   - [x] `sandbox_apply_helper` hardened for lord-media and lord-doc (no sockets or exec, threads
     only, TSYNC, folders by fd, ioctl by class, our own kcmp): `sandbox-test helper` 17/17.
   - [x] Graphical powerbox (a dialog drawn by `lord-server` that hands over only the fd), the
@@ -221,7 +221,7 @@ our own installer, and network, VPN, sound and clipboard with our own interface.
     kernel) with allowed/denied counters (`MONITOR.md`, "Phase 2"); Settings → Privacy: mode,
     Trusted apps and Restricted apps;
   - [x] non-network restrictions (camera, microphone, screen, USB, files, clipboard, Bluetooth,
-    notifications) enforced for LordOS apps in the broker, `js_media.c` and `sdk/notify.js`, with
+    notifications) enforced for MurrayOS apps in the broker, `js_media.c` and `sdk/notify.js`, with
     live revocation (`FIREWALL.md`, "Non-network restrictions"); Linux apps: network only (later
     also devices, files and notifications, `FIREWALL.md`, "Linux apps");
   - [x] root-owned scopes: `lord-sessiond` places every app process and a Linux app can't move
@@ -246,7 +246,7 @@ our own installer, and network, VPN, sound and clipboard with our own interface.
   `SESSIONS.md`; multiple monitors: done in M9, `DISPLAYS.md`.)
 - [ ] A native browser. (The text editor and the image viewer are done: `EDITOR.md`, Photos in
   `MEDIA.md`.)
-- [x] Installable image based on minimal Debian 13, with LordOS as `.deb` packages: the live ISO
+- [x] Installable image based on minimal Debian 13, with MurrayOS as `.deb` packages: the live ISO
   with its installer (`ISO.md`), and since 0.8.1 updates from the signed APT repository (`UPDATES.md`).
 - [ ] **ARM64 / Raspberry Pi 5 as an official platform** (`RASPBERRY.md`):
   - [x] Portability audit of `server/` for aarch64: unsigned char, 16K pages,
@@ -257,15 +257,15 @@ our own installer, and network, VPN, sound and clipboard with our own interface.
     - the card with connectors (`drmcard.h`), in lord-server and lord-sessiond;
     - `IN_FORMATS` of the primary plane and direct scanout only with accepted modifiers;
     - the EGL render node in the dmabuf feedback.
-  - [x] `tools/rpi/build-img.sh`: `lordos-<version>-rpi5-arm64.img.xz` for Raspberry Pi Imager:
+  - [x] `tools/rpi/build-img.sh`: `murrayos-<version>-rpi5-arm64.img.xz` for Raspberry Pi Imager:
     - Debian 13 arm64 with the Raspberry Pi kernel and firmware;
     - the same `.deb` as the ISO;
     - the partition grows by itself;
-    - first boot with `lordos-user.txt`/`userconf.txt` (login screen) or setup
+    - first boot with `murrayos-user.txt`/`userconf.txt` (login screen) or setup
       mode.
-  - [x] LordOS build of the Raspberry Pi kernel with Landlock (`tools/rpi/build-kernel.sh`,
-    `6.18.57-lordos-rpi-2712`), pinned over the archive kernel.
-  - [x] Switch files on the boot partition: `ssh`, `remote-desktop`, Wi-Fi in `lordos-user.txt`;
+  - [x] MurrayOS build of the Raspberry Pi kernel with Landlock (`tools/rpi/build-kernel.sh`,
+    `6.18.57-murrayos-rpi-2712`), pinned over the archive kernel.
+  - [x] Switch files on the boot partition: `ssh`, `remote-desktop`, Wi-Fi in `murrayos-user.txt`;
     `tools/rpi/verify-board.sh` after flashing.
   - [x] Run `build-img.sh` and test on the 16 GB Pi 5 (test list in `RASPBERRY.md`; the image is
     a release file since 0.8.0; results in `RASPBERRY.md` and the release tests in `ISO.md`).
@@ -341,7 +341,7 @@ Details in `MEDIA.md`. Tested on VM 119 with screenshots (`photos-*`, `music-*`,
   - fullscreen and picture in picture (`wm.setFullscreen`/`wm.setPip` in the SDK);
   - music library by artist and album with cover art, queue, shuffle and repeat;
   - media keys and the Control Center tile.
-- [x] **Photos:** photo library from the pictures folder (`~/Pictures` in English) with thumbnails in `~/.cache/lordos/thumbs`, viewer with zoom,
+- [x] **Photos:** photo library from the pictures folder (`~/Pictures` in English) with thumbnails in `~/.cache/murrayos/thumbs`, viewer with zoom,
   panning, rotation, fullscreen, slideshow, animated GIF, HEIC/AVIF/WebP/BMP, basic
   editing saved as a copy, and printing.
 - [x] **Screenshots:**
@@ -376,7 +376,7 @@ with screenshots (`backup-*`, `disks-*`, `logs-*`, `clock-*`, `help-*` `.png` fi
 - [x] **The network belongs to the system (`lord-netd`):** a small root service started and
   supervised by `lord-sessiond` at boot. DHCP, saved Wi-Fi, saved configs and DNS come up before
   anyone logs in (IP on the greeter, remote desktop reachable); sessions forward their `net-*`
-  actions over `/run/lordos/netd.sock`. It survives two users logging in and out, its own crash
+  actions over `/run/murrayos/netd.sock`. It survives two users logging in and out, its own crash
   (the DHCP lease is resumed without dropping the address) and a `lord-sessiond` restart (adopted
   through a pidfd).
 - [x] **User folders:** the installer and Settings → Users create Escritorio, Documentos,
@@ -389,7 +389,7 @@ with screenshots (`backup-*`, `disks-*`, `logs-*`, `clock-*`, `help-*` `.png` fi
 - [x] **Backups** (`apps/backup`): scheduled hard-link snapshots of the home, hourly/daily/weekly
   retention, browse by date and restore, exclusions, optional encryption with Monocypher; a
   lord-server thread at nice 19 and idle I/O, paused on battery (`build/backup-test`).
-- [x] **Logs** (`apps/logs`): our own systemd journal reader, the user's own journal and LordOS
+- [x] **Logs** (`apps/logs`): our own systemd journal reader, the user's own journal and MurrayOS
   logs, system logs for admins through a closed action, filters, search, live follow and export
   (`build/journal-test`).
 - [x] **Clock** (`apps/clock`): world clock with our own TZif reader (`build/tzif-test`), alarms that
@@ -523,17 +523,17 @@ Details in `MAIL.md`. Tested on VM 123 against local Dovecot, Postfix and Radica
 
 ## Release 0.8.5-beta ✅ (2026-10-27)
 
-Released 2026-10-27 (`CHANGELOG.md`, "0.8.5-beta"; ISO `lordos-live-0.8.5-amd64.iso` and the
-Raspberry Pi 5 image `lordos-0.8.5-rpi5-arm64.img.xz`). Updated in place from 0.8.4.1 and 0.8.4 with
+Released 2026-10-27 (`CHANGELOG.md`, "0.8.5-beta"; ISO `murrayos-live-0.8.5-amd64.iso` and the
+Raspberry Pi 5 image `murrayos-0.8.5-rpi5-arm64.img.xz`). Updated in place from 0.8.4.1 and 0.8.4 with
 no migration (`UPDATES.md`). What it delivered, each item described in its own document:
 
 - [x] Monitor → Network, second generation, the menu bar network item, blocklists and the "Deny
-  silently" mode; LordOS's own components (mail, Store, printing, Terminal, blocklists) in their own
+  silently" mode; MurrayOS's own components (mail, Store, printing, Terminal, blocklists) in their own
   firewall scopes (`MONITOR.md`, `FIREWALL.md`; item below).
 - [x] The Store: a new look, the Artificial Intelligence catalog and the Commercial page (vendor
   repositories added with `pkg-source-add`), a signed featured banner, downloads over HTTPS
   (`lord-tls`) and apt's priorities (`PACKAGES.md`, `UPDATES.md`, "Mirrored apps (catalog)").
-- [x] System Information with its Sandbox Probe, `lordos-sysreport`, `lordos-fetch`, the Test Bench,
+- [x] System Information with its Sandbox Probe, `murrayos-sysreport`, `murrayos-fetch`, the Test Bench,
   the boot time on the splash and on record, and versioned results (`BENCHMARK.md`, `PRIVACY.md`,
   `RESULTS.md`).
 - [x] Files: This Computer and every disk (item below; `FILES.md`, `SYSTEM.md`).
@@ -551,8 +551,8 @@ Flatpak and Flathub are not planned for any release (decided by the maintainer o
 
 ## Release 0.8.6-beta ✅ (2026-10-30)
 
-Released 2026-10-30 (`CHANGELOG.md`, "0.8.6-beta"; ISO `lordos-live-0.8.6-amd64.iso` and the
-Raspberry Pi 5 image `lordos-0.8.6-rpi5-arm64.img.xz`). Updated in place from 0.8.5 with no migration
+Released 2026-10-30 (`CHANGELOG.md`, "0.8.6-beta"; ISO `murrayos-live-0.8.6-amd64.iso` and the
+Raspberry Pi 5 image `murrayos-0.8.6-rpi5-arm64.img.xz`). Updated in place from 0.8.5 with no migration
 (`UPDATES.md`).
 
 LordBench and a desktop that stays smooth under load. Each item is described in its own document.
@@ -561,19 +561,19 @@ LordBench and a desktop that stays smooth under load. Each item is described in 
 - [x] The sandboxed `lord-bench` helper: CPU, memory, GPU, storage and sustained workloads; the thermal, throttle
   and battery guards; versioned results and System Information → Performance.
 - [x] Video workloads (software decoding, the remote desktop's encoders), the desktop-impact mode, the
-  pointer-to-screen latency, the N-boot test, `lordos-sysreport bench` and the Pi 5 reference.
-- [x] LordOS's own interface work as workloads (`cpu.ui`, `cpu.shape`, fonts built into the helper) and the
+  pointer-to-screen latency, the N-boot test, `murrayos-sysreport bench` and the Pi 5 reference.
+- [x] MurrayOS's own interface work as workloads (`cpu.ui`, `cpu.shape`, fonts built into the helper) and the
   helper-sandbox self-test inside `lord-bench` (2026-10-28).
 - [x] The interface workloads measured on the Pi 5 for its reference. *Two Quick runs from a terminal (2026-10-29):*
   layout and paint 39.3–39.4 fps on one core, 45.4 fps with the paint threads; shaping 630–632 runs/s on one core,
   2,522–2,527 on four. *Full run (2026-10-30, over SSH without the monitor, `ondemand`, 180 s sustained, 37.0 → 49.6
   °C):* 39.22 / 45.23 fps and 628.3 / 2,514.0 runs/s, now in `apps/sysinfo/references.js` (a second Full run without
-  the sustained part: within 0.4 %). That run found `lordos-sysreport bench --full` passed no sustained time; it now
+  the sustained part: within 0.4 %). That run found `murrayos-sysreport bench --full` passed no sustained time; it now
   runs the app's 180 s (`BENCHMARK.md`).
 - The x86 PC reference and hardware video decoding moved to 0.8.7 (decided by the maintainer on 2026-10-29;
   "Release 0.8.7-beta" below).
 - [x] Detecting the Pi 5 firmware's throttling. *Built (2026-10-28/29), checked on the Pi 5 on 2026-10-29:* the
-  LordOS kernel (`rpi-6.18.y`) only exposes the firmware's under-voltage alarm (`rpi_volt`'s `in0_lcrit_alarm`, the
+  MurrayOS kernel (`rpi-6.18.y`) only exposes the firmware's under-voltage alarm (`rpi_volt`'s `in0_lcrit_alarm`, the
   last 2 s), not its capped, throttled or soft-limit bits, so LordBench watches that alarm and `get_throttled` where
   an older kernel has it, and counts 80 °C on a Pi as the firmware's limit (peak tests stop as throttled); System
   Information's Raspberry Pi rows read the same way through the shared `hw/rpifw.c`. Tested on fake sysfs trees, and
@@ -616,14 +616,14 @@ desktop fell to 24 fps under an all-core load:
   numbers and the frame pipeline and GPU drag off by default.
 
 **Release:**
-- [ ] Re-measure the references after the release (results compare only within one LordOS version; the engine
+- [ ] Re-measure the references after the release (results compare only within one MurrayOS version; the engine
   references stay tagged 0.8.5-beta until then).
 - [x] Release cleanup, packages, the Pi 5 image and the ISO, as for 0.8.5 (2026-10-30).
 
 ## Release 0.8.7-beta ✅ (2026-11-01)
 
-Released 2026-11-01 (`CHANGELOG.md`, "0.8.7-beta"; ISOs `lordos-live-0.8.7-amd64.iso` and
-`lordos-live-0.8.7-arm64.iso`, and the Raspberry Pi 5 image `lordos-0.8.7-rpi5-arm64.img.xz`). It also has moving
+Released 2026-11-01 (`CHANGELOG.md`, "0.8.7-beta"; ISOs `murrayos-live-0.8.7-amd64.iso` and
+`murrayos-live-0.8.7-arm64.iso`, and the Raspberry Pi 5 image `murrayos-0.8.7-rpi5-arm64.img.xz`). It also has moving
 wallpapers (`WALLPAPERS.md`), Desktops and Overview (`DESKTOPS.md`), Remote Desk, Connect to Server and Files → Network
 (`FILES.md`), Disk Formats in the Store and the on-screen keyboard (`ON-SCREEN-KEYBOARD.md`).
 
@@ -656,12 +656,12 @@ left for after 0.8.6, and the new native app:
 
 ## Release 0.8.8-beta ✅ (2026-11-02)
 
-Released 2026-11-02 (`CHANGELOG.md`, "0.8.8-beta"; ISOs `lordos-live-0.8.8-amd64.iso` and
-`lordos-live-0.8.8-arm64.iso`, the Raspberry Pi 5 image `lordos-0.8.8-rpi5-arm64.img.xz` and, new, the OVA
-`lordos-0.8.8-amd64.ova` for VirtualBox and VMware). What shipped:
+Released 2026-11-02 (`CHANGELOG.md`, "0.8.8-beta"; ISOs `murrayos-live-0.8.8-amd64.iso` and
+`murrayos-live-0.8.8-arm64.iso`, the Raspberry Pi 5 image `murrayos-0.8.8-rpi5-arm64.img.xz` and, new, the OVA
+`murrayos-0.8.8-amd64.ova` for VirtualBox and VMware). What shipped:
 - [x] **Screen sharing** for an app the launcher started (`SCREEN-SHARING.md`): its own socket, a system prompt on first
   use, an indicator with Stop, and nothing on the login screen or while the session is locked.
-- [x] **Packaged apps with a companion** (`PACKAGED-APPS.md`): a root-owned app root in `/usr/lib/lordos-apps/<id>/`
+- [x] **Packaged apps with a companion** (`PACKAGED-APPS.md`): a root-owned app root in `/usr/lib/murrayos-apps/<id>/`
   for packages a Verified author signed, with one sandboxed helper per app, live media in `<MediaView>` and an item by
   the clock (`status-item`).
 - [x] **Install in free space** beside another system on a GPT disk booted through UEFI (the copy and the reboot beside
@@ -672,8 +672,8 @@ Released 2026-11-02 (`CHANGELOG.md`, "0.8.8-beta"; ISOs `lordos-live-0.8.8-amd64
 - [x] Settings: your own wallpaper picture (desktop and login screen), Desktops in Desktop & Dock, Mouse & Trackpad always
   shown, the app switcher's keys and look in Keyboard.
 - [x] The system file dialog looks and works like Files, and answers the FileChooser portal for Linux apps.
-- [x] Administrator rights for Linux apps through `pkexec`, with LordOS's own prompt (`lord-pkexec`).
-- [x] `lordos-issue` for bug reports, Broadcom Wi-Fi firmware and the regulatory database on the images, and `.local`
+- [x] Administrator rights for Linux apps through `pkexec`, with MurrayOS's own prompt (`lord-pkexec`).
+- [x] `murrayos-issue` for bug reports, Broadcom Wi-Fi firmware and the regulatory database on the images, and `.local`
   names through `libnss-mdns`.
 - [x] Fixes from the community reports: Firefox's input, Wi-Fi after a reboot, the volume and brightness keys,
   VirtualBox's VMSVGA display, the pointer on Intel laptops with a motion sensor (`CHANGELOG.md`, "Fixed").
@@ -683,10 +683,10 @@ Released 2026-11-02 (`CHANGELOG.md`, "0.8.8-beta"; ISOs `lordos-live-0.8.8-amd64
 
 ## Release 0.8.8.1-beta ✅ (2026-11-03)
 
-An update of 0.8.8 through the Store and `apt`, only the `lordos` package; no new images.
+An update of 0.8.8 through the Store and `apt`, only the `murrayos` package; no new images.
 
 - [x] **Unattended install** (`UNATTENDED.md`): an optional boot entry, never the default, that installs from
-  `lordos-auto.conf` (hashed password, SSH key, target disk and its exact size) and stops before touching anything if
+  `murrayos-auto.conf` (hashed password, SSH key, target disk and its exact size) and stops before touching anything if
   the file or the disk doesn't match. An erase install ran to the end on VM 127. The program ships in the package; the
   boot entry comes with the next ISO.
 - [x] **Store: "Third-party suites"**, featured suites from other projects, starting with ArtCraft: its launcher's
@@ -703,7 +703,7 @@ An update of 0.8.8 through the Store and `apt`, only the `lordos` package; no ne
 An update for 0.8.8 to 0.8.8.4 through the Store and `apt` (`CHANGELOG.md`, "0.8.8.5-beta"); no new images.
 
 - [x] **Cloud** (`CLOUD.md`): cloud storage accounts in Settings and in Files, built on rclone, which ships in its own
-  package, `lordos-rclone` (rclone's official release binary, unmodified). Backups to Cloud is not in this version.
+  package, `murrayos-rclone` (rclone's official release binary, unmodified). Backups to Cloud is not in this version.
 - [x] **Machines, the MVP** (`VIRTUALIZATION.md`, "Phases"; planned for 0.8.9, shipped here): with `lord-vm` and direct
   QMP, and the Machines app: a Control Center, a New Machine assistant that downloads Debian, Ubuntu, Fedora or Kali
   (each maker's signed checksum list checked) and installs without questions, suspend, snapshots, Clone and Duplicate,
@@ -719,19 +719,19 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.6-beta"); no new I
 - [x] **Voice, phase 2**: Speech (Start Speaking, Stop Speaking, Save as Audio…) in the Text Editor, the Terminal, Notes
   and Linux apps' Edit menu, with a player.
 - [x] **Voice, phase 3**: Settings → AI → Voice downloads a Standard and an HD model per language (Spanish, English,
-  Portuguese) and 23 voices that speak every language, as `lordos-voice-*` packages; a personal voice and Live Speech.
+  Portuguese) and 23 voices that speak every language, as `murrayos-voice-*` packages; a personal voice and Live Speech.
 - [x] **Screenshots: copy the text** in a selection and the markup editor's Transcribe, through the new sandboxed
   `lord-ocr` (Tesseract).
 - [x] Fixes from the community reports and new requests: automatic screen rotation and the touchscreen on a turned panel
-  ([#60](https://github.com/lordbasex/LordOS/issues/60), [#61](https://github.com/lordbasex/LordOS/issues/61)), the
-  region's formats ([#45](https://github.com/lordbasex/LordOS/issues/45),
-  [#53](https://github.com/lordbasex/LordOS/issues/53)), the keyboard layout
-  ([#55](https://github.com/lordbasex/LordOS/issues/55)), empty emoji boxes
-  ([#56](https://github.com/lordbasex/LordOS/issues/56)), Mail's passwords with a locked keyring
-  ([#63](https://github.com/lordbasex/LordOS/issues/63)), the remote desktop's stuck Ctrl
-  ([#44](https://github.com/lordbasex/LordOS/issues/44)), Cloud's panel ([#71](https://github.com/lordbasex/LordOS/issues/71)),
-  Tailscale and RustDesk in Store → Remote access ([#66](https://github.com/lordbasex/LordOS/issues/66),
-  [#68](https://github.com/lordbasex/LordOS/issues/68); RustDesk is removed from the catalog in 0.8.8.9, below), and the rest in `CHANGELOG.md`, "Fixed".
+  ([#60](https://github.com/jraebrown/MurrayOS/issues/60), [#61](https://github.com/jraebrown/MurrayOS/issues/61)), the
+  region's formats ([#45](https://github.com/jraebrown/MurrayOS/issues/45),
+  [#53](https://github.com/jraebrown/MurrayOS/issues/53)), the keyboard layout
+  ([#55](https://github.com/jraebrown/MurrayOS/issues/55)), empty emoji boxes
+  ([#56](https://github.com/jraebrown/MurrayOS/issues/56)), Mail's passwords with a locked keyring
+  ([#63](https://github.com/jraebrown/MurrayOS/issues/63)), the remote desktop's stuck Ctrl
+  ([#44](https://github.com/jraebrown/MurrayOS/issues/44)), Cloud's panel ([#71](https://github.com/jraebrown/MurrayOS/issues/71)),
+  Tailscale and RustDesk in Store → Remote access ([#66](https://github.com/jraebrown/MurrayOS/issues/66),
+  [#68](https://github.com/jraebrown/MurrayOS/issues/68); RustDesk is removed from the catalog in 0.8.8.9, below), and the rest in `CHANGELOG.md`, "Fixed".
 - [x] The CPU's microcode updates on amd64, and the same command-line tools on every image (below, under 0.8.9).
 
 ## Release 0.8.8.7-beta ✅ (2026-11-09)
@@ -747,42 +747,42 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.7-beta"); no new I
   data, and per-device actions in Settings → Keyboard and Mouse & Trackpad (work on branch `feat/special-keys`).
   HID++ (battery, DPI, SmartShift, gesture button) is a design for review first (`docs/drafts/HIDPP.md` on branch `feat/special-keys`, needs an
   AGENTS.md exception). Not in 0.8.8.7 or 0.8.8.8; still open.
-- [ ] The LordOS Imager 0.8.8.6 for the Mac (built and signed on the maintainer's Mac) and
-  [#73](https://github.com/lordbasex/LordOS/issues/73) closed once it is published. Not in 0.8.8.7 or 0.8.8.8; still open.
+- [ ] The MurrayOS Imager 0.8.8.6 for the Mac (built and signed on the maintainer's Mac) and
+  [#73](https://github.com/jraebrown/MurrayOS/issues/73) closed once it is published. Not in 0.8.8.7 or 0.8.8.8; still open.
 
 ## Release 0.8.8.8-beta ✅ (2026-11-12)
 
 An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.8-beta"); no new ISO, the images stay 0.8.8's.
 
-- [x] **The LordOS Web Runtime** (`WEBAPPS.md`): web apps installed from the Store, each app and profile in its own
-  `lord-web` process with Debian's WPE WebKit, in the optional package `lordos-web`; a catalog of 37 apps, one marked
-  tested on LordOS. Runs on VM 127.
+- [x] **The MurrayOS Web Runtime** (`WEBAPPS.md`): web apps installed from the Store, each app and profile in its own
+  `lord-web` process with Debian's WPE WebKit, in the optional package `murrayos-web`; a catalog of 37 apps, one marked
+  tested on MurrayOS. Runs on VM 127.
 - [x] **Desktop parity for Linux apps** (`DESKTOP-PARITY.md`, `WAYLAND.md`): drag and drop and copied files with Files,
-  LordOS's input methods inside Linux apps, tray icons, MPRIS, `xdg-activation`, dialogs kept over their window, the
+  MurrayOS's input methods inside Linux apps, tray icons, MPRIS, `xdg-activation`, dialogs kept over their window, the
   ScreenCast portal with the sandboxed `lord-screencast`, SVG icons and apps that take the shortcuts (all but
   `xdg-activation` and the dialogs checked on VM 127; those two by tests); global shortcuts, XDND with X11 apps, security contexts and X11 apps scaled on HiDPI (built and tested, not yet
   checked on the VM).
-- [x] **Keyboard focus, keyboard menus and password fields with an eye** in every LordOS app (checked on VM 127); the
+- [x] **Keyboard focus, keyboard menus and password fields with an eye** in every MurrayOS app (checked on VM 127); the
   SDK's lists, tables and choice controls with the keyboard and the bidi caret (built and tested, not yet checked on
   the VM).
 - [x] **The Terminal over the tab's own `ssh`**: port forwards, uploads by dropping files, downloads from `ls`, the
   remote shell's directory, Open and Edit for a server's file; Terminal apps (`Terminal=true`) in a Terminal tab.
-- [x] **Logs in `/var/log/lordos`** (`SYSTEM.md`, "Log files"): one per app, rotated, the previous session kept;
+- [x] **Logs in `/var/log/murrayos`** (`SYSTEM.md`, "Log files"): one per app, rotated, the previous session kept;
   migration `007-0.8.8.8-logs.sh`.
-- [x] Fixes and requests from GitHub: [#94](https://github.com/lordbasex/LordOS/issues/94),
-  [#96](https://github.com/lordbasex/LordOS/issues/96), [#97](https://github.com/lordbasex/LordOS/issues/97),
-  [#99](https://github.com/lordbasex/LordOS/issues/99), [#100](https://github.com/lordbasex/LordOS/issues/100),
-  [#101](https://github.com/lordbasex/LordOS/issues/101), [#103](https://github.com/lordbasex/LordOS/issues/103),
-  [#104](https://github.com/lordbasex/LordOS/issues/104), [#107](https://github.com/lordbasex/LordOS/issues/107),
-  [#109](https://github.com/lordbasex/LordOS/issues/109), [#110](https://github.com/lordbasex/LordOS/issues/110),
-  [#111](https://github.com/lordbasex/LordOS/issues/111), [#112](https://github.com/lordbasex/LordOS/issues/112),
-  [#113](https://github.com/lordbasex/LordOS/issues/113), [#115](https://github.com/lordbasex/LordOS/issues/115),
-  [#116](https://github.com/lordbasex/LordOS/issues/116), [#117](https://github.com/lordbasex/LordOS/issues/117),
-  [#118](https://github.com/lordbasex/LordOS/issues/118), [#119](https://github.com/lordbasex/LordOS/issues/119),
-  [#121](https://github.com/lordbasex/LordOS/issues/121), [#123](https://github.com/lordbasex/LordOS/issues/123),
-  [#124](https://github.com/lordbasex/LordOS/issues/124), [#125](https://github.com/lordbasex/LordOS/issues/125),
-  [#128](https://github.com/lordbasex/LordOS/issues/128), [#130](https://github.com/lordbasex/LordOS/issues/130) and
-  [#64](https://github.com/lordbasex/LordOS/issues/64); the rest in `CHANGELOG.md`.
+- [x] Fixes and requests from GitHub: [#94](https://github.com/jraebrown/MurrayOS/issues/94),
+  [#96](https://github.com/jraebrown/MurrayOS/issues/96), [#97](https://github.com/jraebrown/MurrayOS/issues/97),
+  [#99](https://github.com/jraebrown/MurrayOS/issues/99), [#100](https://github.com/jraebrown/MurrayOS/issues/100),
+  [#101](https://github.com/jraebrown/MurrayOS/issues/101), [#103](https://github.com/jraebrown/MurrayOS/issues/103),
+  [#104](https://github.com/jraebrown/MurrayOS/issues/104), [#107](https://github.com/jraebrown/MurrayOS/issues/107),
+  [#109](https://github.com/jraebrown/MurrayOS/issues/109), [#110](https://github.com/jraebrown/MurrayOS/issues/110),
+  [#111](https://github.com/jraebrown/MurrayOS/issues/111), [#112](https://github.com/jraebrown/MurrayOS/issues/112),
+  [#113](https://github.com/jraebrown/MurrayOS/issues/113), [#115](https://github.com/jraebrown/MurrayOS/issues/115),
+  [#116](https://github.com/jraebrown/MurrayOS/issues/116), [#117](https://github.com/jraebrown/MurrayOS/issues/117),
+  [#118](https://github.com/jraebrown/MurrayOS/issues/118), [#119](https://github.com/jraebrown/MurrayOS/issues/119),
+  [#121](https://github.com/jraebrown/MurrayOS/issues/121), [#123](https://github.com/jraebrown/MurrayOS/issues/123),
+  [#124](https://github.com/jraebrown/MurrayOS/issues/124), [#125](https://github.com/jraebrown/MurrayOS/issues/125),
+  [#128](https://github.com/jraebrown/MurrayOS/issues/128), [#130](https://github.com/jraebrown/MurrayOS/issues/130) and
+  [#64](https://github.com/jraebrown/MurrayOS/issues/64); the rest in `CHANGELOG.md`.
 
 ## Release 0.8.8.9-beta ✅ (2026-11-15)
 
@@ -808,14 +808,14 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.9-beta"); no new I
 - [x] **Trademark notice in the Store's Web apps section** (asked by the maintainer on 2026-11-12, left out of 0.8.8.8 so
   the release wasn't delayed): a short note in the Web apps section and on each web app's detail page, in all 35
   interface languages, saying that the product names, logos and icons shown belong to their owners, are used only to
-  identify the services, that LordOS is not affiliated with, endorsed or sponsored by them, and that LordOS runs the
-  sites unmodified. The website already carries the same notice (the LordOS Web Runtime feature page, the paper's §5.4
+  identify the services, that MurrayOS is not affiliated with, endorsed or sponsored by them, and that MurrayOS runs the
+  sites unmodified. The website already carries the same notice (the MurrayOS Web Runtime feature page, the paper's §5.4
   and the legal pages). Done 2026-11-15: `apps/store/trademark.js` (string `webapps.store.trademark`), tested by
   `store-trademark-scene`.
-- [x] **RustDesk removed from the Store catalog** ([#66](https://github.com/lordbasex/LordOS/issues/66); maintainer,
+- [x] **RustDesk removed from the Store catalog** ([#66](https://github.com/jraebrown/MurrayOS/issues/66); maintainer,
   2026-11-12: not distributed for now). If it comes back, it should be delivered directly from its maker: the Store
   downloads the maker's `.deb` from its own release URL and checks the pinned SHA-256 on the person's computer, and
-  lordos.org never hosts it, so LordOS isn't the distributor and has no AGPL source obligation. That needs a new
+  lordos.org never hosts it, so MurrayOS isn't the distributor and has no AGPL source obligation. That needs a new
   "direct deb" delivery in the Store's package engine (today "direct" exists only for vendor APT repositories). The same
   option is worth considering for the other mirrored vendor `.deb`s (ArtCraft, goose, opencode).
 
@@ -835,33 +835,33 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.9-beta"); no new I
   - ~~**Weather widget**~~: done in 0.8.8.10 (approved 2026-11-16; docs/WORKSPACES.md, "Weather").
   - **LordBridge** (separate project, 2026-11-16; docs/LORDBRIDGE.md): Windows programs (Wine), games (Proton), Android
     (Waydroid), engine versions side by side like nvm. Phase 0 done outside this tree; phase 1 needs a `lord.bridge` exception.
-  - **Voice assistant** (stage 4, maintainer's decision 2026-11-16, "más adelante"): speak, LordOS turns it into text
-    (whisper.cpp, local), an AI answers and LordOS reads it aloud (lord-say). Decisions first: which AI answers (local or
+  - **Voice assistant** (stage 4, maintainer's decision 2026-11-16, "más adelante"): speak, MurrayOS turns it into text
+    (whisper.cpp, local), an AI answers and MurrayOS reads it aloud (lord-say). Decisions first: which AI answers (local or
     a cloud service, and with which account) and the microphone permission (the broker's device grant).
-  - More widgets suggested 2026-11-16: world clocks, countdown and timer (with the Clock app), recent files, LordOS
+  - More widgets suggested 2026-11-16: world clocks, countdown and timer (with the Clock app), recent files, MurrayOS
     updates, an app launcher of 4 or 8 pinned apps; the Wi‑Fi network's name in the Network widget can now use
     `lord.net.interfaces()`'s `ssid` (0.8.9.1, #192).
 
 - [ ] **Later, from GitHub suggestions** (maintainer's decisions 2026-11-15, "más adelante"):
-  - [x] Display scale below 100 % ([#158](https://github.com/lordbasex/LordOS/issues/158)), shipped in 0.8.9:
+  - [x] Display scale below 100 % ([#158](https://github.com/jraebrown/MurrayOS/issues/158)), shipped in 0.8.9:
     75 % and 80 % only, never 50 % (docs/DISPLAYS.md, "Below 100 %"); Wayland and X11 clients stay at 100 % and are drawn
     smaller. Still to check with a screenshot on the VM and on a real 1280 × 800 laptop.
-  - Flow personalisation ([#151](https://github.com/lordbasex/LordOS/issues/151)): the menu bar at the bottom,
+  - Flow personalisation ([#151](https://github.com/jraebrown/MurrayOS/issues/151)): the menu bar at the bottom,
     window-button size, hiding the tiling submenu. *Window-button size and the tiling menu's items shipped in 0.8.9.5*
     (Settings → Appearance → Window options, every theme); the menu bar at the bottom is still open.
-  - Copy and paste with a VMware host ([#76](https://github.com/lordbasex/LordOS/issues/76)): start Debian's
-    `vmware-user` only inside VMware (a new AGENTS.md exception), then LordOS → host through an authenticated X
+  - Copy and paste with a VMware host ([#76](https://github.com/jraebrown/MurrayOS/issues/76)): start Debian's
+    `vmware-user` only inside VMware (a new AGENTS.md exception), then MurrayOS → host through an authenticated X
     requestor (`vmtoolsd -n vmusr` by X-Resource pid and `/proc/<pid>/exe`); the design is in WAYLAND.md, "Proposed for
     guest → host", waiting for approval. Host → guest confirmed by the reporter on 0.8.8.8.
-  - Mounting non-LordOS partitions automatically at startup ([#122](https://github.com/lordbasex/LordOS/issues/122),
+  - Mounting non-MurrayOS partitions automatically at startup ([#122](https://github.com/jraebrown/MurrayOS/issues/122),
     second step after mounting by hand).
-  - Backup with several jobs ([#200](https://github.com/lordbasex/LordOS/issues/200), maintainer's decision 2026-11-19,
+  - Backup with several jobs ([#200](https://github.com/jraebrown/MurrayOS/issues/200), maintainer's decision 2026-11-19,
     "en algún momento"): a named job each with its own source folders, exclusions, destination, schedule (time and day for
     hourly, daily, weekly) and encryption; a job's source folders picked with the file browser (the destination and the
     exclusions already are, since 0.8.9.5); a job may keep the computer from
     sleeping until it ends; a list of the jobs with their last run and pause, resume and delete. Review first: jobs in
     parallel (disk and processor), and folders outside the home folder (permissions).
-  - Small towns in the weather's city search ([#193](https://github.com/lordbasex/LordOS/issues/193)): GeoNames'
+  - Small towns in the weather's city search ([#193](https://github.com/jraebrown/MurrayOS/issues/193)): GeoNames'
     places of 1,000 people or more (172,038 against 34,247; 7 MB on disk against 1.4 MB). The search reads the file on
     the interface thread, about 80 ms per key in the worst case against 16 ms today, so first make it one pass or index
     the names, or move it off the interface thread.
@@ -885,7 +885,7 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.9-beta"); no new I
   optional 720p stream. The asynchronous capture is on the branch `v089-capture-work` (drops went from 36 % to 23 %).
 - [ ] **Unattended install, the rest:** the boot entry on the new ISOs, and tests of the free space mode, UEFI, a USB
   stick, `ssh_key`, `after = poweroff` and the arm64 ISO.
-- [x] **Manual partitioning in the installer** ([#31](https://github.com/lordbasex/LordOS/issues/31), built 2026-11-05 on
+- [x] **Manual partitioning in the installer** ([#31](https://github.com/jraebrown/MurrayOS/issues/31), built 2026-11-05 on
   `i31-parts`; reaches people with the new ISOs): **Choose partitions** on a GPT disk booted through UEFI, with `/`,
   `/home` kept or formatted, the EFI partition kept or formatted on request, swap, delete and create in free space,
   every change listed and confirmed (`ISO.md`, "Manual partitioning"). Tested on images and with a full install
@@ -894,23 +894,23 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.9-beta"); no new I
   file systems for new partitions, and a run on real hardware beside another system.
 - [ ] **Command-line tools on the new images** (requested 2026-11-05): `dnsutils` (dig, nslookup), `screen`, `mc`,
   `tcpdump`, `net-tools` (ifconfig, netstat, route) and `vim`, on the PC ISO and the Raspberry Pi image. Systems
-  already installed get them from the Store or `apt`; decide whether the `lordos` package should also recommend them.
+  already installed get them from the Store or `apt`; decide whether the `murrayos` package should also recommend them.
   Since 0.8.8.6: `screen`, `mc`, `tcpdump`, `net-tools` and `vim`, with `curl`, `wget`, `rsync`, `htop`,
   `fdisk`, `rfkill` and `jq`, are in one list both images read (`tools/iso/packages-tools.sh`) and are Recommends of
-  `lordos`. Since 0.8.9.6.2 the list also has `bind9-dnsutils` (`dig`, `nslookup`, `host`).
+  `murrayos`. Since 0.8.9.6.2 the list also has `bind9-dnsutils` (`dig`, `nslookup`, `host`).
 - [x] The boot menu's font draws parentheses as braces ("{live}" for "(live)") in every entry: seen on the 0.8.8 ISO. GRUB draws
   the 16 px Inter bitmap without smoothing, and its 3-pixel "(" reads as "{". The entries use " · " instead (0.8.8.8).
-- [ ] **LordOS Imager 0.8.8 with French** (French reached the Imager's code after Imager 0.8.6): the Mac build signed
-  and notarized by the maintainer, Windows and Linux built too, then `"lordos": {"imager"}` in `package.json` moves so
+- [ ] **MurrayOS Imager 0.8.8 with French** (French reached the Imager's code after Imager 0.8.6): the Mac build signed
+  and notarized by the maintainer, Windows and Linux built too, then `"murrayos": {"imager"}` in `package.json` moves so
   the site and the release notes point at it. It can ship on its own before 0.8.9.
 - [ ] Mail attachments, a real USB disk and a real Linux app tested with the system file dialog; the portal tested when
   two sessions start at once; `results-<version>.tar.gz` collected and attached with the next images.
 - [ ] Keys of laptops whose top row sends desktop actions instead of F3 and F4 (the overview, the app launcher):
-  [#12](https://github.com/lordbasex/LordOS/issues/12).
+  [#12](https://github.com/jraebrown/MurrayOS/issues/12).
 - [x] **A thumbnail view in the system file dialog** (`sdk/filepicker.jsx`): a switch between the list and small
   pictures, remembered, and thumbnails by default when the dialog only accepts images (wallpaper, Notes). One change
-  for every app, since 0.8.8.1 they all share the dialog: [#13](https://github.com/lordbasex/LordOS/issues/13),
-  [#22](https://github.com/lordbasex/LordOS/issues/22). Done for 0.8.8.3 (`FILES.md`, "The system file dialog").
+  for every app, since 0.8.8.1 they all share the dialog: [#13](https://github.com/jraebrown/MurrayOS/issues/13),
+  [#22](https://github.com/jraebrown/MurrayOS/issues/22). Done for 0.8.8.3 (`FILES.md`, "The system file dialog").
 
 ## Release 0.8.9.1 (released 2026-11-19)
 
@@ -941,28 +941,28 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.9-beta"); no new I
 
 ## Release 0.8.9.6.3 (the next pre-release; chosen by the maintainer on 2026-11-27)
 
-- [ ] **Files: Replace / Keep Both / Skip on a name conflict** ([#263](https://github.com/lordbasex/LordOS/issues/263)),
+- [ ] **Files: Replace / Keep Both / Skip on a name conflict** ([#263](https://github.com/jraebrown/MurrayOS/issues/263)),
   with **Keep Both** as the default, for copies, moves and drops; an "apply to all" for the rest of the batch. It never
   offers Replace where `lord.fs` may not write: the protected folders (`fsops_protected`) and read-only places keep
   refusing, checked again in C, not only by the dialog.
-- [ ] **iCloud: choose which calendars and contacts to sync** ([#241](https://github.com/lordbasex/LordOS/issues/241));
+- [ ] **iCloud: choose which calendars and contacts to sync** ([#241](https://github.com/jraebrown/MurrayOS/issues/241));
   the plan is the item "iCloud: choose what to sync" under *Next release after 0.8.9.6.1* below.
 - [ ] **Cloud: a shortcut to the existing "Encrypted folder"** (rclone crypt;
-  [#265](https://github.com/lordbasex/LordOS/issues/265)) from an account's menu, and a careful export of its keys (a
+  [#265](https://github.com/jraebrown/MurrayOS/issues/265)) from an account's menu, and a careful export of its keys (a
   file the person saves, with a clear warning that whoever has it can read the folder). No union view of several
   remotes.
-- [ ] **Text Editor: soft word wrap** ([#264](https://github.com/lordbasex/LordOS/issues/264), part 2; part 1, the
+- [ ] **Text Editor: soft word wrap** ([#264](https://github.com/jraebrown/MurrayOS/issues/264), part 2; part 1, the
   horizontal scroll bar, is in 0.8.9.6.2): long lines wrap at the window's edge without changing the file, as a View
   option remembered per file kind, with the caret, selection and line numbers following the wrapped rows.
 
 ## Next release after 0.8.9.6.1
 
 - [ ] **Toolkit audit** (`docs/TOOLKIT-AUDIT.md`; branches `feat/toolkit-audit`, `feat/ta-score`, `feat/ta-report`).
-  Done in code: `lordos-testbench --toolkits` scores GTK 3, GTK 4, Qt 5, Qt 6 (both backends each) and a plain X11
-  client from small Python harnesses in `/usr/lib/lordos/toolkit-audit/` (no new dependency); its result in the
+  Done in code: `murrayos-testbench --toolkits` scores GTK 3, GTK 4, Qt 5, Qt 6 (both backends each) and a plain X11
+  client from small Python harnesses in `/usr/lib/murrayos/toolkit-audit/` (no new dependency); its result in the
   hardware report ("Include framework compatibility", the `toolkit:*-fail` labels, lordos.org/hardware), in
-  `lordos-issue` (`--toolkits --last`) and in `tools/wl-conformance.mjs`. Left: Qt 5 and Qt 6 end to end, the X11
-  rows inside a real LordOS session (dev VM screenshot), creating the 9 `toolkit:*` labels on GitHub, and turning on
+  `murrayos-issue` (`--toolkits --last`) and in `tools/wl-conformance.mjs`. Left: Qt 5 and Qt 6 end to end, the X11
+  rows inside a real MurrayOS session (dev VM screenshot), creating the 9 `toolkit:*` labels on GitHub, and turning on
   the snapshot's `toolkits` field once no supported release reads it with the old 5-field check.
 - [ ] **Desktop icons in every theme** (approved by the maintainer on 2026-11-25; design `docs/drafts/DESKTOP-ICONS.md`,
   being built on branch `feat/desktop-icons`). The Desktop folder's files, optional places and app launchers on the
@@ -977,16 +977,16 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.9-beta"); no new I
   5. Packet pacing, round-trip time from receiver reports, and a cap on keyframe size.
   Decisions still open there: D1 (dmabuf + sync_file fds into lord-media for zero copy), D3 (a GPU capture mode for
   protected windows), D4 (Constrained High profile), D5 (libva directly), D6 (display picker for 5673).
-- [ ] **Lord Desk** (`lordos-desk`; name chosen by the maintainer on 2026-11-25; design `docs/drafts/NATIVE-REMOTE-APP.md`).
-  A native, LordOS-exclusive remote-desktop app on the go-link Desk network (signalhub, TURN, 9-digit codes, links),
+- [ ] **Lord Desk** (`murrayos-desk`; name chosen by the maintainer on 2026-11-25; design `docs/drafts/NATIVE-REMOTE-APP.md`).
+  A native, MurrayOS-exclusive remote-desktop app on the go-link Desk network (signalhub, TURN, 9-digit codes, links),
   100 % compatible with the go-link Desk clients (iOS, iPadOS, Android, web viewer) unchanged; UI in the style of
   Machines; shares the capture and encode pipeline with 5673. Plan: grow `server/src/remote/rtc.c` into a shared
   `server/src/rtc/` (full ICE agent, SDP offer, data channels, TWCC), a sandboxed network helper `lord-desk-net`,
   picture/sound/input through the screen-sharing API. Decisions to take before code: the WebRTC stack (own, libjuice
   only as a fallback), the helper and its AGENTS.md entries, the screen-share prompt, unattended access and the
-  device key, the go-link attribution text, and the end of the `go-link-desk-lordos` port (import its `device.json`).
-  Depends on 5673 improvements 1 and 3. To do first, in go-link's repository: push `feat/lordos-app` and
-  `feat/lordos-build`, which exist only on the maintainer's machine.
+  device key, the go-link attribution text, and the end of the `go-link-desk-murrayos` port (import its `device.json`).
+  Depends on 5673 improvements 1 and 3. To do first, in go-link's repository: push `feat/murrayos-app` and
+  `feat/murrayos-build`, which exist only on the maintainer's machine.
 
 - [ ] **Sentinela, phase 1** (approved by the maintainer on 2026-11-23; `docs/SENTINELA.md`; branch `feat/sentinela`).
   Done in code: the rules over the Monitor's process list every 10 s (high CPU for 5 minutes, memory that keeps
@@ -994,7 +994,7 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.9-beta"); no new I
   a desktop notification with the closed actions, the local model through `lord-llm` (llama-server in a user and
   network namespace, Landlock and seccomp, a 0600 Unix socket, 2 cores, stopped after 2 minutes idle), the answer
   checked against a fixed schema, Settings → AI → Sentinela. Left before it ships: build, sign and publish
-  `lordos-llm-qwen3-1.7b` and `lordos-llm-qwen3-4b` (`tools/llm/fetch-models.sh`, `mkdeb-llm.mjs`,
+  `murrayos-llm-qwen3-1.7b` and `murrayos-llm-qwen3-4b` (`tools/llm/fetch-models.sh`, `mkdeb-llm.mjs`,
   `tools/release/apt-repo.sh` on the maintainer's Mac); the AGENTS.md entries; a check on the VM with a real
   screenshot (a notification and the Settings page) and on a Raspberry Pi. Later: the network trigger (per-process
   connections), packaged programs checked against dpkg's checksums, cancelling a model download (needs a root-side
@@ -1007,7 +1007,7 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.9-beta"); no new I
   (`sdk/slowclick.js`, already shared). Widgets stay above or beside them. Security: the folder is the user's own; a
   `.desktop` file shown there never runs without the same trust check as the launcher; nothing outside `~/Desktop` is
   written.
-- [ ] **iCloud: choose what to sync** ([#241](https://github.com/lordbasex/LordOS/issues/241); on the roadmap, not
+- [ ] **iCloud: choose what to sync** ([#241](https://github.com/jraebrown/MurrayOS/issues/241); on the roadmap, not
   started). Today adding an iCloud account in Mail syncs every calendar and every address book it finds and adds an
   "iCloud – Calendar & Contacts" row to Mail's sidebar even when it carries no mail. Plan:
   - **Setup asks what to sync:** Mail (IMAP), Calendars and Contacts, each on or off; with Calendars on, the calendars
@@ -1026,30 +1026,30 @@ An update through the Store and `apt` (`CHANGELOG.md`, "0.8.8.9-beta"); no new I
 - [ ] **The five X11 items at 100 % but not "complete"** (`docs/WAYLAND.md`, "Conformance"): `ewmh.wm_pid`, `xdnd`,
   `xwayland.hidpi`, `xwayland.cursor` and `xwayland.security` need tests written for each that cover every point, so
   all 28 X11 items are complete as the 48 Wayland globals are.
-- [x] **Thunderbird's drag and drop ([#188](https://github.com/lordbasex/LordOS/issues/188))**: tested on VM 127 with
+- [x] **Thunderbird's drag and drop ([#188](https://github.com/jraebrown/MurrayOS/issues/188))**: tested on VM 127 with
   Thunderbird 153 ESR on Wayland and X11; the freeze was not reproduced, and the one failure found (a message dropped on
   a Files folder copied nothing) is fixed in 0.8.9.6.1. A drop on the desktop comes with desktop icons (above). (The
-  menus of [#209](https://github.com/lordbasex/LordOS/issues/209) were fixed in 0.8.9.6.)
+  menus of [#209](https://github.com/jraebrown/MurrayOS/issues/209) were fixed in 0.8.9.6.)
 - [ ] **Moving and resizing a window with the keyboard only** (every theme, from the Window menu: arrows move or
   resize, Enter keeps, Esc goes back), for people who can't use a pointer.
 
 ## Release 0.8.9.6.1 (released 2026-11-25)
 
 An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.6.1-beta"); no new images, and Machines'
-LordOS card is unchanged.
+MurrayOS card is unchanged.
 
 - [x] **Monitor → GPU: why NVIDIA data couldn't be read, and Copy report** (`MONITOR.md`, "NVIDIA"); `lord-nvgpu` counts
   what its sandbox refuses (`SECCOMP_RET_TRAP` for this helper only, still EPERM, nothing new allowed). Left: reports
   from NVIDIA owners (asked on #235, #224 and #157).
-- [x] **Diagnostics:** `lordos-testbench --globals` against the 48-protocol table generated from
-  `docs/wayland-protocols.json`; `lordos-issue`'s Wayland and X11 section and `--app` (a scrubbed Wayland log, no
-  keycodes); `lordos-sysreport`'s display engine facts through the DRM uapi.
+- [x] **Diagnostics:** `murrayos-testbench --globals` against the 48-protocol table generated from
+  `docs/wayland-protocols.json`; `murrayos-issue`'s Wayland and X11 section and `--app` (a scrubbed Wayland log, no
+  keycodes); `murrayos-sysreport`'s display engine facts through the DRM uapi.
 - [x] **Remote desktop (5673), improvement 1:** VA-API on the compositor's render node, one frame in flight, following
   the bit rate, BT.709 tags (`REMOTE.md`). Improvements 2 to 5 are in the next release's list.
 - [x] **Fixes:** Monitor's seal tooltip under a group row's summary; Files' rename field moving the grid;
   Workspaces' top band in right-to-left languages and narrow screens; a Thunderbird message dropped on a Files folder
   (#188); Check This Account on pCloud (#243); `firmware-mediatek` (#227) and `firmware-intel-graphics` as Recommends;
-  the CPU microcode as a Recommends, so `lordos` installs on a Debian without `non-free-firmware`.
+  the CPU microcode as a Recommends, so `murrayos` installs on a Debian without `non-free-firmware`.
 
 ## Release 0.8.9.6 (released 2026-11-25)
 
@@ -1064,43 +1064,43 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.6-b
   that land on the display, activity and slot they came from (Chrome's profile picker included), late-parent dialogs
   over their parent, browser profiles for Chrome, Chromium, Brave and Edge with `lord.apps.launchProfile` (approved
   2026-11-24), ❖` through an app's windows, and the FileChooser portal at version 3 so Chromium-family browsers use
-  LordOS's dialog for Open and Save as. Left: a screenshot on real monitors.
+  MurrayOS's dialog for Open and Save as. Left: a screenshot on real monitors.
 - [x] **Files**: rename by a slow second click or F2 (`sdk/slowclick.js`), rubber-band selection
-  ([#233](https://github.com/lordbasex/LordOS/issues/233)).
-- [x] **Voice in French, German, Italian and Dutch** ([#215](https://github.com/lordbasex/LordOS/issues/215)): Standard
+  ([#233](https://github.com/jraebrown/MurrayOS/issues/233)).
+- [x] **Voice in French, German, Italian and Dutch** ([#215](https://github.com/jraebrown/MurrayOS/issues/215)): Standard
   and HD models, the voices Estelle, Juergen, Giovanni and Daan, numbers, dates and times read in each language, a pop-up
-  language picker; the `lordos-voice-*` packages of version `2026.11.24` and the seven-language previews, signed and
+  language picker; the `murrayos-voice-*` packages of version `2026.11.24` and the seven-language previews, signed and
   published by the maintainer with the release. Left: a whisper.cpp round trip for the four languages.
 - [x] **The login and lock screens at the desktop's scale, set by an administrator**
-  ([#242](https://github.com/lordbasex/LordOS/issues/242); `DISPLAYS.md`). Left: a screenshot on the VM.
-- [x] **Notes** ([#238](https://github.com/lordbasex/LordOS/issues/238)): attachments open alone and never run a
+  ([#242](https://github.com/jraebrown/MurrayOS/issues/242); `DISPLAYS.md`). Left: a screenshot on the VM.
+- [x] **Notes** ([#238](https://github.com/jraebrown/MurrayOS/issues/238)): attachments open alone and never run a
   program, + New Note, inserting from the reading view, the sticky note's emoji picker, links that can't reach out.
-- [x] **A mouse's Back and Forward buttons in LordOS's own apps** ([#234](https://github.com/lordbasex/LordOS/issues/234)).
-- [x] **Cloud**: each file moving now with its percentage ([#244](https://github.com/lordbasex/LordOS/issues/244)), empty
-  files and folders no longer "coming down" ([#240](https://github.com/lordbasex/LordOS/issues/240)), Check This Account
+- [x] **A mouse's Back and Forward buttons in MurrayOS's own apps** ([#234](https://github.com/jraebrown/MurrayOS/issues/234)).
+- [x] **Cloud**: each file moving now with its percentage ([#244](https://github.com/jraebrown/MurrayOS/issues/244)), empty
+  files and folders no longer "coming down" ([#240](https://github.com/jraebrown/MurrayOS/issues/240)), Check This Account
   on pCloud (#243). **Backups** restores several files and folders at once
-  ([#231](https://github.com/lordbasex/LordOS/issues/231)).
+  ([#231](https://github.com/jraebrown/MurrayOS/issues/231)).
 - [x] **Machines toward its full checklist** (`VIRTUALIZATION.md`): encrypted machines, disposable sessions for any
   machine, raw disks and Export; this computer's USB devices and camera (`vm-usb-allow`, only the person at the seat);
   machine groups and the Whonix (Tor) card with its isolation layers; All Displays; each machine its own firewall row;
   Start Linux directly, Guest can see, `machines migrate`; Vulkan for Linux guests; vCPU pinning and a guest performance
-  profile; Send to LordOS, the agent's shell and the Guest Tools disc; QEMU in its own namespaces and non-dumpable, a
+  profile; Send to MurrayOS, the agent's shell and the Guest Tools disc; QEMU in its own namespaces and non-dumpable, a
   seccomp allowlist, nothing it writes executable; every card run to the installed login on amd64 and the Raspberry Pi 5.
 - [x] **The Store**: each origin's shop first with its own Installed and Settings, Store → Installed across every
-  package system, LordOS apps as LordOS's own store.
-- [x] **lord-web on WPEPlatform with LordOS's WPE WebKit 2.54 for Debian 13**
-  ([#142](https://github.com/lordbasex/LordOS/issues/142); `WPEWEBKIT.md`): the backend interface and LordOS's rebuild of
+  package system, MurrayOS apps as MurrayOS's own store.
+- [x] **lord-web on WPEPlatform with MurrayOS's WPE WebKit 2.54 for Debian 13**
+  ([#142](https://github.com/jraebrown/MurrayOS/issues/142); `WPEWEBKIT.md`): the backend interface and MurrayOS's rebuild of
   Debian's 2.54.3 with WPEPlatform (no DRM backend, no `libinput`/`libudev`), its source next to the binaries in the
   APT repository. Left: running WebKit on arm64 on the Raspberry Pi 5 (in development), and every web app feature on
   the VM (below, "lord-web on the new WPE API").
 - [x] **The Claude Security review of 2026-11-24, all 16 findings fixed**: `vm-usb-allow` at the seat only (F1, F3), the
   `machines` command's guest text and `apply` (F2, F8, F11), the encrypted machine's key hand-off (F4), `lord-web`'s
-  shared-memory frames (F5), the test scripts' `/var/tmp` folders (F6, F7, F12, F14, F15, F16), a LordOS guest's agent
+  shared-memory frames (F5), the test scripts' `/var/tmp` folders (F6, F7, F12, F14, F15, F16), a MurrayOS guest's agent
   port for its administrators (F9, F13, migration 013) and Monitor's signed seal (F10).
-- [x] **From GitHub reports**: menus of X11 apps ([#209](https://github.com/lordbasex/LordOS/issues/209)), a fullscreen
-  video in Firefox ([#232](https://github.com/lordbasex/LordOS/issues/232)), Screenshots' Options menu
-  ([#237](https://github.com/lordbasex/LordOS/issues/237)), region names ([#239](https://github.com/lordbasex/LordOS/issues/239)),
-  MediaTek Wi-Fi on the live ISO ([#227](https://github.com/lordbasex/LordOS/issues/227), with the next ISO).
+- [x] **From GitHub reports**: menus of X11 apps ([#209](https://github.com/jraebrown/MurrayOS/issues/209)), a fullscreen
+  video in Firefox ([#232](https://github.com/jraebrown/MurrayOS/issues/232)), Screenshots' Options menu
+  ([#237](https://github.com/jraebrown/MurrayOS/issues/237)), region names ([#239](https://github.com/jraebrown/MurrayOS/issues/239)),
+  MediaTek Wi-Fi on the live ISO ([#227](https://github.com/jraebrown/MurrayOS/issues/227), with the next ISO).
 
 ## Release 0.8.9.5 (released 2026-11-23)
 
@@ -1121,15 +1121,15 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   window maximized the whole time it was open is restored too (`xs_top_note`, `server/src/wl/xsstore.c`); the new
   check `session.toplevel_restored_maximized` failed 12 of 12 runs under load before and passed 35 of 35 after.
 - [x] **Always on top in every theme** (`WINDOWS.md`): stacking apart from focus in the SDK; X11's ABOVE/BELOW honoured.
-- [x] **LordOS Studio** (`CAMERA-STUDIO-PLAN.md`, phases 0–3; exceptions E-S1 to E-S7): background blur and pictures,
+- [x] **MurrayOS Studio** (`CAMERA-STUDIO-PLAN.md`, phases 0–3; exceptions E-S1 to E-S7): background blur and pictures,
   video backgrounds, green screen, Auto Framing, Face Light, filters, Retouch, Mic Mode with Noise Reduction, the
   camera for every app through v4l2loopback with a guided Secure Boot (MOK) enrolment, OBS's virtual camera beside it.
   Not yet tried on real hardware: the virtual camera in browsers and OBS, the MOK flow, Mic Mode in a real Meet call,
   the Raspberry Pi.
 - [x] **Machines** (`VIRTUALIZATION.md`, `MACHINES-GPU.md`): Windows 11 machines with an unattended install and the
-  LordOS tools for Windows, apps mode with its status item and controller panel, a LordOS card,
+  MurrayOS tools for Windows, apps mode with its status item and controller panel, a MurrayOS card,
   sound and microphone, forwarded ports and Bridged and Host-only networks, 3D for Linux machines, Intel GVT-g with
-  LordOS's own GOP option ROM, the Keys panel, Capture mouse, the `machines` command, a transfer folder, the clipboard
+  MurrayOS's own GOP option ROM, the Keys panel, Capture mouse, the `machines` command, a transfer folder, the clipboard
   on demand, and a picture at the guest's full rate.
 - [x] **The Store and Flathub** (`FLATPAK.md`): Flathub's home with collections, categories and subcategories;
   Popular, Trending, Recently added and updated, app of the day and of the week through `lord-fetch` (E10); Chromium
@@ -1142,13 +1142,13 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   clipboard panel's scrolling and arrows (#203, #204), the wallpaper from anywhere (#219), Classic's apps by
   category (#210's idea), Cloud fixes (#206–#208, #216, #217), the screen back after sleep (#214), Files' drag in big
   folders (#218), Browsers' Done note (#222), hardware reports (#212, #221, #224).
-- [x] **Celeste**, a community theme (`themes/celeste`); `lordos-fetch` behind `fastfetch` and `neofetch`.
+- [x] **Celeste**, a community theme (`themes/celeste`); `murrayos-fetch` behind `fastfetch` and `neofetch`.
 
 ## Release 0.8.9.4 (released 2026-11-20)
 
 - [x] **Flatpak apps from Flathub** (`FLATPAK.md`, `CHANGELOG.md`): Store → Flathub (turn on, verified catalog, what
-  each app declares and what LordOS does about it, install, update, remove), Settings → Flatpak (space, remove
-  completely), every app in its own root-owned scope and LordOS's view under the Firewall and restrictions, LordOS's
+  each app declares and what MurrayOS does about it, install, update, remove), Settings → Flatpak (space, remove
+  completely), every app in its own root-owned scope and MurrayOS's view under the Firewall and restrictions, MurrayOS's
   own sub-sandbox service, X11 for unrestricted apps. x86-64 only. The automated test plan passes its 31 checks; a
   security review's four findings were fixed before the release. Left for later: Electron/Chromium apps, the
   Raspberry Pi 5.
@@ -1164,52 +1164,52 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
 - [x] **A restricted Linux app starts from the desktop again** (released as 0.8.9.2 on 2026-11-19, `CHANGELOG.md`): the
   launcher's child re-executes itself (`lord-server --launch-view`) to build the view, since lord-server isn't dumpable
   after dropping from root. Found while testing Flatpak in a session on VM 127.
-- [x] **Clipboard history scrolls by itself under the pointer** ([#204](https://github.com/lordbasex/LordOS/issues/204);
-  fixed in 0.8.9.5 with [#203](https://github.com/lordbasex/LordOS/issues/203), `CHANGELOG.md`).
+- [x] **Clipboard history scrolls by itself under the pointer** ([#204](https://github.com/jraebrown/MurrayOS/issues/204);
+  fixed in 0.8.9.5 with [#203](https://github.com/jraebrown/MurrayOS/issues/203), `CHANGELOG.md`).
   The full panel (❖⇧V, `sdk/clipboard.js`) draws a window of 16 entries around the selected one, and hovering an entry
   selects it: with the pointer resting near the top or bottom edge, the selection moves, the window slides, another
   entry comes under the pointer and the list keeps sliding. Make the list scroll as a list, and let hovering select
   only when the pointer really moves. Probably the same cause as
-  [#203](https://github.com/lordbasex/LordOS/issues/203) (↑ ↓ seem not to work): the entry left under a still pointer
+  [#203](https://github.com/jraebrown/MurrayOS/issues/203) (↑ ↓ seem not to work): the entry left under a still pointer
   takes the selection back after each arrow. Check both on the VM with a long history.
 
 ## Before 1.0
 
-- [x] **Clipboard Snippets, first step of [#205](https://github.com/lordbasex/LordOS/issues/205)** (approved by the
+- [x] **Clipboard Snippets, first step of [#205](https://github.com/jraebrown/MurrayOS/issues/205)** (approved by the
   maintainer on 2026-11-22; `SPOTLIGHT.md`, `CHANGELOG.md`): a Snippets tab in the full clipboard panel (❖⇧V) with
   named texts the person keeps, edits, renames, reorders and deletes, pasted like a history entry; "Save as snippet" on
-  a history entry. Kept in `~/.local/share/lordos/clipboard/snippets.json`, 0600 in a 0700 folder.
+  a history entry. Kept in `~/.local/share/murrayos/clipboard/snippets.json`, 0600 in a 0700 folder.
 - [ ] **Global keys that paste a snippet** (the rest of
-  [#205](https://github.com/lordbasex/LordOS/issues/205)). Needs its own design and security review first: a key
+  [#205](https://github.com/jraebrown/MurrayOS/issues/205)). Needs its own design and security review first: a key
   must never override an app's own shortcut (Linux apps included), never capture keys typed into another app, detect
   and refuse conflicts with the system's, the apps' and the other snippets' keys, and paste only into the focused
   field through the same path as ❖V. Also per-snippet enable/disable.
-- [ ] **Monitors on a second graphics card** ([#186](https://github.com/lordbasex/LordOS/issues/186)). On laptops whose
+- [ ] **Monitors on a second graphics card** ([#186](https://github.com/jraebrown/MurrayOS/issues/186)). On laptops whose
   HDMI or DisplayPort is wired to the discrete GPU (Legion Y530: GTX 1060), lord-server drives one card, so that port
   stays dark. Drive the outputs of a second DRM device (scan out a copy of the shared buffer, or compose per card),
   per-card in Settings → Displays, with the NVIDIA opt-in driver (docs/NVIDIA-PLAN.md) and with AMD/Intel hybrids.
   Large; after the 0.8.9.x series.
-- [ ] **lord-web on the new WPE API (WPEPlatform)** ([#142](https://github.com/lordbasex/LordOS/issues/142), maintainer's
-  decision 2026-11-15: it will be done, before 1.0; 2026-11-23: on LordOS's own wpewebkit 2.54 backport for Debian 13
+- [ ] **lord-web on the new WPE API (WPEPlatform)** ([#142](https://github.com/jraebrown/MurrayOS/issues/142), maintainer's
+  decision 2026-11-15: it will be done, before 1.0; 2026-11-23: on MurrayOS's own wpewebkit 2.54 backport for Debian 13
   with both APIs on). The legacy API lord-web uses (libwpe, wpebackend-fdo) is deprecated upstream and already missing
   on some distributions; Debian 13 keeps it for its whole life. **Done (0.8.9.6):** the backend interface
   (`server/src/web/webback.h`) with the legacy code behind it unchanged and a WPEPlatform backend of lord-web's own
   (`webback_platform.c`: our buffer path, dmabuf and shm, input, scale, cursor, clipboard, screen; the IME and drag and
   drop are lord-web's own on both), `mk/web.mk` choosing it, and `build/web-backend-test` passing on both backends
-  (Debian 13's 2.48.3 and sid's 2.54.3) plus lord-web in a headless weston on 2.54.3 (shm and dmabuf), and LordOS's own
-  2.54.3 build for Debian 13 (`2.54.3-1~lordos13+2`), with which both backends pass `web-backend-test` and the probe test
-  on amd64. **Left:** run WebKit from the arm64 build on the Raspberry Pi 5 (in development); the backport packages are built by `tools/pkg/build-wpewebkit.sh` and published with their source in the LordOS APT
-  repository ([WPEWEBKIT.md](WPEWEBKIT.md); from then on LordOS rebuilds them for every WebKit security release); then re-test every web app feature on the VM and the PC (keys and IME with a
+  (Debian 13's 2.48.3 and sid's 2.54.3) plus lord-web in a headless weston on 2.54.3 (shm and dmabuf), and MurrayOS's own
+  2.54.3 build for Debian 13 (`2.54.3-1~murrayos13+2`), with which both backends pass `web-backend-test` and the probe test
+  on amd64. **Left:** run WebKit from the arm64 build on the Raspberry Pi 5 (in development); the backport packages are built by `tools/pkg/build-wpewebkit.sh` and published with their source in the MurrayOS APT
+  repository ([WPEWEBKIT.md](WPEWEBKIT.md); from then on MurrayOS rebuilds them for every WebKit security release); then re-test every web app feature on the VM and the PC (keys and IME with a
   real input method, touch, the clipboard both ways, drops, the context menu, downloads, notifications, the developer
-  tools, fractional scale on a real output), ship lordos-web built on WPEPlatform with the backport, and drop the
-  legacy backend once no supported LordOS has 2.48. Watch trixie's wpewebkit security updates until then. With it comes real
+  tools, fractional scale on a real output), ship murrayos-web built on WPEPlatform with the backport, and drop the
+  legacy backend once no supported MurrayOS has 2.48. Watch trixie's wpewebkit security updates until then. With it comes real
   dark mode for web apps (maintainer, 2026-11-15): set `prefers-color-scheme` through the new API so CSS `@media`
   rules follow too, then bring back each app's Appearance (Light and Dark), held back until then (`WEBSCHEME_PER_APP`
   in `server/src/web/webscheme.h`, `COLOR_SCHEMES_AVAILABLE` in `sdk/webappsmodel.js`, `webAppearanceItem` in the app
   menu; docs/WEBAPPS.md, "Each app's Appearance").
-- [ ] **Each session in its own systemd unit** ([#140](https://github.com/lordbasex/LordOS/issues/140), maintainer's decision
-  2026-11-15: before 1.0 and before Debian 14). With systemd 258 or later, `systemctl restart lordos` fails while
-  sessions are alive (EBUSY): move each session out of `lordos.service` into a delegated `lordos-session-<uid>.scope`
+- [ ] **Each session in its own systemd unit** ([#140](https://github.com/jraebrown/MurrayOS/issues/140), maintainer's decision
+  2026-11-15: before 1.0 and before Debian 14). With systemd 258 or later, `systemctl restart murrayos` fails while
+  sessions are alive (EBUSY): move each session out of `murrayos.service` into a delegated `murrayos-session-<uid>.scope`
   (fixed `systemd-run --scope` from lord-sessiond's root child, or StartTransientUnit), and adapt the cgroup
   delegation and the app scopes inside it. Meanwhile (0.8.8.10) the restart works on 258+ without moving anything:
   `lord-sessiond --release-cgroups` (ExecStartPre) turns the controllers off for the start and the new lord-sessiond
@@ -1218,7 +1218,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
 
 - [x] **Monitor → Network, second generation (0.8.5)** — done 2026-10-19 on VM 118, see
   `MONITOR.md` ("Network, second generation", "The menu bar network item", "Blocklists") and
-  `FIREWALL.md` ("LordOS components in their own scopes", "The essential system services",
+  `FIREWALL.md` ("MurrayOS components in their own scopes", "The essential system services",
   "Blocklists", "The modes"). Our own design; same function as the
   best per-app firewalls, no copied look or names.
   - **Native apps as their own rows:** every built-in component that uses the network gets a row
@@ -1228,7 +1228,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
     their own scope, shown as "Terminal" with the program's name). Apps that never touch the
     network (Calculator) don't appear. Essential system traffic (DNS, time, DHCP) is shown but
     can't be blocked; blocking Store and updates warns that security updates stop. Goal: the
-    "LordOS" row near zero; anything left gets its own process.
+    "MurrayOS" row near zero; anything left gets its own process.
   - **A tree with traffic everywhere:** app → its domains and IPs (and ports under them), each row
     with sent and received bytes, a small up/down activity meter and its allow/deny switch
     (domain rules from the row, e.g. deny one tracker and keep the site). "N more…" folds long
@@ -1274,7 +1274,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
     the app quits, until restart, once, for N minutes); actions beyond allow/deny: notify, play a
     sound (optionally scaled by traffic volume).
   - **Identity that survives updates:** Linux apps identified by their Debian package and
-    `.desktop` id (not a versioned path); system code by LordOS's signed manifest; rules don't
+    `.desktop` id (not a versioned path); system code by MurrayOS's signed manifest; rules don't
     break when an app updates.
   - **Rule groups:** local groups by topic, and subscriptions to remote rule-group files over
     HTTPS (validated, size-limited, unprivileged fetcher, never able to allow what a local deny
@@ -1288,18 +1288,18 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   - **Encrypted DNS:** DNS over HTTPS / TLS for the system resolver, with a short list of
     privacy-respecting resolvers to choose from and a custom one (Settings → Network, shown in
     the Monitor).
-  - **Command line:** `lordos-fw` to list, add and remove rules, switch profiles, export, and log
+  - **Command line:** `murrayos-fw` to list, add and remove rules, switch profiles, export, and log
     allow/deny events, through the same validated API as the Monitor (no root shortcut).
 
 - [x] **System Information (released in 0.8.5-beta, 2026-10-27; the open sub-items remain)** — design in `BENCHMARK.md`. A native app (`apps/sysinfo`,
-  also About LordOS → System Report…) with every piece of hardware detected and what LordOS uses:
+  also About MurrayOS → System Report…) with every piece of hardware detected and what MurrayOS uses:
   each GPU as separate layers (device, driver, DRM, render node, EGL context, composition, scanout,
   video decode and encode), the services, a Compatibility panel, and the paper's claims checked on
   this machine, each marked *configured* or *effective* (a probe app tries what must fail). JSON
   and Markdown reports with preview, built from an allow-list of fields. The logic lives in
-  `server/src/sysreport/`, shared by the app, the `lordos-sysreport` command and tests.
+  `server/src/sysreport/`, shared by the app, the `murrayos-sysreport` command and tests.
   - [x] collector, `pci.ids`/`usb.ids`/EDID readers, fake-sysfs fixtures, anonymization test,
-    `lordos-sysreport report` (2026-10-26);
+    `murrayos-sysreport report` (2026-10-26);
   - [x] the GPU's live layers (EGL, composition, scanout) through `lord.sysinfo` (2026-10-26);
   - [x] the read-only `hw-memory-modules` admin action (2026-10-26);
   - [x] Overview, Hardware and Compatibility tabs (en, es, pt; 2026-10-26; right to left not yet checked on screen);
@@ -1335,16 +1335,16 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   *Not built:* IPv6.
 
 - [x] **Voice, phase 4 — more languages** (`VOICE.md`; French approved on 2026-11-22,
-  [#215](https://github.com/lordbasex/LordOS/issues/215)): French, German, Italian and Dutch, released in 0.8.9.6
-  (models, voices, numbers written out as words, Settings → AI → Voice); left: a whisper.cpp round trip like Spanish's. LordOS's own
+  [#215](https://github.com/jraebrown/MurrayOS/issues/215)): French, German, Italian and Dutch, released in 0.8.9.6
+  (models, voices, numbers written out as words, Settings → AI → Voice); left: a whisper.cpp round trip like Spanish's. MurrayOS's own
   voice is phase 5.
 - [x] **Flatpak and Flathub — approved 2026-11-19, phase 1 released in 0.8.9.4 (2026-11-20)** (`FLATPAK.md`; the seven exceptions E1–E7
   in `AGENTS.md`). Phase 1, x86-64 only: a Flathub switch in the Store (installs `flatpak` without Recommends, masks
   its root helper and portal), the `verified` catalog through a sandboxed parser, install/update/remove per user, the
-  launcher in its root-owned `app-lordos-fp-<id>.scope` with LordOS's restrictions, firewall, Monitor and Privacy for
+  launcher in its root-owned `app-murrayos-fp-<id>.scope` with MurrayOS's restrictions, firewall, Monitor and Privacy for
   `flatpak:<id>`, and the VM test plan (run 2026-11-20; automated as `server/tests/fwflatpak/flatpak.sh`). Built after
-  the test plan: LordOS's own sub-sandbox service (E9; GNOME apps that load images through glycin need it), X11 for
-  unrestricted apps, Settings → Flatpak with "Remove Flatpak completely". Phase 2: LordOS's portals for Flatpak callers,
+  the test plan: MurrayOS's own sub-sandbox service (E9; GNOME apps that load images through glycin need it), X11 for
+  unrestricted apps, Settings → Flatpak with "Remove Flatpak completely". Phase 2: MurrayOS's portals for Flatpak callers,
   the Raspberry Pi 5. **Electron/Chromium apps: done, released in 0.8.9.5 (2026-11-23)**: the Spawn runs through
   the app's Spawn helper in its own view and Landlock domain, so bubblewrap joins the app's namespaces; the Store marks
   them no more (checked with Whatsie, Chromium and FreeTube; `docs/FLATPAK.md`, "Sub-sandboxes"). History: a Flathub section in the Store. On
@@ -1353,35 +1353,35 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   design review is kept as documentation (`FLATPAK.md`); nothing is built until the maintainer decides whether to
   do it at all. On 2026-11-15 (GitHub #164) the maintainer confirmed: no Flatpak support for now; it may be
   considered for 1.0.0, not before. The review was checked again on 2026-11-19 against 0.8.9.1 and Debian 13's
-  security updates (`FLATPAK.md`, "What changed since 2026-10-27"). Today LordOS neither uses nor integrates
-  Flatpak, and its rules keep isolation as LordOS's own code (no bubblewrap/flatpak for `.lpk`). What
-  has to be solved so Flatpak apps follow LordOS's security model:
+  security updates (`FLATPAK.md`, "What changed since 2026-10-27"). Today MurrayOS neither uses nor integrates
+  Flatpak, and its rules keep isolation as MurrayOS's own code (no bubblewrap/flatpak for `.lpk`). What
+  has to be solved so Flatpak apps follow MurrayOS's security model:
   - **Identity and the firewall:** `flatpak run` moves the app into its own transient
     `app-flatpak-<id>-*.scope` under `user@`, where `lord-netperm` treats it as an escape and applies
-    the per-user union, not that app's rules. Flatpak apps must start through LordOS's launcher in
-    LordOS's app scope (a root-owned `app-lordos-fp-<id>.scope`, `FLATPAK.md`) so Monitor, the firewall and the
+    the per-user union, not that app's rules. Flatpak apps must start through MurrayOS's launcher in
+    MurrayOS's app scope (a root-owned `app-murrayos-fp-<id>.scope`, `FLATPAK.md`) so Monitor, the firewall and the
     device restrictions see them as themselves; device-restricted apps have no session bus, which
     `flatpak run` needs today.
   - **The launcher:** their `.desktop` files live in `/var/lib/flatpak/exports/share/applications`
     and `~/.local/share/flatpak/exports/share/applications`; adding a launch path is an `AGENTS.md`
     exception that needs its own review.
   - **Permissions:** each app declares its own (often the whole home, X11, every device) and asks
-    through xdg-desktop-portal, which LordOS doesn't run; they would need to be shown and limited in
-    Settings → Privacy, and a LordOS portal backend would route file, screen, camera and microphone
-    requests to LordOS's own prompts.
+    through xdg-desktop-portal, which MurrayOS doesn't run; they would need to be shown and limited in
+    Settings → Privacy, and a MurrayOS portal backend would route file, screen, camera and microphone
+    requests to MurrayOS's own prompts.
   - **Installing:** per user (`--user`, no root), so no new admin action; the Flathub remote pinned by
     its key, and its signed appstream data (not the website's API) as the Store's catalog, through a
     network path that needs approval like `lord-fetch`.
 
 - [x] **Steam in the Store's Commercial section (needs multiarch)** — *Released in 0.8.8.9-beta (approved by the
-  maintainer on 2026-11-15; tried on one LordOS system, the maintainer's PC with an AMD Radeon RX 580, where Lost Ark,
+  maintainer on 2026-11-15; tried on one MurrayOS system, the maintainer's PC with an AMD Radeon RX 580, where Lost Ark,
   a Windows game, runs through Proton):* the closed admin action `pkg-foreign-arch i386`,
   i386 lists from Debian and from Valve's repository, the index and dpkg's status keyed by (name, architecture), the
   Multi-Arch rules in the resolver with `Multi-Arch: same` pairs kept at one version, a catalog entry whose vendor
   package owns its source, and Steam in Store → Commercial and Store → Games (`PACKAGES.md`, "Multiarch").
   The original item: Debian 13's `steam-installer`
   (contrib) depends on `steam-libs-i386`: 72 i386 packages with `--no-install-recommends`, after
-  `dpkg --add-architecture i386` (checked in a `debian:trixie` container, 2026-10-27). LordOS's package
+  `dpkg --add-architecture i386` (checked in a `debian:trixie` container, 2026-10-27). MurrayOS's package
   engine is native-architecture only today (`binary-<native>` and `binary-all` indexes, foreign
   packages skipped, `:i386` qualifiers dropped). Needs: a closed admin action for the one fixed value
   (`pkg-foreign-arch i386`), an index and status keyed by (name, arch), the Multi-Arch rules in the
@@ -1389,7 +1389,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   `Multi-Arch: same` packages and dpkg called with `name:arch`.
 
 - [x] **LordBench (first part released in 0.8.6-beta, 2026-10-30; the open items moved to 0.8.7)** — `BENCHMARK.md`. Workloads in the sandboxed `lord-bench` helper
-  (CPU and LordOS's own work, memory, GPU, compositor, video, storage, sustained load); peak
+  (CPU and MurrayOS's own work, memory, GPU, compositor, video, storage, sustained load); peak
   performance and desktop impact measured apart; frame times against the refresh rate actually in
   use; stops on the hardware's trip points and throttling; every result records its conditions;
   three verdicts (performance against several reference machines, compatibility, stability), no
@@ -1398,11 +1398,11 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   the thermal, throttle and battery guards, the boot history and System Information → Performance are built
   (`BENCHMARK.md`, "Built so far"), and so are the video workloads (software decoding, the remote desktop's
   encoders), the desktop-impact mode (the compositor's frame times alone and under a low-priority load), the N-boot
-  test, the pointer-to-screen latency, `lordos-sysreport bench` and the Pi 5 reference. *(2026-10-28)* Also built:
-  LordOS's own interface work as workloads (layout and paint of a fixed 1920×1080 scene with the engine's real
+  test, the pointer-to-screen latency, `murrayos-sysreport bench` and the Pi 5 reference. *(2026-10-28)* Also built:
+  MurrayOS's own interface work as workloads (layout and paint of a fixed 1920×1080 scene with the engine's real
   code, one core and with the paint threads, and shaping fixed paragraphs in five scripts, with the fonts built
   into the helper; VM 116: 37.0 and 39.9 fps, 619 and 3,595 runs/s), and the helper-sandbox self-test inside
-  `lord-bench` (six tries that must fail, checked by the Stability verdict and `lordos-sysreport bench`). The Pi 5's
+  `lord-bench` (six tries that must fail, checked by the Stability verdict and `murrayos-sysreport bench`). The Pi 5's
   reference has the interface workloads since a Full run on 2026-10-30 (39.22 / 45.23 fps, 628.3 / 2,514.0 runs/s).
   What it found on the Pi 5 under load (the desktop fell to 24 fps under load;
   the compositor's CPU weight and its real-time priority fix it on VM 116; on the Pi 5 with its monitor they take it
@@ -1414,7 +1414,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   reference moved to 0.8.7 (2026-10-29, "Release 0.8.7-beta"), and so did GPU drag for the whole drag and the
   rest of the Pi 5 under load (fewer pixels per frame, what slows V3D; 2026-10-30).
 - [ ] **Community hardware reports (0.8.7)** — `BENCHMARK.md`. Share on GitHub with the
-  `hardware-report` template (the user submits it, LordOS sends nothing), schema validation and
+  `hardware-report` template (the user submits it, MurrayOS sends nothing), schema validation and
   labels in a workflow, and a tested-hardware catalogue on lordos.org that the Compatibility panel
   reads as a signed snapshot. Released in 0.8.7-beta, except the open items:
   - [x] The report format: a versioned JSON Schema that is an allow-list (`apps/sysinfo/hwreport.schema.json`),
@@ -1438,11 +1438,11 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
     #42 accepted into the catalogue (`HARDWARE-REPORT.md`).
   - [ ] A captured Raspberry Pi 5 report (no ARM machine has been reported).
   - [x] A newer snapshot between releases (approved 2026-10-29): the snapshot is its own `Architecture: all`
-    package, `lordos-hwdata` (`tools/iso/mkdeb-hwdata.sh`, version = the snapshot's date), which `lordos` depends
+    package, `murrayos-hwdata` (`tools/iso/mkdeb-hwdata.sh`, version = the snapshot's date), which `murrayos` depends
     on; the ISO, the Pi image and `install.sh` install it, `apt-repo.sh` checks its signature, and a newer one is
     published alone between releases (`RELEASING.md`, "A newer hardware snapshot between releases"). No new
     network code. Resolver, packaging, apt and repository tests done; the staging test with the real keys is left.
-  - [x] The live ISO's *Check this computer* boot entry (`lordos.check=1`, `sdk/livestart.js`): checked in QEMU with
+  - [x] The live ISO's *Check this computer* boot entry (`murrayos.check=1`, `sdk/livestart.js`): checked in QEMU with
     BIOS, not on a real ISO of this branch, UEFI or a real PC (`BENCHMARK.md`, "The boot entry").
   - [ ] The rest of "From the live USB": live references, the overlay's size.
 
@@ -1470,7 +1470,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
     encryption is per connection); two users means two sessions, two encoders, each as its user.
   - [x] **ICE:** ICE-lite with a built-in STUN server per connection (LAN works with no outside
     server), plus optional external STUN and TURN in Settings → Sharing (off by default). The TURN
-    password is kept in `/etc/lordos/remote/turn.key` (root 0600) rather than a keyring, because
+    password is kept in `/etc/murrayos/remote/turn.key` (root 0600) rather than a keyring, because
     `lord-sessiond` needs it before any user signs in and for every user; it never leaves
     `lord-sessiond`'s bridge. Signaling only over the existing authenticated WebSocket; DTLS-SRTP runs
     in the bridge that already dropped root, and the browser's DTLS certificate must match the
@@ -1505,7 +1505,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
     move and resize, titles, `WM_CLASS` → `.desktop`, override-redirect menus and tooltips,
     fullscreen, minimize, close, our window frame and cursor);
   - [x] clipboard and primary selection bridged both ways (and `zwp_primary_selection_v1` for
-    Wayland apps); drag and drop X11 ↔ Wayland: not yet (LordOS has no Wayland drag and drop yet);
+    Wayland apps); drag and drop X11 ↔ Wayland: not yet (MurrayOS has no Wayland drag and drop yet);
   - [x] HiDPI policy (scale 1, scaled by the compositor) and positions across displays; not tested on
     a HiDPI display;
   - [x] the same per-app identity as Wayland apps (scope, firewall, Dock grouping); restricted apps
@@ -1527,10 +1527,10 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   - shell pieces of its own: taskbar, start menu with search and pinned apps, tray, quick settings,
     notification panel, window snapping (halves, quarters), task view;
   - switchable at runtime, in light and dark, RTL, and with the same accent colors;
-  - **our own design and assets only:** inspired by the familiar layout, but with LordOS icons,
+  - **our own design and assets only:** inspired by the familiar layout, but with MurrayOS icons,
     fonts (Inter / Plus Jakarta Sans), wallpapers and names. No copied logos, icons, wallpapers,
     fonts, sounds or product names from any company, and no third-party "clone" projects' assets
-    (they often bundle copyrighted material). See `docs/LORDOS-BRAND.md` and the no-brand rule;
+    (they often bundle copyrighted material). See `docs/MURRAYOS-BRAND.md` and the no-brand rule;
   - before/after screenshots of every app in both themes, like the polish pass.
   - done in 0.8.3: shape tokens for the shared controls, the frame, taskbar, start menu with
     search, tray, quick settings, notification panel, snapping (halves, thirds, quarters, by drag,
@@ -1545,7 +1545,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
     `lord-server`; the refresh token stored in the system keyring (Passwords), never in the account
     file; `AUTHENTICATE XOAUTH2` in `imap.c` and `smtp.c`; token refresh and revoke on account removal;
   - Google calendars and contacts (CalDAV/CardDAV) with the same sign-in;
-  - **needs iPERFEX to register LordOS with each provider** (only the project owners can do this):
+  - **needs iPERFEX to register MurrayOS with each provider** (only the project owners can do this):
     a Microsoft Entra app registration (public client, personal and work accounts,
     `IMAP.AccessAsUser.All`, `SMTP.Send`, `offline_access`; publisher verification optional) and a
     Google Cloud OAuth client of type "Desktop app" with the `https://mail.google.com/` scope and the
@@ -1555,7 +1555,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
 
 - [x] **Browsers with their own bar (0.8.4)** — lord-server honors the decoration mode an app asks
   for (xdg-decoration and KDE's server-decoration), also while the window is open; Chromium and
-  Firefox draw their own bar by default, with LordOS's window buttons (traffic lights from LordOS's
+  Firefox draw their own bar by default, with MurrayOS's window buttons (traffic lights from MurrayOS's
   GTK theme in Chromium), and the window menu, resize edges and snap layouts keep working. See
   `docs/WAYLAND.md`, "Who draws the frame".
 - [x] **Settings → Appearance: "Browsers: tabs in the title bar" (0.8.4)** — one switch, on by
@@ -1576,12 +1576,12 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   itself (not with the GTK theme), so it would need a per-profile `chrome/userChrome.css` plus
   `toolkit.legacyUserProfileCustomizations.stylesheets`; weigh it against touching browser profiles
   before doing it.
-- [x] **LordOS Imager (0.8.4)** — our own card and stick writer with a first-run experience for the
-  Raspberry Pi 5, in LordOS (`apps/imager`) and as a Tauri app for other computers
+- [x] **MurrayOS Imager (0.8.4)** — our own card and stick writer with a first-run experience for the
+  Raspberry Pi 5, in MurrayOS (`apps/imager`) and as a Tauri app for other computers
   (`desktop/imager`, one UI for both): signed releases downloaded and cached with resume, only
   removable drives, verified writes (read back and compared), the first-run file
-  (`lordos-firstrun.txt`: computer name, language, user, Wi-Fi with the derived key, SSH, remote
-  desktop, appearance, cooling) applied once by `lordos-firstrun` on the board. See `docs/IMAGER.md`.
+  (`murrayos-firstrun.txt`: computer name, language, user, Wi-Fi with the derived key, SSH, remote
+  desktop, appearance, cooling) applied once by `murrayos-firstrun` on the board. See `docs/IMAGER.md`.
   - [ ] boot a card it wrote on a real Raspberry Pi 5 (applied with `--root` to the 0.8.3 image so far);
   - [ ] real sticks and cards on each desktop platform (only virtual ones so far), the Mac's
     authorized-open prompt and udisks2/polkit on a desktop Linux;
@@ -1591,7 +1591,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
 ## After the final ISO
 
 - [ ] **AI assistants through MCP, with permissions** (study first, then build). Let an AI
-  assistant, local or remote, use LordOS through the Model Context Protocol only as far as the
+  assistant, local or remote, use MurrayOS through the Model Context Protocol only as far as the
   user allows, following the same rules as the rest of the distribution. Today there is no
   automation API at all (see `PAPER.md`, "Automation").
   - **Study before code:** a design document (`docs/MCP.md`) reviewed like the security review:
@@ -1603,9 +1603,9 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
   - **Off by default.** A switch in Settings → Privacy, and every assistant appears as its own
     client with a name and an identity, like an app.
   - **Ask, then grant, like camera and microphone:** each assistant requests the capabilities it
-    wants and the user approves them in a LordOS prompt, per assistant, with "once", "while
+    wants and the user approves them in a MurrayOS prompt, per assistant, with "once", "while
     connected" or "always", revocable at any time in Settings. Nothing is granted silently, and
-    a request text written by the assistant is never shown as if LordOS wrote it.
+    a request text written by the assistant is never shown as if MurrayOS wrote it.
   - **Closed, validated tools only:** a fixed catalogue of actions with typed arguments (open an
     app or a file the user picked, read the system or network state, create a calendar event,
     draft a mail, change a named setting, take a screenshot of one window), each mapped to an
@@ -1623,10 +1623,10 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
     design and the code before it ships.
 
 - [ ] **Lumo, the local assistant (after 0.8.7)** — an assistant that
-  runs on the machine, talks with the user and uses LordOS only through the closed tools of the
+  runs on the machine, talks with the user and uses MurrayOS only through the closed tools of the
   MCP item above. Input: the maintainer's design notes and the results of a prototype on another system (Qwen3 1.7B and
   4B with llama.cpp; on the test PC the CPU beat the RX 580 offload by 2.5×, so nothing is assumed
-  per vendor). Adapted to LordOS's rules:
+  per vendor). Adapted to MurrayOS's rules:
   - **Inference in a sandboxed helper** (`lord-ai`, like `lord-media`): the only binary that links
     llama.cpp; no network, the model file as an fd, a private channel to `lord-server` (no TCP port,
     no HTTP API another app could reach). The Python prototype is reference only and doesn't ship.
@@ -1637,12 +1637,12 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
     only), prompt and generation speed, memory; the choice and its reason stored per machine,
     re-measured after a kernel, driver or engine change; the desktop keeps its share of the CPU.
   - **Permission levels mapped to what exists:** reading (level 0) through the SDK's read-only
-    calls; user actions (level 1) behind a LordOS prompt like camera and microphone; administrator
+    calls; user actions (level 1) behind a MurrayOS prompt like camera and microphone; administrator
     actions (level 2) only through existing closed admin actions, with the password typed in a
     system dialog checked by the root side, never in the chat or the model's context. The level is
-    LordOS's policy, never something the model declares.
+    MurrayOS's policy, never something the model declares.
   - **First demo:** "Lumo, open the calculator" opens it through `lord.apps.launch(id)` with an id
-    LordOS offered, and the result shown is the launcher's real result.
+    MurrayOS offered, and the result shown is the launcher's real result.
   - **For the benchmark:** explain a report in plain words, compare it with published community
     reports, suggest what to try (a driver, a setting) and draft the issue text the user sends.
   - **Tests:** `lumo-agent-bench`, 50–100 scenarios (right tool, valid arguments, unknown tools,
@@ -1665,7 +1665,7 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
     mouse and keyboard, network, sound, USB, disks, printers, TPM, boot), Security, Backup;
   - **profiles** when creating the VM (Productivity, Software Development, Testing, Design, Games)
     that tune CPU, memory and options automatically;
-  - the guest's apps in the app launcher and the Dock, opening LordOS files with a guest
+  - the guest's apps in the app launcher and the Dock, opening MurrayOS files with a guest
     app, clipboard and dragging files between the two;
   - the **KVM** hypervisor (the kernel's); **QEMU** as the device engine, with **swtpm** (TPM)
     and **OVMF** (UEFI and secure boot) for guests that require them;
@@ -1678,14 +1678,14 @@ An update of the package through the Store and `apt` (`CHANGELOG.md`, "0.8.9.5-b
     install and installs the tools at the end), snapshots, cloning, host USB passthrough to the
     VM, shared folders (virtiofs), resolution that follows the window;
   - the VM's display inside our compositor via dmabuf (no QEMU windows);
-  - **Seamless** mode: apps of a Linux guest as standalone LordOS windows (forwarding
+  - **Seamless** mode: apps of a Linux guest as standalone MurrayOS windows (forwarding
     Wayland); other guests with our own agent, later;
   - accelerated 3D in Linux guests (virgl/venus); on other guests only 2D for now (there is no good free
     3D driver);
   - another architecture (arm64 on a PC, amd64 on the Pi) through TCG emulation: it works, but 5–20×
     slower;
   - later, a lightweight engine of our own only for Linux guests (like crosvm/Firecracker).
-- [ ] **Android:** no Android container in LordOS: Android apps in the Store are for the separate LordBridge project
+- [ ] **Android:** no Android container in MurrayOS: Android apps in the Store are for the separate LordBridge project
   (`LORDBRIDGE.md`).
 - [ ] **Firewall, ask mode** (an alert on the first connection attempt, like a per-app network monitor).
 - [ ] **Accessibility:** screen reader, zoom, high contrast.

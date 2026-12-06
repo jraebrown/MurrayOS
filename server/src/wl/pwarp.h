@@ -8,7 +8,7 @@
  *   - it also has the keyboard: a window in the background never takes the pointer, even one under it;
  *   - the point is inside the surface (0 ≤ x < width, 0 ≤ y < height) and a finite number;
  *   - the pointer isn't locked (pointer-constraints: the app asked for it to stay; it can unlock), nor in a drag, a
- *     window move or LordOS's own pointer lock (Machines' capture).
+ *     window move or MurrayOS's own pointer lock (Machines' capture).
  * A confinement still holds: main.c clamps the new position to it. A refused request is ignored (the protocol has no
  * error for it). */
 #ifndef LORD_WL_PWARP_H
@@ -22,7 +22,7 @@ typedef struct {
     int serial_ok;              /* the serial is the enter serial of that focus */
     int keyboard;               /* the app has the keyboard */
     int locked;                 /* a pointer lock is active (pointer-constraints) */
-    int busy;                   /* a drag, a window move, or LordOS's own pointer lock */
+    int busy;                   /* a drag, a window move, or MurrayOS's own pointer lock */
     double x, y, w, h;          /* the point, and the surface's size, in its own coordinates */
 } PwarpReq;
 

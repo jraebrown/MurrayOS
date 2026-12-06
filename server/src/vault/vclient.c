@@ -189,7 +189,7 @@ static int connect_bus(void) {
 
 static int is_greeter(void) {
     struct passwd *pw = getpwuid(getuid());
-    return pw && !strcmp(pw->pw_name, "lordos-greeter");
+    return pw && !strcmp(pw->pw_name, "murrayos-greeter");
 }
 
 static int ctl(const char *json, int *fds, int nfds);
@@ -205,7 +205,7 @@ int vc_start(void) {
     const char *home = getenv("HOME");
     if (!home) return -1;
     char dir[PATH_MAX];
-    const char *parts[] = { ".local", ".local/share", ".local/share/lordos", ".local/share/lordos/vault" };
+    const char *parts[] = { ".local", ".local/share", ".local/share/murrayos", ".local/share/murrayos/vault" };
     for (int i = 0; i < 4; i++) { snprintf(dir, sizeof dir, "%s/%s", home, parts[i]); mkdir(dir, 0700); }
     int dfd = open(dir, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (dfd < 0) return -1;

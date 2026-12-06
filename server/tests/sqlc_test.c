@@ -148,7 +148,7 @@ static void test_socket(void) {
     CHECK(!sql_socket_ok("/run/user/1000/bus", NULL), "session bus");
     CHECK(!sql_socket_ok("/run/dbus/system_bus_socket", NULL), "system bus");
     CHECK(!sql_socket_ok("/run/systemd/private", NULL), "systemd");
-    CHECK(!sql_socket_ok("/run/lordos/cgroup.sock", NULL), "LordOS's own");
+    CHECK(!sql_socket_ok("/run/murrayos/cgroup.sock", NULL), "MurrayOS's own");
     CHECK(!sql_socket_ok("/tmp/.X11-unix/X0", NULL), "X11");
     CHECK(!sql_socket_ok("/srv/rt/wayland-0", "/srv/rt/"), "runtime dir");
     CHECK(sql_socket_ok("/run/userdata/mysql.sock", NULL), "a prefix is not a folder");
@@ -167,7 +167,7 @@ static void test_files(void) {
     struct stat st;
     CHECK(!stat(sql_favorites_path(), &st) && (st.st_mode & 0777) == 0600, "0600");
     char d2[600];
-    snprintf(d2, sizeof d2, "%s/.config/lordos/databases", dir);
+    snprintf(d2, sizeof d2, "%s/.config/murrayos/databases", dir);
     CHECK(!stat(d2, &st) && (st.st_mode & 0777) == 0700, "folder 0700");
     s = sql_favorites_read(&n);
     CHECK(s && n == strlen(SAMPLE) && !memcmp(s, SAMPLE, n), "read back");
@@ -210,7 +210,7 @@ static void test_ssh(void) {
     CHECK(!ssh_key_of_line("[db.example]:2222 " ED "\n", out, sizeof out) && !strcmp(out, ED), "the key back from ssh's line");
     CHECK(ssh_key_of_line("", out, sizeof out) == -1, "an empty known_hosts");
     /* argv */
-    SshTun t = { "54.232.3.17", "root", 22, "localhost", 3306, "/home/u/.ssh/id_ed25519", "/run/user/1000/lordos-sql/known-1", 0 };
+    SshTun t = { "54.232.3.17", "root", 22, "localhost", 3306, "/home/u/.ssh/id_ed25519", "/run/user/1000/murrayos-sql/known-1", 0 };
     int n = ssh_argv(&t, buf, sizeof buf, argv, SSH_ARGV_MAX);
     CHECK(n > 0 && !strcmp(argv[0], "ssh") && argv[n] == NULL, "argv built");
     CHECK(n > 0 && has_arg(argv, "-F") && !strcmp(argv[index_of(argv, "-F") + 1], "none"), "never the user's config");
@@ -254,7 +254,7 @@ static void test_ssh(void) {
 }
 
 int main(void) {
-    unsetenv("LORDOS_SESSIOND");
+    unsetenv("MURRAYOS_SESSIOND");
     test_validator();
     test_find();
     test_socket();

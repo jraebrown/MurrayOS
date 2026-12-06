@@ -5,7 +5,7 @@
 // delete. sdk/wallpapers.js draws them in every theme; apps/settings/WallpaperGallery.jsx shows the page.
 //
 // The catalog is the one the closed action wallpaper-get reads as root (server/src/hw/wallpaper_admin.c): a moving
-// wallpaper's variants are hevc or h264 (kept as /var/lib/lordos/wallpapers/<sha256>.mp4), a still picture's are jpeg
+// wallpaper's variants are hevc or h264 (kept as /var/lib/murrayos/wallpapers/<sha256>.mp4), a still picture's are jpeg
 // (kept as <sha256>.jpg). Nothing here depends on how many items there are.
 
 // The still collections, in the gallery's order; new ones in a later catalog come after them. All three are new in
@@ -17,7 +17,7 @@ export const MOTION_ORDER = ['landscape', 'urban', 'earth', 'underwater', 'dynam
 export const GALLERY_FILTERS = ['all', 'here', 'still', 'motion', 'mine'];
 export const QUALITIES = ['auto', 'hd', '4k'];
 // A catalog picture chosen as a wallpaper: settings.wallpaper, settings.wallpapers[connector], the slideshow and the
-// login screen ("still cat:<id>", kept in /var/lib/lordos/wallpapers/login-still) all say "cat:<catalog id>".
+// login screen ("still cat:<id>", kept in /var/lib/murrayos/wallpapers/login-still) all say "cat:<catalog id>".
 export const STILL_ID = /^cat:([a-z0-9][a-z0-9-]{0,47})$/;
 export const stillId = (id) => `cat:${id}`;
 export const stillOf = (id) => (STILL_ID.exec(typeof id === 'string' ? id : '') || [])[1] || null;
@@ -193,7 +193,7 @@ export function builtinEntry(w, name, twin = null, index = null) {
   const own4k = (w.variants || []).some((v) => num(v.w) >= 3840);
   return {
     id: w.id, kind: 'builtin', col: w.category || 'other', name: name || w.name || w.id, thumb: w.thumb || w.src,
-    here: true, k4: own4k || !!extra, sizes: { hd: 0, k4: extra ? num(extra.size) : 0 }, item: w, author: 'LordOS', license: 'MIT',
+    here: true, k4: own4k || !!extra, sizes: { hd: 0, k4: extra ? num(extra.size) : 0 }, item: w, author: 'MurrayOS', license: 'MIT',
     twin: extra ? twin : null, k4Here: own4k || (!!extra && onDisk(extra, index)),
   };
 }

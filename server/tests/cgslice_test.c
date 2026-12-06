@@ -1,12 +1,12 @@
 /* cgslice_test.c — the machines' slice (docs/VIRTUALIZATION.md 3.7) in the real cgroupfs, through lord-sessiond's own
- * placement code (cgroup_place_serve): a machine's scope lands in lordos-session-<uid>/lordos-machines.slice with the
+ * placement code (cgroup_place_serve): a machine's scope lands in murrayos-session-<uid>/murrayos-machines.slice with the
  * slice's fixed weights and its own memory.max and cpu.max; any other scope stays beside the «server» leaf; the slice is
  * root-owned, so the session's user can't make a folder in it or move a process into it.
  *
- * All of it on a throwaway tree, /sys/fs/cgroup/lordos-slicetest-<pid> standing in for lordos.service (this process
- * moves itself into its "supervisor" leaf, as lord-sessiond does, and back out at the end); never lordos.service, the
+ * All of it on a throwaway tree, /sys/fs/cgroup/murrayos-slicetest-<pid> standing in for murrayos.service (this process
+ * moves itself into its "supervisor" leaf, as lord-sessiond does, and back out at the end); never murrayos.service, the
  * running lord-sessiond or a session. The «client» is a child of this test that moves into the stand-in session's
- * server leaf, drops to the user and asks over a Unix socket in /run/lordos-slicetest/, as lord-server's lord-vm does.
+ * server leaf, drops to the user and asks over a Unix socket in /run/murrayos-slicetest/, as lord-server's lord-vm does.
  * That folder is root's alone (in /run only root makes folders; checked: a real folder, root's, 0711 so the dropped
  * client can reach its socket but list or write nothing); the scratch files and the stand-in lord-netperm go in a fresh
  * mkdtemp folder of root's (0700) in /var/tmp (/run is noexec), never a fixed path another user could have made first.
@@ -35,8 +35,8 @@
 static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; fprintf(stderr, "FAIL %s:%d: ", __FILE__, __LINE__); fprintf(stderr, __VA_ARGS__); fputc('\n', stderr); } } while (0)
 
-static char root[96], home_cg[PATH_MAX], sockdir[] = "/run/lordos-slicetest", sockpath[100];
-static const char *VMID = "app-lordos-lordos-vm-6f1c0d2e-1111-4222-8333-444455556666.scope";
+static char root[96], home_cg[PATH_MAX], sockdir[] = "/run/murrayos-slicetest", sockpath[100];
+static const char *VMID = "app-murrayos-murrayos-vm-6f1c0d2e-1111-4222-8333-444455556666.scope";
 
 static volatile sig_atomic_t stop;
 static void on_term(int s) { (void)s; stop = 1; }
@@ -87,7 +87,7 @@ static int ask(unsigned uid, const char *name, char *cg_out, size_t cn) {
     pid_t c = fork();
     if (c == 0) {
         char leaf[256];
-        snprintf(leaf, sizeof leaf, "%s/lordos-session-%u/server", root, uid);
+        snprintf(leaf, sizeof leaf, "%s/murrayos-session-%u/server", root, uid);
         close(pfd[0]);
         if (move_self(leaf) || setgid(uid) || setuid(uid)) _exit(100);
         int fd = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
@@ -106,7 +106,7 @@ static int ask(unsigned uid, const char *name, char *cg_out, size_t cn) {
         if (f) fclose(f);
         cg[strcspn(cg, "\n")] = 0;
         char sl[256], other[300];
-        snprintf(sl, sizeof sl, "%s/lordos-session-%u/" CG_MACHINES_SLICE, root, uid);
+        snprintf(sl, sizeof sl, "%s/murrayos-session-%u/" CG_MACHINES_SLICE, root, uid);
         snprintf(other, sizeof other, "%s/intruder", sl);
         int made = !mkdir(other, 0755);
         int moved = !move_self(sl) || !move_self(leaf);
@@ -141,10 +141,10 @@ int main(int argc, char **argv) {
         if (f && fgets(l, sizeof l, f) && !strncmp(l, "0::", 3)) { l[strcspn(l, "\n")] = 0; snprintf(home_cg, sizeof home_cg, "/sys/fs/cgroup%s", l + 3); }
         if (f) fclose(f);
     }
-    snprintf(root, sizeof root, "/sys/fs/cgroup/lordos-slicetest-%d", (int)getpid());
+    snprintf(root, sizeof root, "/sys/fs/cgroup/murrayos-slicetest-%d", (int)getpid());
     char sup[128], sess[160], server[200], p[600], scratch[64] = "";   /* scratch: this run's own folder (0700) */
     snprintf(sup, sizeof sup, "%s/supervisor", root);
-    snprintf(sess, sizeof sess, "%s/lordos-session-%u", root, uid);
+    snprintf(sess, sizeof sess, "%s/murrayos-session-%u", root, uid);
     snprintf(server, sizeof server, "%s/server", sess);
     if (root_dir(sockdir)) return 1;
     snprintf(sockpath, sizeof sockpath, "%s/cg-%d.sock", sockdir, (int)getpid());
@@ -162,7 +162,7 @@ int main(int argc, char **argv) {
     snprintf(a.sun_path, sizeof a.sun_path, "%s", sockpath);
     unlink(sockpath);
     if (lis < 0 || bind(lis, (struct sockaddr *)&a, sizeof a) || chmod(sockpath, 0666) || listen(lis, 4)) { perror("socket"); goto out; }
-    /* the client's executable is this test: its folder stands in for /usr/lib/lordos/bin (insecure: not root-owned) */
+    /* the client's executable is this test: its folder stands in for /usr/lib/murrayos/bin (insecure: not root-owned) */
     char bindir[PATH_MAX];
     ssize_t bl = readlink("/proc/self/exe", bindir, sizeof bindir - 1);
     bindir[bl > 0 ? bl : 0] = 0;
@@ -186,7 +186,7 @@ int main(int argc, char **argv) {
     }
 
     /* which lord-netperm runs (cgroup_netperm_current): a stand-in procs file in the scratch folder */
-    snprintf(scratch, sizeof scratch, "/var/tmp/lordos-slicetest.XXXXXX");
+    snprintf(scratch, sizeof scratch, "/var/tmp/murrayos-slicetest.XXXXXX");
     if (!mkdtemp(scratch)) { perror("cgslice-test: scratch folder"); goto out; }
     {
         char pf[160], copy[160];
@@ -223,7 +223,7 @@ int main(int argc, char **argv) {
     int current = cgroup_netperm_current(CG_NETPERM_PROCS);
     printf("cgslice-test: the lord-netperm of " CG_NETPERM_PROCS " %s\n", current ? "knows the slice (or isn't running)" : "is older than its installed file: machines go beside the server leaf");
     for (int round = 0; round < 2; round++) {
-        const char *name = round == 0 ? VMID : "app-lordos-featherpad.scope";
+        const char *name = round == 0 ? VMID : "app-murrayos-featherpad.scope";
         pid_t srv = fork();
         if (srv == 0) {
             int cfd = accept(lis, NULL, NULL);
@@ -271,7 +271,7 @@ int main(int argc, char **argv) {
     char notes_path[200];
     snprintf(notes_path, sizeof notes_path, "%s/notes", scratch);
     int nf = open(notes_path, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
-    /* the test itself sits in supervisor: the stand-in root keeps its controllers (as on a live lordos.service whose
+    /* the test itself sits in supervisor: the stand-in root keeps its controllers (as on a live murrayos.service whose
      * ExecStartPre isn't in the root), so only the sessions' part is checked */
     cgroup_release_at(svc, nf);
     char notes[4096] = "";
@@ -283,7 +283,7 @@ int main(int argc, char **argv) {
     CHECK(get(p)[0] == 0, "the slice keeps controllers: %s", get(p));
     snprintf(p, sizeof p, "%s/cgroup.subtree_control", sess);
     CHECK(get(p)[0] == 0, "the session keeps controllers: %s", get(p));
-    CHECK(strstr(notes, "lordos-machines.slice/" "app-lordos-lordos-vm-6f1c0d2e-1111-4222-8333-444455556666.scope memory.max 4429185024"), "not noted:\n%s", notes);
+    CHECK(strstr(notes, "murrayos-machines.slice/" "app-murrayos-murrayos-vm-6f1c0d2e-1111-4222-8333-444455556666.scope memory.max 4429185024"), "not noted:\n%s", notes);
     /* back as cgroup_service_init does it: the root's controllers, the session's, then the slice and the noted limits */
     snprintf(p, sizeof p, "%s/cgroup.subtree_control", root);
     put(p, "+memory +cpu +pids");

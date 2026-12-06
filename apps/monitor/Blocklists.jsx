@@ -7,7 +7,7 @@
 //   - "Update now"; otherwise lord-server downloads the enabled lists once a day.
 // Lists never override a rule the owner wrote for a destination, and lord-server writes every file
 // (lord.fw.*List); this screen writes none.
-import { View, Text, Button, Segmented, GroupBox, TextInput, useTheme, useLocale, useStore, firewall, firewallState, spacing, typeScale, formatNumber, formatDate, formatTime, tOptional, errorText } from '@lordos/sdk';
+import { View, Text, Button, Segmented, GroupBox, TextInput, useTheme, useLocale, useStore, firewall, firewallState, spacing, typeScale, formatNumber, formatDate, formatTime, tOptional, errorText } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 
 const TOPICS = ['ads', 'trackers', 'malware', 'custom'];

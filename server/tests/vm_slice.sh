@@ -1,34 +1,34 @@
 #!/bin/sh
 # vm_slice.sh — the machines' slice (docs/VIRTUALIZATION.md 3.7) with a real machine: this build's lord-vm boots a guest
 # and asks for its scope over cgroup.sock exactly as in a session; the answer comes from lord-sessiond's own placement
-# code (cgroup_place_serve, run by `cgslice-test serve` as root) on a throwaway cgroup tree standing in for lordos.service.
-# The machine runs as UID with a private HOME, in a private mount namespace whose /run/lordos holds only that socket:
-# never the running lord-sessiond, lordos.service or the person's own machines.
+# code (cgroup_place_serve, run by `cgslice-test serve` as root) on a throwaway cgroup tree standing in for murrayos.service.
+# The machine runs as UID with a private HOME, in a private mount namespace whose /run/murrayos holds only that socket:
+# never the running lord-sessiond, murrayos.service or the person's own machines.
 #
 # Two boots: (1) with the stand-in lord-netperm current (cgslice-test is built with CG_NETPERM_PROCS pointing at
-# /run/lordos-slicetest/netperm.procs; absent = not running = the installed one starts next) the scope must land in
-# lordos-machines.slice with the slice's weights and its own limits; (2) with that file naming a running lord-netperm
+# /run/murrayos-slicetest/netperm.procs; absent = not running = the installed one starts next) the scope must land in
+# murrayos-machines.slice with the slice's weights and its own limits; (2) with that file naming a running lord-netperm
 # whose file was replaced (an update without the restart) it must land beside the server leaf, where an older
 # lord-netperm still finds it.
 #
 #   sudo sh tests/vm_slice.sh BUILD_DIR GUEST_IMAGE UID
 #
 # BUILD_DIR holds lord-vm and cgslice-test; GUEST_IMAGE a qcow2 of this computer's architecture (imported as a copy, never
-# changed). Scratch data in a fresh root-owned folder (mktemp -d /var/tmp/lordos-slice.XXXXXX, 0711), removed at the end:
+# changed). Scratch data in a fresh root-owned folder (mktemp -d /var/tmp/murrayos-slice.XXXXXX, 0711), removed at the end:
 # the scripts root runs and the stand-in lord-netperm stay root's there, and only its home/ and out/ belong to UID. The
-# stand-in's procs file lives in /run/lordos-slicetest, a folder only root can make (checked: a real folder of root's, 0711).
+# stand-in's procs file lives in /run/murrayos-slicetest, a folder only root can make (checked: a real folder of root's, 0711).
 # PASS/FAIL lines; exit 1 on any FAIL.
 set -u
 BIN=$(cd "$1" && pwd) || exit 2
 IMG=$2 U=$3
 case "$U" in ''|*[!0-9]*) echo "usage: vm_slice.sh BUILD_DIR GUEST_IMAGE UID"; exit 2 ;; esac
 [ "$(id -u)" = 0 ] || { echo "SKIP  vm_slice.sh: needs root"; exit 0; }
-B=/run/lordos-slicetest
+B=/run/murrayos-slicetest
 NP=$B/netperm.procs
 [ -e "$B" ] || [ -L "$B" ] || mkdir -m 0711 "$B" || exit 1
 [ -d "$B" ] && [ ! -L "$B" ] && [ "$(stat -c %u "$B")" = 0 ] && [ -z "$(find "$B" -maxdepth 0 -perm /022)" ] && chmod 0711 "$B" \
     || { echo "FAIL  $B must be a folder of root's that no one else can write to"; exit 1; }
-W=$(mktemp -d /var/tmp/lordos-slice.XXXXXX) || exit 1
+W=$(mktemp -d /var/tmp/murrayos-slice.XXXXXX) || exit 1
 chmod 0711 "$W"
 mkdir "$W/home" "$W/out" && chown "$U:$U" "$W/home" "$W/out" || exit 1
 rm -f "$NP"
@@ -41,13 +41,13 @@ for i in $(seq 1 50); do grep -q '^READY' "$W/serve.log" && break; sleep 0.1; do
 set -- $(sed -n 's/^READY //p' "$W/serve.log")
 SESS=${1:-} SOCK=${2:-}
 [ -n "$SESS" ] || { cat "$W/serve.log"; kill "$SP"; exit 1; }
-SL=$SESS/lordos-machines.slice
+SL=$SESS/murrayos-machines.slice
 
 cat >"$W/inner.sh" <<EOF
-mount -t tmpfs -o mode=755 tmpfs /run/lordos || exit 1
-touch /run/lordos/cgroup.sock && mount --bind "$SOCK" /run/lordos/cgroup.sock || exit 1
+mount -t tmpfs -o mode=755 tmpfs /run/murrayos || exit 1
+touch /run/murrayos/cgroup.sock && mount --bind "$SOCK" /run/murrayos/cgroup.sock || exit 1
 echo \$\$ > "$SESS/server/cgroup.procs" || exit 1
-exec setpriv --reuid=$U --regid=$U --init-groups env -i HOME=$W/home PATH=/usr/bin:/bin XDG_RUNTIME_DIR=$W/home LORDOS_SESSIOND=1 sh "$W/user.sh" "\$1"
+exec setpriv --reuid=$U --regid=$U --init-groups env -i HOME=$W/home PATH=/usr/bin:/bin XDG_RUNTIME_DIR=$W/home MURRAYOS_SESSIOND=1 sh "$W/user.sh" "\$1"
 EOF
 cat >"$W/user.sh" <<EOF
 D=$W/home/m\$1.lordvm
@@ -79,10 +79,10 @@ stop_boot() { touch "$W/done"; wait "$IP"; }
 # (1) the slice
 boot 1
 case "$CG" in
-  "${SL#/sys/fs/cgroup}"/app-lordos-lordos-vm-*.scope|"${SL#/sys/fs/cgroup}"/app-lordos-lordos-vm-*.scope/*) ok "QEMU's scope is in the machines' slice" ;;
+  "${SL#/sys/fs/cgroup}"/app-murrayos-murrayos-vm-*.scope|"${SL#/sys/fs/cgroup}"/app-murrayos-murrayos-vm-*.scope/*) ok "QEMU's scope is in the machines' slice" ;;
   *) bad "QEMU's scope is in the machines' slice" "$CG" ;;
 esac
-SC=$(ls -d "$SL"/app-lordos-lordos-vm-*.scope 2>/dev/null | head -n1)
+SC=$(ls -d "$SL"/app-murrayos-murrayos-vm-*.scope 2>/dev/null | head -n1)
 [ "$(cat "$SL/cpu.weight" 2>/dev/null)" = 50 ] && ok "slice cpu.weight 50" || bad "slice cpu.weight" "$(cat "$SL/cpu.weight" 2>&1)"
 if grep -qw io "$SESS/cgroup.subtree_control"; then
   [ "$(cat "$SL/io.weight" 2>/dev/null)" = "default 50" ] && ok "slice io.weight default 50" || bad "slice io.weight" "$(cat "$SL/io.weight" 2>&1)"
@@ -105,7 +105,7 @@ rm -f "$W/lord-netperm"                       # its file replaced: /proc/<pid>/e
 echo "$FP" >"$NP"
 boot 2
 case "$CG" in
-  "${SESS#/sys/fs/cgroup}"/app-lordos-lordos-vm-*.scope|"${SESS#/sys/fs/cgroup}"/app-lordos-lordos-vm-*.scope/*) ok "with an older lord-netperm: beside the server leaf" ;;
+  "${SESS#/sys/fs/cgroup}"/app-murrayos-murrayos-vm-*.scope|"${SESS#/sys/fs/cgroup}"/app-murrayos-murrayos-vm-*.scope/*) ok "with an older lord-netperm: beside the server leaf" ;;
   *) bad "with an older lord-netperm: beside the server leaf" "$CG" ;;
 esac
 stop_boot

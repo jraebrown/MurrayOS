@@ -1,8 +1,8 @@
-// studiobg.js — LordOS Studio's background catalog on disk (docs/CAMERA-STUDIO-PLAN.md 6.2; the twin of sdk/motion.jsx's
+// studiobg.js — MurrayOS Studio's background catalog on disk (docs/CAMERA-STUDIO-PLAN.md 6.2; the twin of sdk/motion.jsx's
 // downloads). The catalog (assets/studio/backgrounds.json) ships in the package with its thumbnails and one picture per
 // category; the other pictures and every loop are fetched on demand by the closed admin action
 // studio-bg-get "<id> <variant>" (server/src/hw/studio_bg_admin.c): JS names an entry, never a URL or a path, and
-// lord-server keeps only a file with the catalog's hash, in /var/lib/lordos/studio. Removing one is studio-bg-remove,
+// lord-server keeps only a file with the catalog's hash, in /var/lib/murrayos/studio. Removing one is studio-bg-remove,
 // for an administrator. The plain logic (which variant, which path, credits) is in studiomodel.js.
 import catalog from '../assets/studio/backgrounds.json';
 import { settings } from './settings.js';

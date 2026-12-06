@@ -6,7 +6,7 @@
 // the arrows; a Dropdown opens, moves, chooses and closes from the keys; a Popover opened from the keyboard takes the
 // focus and Escape gives it back; the wheel moves a Slider. Prints "ok <name>" or "FAIL <name> <detail>" per check.
 import React, { useRef, useState } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { AppHost, Button, Slider } from '../../sdk/components.jsx';
 import { Tabs, Dropdown, RadioGroup, Popover } from '../../sdk/controls.jsx';
 import { List, Table } from '../../sdk/lists.jsx';

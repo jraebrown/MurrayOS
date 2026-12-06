@@ -37,9 +37,9 @@ eq('three Whisper models', EAR_MODELS.map((m) => m.id), ['whisper-base', 'whispe
 eq('ggml-base is 148 MB', Math.round(EAR_MODELS[0].bytes / 1e6), 148);
 eq('Real-ESRGAN x4 33.5 MB, anime 9.0 MB installed (the package files)', IMAGE_MODELS.map((m) => Math.round(m.bytes / 1e5) / 10), [33.5, 9]);
 eq('Real-ESRGAN: lord-upscale\'s model ids', IMAGE_MODELS.map((m) => m.model), ['x4plus', 'x4plus-anime']);
-eq('Real-ESRGAN: their packages', IMAGE_MODELS.map((m) => m.package), ['lordos-ai-esrgan-x4', 'lordos-ai-esrgan-x4-anime']);
-yes('an image package is accepted', imagePackageOk('lordos-ai-esrgan-x4') && imagePackageOk('lordos-ai-esrgan-x4-anime'));
-yes('another package is refused there', !imagePackageOk('lordos-ai-esrgan') && !imagePackageOk('tesseract-ocr-spa') && !imagePackageOk('lordos-ai-esrgan-x4 bash'));
+eq('Real-ESRGAN: their packages', IMAGE_MODELS.map((m) => m.package), ['murrayos-ai-esrgan-x4', 'murrayos-ai-esrgan-x4-anime']);
+yes('an image package is accepted', imagePackageOk('murrayos-ai-esrgan-x4') && imagePackageOk('murrayos-ai-esrgan-x4-anime'));
+yes('another package is refused there', !imagePackageOk('murrayos-ai-esrgan') && !imagePackageOk('tesseract-ocr-spa') && !imagePackageOk('murrayos-ai-esrgan-x4 bash'));
 eq('35 OCR languages: one per interface language', OCR_LANGS.length, 35);
 const locales = readdirSync(`${root}assets/locales`).filter((d) => existsSync(`${root}assets/locales/${d}/meta.json`));
 eq('OCR languages cover the interface languages', OCR_LANGS.map((l) => l.locale).sort(), locales.sort());
@@ -96,7 +96,7 @@ eq('img: the anime model installed', imageEntries(['x4plus-anime']).map((e) => e
 eq('img: both installed', imageEntries(['x4plus', 'x4plus-anime']).map((e) => e.state), ['installed', 'installed']);
 eq('img: an unknown id changes nothing', imageEntries(['x8', null]).map((e) => e.state), ['cloud', 'cloud']);
 eq('img: x4 recommended', imageEntries().filter((e) => e.recommended).map((e) => e.id), ['img:esrgan-x4']);
-eq('img: its package on the entry', imageEntries()[1].package, 'lordos-ai-esrgan-x4-anime');
+eq('img: its package on the entry', imageEntries()[1].package, 'murrayos-ai-esrgan-x4-anime');
 
 // ---- Lumo ----
 const all = (b = brainNone, v = voiceEntries(VOICE_LANGS, emptyScan()), e = eyeEntries(false, [])) => [...b, ...earEntries(), ...v, ...e, ...imageEntries()];

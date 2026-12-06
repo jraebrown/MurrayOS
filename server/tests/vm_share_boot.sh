@@ -5,8 +5,8 @@
 # reads a 64 MB file of this computer's back with its SHA-256, is refused a write in the read-only one, writes into the
 # writable one and the transfer folder (seen here at once), and copies a 200 MB file out through the transfer folder
 # (its time is printed). Then it runs the agent's own transfer folder script (src/vm/xferguest.h, from
-# build/xferguest-test --print) for a person whose ~/LordOS still links to the old /mnt/LordOS (an older guest, #292):
-# mounted again at /media/<person>/LordOS (the same tag twice), the old mount gone, the link moved, the person writes
+# build/xferguest-test --print) for a person whose ~/MurrayOS still links to the old /mnt/MurrayOS (an older guest, #292):
+# mounted again at /media/<person>/MurrayOS (the same tag twice), the old mount gone, the link moved, the person writes
 # through it. Then: one virtiofsd per folder, QEMU holds no folder, the sandbox kept.
 # A share must be inside the account's home (vm_share_allowed reads it from the password database), so the script runs only
 # inside the Machines harness's namespaces, where that home is an empty scratch folder over the real one:
@@ -49,20 +49,20 @@ t "set: a read-only share, a writable share, the transfer folder" 'grep -q "\"tr
 XB64=$("$BIN/xferguest-test" --print | base64 -w0) && [ -n "$XB64" ] || { echo "FAIL  needs $BIN/xferguest-test (make build/xferguest-test)"; exit 1; }
 GUEST=$(cat <<EOF
 sleep 3
-for tg in roshare rwshare LordOS; do mkdir -p /mnt/\$tg
+for tg in roshare rwshare MurrayOS; do mkdir -p /mnt/\$tg
   if mount -t virtiofs \$tg /mnt/\$tg; then echo "<3>SH-MOUNT \$tg ok" >/dev/kmsg; else echo "<3>SH-MOUNT \$tg fail" >/dev/kmsg; fi; done
 echo "<3>SH-SUM \$(sha256sum /mnt/roshare/data.bin | cut -d' ' -f1)" >/dev/kmsg
 if (echo x >/mnt/roshare/new.txt) 2>/run/ro.err; then echo "<3>SH-ROWRITE allowed" >/dev/kmsg; else echo "<3>SH-ROWRITE refused \$(cat /run/ro.err | tr -d '\n' | cut -c1-80)" >/dev/kmsg; fi
 echo "from-guest-rw" >/mnt/rwshare/guest.txt && echo "<3>SH-RWWRITE ok" >/dev/kmsg
-echo "from-guest-xfer" >/mnt/LordOS/guest.txt && echo "<3>SH-XFWRITE ok" >/dev/kmsg
+echo "from-guest-xfer" >/mnt/MurrayOS/guest.txt && echo "<3>SH-XFWRITE ok" >/dev/kmsg
 head -c 200M /dev/urandom >/root/big.bin
-s=\$(date +%s.%N); cp /root/big.bin /mnt/LordOS/big.bin; sync -f /mnt/LordOS/big.bin; e=\$(date +%s.%N)
+s=\$(date +%s.%N); cp /root/big.bin /mnt/MurrayOS/big.bin; sync -f /mnt/MurrayOS/big.bin; e=\$(date +%s.%N)
 echo "<3>SH-BIG \$(sha256sum /root/big.bin | cut -d" " -f1) \$(awk -v a=\$s -v b=\$e 'BEGIN{printf "%.2f", b - a}')" >/dev/kmsg
-useradd -m -s /bin/sh xfperson && ln -s /mnt/LordOS /home/xfperson/LordOS && chown -h xfperson: /home/xfperson/LordOS
+useradd -m -s /bin/sh xfperson && ln -s /mnt/MurrayOS /home/xfperson/MurrayOS && chown -h xfperson: /home/xfperson/MurrayOS
 echo "$XB64" | base64 -d >/run/xfer.sh
-xo=\$(sh -c "\$(cat /run/xfer.sh)" lordos-drop /media /mnt/LordOS 2>/run/xfer.err); xr=\$?
-echo "<3>SH-XFSCRIPT \$xr \$xo \$(findmnt -rn -o FSTYPE,OPTIONS -M /media/xfperson/LordOS | cut -c1-60) \$(mountpoint -q /mnt/LordOS && echo old-mounted || echo old-gone) \$(readlink /home/xfperson/LordOS) \$(tr -d '\n' </run/xfer.err | cut -c1-80)" >/dev/kmsg
-runuser -u xfperson -- sh -c 'echo from-person >"\$HOME/LordOS/person.txt"' && echo "<3>SH-XFPERSON ok" >/dev/kmsg
+xo=\$(sh -c "\$(cat /run/xfer.sh)" murrayos-drop /media /mnt/MurrayOS 2>/run/xfer.err); xr=\$?
+echo "<3>SH-XFSCRIPT \$xr \$xo \$(findmnt -rn -o FSTYPE,OPTIONS -M /media/xfperson/MurrayOS | cut -c1-60) \$(mountpoint -q /mnt/MurrayOS && echo old-mounted || echo old-gone) \$(readlink /home/xfperson/MurrayOS) \$(tr -d '\n' </run/xfer.err | cut -c1-80)" >/dev/kmsg
+runuser -u xfperson -- sh -c 'echo from-person >"\$HOME/MurrayOS/person.txt"' && echo "<3>SH-XFPERSON ok" >/dev/kmsg
 echo "<3>SH-DONE" >/dev/kmsg
 EOF
 )
@@ -95,8 +95,8 @@ if wait_serial "SH-DONE" 400; then
     BIG=$(grep -a "SH-BIG" "$D/log/serial.log" | sed 's/.*SH-BIG //' | tr -d '\r')
     t "the 200 MB file out through the transfer folder is whole here" '[ "$(sha256sum "$XF/big.bin" 2>/dev/null | cut -d" " -f1)" = "$(echo "$BIG" | cut -d" " -f1)" ]' "$BIG"
     XS=$(grep -a "SH-XFSCRIPT" "$D/log/serial.log" | sed 's/.*SH-XFSCRIPT //' | tr -d '\r')
-    t "the agent's script moves an older guest to /media/<person>/LordOS (nosuid,nodev; link moved)" 'echo "$XS" | grep -q "^0 mounted virtiofs .*nosuid.*nodev.* old-gone /media/xfperson/LordOS"' "$XS"
-    t "the person writes through ~/LordOS, here at once" 'grep -aq "SH-XFPERSON ok" "$D/log/serial.log" && [ "$(cat "$XF/person.txt" 2>/dev/null)" = "from-person" ]'
+    t "the agent's script moves an older guest to /media/<person>/MurrayOS (nosuid,nodev; link moved)" 'echo "$XS" | grep -q "^0 mounted virtiofs .*nosuid.*nodev.* old-gone /media/xfperson/MurrayOS"' "$XS"
+    t "the person writes through ~/MurrayOS, here at once" 'grep -aq "SH-XFPERSON ok" "$D/log/serial.log" && [ "$(cat "$XF/person.txt" 2>/dev/null)" = "from-person" ]'
     echo "      200 MB out through the transfer folder: $(echo "$BIG" | cut -d' ' -f2) s"
 else bad "guest report" "$(tail -5 "$D/log/serial.log")"; fi
 NV=$(pgrep -c -f "virtiofsd .*--fd=3" -P "$LVPID" 2>/dev/null || echo 0)

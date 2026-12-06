@@ -2,8 +2,8 @@
  *
  * Everything is read-only and runs as the session user: the journal files that the kernel and
  * journald's ACLs let them read (their user-<uid>.journal; the system one only if they are in
- * systemd-journal or adm) and their LordOS logs (lordlog.h: /var/log/lordos/users/<user>, or
- * ~/.cache/lordos without lord-sessiond). The system journal for an administrator goes through the
+ * systemd-journal or adm) and their MurrayOS logs (lordlog.h: /var/log/murrayos/users/<user>, or
+ * ~/.cache/murrayos without lord-sessiond). The system journal for an administrator goes through the
  * helper's logs-system action (logs/logs_admin.c).
  *
  *   sources()                  { user: n files, system: bool (readable directly), uid }
@@ -11,10 +11,10 @@
  *                              a thread of its own does the reading; when done,
  *                              __lordLogs('result', id) arrives; fetch the result with take(id)
  *   take(id)                   [{ t, s, p, pid, uid, k, id, u, b, m }] (t in µs) or null
- *   dir()                      { dir, system }: the user's log folder, and whether it is under /var/log/lordos
+ *   dir()                      { dir, system }: the user's log folder, and whether it is under /var/log/murrayos
  *   files()                    [{ name, size, mtime }]: "<name>.log", "<name>.log.prev" (the previous
  *                              session) and "<name>.log.old" (what the 16 MB cap moved aside) in it, "apps/<app>.log", "web/<app>-<profile>.log", and when it is
- *                              /var/log/lordos the logs left in ~/.cache/lordos by older versions as "cache/<name>.log"
+ *                              /var/log/murrayos the logs left in ~/.cache/murrayos by older versions as "cache/<name>.log"
  *   tail(name, bytes)          the end of one of those files (max. 1 MB), from a line start
  *   follow(on)                 inotify on the journal folders and those folders:
  *                              __lordLogs('journal') or __lordLogs('file', name) on change
@@ -56,7 +56,7 @@ static int nq;
 static Res done[QMAX];
 static int jdirs[2] = { -1, -1 };
 
-/* the folders of LordOS logs: "" (the log folder itself), "apps", "web", and "cache" (the old place) */
+/* the folders of MurrayOS logs: "" (the log folder itself), "apps", "web", and "cache" (the old place) */
 #define NSUB 4
 static const char *const subs[NSUB] = { "", "apps", "web", "cache" };
 static int subwd[NSUB] = { -1, -1, -1, -1 };
@@ -69,7 +69,7 @@ static const char *home(void) { const char *h = getenv("HOME"); return h && *h =
 static int sub_dir(int i, char *out, size_t n) {
     const char *d = lordlog_dir();
     if (!*d) return -1;
-    if (i == 3) return lordlog_dir_is_system() && home() && (size_t)snprintf(out, n, "%s/.cache/lordos", home()) < n ? 0 : -1;
+    if (i == 3) return lordlog_dir_is_system() && home() && (size_t)snprintf(out, n, "%s/.cache/murrayos", home()) < n ? 0 : -1;
     return (size_t)snprintf(out, n, i ? "%s/%s" : "%s", d, subs[i]) < n ? 0 : -1;
 }
 
@@ -203,7 +203,7 @@ void logs_dispatch(void (*fn)(const char *kind, int id, const char *name)) {
             pthread_mutex_unlock(&mu);
             for (int j = 0; j < k; j++) fn("result", ids[j], "");
         } else if (ino >= 0 && evs[i].data.fd == ino) {
-            /* coalesce all events of this round: one per kind (and per LordOS file) */
+            /* coalesce all events of this round: one per kind (and per MurrayOS file) */
             char buf[4096] __attribute__((aligned(__alignof__(struct inotify_event))));
             int journal = 0;
             char files[4][LORDLOG_NAME_MAX + 8];

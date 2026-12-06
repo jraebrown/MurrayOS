@@ -1,6 +1,6 @@
 # Trademarks and the systems' logos
 
-LordOS names other systems in text where it has to say what something downloads or runs (Machines' catalog, the New Machine
+MurrayOS names other systems in text where it has to say what something downloads or runs (Machines' catalog, the New Machine
 assistant). It ships **no third-party logo**: not in the repository, the packages, the site, screenshots, the paper or any
 marketing. Machines draws its own marks for every system (`apps/machines/ui.jsx` `OsMark`, `assets/machines/marks`).
 
@@ -9,16 +9,16 @@ marketing. Machines draws its own marks for every system (`apps/machines/ui.jsx`
 Machines settings → General → "Official logos of the systems" is off by default and per person. Turning it on asks for
 confirmation ("The logos are downloaded from each project's official site and stay on this computer only. The marks belong
 to their owners."); then the logos of the systems listed below are downloaded from each owner's own site, checked against
-the SHA-256 LordOS pinned, re-encoded in lord-media's sandbox and kept only in that person's
-`~/.cache/lordos/machines/logos/`. Off hides them at once; "Remove downloaded logos" deletes them. Wherever a logo appears
+the SHA-256 MurrayOS pinned, re-encoded in lord-media's sandbox and kept only in that person's
+`~/.cache/murrayos/machines/logos/`. Off hides them at once; "Remove downloaded logos" deletes them. Wherever a logo appears
 nothing suggests a partnership; About carries the notice: "Product names and logos are trademarks of their respective
-owners; LordOS is not affiliated with or endorsed by them. Logos are only downloaded on request, from each owner's site, and
-shown on this computer." Screenshots and tests of LordOS are taken with the switch off. How it works:
+owners; MurrayOS is not affiliated with or endorsed by them. Logos are only downloaded on request, from each owner's site, and
+shown on this computer." Screenshots and tests of MurrayOS are taken with the switch off. How it works:
 docs/VIRTUALIZATION.md 5.6.2.
 
 **Rule for the list:** a project is listed only if its official trademark or logo policy explicitly allows a third party to
 display the logo to refer to or identify the project's software. A policy that restricts logo use, asks for permission or
-approval, or leaves it ambiguous keeps the project out (it keeps LordOS's drawn mark). Only a PNG the project itself
+approval, or leaves it ambiguous keeps the project out (it keeps MurrayOS's drawn mark). Only a PNG the project itself
 publishes on its own https site is listed (an SVG-only logo stays out). Microsoft/Windows is always out.
 
 | Project | Policy | Checked | Decision | Why |
@@ -33,5 +33,5 @@ publishes on its own https site is listed (an SVG-only logo stays out). Microsof
 ## Profiles and systems people share
 
 A `.lordprofile` or an added system may carry `logo: { url, sha256 }` (https, PNG). That logo is its author's
-responsibility: LordOS doesn't host or redistribute it, an exported profile holds only the address and the hash, never the
+responsibility: MurrayOS doesn't host or redistribute it, an exported profile holds only the address and the hash, never the
 image, and the import summary says so. This version doesn't download those logos.

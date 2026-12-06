@@ -1,2 +1,2 @@
 { "name": "nostart", "description": "A test fixture: a theme that fails at its start.",
-  "community": true, "author": "LordOS tests", "license": "MIT", "version": "1.0.0" }
+  "community": true, "author": "MurrayOS tests", "license": "MIT", "version": "1.0.0" }

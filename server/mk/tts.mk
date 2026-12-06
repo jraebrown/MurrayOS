@@ -2,7 +2,7 @@
 # and lord-say, the `say` command (src/tts/say.c). lord-tts is the only binary that links audio.cpp (Apache-2.0) and
 # its ggml: audio.cpp at the commit tools/tts/fetch-audiocpp.sh pins, in third_party/audiocpp, built with the Pocket
 # TTS family only, the CPU kernels of every x86-64 generation (picked when it starts) and Vulkan. The libraries go in
-# build/lib/tts (installed in /usr/lib/lordos/lib/tts), where audio.cpp loads its ggml backends from. Without the
+# build/lib/tts (installed in /usr/lib/murrayos/lib/tts), where audio.cpp loads its ggml backends from. Without the
 # source, cmake, Vulkan's headers or glslc, make skips lord-tts (TTSHELPER=0); lord-say needs nothing.
 AUDIOCPP_DIR := ../third_party/audiocpp
 TTSHELPER ?= $(shell [ -f $(AUDIOCPP_DIR)/include/audiocpp.h ] && command -v cmake >/dev/null 2>&1 && command -v glslc >/dev/null 2>&1 && pkg-config --exists vulkan 2>/dev/null && echo 1 || echo 0)

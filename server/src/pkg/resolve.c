@@ -1104,9 +1104,9 @@ static int breaks_installed(const Topo *t, int a, int b) {
 
 /* (0.8.8.9) Inside one dpkg --install run, dpkg unpacks in argument order and checks each Breaks/Conflicts when it
  * unpacks, against what's installed at that moment; Depends wait for the configure step, after every unpack. So a
- * package whose installed version another one in the run breaks goes first: lordos "Breaks: lordos-web (<< V)" and
- * lordos-web "Depends: lordos (= V)" put lordos first in dependency order, and dpkg refused it ("installing lordos
- * would break lordos-web, and deconfiguration is not permitted"). The two architectures of a pair move together.
+ * package whose installed version another one in the run breaks goes first: murrayos "Breaks: murrayos-web (<< V)" and
+ * murrayos-web "Depends: murrayos (= V)" put murrayos first in dependency order, and dpkg refused it ("installing murrayos
+ * would break murrayos-web, and deconfiguration is not permitted"). The two architectures of a pair move together.
  * Bounded: a cycle (each breaks the other's installed version) keeps the order it has. */
 static void breaks_first(Topo *t, int *group) {
     int *o = t->order, n = t->n;

@@ -19,17 +19,17 @@ cleanup() {
 }
 trap cleanup EXIT
 rm -rf "$ROOT/themes/zfreeze"
-mkdir -p "$ROOT/themes/zfreeze" "$D/home/.config/lordos"
+mkdir -p "$ROOT/themes/zfreeze" "$D/home/.config/murrayos"
 cp -r "$ROOT/themes/$THEME" "$T"
 LABELS=$(node -e "const m=require('$ROOT/assets/locales/en/monitor.json');process.stdout.write(JSON.stringify({grouped:m['group.toggle'],terminal:m['comp.terminal']}))")
 { printf 'globalThis.MONITOR_L = %s;\nglobalThis.MONITOR_BIG = true;\n' "$LABELS"
   cat tests/monitor_scene/pre.js "$ROOT/themes/$THEME/theme.bundle.js" tests/monitor_scene/freeze.js; } >"$T/theme.bundle.js"
 node tests/perf/manifest.mjs "$ROOT" "themes/zfreeze/$THEME/theme.bundle.js" || exit 1
 chmod 700 "$D"
-printf '{"schema": 9, "desktopChosen": true, "language": "en", "monitor": {"procGrouped": true}}\n' >"$D/home/.config/lordos/settings.json"
-env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+printf '{"schema": 9, "desktopChosen": true, "language": "en", "monitor": {"procGrouped": true}}\n' >"$D/home/.config/murrayos/settings.json"
+env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 \
     ./build/lord-server --headless 1600x900 --theme "$T/theme.bundle.js" --timeout 60 >"$D/server.log" 2>&1 &
 P=$!
-for i in $(seq 1 100); do grep -aq 'MONITOR-FREEZE done' "$D/home/.cache/lordos/shell.log" 2>/dev/null && break; sleep 0.5; done
-grep -ah 'MONITOR-FREEZE' "$D/home/.cache/lordos/shell.log" 2>/dev/null | sed 's/.*MONITOR-FREEZE/ /'
+for i in $(seq 1 100); do grep -aq 'MONITOR-FREEZE done' "$D/home/.cache/murrayos/shell.log" 2>/dev/null && break; sleep 0.5; done
+grep -ah 'MONITOR-FREEZE' "$D/home/.cache/murrayos/shell.log" 2>/dev/null | sed 's/.*MONITOR-FREEZE/ /'

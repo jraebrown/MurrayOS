@@ -1,10 +1,10 @@
 // motion.jsx — moving wallpapers (docs/WALLPAPERS.md). The still wallpaper stays drawn under the video, so a failure,
 // a missing file or a machine without the hardware just shows it. Decisions are in motionmodel.js.
 //
-// One video per file, whatever the number of displays showing it. Files live in /var/lib/lordos/wallpapers, fetched by
+// One video per file, whatever the number of displays showing it. Files live in /var/lib/murrayos/wallpapers, fetched by
 // the closed action wallpaper-get from the catalog in the package (lord-server only keeps a file with the catalog's hash).
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { Image, MediaView, addListener } from '@lordos/runtime';
+import { Image, MediaView, addListener } from '@murrayos/runtime';
 import catalog from '../assets/wallpapers/motion.json';
 import { media } from './media.js';
 import { settings, useSettings } from './settings.js';
@@ -18,7 +18,7 @@ import { t, tOptional } from './i18n.js';
 import { errorText } from './errors.js';
 import { motionCatalog, onDisk } from './wallpapergallery.js';
 
-const STORE = '/var/lib/lordos/wallpapers';
+const STORE = '/var/lib/murrayos/wallpapers';
 export const MOTION_RATES = [100, 75, 50, 25];
 export const MOTION_SECTIONS = ['dynamic', 'landscape', 'urban', 'underwater', 'earth'];
 // The catalog's moving wallpapers: its still pictures (variants with codec jpeg, since 0.8.9.6.2) are Settings →
@@ -177,7 +177,7 @@ function acquire(file, rate, key, display, onLost) {
     motionBusy.set(true);
     const opts = ambientOptions(settings.get(), battery.get());
     // ambient: lord-server pauses it where no display shows it, stops it after a while unseen and keeps its loop on the GPU
-    try { id = media.play('wallpaper', file, { loop: true, audio: 0, hwOnly: 1, rate, appName: 'LordOS', ambient: 1, ...opts }); } catch (e) { motionBusy.set(false); return null; }
+    try { id = media.play('wallpaper', file, { loop: true, audio: 0, hwOnly: 1, rate, appName: 'MurrayOS', ambient: 1, ...opts }); } catch (e) { motionBusy.set(false); return null; }
     if (!id) { motionBusy.set(false); return null; }
     p = { id, tag, views: new Map(), paused: false, playing: createStore(false), ...opts };
     media.on(id, (type, d) => {

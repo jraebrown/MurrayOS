@@ -466,7 +466,7 @@ static int win_role(Conn *c, Win *w, const char *title) {
     w->top = xdg_surface_get_toplevel(w->xs);
     xdg_toplevel_add_listener(w->top, &top_l, w);
     xdg_toplevel_set_title(w->top, title);
-    xdg_toplevel_set_app_id(w->top, "org.lordos.wlconformance");
+    xdg_toplevel_set_app_id(w->top, "org.murrayos.wlconformance");
     wl_surface_commit(w->s);
     if (cx_wait(c, &w->configured, 3000) != 1) return -1;
     xdg_surface_ack_configure(w->xs, w->serial);
@@ -1008,7 +1008,7 @@ static void f_data_device(void) {
         cx_sync(c);
         int before = sel_n;
         struct wl_data_source *s = wl_data_device_manager_create_data_source(m);
-        static char text[] = "lordos conformance clipboard";
+        static char text[] = "murrayos conformance clipboard";
         wl_data_source_add_listener(s, &src_l, text);
         wl_data_source_offer(s, "text/plain;charset=utf-8");
         wl_data_device_set_selection(dd, s, c->kb_serial);
@@ -1779,7 +1779,7 @@ static void f_activation(void) {
         struct xdg_activation_token_v1 *t = xdg_activation_v1_get_activation_token(a);
         tok_done = 0;
         xdg_activation_token_v1_add_listener(t, &tok_l, NULL);
-        xdg_activation_token_v1_set_app_id(t, "org.lordos.wlconformance");
+        xdg_activation_token_v1_set_app_id(t, "org.murrayos.wlconformance");
         xdg_activation_token_v1_set_surface(t, s);
         xdg_activation_token_v1_set_serial(t, c->kb_serial, c->seat);
         xdg_activation_token_v1_commit(t);
@@ -2014,8 +2014,8 @@ static void f_security_context(void) {
         int cp[2];
         if (pipe2(cp, O_CLOEXEC)) { skip(item, "secctx.create", item, "no pipe"); cx_close(c); return; }
         struct wp_security_context_v1 *s = wp_security_context_manager_v1_create_listener(m, lfd, cp[1]);
-        wp_security_context_v1_set_sandbox_engine(s, "org.lordos.wlconformance");
-        wp_security_context_v1_set_app_id(s, "org.lordos.wlconformance.sandboxed");
+        wp_security_context_v1_set_sandbox_engine(s, "org.murrayos.wlconformance");
+        wp_security_context_v1_set_app_id(s, "org.murrayos.wlconformance.sandboxed");
         wp_security_context_v1_set_instance_id(s, "1");
         wp_security_context_v1_commit(s);
         close(lfd);
@@ -2082,7 +2082,7 @@ static void f_security_context(void) {
 static double dabs(double v) { return v < 0 ? -v : v; }
 
 /* ---------------------------------------------------------------- the test hooks (lord-server --headless --test-hooks)
- * src/testhooks.h: one command per connection to $XDG_RUNTIME_DIR/lordos-test-hooks.sock, the answer "ok" (with an fd
+ * src/testhooks.h: one command per connection to $XDG_RUNTIME_DIR/murrayos-test-hooks.sock, the answer "ok" (with an fd
  * for "xwl") or "err ...". The pointer, the buttons, a fake graphics tablet, a connection taken as Xwayland's and a fake
  * card for drm-lease-v1; without the socket (another server) the checks that need them are skipped. */
 static int th_cmd_fd(const char *cmd, int *fd_out) {
@@ -2090,7 +2090,7 @@ static int th_cmd_fd(const char *cmd, int *fd_out) {
     if (fd_out) *fd_out = -1;
     if (!rt) return -1;
     struct sockaddr_un a = { .sun_family = AF_UNIX };
-    if ((size_t)snprintf(a.sun_path, sizeof a.sun_path, "%s/lordos-test-hooks.sock", rt) >= sizeof a.sun_path) return -1;
+    if ((size_t)snprintf(a.sun_path, sizeof a.sun_path, "%s/murrayos-test-hooks.sock", rt) >= sizeof a.sun_path) return -1;
     int s = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
     if (s < 0) return -1;
     if (connect(s, (struct sockaddr *)&a, sizeof a) || send(s, cmd, strlen(cmd), MSG_NOSIGNAL) < 0) { close(s); return -1; }
@@ -2122,7 +2122,7 @@ static int th(const char *fmt, ...) {
 static int th_have(void) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     char p[300];
-    snprintf(p, sizeof p, "%s/lordos-test-hooks.sock", rt ? rt : "/nonexistent");
+    snprintf(p, sizeof p, "%s/murrayos-test-hooks.sock", rt ? rt : "/nonexistent");
     return access(p, F_OK) == 0;
 }
 /* the pointer over surface s (a big window the theme placed in the middle): moved off it and back to a few points
@@ -2762,7 +2762,7 @@ static void win_uncommitted(Conn *c, Win *w, const char *title) {
     w->top = xdg_surface_get_toplevel(w->xs);
     xdg_toplevel_add_listener(w->top, &top_l, w);
     xdg_toplevel_set_title(w->top, title);
-    xdg_toplevel_set_app_id(w->top, "org.lordos.wlconformance");
+    xdg_toplevel_set_app_id(w->top, "org.murrayos.wlconformance");
 }
 static void win_first_commit_map(Conn *c, Win *w, int width, int height) {
     wl_surface_commit(w->s);
@@ -2846,7 +2846,7 @@ static void f_session(void) {
         cx_close(c);
     }
     /* A window maximized as soon as it maps, closed and restored by name from a new connection right away (no 2 s tick
-     * wait: its close is its only snapshot, as an app closed and opened again quickly). A window LordOS opens
+     * wait: its close is its only snapshot, as an app closed and opened again quickly). A window MurrayOS opens
      * maximized because it remembered its app so never has a normal place; it must come back all the same
      * (xs_top_note; tests/shellx_units_test.c has the deterministic case). */
     {

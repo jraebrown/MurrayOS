@@ -6,7 +6,7 @@
 // Keys act on release (Backspace and Space on press, and they repeat while held). The rows are always
 // left to right: a keyboard doesn't mirror in Arabic or Hebrew, and each key shows the active layout.
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, mainDisplay, addListener } from '@lordos/runtime';
+import { View, Text, mainDisplay, addListener } from '@murrayos/runtime';
 import { useStore } from './store.js';
 import { shellTokens, useTheme } from './theme.js';
 import { t as tr } from './i18n.js';

@@ -13,7 +13,7 @@
 //   displayName(c) / initials(c)
 //   <ContactPhoto contact size />            the photo or the initials on a colored circle
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, Image } from '@lordos/runtime';
+import { View, Text, Image } from '@murrayos/runtime';
 import { mailRequest } from './mail.js';
 import { usePim } from './calendar.js';
 

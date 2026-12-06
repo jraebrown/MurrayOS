@@ -1,0 +1,48 @@
+[Unit]
+Description=MurrayOS (lord-sessiond: login screen, sessions and remote desktop)
+Documentation=file:///usr/share/doc/murrayos/README.md
+After=systemd-user-sessions.service systemd-logind.service systemd-udev-settle.service plymouth-start.service
+Wants=systemd-udev-settle.service
+# boot splash: ended (keeping our first frame) once MurrayOS is on the screen; see docs/SESSIONS.md,
+# "Boot splash". No Conflicts= with plymouth-quit.service: that one is ordered after it instead.
+Wants=murrayos-splash-quit.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=simple
+# sessions alive from before a restart: their cgroup controllers off for a moment, so systemd 258 and later can
+# start lord-sessiond in this unit's root cgroup (it turns them back on; docs/SESSIONS.md, "cgroups", GitHub #140)
+ExecStartPre=-/usr/lib/murrayos/bin/lord-sessiond --release-cgroups
+# live only: grub language (murrayos.lang) and the murrayos user's folders
+ExecStartPre=-/usr/lib/murrayos/murrayos-live-prep
+# the last step before lord-sessiond: Plymouth drops DRM master and leaves its last frame up
+ExecStartPre=-/usr/lib/murrayos/murrayos-splash deactivate
+ExecStart=/usr/lib/murrayos/bin/lord-sessiond
+# SIGHUP: rereads /etc/murrayos/remote/config (Settings → Sharing)
+ExecReload=/bin/kill -HUP $MAINPID
+TTYPath=/dev/tty1
+# no TTYReset: it switches tty1 back to text mode before every Exec* line, and between Plymouth
+# dropping DRM master and lord-sessiond taking it the console would flash on top of the splash
+# (lord-sessiond sets graphics mode itself and restores text mode when it stops)
+TTYReset=no
+TTYVHangup=yes
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+# user sessions (lord-server) and their terminals survive a restart of the
+# service: only the main process is stopped (on return, login goes through the login screen)
+KillMode=process
+# lord-sessiond splits up the cgroup tree: one branch per session and one scope per app (see docs/PRIVACY.md)
+Delegate=yes
+# the main process ends up in the «supervisor» leaf, so the service root can enable controllers for the sessions.
+# Up to systemd 257 it is started there directly; since 258 it is started in the root and moved, which the
+# ExecStartPre above makes possible while sessions live on
+DelegateSubgroup=supervisor
+# on shutdown: if something does not exit, it is killed after 5 s (not the default 90 s)
+TimeoutStopSec=5
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

@@ -212,7 +212,7 @@ static void test_call_log(void) {
     CHECK(ln && !strcmp(out, "getUserMedia audio+video: granted (audio bluetooth, video usb)"), "granted line: %s", ln ? out : "(dropped)");
     CHECK(!strstr(out, "Federico") && !strstr(out, "AirPods") && !strstr(out, "5491") && !strstr(out, "C920") && !strstr(out, "046d"), "no label text: %s", out);
     struct { const char *op, *label, *want; } classes[] = {
-        { "getUserMedia", "LordOS Studio", "lordos-studio" }, { "getUserMedia", "Dummy video device (0x0000)", "virtual" },
+        { "getUserMedia", "MurrayOS Studio", "murrayos-studio" }, { "getUserMedia", "Dummy video device (0x0000)", "virtual" },
         { "getUserMedia", "Monitor of Built-in Audio", "virtual" }, { "getUserMedia", "Built-in Audio Analog Stereo", "built-in" },
         { "getUserMedia", "Integrated Camera: Integrated C", "built-in" }, { "getUserMedia", "USB Advanced Audio Device Analog Stereo", "usb" },
         { "getUserMedia", "WH-1000XM4 (HFP)", "bluetooth" }, { "getUserMedia", "Ana's phone", "other" }, { "getUserMedia", "", "unnamed" },
@@ -299,7 +299,7 @@ static void test_cameras(void) {
     snprintf(t, sizeof t, "%s/run/udev/data/c13:64", root); put(t, "");
     CHECK(!symlink(t, p), "a link");
     CHECK(webcam_udev_paths(root, out, WEBCAM_MAX) == 0, "a database entry that is a link: nothing");
-    CHECK(webcam_udev_paths("/nonexistent-lordos", out, WEBCAM_MAX) == 0, "no video4linux: nothing");
+    CHECK(webcam_udev_paths("/nonexistent-murrayos", out, WEBCAM_MAX) == 0, "no video4linux: nothing");
     CHECK(webcam_udev_paths(root, out, 0) == 0, "no room: nothing");
     char cmd[300];
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);

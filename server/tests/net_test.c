@@ -19,7 +19,7 @@
  *   sudo net-test daemons            the tests' resident processes
  *
  * Replaces the helper's functions (admin_say, admin_daemon_*...) with its own: the
- * resident processes stay in the background, with their output in /run/lordos/test/<name>.log,
+ * resident processes stay in the background, with their output in /run/murrayos/test/<name>.log,
  * so one action after another can be run from the command line. */
 #define LORD_NET_ACTIONS
 #include "net/net.h"
@@ -43,7 +43,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define TEST_DIR "/run/lordos/test"
+#define TEST_DIR "/run/murrayos/test"
 
 /* ---- helper replacement ---- */
 
@@ -125,7 +125,7 @@ int admin_daemon_running(const char *name) {
 }
 
 static int daemonize(const char *name) {
-    mkdir("/run/lordos", 0755);
+    mkdir("/run/murrayos", 0755);
     mkdir(TEST_DIR, 0755);
     char pp[128], lp[128];
     paths(name, pp, lp);

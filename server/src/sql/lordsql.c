@@ -407,7 +407,7 @@ int main(void) {
     m.nfds = 0;
     doc_msg_free(&m);
     SandboxHelperCfg cfg = {
-        .name = "lordos-sql",           /* cgroup scope lordos-sql.scope */
+        .name = "murrayos-sql",           /* cgroup scope murrayos-sql.scope */
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

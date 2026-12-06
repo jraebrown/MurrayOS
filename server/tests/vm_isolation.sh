@@ -138,7 +138,7 @@ cg=$(sed -n 's/^0:://p' /proc/$QPID/cgroup)
 case $cg in
     */qemu) want=$(( ($(sed -n 's/.*"memory_mb": \([0-9]*\).*/\1/p' "$D/machine.json") + 384) * 1048576 )); have=$(cat /sys/fs/cgroup$cg/memory.max)
             if [ "$have" = "$want" ]; then ok "cgroup: QEMU in its own leaf ($cg), memory.max $have"; else bad "cgroup: QEMU's memory.max" "$have, want $want"; fi ;;
-    *lordos-vm*) ok "cgroup: QEMU in the machine's scope ($cg), no nested leaf" ;;
+    *murrayos-vm*) ok "cgroup: QEMU in the machine's scope ($cg), no nested leaf" ;;
     *) skp "cgroup: QEMU in $cg" "no delegated cgroup for this run (start it under a delegated scope)" ;;
 esac
 [ -n "$PPID_PASST" ] && [ "$PPID_PASST" -gt 0 ] && t "passt: in the machine's cgroup, listening on nothing" \
@@ -227,7 +227,7 @@ kill -SEGV "$QPID"
 sleep 3
 t "QEMU crash: lord-vm reports crashed (signal 11) and exits" 'grep -q "\"state\":\"crashed\",\"reason\":\"qemu-signal\",\"code\":11" "$D/run.json" && ! kill -0 "$LVPID" 2>/dev/null' "$(cat "$D/run.json")"
 t "QEMU crash: passt is gone" '! kill -0 "$PPID_PASST" 2>/dev/null'
-t "QEMU crash: no control socket left" '[ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/lordos-vm/$(sed -n "s/.*\"id\": \"\([^\"]*\)\".*/\1/p" "$D/machine.json").sock" ]'
+t "QEMU crash: no control socket left" '[ ! -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/murrayos-vm/$(sed -n "s/.*\"id\": \"\([^\"]*\)\".*/\1/p" "$D/machine.json").sock" ]'
 echo quit >&7 2>/dev/null
 exec 7>&-
 wait "$DEV_PID" 2>/dev/null

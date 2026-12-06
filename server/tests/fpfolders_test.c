@@ -73,8 +73,8 @@ int main(void) {
     char tmpl[] = "/tmp/fpfolders-test-XXXXXX";
     if (!mkdtemp(tmpl) || !realpath(tmpl, home)) { perror("mkdtemp"); return 1; }
     fsops_init(home, "nobody-fpf-test");
-    snprintf(cfgdir, sizeof cfgdir, "%s/.config/lordos", home);
-    mk(".config/lordos");
+    snprintf(cfgdir, sizeof cfgdir, "%s/.config/murrayos", home);
+    mk(".config/murrayos");
     CHECK(fpf_init(cfgdir) == 0, "fpf_init");
     const char *id = "org.libreoffice.LibreOffice", *id2 = "org.gnome.TextEditor";
 
@@ -212,7 +212,7 @@ int main(void) {
     /* the folder of the list a link: nothing read or written */
     {
         char real_cfg[PATH_MAX + 64];
-        snprintf(real_cfg, sizeof real_cfg, "%s/.config/lordos-real", home);
+        snprintf(real_cfg, sizeof real_cfg, "%s/.config/murrayos-real", home);
         rename(cfgdir, real_cfg);
         if (symlink(real_cfg, cfgdir)) {}
         CHECK(fpf_allow(id, qa) == -1, "a list folder that is a link is refused");

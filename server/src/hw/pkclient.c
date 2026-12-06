@@ -9,7 +9,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 
-#define SOCK_NAME "lordos-pkagent.sock"
+#define SOCK_NAME "murrayos-pkagent.sock"
 
 static size_t put_str(char *o, size_t at, size_t n, const char *s) {
     while (*s && at + 1 < n) o[at++] = *s++;

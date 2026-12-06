@@ -1,8 +1,8 @@
 {
   "title": {
-    "en": "LordOS: a private, fast GNU/Linux desktop built on Debian and Wayland",
-    "es": "LordOS: un escritorio GNU/Linux privado y rápido, construido sobre Debian y Wayland",
-    "pt": "LordOS: um desktop GNU/Linux privado e rápido, construído sobre Debian e Wayland"
+    "en": "MurrayOS: a private, fast GNU/Linux desktop built on Debian and Wayland",
+    "es": "MurrayOS: un escritorio GNU/Linux privado y rápido, construido sobre Debian y Wayland",
+    "pt": "MurrayOS: um desktop GNU/Linux privado e rápido, construído sobre Debian e Wayland"
   },
   "subtitle": {
     "en": "Technical whitepaper: design, security model and current state",

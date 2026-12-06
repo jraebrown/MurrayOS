@@ -44,7 +44,7 @@
  *     200 ms ahead of the clock, so it keeps time with the picture.
  *   - Microphone (6.9): an org.qemu.Display1.AudioInListener on a fourth connection. QEMU's Read calls are answered at
  *     once, at the real rate: from lord-server's microphone ring (VD_MIC) when lord-server sent one, else silence. The
- *     helper never opens a device: the microphone is lord-server's stream, opened only after LordOS's permission. */
+ *     helper never opens a device: the microphone is lord-server's stream, opened only after MurrayOS's permission. */
 #include "vmproto.h"
 #include "vmkeys.h"
 #include "vmpace.h"
@@ -763,7 +763,7 @@ static int on_cursor_define(sd_bus_message *m, void *u, sd_bus_error *e) {
      * (-1 here). Its image is drawn from its top left corner, where Windows' arrow has its tip: 0, 0. Refused, such a
      * machine would have no pointer of its own (2026-11-22) */
     if (hx < 0 || hy < 0 || hx >= w || hy >= h) { hx = 0; hy = 0; }
-    int fd = memfd_create("lordos-vmcursor", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-vmcursor", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (fd < 0) return ok(m);
     size_t off = 0;
     while (off < len) { ssize_t k = pwrite(fd, (const char *)data + off, len - off, (off_t)off); if (k <= 0) { if (k < 0 && errno == EINTR) continue; break; } off += (size_t)k; }
@@ -1273,7 +1273,7 @@ int main(int argc, char **argv) {
 
     /* setup done: from here no files, no new sockets, no exec, threads only, in its own scope */
     char scope[80];
-    snprintf(scope, sizeof scope, "lordos-vmdisplay-%s", argv[1]);
+    snprintf(scope, sizeof scope, "murrayos-vmdisplay-%s", argv[1]);
     /* each further output may hold a picture of its own (QEMU's map, a copy of an array scanout) */
     SandboxHelperCfg cfg = { .name = scope, .ro_paths = NULL, .extra_syscalls = (int[]){ -1 }, .allow_ioctl_classes = 0, .mem_max_mb = 512 + 256 * (nheads - 1) };
     sandbox_apply_helper(&cfg);

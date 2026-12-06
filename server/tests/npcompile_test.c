@@ -21,7 +21,7 @@
 static int fails, checks;
 #define CHECK(c) do { checks++; if (!(c)) { fails++; fprintf(stderr, "%s:%d: failed: %s\n", __FILE__, __LINE__, #c); } } while (0)
 
-#define NAMES_APP "lordos"      /* where lord-netperm keeps what it learns from the resolver */
+#define NAMES_APP "murrayos"      /* where lord-netperm keeps what it learns from the resolver */
 
 static uint64_t rng = 0x9e3779b97f4a7c15ull;
 static uint32_t rnd(void) { rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17; return (uint32_t)(rng >> 16); }
@@ -326,8 +326,8 @@ static const char *const IPS[] = { "10.1.2.3", "10.1.2.4", "10.1.9.9", "10.9.9.9
 #define NIPS (int)(sizeof IPS / sizeof IPS[0])
 /* (Machines to 100 %) a machine's app inherits the Machines component's rules, restrictions and trust: both here, so the
  * random rounds compare the merged compile against fw_decide */
-static const char *const APPS[] = { "lordos", "desktop:a", "desktop:b", "lpk:c", FW_APP_TOR_GATEWAY, FW_APP_MACHINES,
-                                    "lordos:vm-0f8e2a6c-1b2d-4c3e-9a7b-112233445566" };
+static const char *const APPS[] = { "murrayos", "desktop:a", "desktop:b", "lpk:c", FW_APP_TOR_GATEWAY, FW_APP_MACHINES,
+                                    "murrayos:vm-0f8e2a6c-1b2d-4c3e-9a7b-112233445566" };
 #define NAPPS (int)(sizeof APPS / sizeof APPS[0])
 
 static void random_rule(FwStore *s, const char *app) {
@@ -429,7 +429,7 @@ static void bench(void) {
 
 /* The device and Bluetooth restrictions (cgroup/dev, cgroup/lsm_socket_create): which majors each
  * one covers, that they reach the compiled policy of Linux apps but never lord-server's own
- * ("lordos"), and that they don't change any network decision. */
+ * ("murrayos"), and that they don't change any network decision. */
 static void device_cases(void) {
     const uint32_t HID = 242;
     CHECK(np_dev_restriction(NP_DEV_CHAR, 81, HID) == NP_R_NO_CAMERA);          /* /dev/video* */
@@ -448,7 +448,7 @@ static void device_cases(void) {
     FwStore *s = fw_store_new();
     DnsMap *names = dnsmap_new(0);
     fw_set_restricted(s, "desktop:cam", FW_R_NO_CAMERA | FW_R_NO_USB | FW_R_NO_BLUETOOTH | FW_R_NO_FILES | FW_R_NO_MIC);
-    fw_set_restricted(s, "lordos", FW_R_NO_CAMERA | FW_R_NO_USB | FW_R_NO_BLUETOOTH | FW_R_NO_INTERNET);
+    fw_set_restricted(s, "murrayos", FW_R_NO_CAMERA | FW_R_NO_USB | FW_R_NO_BLUETOOTH | FW_R_NO_INTERNET);
     NpCompiled c = compile(s, "desktop:cam", names, 1000);
     CHECK(c.app.flags == (NP_R_NO_CAMERA | NP_R_NO_USB | NP_R_NO_BLUETOOTH | NP_R_NO_MIC));  /* files aren't the kernel's */
     uint8_t a[16];
@@ -458,7 +458,7 @@ static void device_cases(void) {
     CHECK(same(s, names, &c, "desktop:cam", FW_OUT, FW_PROTO_TCP, fam, a, 443, 1000, &ref, &got));
     CHECK(got.verdict == NP_V_ALLOW);                                           /* the network is untouched */
     np_compiled_free(&c);
-    c = compile(s, "lordos", names, 1000);
+    c = compile(s, "murrayos", names, 1000);
     CHECK(c.app.flags == NP_R_NO_INTERNET);                                     /* lord-server keeps its devices */
     np_compiled_free(&c);
     fw_store_free(s);
@@ -472,8 +472,8 @@ static void tor_cases(void) {
     long long now = 1000;
     const char *app = FW_APP_TOR_GATEWAY;
     char o[FW_APP_MAX];
-    CHECK(!fw_scope_app("app-lordos-lordos-vm-tor-0f8e2a6c-1b2d-4c3e-9a7b-112233445566.scope", o, sizeof o) && !strcmp(o, app));
-    CHECK(fw_builtin_restricted(app) == FW_R_TOR_UPLINK && !fw_builtin_restricted("lordos:machines"));
+    CHECK(!fw_scope_app("app-murrayos-murrayos-vm-tor-0f8e2a6c-1b2d-4c3e-9a7b-112233445566.scope", o, sizeof o) && !strcmp(o, app));
+    CHECK(fw_builtin_restricted(app) == FW_R_TOR_UPLINK && !fw_builtin_restricted("murrayos:machines"));
     CHECK(!(FW_R_TOR_UPLINK & FW_R_ALL) && fw_set_restricted(s, app, FW_R_TOR_UPLINK));   /* never from firewall.json */
     /* the owner's allow rules can't loosen it; a deny still takes more away */
     add(s, mk(app, FW_OUT, "any", FW_ALLOW));
@@ -551,7 +551,7 @@ static void tor_cases(void) {
     CHECK(r.verdict == NP_V_DENY && r.flag == NP_R_TOR_UPLINK);
     np_compiled_free(&c);
     /* another machine keeps Machines' own policy */
-    c = compile(s, "lordos:machines", names, now);
+    c = compile(s, "murrayos:machines", names, now);
     CHECK(!(c.app.flags & NP_R_TOR_UPLINK));
     np_compiled_free(&c);
     dnsmap_free(names);

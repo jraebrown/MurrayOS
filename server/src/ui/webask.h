@@ -1,8 +1,8 @@
-/* webask.h — org.lordos.WebApps1 on the session bus (docs/WEBAPPS.md, "Permissions"): a web app's page asked
+/* webask.h — org.murrayos.WebApps1 on the session bus (docs/WEBAPPS.md, "Permissions"): a web app's page asked
  * for the camera, the microphone, the screen, the location or notifications, its registry entry says "ask",
  * and lord-web asks the person through lord-server:
  *
- *   org.lordos.WebApps1.Ask(s app, s profile, s kind) → s   on /org/lordos/WebApps1, bus name org.lordos.WebApps1
+ *   org.murrayos.WebApps1.Ask(s app, s profile, s kind) → s   on /org/murrayos/WebApps1, bus name org.murrayos.WebApps1
  *
  * The answer is "allow", "deny" or "once". Only the lord-web process lord-server started for that app and
  * profile (or one of its own processes) gets an answer: the bus says the caller's pid
@@ -10,13 +10,13 @@
  * lord.webapps.answer() brings the person's answer back, which is stored in the registry unless it is "once".
  * Served on portal.c's connection; portal.c hands the calls, replies and departures over.
  *
- *   org.lordos.WebApps1.SetBadge(s app, s profile, u count)                  (no answer needed)
+ *   org.murrayos.WebApps1.SetBadge(s app, s profile, u count)                  (no answer needed)
  *
  * The page's unread count for the Dock (docs/WEBAPPS.md, "Unread count on the Dock"). The same pid check as Ask
  * (webbadge.h keeps who was checked); the count is clamped to 0..9999 and goes to the shell as the "webapps-badge"
  * event { app, profile, count }; a lord-web that leaves the bus gets a 0.
  *
- *   org.lordos.WebApps1.Menu(s app, s profile, as items, u checked, s text) → s item   (or the older (s, s, as))
+ *   org.murrayos.WebApps1.Menu(s app, s profile, as items, u checked, s text) → s item   (or the older (s, s, as))
  *
  * A right click in a web app's page (docs/WEBAPPS.md, "Editing"): lord-web asks for a menu at the pointer. The items
  * are names from webedit.h's closed list (never text), checked, with the same pid check as Ask; checked is a mask of
@@ -26,20 +26,20 @@
  * text } and lord.webapps.menuAnswer(id, item) brings back the chosen
  * item, or "" when the menu closed. A new menu from the same lord-web closes the one before ("webapps-menu-gone").
  *
- * The other way, lord-server to lord-web: org.lordos.WebApp1.Edit(s command) on its bus name, from the shell's Edit
+ * The other way, lord-server to lord-web: org.murrayos.WebApp1.Edit(s command) on its bus name, from the shell's Edit
  * menu (webask_edit); lord-web runs it only when the caller is the lord-server that started it. And
- * org.lordos.WebApp1.SetColorScheme(s scheme), "light" or "dark" only (web/webscheme.h), when the desktop's mode
+ * org.murrayos.WebApp1.SetColorScheme(s scheme), "light" or "dark" only (web/webscheme.h), when the desktop's mode
  * changes (webask_scheme) or the app's own Appearance does (webask_app_scheme), with the same check. And
- * org.lordos.WebApp1.SetUserAgent(s identity), "chrome", "edge", "firefox" or "lordos" only (webreg.h WEBREG_UA_*), when a
+ * org.murrayos.WebApp1.SetUserAgent(s identity), "chrome", "edge", "firefox" or "murrayos" only (webreg.h WEBREG_UA_*), when a
  * profile's Browser identity changes (webask_user_agent), with the same check; lord-web maps the word to the string. */
 #ifndef LORD_UI_WEBASK_H
 #define LORD_UI_WEBASK_H
 
 #include "../vault/dbus.h"
 
-#define WEBASK_NAME  "org.lordos.WebApps1"
-#define WEBASK_PATH  "/org/lordos/WebApps1"
-#define WEBASK_IFACE "org.lordos.WebApps1"
+#define WEBASK_NAME  "org.murrayos.WebApps1"
+#define WEBASK_PATH  "/org/murrayos/WebApps1"
+#define WEBASK_IFACE "org.murrayos.WebApps1"
 #define WEBASK_MAX   16
 
 void webask_call(DConn *c, const DMsg *m);     /* a call on WEBASK_PATH */
@@ -50,13 +50,13 @@ void webask_lost(void);                        /* the bus went away */
 int  webask_answer(int id, const char *value);
 /* The session bus connection (portal.c, once it is up): also for the calls lord-server makes itself. */
 void webask_attach(DConn *c);
-/* Brings a running web app forward: org.lordos.WebApp1.Show(token) to its lord-web (webreg_bus_name), no reply
+/* Brings a running web app forward: org.murrayos.WebApp1.Show(token) to its lord-web (webreg_bus_name), no reply
  * wanted. lord-web activates its window with the token, or maps it again when it was hidden behind its tray icon.
  * 0 sent, -1 no bus or a bad id. */
 int  webask_show(const char *app, const char *profile, const char *token);
 /* The person's choice in the menu id: one of its items, or "" (closed). 0 answered, -1 unknown id or item. */
 int  webask_menu_answer(int id, const char *item);
-/* The Edit menu: org.lordos.WebApp1.Edit(command) to that app and profile's lord-web, no reply wanted; command is
+/* The Edit menu: org.murrayos.WebApp1.Edit(command) to that app and profile's lord-web, no reply wanted; command is
  * one of webedit.h's names. 0 sent, -1 no bus, a bad id or an unknown command. */
 int  webask_edit(const char *app, const char *profile, const char *command);
 /* ✨ AI's Replace (docs/AI.md "Writing"): the person's click in the shell's panel sends text (cleaned again, at most

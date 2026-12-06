@@ -12,8 +12,8 @@ globalThis.clearInterval = (id) => { live.delete(id); realClear(id); };
 const intervals = (ms) => [...live.values()].filter((v) => ms == null || v === ms).length;
 
 const React = (await import('react')).default;
-const rt = await import('@lordos/runtime');
-const sdk = await import('@lordos/sdk');
+const rt = await import('@murrayos/runtime');
+const sdk = await import('@murrayos/sdk');
 await import('../../themes/workspaces/index.jsx');
 const { displayPlan, SPINE_W } = await import('../../themes/workspaces/model/geometry.js');
 const { tileRects } = await import('../../themes/workspaces/model/layouts.js');
@@ -744,7 +744,7 @@ await flush();
   const wallOf = (d) => [...props].filter(([id, p]) => typeof p.src === 'string' && attached(id) && styles.get(id)?.left === d.x && styles.get(id)?.width === d.w).map(([, p]) => p.src)[0] || '';
   const before = [L, M, R].map(wallOf);
   check('wallpaper: one picture for every display at first', new Set(before).size, 1);
-  const other = sdk.lordosWallpapers.find((w) => w.id !== sdk.settings.get().wallpaper);
+  const other = sdk.murrayosWallpapers.find((w) => w.id !== sdk.settings.get().wallpaper);
   sdk.settings.set(sdk.wallpaperPatch(sdk.settings.get(), other.id, R));
   await flush();
   const after = [L, M, R].map(wallOf);
@@ -755,7 +755,7 @@ await flush();
   // never chosen (null since 0.8.9): Workspaces' own default, Cyberpunk City HD's panorama
   sdk.settings.set({ wallpaper: null, wallpapers: {} });
   await flush();
-  check('wallpaper: the theme\'s default when none was chosen', [L, M, R].map(wallOf).every((src) => src.includes('lordos-cyberpunk-panorama')), true);
+  check('wallpaper: the theme\'s default when none was chosen', [L, M, R].map(wallOf).every((src) => src.includes('murrayos-cyberpunk-panorama')), true);
 }
 
 // the wallpaper slideshow (sdk/slideshow.jsx): off by default; on, each display its own picture of the category,
@@ -768,7 +768,7 @@ await flush();
   check('slideshow: a picture per display, three different ones', [slides().length, new Set(slides()).size], [3, 3]);
   // 1920×1080 plus the drift's 2 % margin on each side (1996×1124): the smallest file that covers it (the 4K one where
   // a picture has one, decoded down to that by the workers; else its 1920×1080 base, decoded at its own size)
-  check('slideshow: at the displays\' size and margin', slides().every((src) => /^thumb:(1999:asset:wallpapers\/cyberpunk\/lordos-cyberpunk-[a-z-]+@3840x2160|1920:asset:wallpapers\/cyberpunk\/lordos-cyberpunk-[a-z-]+)\.jpg$/.test(src)), true);
+  check('slideshow: at the displays\' size and margin', slides().every((src) => /^thumb:(1999:asset:wallpapers\/cyberpunk\/murrayos-cyberpunk-[a-z-]+@3840x2160|1920:asset:wallpapers\/cyberpunk\/murrayos-cyberpunk-[a-z-]+)\.jpg$/.test(src)), true);
   check('slideshow: turning it on keeps the interval\'s default (a minute)', sdk.settings.get().slideshow.every, 60);
   sdk.settings.set(sdk.slideshowPatch(sdk.settings.get(), { perDisplay: false }));
   await flush();

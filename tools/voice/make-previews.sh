@@ -1,5 +1,5 @@
 #!/bin/sh
-# make-previews.sh — records the voice samples of lordos-voice-previews (docs/VOICE.md, phase 3): every voice of
+# make-previews.sh — records the voice samples of murrayos-voice-previews (docs/VOICE.md, phase 3): every voice of
 # sdk/voicecatalog.js reading its language's sample sentence with the HD model, so a voice can be heard in
 # Settings → AI → Voice before it is downloaded.
 #
@@ -17,12 +17,12 @@ SRC=$(cd "$SRC" && pwd)
 # the temporary home next to the source folder, so its copy can be hard links (mktemp's /tmp is often another
 # filesystem); and only the source's own models: say would fall back to the installed ones in /usr/share
 T=$(mktemp -d "$SRC/.previews-home.XXXXXX"); trap 'rm -rf "$T"' EXIT
-mkdir -p "$T/.local/share/lordos/voice/models"
+mkdir -p "$T/.local/share/murrayos/voice/models"
 node --input-type=module -e "const c = await import('./sdk/voicecatalog.js'); for (const l of c.VOICE_LANGS) console.log(l.id + '\t' + l.sample); " > "$T/langs"
 VOICES=$(node --input-type=module -e "const c = await import('./sdk/voicecatalog.js'); console.log(c.VOICES.map((v) => v.id).join(' '))")
 while IFS='	' read -r l sample; do
     [ -f "$SRC/$l/hd/model.safetensors" ] || { echo "$l: no HD model in $SRC" >&2; exit 1; }
-    M=$T/.local/share/lordos/voice/models/$l
+    M=$T/.local/share/murrayos/voice/models/$l
     cp -al "$SRC/$l" "$M" 2>/dev/null || { rm -rf "$M"; cp -a "$SRC/$l" "$M"; }
     mkdir -p "$SRC/previews/$l"
     for v in $VOICES; do

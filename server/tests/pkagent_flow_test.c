@@ -23,7 +23,7 @@
 static int pass, fail;
 #define CK(c) do { if (c) pass++; else { fail++; printf("FAILED line %d: %s\n", __LINE__, #c); } } while (0)
 
-/* ---- stand-ins: no keymap, no LordOS session here ---- */
+/* ---- stand-ins: no keymap, no MurrayOS session here ---- */
 static unsigned refused_pid;
 int pkagent_test_in_session(unsigned pid) { return pid != refused_pid; }
 void kb_key(int code, int value, KeyInfo *k) {
@@ -66,7 +66,7 @@ static void spin(int for_ms) {
 /* ---- the mock's control interface ---- */
 #define MOCK "org.freedesktop.PolicyKit1"
 #define MOCK_PATH "/org/freedesktop/PolicyKit1/Authority"
-#define MOCK_IF "org.lordos.Test.MockPolkit"
+#define MOCK_IF "org.murrayos.Test.MockPolkit"
 
 static char got[512];
 static int replied;
@@ -159,7 +159,7 @@ int main(void) {
     CK(ok);
     CK(has_pid(agents(), (unsigned)app));
 
-    /* "keep" for another process (its parent) is refused; so is a process of no LordOS session */
+    /* "keep" for another process (its parent) is refused; so is a process of no MurrayOS session */
     pid_t bad = asker(1, 1, &ok);
     CK(!ok && !has_pid(agents(), (unsigned)getpid()));
     stop(bad);
@@ -183,7 +183,7 @@ int main(void) {
     /* garbage on the socket */
     {
         struct sockaddr_un a = { .sun_family = AF_UNIX };
-        snprintf(a.sun_path, sizeof a.sun_path, "%s/lordos-pkagent.sock", getenv("XDG_RUNTIME_DIR"));
+        snprintf(a.sun_path, sizeof a.sun_path, "%s/murrayos-pkagent.sock", getenv("XDG_RUNTIME_DIR"));
         int s = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
         CK(s >= 0 && connect(s, (struct sockaddr *)&a, sizeof a) == 0);
         CK(send(s, "keep -5", 7, MSG_NOSIGNAL) == 7);

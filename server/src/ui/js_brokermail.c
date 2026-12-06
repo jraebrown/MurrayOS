@@ -15,7 +15,7 @@
  *   cacheDir()             "" (this process cannot read the cache)
  *   appMode                true
  *
- * The process has no network and no access to ~/.local/share/lordos/mail or the accounts file. */
+ * The process has no network and no access to ~/.local/share/murrayos/mail or the accounts file. */
 #include "js_broker.h"
 #include "js_err.h"
 #include "ui.h"
@@ -112,7 +112,7 @@ static JSValue f_request(JSContext *c, JSValueConst t, int argc, JSValueConst *a
     char *out = NULL;
     uint32_t ol = 0;
     if (len > BIG_REQ) {
-        int m = memfd_create("lordos-mail-req", MFD_CLOEXEC);
+        int m = memfd_create("murrayos-mail-req", MFD_CLOEXEC);
         size_t w = 0;
         while (m >= 0 && w < len) { ssize_t k = write(m, j + w, len - w); if (k <= 0) break; w += (size_t)k; }
         if (m < 0 || w != len) { if (m >= 0) close(m); JS_FreeCString(c, j); return js_throw_code(c, "mail.requestTooLarge", NULL); }

@@ -7,8 +7,8 @@
  *     (unless insecure_dev, as for lord-server). No arguments and a minimal environment.
  *   - If it exits, it is started again with a growing delay (1, 2, 4… up to 30 s).
  *   - Restarting lord-sessiond (KillMode=process) doesn't cut the network: lord-netd keeps running
- *     and the new lord-sessiond adopts it (a pidfd on the pid in /run/lordos/netd.pid), no polling.
- *   - Leaves /run/lordos/netd.enabled: with that mark, the sessions' helpers never bring the
+ *     and the new lord-sessiond adopts it (a pidfd on the pid in /run/murrayos/netd.pid), no polling.
+ *   - Leaves /run/murrayos/netd.enabled: with that mark, the sessions' helpers never bring the
  *     network up themselves (while lord-netd restarts, the action answers with an error). */
 #include "sessiond.h"
 #include "../sec/cgroup.h"
@@ -87,7 +87,7 @@ void sd_netd_start(void) {
     if (!adopt()) return;
     pid_t p = fork();
     if (p == 0) {
-        /* lord-netd stamps its own log (/var/log/lordos/lord-netd.log): its stderr is the journal
+        /* lord-netd stamps its own log (/var/log/murrayos/lord-netd.log): its stderr is the journal
          * again, not lord-sessiond's log */
         if (lordlog_journal_fd() >= 0) dup2(lordlog_journal_fd(), 2);
         syscall(SYS_close_range, 3, ~0u, 0);    /* nothing from the monitor or the connections */

@@ -13,7 +13,7 @@ What protects the user's files, and what doesn't. Design in `CLEANER-ARCHITECTUR
 ## The scanner, `lord-clean`
 
 Fixed path next to `lord-server`, no arguments, `LANG` only, channel on fd 3. lord-server opens each root and passes it over
-`SCM_RIGHTS`; the helper lists them in `ro_dir_fds` and calls `sandbox_apply_helper` (scope `lordos-cleaner`) before reading. It
+`SCM_RIGHTS`; the helper lists them in `ro_dir_fds` and calls `sandbox_apply_helper` (scope `murrayos-cleaner`) before reading. It
 refuses to run without Landlock. It has no network, no exec and no write access.
 
 It walks with `openat2` (`RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_XDEV`) and `statx`. It follows no link, crosses no mount or device,
@@ -51,7 +51,7 @@ comes from JS. The name moves to a private name in the folder opened beneath the
 and only that object is unlinked; otherwise it goes back. It deletes files, never folders. The confirmation says it can't be undone. It does not exist in
 `lord.fs`, `admin.c` or the broker.
 
-If the process dies between the rename and the unlink, a file named `.lordos-clean-*` stays in that cache folder.
+If the process dies between the rename and the unlink, a file named `.murrayos-clean-*` stays in that cache folder.
 
 **Duplicates:** a plan refuses to take every independent copy (hard links are one copy). Right before acting, the copy that stays is checked and compared byte
 for byte with the one that goes.
@@ -79,7 +79,7 @@ general, so the confirmation says so for every model.
 
 ## The kept storage map
 
-A tree scan of the home folder or `/` writes `~/.cache/lordos/cleaner-map.txt`: folder names and sizes. This is a change from the earlier design, which kept no paths at all. The history is still counts and sizes with no path, but folder names now stay on disk between sessions. It is on by default, and off with the switch in Settings or removed with Clear in Activity; turning it off removes the file.
+A tree scan of the home folder or `/` writes `~/.cache/murrayos/cleaner-map.txt`: folder names and sizes. This is a change from the earlier design, which kept no paths at all. The history is still counts and sizes with no path, but folder names now stay on disk between sessions. It is on by default, and off with the switch in Settings or removed with Clear in Activity; turning it off removes the file.
 
 It is mode 0600, written through a new name with `O_EXCL | O_NOFOLLOW`, and read only if it is a regular file the user owns. It never leaves the machine. It isn't on `lord.fs`'s deny list, so any program running as the user can read it, as it can walk those folders itself. Isolated apps can't: they have only their data folder.
 

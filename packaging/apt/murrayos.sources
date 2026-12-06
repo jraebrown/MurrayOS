@@ -1,0 +1,8 @@
+# MurrayOS updates: the signed MurrayOS package repository (docs/UPDATES.md).
+# Store → Updates and apt both read this file. The murrayos package adds it when it is missing
+# and removes it with the package; to stop MurrayOS updates, add the line "Enabled: no".
+Types: deb
+URIs: https://lordos.org/apt
+Suites: stable
+Components: main
+Signed-By: /usr/share/keyrings/murrayos-archive-keyring.gpg

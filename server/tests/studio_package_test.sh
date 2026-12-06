@@ -1,5 +1,5 @@
 #!/bin/sh
-# studio_package_test.sh — the Store's LordOS Studio Camera item (lordos-studio-camera, tools/iso/mkdeb-studiocamera.sh;
+# studio_package_test.sh — the Store's MurrayOS Studio Camera item (murrayos-studio-camera, tools/iso/mkdeb-studiocamera.sh;
 # docs/CAMERA-STUDIO-PLAN.md 2.2, E-S2): builds it for amd64 and arm64 into a temporary folder and checks what it holds,
 # that its options match what lord-server checks (src/media/mstudiohub.h) and its scripts. It never installs anything
 # and never loads a module: the real device is checked on a VM (tests/fwlinux/devices.sh).
@@ -38,7 +38,7 @@ fake_sys() {
     C=$1
     rm -rf "$C/sys" "$C/etc"
     mkdir -p "$C/sys/class/video4linux" "$C/etc/modprobe.d"
-    cp "$X/etc/modprobe.d/lordos-studio.conf" "$C/etc/modprobe.d/"
+    cp "$X/etc/modprobe.d/murrayos-studio.conf" "$C/etc/modprobe.d/"
     if [ "$2" = 1 ]; then mkdir -p "$C/sys/module/v4l2loopback"; echo "$5" > "$C/sys/module/v4l2loopback/refcnt"; fi
     if [ "$3" = 1 ]; then mkdir -p "$C/sys/class/video4linux/video$NR"; echo "$CARD" > "$C/sys/class/video4linux/video$NR/name"; fi
     if [ "$3" = 2 ]; then mkdir -p "$C/sys/class/video4linux/video$NR"; echo "$CARD\"" > "$C/sys/class/video4linux/video$NR/name"; fi
@@ -51,19 +51,19 @@ for A in amd64 arm64; do
     echo "$A:"
     D=$(sh tools/iso/mkdeb-studiocamera.sh "$T" "$A")
     check "built $(basename "$D")" '[ -f "$D" ]'
-    check "its name and architecture" '[ "$(dpkg-deb -f "$D" Package)" = lordos-studio-camera ] && [ "$(dpkg-deb -f "$D" Architecture)" = "$A" ]'
+    check "its name and architecture" '[ "$(dpkg-deb -f "$D" Package)" = murrayos-studio-camera ] && [ "$(dpkg-deb -f "$D" Architecture)" = "$A" ]'
     DEP=$(dpkg-deb -f "$D" Depends)
     if [ "$A" = amd64 ]; then
         check "amd64: Debian's DKMS module, the headers and mokutil for the Secure Boot step ($DEP)" 'echo "$DEP" | grep -q "v4l2loopback-dkms (>= 0.13.0)" && echo "$DEP" | grep -q linux-headers-amd64 && echo "$DEP" | grep -q mokutil'
     else
-        check "arm64: the module is in the LordOS kernel, no DKMS ($DEP)" '[ "$DEP" = lordos ]'
+        check "arm64: the module is in the MurrayOS kernel, no DKMS ($DEP)" '[ "$DEP" = murrayos ]'
     fi
     X="$T/x-$A"
     dpkg-deb -R "$D" "$X"
     FILES=$(cd "$X" && find . -type f ! -path './DEBIAN/*' | sort | tr '\n' ' ')
     check "only the two configuration files and the copyright ($FILES)" \
-        '[ "$FILES" = "./etc/modprobe.d/lordos-studio.conf ./etc/modules-load.d/lordos-studio.conf ./usr/share/doc/lordos-studio-camera/copyright " ]'
-    OPT=$(grep '^options' "$X/etc/modprobe.d/lordos-studio.conf")
+        '[ "$FILES" = "./etc/modprobe.d/murrayos-studio.conf ./etc/modules-load.d/murrayos-studio.conf ./usr/share/doc/murrayos-studio-camera/copyright " ]'
+    OPT=$(grep '^options' "$X/etc/modprobe.d/murrayos-studio.conf")
     check "two devices, video_nr=$NR,$OBSNR: ours as lord-server expects, then OBS's" 'echo "$OPT" | grep -q "devices=2 video_nr=$NR,$OBSNR "'
     # the kernel (lib/cmdline.c next_arg) strips only the quotes around a whole value, then module_param_array splits it
     # at the commas: card_label="A","B" gives «A"» and «"B» (0.8.9.5's bug); one quoted value gives A and B
@@ -71,10 +71,10 @@ for A in amd64 arm64; do
     check "no quote inside a value (\",\" would end up in the labels)" '! echo "$OPT" | grep -q "\",\""'
     check "exclusive_caps=1,1 (browsers list each only while something writes it)" 'echo "$OPT" | grep -q " exclusive_caps=1,1 "'
     check "OBS's device sorts before ours (OBS takes the first idle loopback in version order)" '[ "$OBSNR" -lt "$NR" ]'
-    check "nothing else in modprobe.d (no install or remove commands)" '[ "$(grep -v "^#" "$X/etc/modprobe.d/lordos-studio.conf" | grep -c .)" = 1 ]'
-    check "modules-load.d loads v4l2loopback only" '[ "$(grep -v "^#" "$X/etc/modules-load.d/lordos-studio.conf")" = v4l2loopback ]'
-    check "both are conffiles" '[ "$(cat "$X/DEBIAN/conffiles")" = "/etc/modprobe.d/lordos-studio.conf
-/etc/modules-load.d/lordos-studio.conf" ]'
+    check "nothing else in modprobe.d (no install or remove commands)" '[ "$(grep -v "^#" "$X/etc/modprobe.d/murrayos-studio.conf" | grep -c .)" = 1 ]'
+    check "modules-load.d loads v4l2loopback only" '[ "$(grep -v "^#" "$X/etc/modules-load.d/murrayos-studio.conf")" = v4l2loopback ]'
+    check "both are conffiles" '[ "$(cat "$X/DEBIAN/conffiles")" = "/etc/modprobe.d/murrayos-studio.conf
+/etc/modules-load.d/murrayos-studio.conf" ]'
     check "files owned by root, not writable by others" '[ -z "$(dpkg-deb -c "$D" | awk "{print \$1, \$2}" | grep -v "root/root" )" ] && ! dpkg-deb -c "$D" | grep -q "^-.......w"'
     check "maintainer scripts parse" 'sh -n "$X/DEBIAN/postinst" && sh -n "$X/DEBIAN/postrm"'
     check "postinst runs nothing but modprobe" '! grep -Eq "mokutil|dkms |apt|curl|wget|rmmod|insmod|v4l2loopback-ctl|/dev/v4l2loopback" "$X/DEBIAN/postinst"'
@@ -91,20 +91,20 @@ for A in amd64 arm64; do
     check "update from 0.8.9.5's quoted labels, unused: reloads it" '[ "$(tr "\n" "|" < "$C/calls")" = "-r v4l2loopback|v4l2loopback|" ]'
     fake_sys "$C" 1 2 1 1; run_postinst "$X/DEBIAN/postinst" "$C" configure 0.8.9.5
     check "update from 0.8.9.5's quoted labels, in use: leaves it (next restart)" '[ ! -s "$C/calls" ]'
-    fake_sys "$C" 1 2 1 0; sed -i 's/card_label="[^"]*"/card_label="LordOS Studio","OBS Virtual Camera"/' "$C/etc/modprobe.d/lordos-studio.conf"
+    fake_sys "$C" 1 2 1 0; sed -i 's/card_label="[^"]*"/card_label="MurrayOS Studio","OBS Virtual Camera"/' "$C/etc/modprobe.d/murrayos-studio.conf"
     run_postinst "$X/DEBIAN/postinst" "$C" configure 0.8.9.5
     check "update, the person kept 0.8.9.5's file: left alone (reloading would change nothing)" '[ ! -s "$C/calls" ]'
     fake_sys "$C" 1 0 0 0; run_postinst "$X/DEBIAN/postinst" "$C" configure 0.8.9.4
-    check "a v4l2loopback someone else loaded (no LordOS Studio device): left alone" '[ ! -s "$C/calls" ]'
+    check "a v4l2loopback someone else loaded (no MurrayOS Studio device): left alone" '[ ! -s "$C/calls" ]'
     fake_sys "$C" 1 1 0 0; run_postinst "$X/DEBIAN/postinst" "$C" configure
     check "loaded, first install (no old version): left alone" '[ ! -s "$C/calls" ]'
-    fake_sys "$C" 1 1 0 0; sed -i "s/devices=2/devices=1/" "$C/etc/modprobe.d/lordos-studio.conf"; run_postinst "$X/DEBIAN/postinst" "$C" configure 0.8.9.4
+    fake_sys "$C" 1 1 0 0; sed -i "s/devices=2/devices=1/" "$C/etc/modprobe.d/murrayos-studio.conf"; run_postinst "$X/DEBIAN/postinst" "$C" configure 0.8.9.4
     check "update, the person kept an edited one-device file: left alone" '[ ! -s "$C/calls" ]'
     fake_sys "$C" 1 1 0 0; run_postinst "$X/DEBIAN/postinst" "$C" abort-upgrade 0.8.9.4
     check "anything but configure: nothing" '[ ! -s "$C/calls" ]'
 done
 
-# nothing in LordOS writes OBS's device: its number and label are named only in mstudiohub.h (constants nothing opens),
+# nothing in MurrayOS writes OBS's device: its number and label are named only in mstudiohub.h (constants nothing opens),
 # the hub's writer opens STUDIO_LOOPBACK_DEV alone, and the helper refuses any loopback whose card isn't ours
 echo "sources:"
 USES=$(grep -rlE "video$OBSNR|STUDIO_OBS_DEV|STUDIO_OBS_CARD|OBS Virtual Camera" server/src sdk apps themes runtime 2>/dev/null | tr '\n' ' ')

@@ -20,14 +20,14 @@ build/gen/vmsysnames.h:
 	echo '#include <asm/unistd.h>' | $(CC) -E -dM -x c - | sed -n 's/^#define __NR_\([a-z0-9_]*\) .*/{ "\1", __NR_\1 },/p' | \
 		grep -v -e '"syscalls"' -e '"arch_specific_syscall"' | LC_ALL=C sort >$@.new && [ -s $@.new ] && mv $@.new $@
 VM_HDR += build/gen/vmsysnames.h
-all: build/lord-vm build/lordos-guest build/lordos-guest-tools.iso
+all: build/lord-vm build/murrayos-guest build/murrayos-guest-tools.iso
 build/lord-vm: $(LORDVM_SRC) $(VM_HDR) build/gen/guesttools.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=gnu11 $(LORDVM_FLAGS) -o $@ $(LORDVM_SRC) $(LORDVM_LIBS)
 	chmod g-w $@
 
 # lord-vm-usb.so (src/vm/vmusbshim.c): preloaded into a machine's QEMU so that its libusb looks for no device of its own
-# (docs/VIRTUALIZATION.md 6.6); only dlopen and dlsym of the C library. Installed as /usr/lib/lordos/lib/lord-vm-usb.so
+# (docs/VIRTUALIZATION.md 6.6); only dlopen and dlsym of the C library. Installed as /usr/lib/murrayos/lib/lord-vm-usb.so
 all: build/lord-vm-usb.so
 build/lord-vm-usb.so: src/vm/vmusbshim.c
 	@mkdir -p build
@@ -51,27 +51,27 @@ build/lord-vm-testpaths: $(LORDVM_SRC) $(VM_HDR) build/gen/guesttools.h
 # stale one: `make test` rebuilds it whenever lord-vm's sources changed
 test: build/lord-vm-testpaths
 
-# lordos-guest: the clipboard helper Machines installs in a Linux guest of this computer's architecture (static: it
+# murrayos-guest: the clipboard helper Machines installs in a Linux guest of this computer's architecture (static: it
 # runs on whatever the guest has)
-build/lordos-guest: ../tools/guest/lordos-guest.c ../tools/guest/gshell.c ../tools/guest/gshell.h ../tools/guest/x11clip.c ../tools/guest/x11clip.h ../tools/guest/perf.c ../tools/guest/perf.h ../tools/guest/dbusmin.c ../tools/guest/dbusmin.h ../tools/guest/gsend.c ../tools/guest/gsend.h ../tools/guest/gnotes.c ../tools/guest/gnotes.h src/vm/vmagent.c src/vm/vmagent.h src/pkg/crypto.c
+build/murrayos-guest: ../tools/guest/murrayos-guest.c ../tools/guest/gshell.c ../tools/guest/gshell.h ../tools/guest/x11clip.c ../tools/guest/x11clip.h ../tools/guest/perf.c ../tools/guest/perf.h ../tools/guest/dbusmin.c ../tools/guest/dbusmin.h ../tools/guest/gsend.c ../tools/guest/gsend.h ../tools/guest/gnotes.c ../tools/guest/gnotes.h src/vm/vmagent.c src/vm/vmagent.h src/pkg/crypto.c
 	@mkdir -p build
-	$(CC) $(CPPFLAGS) -O2 $(WARN) -std=gnu11 -static -o $@ ../tools/guest/lordos-guest.c ../tools/guest/gshell.c ../tools/guest/x11clip.c ../tools/guest/perf.c ../tools/guest/dbusmin.c ../tools/guest/gsend.c ../tools/guest/gnotes.c src/vm/vmagent.c src/pkg/crypto.c
+	$(CC) $(CPPFLAGS) -O2 $(WARN) -std=gnu11 -static -o $@ ../tools/guest/murrayos-guest.c ../tools/guest/gshell.c ../tools/guest/x11clip.c ../tools/guest/perf.c ../tools/guest/dbusmin.c ../tools/guest/gsend.c ../tools/guest/gnotes.c src/vm/vmagent.c src/pkg/crypto.c
 	chmod g-w $@
 
-# The "LordOS Guest Tools" disc (docs/VIRTUALIZATION.md 6.17): for a Linux machine without qemu-guest-agent, a read-only
-# ISO 9660 image with lordos-guest (stripped), install.sh, its checksum and a README, made here by our own small writer
+# The "MurrayOS Guest Tools" disc (docs/VIRTUALIZATION.md 6.17): for a Linux machine without qemu-guest-agent, a read-only
+# ISO 9660 image with murrayos-guest (stripped), install.sh, its checksum and a README, made here by our own small writer
 # (tools/guest/mkguestiso.c: same bytes for the same files). Its SHA-256 is compiled into lord-vm (build/gen/guesttools.h),
-# which attaches only that image; the package installs it as /usr/lib/lordos/guest/lordos-guest-tools-<arch>.iso.
+# which attaches only that image; the package installs it as /usr/lib/murrayos/guest/murrayos-guest-tools-<arch>.iso.
 GUEST_TOOLS_ARCH ?= $(or $(DEB_ARCH),$(shell dpkg --print-architecture 2>/dev/null || (uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')))
 build/mkguestiso: ../tools/guest/mkguestiso.c
 	@mkdir -p build
 	$(CC) -O2 $(WARN) -std=gnu11 -o $@ ../tools/guest/mkguestiso.c
-build/lordos-guest-tools.iso: build/mkguestiso build/lordos-guest ../tools/guest/install.sh ../tools/guest/guest-tools-readme.txt
+build/murrayos-guest-tools.iso: build/mkguestiso build/murrayos-guest ../tools/guest/install.sh ../tools/guest/guest-tools-readme.txt
 	@mkdir -p build/guesttools
-	strip --strip-unneeded -o build/guesttools/lguest build/lordos-guest 2>/dev/null || cp build/lordos-guest build/guesttools/lguest
+	strip --strip-unneeded -o build/guesttools/lguest build/murrayos-guest 2>/dev/null || cp build/murrayos-guest build/guesttools/lguest
 	printf '%s\n' '$(GUEST_TOOLS_ARCH)' > build/guesttools/arch.txt
 	cd build/guesttools && sha256sum lguest > sha256.txt
-	./build/mkguestiso $@ LORDOS_TOOLS INSTALL.SH=../tools/guest/install.sh LGUEST=build/guesttools/lguest \
+	./build/mkguestiso $@ MURRAYOS_TOOLS INSTALL.SH=../tools/guest/install.sh LGUEST=build/guesttools/lguest \
 		ARCH.TXT=build/guesttools/arch.txt SHA256.TXT=build/guesttools/sha256.txt README.TXT=../tools/guest/guest-tools-readme.txt
 # the disc read back with lord-vm's own ISO reader, its hash against guesttools.h, the writer's refusals (ASan, UBSan);
 # and install.sh's choices for each package manager, init system and prompt (tests/guest_tools_install_test.sh)
@@ -79,26 +79,26 @@ test: build/guesttools-test
 build/guesttools-test: tests/guesttools_test.c src/vm/vmunattend.c src/vm/vmunattend.h src/sec/json.c src/pkg/crypto.c build/gen/guesttools.h build/mkguestiso
 	$(CC) $(CPPFLAGS) $(CFLAGS) -fsanitize=address,undefined -fno-sanitize-recover=undefined $(WARN) -std=gnu11 -o $@ tests/guesttools_test.c src/vm/vmunattend.c src/sec/json.c src/pkg/crypto.c
 	./$@ || { rm -f $@; exit 1; }
-build/gen/guesttools.h: build/lordos-guest-tools.iso
+build/gen/guesttools.h: build/murrayos-guest-tools.iso
 	@mkdir -p build/gen
-	printf '#define GUEST_TOOLS_SHA256 "%s"\n#define GUEST_TOOLS_ARCH "%s"\n' "$$(sha256sum build/lordos-guest-tools.iso | cut -d' ' -f1)" '$(GUEST_TOOLS_ARCH)' > $@.new && mv $@.new $@
+	printf '#define GUEST_TOOLS_SHA256 "%s"\n#define GUEST_TOOLS_ARCH "%s"\n' "$$(sha256sum build/murrayos-guest-tools.iso | cut -d' ' -f1)" '$(GUEST_TOOLS_ARCH)' > $@.new && mv $@.new $@
 
-# lordos-guest-win.exe: LordOS guest tools for Windows guests (tools/guest-win), cross-built with mingw-w64
+# murrayos-guest-win.exe: MurrayOS guest tools for Windows guests (tools/guest-win), cross-built with mingw-w64
 # (gcc-mingw-w64-x86-64-posix, docs/VM-SETUP.md): Win32 only, libgcc and winpthread linked in, no DLL of ours. Skipped
 # with a note when the compiler isn't there (Machines then can't install the tools into a Windows guest).
 MINGW_CC ?= $(shell command -v x86_64-w64-mingw32-gcc-posix 2>/dev/null || command -v x86_64-w64-mingw32-gcc 2>/dev/null)
 ifneq ($(MINGW_CC),)
-all: build/lordos-guest-win.exe
-build/lordos-guest-win.exe: ../tools/guest-win/lordos-guest-win.c ../tools/guest-win/lordos-guest-win.rc ../tools/guest-win/lordos-guest-win.manifest src/vm/vmagent.c src/vm/vmagent.h
+all: build/murrayos-guest-win.exe
+build/murrayos-guest-win.exe: ../tools/guest-win/murrayos-guest-win.c ../tools/guest-win/murrayos-guest-win.rc ../tools/guest-win/murrayos-guest-win.manifest src/vm/vmagent.c src/vm/vmagent.h
 	@mkdir -p build
-	$(dir $(MINGW_CC))x86_64-w64-mingw32-windres -I ../tools/guest-win ../tools/guest-win/lordos-guest-win.rc -O coff -o build/lordos-guest-win.res
-	$(MINGW_CC) -O2 $(WARN) -std=gnu11 -municode -mwindows -static -static-libgcc -s -o $@ ../tools/guest-win/lordos-guest-win.c src/vm/vmagent.c \
-		build/lordos-guest-win.res -lole32 -loleaut32 -luuid -lwindowscodecs -ldwmapi -lwtsapi32 -lshell32 -lgdi32 -luser32 -lbcrypt -lpowrprof
+	$(dir $(MINGW_CC))x86_64-w64-mingw32-windres -I ../tools/guest-win ../tools/guest-win/murrayos-guest-win.rc -O coff -o build/murrayos-guest-win.res
+	$(MINGW_CC) -O2 $(WARN) -std=gnu11 -municode -mwindows -static -static-libgcc -s -o $@ ../tools/guest-win/murrayos-guest-win.c src/vm/vmagent.c \
+		build/murrayos-guest-win.res -lole32 -loleaut32 -luuid -lwindowscodecs -ldwmapi -lwtsapi32 -lshell32 -lgdi32 -luser32 -lbcrypt -lpowrprof
 else
-all: lordos-guest-win-skipped
-lordos-guest-win-skipped:
-	@echo "skipped: lordos-guest-win.exe needs x86_64-w64-mingw32-gcc-posix (gcc-mingw-w64-x86-64-posix)"
-.PHONY: lordos-guest-win-skipped
+all: murrayos-guest-win-skipped
+murrayos-guest-win-skipped:
+	@echo "skipped: murrayos-guest-win.exe needs x86_64-w64-mingw32-gcc-posix (gcc-mingw-w64-x86-64-posix)"
+.PHONY: murrayos-guest-win-skipped
 endif
 
 VMDISPLAY ?= $(shell pkg-config --exists libsystemd 2>/dev/null && echo 1 || echo 0)
@@ -106,9 +106,9 @@ ifeq ($(VMDISPLAY),1)
 VMDISPLAY_SRC := src/vm/vmdisplay.c src/sec/sandbox.c src/sec/cgroup.c
 all: build/lord-vmdisplay build/lordvm-dev
 # venus (docs/VIRTUALIZATION.md 6.10): the library a venus machine's QEMU preloads to take lord-vm's connection to the
-# render server (installed as /usr/lib/lordos/lib/lordos-venus-shim.so); no dependency beyond libdl
-all: build/lordos-venus-shim.so
-build/lordos-venus-shim.so: src/vm/venusshim.c
+# render server (installed as /usr/lib/murrayos/lib/murrayos-venus-shim.so); no dependency beyond libdl
+all: build/murrayos-venus-shim.so
+build/murrayos-venus-shim.so: src/vm/venusshim.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=gnu11 -fPIC -shared -fvisibility=hidden -Wl,-z,relro,-z,now -o $@ src/vm/venusshim.c -ldl
 build/lord-vmdisplay: $(VMDISPLAY_SRC) $(VM_HDR)
@@ -172,7 +172,7 @@ build/vm-link-tool: tests/vm_link_tool.c src/vm/vmlink.c src/vm/vmgroup.c src/vm
 # the download catalog's checks as the admin helper makes them (vmcatalog.c), over the real assets/machines/systems.json
 # and invented lists, under ASan and UBSan
 # and the makers' signatures on their lists (pkg/pgp.c) with the keys the catalog pins, over the lists of tests/vmimage,
-# and LordOS's own release signature (imager/imgverify.c) with the compiled-in release key
+# and MurrayOS's own release signature (imager/imgverify.c) with the compiled-in release key
 VMCAT_SRC := src/vm/vmcatalog.c src/sec/json.c src/pkg/pgp.c src/pkg/crypto.c src/imager/imgverify.c
 build/vmcatalog-test: tests/vmcatalog_test.c $(VMCAT_SRC) tests/imager_key.c src/vm/vmcatalog.h src/pkg/pgp.h src/imager/imgverify.h ../assets/machines/systems.json $(wildcard tests/vmimage/*) $(wildcard ../packaging/keys/machines/*)
 	@mkdir -p build
@@ -284,7 +284,7 @@ build/vm-test: tests/vm_test.c src/vm/qmp.c src/vm/vmgvtwin.c src/vm/vmperfwin.c
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -fsanitize=address,undefined -fno-sanitize-recover=undefined $(WARN) -std=gnu11 -o $@ tests/vm_test.c src/vm/qmp.c src/vm/vmgvtwin.c src/vm/vmperfwin.c $(VM_COMMON)
 	./$@ || { rm -f $@; exit 1; }
-# lordos-guest's own D-Bus client and the performance profile's record (tools/guest/dbusmin.c, perf.c); the calls on
+# murrayos-guest's own D-Bus client and the performance profile's record (tools/guest/dbusmin.c, perf.c); the calls on
 # real buses are tests/guest_perf_test.sh (run_suites.sh)
 build/guest-dbus-test: tests/guest_dbus_test.c ../tools/guest/dbusmin.c ../tools/guest/dbusmin.h ../tools/guest/perf.c ../tools/guest/perf.h src/vm/vmagent.h
 	@mkdir -p build
@@ -297,19 +297,19 @@ build/agent-fuzz-test: tests/agent_fuzz_test.c src/vm/vmagent.c src/vm/vmagent.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -fsanitize=address,undefined -fno-sanitize-recover=undefined $(WARN) -std=gnu11 -o $@ tests/agent_fuzz_test.c src/vm/vmagent.c src/pkg/crypto.c
 	./$@ || { rm -f $@; exit 1; }
-# lordos-guest against hostile peers: the host's frames, the guest's lord-server, an X display, the buses and local
+# murrayos-guest against hostile peers: the host's frames, the guest's lord-server, an X display, the buses and local
 # programs at once, seeded and mutated, with the helper built with ASan and UBSan (as a user namespace's root, where no
 # shell opens); what it sends the host must parse. About 25 s
-GUEST_ASAN_SRC := ../tools/guest/lordos-guest.c ../tools/guest/gshell.c ../tools/guest/x11clip.c ../tools/guest/perf.c ../tools/guest/dbusmin.c ../tools/guest/gsend.c ../tools/guest/gnotes.c src/vm/vmagent.c src/pkg/crypto.c
+GUEST_ASAN_SRC := ../tools/guest/murrayos-guest.c ../tools/guest/gshell.c ../tools/guest/x11clip.c ../tools/guest/perf.c ../tools/guest/dbusmin.c ../tools/guest/gsend.c ../tools/guest/gnotes.c src/vm/vmagent.c src/pkg/crypto.c
 test: build/guest-fuzz
-build/lordos-guest-asan: $(GUEST_ASAN_SRC) ../tools/guest/gshell.h ../tools/guest/x11clip.h ../tools/guest/perf.h ../tools/guest/dbusmin.h ../tools/guest/gsend.h ../tools/guest/gnotes.h src/vm/vmagent.h
+build/murrayos-guest-asan: $(GUEST_ASAN_SRC) ../tools/guest/gshell.h ../tools/guest/x11clip.h ../tools/guest/perf.h ../tools/guest/dbusmin.h ../tools/guest/gsend.h ../tools/guest/gnotes.h src/vm/vmagent.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=undefined $(WARN) -std=gnu11 -o $@ $(GUEST_ASAN_SRC)
 	chmod g-w $@
-build/guest-fuzz: tests/guest_fuzz.c ../tools/guest/dbusmin.c src/vm/vmagent.c src/pkg/crypto.c build/lordos-guest-asan
+build/guest-fuzz: tests/guest_fuzz.c ../tools/guest/dbusmin.c src/vm/vmagent.c src/pkg/crypto.c build/murrayos-guest-asan
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=gnu11 -o $@ tests/guest_fuzz.c ../tools/guest/dbusmin.c src/vm/vmagent.c src/pkg/crypto.c
-	./$@ build/lordos-guest-asan 2>build/guest-fuzz.err || { cat build/guest-fuzz.err; rm -f $@; exit 1; }
+	./$@ build/murrayos-guest-asan 2>build/guest-fuzz.err || { cat build/guest-fuzz.err; rm -f $@; exit 1; }
 
 # lord-server's side: lord.vm (ui/js_vm.c), machine.json reading, and the admin actions vm-enable and vm-kvm
 VM_SRV_SRC := src/ui/js_vm.c src/vm/vmlistcache.c src/vm/vmkeysrv.c src/vm/vmexport.c src/vm/machine.c src/vm/vmgroup.c src/vm/vmlink.c src/vm/vmops.c src/vm/vm_admin.c src/vm/vmnet.c src/vm/vmnet_admin.c src/vm/vmgpu.c src/vm/vmgpu_admin.c src/vm/vmimage_admin.c src/vm/vmcatalog.c src/vm/vmurl.c src/vm/vmsig.c src/vm/vmthumb.c src/vm/vmagent.c src/vm/vmrecv.c src/vm/vmpin.c src/vm/vmisoans.c src/vm/vmusb.c src/vm/vmusb_admin.c src/remote/seat.c
@@ -325,11 +325,11 @@ build/vm-usb-cli: tests/vm_usb_cli.c src/vm/vmusb_admin.c src/vm/vmusb.c src/rem
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=gnu11 -Isrc -o $@ tests/vm_usb_cli.c src/vm/vmusb_admin.c src/vm/vmusb.c src/remote/seat.c
 
 # vm-image-* like the admin helper runs them, against the makers' servers (tests/vm_image_cli.c; a manual check, not in
-# make test: it needs root, lord-tls beside it and the network). Its catalog, keys and store are under /var/tmp/lordos-vmimage-test (root's: sudo install the catalog and packaging/keys/machines there first).
+# make test: it needs root, lord-tls beside it and the network). Its catalog, keys and store are under /var/tmp/murrayos-vmimage-test (root's: sudo install the catalog and packaging/keys/machines there first).
 VMIMAGE_CLI_SRC := tests/vm_image_cli.c src/vm/vmimage_admin.c src/vm/vmcatalog.c src/vm/vmurl.c src/pkg/http.c src/pkg/pubhost.c src/pkg/crypto.c src/pkg/pgp.c src/sec/cgroup.c src/sec/json.c src/imager/imgverify.c tests/imager_key.c
 build/vm-image-cli: $(VMIMAGE_CLI_SRC) src/vm/vmcatalog.h src/vm/vm_admin.h src/pkg/http.h
 	@mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=gnu11 -DVM_CATALOG='"/var/tmp/lordos-vmimage-test/systems.json"' -DVM_STORE='"/var/tmp/lordos-vmimage-test/machines"' -DVM_KEYS='"/var/tmp/lordos-vmimage-test/keys"' -o $@ $(VMIMAGE_CLI_SRC)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=gnu11 -DVM_CATALOG='"/var/tmp/murrayos-vmimage-test/systems.json"' -DVM_STORE='"/var/tmp/murrayos-vmimage-test/machines"' -DVM_KEYS='"/var/tmp/murrayos-vmimage-test/keys"' -o $@ $(VMIMAGE_CLI_SRC)
 
 # vm-net-bridge and vm-net-unbridge like the admin helper runs them (tests/vm_net_cli.c; a manual check, not in make test:
 # it needs root and a wired card, and makes a real macvtap)

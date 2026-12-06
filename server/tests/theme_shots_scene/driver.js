@@ -5,7 +5,7 @@
 // catalog (Luna) shows the copy it bundles, since a headless session has no catalog store. Demo identity (pre.js).
 // Lines start with "APP-SCENE"; "done" ends it.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const step = (what, ok) => log(`${what} ${ok ? 'done' : 'missing'}`);

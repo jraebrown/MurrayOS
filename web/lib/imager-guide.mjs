@@ -1,5 +1,5 @@
-// imager-guide.mjs — the "How to use LordOS Imager" guide (/imager/, /es/imager/, /pt/imager/) and the
-// "How to write LordOS" block of the download section. Content: web/content/imager/guide.<lang>.json;
+// imager-guide.mjs — the "How to use MurrayOS Imager" guide (/imager/, /es/imager/, /pt/imager/) and the
+// "How to write MurrayOS" block of the download section. Content: web/content/imager/guide.<lang>.json;
 // screenshots: web/content/imager/shots/{light,dark}/<lang>/*.webp (1600 px wide, the desktop app's
 // real interface with demo values); the video slot: web/content/imager/video/ (see videoSlot()).
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import { inline } from './md.mjs';
 
 // The video turns on by itself when its files are there (one English narration, three subtitle
 // tracks). Until then the page shows the poster with "Video coming soon".
-export const VIDEO_BASE = 'lordos_imager_guide';
+export const VIDEO_BASE = 'murrayos_imager_guide';
 export const VIDEO_LANGS = ['en', 'es', 'pt'];
 
 export function imagerGuide({ content, repo, lang: l, t, g, version, esc, webp, hashed, read, lumo, lumoSet = {}, pageUrl, prefix, links, videoDir }) {
@@ -36,7 +36,7 @@ export function imagerGuide({ content, repo, lang: l, t, g, version, esc, webp, 
       const load = eager && theme === 'light' ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"';
       return `<a class="g-card ig-${theme === 'light' ? 'l' : 'd'}" href="${full.url}" data-w="1600" data-h="${thumb.h * 2}" data-cap="${esc(caption)}" aria-label="${esc(g.open + ': ' + caption)}"><img src="${thumb.url}" srcset="${thumb.url} ${thumb.w}w, ${full.url} 1600w" sizes="${sizes}" width="${thumb.w}" height="${thumb.h}" alt="${esc(caption)}"${load}></a>`;
     }).join('');
-    return `<figure class="ig-win${cls ? ' ' + cls : ''}"><div class="ig-bar" aria-hidden="true"><span>LordOS Imager</span></div>${imgs}<figcaption>${esc(caption)}</figcaption></figure>`;
+    return `<figure class="ig-win${cls ? ' ' + cls : ''}"><div class="ig-bar" aria-hidden="true"><span>MurrayOS Imager</span></div>${imgs}<figcaption>${esc(caption)}</figcaption></figure>`;
   }
   // a screenshot from docs/ (the board's own screens), one theme
   function docShot(file, caption) {
@@ -170,8 +170,8 @@ ${end}`;
 }
 
 
-// The video slot. With web/content/imager/video/lordos_imager_guide.mp4 (and .webm, and the subtitles
-// lordos_imager_guide.<en|es|pt>.vtt) the real player is built; without them, the mockup.
+// The video slot. With web/content/imager/video/murrayos_imager_guide.mp4 (and .webm, and the subtitles
+// murrayos_imager_guide.<en|es|pt>.vtt) the real player is built; without them, the mockup.
 // IMAGER_VIDEO_DIR points somewhere else when the video is kept out of git.
 function videoSlot({ l, g, esc, hashed, read, videoDir, lumo }) {
   const f = (ext) => path.join(videoDir, `${VIDEO_BASE}.${ext}`);
@@ -216,11 +216,11 @@ const COOL_ART = {
   none: `<svg viewBox="0 0 96 64" width="96" height="64"><rect x="8" y="12" width="80" height="44" rx="5" fill="#1E9E55" opacity=".4" stroke="#1E9E55" stroke-width="2"/><rect x="38" y="26" width="16" height="16" rx="2" fill="currentColor" opacity=".55"/><rect x="62" y="18" width="18" height="10" rx="2" fill="currentColor" opacity=".3"/><rect x="62" y="32" width="18" height="10" rx="2" fill="currentColor" opacity=".3"/></svg>`,
 };
 
-// ---- the "How to write LordOS to a USB stick or SD card" block of the download section ----
+// ---- the "How to write MurrayOS to a USB stick or SD card" block of the download section ----
 export function writeBlock({ l, t, g, esc, links, version, isoVersion = version, guideUrl }) {
   const h = g.home;
   const md = (s) => inline(String(s || ''));
-  const iso = `lordos-live-${isoVersion}-amd64.iso`, pi = `lordos-${version}-rpi5-arm64.img.xz`;
+  const iso = `murrayos-live-${isoVersion}-amd64.iso`, pi = `murrayos-${version}-rpi5-arm64.img.xz`;
   const cmd = (id, label, text) => `<div class="cmd"><div class="cmd-bar"><span class="cmd-t" aria-hidden="true"><i></i><i></i><i></i>${esc(label)}</span><button type="button" class="copy" data-copy="${id}" data-done="${esc(t.copied)}" aria-label="${esc(t.copy)}: ${esc(label)}" hidden>${esc(t.copy)}</button></div><pre id="${id}" tabindex="0">${esc(text)}</pre></div>`;
   return `<section class="dl-write" id="write" aria-labelledby="wr-h">
 <div class="center"><h3 id="wr-h" class="dl-write-h">${esc(h.title)}</h3><p class="sub">${esc(h.lead)}</p></div>

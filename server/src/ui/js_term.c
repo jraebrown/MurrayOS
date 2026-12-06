@@ -690,7 +690,7 @@ static JSValue f_info(JSContext *c, JSValueConst this_val, int argc, JSValueCons
     return o;
 }
 
-/* ---- clipboard (of the LordOS session, in memory) ---- */
+/* ---- clipboard (of the MurrayOS session, in memory) ---- */
 
 static JSValue f_clip_get(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc; (void)argv;
@@ -698,7 +698,7 @@ static JSValue f_clip_get(JSContext *c, JSValueConst this_val, int argc, JSValue
 }
 
 /* lord.clipboard.set(text, { secure, origin }): secure marks the copy as sensitive (a
- * password: the history doesn't keep it); origin is a short name ("lordos", the app's id). */
+ * password: the history doesn't keep it); origin is a short name ("murrayos", the app's id). */
 static JSValue f_clip_set(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val;
     size_t n;
@@ -707,7 +707,7 @@ static JSValue f_clip_set(JSContext *c, JSValueConst this_val, int argc, JSValue
     term_set_clipboard(s, n > (16u << 20) ? 16u << 20 : n);
     JS_FreeCString(c, s);
     int secure = 0;
-    char origin[64] = "lordos";
+    char origin[64] = "murrayos";
     if (argc > 1 && JS_IsObject(argv[1])) {
         JSValue v = JS_GetPropertyStr(c, argv[1], "secure");
         secure = JS_ToBool(c, v);
@@ -868,7 +868,7 @@ static JSValue f_clip_save_image(JSContext *c, JSValueConst this_val, int argc, 
     FILE *in = fopen(src, "rb");
     if (!in) return JS_FALSE;
     char tmp[PATH_MAX + 320];
-    snprintf(tmp, sizeof tmp, "%s.lordos-tmp", dst);
+    snprintf(tmp, sizeof tmp, "%s.murrayos-tmp", dst);
     int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0644);
     FILE *out = fd >= 0 ? fdopen(fd, "wb") : NULL;
     int ok = out != NULL;
@@ -883,7 +883,7 @@ static JSValue f_clip_save_image(JSContext *c, JSValueConst this_val, int argc, 
 }
 
 /* lord.clipboard.useImage(path): copies an image from the history again (only the
- * previews the compositor saved in $XDG_RUNTIME_DIR/lordos). */
+ * previews the compositor saved in $XDG_RUNTIME_DIR/murrayos). */
 static JSValue f_clip_use_image(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
     const char *p = JS_ToCString(c, argv[0]);
@@ -902,7 +902,7 @@ static JSValue f_clip_image_data(JSContext *c, JSValueConst this_val, int argc, 
 }
 
 /* lord.clipboard.deleteSaved(name): deletes an image from the saved history. Only names
- * img-<letters, numbers, hyphens>.png inside ~/.local/share/lordos/clipboard (there is no general
+ * img-<letters, numbers, hyphens>.png inside ~/.local/share/murrayos/clipboard (there is no general
  * file deletion). */
 static JSValue f_clip_delete_saved(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
@@ -913,13 +913,13 @@ static JSValue f_clip_delete_saved(JSContext *c, JSValueConst this_val, int argc
     for (size_t i = 4; ok && i < len - 4; i++) ok = (n[i] >= 'a' && n[i] <= 'z') || (n[i] >= '0' && n[i] <= '9') || n[i] == '-';
     char path[PATH_MAX];
     const char *home = getenv("HOME");
-    if (ok && home) snprintf(path, sizeof path, "%s/.local/share/lordos/clipboard/%s", home, n);
+    if (ok && home) snprintf(path, sizeof path, "%s/.local/share/murrayos/clipboard/%s", home, n);
     JS_FreeCString(c, n);
     return JS_NewBool(c, ok && home && unlink(path) == 0);
 }
 
 /* lord.clipboard.saveStore(name, text): the history's or the Snippets' file (GitHub #205), written whole and atomically
- * in ~/.local/share/lordos/clipboard. name is "history.json" or "snippets.json", nothing else (no path from JS). The file
+ * in ~/.local/share/murrayos/clipboard. name is "history.json" or "snippets.json", nothing else (no path from JS). The file
  * is 0600 and the folder is made, or set back to, 0700: what someone copied or kept as a snippet is theirs to read only,
  * the history's images included. At most 32 MB, as lord.fs.write. true once queued (the write itself runs on bgsave.c's
  * worker, GitHub #250), or throws. */
@@ -941,7 +941,7 @@ static JSValue f_clip_save_store(JSContext *c, JSValueConst this_val, int argc, 
     if (!text) return JS_EXCEPTION;
     if (len > CLIP_STORE_MAX) { JS_FreeCString(c, text); return js_throw_code(c, "fs.tooLarge", "max", "32 MB", NULL); }
     char dir[PATH_MAX], tmp[PATH_MAX + 64], dst[PATH_MAX + 32];
-    static const char *const parts[] = { "/.local", "/.local/share", "/.local/share/lordos", "/.local/share/lordos/clipboard" };
+    static const char *const parts[] = { "/.local", "/.local/share", "/.local/share/murrayos", "/.local/share/murrayos/clipboard" };
     int ok = 1;
     for (size_t i = 0; ok && i < sizeof parts / sizeof parts[0]; i++)
         ok = snprintf(dir, sizeof dir, "%s%s", home, parts[i]) < (int)sizeof dir && !clip_mkdir(dir);
@@ -950,7 +950,7 @@ static JSValue f_clip_save_store(JSContext *c, JSValueConst this_val, int argc, 
     struct stat st;
     ok = dfd >= 0 && !fstat(dfd, &st) && st.st_uid == getuid() && (!(st.st_mode & 077) || !fchmod(dfd, 0700));
     if (dfd >= 0) close(dfd);
-    ok = ok && snprintf(tmp, sizeof tmp, "%s/.%s.lordos-XXXXXX", dir, name) < (int)sizeof tmp
+    ok = ok && snprintf(tmp, sizeof tmp, "%s/.%s.murrayos-XXXXXX", dir, name) < (int)sizeof tmp
             && snprintf(dst, sizeof dst, "%s/%s", dir, name) < (int)sizeof dst;
     /* the file itself (mkstemp next to it, 0600, fsync, rename) is written on bgsave.c's worker: on a spinning disk the
      * fsync took up to 360 ms on the interface's thread after every copy (GitHub #250). A write that fails there is
@@ -1051,7 +1051,7 @@ static const JSCFunctionListEntry clip_funcs[] = {
 
 /* ---- lord.primary: the primary selection (select to copy, middle click to paste; wl.c) ----
  *
- *   lord.primary.set(text) → true: LordOS's text fields and the Terminal publish what is selected (never a
+ *   lord.primary.set(text) → true: MurrayOS's text fields and the Terminal publish what is selected (never a
  *                            password field's); empty or over 16 MB changes nothing (false)
  *   lord.primary.get()     → the selection, but only while a middle-button press is being handled (the
  *                            field or Terminal under it pastes it there) and with middle-click paste on;

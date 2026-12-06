@@ -1,6 +1,6 @@
 // memtop.js — Monitor → Memory, "Using the most memory": the processes grouped by app, the largest
 // first. An app's processes are added up (a browser's tabs, an isolated app's helpers): by its app id
-// when the process has one (LordOS, an isolated "lpk:" app, a Linux app's desktop id), else by the
+// when the process has one (MurrayOS, an isolated "lpk:" app, a Linux app's desktop id), else by the
 // process name. Each process counts its proportional memory (pss: a page shared by n processes counts
 // 1/n in each) when lord-server could read it (the person's own processes of 8 MB or more), else its
 // resident memory, which counts a shared library in every process using it (a web app's WebKit

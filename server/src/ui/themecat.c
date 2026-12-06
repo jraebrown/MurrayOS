@@ -108,7 +108,7 @@ static int version_ok(const char *v) {
     return p && !*p;
 }
 
-static int lordos_version_ok(const char *v) {
+static int murrayos_version_ok(const char *v) {
     const char *p = v && strlen(v) < 48 ? dotted(v, 1, 5) : NULL;
     return p && !*p;
 }
@@ -175,7 +175,7 @@ static int int_ok(const JVal *v, double lo, double hi) {
 
 /* key is one of keys (NULL-terminated). Forward compatibility (0.8.9.6.3): a reader ignores a field it doesn't know
  * in any object of the catalog (and a language it doesn't know in a text), so a catalog published with a newer
- * additive field still verifies on an older LordOS; an incompatible change bumps "format", which stays a hard break.
+ * additive field still verifies on an older MurrayOS; an incompatible change bumps "format", which stays a hard break.
  * Ignored means neither checked nor kept: tc_clean_json hands JavaScript known fields and languages only. The catalog
  * is Ed25519-signed with the release key and its sequence and expiry are checked, and every limit (its size, the
  * parser's depth and counts) still holds for what is ignored. */
@@ -184,7 +184,7 @@ static int known_key(const char *k, const char *const *keys) {
     return 0;
 }
 
-/* {lang: text} with en, es and pt; a language this LordOS doesn't know is ignored */
+/* {lang: text} with en, es and pt; a language this MurrayOS doesn't know is ignored */
 static int texts_ok(const JVal *v, size_t max, char *why, size_t why_n, const char *where) {
     if (!v || v->type != J_OBJ) { WHY("%s: must be an object", where); return 0; }
     for (const JVal *k = v->kid; k; k = k->next) {
@@ -291,7 +291,7 @@ static const char *const SKETCH[] = { "menubar", "dock", "taskbar", "rail", "pil
 /* a style's fields JavaScript gets as they are (all checked by theme_ok); shots and zip are reduced, gallery left out,
  * any other field ignored */
 static const char *const THEME_PLAIN[] = { "id", "name", "official", "author", "organization", "license", "version",
-    "minLordOS", "categories", "description", "points", "wallpaper", "sketch", "repo", NULL };
+    "minMurrayOS", "categories", "description", "points", "wallpaper", "sketch", "repo", NULL };
 
 static int theme_ok(const JVal *t, const JVal *cats, TcTheme *out, char *why, size_t why_n, int idx) {
     char where[48];
@@ -308,9 +308,9 @@ static int theme_ok(const JVal *t, const JVal *cats, TcTheme *out, char *why, si
     if (!text_ok(author, 80)) { WHY("%s.author: bad text", where); return 0; }
     if (json_get(t, "organization") && !text_ok(org, 60)) { WHY("%s.organization: bad text", where); return 0; }
     if (!license_ok(json_str(t, "license"))) { WHY("%s.license: not an SPDX expression", where); return 0; }
-    const char *ver = json_str(t, "version"), *minl = json_str(t, "minLordOS");
+    const char *ver = json_str(t, "version"), *minl = json_str(t, "minMurrayOS");
     if (!version_ok(ver)) { WHY("%s.version: bad version", where); return 0; }
-    if (!lordos_version_ok(minl)) { WHY("%s.minLordOS: bad version", where); return 0; }
+    if (!murrayos_version_ok(minl)) { WHY("%s.minMurrayOS: bad version", where); return 0; }
     const JVal *tc = json_get(t, "categories");
     if (!tc || tc->type != J_ARR || tc->len < 1 || tc->len > 6) { WHY("%s.categories: 1 to 6", where); return 0; }
     for (const JVal *c = tc->kid; c; c = c->next) {
@@ -335,11 +335,11 @@ static int theme_ok(const JVal *t, const JVal *cats, TcTheme *out, char *why, si
         }
     }
     const char *repo = json_str(t, "repo");
-    if (!repo_url_ok(repo, official)) { WHY("%s.repo: not in %s", where, official ? "LordOS-themes-official" : "LordOS-themes-community"); return 0; }
+    if (!repo_url_ok(repo, official)) { WHY("%s.repo: not in %s", where, official ? "MurrayOS-themes-official" : "MurrayOS-themes-community"); return 0; }
     memset(out, 0, sizeof *out);
     snprintf(out->id, sizeof out->id, "%s", id);
     snprintf(out->version, sizeof out->version, "%s", ver);
-    snprintf(out->min_lordos, sizeof out->min_lordos, "%s", minl);
+    snprintf(out->min_murrayos, sizeof out->min_murrayos, "%s", minl);
     out->official = official;
     const JVal *shots = json_get(t, "shots");
     static const char *const shot_keys[] = { "dark", "light", NULL };
@@ -374,7 +374,7 @@ static int theme_ok(const JVal *t, const JVal *cats, TcTheme *out, char *why, si
         }
     }
     const JVal *zip = json_get(t, "zip");
-    if (official && zip) { WHY("%s.zip: an official style comes with LordOS", where); return 0; }
+    if (official && zip) { WHY("%s.zip: an official style comes with MurrayOS", where); return 0; }
     if (!official) {
         if (!zip) { WHY("%s.zip: a community style needs one", where); return 0; }
         char w2[64];
@@ -399,7 +399,7 @@ int tc_parse(const char *text, size_t n, TcCatalog *out, char *why, size_t why_n
     if (!r || r->type != J_OBJ) { WHY("not an object"); goto done; }
     /* the hard break: a catalog of another format (an incompatible change) is refused whole */
     if (!int_ok(json_get(r, "format"), 1, 1)) { WHY("format: must be 1"); goto done; }
-    if (!json_str(r, "kind") || strcmp(json_str(r, "kind"), "lordos-themes-catalog")) { WHY("kind: not a desktop styles catalog"); goto done; }
+    if (!json_str(r, "kind") || strcmp(json_str(r, "kind"), "murrayos-themes-catalog")) { WHY("kind: not a desktop styles catalog"); goto done; }
     seq = json_get(r, "sequence");
     if (!int_ok(seq, 1, 4294967295.0)) { WHY("sequence: out of range"); goto done; }
     up = tc_time(json_str(r, "updated"));
@@ -515,7 +515,7 @@ static void emit(JBuf *b, const JVal *v) {
     }
 }
 
-/* {lang: ...} with the languages this LordOS knows only (texts_ok/points_ok checked those; the reader refuses a key
+/* {lang: ...} with the languages this MurrayOS knows only (texts_ok/points_ok checked those; the reader refuses a key
  * twice, so each is the value checked) */
 static void emit_langs(JBuf *b, const JVal *v) {
     jb_raw(b, "{");
@@ -531,7 +531,7 @@ static void emit_langs(JBuf *b, const JVal *v) {
     jb_raw(b, "}");
 }
 
-char *tc_clean_json(const char *text, size_t n, const TcCatalog *c, long long now, const char *lordos) {
+char *tc_clean_json(const char *text, size_t n, const TcCatalog *c, long long now, const char *murrayos) {
     JDoc d;
     if (!text || !c || json_parse(text, n, &d, NULL, 0)) return NULL;
     JBuf b;
@@ -568,7 +568,7 @@ char *tc_clean_json(const char *text, size_t n, const TcCatalog *c, long long no
         }
         jb_printf(&b, ",\"shots\":{\"dark\":%s,\"light\":%s}", th->shot[0].have ? "true" : "false", th->shot[1].have ? "true" : "false");
         if (th->zip.have) jb_printf(&b, ",\"zip\":{\"size\":%u,\"sha256\":\"%s\"}", th->zip.size, th->zip.sha256);
-        jb_printf(&b, ",\"compatible\":%s}", !lordos || !*lordos || tc_version_cmp(th->min_lordos, lordos) <= 0 ? "true" : "false");
+        jb_printf(&b, ",\"compatible\":%s}", !murrayos || !*murrayos || tc_version_cmp(th->min_murrayos, murrayos) <= 0 ? "true" : "false");
     }
     jb_raw(&b, "],\"revoked\":[");
     for (int k = 0; k < c->nrevoked; k++)

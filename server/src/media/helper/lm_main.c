@@ -72,10 +72,10 @@ int main(int argc, char **argv) {
     if (m.v[0] == MK_M3U) { LM_LOG("lord-media: no network jobs"); return 1; }
 #endif
 #ifdef LM_STUDIO
-    /* lord-studio: the camera with LordOS Studio's effects, nothing else. Its fds, in order (mp_send skips the missing
+    /* lord-studio: the camera with MurrayOS Studio's effects, nothing else. Its fds, in order (mp_send skips the missing
      * ones): the camera (none with probe=1 or loopback=1), the render node (when render=1), the segmenter's model,
      * BlazeFace (when face=1, phase 3: Auto Framing, Face Light and Retouch) and,
-     * with loopback=1 the "LordOS Studio" loopback device (the real camera then comes later, by MM_STUDIO_CAM) */
+     * with loopback=1 the "MurrayOS Studio" loopback device (the real camera then comes later, by MM_STUDIO_CAM) */
     if (m.v[0] != MK_CAMERA) { LM_LOG("lord-studio: only the camera"); return 1; }
     int st_probe = mp_param_int(payload, "probe", 0) == 1, st_hub = !st_probe && mp_param_int(payload, "loopback", 0) == 1, sk = 0;
     int st_cam = st_probe || st_hub ? -1 : fds[sk++];
@@ -130,20 +130,20 @@ int main(int argc, char **argv) {
     }
 #ifdef LM_NET
     /* lord-stream: the same sandbox plus internet sockets (never unix or netlink), in the firewall scope
-     * lordos-net-streams (firewall app lordos:streams), and what name resolution and TLS read */
+     * murrayos-net-streams (firewall app murrayos:streams), and what name resolution and TLS read */
     static const char *const ro_net[] = { "/usr/lib", "/usr/lib64", "/lib", "/lib64", "/usr/share", "/etc/ld.so.cache",
                                           "/sys/dev/char", "/sys/devices", "/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf",
                                           "/etc/host.conf", "/etc/gai.conf", "/etc/ssl", "/etc/gnutls", "/run/systemd/resolve", NULL };
-    SandboxHelperCfg cfg = { .name = "lordos-net-streams", .ro_paths = ro_net, .extra_syscalls = extra, .allow_ioctl_classes = ioctls,
+    SandboxHelperCfg cfg = { .name = "murrayos-net-streams", .ro_paths = ro_net, .extra_syscalls = extra, .allow_ioctl_classes = ioctls,
                              .mem_max_mb = 768, .network = 1 };
     (void)ro_pi; (void)pi_hevc; (void)ro; (void)devs;
 #elif defined(LM_STUDIO)
     /* lord-studio: lord-media's sandbox for a camera, in its own scope; no network, no PipeWire, no exec */
-    SandboxHelperCfg cfg = { .name = "app-lordos-studio", .ro_paths = ro, .extra_syscalls = extra, .allow_ioctl_classes = ioctls,
+    SandboxHelperCfg cfg = { .name = "app-murrayos-studio", .ro_paths = ro, .extra_syscalls = extra, .allow_ioctl_classes = ioctls,
                              .mem_max_mb = 1024 };
     (void)ro_pi; (void)pi_hevc; (void)devs;
 #else
-    SandboxHelperCfg cfg = { .name = "app-lordos-media", .ro_paths = pi_hevc ? ro_pi : ro, .extra_syscalls = extra, .allow_ioctl_classes = ioctls,
+    SandboxHelperCfg cfg = { .name = "app-murrayos-media", .ro_paths = pi_hevc ? ro_pi : ro, .extra_syscalls = extra, .allow_ioctl_classes = ioctls,
                              .mem_max_mb = m.v[0] == MK_WORKER ? 1024 : 1536, .dev_files = pi_hevc ? devs : NULL };
 #endif
     if (m.v[0] == MK_WORKER) {                 /* thumbnails and probes: in the background (before the sandbox) */

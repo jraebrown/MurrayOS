@@ -2,7 +2,7 @@
  *
  * The desktop names a time zone ("America/Argentina/Buenos_Aires"); its coordinates come from tzdata's
  * zone1970.tab here, never from JS. A worker thread connects to api.open-meteo.com:443 through the
- * weather connector (sec/netconn.h, NC_WEATHER: its own scope and firewall row, "lordos:weather"), hands
+ * weather connector (sec/netconn.h, NC_WEATHER: its own scope and firewall row, "murrayos:weather"), hands
  * the socket to lord-fetch (FQ_WEATHER) and reads its answer back strictly (fetch/weather.h). Each zone's
  * forecast is kept 30 minutes; a failure waits 10 before the next try. At most WXS_ZONES zones: when full,
  * the one asked least recently gives its place to a new one (0.8.9.1, #193).

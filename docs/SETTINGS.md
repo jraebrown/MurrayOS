@@ -2,7 +2,7 @@
 
 Eight Settings pages laid out like the system settings of popular desktop systems, with the hardware side in
 `server/src/hw/` (C, libc only) and the session side in `sdk/hardware.jsx`, `sdk/defaults.js` and
-`sdk/notify.js`. Tested on VM 118 (`lordos-notes`) with `lord-sessiond`, virtio-gpu and a virtual
+`sdk/notify.js`. Tested on VM 118 (`murrayos-notes`) with `lord-sessiond`, virtio-gpu and a virtual
 Bluetooth controller (`btvirt`). Screenshots: `docs/settings-*.png`.
 
 Screenshots, dark and light: Displays (`settings-displays-dark.png`, `-light.png`), Bluetooth
@@ -58,7 +58,7 @@ the time fields keep `direction: 'ltr'`.
            rpi-eeprom-status (read-only), rpi-eeprom-update, boot-test, boot-test-cancel (LordBench's
            boot time test, docs/BENCHMARK.md)
 
- Cooling: lord.fan (ui/js_fan.c) ── /run/lordos/fand.sock ── lord-fand (root service, src/fan)
+ Cooling: lord.fan (ui/js_fan.c) ── /run/murrayos/fand.sock ── lord-fand (root service, src/fan)
 ```
 
 Nothing polls. Hotplugged displays, batteries and chargers arrive as kernel uevents (one
@@ -87,7 +87,7 @@ timer that sleeps until the next change (30 s steps only during the 30-minute fa
 
   ![Keep these display settings](settings-displays-revert.png)
   ![The same in light mode](settings-displays-revert-light.png)
-- **Saved per display.** "Keep" writes `~/.config/lordos/displays.json`:
+- **Saved per display.** "Keep" writes `~/.config/murrayos/displays.json`:
 
   ```json
   { "main": "RHT-1234-QEMU_Monitor", "mirror": false, "captureAll": false,
@@ -200,12 +200,12 @@ and signals dispatched to handlers.
   - *The adapter is on from boot.* `bluetooth.service` is enabled (bluez's postinst, and made sure
     by `tools/iso/build.sh` and `tools/rpi/build-img.sh`), and BlueZ's `[Policy] AutoEnable`
     defaults to `true` (`plugins/policy.c`), so every adapter is powered when bluetoothd finds it,
-    before the login screen. LordOS ships no `/etc/bluetooth/main.conf` changes: that file is
+    before the login screen. MurrayOS ships no `/etc/bluetooth/main.conf` changes: that file is
     bluez's conffile and BlueZ 5.82 reads no `main.conf.d`.
   - *It listens for the device.* With the kernel's connection control, BlueZ leaves the adapter's
     `Connectable` off for strangers and puts every stored (paired) BR/EDR device in the kernel's
     accept list (`btd_device_set_temporary` → `MGMT_OP_ADD_DEVICE`), which keeps page scan on for
-    them while the adapter is neither discoverable nor pairable. LordOS never sets `Connectable`,
+    them while the adapter is neither discoverable nor pairable. MurrayOS never sets `Connectable`,
     `Discoverable` or `Pairable`.
   - *The device is trusted.* bluetoothd lets a returning HID device in without asking only if it
     is `Trusted`; otherwise it asks the default agent, and at the login screen no session (no agent)
@@ -224,7 +224,7 @@ and signals dispatched to handlers.
     connect without a bond; a Magic Mouse (1 or 2) bonds when it pairs, so it is not affected. It
     stays at the default. `ClassicBondedOnly=false` is only for old mice that can't pair at all, and
     it lets a device that merely uses a known keyboard's or mouse's address connect unencrypted and
-    type into the computer (CVE-2020-0556), so LordOS never sets it.
+    type into the computer (CVE-2020-0556), so MurrayOS never sets it.
 - **On or off across restarts.** BlueZ doesn't keep an adapter's power: with AutoEnable it is on
   after every boot, which is what lets a mouse reconnect at the login screen. The switch (Settings,
   Flow's Control Center, Classic's Quick Settings) goes through `setBluetoothPower`, which
@@ -234,7 +234,7 @@ and signals dispatched to handlers.
   (`sdk/btpowermodel.js`, tested by `tests/bt_power_model_test.mjs`). A soft rfkill block (the
   laptop's airplane key, the Imager's "Bluetooth off") is kept across boots by systemd-rfkill and
   lifted with `bt-unblock`.
-- **Pairing agent.** lord-server exports `org.bluez.Agent1` at `/org/lordos/BluetoothAgent` with
+- **Pairing agent.** lord-server exports `org.bluez.Agent1` at `/org/murrayos/BluetoothAgent` with
   the `KeyboardDisplay` capability and becomes the default agent. PIN, passkey, numeric comparison
   and authorization requests are drawn by the system (`BluetoothPrompt`, outside any app) and
   answered with `lord.bt.answer`; PINs are 1–16 alphanumerics and passkeys 0–999999, validated in C.
@@ -245,8 +245,8 @@ and signals dispatched to handlers.
 - **Audio.** Headphones and speakers become PipeWire devices through WirePlumber's BlueZ monitor
   (Debian `libspa-0.2-bluetooth`) and appear in Settings → Sound. WirePlumber 0.5 only enables
   Bluetooth for a user whose session is active **on a logind seat**; sessions started by
-  `lord-sessiond` are not logind sessions, so LordOS needs this drop-in
-  (`/etc/wireplumber/wireplumber.conf.d/lordos-bluez.conf` on the ISO):
+  `lord-sessiond` are not logind sessions, so MurrayOS needs this drop-in
+  (`/etc/wireplumber/wireplumber.conf.d/murrayos-bluez.conf` on the ISO):
 
   ```
   wireplumber.profiles = {
@@ -258,7 +258,7 @@ and signals dispatched to handlers.
 
   A headset plays in high fidelity (A2DP) and switches to headset mode (HSP/HFP) only when its
   microphone is chosen in Settings → Sound: WirePlumber's automatic switch is off
-  (`lordos-bluez-profiles.conf`) and LordOS sets the profile itself. See [SOUND.md](SOUND.md),
+  (`murrayos-bluez-profiles.conf`) and MurrayOS sets the profile itself. See [SOUND.md](SOUND.md),
   "Bluetooth headsets" (issue #78).
 
   ![A Bluetooth headset in Sound](settings-sound-bluetooth-output.png)
@@ -324,7 +324,7 @@ against BlueZ 5.82's source and the unit tests above; **not yet with a real Magi
   button and every sleep timer end in systemd-logind's sleep, and the idle deadlines run on
   `CLOCK_MONOTONIC`, which stops while the computer sleeps, so "require password" never fired for
   them. A session that `lord-sessiond` shows takes a logind "delay" sleep inhibitor
-  (`Inhibit("sleep", "LordOS", …, "delay")`, allowed to anyone by logind's polkit policy) on the system
+  (`Inhibit("sleep", "MurrayOS", …, "delay")`, allowed to anyone by logind's polkit policy) on the system
   bus (`hw/sleeplock.c`; `hw/sysbus.c` negotiates fds for it, `vault/dbus.c` accepts them only on such a
   connection and only in replies) and listens for `PrepareForSleep`, believed only from logind's own
   connection. On `PrepareForSleep(true)` the theme hears idle `{stage:"suspend"}` and, with
@@ -343,7 +343,7 @@ against BlueZ 5.82's source and the unit tests above; **not yet with a real Magi
   hasn't been tried.
 - **Power button and lid.** What systemd-logind does (sleep, hibernate, shut down, do nothing). The
   admin action `power-buttons <power> <lid> <lid-on-ac> [<hold>]` writes
-  `/etc/systemd/logind.conf.d/lordos.conf` (a short list of values, validated on the root side,
+  `/etc/systemd/logind.conf.d/murrayos.conf` (a short list of values, validated on the root side,
   `hw_buttons_conf`) and runs `systemctl reload systemd-logind`. Since issue #131 a second row, "When
   the power button is held for 5 seconds", writes `HandlePowerKeyLongPress=` (logind's fixed 5 s;
   unset or `ignore` by default). With a hold action set, logind runs the short-press action when the
@@ -355,24 +355,24 @@ against BlueZ 5.82's source and the unit tests above; **not yet with a real Magi
   does nothing (logind's defaults). A tablet is SMBIOS chassis type 30 (Tablet) or 32 (Detachable) in
   `/sys/class/dmi/id/chassis_type` (`tablet_chassis`, `server/src/hw/tabletpower.c`); 31 (Convertible) keeps a
   laptop's defaults, and a missing or odd value means "not a tablet". The disk installer writes those values into
-  the new system's `lordos.conf` (`tablet_power_install`), and migration `008-0.8.8.9-tablet-power` writes them on
-  systems installed before ([UPDATES.md](UPDATES.md)) where nobody chose: no `lordos.conf`, or an older Settings'
+  the new system's `murrayos.conf` (`tablet_power_install`), and migration `008-0.8.8.9-tablet-power` writes them on
+  systems installed before ([UPDATES.md](UPDATES.md)) where nobody chose: no `murrayos.conf`, or an older Settings'
   file with the short press on shut down and no hold line. Neither ever replaces a choice: a file with a hold line,
   another short press, or an administrator's `HandlePowerKey`/`HandlePowerKeyLongPress` in `logind.conf` (or, for
   the migration, another `/etc` drop-in) stays. Since both write the same file as the action, the rows above show
   the values in effect. The live session keeps logind's defaults. Tested in `build/settings-hw-test` and
-  `tests/migration_tablet_power_test.sh`. LordOS never grabs the
+  `tests/migration_tablet_power_test.sh`. MurrayOS never grabs the
   power button: the ACPI "Power Button" isn't opened, and a tablet's `gpio-keys` node is opened for
   its volume keys without a grab and with `KEY_POWER` dropped (`server/src/inputkind.h`), so logind
   sees every press and the desktop none. Lid rows only show with a battery.
 - **A laptop that wakes right after it sleeps with the lid open** (GitHub #172, a MacBookPro12,1): the
   firmware's lid device (`LID0` in `/proc/acpi/wakeup`) is a wake source and fires a second after the
   computer goes to sleep, although the lid never moved. Since 0.8.8.10 the systemd-sleep hook
-  `/usr/lib/systemd/system-sleep/lordos-lid-wake` (`server/src/hw/lidwake_tool.c`, a root program that is not a
+  `/usr/lib/systemd/system-sleep/murrayos-lid-wake` (`server/src/hw/lidwake_tool.c`, a root program that is not a
   service: systemd-sleep runs it as root only before and after a sleep, with `pre`|`post` and
   `suspend`|`hibernate`|`hybrid-sleep`|`suspend-then-hibernate`, and it refuses any other argument) handles it.
   Before sleeping, and only when all of this holds, it writes the lid device's name to `/proc/acpi/wakeup`
-  (writing a name toggles that device) and keeps the name in `/run/lordos/lid-wake` (root, `0600`) first:
+  (writing a name toggles that device) and keeps the name in `/run/murrayos/lid-wake` (root, `0600`) first:
   - the computer is portable: SMBIOS chassis type 8, 9, 10, 14, 31 or 32 in `/sys/class/dmi/id/chassis_type`, the
     on-screen keyboard's list (`server/src/hw/chassis.h`). A desktop, a server, a tablet or a computer without DMI
     is never touched;
@@ -384,7 +384,7 @@ against BlueZ 5.82's source and the unit tests above; **not yet with a real Magi
   is left alone) and removes the note. Inputs are kernel files only, at fixed paths, parsed strictly
   (`server/src/hw/lidwake.h`): anything unexpected means nothing is changed, and the only name ever written is one
   read from `/proc/acpi/wakeup` itself, `[A-Z0-9_]{1,8}`. What it did goes to the journal
-  (`journalctl -b -u systemd-suspend`, `lordos-lid-wake: LID0 off as a wake source while the lid is open`). No
+  (`journalctl -b -u systemd-suspend`, `murrayos-lid-wake: LID0 off as a wake source while the lid is open`). No
   setting and no text in the desktop. Tested in `build/lidwake-test` (the parsers against a MacBookPro12,1's list
   and malformed ones, the desktop/closed/unknown cases, the note, the arguments); not yet checked on the reporter's
   MacBook.
@@ -410,7 +410,7 @@ the peer and reports `canChange`. Monitor has the same view read-only, with a hi
 | ![Update available](settings-board-firmware-available.png) | ![Update ready](settings-board-firmware-pending.png) | ![Up to date](settings-board-firmware-uptodate.png) |
 | An update is available | Updated: restart to finish | After the restart |
 
-LordOS's own page for the bootloader in the board's EEPROM, instead of `raspi-config`. It is in the
+MurrayOS's own page for the bootloader in the board's EEPROM, instead of `raspi-config`. It is in the
 sidebar only on a BCM2712 board (`lord.system.info().board === 'pi5'`, from the device tree's
 `compatible` list: Raspberry Pi 5, Pi 500, Compute Module 5). It shows:
 
@@ -421,7 +421,7 @@ sidebar only on a BCM2712 board (`lord.system.info().board === 'pi5'`, from the 
 - **Update** (administrators), and after it **Restart…** (the session's Restart dialog) with a note
   to keep the power connected. Without `rpi-eeprom` it offers to install it with the package engine.
 
-New bootloader images arrive as updates of the `rpi-eeprom` package, from the LordOS repository
+New bootloader images arrive as updates of the `rpi-eeprom` package, from the MurrayOS repository
 ([UPDATES.md](UPDATES.md), "Raspberry Pi firmware packages") or Raspberry Pi's archive that the
 image also configures. The work is two closed admin actions:
 
@@ -430,7 +430,7 @@ image also configures. The work is two closed admin actions:
   `BOOTLOADER: update available|up to date` verdict, the time stamps in `CURRENT:` and `LATEST:`
   (between 2001 and 2096) and a lowercase release name; the verdict has to agree with the numbers,
   and anything else is `hw.eepromFailed`. The program's own text never reaches the UI (its hint to
-  run `raspi-config` included: on LordOS this page is the way). "Pending" means
+  run `raspi-config` included: on MurrayOS this page is the way). "Pending" means
   `/run/rpi-eeprom-update-pending` exists (the program's root-owned marker on tmpfs: an update was
   written or staged during this boot). The reply is `OK <uptodate|available|pending> <current>
   <latest> <release>`, checked again by the page.
@@ -441,14 +441,14 @@ image also configures. The work is two closed admin actions:
 
 Both check the board first (`hw.notRaspberryPi5`) and that the program is root-owned and not
 writable by others (`hw.noEeprom`). How the update is applied is `rpi-eeprom-update`'s decision: on
-the LordOS image (no `flashrom`, no `rpieepromab`) it stages the image and `recovery.bin` on the boot
+the MurrayOS image (no `flashrom`, no `rpieepromab`) it stages the image and `recovery.bin` on the boot
 partition and the bootloader flashes itself at the next boot, keeping its recovery path; with
 `rpieepromab` or `flashrom` installed it writes the EEPROM at once. Either way the new version runs
 after a restart.
 
 **Not exposed:** editing the bootloader's configuration (`rpi-eeprom-config`) and the release
 choice. The release lives in `/etc/default/rpi-eeprom-update`, a conffile of `rpi-eeprom`: writing
-it from LordOS would make dpkg ask about it on every package update (or drop the choice), so it stays
+it from MurrayOS would make dpkg ask about it on every package update (or drop the choice), so it stays
 `default` unless an administrator edits the file. Tested on the Raspberry Pi 5 (ISO.md, "Release test
 (0.8.4.1 Beta)").
 
@@ -460,16 +460,16 @@ it from LordOS would make dpkg ask about it on every package update (or drop the
 
 - **Per app:** allow, style (none / banners / alerts: alerts stay until dismissed), sound, and
   "show on lock screen" (stored, shown disabled: the lock screen is the greeter and does not show
-  notifications yet). Apps appear after their first notification, plus LordOS apps that notify
+  notifications yet). Apps appear after their first notification, plus MurrayOS apps that notify
   (Backup, Clock, Settings…) and packages that declare the `notifications` permission. For `.lpk`
   packages "allow" **is** the sandbox's `notifications` permission (`perms.set`), the same switch as
   Privacy & Security.
 - **Sound per app (0.8.8.8):** Default, None, Pop, Chime, Ping or Drop (`sdk/notifytones.js`), heard
   when chosen. The stored value stays `true` (the default sound), `false` (none) or the sound's name, so
   older files keep their meaning and no migration is needed.
-- **Web apps:** each installed web app has a row (key `lordos-web.<app>`) with its icon. Its
-  Notification sound (Automatic / The app's / LordOS's / None) is the registry's `notifySound`, the same
-  choice as in Settings → Web apps, and when LordOS's sound plays the row also picks which one
+- **Web apps:** each installed web app has a row (key `murrayos-web.<app>`) with its icon. Its
+  Notification sound (Automatic / The app's / MurrayOS's / None) is the registry's `notifySound`, the same
+  choice as in Settings → Web apps, and when MurrayOS's sound plays the row also picks which one
   (`docs/WEBAPPS.md`).
 - **Do Not Disturb:** manual, and every day on a schedule. Notifications are kept in the history
   without a banner or sound.
@@ -477,7 +477,7 @@ it from LordOS would make dpkg ask about it on every package update (or drop the
 - **Linux apps:** `hw/notifyd.c` serves `org.freedesktop.Notifications` on the session bus
   (spec 1.2: `Notify`, `CloseNotification`, `GetCapabilities`, `GetServerInformation`,
   `NotificationClosed`, `ActionInvoked`), so GTK, Qt, Electron and `notify-send` notifications
-  become LordOS banners with the app's icon and actions, and follow the same per-app settings (the
+  become MurrayOS banners with the app's icon and actions, and follow the same per-app settings (the
   key is `linux:<desktop id>`, from the `desktop-entry` hint). Body markup is reduced to text.
   Capabilities: `body`, `body-markup`, `actions` (Chromium and Electron need `body` and `actions`, or
   they draw their own popups); image hints (`image-data`, `image-path`) are read past, not shown.
@@ -508,15 +508,15 @@ it from LordOS would make dpkg ask about it on every package update (or drop the
 
 ![Default Apps](settings-default-apps-dark.png)
 
-Browser, mail, music, video, images, PDF, text editor, terminal and calendar. Candidates are LordOS's own apps
+Browser, mail, music, video, images, PDF, text editor, terminal and calendar. Candidates are MurrayOS's own apps
 and the Linux apps whose `.desktop` `MimeType` covers the category (terminals: `Categories` with
 `TerminalEmulator`; calendar (0.8.8.6, issue #58): `text/calendar` itself, not `text/*`). The calendar is the
-app a day in the clock's panel opens, in both themes (`sdk/sysopen.js` `openCalendarApp`): LordOS Calendar on
+app a day in the clock's panel opens, in both themes (`sdk/sysopen.js` `openCalendarApp`): MurrayOS Calendar on
 that day, or the chosen app (Thunderbird…) as it starts.
 
 - Saved in `~/.config/mimeapps.list` (freedesktop spec: the `[Default Applications]` line is
   replaced and the app goes first in `[Added Associations]`, as GLib does; every other line is
-  kept), so `xdg-open` and GNOME/KDE apps agree. LordOS apps are written as `lordos-<app>.desktop`.
+  kept), so `xdg-open` and GNOME/KDE apps agree. MurrayOS apps are written as `murrayos-<app>.desktop`.
   The terminal goes in `~/.config/xdg-terminals.list`.
 - Lookup follows the spec's order (`$XDG_CONFIG_HOME`, `/etc/xdg`, `~/.local/share/applications`,
   `/usr/local/share/applications`, `/usr/share/applications`, `defaults.list`), with the user's
@@ -530,7 +530,7 @@ that day, or the chosen app (Thunderbird…) as it starts.
   The order:
   1. `[Default Applications]` of the files above, file by file and entry by entry, skipping entries
      that are not installed: the user's own files first (an *explicit* choice; there a
-     `lordos-<app>.desktop` counts too, and the theme opens it), then what the system marks as
+     `murrayos-<app>.desktop` counts too, and the theme opens it), then what the system marks as
      default (`/etc/xdg/mimeapps.list`, `/usr/local/share/applications/mimeapps.list`,
      `/usr/share/applications/mimeapps.list`, `defaults.list`);
   2. their `[Added Associations]`, in the same file order;
@@ -549,18 +549,18 @@ that day, or the chosen app (Thunderbird…) as it starts.
   GLib's reset does; `[Removed Associations]` and every other line are kept). `lord.mime.get`
   still returns the first `[Default Applications]` entry without checking it is installed.
 - **What Settings shows.** A category the user never chose shows **Automatic (<app>)**: the
-  system's default if there is one, else LordOS's own app for the category (Photos, Player, PDF
+  system's default if there is one, else MurrayOS's own app for the category (Photos, Player, PDF
   Viewer, Text Editor, Mail), else the first installed app that declares the type (the web
   browser on a fresh account). Choosing an app writes it as before; an explicit choice can go
   back with **Automatic**, which calls `lord.mime.unset` for every type of the category. The
   terminal is unchanged (`~/.config/xdg-terminals.list`).
 - **Files** lists the default app first in "Open With", marked "(default)", and double-click opens
   it (`defaultOpenerId`: the user's choice or the system's default if installed, else the
-  category's LordOS app, else the first declaring app; on a fresh account an `.html` file now
+  category's MurrayOS app, else the first declaring app; on a fresh account an `.html` file now
   opens in the installed browser instead of the Text Editor). **`lord.apps.launchWith('', path)`**
   opens a file with the default Linux app for its type, the automatic one included (the same
   rules as `launchWith`: a real path in the home or `/media/$USER`, one argument, no shell); it
-  returns false when the default is a LordOS app, which the theme opens itself, or when no
+  returns false when the default is a MurrayOS app, which the theme opens itself, or when no
   installed app opens the type.
 - Tests: `build/defaults-test` (`tests/defaults_test.c`, in `make -C server test`) builds a fake
   XDG tree (`defaults_set_root`, tests only) and checks the user's choice, the system lists and
@@ -580,7 +580,7 @@ that day, or the chosen app (Thunderbird…) as it starts.
 
 The first session of a new account on an installed system opens a three-step chooser over the desktop, in the
 language chosen in the installer. It never appears on the live system, on the OVA image's first boot (the installer
-runs there), on the login screen, or for anyone who has already used LordOS.
+runs there), on the login screen, or for anyone who has already used MurrayOS.
 
 1. **Choose your desktop**: a panel over the dimmed desktop with the crown, and three cards, Flow, Classic and
    Workspaces (a real picture of each, its name and the theme's own description). Their order is random every
@@ -597,7 +597,7 @@ runs there), on the login screen, or for anyone who has already used LordOS.
 **Back** works on every step; going from 2 to 1 keeps the pick and the theme already applied (nothing is switched
 back), and a new pick switches again when the person goes on. Keys: Tab goes round the controls (the chooser is in the
 modal layer, so it has the keyboard), Space and Enter press the focused one, Enter alone presses the main button and
-Escape is Back. "Welcome to LordOS" (`SYSTEM.md`) and Workspaces' activity onboarding wait until it is done.
+Escape is Back. "Welcome to MurrayOS" (`SYSTEM.md`) and Workspaces' activity onboarding wait until it is done.
 
 How it works:
 
@@ -618,7 +618,7 @@ How it works:
   chosen one, so it is never left half switched.
 - The card pictures are `assets/desktops/<theme id>.jpg` (640 × 400, about 40 KB each, captures of the three desktops
   on the test VM), installed by `tools/iso/mkdeb.sh` with the other assets. The crown is
-  `assets/icons/lordos-crown-512.png`. Desktop style's drawn pictures moved from Settings to
+  `assets/icons/murrayos-crown-512.png`. Desktop style's drawn pictures moved from Settings to
   `sdk/stylethumb.jsx` (`DesktopStyleThumb`) so the replica and Settings draw the same ones.
 - Tests: `server/tests/firststart_model_test.mjs`, and `firststart_scene.mjs` over each theme
   (`node tests/workspaces_test.mjs firststart_scene.mjs <default|classic|workspaces>`): the whole wizard, the switch
@@ -637,7 +637,7 @@ user's own Chromium, Brave (0.8.8.4) and Firefox profiles; see `WAYLAND.md`, "Th
 Not hardware pages, listed here so this document points to them:
 
 - **Appearance → Desktop style** lists every installed theme and is the only place to choose one; the
-  separate Themes page is gone (an old link to it opens Appearance). The two LordOS themes are now
+  separate Themes page is gone (an old link to it opens Appearance). The two MurrayOS themes are now
   called **Flow** (menu bar and Dock) and **Classic** (taskbar and start menu); the choice
   is kept (`THEMES-GUIDE.md`).
 - **Sharing → Advanced: root over SSH**, off by default, administrators only, every change confirmed
@@ -655,11 +655,11 @@ All in `server/src/hw/hw_admin.c`, in the `actions` table through `HW_ADMIN_ACTI
 | `keyboard-light` | `<led> <value>` | anyone | writes `/sys/class/leds/<name>/brightness`, only for a `*::kbd_backlight` under `/sys/devices` (`0..max`) |
 | `power-profile` | `performance` \| `balanced` \| `power-saver` | anyone | `/usr/bin/powerprofilesctl set`, or the cpufreq governor and EPP |
 | `power-suspend` | — | anyone | `/usr/bin/systemctl suspend` |
-| `power-buttons` | `<power> <lid> <lid-on-ac> [<hold>]` (`suspend`, `hibernate`, `poweroff`, `ignore`; `<hold>`: the power button held 5 s, #131) | admin | generates `/etc/systemd/logind.conf.d/lordos.conf` (`HandlePowerKey`, `HandlePowerKeyLongPress` with a fourth value, `HandleLidSwitch`, `HandleLidSwitchExternalPower`), `systemctl reload systemd-logind` |
+| `power-buttons` | `<power> <lid> <lid-on-ac> [<hold>]` (`suspend`, `hibernate`, `poweroff`, `ignore`; `<hold>`: the power button held 5 s, #131) | admin | generates `/etc/systemd/logind.conf.d/murrayos.conf` (`HandlePowerKey`, `HandlePowerKeyLongPress` with a fourth value, `HandleLidSwitch`, `HandleLidSwitchExternalPower`), `systemctl reload systemd-logind` |
 | `time-ntp` | `on` \| `off` | admin | `/usr/bin/timedatectl set-ntp` |
 | `time-set` | `YYYY-MM-DD HH:MM:SS` | admin | `/usr/bin/timedatectl set-time` |
 | `bt-unblock` | — | anyone | rfkill "unblock all Bluetooth" on `/dev/rfkill` |
-| `rpi-case` | `none` \| `argon-one-v5` | admin | Raspberry Pi 5 only: writes `/boot/firmware/lordos-case.txt` (fixed text, included from `config.txt`; see `FANS.md`) |
+| `rpi-case` | `none` \| `argon-one-v5` | admin | Raspberry Pi 5 only: writes `/boot/firmware/murrayos-case.txt` (fixed text, included from `config.txt`; see `FANS.md`) |
 | `rpi-pmic` | — | anyone | BCM2712 boards only, read-only: `/usr/bin/vcgencmd pmic_read_adc`, parsed strictly, and the under-voltage lines of the kernel log counted; `OK uv <count> <last_s> <RAIL>=<uV>,<uA> ...` (Monitor → Voltage, `docs/MONITOR.md`) |
 | `rpi-eeprom-status` | — | anyone | BCM2712 boards only, read-only: `/usr/bin/rpi-eeprom-update` (no options), report parsed strictly; `OK <uptodate\|available\|pending> <current> <latest> <release>` (see "Board firmware") |
 | `rpi-eeprom-update` | — | admin | BCM2712 boards only: `/usr/bin/rpi-eeprom-update -A bootloader`, then the same report; the update is finished by the next restart |

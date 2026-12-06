@@ -1,10 +1,10 @@
-// studio_catalog_test.mjs — LordOS Studio's background catalog (assets/studio/backgrounds.json, docs/CAMERA-STUDIO-PLAN.md
+// studio_catalog_test.mjs — MurrayOS Studio's background catalog (assets/studio/backgrounds.json, docs/CAMERA-STUDIO-PLAN.md
 // 6.2) against its loops' curation record (tools/studio/bg-sources.json) and, when it is on this machine, the folder
-// published as the LordOS-wallpapers repository's studio/. Every entry is one studio-bg-get accepts (E-S4: names, files,
+// published as the MurrayOS-wallpapers repository's studio/. Every entry is one studio-bg-get accepts (E-S4: names, files,
 // a whole size of at most 100 MB, a SHA-256) and every license is an allowed one with a credit where it needs one. Every
 // loop has a 3840×2160 variant made from an original at least that big, a 1920×1080 one and a 640×360 thumbnail; every
 // picture is AI-generated (CC0, "ai": true) with one variant, "full", and a 640×360 thumbnail, and the built-in ones are
-// that variant byte for byte. With LORDOS_STUDIO_STAGE (the publish folder, tools/studio/publish-studio.py's --out) it
+// that variant byte for byte. With MURRAYOS_STUDIO_STAGE (the publish folder, tools/studio/publish-studio.py's --out) it
 // also checks every published file's size, hash and real resolution (JPEG frame header; MP4 avc1 sample entry, H.264
 // High), MANIFEST.json and README.md, and that nothing else is there. Run from server/.
 import assert from 'node:assert/strict';
@@ -20,7 +20,7 @@ const src = JSON.parse(readFileSync(join(ROOT, 'tools/studio/bg-sources.json'), 
 const ALLOWED = new Set(['CC0', 'Public domain', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'MIT']);
 const MAX_FILE = 100 * 1000 * 1000;
 const SIZES = { video: [['2160.h264', 3840, 2160], ['1080.h264', 1920, 1080]] };
-const AI_AUTHOR = 'Generated with ChatGPT for LordOS';
+const AI_AUTHOR = 'Generated with ChatGPT for MurrayOS';
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 // a JPEG's size from its first frame header (SOF0..SOF15 but DHT, JPG and DAC)
@@ -159,12 +159,12 @@ for (const it of loops) {
     ok(cw >= 3840 && ch >= 2160, `${it.id}: the clip is ${cw}x${ch}`);
     ok(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(it.source), `${it.id}: a Commons file page`);
   } else {
-    ok(o.type === 'procedural' && it.license === 'MIT' && it.author === 'LordOS' && og.w >= 3840 && og.h >= 2160, `${it.id}: origin ${o.type}`);
+    ok(o.type === 'procedural' && it.license === 'MIT' && it.author === 'MurrayOS' && og.w >= 3840 && og.h >= 2160, `${it.id}: origin ${o.type}`);
   }
 }
 
-// ---- the publish folder (LORDOS_STUDIO_STAGE: the LordOS-wallpapers repository's studio/, publish-studio.py's --out)
-const stage = process.env.LORDOS_STUDIO_STAGE;
+// ---- the publish folder (MURRAYOS_STUDIO_STAGE: the MurrayOS-wallpapers repository's studio/, publish-studio.py's --out)
+const stage = process.env.MURRAYOS_STUDIO_STAGE;
 let staged = 0, bytes = 0;
 if (stage && existsSync(stage)) {
   const listed = new Map(JSON.parse(readFileSync(join(stage, 'MANIFEST.json'), 'utf8')).files.map((x) => [x.file, x]));
@@ -200,4 +200,4 @@ if (stage && existsSync(stage)) {
 }
 
 console.log(`studio catalog: ${cat.items.length} backgrounds (${counts.picture} pictures, ${counts.video} loops, every loop with a 3840x2160 ` +
-  `variant from a big enough original); ${checks} checks` + (stage ? `; ${staged} published files (${(bytes / 1e6).toFixed(1)} MB) match` : '; publish folder: skipped: needs LORDOS_STUDIO_STAGE'));
+  `variant from a big enough original); ${checks} checks` + (stage ? `; ${staged} published files (${(bytes / 1e6).toFixed(1)} MB) match` : '; publish folder: skipped: needs MURRAYOS_STUDIO_STAGE'));

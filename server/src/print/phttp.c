@@ -42,7 +42,7 @@ int phttp_lan_ipv4(const char *ip) {
 int phttp_tcp(const char *ip, int port, int timeout_ms) {
     struct sockaddr_in a = { .sin_family = AF_INET, .sin_port = htons((uint16_t)port) };
     if (port < 1 || port > 65535 || inet_pton(AF_INET, ip, &a.sin_addr) != 1) return -1;
-    /* made and connected by the printers' connector, in lordos-net-print.scope (sec/netconn.h) */
+    /* made and connected by the printers' connector, in murrayos-net-print.scope (sec/netconn.h) */
     int fd = netconn_socket(NC_PRINT, AF_INET, SOCK_STREAM, (struct sockaddr *)&a, sizeof a);
     if (fd < 0) return -1;
     struct pollfd p = { fd, POLLOUT, 0 };
@@ -142,7 +142,7 @@ int phttp_request(int fd, const char *method, const char *host, const char *path
     double deadline = now_ms() + timeout_ms;
     char head[2048];
     size_t total = blen + (docfd >= 0 ? doclen : 0);
-    int hl = snprintf(head, sizeof head, "%s %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: LordOS/0.7\r\nConnection: close\r\n%s%s%s",
+    int hl = snprintf(head, sizeof head, "%s %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: MurrayOS/0.7\r\nConnection: close\r\n%s%s%s",
                       method, path, host, ctype ? "Content-Type: " : "", ctype ? ctype : "", ctype ? "\r\n" : "");
     if (hl < 0 || (size_t)hl >= sizeof head) return -1;
     if (body || docfd >= 0 || !strcmp(method, "POST") || !strcmp(method, "PUT"))

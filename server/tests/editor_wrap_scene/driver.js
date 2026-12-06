@@ -4,7 +4,7 @@
 // ↓ moves by visual row (the status bar's column grows inside the same line), that End stops at the row's end and a
 // second End goes to the line's, and that Go to Line reaches line 9001. Screenshots: the top of the file, then line 9001.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

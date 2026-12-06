@@ -2,8 +2,8 @@
 // a font sample, what is inside an archive and, if the media agent offers it (media.poster), a
 // video frame or an audio cover. What comes from outside (PDFs, fonts, archives) is opened by the
 // confined helper lord-doc.
-import * as sdk from '@lordos/sdk';
-import { View, Text, Image, useTheme, formatBytes, DocImage, releaseImage, pdfThumb, fontSample, archive, warmDocs, t as tr } from '@lordos/sdk';
+import * as sdk from '@murrayos/sdk';
+import { View, Text, Image, useTheme, formatBytes, DocImage, releaseImage, pdfThumb, fontSample, archive, warmDocs, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { Preview, kindLabel } from './views.jsx';
 import { EntryIcon } from './glyphs.jsx';

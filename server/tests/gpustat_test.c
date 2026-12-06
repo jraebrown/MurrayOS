@@ -281,7 +281,7 @@ static void fake_machine(void) {
     /* the voice: lord-say with its note, lord-tts, a virtual machine */
     put("proc/4400/stat", "4400 (lord-say) S 1 4400 4400 0 -1 0 0 0 0 0 1 1 0 0 20 0 1 0 60 1000 100 0\n");
     put("proc/4401/stat", "4401 (lord-tts) R 4400 4400 4400 0 -1 0 0 0 0 0 1 1 0 0 20 0 1 0 61 1000 100 0\n");
-    put("home/.cache/lordos/say/4400", "lord-say 1 vulkan hd es speak\n");
+    put("home/.cache/murrayos/say/4400", "lord-say 1 vulkan hd es speak\n");
     put("proc/4500/stat", "4500 (qemu-system-x86) S 1 4500 4500 0 -1 0 0 0 0 0 400 100 0 0 20 0 4 0 70 1000 2048 0\n");
     put("proc/4600/stat", "4600 (llama-server) S 1 4600 4600 0 -1 0 0 0 0 0 900 100 0 0 20 0 4 0 80 1000 4096 0\n");
     { static const char argv[] = "llama-server\0-m\0/srv/m/Qwen3-4B-Q4_K_M.gguf\0"; char ap[300]; snprintf(ap, sizeof ap, "%s/proc/4600/cmdline", root);
@@ -379,7 +379,7 @@ static void test_machine(void) {
     free(j);
     gpu_cache_reset();
     /* a note that isn't lord-say's own format, or isn't a regular file, is ignored */
-    put("home/.cache/lordos/say/4400", "lord-say 1 vulkan hd es speak; rm -rf /\n");
+    put("home/.cache/murrayos/say/4400", "lord-say 1 vulkan hd es speak; rm -rf /\n");
     gpu_cache_reset();
     j = gpu_json(root, ids, (unsigned)getuid(), 0, home);
     CHECK(j && strstr(j, "\"say\":[]"));

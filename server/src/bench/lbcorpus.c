@@ -19,7 +19,7 @@ static const char *const words[] = {
     "glyph", "paragraph", "terminal", "command", "archive", "document", "picture", "video", "audio", "stream",
     "measured", "tested", "released", "checked", "signed", "verified", "installed", "started", "stopped",
     "quickly", "slowly", "always", "never", "only", "every", "each", "before", "after", "while", "until",
-    "LordOS", "Debian", "Wayland", "compositor", "sandbox", "helper", "manifest", "release", "version",
+    "MurrayOS", "Debian", "Wayland", "compositor", "sandbox", "helper", "manifest", "release", "version",
     "0.8.6", "2026", "1920", "1080", "60", "120", "4096", "65536", "x86-64", "arm64", "/usr/lib", "~/.config",
 };
 

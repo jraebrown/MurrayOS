@@ -12,7 +12,7 @@ const eq = (what, got, want) => {
 const near = (what, got, want) => eq(what, got != null && Math.abs(got - want) < 1e-9, true);
 
 const res = (over = {}) => ({
-  lordbench: 1, mode: 'full', status: 'done', stopReason: '', threads: 4, live: false, gpuKind: 'hardware', lordos: '0.8.6', kernel: 'k',
+  lordbench: 1, mode: 'full', status: 'done', stopReason: '', threads: 4, live: false, gpuKind: 'hardware', murrayos: '0.8.6', kernel: 'k',
   quiet: { quiet: true, busyPct: 2 }, before: { power: 'mains', governor: 'schedutil' }, after: { power: 'mains' }, storage: { kind: 'nvme' },
   session: { composition: 'gpu', displays: [{ mode: { w: 1920, h: 1080, refresh: 60000 } }, { mode: { w: 2560, h: 1440, refresh: 144000 } }] },
   results: { 'cpu.sha256.1': { value: 200 }, 'cpu.matmul.1': { value: 8 }, 'mem.latency': { value: 45, lowerBetter: true },
@@ -27,13 +27,13 @@ eq('32 measurements, no repeats', [ids.length, new Set(ids).size], [32, 32]);
 eq('references have every measurement or say it was not measured', REFERENCES.every((r) => ids.every((id) => (r.results[id] && r.results[id].value > 0) !== (r.notMeasured || []).includes(id))), true);
 
 near('×2 SHA', ratio(res(), ref, 'cpu.sha256.1'), 2);
-// the engine's own workloads compare only within one LordOS version
-const engRef = { lordbench: 1, results: { 'cpu.ui.1': { value: 20, lordos: '0.8.6' }, 'cpu.sha256.1': { value: 50 } } };
-const engRes = (v) => res({ lordos: v, results: { 'cpu.ui.1': { value: 40 }, 'cpu.sha256.1': { value: 100 } } });
+// the engine's own workloads compare only within one MurrayOS version
+const engRef = { lordbench: 1, results: { 'cpu.ui.1': { value: 20, murrayos: '0.8.6' }, 'cpu.sha256.1': { value: 50 } } };
+const engRes = (v) => res({ murrayos: v, results: { 'cpu.ui.1': { value: 40 }, 'cpu.sha256.1': { value: 100 } } });
 near('engine id, same version', ratio(engRes('0.8.6'), engRef, 'cpu.ui.1'), 2);
 eq('engine id, another version: no ×N', ratio(engRes('0.8.7'), engRef, 'cpu.ui.1'), null);
 near('other ids ignore the version', ratio(engRes('0.8.7'), engRef, 'cpu.sha256.1'), 2);
-eq('every engine id of a reference carries its version', REFERENCES.every((r) => ENGINE_IDS.every((id) => !r.results[id] || typeof r.results[id].lordos === 'string')), true);
+eq('every engine id of a reference carries its version', REFERENCES.every((r) => ENGINE_IDS.every((id) => !r.results[id] || typeof r.results[id].murrayos === 'string')), true);
 near('latency: lower is better', ratio(res(), ref, 'mem.latency'), 2);
 eq('missing on one side', ratio(res(), ref, 'gpu.scene'), null);
 const cr = categoryRatios(res(), ref);

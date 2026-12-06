@@ -1,6 +1,6 @@
 #!/usr/bin/python3
-# tools/toolkit-audit/qt6.py — the Qt 6 harness of `lordos-testbench --toolkits` (installed to
-# /usr/lib/lordos/toolkit-audit/qt6.py by tools/iso/mkdeb.sh).
+# tools/toolkit-audit/qt6.py — the Qt 6 harness of `murrayos-testbench --toolkits` (installed to
+# /usr/lib/murrayos/toolkit-audit/qt6.py by tools/iso/mkdeb.sh).
 #
 # It opens one 600x400 window with PyQt6, runs the checks it can see from inside the toolkit, prints ONE JSON
 # line on stdout and exits by itself within 5 s:
@@ -12,17 +12,17 @@
 # sets WAYLAND_DEBUG=1 and reads the globals bound from stderr. No test hooks: only the toolkit's public API and,
 # for input, the toolkit's own synthetic events.
 #
-# LordOS doesn't depend on Qt or PyQt6: without them this prints the same line with "installed":false, every
+# MurrayOS doesn't depend on Qt or PyQt6: without them this prints the same line with "installed":false, every
 # check skipped, and exits with 77. It never installs anything.
 #
 # Privacy: the line carries only the toolkit, its version, the backend, numbers and check ids; no names, paths or
 # titles. The window shows no words (icons, digits and symbols only), so it needs no translations.
 #
-# Show mode (--show, or LORDOS_TOOLKIT_AUDIT_SHOW=1; the test bench's Frameworks screen): the same checks and the same
+# Show mode (--show, or MURRAYOS_TOOLKIT_AUDIT_SHOW=1; the test bench's Frameworks screen): the same checks and the same
 # line, slowed down so a person can follow them (each popup held open about 0.9 s, the text typed one character at a
 # time, fullscreen held on and off), the current step's id in a label on the window (a check id, never translated),
-# and before the line one progress line per step and per check on stdout: "#lordos-ta step <id>" and
-# "#lordos-ta check <id> pass|fail|skip". It then exits within 15 s (the orchestrator kills at 20 s).
+# and before the line one progress line per step and per check on stdout: "#murrayos-ta step <id>" and
+# "#murrayos-ta check <id> pass|fail|skip". It then exits within 15 s (the orchestrator kills at 20 s).
 import json
 import os
 import random
@@ -34,7 +34,7 @@ T0 = time.monotonic()
 CHECK_IDS = ('map', 'size', 'scale', 'theme', 'backend', 'decoration', 'first_frame', 'menu', 'combo', 'tooltip',
              'clipboard', 'dnd', 'text', 'fullscreen')
 WANT_W, WANT_H = 600, 400
-SHOW = '--show' in sys.argv[1:] or os.environ.get('LORDOS_TOOLKIT_AUDIT_SHOW') == '1'
+SHOW = '--show' in sys.argv[1:] or os.environ.get('MURRAYOS_TOOLKIT_AUDIT_SHOW') == '1'
 SELF_EXIT_S = 14.6 if SHOW else 4.6   # the line is printed by then (the orchestrator kills at 8 s, 20 s in show mode)
 HOLD_MS = 900 if SHOW else 0          # show mode: how long a step stays on screen once decided
 
@@ -54,7 +54,7 @@ def progress(line):
     with _out_lock:
         if not _printed:
             try:
-                sys.stdout.write('#lordos-ta ' + line + '\n')
+                sys.stdout.write('#murrayos-ta ' + line + '\n')
                 sys.stdout.flush()
             except Exception:
                 pass
@@ -167,14 +167,14 @@ class DropTarget(QFrame):
         self.dropped = None
 
     def dragEnterEvent(self, ev):
-        if ev.mimeData().hasFormat('application/x-lordos-audit'):
+        if ev.mimeData().hasFormat('application/x-murrayos-audit'):
             ev.acceptProposedAction()
 
     def dragMoveEvent(self, ev):
         ev.acceptProposedAction()
 
     def dropEvent(self, ev):
-        self.dropped = bytes(ev.mimeData().data('application/x-lordos-audit')).decode('ascii', 'replace')
+        self.dropped = bytes(ev.mimeData().data('application/x-murrayos-audit')).decode('ascii', 'replace')
         ev.acceptProposedAction()
 
 
@@ -224,7 +224,7 @@ class Audit:
         st = self.app.style()
         icon = st.standardIcon
         w = self.win = QMainWindow()
-        w.setWindowTitle('lordos-testbench')
+        w.setWindowTitle('murrayos-testbench')
         self.menu = QMenu(w)
         self.menu.setIcon(icon(QStyle.StandardPixmap.SP_FileDialogDetailedView))
         self.menu.addAction(icon(QStyle.StandardPixmap.SP_DialogOpenButton), '')
@@ -578,7 +578,7 @@ class Audit:
             return 'unreadable'
 
     def clipboard_start(self):
-        self.clip_token = 'lordos-audit-%08x' % random.getrandbits(32)
+        self.clip_token = 'murrayos-audit-%08x' % random.getrandbits(32)
         self.clip_t = time.monotonic()
         try:
             self.app.clipboard().setText(self.clip_token)
@@ -605,7 +605,7 @@ class Audit:
         t = time.monotonic()
         state = {'result': None, 'running': False}
         src, dst = self.drag_src, self.drop
-        token = 'lordos-dnd-%08x' % random.getrandbits(32)
+        token = 'murrayos-dnd-%08x' % random.getrandbits(32)
 
         def mouse(target, etype, gpos, buttons):
             from PyQt6.QtGui import QMouseEvent
@@ -620,7 +620,7 @@ class Audit:
 
         def run():
             md = QMimeData()
-            md.setData('application/x-lordos-audit', token.encode('ascii'))
+            md.setData('application/x-murrayos-audit', token.encode('ascii'))
             d = QDrag(src)
             d.setMimeData(md)
             d.setPixmap(src.pixmap())
@@ -655,8 +655,8 @@ class Audit:
 
 def main():
     os.environ.setdefault('QT_ACCESSIBILITY', '0')
-    app = QApplication(['lordos-toolkit-audit-qt6'])
-    app.setDesktopFileName('lordos-toolkit-audit-qt6')     # the Wayland app_id and the X11 WM_CLASS, not "python3"
+    app = QApplication(['murrayos-toolkit-audit-qt6'])
+    app.setDesktopFileName('murrayos-toolkit-audit-qt6')     # the Wayland app_id and the X11 WM_CLASS, not "python3"
     RESULT['version'] = qVersion() or QT_VERSION_STR
     loc = QLocale()
     if loc.textDirection() == Qt.LayoutDirection.RightToLeft:

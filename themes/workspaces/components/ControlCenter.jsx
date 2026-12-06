@@ -12,7 +12,7 @@ import {
   View, Text, Image, Slider, Segmented, ScrollView, useSettings, settings, wm, addListener, useSound, defaultSink, sound, useBluetooth, setBluetoothPower,
   nightActive, setNightManual, notifyPrefs, dndActive, useBacklight, wifiTile, wifiTileView, findWallpaper, wallpaperThumb, wallpaperIdFor, wallpaperPatch, slideshowStop, screenDisplays, usePowerProfiles, admin, t as tr,
   MoonGlyph, SunGlyph, ContrastGlyph, BluetoothGlyph, SignalGlyph, useStore, desktopList, desktopName, activeDesktop, switchDesktop, windows, getApp, firewall, session,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { Surface, Crystal } from './Surface.jsx';
 import { SpeakerGlyph, Chevron, LayoutMini, LAYOUT_CELLS, LockGlyph, ActivityIcon, PlusGlyph } from '../glyphs.jsx';

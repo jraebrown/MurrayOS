@@ -1,6 +1,6 @@
 // Pieces the Machines windows share: the state dot, the system marks, the three lights, bars, a context menu and the
 // surfaces of the Control Center (docs/VIRTUALIZATION.md, "The app"; the approved mocks, Main and Toolbar).
-import { View, Text, Image, Overlay, ScrollView, screen, addListener, useTheme, errorText, admin, useSettings, useStore, createStore, fs, useAppWindow, LordOSLogo, t as tr } from '@lordos/sdk';
+import { View, Text, Image, Overlay, ScrollView, screen, addListener, useTheme, errorText, admin, useSettings, useStore, createStore, fs, useAppWindow, MurrayOSLogo, t as tr } from '@murrayos/sdk';
 import { logoFor } from './logos.js';
 import { storeRev } from './store.js';
 import { readMeta, writeMeta } from './meta.js';
@@ -76,18 +76,18 @@ export function usePal() {
 
 export function StateDot({ tone, size = 8 }) { return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: TONE[tone] || TONE.off }} />; }
 
-// Our own marks for the systems we recognize: a colored rounded tile with a letter. LordOS ships no system's logo
+// Our own marks for the systems we recognize: a colored rounded tile with a letter. MurrayOS ships no system's logo
 // (docs/TRADEMARKS.md): with "Official logos of the systems" on (Machines settings → General, off by default) a system
 // whose owner's policy allows it shows the logo the person downloaded (logos.js), on a light tile; any other time ours.
 const MARKS = {
-  lordos: ['#5aa9ff', '#1f5fbf', 'L'], debian: ['#e0668c', '#8c2146', 'D'], ubuntu: ['#f28a55', '#a83a1a', 'U'], fedora: ['#6a8fd8', '#2b4478', 'F'],
+  murrayos: ['#5aa9ff', '#1f5fbf', 'L'], debian: ['#e0668c', '#8c2146', 'D'], ubuntu: ['#f28a55', '#a83a1a', 'U'], fedora: ['#6a8fd8', '#2b4478', 'F'],
   mint: ['#8bd17c', '#3c7a32', 'M'], arch: ['#5fb4e0', '#1d6a91', 'A'], alpine: ['#4fa3c7', '#1a4f6a', 'A'], opensuse: ['#7fcf6a', '#2f6b25', 'S'],
   kali: ['#5b7fd6', '#22305a', 'K'], rocky: ['#4fc6a0', '#1f6a52', 'R'], alma: ['#e2b04a', '#8a5a14', 'A'], centos: ['#b07ad6', '#5a2d7a', 'C'],
   windows: ['#4aa3f0', '#1a56a8', 'W'], freebsd: ['#e05a5a', '#7a1f1f', 'B'], raspios: ['#d6567a', '#7a1f3a', 'P'],
   android: ['#5cc98a', '#1f6b45', 'A'], other: ['#8a93a6', '#3b4252', '▣'],
 };
 // Machines' own marks for systems whose makers don't let their logos be shown (Canonical asks for written permission;
-// Microsoft allows no use of its logos or of designs like them): drawn for LordOS, nothing like either logo
+// Microsoft allows no use of its logos or of designs like them): drawn for MurrayOS, nothing like either logo
 const DRAWN = { ubuntu: 'ubuntu', windows: 'windows' };
 
 // id: a system's; color and letter: a system the person added (systems.js COLOR_HEX)
@@ -102,8 +102,8 @@ export function OsMark({ id, size = 40, color, letter }) {
       </View>
     );
   }
-  // LordOS is ours: its own icon (the brand's crown on its tile)
-  if (id === 'lordos' && !color) return <LordOSLogo size={size} />;
+  // MurrayOS is ours: its own icon (the brand's crown on its tile)
+  if (id === 'murrayos' && !color) return <MurrayOSLogo size={size} />;
   // Machines' own drawn marks (assets/machines/marks): a whole tile, colors included
   if (DRAWN[id] && !color) {
     const px = Math.max(32, Math.min(256, Math.ceil(size * 2)));
@@ -175,7 +175,7 @@ export function IconBtn({ glyph, icon, sym, label, onClick, disabled, on, danger
         : icon ? icon(fg) : <Text style={{ fontSize: size, fontWeight: 700, color: fg }}>{glyph}</Text>}
       {badge ? <View style={{ position: 'absolute', right: 7, bottom: 4, width: 8, height: 8, borderRadius: 4, backgroundColor: badge,
         border: `1.5px solid ${p.dark ? '#2b2b31' : '#f2f2f4'}` }} /> : null}
-      {/* something to do here (the agent's: newer LordOS tools to install), at the top corner */}
+      {/* something to do here (the agent's: newer MurrayOS tools to install), at the top corner */}
       {dot ? <View style={{ position: 'absolute', right: 6, top: 3, width: 7, height: 7, borderRadius: 4, backgroundColor: dot,
         border: `1.5px solid ${p.dark ? '#2b2b31' : '#f2f2f4'}` }} /> : null}
     </View>

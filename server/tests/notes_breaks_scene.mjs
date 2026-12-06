@@ -3,7 +3,7 @@
 // single line break inside a paragraph (one row per typed line); without it, plain markdown joins the lines, as Help
 // and Mail expect. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { Markdown, parseMarkdown } from '../../sdk/markdown.jsx';
 
 const { parents, texts, removed } = globalThis.__lordTest;

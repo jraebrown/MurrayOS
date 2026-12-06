@@ -1,4 +1,4 @@
-/* rdesksnd.c — the remote computer's sound in lord-rdesk: an rdpsnd device of our own ("sys:lordos") that writes PCM
+/* rdesksnd.c — the remote computer's sound in lord-rdesk: an rdpsnd device of our own ("sys:murrayos") that writes PCM
  * into the audio ring lord-server made for the session (media/aring.h, the same ring lord-media's players use). The
  * helper never talks to PipeWire, opens no socket and no file for it: lord-server owns the stream and plays what the
  * ring holds (docs/FILES.md, "Remote desktop"). Only 16-bit PCM at 44.1 or 48 kHz is offered to the server; the ring
@@ -116,6 +116,6 @@ static UINT entry(PFREERDP_RDPSND_DEVICE_ENTRY_POINTS ep) {
 
 /* the library's own channels, plus our sound device */
 PVIRTUALCHANNELENTRY rd_addin_provider(LPCSTR name, LPCSTR subsystem, LPCSTR type, DWORD flags) {
-    if (name && subsystem && !strcmp(name, "rdpsnd") && !strcmp(subsystem, "lordos")) return (PVIRTUALCHANNELENTRY)(void *)entry;
+    if (name && subsystem && !strcmp(name, "rdpsnd") && !strcmp(subsystem, "murrayos")) return (PVIRTUALCHANNELENTRY)(void *)entry;
     return freerdp_channels_load_static_addin_entry(name, subsystem, type, flags);
 }

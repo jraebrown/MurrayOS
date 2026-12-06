@@ -1,4 +1,4 @@
-// studio_model_test.mjs — sdk/studiomodel.js (LordOS Studio's popover logic, docs/CAMERA-STUDIO-PLAN.md 9.3).
+// studio_model_test.mjs — sdk/studiomodel.js (MurrayOS Studio's popover logic, docs/CAMERA-STUDIO-PLAN.md 9.3).
 // Run from server/: node tests/studio_model_test.mjs
 import assert from 'node:assert/strict';
 import {
@@ -16,7 +16,7 @@ const t = (name, fn) => { fn(); n++; };
 const cams = [
   { device: '/dev/video0', name: 'Logitech Webcam C930e', bus: 'usb-0000:00:14.0-3' },
   { device: '/dev/video2', name: 'Integrated Camera', bus: 'usb-0000:00:14.0-7' },
-  { device: 'studio', name: 'LordOS Studio', bus: 'studio', studio: true },
+  { device: 'studio', name: 'MurrayOS Studio', bus: 'studio', studio: true },
 ];
 
 t('defaults and validation', () => {
@@ -30,8 +30,8 @@ t('defaults and validation', () => {
   assert.equal(normalizeStudio({ blur: NaN }).blur, 50);
   // a picture mode without a picture falls back to the blur
   assert.equal(normalizeStudio({ mode: 'picture' }).mode, 'blur');
-  // pictures: LordOS's wallpapers or an absolute path to a picture; nothing else
-  assert.equal(normalizeStudio({ mode: 'picture', background: 'asset:wallpapers/cosmos/lordos-event-horizon.jpg' }).mode, 'picture');
+  // pictures: MurrayOS's wallpapers or an absolute path to a picture; nothing else
+  assert.equal(normalizeStudio({ mode: 'picture', background: 'asset:wallpapers/cosmos/murrayos-event-horizon.jpg' }).mode, 'picture');
   assert.equal(normalizeStudio({ background: '/home/ana/Pictures/office.PNG' }).background, '/home/ana/Pictures/office.PNG');
   for (const bad of ['asset:wallpapers/../../etc/passwd.jpg', 'asset:icons/x.png', 'relative.jpg', '/home/a/notes.txt', '/home/a/b\n.jpg', 'https://x/y.jpg'])
     assert.equal(normalizeStudio({ background: bad }).background, null, bad);
@@ -61,7 +61,7 @@ t('what lord.studio.set gets', () => {
 });
 
 t('Portrait and Background exclude each other', () => {
-  const pics = [{ src: 'asset:wallpapers/signature/lordos-royal-flow.jpg' }];
+  const pics = [{ src: 'asset:wallpapers/signature/murrayos-royal-flow.jpg' }];
   let c = normalizeStudio({ mode: 'none' });
   assert.equal(portraitOn(c), false);
   c = withPortrait(c, true);
@@ -116,7 +116,7 @@ t('phase 2: the camera for every app, its readers and the indicator', () => {
   assert.equal(loopbackState({ loopback: 'running' }, { on: false }), 'off');
   assert.equal(loopbackState({ loopback: 'ready', stopped: true }, {}), 'stopped');
   assert.equal(loopbackState({ loopback: 'running' }, {}), 'ready');
-  // "In use" names the Linux apps reading the device too; one LordOS can't name is said once
+  // "In use" names the Linux apps reading the device too; one MurrayOS can't name is said once
   const names = { camera: 'Camera', 'desktop:chromium': 'Chromium' };
   assert.deepEqual(usersOf({ sources: [{ id: 7, app: 'camera' }], apps: ['desktop:chromium', '', 'desktop:chromium', ''] }, (a) => names[a], 'An app'),
     ['Camera', 'Chromium', 'An app']);
@@ -124,7 +124,7 @@ t('phase 2: the camera for every app, its readers and the indicator', () => {
   assert.deepEqual(studioUseOf({ apps: ['desktop:chromium', 3, 'desktop:chromium', ''], camera: 'Logitech C930e', effects: true }),
     { apps: ['desktop:chromium', ''], camera: 'Logitech C930e', effects: true });
   assert.deepEqual(studioUseOf(null), { apps: [], camera: '', effects: false });
-  // "Camera via LordOS Studio (Logitech C930e) · effects on"
+  // "Camera via MurrayOS Studio (Logitech C930e) · effects on"
   assert.deepEqual(studioWhat({ camera: 'Logitech C930e', effects: true }).map((p) => p.key),
     ['shell.capture.what.viaStudio', 'shell.capture.what.effectsOn']);
   assert.equal(studioWhat({ camera: 'Logitech C930e', effects: true })[0].params.camera, 'Logitech C930e');
@@ -173,7 +173,7 @@ t('phase 3: the looks reach lord.studio.set only as numbers and names it knows',
 });
 
 t('phase 3: pictures and videos as the background', () => {
-  const v = '/var/lib/lordos/studio/' + 'a'.repeat(64) + '.mp4';
+  const v = '/var/lib/murrayos/studio/' + 'a'.repeat(64) + '.mp4';
   assert.equal(isVideoPath(v), true);
   assert.equal(isVideoPath('/home/a/clip.webm'), true);
   assert.equal(isVideoPath('/home/a/../clip.mp4'), false);
@@ -221,8 +221,8 @@ t('phase 3: the background catalog', () => {
   assert.equal(bgVariant({ variants: [] }), null);
   assert.equal(bgSrc(cat.items[0]), 'asset:studio/backgrounds/office-a.jpg');                  // built in
   assert.equal(bgSrc(cat.items[0], '1080'), 'asset:studio/backgrounds/office-a.jpg');
-  assert.equal(bgSrc(cat.items[0], '2160'), `/var/lib/lordos/studio/${'e'.repeat(64)}.jpg`);   // its 4K, downloaded
-  assert.equal(bgSrc(cat.items[1], '1080.h264'), `/var/lib/lordos/studio/${sha}.mp4`);
+  assert.equal(bgSrc(cat.items[0], '2160'), `/var/lib/murrayos/studio/${'e'.repeat(64)}.jpg`);   // its 4K, downloaded
+  assert.equal(bgSrc(cat.items[1], '1080.h264'), `/var/lib/murrayos/studio/${sha}.mp4`);
   assert.equal(bgSrc(cat.items[1], 'nope'), null);
   assert.equal(bgReady(cat.items[0], {}), true);
   assert.equal(bgReady(cat.items[1], {}), false);
@@ -232,18 +232,18 @@ t('phase 3: the background catalog', () => {
   const p4 = bgPick(cat.items[0], {}, { big: true });
   assert.equal(p4.fetch.name, '2160');
   assert.equal(p4.fallback, 'asset:studio/backgrounds/office-a.jpg');
-  assert.equal(bgPick(cat.items[0], { 'office-a': '2160' }).src, `/var/lib/lordos/studio/${'e'.repeat(64)}.jpg`);  // a bigger picture serves
+  assert.equal(bgPick(cat.items[0], { 'office-a': '2160' }).src, `/var/lib/murrayos/studio/${'e'.repeat(64)}.jpg`);  // a bigger picture serves
   // a loop: the exact variant (a bigger one would cost its decode on every picture); one no longer in the catalog is fetched again
   assert.equal(bgPick(cat.items[1], {}).fetch.name, '1080.h264');
-  assert.equal(bgPick(cat.items[1], { 'sky-b': '1080.h264' }).src, `/var/lib/lordos/studio/${sha}.mp4`);
-  assert.equal(bgPick(cat.items[1], { 'sky-b': '1080.h264' }, { big: true }).src, `/var/lib/lordos/studio/${sha}.mp4`);
+  assert.equal(bgPick(cat.items[1], { 'sky-b': '1080.h264' }).src, `/var/lib/murrayos/studio/${sha}.mp4`);
+  assert.equal(bgPick(cat.items[1], { 'sky-b': '1080.h264' }, { big: true }).src, `/var/lib/murrayos/studio/${sha}.mp4`);
   const up = bgPick(cat.items[1], { 'sky-b': '2160.h264' }, { big: true });
   assert.equal(up.fetch.name, '1080.h264');
-  assert.equal(up.fallback, `/var/lib/lordos/studio/${'f'.repeat(64)}.mp4`);
+  assert.equal(up.fallback, `/var/lib/murrayos/studio/${'f'.repeat(64)}.mp4`);
   assert.equal(bgPick(cat.items[1], { 'sky-b': '2160.h264' }).fetch.name, '1080.h264');
   assert.equal(bgPick(cat.items[1], { 'sky-b': '720.h264' }).fetch.name, '1080.h264');
   assert.equal(bgPick(null, {}).src, null);
-  assert.equal(bgItemOf(cat, `/var/lib/lordos/studio/${sha}.mp4`).id, 'sky-b');
+  assert.equal(bgItemOf(cat, `/var/lib/murrayos/studio/${sha}.mp4`).id, 'sky-b');
   assert.equal(bgItemOf(cat, 'asset:studio/backgrounds/office-a.jpg').id, 'office-a');
   assert.equal(bgItemOf(cat, '/home/a/me.jpg'), null);
   assert.equal(bgCredit(cat.items[1]), 'B — Video: Y, CC BY 4.0 — CC BY 4.0 — https://commons.wikimedia.org/x');
@@ -262,7 +262,7 @@ t('phase 3: the background catalog', () => {
   assert.deepEqual(bgPick(ai, {}, { big: true }), { src: 'asset:studio/backgrounds/home-ai.jpg', fetch: null, fallback: null });
   const ai2 = { ...ai, id: 'home-ai2', builtin: false };
   assert.equal(bgPick(ai2, {}).fetch.name, 'full');
-  assert.equal(bgPick(ai2, { 'home-ai2': 'full' }, { big: true }).src, `/var/lib/lordos/studio/${'a'.repeat(64)}.jpg`);
+  assert.equal(bgPick(ai2, { 'home-ai2': 'full' }, { big: true }).src, `/var/lib/murrayos/studio/${'a'.repeat(64)}.jpg`);
   assert.deepEqual(normalizeStudio({ bgFiles: { 'sky-b': '720.h264', '../x': 'y', ok: 'a b' } }).bgFiles, { 'sky-b': '720.h264' });
   assert.ok(BG_CATEGORIES.includes('office') && BG_CATEGORIES.includes('space'));
 });
@@ -276,8 +276,8 @@ t('phase 3: Mic Mode through the PulseAudio client', () => {
       { index: 3, name: 'alsa_input.pci-builtin', monitorOf: -1 },
       { index: 9, name: VOICE_SOURCE, monitorOf: -1 },
     ],
-    sinks: [{ index: 5, name: 'alsa_output.hdmi' }, { index: 6, name: 'lordos_voice_reference' }],
-    inputs: [{ index: 40, name: 'lordos_voice_playback' }, { index: 41, name: 'Firefox' }],
+    sinks: [{ index: 5, name: 'alsa_output.hdmi' }, { index: 6, name: 'murrayos_voice_reference' }],
+    inputs: [{ index: 40, name: 'murrayos_voice_playback' }, { index: 41, name: 'Firefox' }],
     outputs: [{ index: 30, name: VOICE_CAPTURE, source: 3 }, { index: 31, name: 'Meet', source: 1 }],
   };
   assert.equal(voiceAvailable(st), true);

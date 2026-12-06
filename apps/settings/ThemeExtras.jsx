@@ -2,7 +2,7 @@
 // Appearance → Desktop style while it is the current theme, checked by sdk/thememeta.js. The drawn picture of its
 // theme.json "sketch" is the SDK's (sdk/stylethumb.jsx DesktopStyleThumb).
 import { useLocale, useSettings, Toggle, Segmented, Button, themeOptionValue, themeOptionPatch, themeLabel, displayAppsOn, displayAppsStored, setDisplayAppsOn, forgetDisplayApps,
-  useStyleParts, partOn, partPatch } from '@lordos/sdk';
+  useStyleParts, partOn, partPatch } from '@murrayos/sdk';
 import { Section, SettingRow } from './ui.jsx';
 
 // A theme's own choices, named by itself (its name is the section's title, unless `title` is given: the theme's page in
@@ -41,7 +41,7 @@ export function ThemeOptions({ theme, title }) {
 
 
 // (0.8.9.6.2) What the style in use brings beyond its frames (a style pack and app skins, docs/THEMES-GUIDE.md): a switch
-// per part, so someone can keep a theme's frames and use LordOS's icons, pointer, sounds, font or app layouts. Only the
+// per part, so someone can keep a theme's frames and use MurrayOS's icons, pointer, sounds, font or app layouts. Only the
 // parts this style brings are listed; a style that brings none shows nothing.
 export function ThemeParts() {
   const { t: tr } = useLocale();

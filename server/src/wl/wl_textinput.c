@@ -1,5 +1,5 @@
 /* wl_textinput.c — zwp_text_input_v3: a Linux app tells the compositor that a text field took focus
- * and where its caret is, and LordOS's input method (ime.c) composes into it. The on-screen keyboard
+ * and where its caret is, and MurrayOS's input method (ime.c) composes into it. The on-screen keyboard
  * uses the same hint to open and keep the field in view (docs/ON-SCREEN-KEYBOARD.md).
  *
  * While the field is enabled and an input method is on, keys go through ime.c before the app

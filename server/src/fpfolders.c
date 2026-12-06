@@ -71,7 +71,7 @@ int fpf_start(void) {
     const char *h = fsops_home();
     char p[PATH_MAX], real[PATH_MAX];
     if (!h || !h[0]) h = getenv("HOME") && realpath(getenv("HOME"), real) ? real : NULL;
-    if (!h || !h[0] || snprintf(p, sizeof p, "%s/.config/lordos", h) >= (int)sizeof p) return -1;
+    if (!h || !h[0] || snprintf(p, sizeof p, "%s/.config/murrayos", h) >= (int)sizeof p) return -1;
     return fpf_init(p);
 }
 

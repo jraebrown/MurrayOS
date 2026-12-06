@@ -22,8 +22,8 @@ static const char *pick(int dark, const char *style, const char *const *themes) 
 }
 
 int main(void) {
-    static const char *const all[] = { "LordOS", "LordOS-dark", "Flat", "Flat-dark", NULL };
-    static const char *const round_only[] = { "LordOS", "LordOS-dark", NULL };
+    static const char *const all[] = { "MurrayOS", "MurrayOS-dark", "Flat", "Flat-dark", NULL };
+    static const char *const round_only[] = { "MurrayOS", "MurrayOS-dark", NULL };
     static const char *const flat_only[] = { "Flat", "Flat-dark", NULL };
     static const char *const none[] = { NULL };
 
@@ -41,13 +41,13 @@ int main(void) {
     CHECK(!strcmp(pick(0, "flat", all), "Flat"));
     CHECK(!strcmp(pick(1, "flat", all), "Flat-dark"));
     /* Flow and Luna (round), whichever side the buttons are on */
-    CHECK(!strcmp(pick(0, "round", all), "LordOS"));
-    CHECK(!strcmp(pick(1, "round", all), "LordOS-dark"));
-    CHECK(!strcmp(pick(1, NULL, all), "LordOS-dark"));
-    CHECK(!strcmp(pick(0, "glass", all), "LordOS"));
+    CHECK(!strcmp(pick(0, "round", all), "MurrayOS"));
+    CHECK(!strcmp(pick(1, "round", all), "MurrayOS-dark"));
+    CHECK(!strcmp(pick(1, NULL, all), "MurrayOS-dark"));
+    CHECK(!strcmp(pick(0, "glass", all), "MurrayOS"));
     /* the flat theme missing (an older package): the round one, then GTK's own */
-    CHECK(!strcmp(pick(0, "flat", round_only), "LordOS"));
-    CHECK(!strcmp(pick(1, "flat", round_only), "LordOS-dark"));
+    CHECK(!strcmp(pick(0, "flat", round_only), "MurrayOS"));
+    CHECK(!strcmp(pick(1, "flat", round_only), "MurrayOS-dark"));
     CHECK(!strcmp(pick(0, "flat", none), "Adwaita"));
     CHECK(!strcmp(pick(1, "flat", none), "Adwaita-dark"));
     CHECK(!strcmp(pick(1, "round", none), "Adwaita-dark"));
@@ -56,16 +56,16 @@ int main(void) {
     CHECK(!strcmp(pick(1, "round", flat_only), "Adwaita-dark"));
     CHECK(!strcmp(pick(1, "flat", flat_only), "Flat-dark"));
 
-    /* the lordos package's flat themes: their index.theme has the marker line for that very name */
+    /* the murrayos package's flat themes: their index.theme has the marker line for that very name */
     CHECK(gtk_theme_flat_name("Flat") && gtk_theme_flat_name("Flat-dark"));
-    CHECK(!gtk_theme_flat_name("LordOS") && !gtk_theme_flat_name("flat") && !gtk_theme_flat_name("Flat-darker"));
-    CHECK(gtk_theme_ours("[Desktop Entry]\nName=Flat\nX-LordOS-Theme=Flat\n", "Flat"));
-    CHECK(gtk_theme_ours("X-LordOS-Theme=Flat-dark", "Flat-dark"));                 /* first line, no newline */
-    CHECK(gtk_theme_ours("[Desktop Entry]\r\nX-LordOS-Theme=Flat\r\n", "Flat"));      /* CRLF */
+    CHECK(!gtk_theme_flat_name("MurrayOS") && !gtk_theme_flat_name("flat") && !gtk_theme_flat_name("Flat-darker"));
+    CHECK(gtk_theme_ours("[Desktop Entry]\nName=Flat\nX-MurrayOS-Theme=Flat\n", "Flat"));
+    CHECK(gtk_theme_ours("X-MurrayOS-Theme=Flat-dark", "Flat-dark"));                 /* first line, no newline */
+    CHECK(gtk_theme_ours("[Desktop Entry]\r\nX-MurrayOS-Theme=Flat\r\n", "Flat"));      /* CRLF */
     CHECK(!gtk_theme_ours("[Desktop Entry]\nName=Flat\nComment=Flat buttons\n", "Flat")); /* another package's */
-    CHECK(!gtk_theme_ours("X-LordOS-Theme=Flat-dark\n", "Flat"));                  /* another theme's line */
-    CHECK(!gtk_theme_ours("X-LordOS-Theme=Flat\n", "Flat-dark"));
-    CHECK(!gtk_theme_ours("Comment=X-LordOS-Theme=Flat\n", "Flat"));               /* only at a line's start */
+    CHECK(!gtk_theme_ours("X-MurrayOS-Theme=Flat-dark\n", "Flat"));                  /* another theme's line */
+    CHECK(!gtk_theme_ours("X-MurrayOS-Theme=Flat\n", "Flat-dark"));
+    CHECK(!gtk_theme_ours("Comment=X-MurrayOS-Theme=Flat\n", "Flat"));               /* only at a line's start */
     CHECK(!gtk_theme_ours("", "Flat"));
 
     if (fails) { printf("gtktheme-test: %d failures\n", fails); return 1; }

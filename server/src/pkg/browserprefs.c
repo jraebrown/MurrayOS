@@ -1,4 +1,4 @@
-/* browserprefs.c — LordOS's initial preferences for the Chromium-based browsers from the Store
+/* browserprefs.c — MurrayOS's initial preferences for the Chromium-based browsers from the Store
  * (see browserprefs.h for the rules). */
 #include "browserprefs.h"
 #include "../sec/json.h"
@@ -44,7 +44,7 @@ static const char FRESH[] =
     "  }\n"
     "}\n";
 
-/* LordOS's keys: a path of object members and the leaf's JSON value. */
+/* MurrayOS's keys: a path of object members and the leaf's JSON value. */
 static const struct { const char *path[3]; int n; const char *value; } WANTS[] = {
     { { "browser", "custom_chrome_frame" }, 2, "true" },
     { { "extensions", "theme", "system_theme" }, 3, "1" },   /* 1 = GTK */
@@ -204,7 +204,7 @@ static char *read_prefs(int dfd, const char *name, size_t *len, int *state) {
 
 static int write_prefs(int dfd, const char *name, const char *text, size_t len) {
     char tmp[64];
-    snprintf(tmp, sizeof tmp, ".%s.lordos-tmp", name);
+    snprintf(tmp, sizeof tmp, ".%s.murrayos-tmp", name);
     unlinkat(dfd, tmp, 0);
     int fd = openat(dfd, tmp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0644);
     if (fd < 0) return -1;
@@ -259,8 +259,8 @@ int browser_prefs_apply_all(const char *root) {
     int n = 0, bad = 0;
     for (size_t i = 0; i < NBROWSERS; i++) {
         int r = browser_prefs_apply_dir(root, BROWSERS[i].dir);
-        if (r > 0) { n++; printf("LordOS: initial preferences for %s written in %s\n", BROWSERS[i].pkg, BROWSERS[i].dir); }
-        else if (r < 0) { bad = 1; printf("LordOS: initial preferences for %s in %s left as they are\n", BROWSERS[i].pkg, BROWSERS[i].dir); }
+        if (r > 0) { n++; printf("MurrayOS: initial preferences for %s written in %s\n", BROWSERS[i].pkg, BROWSERS[i].dir); }
+        else if (r < 0) { bad = 1; printf("MurrayOS: initial preferences for %s in %s left as they are\n", BROWSERS[i].pkg, BROWSERS[i].dir); }
     }
     return bad ? -1 : n;
 }

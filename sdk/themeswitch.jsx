@@ -5,7 +5,7 @@
 // refused the theme, or it threw at its start and lord-server went back) keeps the session in the style it had and
 // says so in a notification.
 import { createElement as h } from 'react';
-import { View, Text, screen, mainDisplay } from '@lordos/runtime';
+import { View, Text, screen, mainDisplay } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t } from './i18n.js';
 import { notify } from './notify.js';
@@ -19,9 +19,9 @@ export const themeSwitching = () => switching.get();
 export function showThemeSwitch(name) { switching.set({ name: String(name || '') }); }
 export function hideThemeSwitch() { switching.set(null); }
 
-// (0.8.9.6.3) Once, after the update that took an official theme out of LordOS (themesmovedmodel.js: Celeste): the
+// (0.8.9.6.3) Once, after the update that took an official theme out of MurrayOS (themesmovedmodel.js: Celeste): the
 // migration made this person's desktop Flow, and this says where their style went. Shown in the session's first
-// seconds, from LordOS's own code (startShell), whatever theme runs; the key is dropped as it is shown.
+// seconds, from MurrayOS's own code (startShell), whatever theme runs; the key is dropped as it is shown.
 export function noticeMovedTheme() {
   const moved = movedThemeNotice(settings.get());
   if (!moved && !settings.get().themeMoved) return false;
@@ -38,7 +38,7 @@ export function noticeMovedTheme() {
 export function notifyThemeNotApplied(entry) {
   const name = entry?.name || entry?.id || '';
   notify({ app: 'settings', title: t('shell.themeSwitch.failedTitle', { name }),
-    body: entry?.needsLordOS ? t('shell.themeSwitch.needsLordOSBody', { version: entry.needsLordOS })
+    body: entry?.needsMurrayOS ? t('shell.themeSwitch.needsMurrayOSBody', { version: entry.needsMurrayOS })
       : t(entry?.failedCode ? 'shell.themeSwitch.refusedBody' : 'shell.themeSwitch.failedBody') });
 }
 

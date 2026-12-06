@@ -1,5 +1,5 @@
 #!/bin/sh
-# fetch-ncnn.sh — ncnn (BSD-3-Clause, github.com/Tencent/ncnn) at the one release LordOS was tested with, into
+# fetch-ncnn.sh — ncnn (BSD-3-Clause, github.com/Tencent/ncnn) at the one release MurrayOS was tested with, into
 # third_party/ncnn (ignored by git). Only lord-upscale links it, statically (docs/AI.md "Image"; AGENTS.md
 # "lord-upscale"); server/mk/upscale.mk builds it with Vulkan (glslang and ncnn's own Vulkan header, both inside the
 # release's full source; the Vulkan loader is dlopen'd at run time) and ncnn's own small OpenMP runtime. The release's
@@ -12,7 +12,7 @@ SHA256=699d9acc67489eee0993a551ca1ebc247bbf0f4e33babe1dec810e6a9a52b988
 URL=https://github.com/Tencent/ncnn/releases/download/$TAG/ncnn-$TAG-full-source.zip
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 DIR="$ROOT/third_party/ncnn"
-if [ -f "$DIR/.lordos-ncnn" ] && [ "$(cat "$DIR/.lordos-ncnn")" = "$TAG $SHA256" ]; then echo "ncnn $TAG already there"; exit 0; fi
+if [ -f "$DIR/.murrayos-ncnn" ] && [ "$(cat "$DIR/.murrayos-ncnn")" = "$TAG $SHA256" ]; then echo "ncnn $TAG already there"; exit 0; fi
 command -v unzip >/dev/null 2>&1 || { echo "fetch-ncnn.sh: needs unzip" >&2; exit 1; }
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -28,5 +28,5 @@ SRC="$TMP/x"
 rm -rf "$DIR"
 mkdir -p "$(dirname "$DIR")"
 mv "$SRC" "$DIR"
-echo "$TAG $SHA256" > "$DIR/.lordos-ncnn"
+echo "$TAG $SHA256" > "$DIR/.murrayos-ncnn"
 echo "ncnn $TAG in third_party/ncnn"

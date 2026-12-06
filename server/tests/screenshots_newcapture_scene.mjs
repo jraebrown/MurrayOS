@@ -3,7 +3,7 @@
 // the capture panel back while the editor stays open; without onNewCapture (no capture panel to go back to) the button
 // isn't there. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { AppWindowContext } from '../../sdk/components.jsx';
 import { Editor } from '../../apps/screenshots/editor.jsx';

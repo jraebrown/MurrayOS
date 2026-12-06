@@ -1,7 +1,7 @@
 // Settings → Keyboard: the global shortcuts Linux apps were given (org.freedesktop.portal.GlobalShortcuts,
 // sdk/globalshortcuts.jsx). Each one can get another key or none, and an app can be forgotten: its open
 // sessions lose their keys now and its next session asks again.
-import { useTheme, Button, KeyComboField, useGlobalShortcuts, checkGlobalShortcut, setGlobalShortcut, forgetGlobalShortcuts } from '@lordos/sdk';
+import { useTheme, Button, KeyComboField, useGlobalShortcuts, checkGlobalShortcut, setGlobalShortcut, forgetGlobalShortcuts } from '@murrayos/sdk';
 import { Section, SettingRow, Actions } from './ui.jsx';
 
 export function GlobalShortcutsSettings({ tr }) {

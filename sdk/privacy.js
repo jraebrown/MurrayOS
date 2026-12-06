@@ -11,7 +11,7 @@
 //     own section to the Privacy page, without touching its code.
 import { appStatusEvent } from './appstatus.jsx';
 import { createElement as h, Fragment } from 'react';
-import { View, Text, mainBox } from '@lordos/runtime';
+import { View, Text, mainBox } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t, locale, direction, regionData } from './i18n.js';
 import { appName } from './i18n.js';
@@ -160,12 +160,12 @@ function Btn({ label, primary, onClick }) {
 const glyph = (p) => (p === 'camera' ? '📷' : p === 'microphone' ? '🎙' : p === 'screen' ? '▦' : p === 'network' ? '⇅' : p === 'keyring' ? '🔑' : p === 'shortcuts' ? '❖' : p === 'idle' ? '☾' : p === 'vr' ? '◎' : '●');
 
 // ---- camera/microphone in use ----
-// LordOS's own: native apps (lord.media, sdk/media.js) and isolated .lpk apps (the broker reports it, brokerDevicesByApp);
+// MurrayOS's own: native apps (lord.media, sdk/media.js) and isolated .lpk apps (the broker reports it, brokerDevicesByApp);
 // and Linux apps' through PipeWire, as lord-server's PipeWire guard sees it (hw event "capture-use", sdk/hardware.jsx).
 // The capture indicator by the clock draws them (sdk/capturestatus.jsx); Settings → Privacy lists them (useIndicators).
 export const brokerDevices = createStore([]);    // [{ app, kind: 'camera'|'microphone', media?, detail? }]
 export const linuxCapture = createStore([]);     // [{ app, name, sys, exe, mic, camera, screen }]: app '' not a verified app
-// the Linux apps reading LordOS Studio's camera device (hw event "studio-use", server/src/media/mstudio.c):
+// the Linux apps reading MurrayOS Studio's camera device (hw event "studio-use", server/src/media/mstudio.c):
 // { apps: [id], camera, effects } (sdk/studiomodel.js studioUseOf)
 export const studioUse = createStore({ apps: [], camera: '', effects: false });
 // what opens a camera itself (a web app's web process, a Linux app using V4L2), from the kernel (hw event "camera-use",

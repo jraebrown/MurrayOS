@@ -1,4 +1,4 @@
-/* studio_nn_test.c — LordOS Studio's own inference against ONNX Runtime (docs/CAMERA-STUDIO-PLAN.md 4.2).
+/* studio_nn_test.c — MurrayOS Studio's own inference against ONNX Runtime (docs/CAMERA-STUDIO-PLAN.md 4.2).
  *
  *   build/studio-nn-test            check: model hashes, both models on 10 + 10 fixed frames against the stored ONNX
  *                                   Runtime outputs (tests/data/studio/, made by tools/studio/ort-ref.c), face

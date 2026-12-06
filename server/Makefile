@@ -97,7 +97,7 @@ SRC += src/ui/themecat.c src/fetch/tcsvc.c src/fetch/themesget.c
 # Per-app firewall (src/fw, docs/FIREWALL.md): rules, decision and names learned from DNS
 FW_SRC := src/fw/rules.c src/fw/dnsmap.c src/fw/fwmap.c src/fw/fwlists.c src/fw/fwsub.c src/ui/js_fw.c src/sec/netconn.c src/media/streamurl.c src/fetch/weather.c src/fetch/wxsvc.c src/fetch/fetchspawn.c src/fetch/flathub.c src/fetch/fhsvc.c src/fetch/geocities.c src/ui/js_weather.c
 SRC += $(FW_SRC)
-# Apps mode's guest side (ui/js_guestwin.c): this lord-server's windows for lordos-guest, inside a Machines guest
+# Apps mode's guest side (ui/js_guestwin.c): this lord-server's windows for murrayos-guest, inside a Machines guest
 SRC += src/ui/js_guestwin.c
 # The machines command's session channel (ui/js_vmcli.c, vm/vmcli.c): start and open a machine as the Machines app does
 SRC += src/ui/js_vmcli.c src/vm/vmcli.c
@@ -152,14 +152,14 @@ build/obj/backup/%.o: CPPFLAGS += -isystem ../third_party/monocypher
 DISK_SRC := src/disk/disk.c src/disk/diskuse.c src/disk/smart.c src/disk/smartctl.c src/disk/disk_admin.c src/disk/smartctl_admin.c src/ui/js_disk.c
 SRC += $(DISK_SRC)
 HDR += $(wildcard src/disk/*.h)
-# LordOS Imager (docs/IMAGER.md): the imager-* actions (verified image → removable disk, downloads
-# as the user) and lordos-firstrun, the Raspberry Pi first-run file applier (src/firstrun)
+# MurrayOS Imager (docs/IMAGER.md): the imager-* actions (verified image → removable disk, downloads
+# as the user) and murrayos-firstrun, the Raspberry Pi first-run file applier (src/firstrun)
 IMAGER_SRC := src/imager/imgverify.c src/imager/imager_admin.c src/ui/js_imager.c
 SRC += $(IMAGER_SRC)
 HDR += $(wildcard src/imager/*.h)
 FIRSTRUN_SRC := src/firstrun/firstrun.c src/firstrun/firstrun_apply.c src/users/homedirs.c src/users/admingroups.c
-ALL += build/lordos-firstrun
-build/lordos-firstrun: $(FIRSTRUN_SRC) src/firstrun/firstrun.h src/users/homedirs.h src/users/admingroups.h
+ALL += build/murrayos-firstrun
+build/murrayos-firstrun: $(FIRSTRUN_SRC) src/firstrun/firstrun.h src/users/homedirs.h src/users/admingroups.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ $(FIRSTRUN_SRC)
 	chmod g-w $@
@@ -286,7 +286,7 @@ build/npverify-test: tests/npverify_test.c src/netperm/bpfsys.c $(wildcard src/n
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ tests/npverify_test.c src/netperm/bpfsys.c
 	./$@ || { rm -f $@; exit 1; }
 # tests/np_torgw_test.c (Whonix groups): the Tor gateway's built-in restriction in the real kernel, as root, on a
-# throwaway cgroup of its own (never lordos.service or user@); without root it says it skipped. `run` holds the policy
+# throwaway cgroup of its own (never murrayos.service or user@); without root it says it skipped. `run` holds the policy
 # around a command (tests/vm_gateway_fw.sh).
 test: build/np-torgw-test
 build/np-torgw-test: tests/np_torgw_test.c src/netperm/bpfsys.c src/netperm/npcompile.c src/netperm/npdns.c src/netperm/nplocal.c src/fw/rules.c src/fw/dnsmap.c src/fw/fwmap.c src/sec/json.c $(wildcard src/netperm/*.h) $(wildcard src/fw/*.h) $(NP_GEN)
@@ -316,13 +316,13 @@ build/lord-fand: src/fan/fand.c $(FAN_SRC) $(wildcard src/fan/*.h) src/sec/json.
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ src/fan/fand.c $(FAN_SRC) src/lordlog.c src/users/admingroups.c
 	chmod g-w $@
-# lordos.service restarts with live sessions on systemd 258+: controllers off and limits back (src/sec/cgroup.c, #140)
+# murrayos.service restarts with live sessions on systemd 258+: controllers off and limits back (src/sec/cgroup.c, #140)
 # tests/cgslice_test.c (docs/VIRTUALIZATION.md 3.7): lord-sessiond's placement of a machine's scope into the machines'
 # slice, on a throwaway tree of the real cgroupfs; as root (without root it says it skipped)
 test: build/cgslice-test
 build/cgslice-test: tests/cgslice_test.c src/sec/cgroup.c src/sec/cgroup.h
 	@mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -D_GNU_SOURCE '-DCG_NETPERM_PROCS="/run/lordos-slicetest/netperm.procs"' -o $@ tests/cgslice_test.c src/sec/cgroup.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -D_GNU_SOURCE '-DCG_NETPERM_PROCS="/run/murrayos-slicetest/netperm.procs"' -o $@ tests/cgslice_test.c src/sec/cgroup.c
 	./$@ || { rm -f $@; exit 1; }
 test: build/cgroup-restart-test
 build/cgroup-restart-test: tests/cgroup_restart_test.c src/sec/cgroup.c src/sec/cgroup.h
@@ -370,7 +370,7 @@ build/manual-test: tests/manual_test.c src/install/manual.c src/install/freespac
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ tests/manual_test.c src/install/manual.c src/install/freespace.c
 	./$@ || { rm -f $@; exit 1; }
-# the unattended install (src/install/autoinstall.c, docs/UNATTENDED.md): lordos-auto.conf's reader and checks
+# the unattended install (src/install/autoinstall.c, docs/UNATTENDED.md): murrayos-auto.conf's reader and checks
 test: build/autoinstall-test
 AUTOINSTALL_SRC := src/install/autoinstall.c src/install/install.c $(INSTALL_DISK_SRC) src/users/homedirs.c
 build/autoinstall-test: tests/autoinstall_test.c $(AUTOINSTALL_SRC) $(INSTALL_DISK_HDR)
@@ -413,7 +413,7 @@ all: $(ALL)
 # every prerequisite of `test` is done, tests/run_suites.sh runs them (a few seconds) and fails if any
 # fails; a suite whose tool or data isn't installed says "skipped: needs X". `make test-full` adds the
 # helpers (lord-media, lord-doc), the sandbox (Landlock kernel) and the HarfBuzz comparison.
-test: build/lord-claude-status build/popup-client build/focusback-client build/wlperf-client build/syncobj-client build/wltiming-client build/syncobj-kernel-test build/guestwin-client build/lordos-guest build/vt-dump build/vt-ring-test build/vt-keys-test build/shake-test build/term-secret-test build/term-guest-test build/term-capture-test build/shape-test build/bidi-test build/ime-test build/thbrk-test build/sound-test build/wasm-test build/net-test build/wasm-js-test build/pkg-test build/browserprefs-test build/lord-browser-prefs build/fsops-test build/portal-check-test build/fsasync-test build/bgsave-test build/fswatch-test build/sign-test build/mmdb-test build/canvas-test build/arcpath-test build/ipp-test build/tp-test build/media-test build/imgops-test
+test: build/lord-claude-status build/popup-client build/focusback-client build/wlperf-client build/syncobj-client build/wltiming-client build/syncobj-kernel-test build/guestwin-client build/murrayos-guest build/vt-dump build/vt-ring-test build/vt-keys-test build/shake-test build/term-secret-test build/term-guest-test build/term-capture-test build/shape-test build/bidi-test build/ime-test build/thbrk-test build/sound-test build/wasm-test build/net-test build/wasm-js-test build/pkg-test build/browserprefs-test build/lord-browser-prefs build/fsops-test build/portal-check-test build/fsasync-test build/bgsave-test build/fswatch-test build/sign-test build/mmdb-test build/canvas-test build/arcpath-test build/ipp-test build/tp-test build/media-test build/imgops-test
 	@sh tests/run_suites.sh
 test-full: test build/sandbox-test build/doc-test $(filter build/lord-media build/lord-doc build/lord-ocr build/lord-tts,$(ALL))
 	@sh tests/run_suites.sh full
@@ -431,18 +431,18 @@ PKG_SRC := src/pkg/crypto.c src/pkg/pgp.c src/pkg/xz.c src/pkg/deb.c src/pkg/idx
 build/pkg-test: tests/pkg_test.c $(PKG_SRC) src/sec/cgroup.c build/obj/ui/stb.o src/admin.h $(wildcard src/pkg/*.h)
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ tests/pkg_test.c $(PKG_SRC) src/sec/cgroup.c build/obj/ui/stb.o -lm
-# (0.8.8.9) LordOS's initial preferences for the Chromium-based browsers from the Store (src/pkg/browserprefs.c).
+# (0.8.8.9) MurrayOS's initial preferences for the Chromium-based browsers from the Store (src/pkg/browserprefs.c).
 # lord-browser-prefs: the root tool only migration 009 runs, built from browserprefs.c and json.c alone (libc)
 all: build/lord-browser-prefs
 build/lord-browser-prefs: src/pkg/browserprefs_tool.c src/pkg/browserprefs.c src/pkg/browserprefs.h src/sec/json.c src/sec/json.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ src/pkg/browserprefs_tool.c src/pkg/browserprefs.c src/sec/json.c -lm
 	chmod g-w $@
-# lordos-lid-wake (src/hw/lidwake_tool.c, GitHub #172): the systemd-sleep hook that keeps an open lid from waking
+# murrayos-lid-wake (src/hw/lidwake_tool.c, GitHub #172): the systemd-sleep hook that keeps an open lid from waking
 # a laptop right after it sleeps (/usr/lib/systemd/system-sleep/, root, libc only). Its parsing and decisions are
 # the pure src/hw/lidwake.h, tested by tests/lidwake_test.c.
-all: build/lordos-lid-wake
-build/lordos-lid-wake: src/hw/lidwake_tool.c src/hw/lidwake.h src/hw/chassis.h
+all: build/murrayos-lid-wake
+build/murrayos-lid-wake: src/hw/lidwake_tool.c src/hw/lidwake.h src/hw/chassis.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ src/hw/lidwake_tool.c
 	chmod g-w $@
@@ -471,7 +471,7 @@ test: build/codesig-test
 build/codesig-test: tests/codesig_test.c src/sec/codesig.c src/sec/json.c src/pkg/crypto.c src/sec/codesig.h src/sec/json.h src/pkg/crypto.h build/gen/codesig_build.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -DLORD_CODESIG_TEST -o $@ tests/codesig_test.c src/sec/codesig.c src/sec/json.c src/pkg/crypto.c -lpthread
-	./$@ ../tools/release/lordos-release.pub.pem || { rm -f $@; exit 1; }
+	./$@ ../tools/release/murrayos-release.pub.pem || { rm -f $@; exit 1; }
 # (0.8.9.6.3) the code manifests' parser, core and package ones, under random and mutated input (ASan, UBSan)
 test: build/codesig-fuzz
 build/codesig-fuzz: tests/codesig_fuzz.c src/sec/codesig.c src/sec/json.c src/pkg/crypto.c src/sec/codesig.h src/sec/json.h src/pkg/crypto.h build/gen/codesig_build.h
@@ -597,7 +597,7 @@ build/pastefilter-test: tests/pastefilter_test.c src/term/pastefilter.c src/term
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ tests/pastefilter_test.c src/term/pastefilter.c
 	./$@ || { rm -f $@; exit 1; }
-# who may drop files on LordOS: a sandboxed client's root, and a drop claimed only at its release (src/wl/dndgate.c)
+# who may drop files on MurrayOS: a sandboxed client's root, and a drop claimed only at its release (src/wl/dndgate.c)
 test: build/dndgate-test
 build/dndgate-test: tests/dndgate_test.c src/wl/dndgate.c src/wl/dndgate.h
 	@mkdir -p build
@@ -1015,7 +1015,7 @@ build/sni-test: tests/sni_test.c src/ui/snimodel.c src/ui/snimodel.h src/vault/d
 build/portal-check-test: tests/portal_check_test.c src/ui/portalcheck.c src/ui/portalcheck.h src/fsops.c src/fsops.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ tests/portal_check_test.c src/ui/portalcheck.c src/fsops.c -lpthread
-# LordOS's log files (src/lordlog.c): names, folders against symlink tricks, the cap, the line format, lord-log
+# MurrayOS's log files (src/lordlog.c): names, folders against symlink tricks, the cap, the line format, lord-log
 test: build/lordlog-test
 build/lordlog-test: tests/lordlog_test.c src/lordlog.c src/lordlog.h
 	@mkdir -p build
@@ -1100,7 +1100,7 @@ build/dialog-client: tests/dialog_client.c $(CLIENT_GEN)
 # A popup opened again on the same wl_surface, as GTK 4's popovers (GitHub #159): every opening gets its configure
 # (tests/popup_client.c; inside a session: WAYLAND_DISPLAY=wayland-0 build/popup-client; tests/run_suites.sh runs it
 # against a headless lord-server)
-# Apps mode's guest side (tests/guestwin_client.c): lord-server's window endpoint and lordos-guest's relay, run by
+# Apps mode's guest side (tests/guestwin_client.c): lord-server's window endpoint and murrayos-guest's relay, run by
 # tests/guestwin_headless.sh against a headless lord-server
 build/guestwin-client: tests/guestwin_client.c src/vm/vmagent.c src/vm/vmagent.h
 	$(CC) $(CFLAGS) $(WARN) -std=gnu11 -o $@ tests/guestwin_client.c src/vm/vmagent.c
@@ -1195,7 +1195,7 @@ build/seat2-client: tests/seat2_client.c $(CLIENT_GEN)
 # (tests/clipfiles_client.c; run inside a session: WAYLAND_DISPLAY=wayland-0 build/clipfiles-client)
 build/clipfiles-client: tests/clipfiles_client.c $(CLIENT_GEN)
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -Ibuild/gen $(WARN) -std=c11 -o $@ tests/clipfiles_client.c $(filter %.c,$(CLIENT_GEN)) -lwayland-client
-# LordOS's input method inside a Linux app: zwp_text_input_v3 enable, preedit, commit and done serials
+# MurrayOS's input method inside a Linux app: zwp_text_input_v3 enable, preedit, commit and done serials
 # (tests/textinput_client.c; run inside a session: WAYLAND_DISPLAY=wayland-0 build/textinput-client)
 build/textinput-client: tests/textinput_client.c src/wl/tiutf8.c src/wl/tiutf8.h $(CLIENT_GEN)
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -Ibuild/gen $(WARN) -std=c11 -o $@ tests/textinput_client.c src/wl/tiutf8.c $(filter %.c,$(CLIENT_GEN)) -lwayland-client
@@ -1268,7 +1268,7 @@ build/lord-media: $(LM_SRC) $(wildcard src/media/helper/*.h) src/media/proto.h s
 	    $(shell pkg-config --libs $(MEDIA_PKGS)) -lpthread -lm
 	chmod g-w $@
 # lord-stream (0.8.8.10; cameras and IPTV, docs/MEDIA.md "Network streams"): lord-media's player built with LM_NET, the
-# only helper with internet sockets (sandbox network=1, firewall scope lordos-net-streams). Network players and M3U
+# only helper with internet sockets (sandbox network=1, firewall scope murrayos-net-streams). Network players and M3U
 # lists only; lord-media itself keeps no network at all.
 LS_SRC := $(LM_SRC) src/media/stream/ls_m3u.c src/media/streamurl.c
 build/lord-stream: $(LS_SRC) $(wildcard src/media/helper/*.h) src/media/proto.h src/media/aring.h src/media/streamurl.h src/sec/sandbox.h src/sec/cgroup.h
@@ -1365,7 +1365,7 @@ build/cursor-test: tests/cursor_test.c src/cursor.c src/cursor.h
 	    -o $@ tests/cursor_test.c src/cursor.c -lm
 	./$@ || { rm -f $@; exit 1; }
 
-# the pointer lock of LordOS's own windows (src/pointerlock.c; Machines' "Capture mouse"). Wayland clients' is src/wl/ptrlock.h
+# the pointer lock of MurrayOS's own windows (src/pointerlock.c; Machines' "Capture mouse"). Wayland clients' is src/wl/ptrlock.h
 test: build/pointerlock-test
 build/pointerlock-test: tests/pointerlock_test.c src/pointerlock.c src/pointerlock.h
 	@mkdir -p build
@@ -1487,15 +1487,15 @@ build/lord-sessiond: $(SESSIOND_OBJ)
 	$(CC) $(LDFLAGS) -o $@ $^ $(shell pkg-config --libs openssl) $(SESSIOND_LIBS) -lcrypt -lpthread -lm
 	chmod g-w $@
 
-# Version, channel and build of LordOS, shown in About and Settings → General (lord.version and
-# lord.system.info()). Version and channel come from ../package.json ("version" and "lordos": {"channel"}),
+# Version, channel and build of MurrayOS, shown in About and Settings → General (lord.version and
+# lord.system.info()). Version and channel come from ../package.json ("version" and "murrayos": {"channel"}),
 # the only place to set them; the build is the date (SOURCE_DATE_EPOCH if set) and the git commit, or
 # LORD_BUILD=... The header is rewritten only when its contents change.
 LORD_VERSION := $(shell sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' ../package.json 2>/dev/null | head -1 | tr -cd 'A-Za-z0-9.+~-')
 LORD_CHANNEL := $(shell sed -n 's/.*"channel": *"\([^"]*\)".*/\1/p' ../package.json 2>/dev/null | head -1 | tr -cd 'a-z0-9-')
 LORD_BUILD ?= $(shell d=$$(date -u -d "@$${SOURCE_DATE_EPOCH:-$$(date +%s)}" +%Y%m%d 2>/dev/null || date -u +%Y%m%d); \
                       c=$$(git -C .. rev-parse --short=8 HEAD 2>/dev/null); echo "$$d$${c:+.$$c}")
-# lordos-fetch's "UI engine" line (About shows the same): React's version as package.json pins it, QuickJS's from its VERSION
+# murrayos-fetch's "UI engine" line (About shows the same): React's version as package.json pins it, QuickJS's from its VERSION
 LORD_REACT_VERSION := $(shell sed -n 's/.*"react": *"[^0-9]*\([^"]*\)".*/\1/p' ../package.json 2>/dev/null | head -1 | tr -cd 'A-Za-z0-9.+~-')
 LORD_QJS_VERSION := $(shell head -1 ../third_party/quickjs/VERSION 2>/dev/null | tr -cd 'A-Za-z0-9.+~-')
 build/gen/lord_version.h: FORCE
@@ -1506,7 +1506,7 @@ build/gen/lord_version.h: FORCE
 	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
 build/obj/main.o build/obj/ui/js.o build/obj/ui/js_sys.o build/obj/ui/js_hw.o build/obj/term/pty.o build/obj/remote/sessiond.o: build/gen/lord_version.h
 # Verified system code (src/sec/codesig.c, docs/SIGNING.md "Verified system code"). RELEASE=1: a
-# release build, which only runs a manifest signed with the LordOS release key (no development mode).
+# release build, which only runs a manifest signed with the MurrayOS release key (no development mode).
 # CODE_PUBKEY=<64 hex>: a TEST build that trusts a throwaway key instead of the release key (VM tests
 # only; never for a release, and refused together with RELEASE=1).
 RELEASE ?= 0
@@ -1659,7 +1659,7 @@ build/admin-rescue-test: tests/admin_rescue_test.c src/users/admin_rescue.c src/
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ tests/admin_rescue_test.c src/users/admin_rescue.c
 	./$@ || { rm -f $@; exit 1; }
 # who is an administrator (src/users/admingroups.c): one closed list (sudo, admin, wheel) for admin.c,
-# Settings → Users, the rescue and lordos-firstrun; revoking leaves every group in it
+# Settings → Users, the rescue and murrayos-firstrun; revoking leaves every group in it
 test: build/admin-groups-test
 build/admin-groups-test: tests/admin_groups_test.c src/users/admingroups.c src/users/admingroups.h
 	@mkdir -p build
@@ -1709,7 +1709,7 @@ test: build/launchplace-client build/lord-server-test
 build/launchplace-client: tests/launchplace_client.c $(CLIENT_GEN)
 	$(CC) $(CFLAGS) -D_GNU_SOURCE -Ibuild/gen $(WARN) -std=c11 -o $@ tests/launchplace_client.c $(filter %.c,$(CLIENT_GEN)) -lwayland-client
 
-# (0.8.9.6.2) Community themes (docs/THEMES-GUIDE.md "Community themes"): LordOS's QuickJS patches the guard of every
+# (0.8.9.6.2) Community themes (docs/THEMES-GUIDE.md "Community themes"): MurrayOS's QuickJS patches the guard of every
 # lord.* call stands on (a theme's code on the stack, its jobs, its bound and native functions), and the per-user
 # themes folder (the helper's answer read strictly, the staging folder, the install record)
 test: build/realm-taint-test build/themestore-test
@@ -1719,7 +1719,7 @@ build/realm-taint-test: tests/realm_taint_test.c $(QJS_OBJ)
 	./$@ || { rm -f $@; exit 1; }
 
 # lord-themec: a community theme's .zip checked and built in the helpers' sandbox (src/themec, ui/js_theme.c;
-# AGENTS.md "lord-themec"). LordOS's own code and libc only: the zip reader, stb_image's zlib decoder, QuickJS and the
+# AGENTS.md "lord-themec"). MurrayOS's own code and libc only: the zip reader, stb_image's zlib decoder, QuickJS and the
 # theme compiler (tools/themec/themec.js) compiled in.
 LORD_THEMEC_SRC := src/themec/lordthemec.c src/themec/zipread.c src/themec/stbzlib.c src/sec/sandbox.c src/sec/cgroup.c src/sec/json.c
 build/gen/themec_js.h: ../tools/themec/themec.js

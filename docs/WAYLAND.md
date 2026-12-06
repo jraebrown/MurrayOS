@@ -1,7 +1,7 @@
-# Linux apps in LordOS (Wayland)
+# Linux apps in MurrayOS (Wayland)
 
 lord-server is also a **Wayland compositor**: GTK, Qt and any other app that speaks Wayland open
-as LordOS windows, inside the theme, next to the native apps. There's no X server of its own, Weston,
+as MurrayOS windows, inside the theme, next to the native apps. There's no X server of its own, Weston,
 wlroots or Mutter: only `libwayland-server` (it serializes the protocol; it's been in the dependency policy
 since M1) and the code `wayland-scanner` generates from the `wayland-protocols` XML files. The
 compositor lives in `server/src/wl/wl.c`.
@@ -13,13 +13,13 @@ Apps that only speak X11 open through Xwayland, started on demand, with our own 
 | | |
 |---|---|
 | ![foot](wayland-foot-terminal.png) | ![gtk](wayland-gtk4-demo.png) |
-| foot (Wayland terminal) with the theme's frame: it asks for server-side decoration | GTK Demo (GTK 4.18): draws its own frame; LordOS clips its shadow |
+| foot (Wayland terminal) with the theme's frame: it asks for server-side decoration | GTK Demo (GTK 4.18): draws its own frame; MurrayOS clips its shadow |
 | ![gtk-menu](wayland-gtk-menu.png) | ![gtk-drag](wayland-gtk-drag.png) |
 | GTK popup menu (xdg_popup), placed with its positioner | Dragged from its own bar (xdg_toplevel.move): it follows the pointer |
 | ![qt](wayland-qt6-editor.png) | ![qt-menu](wayland-qt-menu.png) |
-| FeatherPad (Qt 6.8) opened from the LordOS Terminal, with the theme's frame | Qt's File menu |
+| FeatherPad (Qt 6.8) opened from the MurrayOS Terminal, with the theme's frame | Qt's File menu |
 | ![clipboard](wayland-clipboard.png) | ![dock](wayland-three-apps-dock.png) |
-| Copied in FeatherPad (Ctrl+C) and pasted in the LordOS Terminal | Three Linux apps open; each with its icon in the Dock |
+| Copied in FeatherPad (Ctrl+C) and pasted in the MurrayOS Terminal | Three Linux apps open; each with its icon in the Dock |
 
 ## What's there
 
@@ -31,33 +31,33 @@ Apps that only speak X11 open through Xwayland, started on demand, with our own 
 | `wl_output` | 4 | one per display: logical position, physical mode, scale rounded up, name and description (`DISPLAYS.md`) |
 | `zxdg_output_manager_v1` | 3 | logical position and size of each display |
 | `wp_fractional_scale_v1` | 1 | the exact scale of the display(s) a surface is on (GTK 4, Qt 6, Chromium render sharp at 125–175 %) |
-| `wl_seat` | 9 | pointer (enter, leave, motion, buttons, wheel with `axis_source` and `axis_value120`; fine touchpad scrolling with `axis_source finger`, `axis_stop` and `axis_relative_direction` for natural scrolling), keyboard with LordOS's XKB keymap (`keyboard.c`), modifiers and repeat, and `wl_touch` if there's a touchscreen |
+| `wl_seat` | 9 | pointer (enter, leave, motion, buttons, wheel with `axis_source` and `axis_value120`; fine touchpad scrolling with `axis_source finger`, `axis_stop` and `axis_relative_direction` for natural scrolling), keyboard with MurrayOS's XKB keymap (`keyboard.c`), modifiers and repeat, and `wl_touch` if there's a touchscreen |
 | `zwp_pointer_gestures_v1` | 3 | touchpad gestures: pinch (zoom in Chromium, GTK, Firefox), swipe and hold (`wl_input.c`, see `TRACKPAD.md`) |
-| `wl_data_device_manager` | 3 | clipboard shared with LordOS's in both directions, files copied in Files as `text/uri-list` and `x-special/gnome-copied-files` (see below); drag and drop between Linux apps, from Files to a Linux app and from a Linux app to Files, with offers, actions and the drag icon, and with X11 apps through XDND (0.8.8.8; the Wayland side checked on VM 127, XDND checked on VM 127 on 2026-11-22, see "Drag and drop") |
-| `zwp_primary_selection_device_manager_v1` | 1 | primary selection: select to copy, middle click to paste (0.8.3, see "X11 apps"); `set_selection` needs a recent click or key serial of the app's own, and LordOS's text fields and Terminal share it (0.8.8.8) |
+| `wl_data_device_manager` | 3 | clipboard shared with MurrayOS's in both directions, files copied in Files as `text/uri-list` and `x-special/gnome-copied-files` (see below); drag and drop between Linux apps, from Files to a Linux app and from a Linux app to Files, with offers, actions and the drag icon, and with X11 apps through XDND (0.8.8.8; the Wayland side checked on VM 127, XDND checked on VM 127 on 2026-11-22, see "Drag and drop") |
+| `zwp_primary_selection_device_manager_v1` | 1 | primary selection: select to copy, middle click to paste (0.8.3, see "X11 apps"); `set_selection` needs a recent click or key serial of the app's own, and MurrayOS's text fields and Terminal share it (0.8.8.8) |
 | `xdg_wm_base` | 7 | windows (`xdg_toplevel`: title, move, resize, maximize, minimize, close, `set_parent` for dialogs) and popup menus (`xdg_popup` with `xdg_positioner`: anchor, gravity, flip and slide within the screen); `wm_capabilities` window menu, maximize (not while locked), fullscreen (not during a screen share) and minimize; `configure_bounds` with the work area of the window's display; `tiled_*` and (7) `constrained_*` states for a maximized or snapped window (0.8.9.5) |
 | `zxdg_exporter_v2`, `zxdg_importer_v2` (xdg-foreign) | 1 | a window exported as a handle that another process imports to put its dialog over it (`set_parent_of`); the file chooser portal takes it as `wayland:<handle>` (0.8.8.8, see "Dialogs") |
 | `xdg_wm_dialog_v1` | 1 | a toplevel says it is a dialog and whether it is modal: a modal one holds its parent's input (0.8.8.8, see "Dialogs") |
 | `zxdg_decoration_manager_v1` | 1 | the app picks who draws the frame: server side (Qt, foot, Kitty, Alacritty: the theme's frame) or client side (Chromium with its own bar), also while it's open (0.8.4) |
-| `wp_cursor_shape_manager_v1` | 2 | the app asks for the cursor by name (Chromium, GTK 4, Qt 6) and LordOS draws its own (`cursor.c`, see `WINDOWS.md`); 2 adds `dnd_ask` (the arrow) and `all_resize` (the move arrows) |
+| `wp_cursor_shape_manager_v1` | 2 | the app asks for the cursor by name (Chromium, GTK 4, Qt 6) and MurrayOS draws its own (`cursor.c`, see `WINDOWS.md`); 2 adds `dnd_ask` (the arrow) and `all_resize` (the move arrows) |
 | `org_kde_kwin_server_decoration_manager` | 1 | GTK 3's way to ask for the frame (Firefox, Mousepad; see "Who draws the frame") |
 | `zwp_idle_inhibit_manager_v1` | 1 | a video or presentation keeps the screen on while its surface is mapped (0.8.5, see the end of this page) |
-| `zwp_keyboard_shortcuts_inhibit_manager_v1` | 1 | a VM, remote desktop or game takes ❖, ⌥Tab and LordOS's other shortcuts while it has the keyboard, once the person allowed it; ❖Esc gives them back (0.8.8.8, checked on VM 127, `kbinhibit.c`, see "Keyboard shortcuts inhibit") |
-| `xdg_activation_v1` | 1 | a window asks to come to the front with a token: only one LordOS gave (a launch, a notification's button) or one the app in front asked for raises it; any other only marks it in the Dock and the taskbar (`xdgact.c`, see "Activation" below) |
-| `zwp_text_input_manager_v3` | 1 | a text field took focus and where its caret is: the on-screen keyboard's hint (0.8.7, see `ON-SCREEN-KEYBOARD.md`), and LordOS's input method composes into it: preedit, commit and done, the candidate window at its caret (0.8.8.8, checked on VM 127, `wl_textinput.c`, see "Input methods") |
+| `zwp_keyboard_shortcuts_inhibit_manager_v1` | 1 | a VM, remote desktop or game takes ❖, ⌥Tab and MurrayOS's other shortcuts while it has the keyboard, once the person allowed it; ❖Esc gives them back (0.8.8.8, checked on VM 127, `kbinhibit.c`, see "Keyboard shortcuts inhibit") |
+| `xdg_activation_v1` | 1 | a window asks to come to the front with a token: only one MurrayOS gave (a launch, a notification's button) or one the app in front asked for raises it; any other only marks it in the Dock and the taskbar (`xdgact.c`, see "Activation" below) |
+| `zwp_text_input_manager_v3` | 1 | a text field took focus and where its caret is: the on-screen keyboard's hint (0.8.7, see `ON-SCREEN-KEYBOARD.md`), and MurrayOS's input method composes into it: preedit, commit and done, the candidate window at its caret (0.8.8.8, checked on VM 127, `wl_textinput.c`, see "Input methods") |
 | `wp_security_context_manager_v1` | 1 | a sandbox (Flatpak 1.15 and later) hands over a listening socket for one app; its clients are tagged with the engine, app id and instance id, count as sandboxed and don't see the trusted-only globals (0.8.8.8, built, not yet checked on the VM, `secctx.c`, see "Security contexts") |
 | `xdg_toplevel_icon_manager_v1` | 1 | a window's own icon, shown only when its app has no installed icon (an AppImage, Wine, a game); buffers copied, re-encoded and size-limited, names ignored (see "Window icons", 0.8.9.5) |
 | `ext_idle_notifier_v1` | 1 | an app is told when the person is away from the computer and back, only once they allowed it (the `idle` permission, asked once per app; see "Idle notifications", 0.8.9.5) |
 | `xdg_toplevel_drag_manager_v1` | 1 | tab tear-off: during a drag a window follows the pointer at the app's offset, is never the drag's target and stays where it is let go (`tldrag.c`; checked 2026-11-22 with Chromium 156 on a headless lord-server, tear-off and reattach, and `tests/shellx_headless.sh`; see "Shell extras", 0.8.9.5) |
 | `xdg_toplevel_tag_manager_v1` | 1 | a window's untranslated tag keys its own remembered place (each kind of window of an app reopens where it was); its description names it while it has no title (`tltag.c`; checked 2026-11-22, headless; see "Shell extras", 0.8.9.5) |
-| `xdg_system_bell_v1` | 1 | the bell: LordOS's alert sound (not in Do Not Disturb) and a window not in front marked as wanting attention; at most one ring every 250 ms per app (`sysbell.c`; checked 2026-11-22, headless; see "Shell extras", 0.8.9.5) |
-| `xdg_session_manager_v1` | 1 | an app's windows come back where they were when it starts again: sessions with random ids, scoped to the program lord-server checked, kept in `~/.config/lordos/wl-sessions` (`xsession.c`; checked 2026-11-22, headless; see "Shell extras", 0.8.9.5) |
+| `xdg_system_bell_v1` | 1 | the bell: MurrayOS's alert sound (not in Do Not Disturb) and a window not in front marked as wanting attention; at most one ring every 250 ms per app (`sysbell.c`; checked 2026-11-22, headless; see "Shell extras", 0.8.9.5) |
+| `xdg_session_manager_v1` | 1 | an app's windows come back where they were when it starts again: sessions with random ids, scoped to the program lord-server checked, kept in `~/.config/murrayos/wl-sessions` (`xsession.c`; checked 2026-11-22, headless; see "Shell extras", 0.8.9.5) |
 | `ext_background_effect_manager_v1` | 1 | blur behind a region of a window, drawn with the UI's own backdrop blur; offered only on the CPU path with transparency and blur on, none on the GPU path (`bgeffect.c`; checked 2026-11-22, headless CPU path; see "Shell extras", 0.8.9.5) |
 | `wp_drm_lease_device_v1` | 1 | a VR headset's connector (one the kernel marks `non-desktop`) leased to an app the person allowed: Allow once, Always allow or Don't allow (the `vr` permission); only while a headset is plugged into lord-server's card, never to a sandboxed or isolated app or Xwayland, revoked on unplug, permission taken back, lock, user switch or text console (0.8.9.5, approved by the maintainer 2026-11-22, checked with `drmlease-test` and `drmlease-e2e-test`, not yet with a real headset; see "DRM leases") |
 | `wp_single_pixel_buffer_manager_v1` | 1 | a buffer of one pixel (premultiplied RGBA), usually stretched by a viewport: a background, a fade (0.8.9.5) |
 | `wp_alpha_modifier_v1` | 1 | a surface's opacity, double-buffered, applied to that surface only (not its subsurfaces), GPU and CPU paths (0.8.9.5) |
 | `wl_fixes` | 1 | core protocol (wayland.xml 1.24): `destroy_registry` destroys a `wl_registry` the client no longer needs, so a long-lived client's registries don't pile up in lord-server and keep getting `global` events; lord-server sends `delete_id` and the id is reused. Debian 13's libwayland is 1.23, so the interface is generated from `third_party/wayland/wl-fixes.xml`, vendored from wayland.xml 1.24 (`wlfixes.c`, `mk/wlfixes.mk`). Since 0.8.9.5; checked 2026-11-22 against a headless lord-server (`tests/wlfixes_client.c`, the "fixes" part of `tests/wlperf_headless.sh`): the destroyed registry's id comes back for a new registry, which gets every global once, and a non-registry argument is a display error; not yet checked with a real app |
-| `wp_color_manager_v1` (color-management-v1) | 1 | an app describes its pixels' colour and LordOS converts them to the SDR sRGB / gamma 2.2 it drives every display with: parametric descriptions only (`set_primaries`, `set_tf_power`; no ICC, no luminances or mastering metadata, no scRGB), perceptual and relative intents, transfer functions gamma22, srgb, ext_linear, bt1886, gamma28 and power curves, every named set of primaries; each output's description (target primaries from its EDID) and the surface's preferred one. No HDR. Checked 2026-11-22 headless (`tests/color_headless.sh`: everything advertised, every error, linear light on screen as converted) and with GTK 4.18.6 (`GDK_DEBUG=color-mgmt`); see "Colour management" (0.8.9.5) |
+| `wp_color_manager_v1` (color-management-v1) | 1 | an app describes its pixels' colour and MurrayOS converts them to the SDR sRGB / gamma 2.2 it drives every display with: parametric descriptions only (`set_primaries`, `set_tf_power`; no ICC, no luminances or mastering metadata, no scRGB), perceptual and relative intents, transfer functions gamma22, srgb, ext_linear, bt1886, gamma28 and power curves, every named set of primaries; each output's description (target primaries from its EDID) and the surface's preferred one. No HDR. Checked 2026-11-22 headless (`tests/color_headless.sh`: everything advertised, every error, linear light on screen as converted) and with GTK 4.18.6 (`GDK_DEBUG=color-mgmt`); see "Colour management" (0.8.9.5) |
 | `wp_color_representation_manager_v1` (color-representation-v1) | 1 | alpha modes premultiplied electrical, premultiplied optical and straight (converted); coefficients and range identity / full only, since lord-server imports no YUV buffer. Checked 2026-11-22 headless (`tests/color_headless.sh`); see "Colour management" (0.8.9.5) |
 | `zwp_tablet_manager_v2` (tablet-v2) | 2 | graphics tablets (0.8.9.5, 2026-11-22): pens with pressure, tilt, distance, rotation, slider and their buttons, pads with buttons, rings, strips and dials (2: `bustype`, dials), read from evdev by our own `tablet.c` (no libinput or libwacom). Supported: everything the protocol has but the tool's `wheel` (a Wacom mouse's) and pad modes beyond one. Checked by `build/tablet-test` (synthetic evdev sequences) and `build/wltablet-test` (libwayland clients on the wire); the global and Xwayland's `get_tablet_seat` seen with a headless lord-server; **not yet with a real tablet or on the VM**. See "Graphics tablets" |
 | `wp_pointer_warp_v1` (pointer-warp) | 1 | an app moves the pointer to a point of its own window (0.8.9.5, 2026-11-22): only with the pointer over it, the serial of the enter it got and the keyboard, inside the surface, never while the pointer is locked or in a drag (`pwarp.h`). The XML is wayland-protocols 1.45's, kept in `server/protocols/`. Checked by `build/wltablet-test`; **not yet with an app on the VM**. See "Pointer warp" |
@@ -66,12 +66,12 @@ Apps that only speak X11 open through Xwayland, started on demand, with our own 
 | `wp_tearing_control_manager_v1` (tearing-control-v1) | 1 | the hint is kept; "async" flips a fullscreen app's own buffer without waiting for vblank only when it is scanned out alone and the driver can (`DRM_CAP_ASYNC_PAGE_FLIP`); otherwise vsync (see "Frame timing"; 0.8.9.5: the hint checked headless 2026-11-22, the torn flip not yet checked on hardware) |
 | `wp_content_type_manager_v1` (content-type-v1) | 1 | none, photo, video or game, kept per surface and applied on commit; nothing uses it yet (see "Frame timing"; 0.8.9.5, checked headless 2026-11-22) |
 | `zwp_linux_dmabuf_v1` 5 (every plane with the same modifier), `wp_presentation` 2 (feedback per display), `wp_viewporter` 1, `zwp_relative_pointer_manager_v1` 1, `zwp_pointer_constraints_v1` 1 | | GPU buffers, presentation feedback, cropping and scaling, games' pointer (see `GPU.md` and `DISPLAYS.md`) |
-| `wp_linux_drm_syncobj_manager_v1` (explicit sync) | 1 | a dmabuf frame comes with an acquire point (its rendering is done) and a release point (LordOS is done with it): the frame is applied once its acquire point is signalled, without blocking, and the release point is signalled after the CPU copy or after the frame that replaced it on the GPU path; every protocol error, per-client limits. Offered when a render node has timeline syncobjs and `SYNCOBJ_EVENTFD` (Linux 6.6), on the GPU and the CPU path (0.8.9.5; checked 2026-11-22 with `tests/syncobj_client.c` against a headless lord-server on the CPU path, and Mesa 25.0.7's Vulkan WSI, `vkcube`, on an AMD RX 580: 600 frames at 60 fps in FIFO and 1500 at 330 fps in mailbox, every one with `set_acquire_point`/`set_release_point`; see "Explicit sync") |
+| `wp_linux_drm_syncobj_manager_v1` (explicit sync) | 1 | a dmabuf frame comes with an acquire point (its rendering is done) and a release point (MurrayOS is done with it): the frame is applied once its acquire point is signalled, without blocking, and the release point is signalled after the CPU copy or after the frame that replaced it on the GPU path; every protocol error, per-client limits. Offered when a render node has timeline syncobjs and `SYNCOBJ_EVENTFD` (Linux 6.6), on the GPU and the CPU path (0.8.9.5; checked 2026-11-22 with `tests/syncobj_client.c` against a headless lord-server on the CPU path, and Mesa 25.0.7's Vulkan WSI, `vkcube`, on an AMD RX 580: 600 frames at 60 fps in FIFO and 1500 at 330 fps in mailbox, every one with `set_acquire_point`/`set_release_point`; see "Explicit sync") |
 
 Every protocol, with what lord-server offers next to KDE's KWin and GNOME's Mutter and why some are left out on
 purpose, is in "Protocol table (generated)" below and on [lordos.org/wayland-protocols-table](https://lordos.org/wayland-protocols-table/),
 both made from `docs/wayland-protocols.json`. So is the Test Bench's expected list (`server/src/testbench/expected_globals.h`):
-`lordos-testbench --globals` compares any compositor's registry with it, and `lordos-issue` includes the result.
+`murrayos-testbench --globals` compares any compositor's registry with it, and `murrayos-issue` includes the result.
 
 Windows enter the SDK's window manager (`sdk/wayland.js`) as the internal app `linux` (id
 `linux#<surface>`): the theme sees them like any other, with their title, focus, maximize,
@@ -79,11 +79,11 @@ minimize and Dock. Those that draw their own frame (GTK, and the browsers with t
 with `args.csd` and the theme shows only the content (both bundled themes already do); an app that
 switches while open sends `deco` and the same window changes presentation (see "Who draws the
 frame" below). The keyboard goes to the frontmost Linux
-app; ❖ combinations still belong to LordOS.
+app; ❖ combinations still belong to MurrayOS.
 
 ## How to open an app
 
-From the LordOS Terminal: every new tab has `WAYLAND_DISPLAY`, `XDG_SESSION_TYPE=wayland`,
+From the MurrayOS Terminal: every new tab has `WAYLAND_DISPLAY`, `XDG_SESSION_TYPE=wayland`,
 `GDK_BACKEND=wayland,x11` and `QT_QPA_PLATFORM=wayland;xcb`, so `featherpad &`, `gtk4-demo &` or
 `foot &` is enough. Both toolkits try Wayland first and fall back to X11 (Xwayland): GTK for a program that
 allows only X11 (see "VMware Tools"), Qt for an app whose Wayland platform plugin is not installed
@@ -91,7 +91,7 @@ allows only X11 (see "VMware Tools"), Qt for an app whose Wayland platform plugi
 such an app (MusicBrainz Picard from the Store) stopped at start with "Could not find the Qt platform plugin
 \"wayland\"" (GitHub #96). The values are set in `server/src/wl/toolkitenv.h` and checked by
 `tests/toolkitenv_test.c`. `GTK_IM_MODULE` is not set: GTK on Wayland takes its input-method module from the
-Settings portal (see "Input methods"). Apps also receive LordOS's language and region (`LANG`, `LC_*`, see
+Settings portal (see "Input methods"). Apps also receive MurrayOS's language and region (`LANG`, `LC_*`, see
 `LANGUAGES.md`).
 
 They also appear in the **app launcher**, in the Classic theme's start menu and in the Store (see
@@ -103,9 +103,9 @@ app id or by `StartupWMClass`).
 | | |
 |---|---|
 | ![launchpad](app-launcher-linux-apps.png) | ![launched](app-launched-from-launcher.png) |
-| The app launcher with the installed Linux apps next to the LordOS apps, each with its own icon | FeatherPad opened with one click; it carries the same icon in the Dock |
+| The app launcher with the installed Linux apps next to the MurrayOS apps, each with its own icon | FeatherPad opened with one click; it carries the same icon in the Dock |
 | ![classic](classic-theme-start-menu.png) | ![classic2](classic-theme-linux-app.png) |
-| Classic theme: the start menu with LordOS apps and Linux apps, grouped by category | FeatherPad running in the Classic theme, with its icon in the taskbar |
+| Classic theme: the start menu with MurrayOS apps and Linux apps, grouped by category | FeatherPad running in the Classic theme, with its icon in the taskbar |
 
 ### The launcher (`server/src/apps.c`)
 
@@ -116,7 +116,7 @@ shell. The user approved it for M7. Limits:
   also pass the filters:
   - `Type=Application`;
   - no `NoDisplay` or `Hidden`;
-  - `OnlyShowIn`/`NotShowIn` with `LordOS`;
+  - `OnlyShowIn`/`NotShowIn` with `MurrayOS`;
   - the `TryExec` exists;
   - a terminal app (`Terminal=true`) is listed with `terminal: true` only if its `Exec` program is also found in
     the fixed PATH below.
@@ -157,7 +157,7 @@ shell. The user approved it for M7. Limits:
   comes to the front. That includes a copy that takes the launch over without the token (Google
   Chrome): see "A launch the copy already running took over" below.
 - The app starts as an orphaned grandchild, in its own session, with normal signals and no other
-  descriptors. Its output goes to its own `apps/<id>.log` in the user's log folder (`/var/log/lordos/users/<user>`,
+  descriptors. Its output goes to its own `apps/<id>.log` in the user's log folder (`/var/log/murrayos/users/<user>`,
   docs/SYSTEM.md "Log files"), after a stamped "starting" line; capped at 16 MB by its writers (the part moved aside in `apps/<id>.log.old`).
 - A `.desktop` can't be created from JS:
   - `lord.fs.write` rejects `~/.local/share/applications` and `~/.config/autostart`, also
@@ -165,9 +165,9 @@ shell. The user approved it for M7. Limits:
   - `.lpk` packages are installed in another folder.
 
   So the interface can't invent a command: it can only pick an app that's already installed.
-- **File names with spaces (0.8.5):** a package may name its `.desktop` freely (`LordOS
+- **File names with spaces (0.8.5):** a package may name its `.desktop` freely (`MurrayOS
   Imager.desktop`). Its id is the file name with every character other than letters, digits, `.`, `_`
-  and `-` turned into `-` (`LordOS-Imager`), and the app is listed and launched from its real file;
+  and `-` turned into `-` (`MurrayOS-Imager`), and the app is listed and launched from its real file;
   the id rules above are unchanged. The two folders' modification times are compared in nanoseconds,
   so an app installed in the same second the list was last read also shows up.
 - **Force Quit (0.8.5):** `lord.wayland.kill(surface)` sends SIGKILL only to the Wayland client that
@@ -178,7 +178,7 @@ Icons (`server/src/iconfind.c`, `build/iconfind-test`): the `hicolor` PNG (64, 4
 user's theme before the system's) or the one in `/usr/share/pixmaps`. Then (0.8.8.8)
 SVG, which lord-media draws (`MEDIA.md`, "SVG icons"): `scalable/apps` of hicolor and Adwaita,
 `/usr/share/pixmaps`; then the 64 px PNG Debian publishes in AppStream, which the package engine
-already downloads (`/var/lib/lordos/pkg/icons/64`, see `PACKAGES.md`); and last a symbolic icon
+already downloads (`/var/lib/murrayos/pkg/icons/64`, see `PACKAGES.md`); and last a symbolic icon
 (`symbolic/apps/<name>-symbolic.svg`). An absolute `Icon=` may name a PNG or an SVG. With none of
 them, the initial is shown.
 
@@ -188,7 +188,7 @@ A window comes to the front only when the person asked for it; the rules are KWi
 The tokens live in `server/src/wl/xdgact.c` (no Wayland types, tested by `build/xdgact-test`); the
 protocol is in `wl.c`.
 
-- **Tokens LordOS gives.** Every launch from `apps.c` (the launcher, Open With, a link, a desktop
+- **Tokens MurrayOS gives.** Every launch from `apps.c` (the launcher, Open With, a link, a desktop
   action) issues one and puts it in `XDG_ACTIVATION_TOKEN` of what it starts. A browser that is
   already open gets the link from the new process together with the token and calls `activate`: its
   window comes forward, on its own desktop if that one isn't showing. A click on a notification's
@@ -197,11 +197,11 @@ protocol is in `wl.c`.
 - **Tokens an app asks for** (`get_activation_token` … `commit`; `set_app_id` is kept, `set_surface`
   is only a hint). The token is granted when the asking app has the keyboard, or when the
   `set_serial` it sends is a click (`wl_pointer.button`), a key (`wl_keyboard.key`) or a keyboard
-  `enter` LordOS sent that same client in the last 10 seconds. Otherwise it still gets a token (the
+  `enter` MurrayOS sent that same client in the last 10 seconds. Otherwise it still gets a token (the
   protocol always answers `done`), but an ungranted one. The token remembers the app that asked:
   as soon as the keyboard moves to another app or to the desktop itself, or that app disconnects,
   its tokens stop granting (KWin and Mutter do the same), so an app cannot ask while in front and
-  use the token later to steal the front. LordOS's own tokens are not revoked this way.
+  use the token later to steal the front. MurrayOS's own tokens are not revoked this way.
 - **A launch the copy already running took over** (2026-11-23, in development; the latest release
   is 0.8.9.5). Google Chrome 158 runs once per profile: a second `google-chrome` hands its command line to the running process
   over its own socket ("Opening in existing browser session") and exits without using its token.
@@ -210,16 +210,16 @@ protocol is in `wl.c`.
   isn't in view). Such a request is not granted by the rules above, so the window only wanted
   attention and nothing came forward: on 2026-11-23 session restore had put Chrome's only window
   back on the desktop it was saved on, and launching Chrome again from another one did nothing
-  visible. Now an app's ungranted request is granted once when LordOS issued a launch token for that
+  visible. Now an app's ungranted request is granted once when MurrayOS issued a launch token for that
   app at most 10 s earlier that is still unused (`xact_take_launch`, `XACT_HANDOFF_MS`): the newest
   one is used up, so one launch grants once. "For that app" is `launch_was_for` in `wl.c`: a Flatpak
   app by the identity lord-server checked itself (`flatpak:<id>`); any other app by a window it
   already shows whose `app_id` names that `.desktop` entry, the same match the Dock uses (the id,
   its `StartupWMClass`, or the last part of a reverse-DNS id: `apps_window_names`). Never Xwayland,
-  an isolated LordOS app or a client of another sandbox's security context. The `app_id` is the
+  an isolated MurrayOS app or a client of another sandbox's security context. The `app_id` is the
   app's own choice, but only beside a launch the person just made: an app that set another's
   `app_id` could already take the front by opening a new window then. A handoff nobody launched
-  from LordOS still only asks for attention. Tested by `build/xdgact-test` and
+  from MurrayOS still only asks for attention. Tested by `build/xdgact-test` and
   `tests/handoff_headless.sh` (`tests/handoff_client.c`, a client that runs once as Chrome does;
   Flow and Workspaces): restored on a hidden desktop, launched again, its desktop comes
   into view with the window in front; a copy with no window maps a new one; the same handoff without
@@ -229,7 +229,7 @@ protocol is in `wl.c`.
   subsurface counts as its window). An ungranted, expired, unknown or reused token never takes the
   focus: the window is marked as wanting attention, a larger dot in the accent under its Dock icon
   (Flow) or a long accent bar on its taskbar button (Classic), until it comes to the front;
-  a click on the icon brings that window first. Tokens work once and last 60 s (LordOS's: a cold
+  a click on the icon brings that window first. Tokens work once and last 60 s (MurrayOS's: a cold
   start can be slow) or at most 10 s (an app's); 32 are kept, a new one replaces the oldest.
 - The decision on the theme side is `activationOutcome` in `sdk/desktopmodel.js`
   (`tests/desktop_model_test.mjs`).
@@ -238,11 +238,11 @@ protocol is in `wl.c`.
 
 There's a single one for the whole session:
 
-- **Text.** What's copied in a Linux app goes to LordOS (Terminal, text fields), and what's
-  copied in LordOS is received by the focused app.
+- **Text.** What's copied in a Linux app goes to MurrayOS (Terminal, text fields), and what's
+  copied in MurrayOS is received by the focused app.
 - **Other formats (images, HTML…).** While the app that copied is still open, the other Linux
   apps receive from it any format it offers (up to 32).
-- **Images.** If what was copied is only an image (`image/png`), LordOS stores it: it stays
+- **Images.** If what was copied is only an image (`image/png`), MurrayOS stores it: it stays
   available after the source app is closed and shows up in the history.
 - **Files.** Copy or Cut in Files puts the paths on the clipboard as `text/uri-list` (`file://`
   URIs, percent-encoded, CRLF), `x-special/gnome-copied-files` (`copy` or `cut`, then the URIs, LF)
@@ -252,7 +252,7 @@ There's a single one for the whole session:
   or `localhost` host, decoded to an absolute UTF-8 path without NUL or line breaks; a list of more
   than 65536 files, other hosts and other schemes are left out (`src/wl/urilist.c`,
   `build/urilist-test`). Because pasting them copies real files, the list is kept only from an app
-  outside a sandbox: never from an isolated LordOS app (the broker knows its pid) nor from a Flatpak
+  outside a sandbox: never from an isolated MurrayOS app (the broker knows its pid) nor from a Flatpak
   app (its `/proc/<pid>/root/.flatpak-info` exists; looked up with `openat` on that root, without
   following links; a root that can't be looked at counts as sandboxed), whose list isn't even read.
   And only when the selection has no text, or its text names exactly those paths (one per line, as
@@ -270,13 +270,13 @@ There's a single one for the whole session:
 | | |
 |---|---|
 | ![history](clipboard-history-image.png) | ![paste](clipboard-paste-image.png) |
-| Image copied in GTK Demo, now closed: it's still in the history (❖V) | GTK Demo opened again: «Paste» receives it from LordOS |
+| Image copied in GTK Demo, now closed: it's still in the history (❖V) | GTK Demo opened again: «Paste» receives it from MurrayOS |
 
 **History (❖V quick, ❖⇧V full):** it keeps everything copied anywhere: text, links, colors,
 code, paths and images, with the source (the app_id of the Linux app that copied). It's stored in
 the home folder and survives reboots. Image previews are first stored in
-`$XDG_RUNTIME_DIR/lordos` (the last 10 are kept) and the history copies them to
-`~/.local/share/lordos/clipboard`. Whatever an app marks as secret
+`$XDG_RUNTIME_DIR/murrayos` (the last 10 are kept) and the history copies them to
+`~/.local/share/murrayos/clipboard`. Whatever an app marks as secret
 (`x-kde-passwordManagerHint`, like KeePassXC) can be pasted, but isn't stored. Details in
 `SPOTLIGHT.md`.
 
@@ -299,7 +299,7 @@ the home folder and survives reboots. Image previews are first stored in
 
 A window that is minimized, on a hidden desktop (`wl_set_minimized`, `wl_set_parked`: what the shell's
 `surfaceState` says) or wholly covered (`wl_set_covered`: inside an opaque window above it on the showing desktop, a
-LordOS window whose app isn't transparent or a web app's window, never in the overview; `sdk/desktopmodel.js`
+MurrayOS window whose app isn't transparent or a web app's window, never in the overview; `sdk/desktopmodel.js`
 `coveredIds`) can't be seen, so lord-server stops pacing it at the display's rate. A covered window keeps its keyboard
 and pointer rules and its X11 state; only its frames slow down:
 
@@ -324,7 +324,7 @@ Memory: with foot, FeatherPad and GTK Demo open, lord-server goes from ~51 to 53
 
 The Wayland side was checked on VM 127: a file dragged from Files opened in Chromium, and a GTK 4
 drop target got copy, or move with Shift held. The bridge to X11 apps (XDND, below) was checked on VM 127 on
-2026-11-22 (Firefox ESR 153 with `MOZ_ENABLE_WAYLAND=0` as the X11 app, a second Firefox on Wayland, LordOS Files),
+2026-11-22 (Firefox ESR 153 with `MOZ_ENABLE_WAYLAND=0` as the X11 app, a second Firefox on Wayland, MurrayOS Files),
 which found and fixed two bugs that had kept it from ever working, see "With X11 apps".
 
 The compositor in `wl.c` (`dev_drag` and the `dnd_*` functions), with the file lists in `urilist.c`:
@@ -360,8 +360,8 @@ The compositor in `wl.c` (`dev_drag` and the `dnd_*` functions), with the file l
   (dropped on a file manager, a move would take the file out of its folder unasked); with Shift held it may move,
   if the app takes a move. The ghost shows the + once the app agreed. Nothing is
   run or read for the app: it opens the files itself.
-- **From a Linux app to Files.** A drag that offers `text/uri-list` and may copy, released over LordOS
-  itself, is taken by the compositor. The app is told "copy" while the pointer is over LordOS. At the release,
+- **From a Linux app to Files.** A drag that offers `text/uri-list` and may copy, released over MurrayOS
+  itself, is taken by the compositor. The app is told "copy" while the pointer is over MurrayOS. At the release,
   Files claims it if a folder of its window is under the pointer (`lord.wayland.takeDrop`). Only the UI's
   handling of that very release may claim it (`DropGate` in `src/wl/dndgate.c`): right after it, a drop
   nobody claimed is cancelled and its list is never asked for. A claimed list is read (at most 1 MB,
@@ -370,9 +370,9 @@ The compositor in `wl.c` (`dev_drag` and the `dnd_*` functions), with the file l
   empty host or `localhost`, decoded to an absolute UTF-8 path; `%00`, line breaks, a query or a fragment,
   other hosts and other schemes are dropped) are copied into that folder, and the app gets `dnd_finished`.
   A drop with no local path in it, or with more than 256, is cancelled too.
-- **Sandboxed apps hand LordOS no files.** The drag of an isolated LordOS app (`lord-server --app`) or of a
+- **Sandboxed apps hand MurrayOS no files.** The drag of an isolated MurrayOS app (`lord-server --app`) or of a
   sandboxed Linux app (Flatpak: its root, `/proc/<pid>/root` looked at once when it connects, holds
-  `.flatpak-info`) may name files the app itself can't reach, so it is never offered to LordOS: over LordOS
+  `.flatpak-info`) may name files the app itself can't reach, so it is never offered to MurrayOS: over MurrayOS
   it is told nothing, and released there it is cancelled. A client whose root can't be looked at counts as
   sandboxed. Drags between Linux windows are unchanged, except into a web app (lord-web, which opens a list's
   local files and hands them to the page): such a drag's offer to it, and such an app's clipboard selection offered
@@ -383,7 +383,7 @@ The compositor in `wl.c` (`dev_drag` and the `dnd_*` functions), with the file l
   link dragged from X11 Firefox into a page of Wayland Firefox (the page's `drop` got `text/uri-list`, `text/html`,
   `text/x-moz-url` and `text/plain` with the URL) and back the other way; a file dragged from Files onto an X11
   Firefox page (the page got the file); and a file dragged from X11 Firefox's GTK 3 file chooser onto a Files folder
-  (copied there, the X app told `XdndFinished` accepted). Two bugs had kept the X app → LordOS side from working at
+  (copied there, the X app told `XdndFinished` accepted). Two bugs had kept the X app → MurrayOS side from working at
   all: the X app's answer to the conversion (`SelectionNotify`, which an owner always sends with `SendEvent`, as ICCCM
   says) was ignored as forged, so no X drag ever delivered its data; and Xwayland itself (X-Resource's client 0, the
   server, which lord-server starts in a user namespace of its own) counted as a sandboxed client, so no X drag of
@@ -423,24 +423,24 @@ The compositor in `wl.c` (`dev_drag` and the `dnd_*` functions), with the file l
     unmapped and the app talks to that window again; the app's own Escape ends its drag.
   - *An X app's files onto Files* are taken only when the X server ties the selection's owner to a
     process: the window manager asks X-Resource (`XResQueryClientIds`) for every X client's pid (never
-    the client's own `_NET_WM_PID`), and the files may reach LordOS only if the owner's client has a pid
+    the client's own `_NET_WM_PID`), and the files may reach MurrayOS only if the owner's client has a pid
     and no client of the display is sandboxed (`dndg_pid_sandboxed`: its root, mount, pid and user
     namespaces are lord-server's, without `.flatpak-info`; the X server's own entry, Xwayland, resource base 0, is
     not a client and is left out), because one X client can always stand in for
-    another's selection. Until that answer comes, and whenever it says no, LordOS tells the app nothing
+    another's selection. Until that answer comes, and whenever it says no, MurrayOS tells the app nothing
     over it and a release there is refused. Released over a Files folder, it is claimed at that release
     (`DropGate`) and read as above (`uril_parse`, at most 1 MB and 256 paths). A Flatpak app with the X11
     socket open on the display therefore turns X drops onto Files off until it closes (drops between X
     and Wayland windows are unchanged).
   Not handled: `XdndProxy` (no toolkit we know of needs it for toplevel windows), `XdndActionList` and
-  `XdndActionAsk`'s menu (an ask is passed on as such), and drags from LordOS's isolated apps.
+  `XdndActionAsk`'s menu (an ask is passed on as such), and drags from MurrayOS's isolated apps.
 
-  Isolated LordOS apps take no drop: that needs a grant of its own (`DESKTOP-PARITY.md`). Touch drags
+  Isolated MurrayOS apps take no drop: that needs a grant of its own (`DESKTOP-PARITY.md`). Touch drags
   are not supported.
 - **Tests:** `build/urilist-test` (in `make -C server test`: encoding, decoding, what a drag may not carry,
   shared with the clipboard's file lists), `build/xwm-test` (also in it: the XDND messages, enter with more
   than three types and `XdndTypeList`, positions, statuses, finished, type names, the X-Resource reply,
-  who may hand files to LordOS (Xwayland's own entry left out), `SelectionNotify` events sent by the owner
+  who may hand files to MurrayOS (Xwayland's own entry left out), `SelectionNotify` events sent by the owner
   (`SendEvent`) taken and mismatched ones refused, and owners that changed before the read),
   `build/dndgate-test` (also in it: a sandboxed root, a drop claimed only at its release), `build/seatbtn-test`
   (also in it: the release that ends a drag with a lost release, a doubled press or another button down, and the
@@ -452,7 +452,7 @@ The compositor in `wl.c` (`dev_drag` and the `dnd_*` functions), with the file l
   fourth, released on a Files folder with a list that never ends, that it is cancelled after 5 seconds.
 
 **Moving and resizing** (`xdg_toplevel.move`/`resize`) is tracked by lord-server in C, with no JS
-per frame, just like LordOS windows; while it lasts, the app doesn't receive the pointer. All
+per frame, just like MurrayOS windows; while it lasts, the app doesn't receive the pointer. All
 Linux windows, including those with their own frame, have the theme's invisible borders for
 resizing (see `WINDOWS.md`).
 
@@ -488,13 +488,13 @@ window to try by hand.
 
 ### Input methods (`zwp_text_input_v3`)
 
-LordOS's Korean, Japanese and Chinese input methods (`server/src/ime.c`) compose inside a Linux app's
-text field as they do in LordOS's own. The app enables its field with `zwp_text_input_v3` (GTK 3 and 4,
+MurrayOS's Korean, Japanese and Chinese input methods (`server/src/ime.c`) compose inside a Linux app's
+text field as they do in MurrayOS's own. The app enables its field with `zwp_text_input_v3` (GTK 3 and 4,
 Qt 6); while it is enabled on the window with the keyboard and an input method is on, each key goes
 through `ime.c` before the app (`ime_to_app` in `server/src/ui/js.c`), and a key the method uses never
 reaches the app, nor its release. GTK 3 on Wayland chooses its text-input-v3 module by itself. GTK 4.18 reads its
 module from the Settings portal's `org.gnome.desktop.interface` `gtk-im-module` before it looks for one itself,
-and uses `simple` (no input method) when the portal leaves that key out, so LordOS's portal serves it as
+and uses `simple` (no input method) when the portal leaves that key out, so MurrayOS's portal serves it as
 `wayland` (`server/src/ui/portal.c`, checked by `build/portal-gs-test`). An IBus or Fcitx user's own
 `GTK_IM_MODULE` still wins over the setting. Since 0.8.8.9, lord-server no longer exports `GTK_IM_MODULE` (0.8.8.8 does; there
 `env -u GTK_IM_MODULE <app>` from the Terminal works around it): every GTK
@@ -516,11 +516,11 @@ is drawn, so it follows a window that moves. Surface coordinates are the logical
 drawn at; a buffer scale only changes how many pixels the app paints. A password or PIN field, or one
 marked hidden, sensitive or Latin, never composes: the keys go straight to it. Disabling the field,
 enabling it again (another widget of the app) or the keyboard going elsewhere discards the composition,
-like a LordOS field losing focus; the "off" goes to the window that had the field.
+like a MurrayOS field losing focus; the "off" goes to the window that had the field.
 
 Nothing the app sends is trusted (`server/src/wl/tiutf8.c`, `build/textinput-test`): its surrounding text
 is cut to valid UTF-8 and 4000 bytes and dropped when its cursor or anchor is not a character boundary
-inside it, its cursor rectangle is clamped to ±32767 and to the window's edges, and every offset LordOS
+inside it, its cursor rectangle is clamped to ±32767 and to the window's edges, and every offset MurrayOS
 sends lands on a character boundary of valid UTF-8. `build/textinput-client` (`tests/textinput_client.c`,
 inside a session) checks enter, enable, that commits alone bring no `done`, garbage, a second text input
 and destroying things out of order; `type 30` gives 30 s to type with a method on and checks every
@@ -529,9 +529,9 @@ and destroying things out of order; `type 30` gives 30 s to type with a method o
 ### Keyboard shortcuts inhibit (`zwp_keyboard_shortcuts_inhibit_manager_v1`, 0.8.8.8)
 
 A virtual machine viewer, a remote desktop client or a game asks for every key, ❖ and ⌥Tab included, with
-`inhibit_shortcuts` on its window (GTK 4's `gdk_toplevel_inhibit_system_shortcuts` is that request). LordOS asks the person once per app, in
+`inhibit_shortcuts` on its window (GTK 4's `gdk_toplevel_inhibit_system_shortcuts` is that request). MurrayOS asks the person once per app, in
 the system's own prompt: "«App» wants to use the keyboard shortcuts while it's in front", with "❖Esc always gives
-them back" under it. The answer is the `shortcuts` permission in `~/.config/lordos/permisos.json`
+them back" under it. The answer is the `shortcuts` permission in `~/.config/murrayos/permisos.json`
 (`server/src/sec/perms.c`), which Settings → Privacy → Keyboard shortcuts lists and changes (Allow, Ask, Deny); a
 change there tells the app's inhibitors at once (`wl_shortcuts_changed`).
 
@@ -558,7 +558,7 @@ change there tells the app's inhibitors at once (`wl_shortcuts_changed`).
   An unsandboxed process of the person can still run the allowed program itself (or edit `permisos.json`): this
   stops a client from borrowing another app's decision by naming itself after it, not code already running as the
   person outside any sandbox.
-- **Never.** An isolated LordOS app (its pid is the broker's), the login screen (`wl_set_greeter`), and an app the
+- **Never.** An isolated MurrayOS app (its pid is the broker's), the login screen (`wl_set_greeter`), and an app the
   person denied. `shortcuts` can't be declared in a manifest or asked for through the broker (`BOP_PERM` refuses it).
   The lock screen is another process with the input, so no app's inhibitor reaches it.
 - **One per surface.** A second `inhibit_shortcuts` for a surface that has one is the `already_inhibited` error.
@@ -567,7 +567,7 @@ change there tells the app's inhibitors at once (`wl_shortcuts_changed`).
 - **Events.** `active` once allowed (right away when it was already allowed), `inactive` when ❖Esc turns it off or
   the permission is revoked. They don't follow the keyboard: the keys only go to the app while its window has it.
 - **Keys** (`kbi_route`, `wl_key`). While it holds and its window has the keyboard, every key goes to the app,
-  before the theme's table (`keygrab.c`) and the dispatcher: ❖ alone, ❖Tab, ⌥Tab, ❖Space, ⌥F4. These stay LordOS's:
+  before the theme's table (`keygrab.c`) and the dispatcher: ❖ alone, ❖Tab, ⌥Tab, ❖Space, ⌥F4. These stay MurrayOS's:
   ❖Esc, the lock (❖L, ❖⌃Q), Ctrl+Alt+F1…F12, the media, sound and light keys and Print Screen (`keygrab_system_key`),
   and the ones `on_input` in `main.c` handles before any of this (⌃⌥⌫, ⌃⌥⇧Esc). A key's release and repeats go
   where its press went.
@@ -576,7 +576,7 @@ change there tells the app's inhibitors at once (`wl_shortcuts_changed`).
   chosen, not the pointer (`fsfocus.h`, #175): a window clicked on another display keeps them when the pointer goes
   back over the fullscreen one, clicking the fullscreen window gives them back to it, a window going fullscreen takes
   them unless they are with a window on another display, and a window under the fullscreen one (on its display, not
-  seen) never takes them. A LordOS window (or the desktop) chosen counts by where the pointer was when it was chosen:
+  seen) never takes them. A MurrayOS window (or the desktop) chosen counts by where the pointer was when it was chosen:
   on another display it keeps the keys wherever the pointer goes afterwards, on the fullscreen display they go to the
   fullscreen window (`wl.c` `none_on_fs`; before, the pointer at each key decided, so Notes clicked on another display
   lost its keys to a fullscreen X11 game as soon as the pointer rested on the game's display again: BUG-30 of the ws170
@@ -590,7 +590,7 @@ change there tells the app's inhibitors at once (`wl_shortcuts_changed`).
   leaves its slot to another app). Any refused maximize request is
   answered that way: an app such as Chrome waits for the configure.
 - **❖Esc** turns it off for that window (`inactive`) and with it a locked pointer and fullscreen, so everything is
-  LordOS's again; pressed again in front of the same window it holds again (`active`). ❖Esc's own press and release
+  MurrayOS's again; pressed again in front of the same window it holds again (`active`). ❖Esc's own press and release
   reach nobody.
 
 Machines' VM window does the same in the session (`sdk/kbinhibit.js`, `sdk/kbinhibitmodel.js`): the dispatcher
@@ -641,7 +641,7 @@ the pressure passes 5 % if it has no `BTN_TOUCH`. After `SYN_DROPPED` nothing co
 - While the tip is down the surface it pressed keeps the tool, even past its edge. The press counts as one for
   `xdg_toplevel.move` and `resize` and for closing menus; once a window move begins, the pen moves it as the mouse would
   until the tip comes up.
-- Anywhere else — LordOS's own UI, an app that never bound tablet-v2, a window under a modal dialog, a drag, a pointer
+- Anywhere else — MurrayOS's own UI, an app that never bound tablet-v2, a window under a modal dialog, a drag, a pointer
   lock — the pen is a mouse, as before: it moves the pointer, the tip is the left button, `BTN_STYLUS` the right,
   `BTN_STYLUS2` the middle, `BTN_STYLUS3` back. (Before, a pen only moved the pointer: `BTN_TOUCH` and the stylus
   buttons clicked nothing.) A
@@ -685,7 +685,7 @@ rule checked by `build/wltablet-test`):
 - it also has the keyboard: a window in the background never takes the pointer, not even one the pointer is over;
 - the point is inside the surface (X pixels from a scaled Xwayland are turned into logical ones);
 - the pointer is not locked (pointer-constraints: the app asked for it to stay, and can unlock it), and no drag, window
-  move, LordOS pointer lock (Machines' capture) or pen press as a mouse is running.
+  move, MurrayOS pointer lock (Machines' capture) or pen press as a mouse is running.
 
 A confinement still holds (the new position is clamped to it). The pointer moves with no relative motion, and the app
 gets its `wl_pointer.motion` with the next frame. A refused request is ignored (the protocol has no error for it);
@@ -697,17 +697,17 @@ gets its `wl_pointer.motion` with the next frame. A refused request is ignored (
 | | |
 |---|---|
 | ![chromium light](chromium-csd-light.png) | ![chromium dark](chromium-csd-dark.png) |
-| Chromium with its own bar (0.8.4 default): tabs in the title bar and LordOS's traffic lights on the left, from LordOS's GTK theme | The same in dark: it follows the mode live |
+| Chromium with its own bar (0.8.4 default): tabs in the title bar and MurrayOS's traffic lights on the left, from MurrayOS's GTK theme | The same in dark: it follows the mode live |
 | ![before](chromium-csd-before.png) | ![classic](chromium-csd-classic.png) |
-| Before 0.8.4: Chromium asked to draw its own bar and LordOS put its frame on top anyway (two bars) | The Classic theme: the buttons go to the right (`:minimize,maximize,close`), switched live |
+| Before 0.8.4: Chromium asked to draw its own bar and MurrayOS put its frame on top anyway (two bars) | The Classic theme: the buttons go to the right (`:minimize,maximize,close`), switched live |
 | ![firefox](firefox-csd.png) | ![own theme](chromium-own-theme.png) |
-| Firefox ESR with its own bar: LordOS's order and side, drawn in Firefox's own style | Chromium with its «Classic» theme (not GTK): LordOS's order and side, Chromium's own buttons |
+| Firefox ESR with its own bar: MurrayOS's order and side, drawn in Firefox's own style | Chromium with its «Classic» theme (not GTK): MurrayOS's order and side, Chromium's own buttons |
 | ![gtk dark](decorations-gtk-dark.png) | ![gtk light](decorations-gtk3-light.png) |
-| Mousepad (GTK 3, «LordOS-dark» theme) and GNOME Calculator (GTK 4/libadwaita, green accent and buttons on the left), dark | The same in light: they change live when the mode is switched in Settings |
+| Mousepad (GTK 3, «MurrayOS-dark» theme) and GNOME Calculator (GTK 4/libadwaita, green accent and buttons on the left), dark | The same in light: they change live when the mode is switched in Settings |
 
 ### Who draws the frame (0.8.4)
 
-An app chooses; LordOS **prefers** its own frame and honors the app's answer.
+An app chooses; MurrayOS **prefers** its own frame and honors the app's answer.
 
 - **xdg-decoration** (Chromium, Qt, foot): the first `configure` says `SERVER_SIDE`. If the app then
   asks `set_mode(CLIENT_SIDE)` it gets `CLIENT_SIDE` and draws its own bar; `set_mode(SERVER_SIDE)`
@@ -721,12 +721,12 @@ An app chooses; LordOS **prefers** its own frame and honors the app's answer.
   the content grows or shrinks by the theme's bar and the app gets a `configure`), maximized state,
   focus and Dock entry don't change.
 - **Before 0.8.4** lord-server answered `SERVER_SIDE` whatever the app asked. Chromium with its own
-  bar then drew its tab strip and buttons and LordOS put its frame on top: two bars.
+  bar then drew its tab strip and buttons and MurrayOS put its frame on top: two bars.
 - Tested with `build/deco-client` (`server/tests/deco_client.c`, run inside a session): every mode
   request in both protocols, before and after mapping, with the `xdg_surface.configure` that must
   follow; `build/deco-client hold 6` keeps switching a window to watch the theme.
 
-What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`):
+What a window with its own bar still gets from MurrayOS (both themes, `WINDOWS.md`):
 
 - the invisible resize edges around it and the theme's shadow (the app's own shadow is clipped
   with its window geometry);
@@ -741,9 +741,9 @@ What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`
   layouts**, which opens the same flyout its maximize button shows on hover (an app's own maximize
   button can't). Chromium shows its own menu on its tab strip instead (with «Use system title bar
   and borders» in it);
-- the window-button layout LordOS publishes to GTK (`button-layout`, below), which Chromium and
+- the window-button layout MurrayOS publishes to GTK (`button-layout`, below), which Chromium and
   Firefox follow live when the theme changes;
-- the things LordOS draws that never lived in the frame: the «Remote desktop: user · IP» badge is a
+- the things MurrayOS draws that never lived in the frame: the «Remote desktop: user · IP» badge is a
   screen overlay (`sdk/remote.js`, notification layer) and a protected window is black in captures
   through its content node (`AppHost`), so both work the same for these windows.
 
@@ -757,32 +757,32 @@ What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`
 - **Chromium.** The ISO ships `/etc/chromium/master_preferences` with
   `"browser": { "custom_chrome_frame": true }` (its own bar) and
   `"extensions": { "theme": { "system_theme": 1 } }` (the **GTK** theme): new profiles draw the tab
-  strip in the title bar with the window buttons from LordOS's GTK theme, so they are LordOS's
+  strip in the title bar with the window buttons from MurrayOS's GTK theme, so they are MurrayOS's
   traffic lights (13 px circles, 8 px apart, glyph on hover, grey when the window isn't focused).
-  Tested: a new profile starts that way. Back to the LordOS frame: Settings → Appearance → «Use
+  Tested: a new profile starts that way. Back to the MurrayOS frame: Settings → Appearance → «Use
   system title bar and borders» (or right click on the tab strip). With Chromium's «Classic» theme
-  the buttons keep LordOS's order and side but are Chromium's own.
+  the buttons keep MurrayOS's order and side but are Chromium's own.
 - **Brave and other Chromium-based browsers** (0.8.8.4, #39). They don't read Debian
-  Chromium's `/etc/chromium/master_preferences`, where LordOS puts its defaults (a new Brave profile
-  had neither key; until 0.8.8.9 LordOS didn't write into the vendor's `/opt/brave.com/brave`, see the
+  Chromium's `/etc/chromium/master_preferences`, where MurrayOS puts its defaults (a new Brave profile
+  had neither key; until 0.8.8.9 MurrayOS didn't write into the vendor's `/opt/brave.com/brave`, see the
   next item), so it starts with
-  Chromium's defaults for a desktop it doesn't know (`XDG_CURRENT_DESKTOP=LordOS`): its own bar
+  Chromium's defaults for a desktop it doesn't know (`XDG_CURRENT_DESKTOP=MurrayOS`): its own bar
   (`custom_chrome_frame` on) with the **Classic** theme, whose window buttons are Chromium's own
-  (minimize, maximize and close glyphs, on LordOS's side and in its order), not LordOS's traffic
-  lights; next to native windows they look like the Classic theme's. Not a LordOS frame or
+  (minimize, maximize and close glyphs, on MurrayOS's side and in its order), not MurrayOS's traffic
+  lights; next to native windows they look like the Classic theme's. Not a MurrayOS frame or
   decoration bug: lord-server answers Brave's `xdg-decoration` request (it runs as a native Wayland
   client, `--ozone-platform=wayland`) exactly as Chromium's, and with the GTK theme the same Brave
   draws the traffic lights. The switch below now also writes Brave's profiles
   (`~/.config/BraveSoftware/Brave-Browser`), and Store → Third-party apps installs it; in Brave
   itself: ☰ → Settings → Appearance → Theme → **GTK** (traffic lights in its bar) or «Use system title
-  bar and borders» (the LordOS frame). Checked on VM 116 with Brave 1.99.55 in an isolated session: a
+  bar and borders» (the MurrayOS frame). Checked on VM 116 with Brave 1.99.55 in an isolated session: a
   new profile with the Classic buttons, then Settings → Appearance → «Change them» and Brave reopened
-  with LordOS's traffic lights.
+  with MurrayOS's traffic lights.
 
   | | |
   |---|---|
   | ![brave classic](brave-classic-theme.png) | ![brave gtk](brave-gtk-theme.png) |
-  | A new Brave profile: its own bar with the Classic theme's buttons | After the switch («Change them»): the same profile with LordOS's traffic lights |
+  | A new Brave profile: its own bar with the Classic theme's buttons | After the switch («Change them»): the same profile with MurrayOS's traffic lights |
 - **Google Chrome, Brave and Microsoft Edge from the Store** (0.8.8.9; the maintainer saw
   Chrome drawing its own minimize, maximize and close buttons next to Chromium's traffic lights). They get
   Chromium's two defaults in the only place they read initial preferences: next to their binary
@@ -794,13 +794,13 @@ What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`
   replaced (PACKAGES.md, "Browser defaults"). Only **new profiles** get them: an existing profile switches
   in the browser's Settings → Appearance → Theme → **GTK**. Not yet checked with the real browsers on
   the VM.
-- **Firefox ESR.** `/etc/firefox-esr/lordos.js` has `pref("browser.tabs.inTitlebar", 1)`: its own
-  bar, with the window buttons in LordOS's order and side (it reads the same `button-layout`), drawn
+- **Firefox ESR.** `/etc/firefox-esr/murrayos.js` has `pref("browser.tabs.inTitlebar", 1)`: its own
+  bar, with the window buttons in MurrayOS's order and side (it reads the same `button-layout`), drawn
   in Firefox's own style: Firefox draws those buttons itself, not with the GTK theme, so they aren't
-  traffic lights. Back to the LordOS frame: Customize Toolbar → «Title Bar». Firefox draws with GTK
+  traffic lights. Back to the MurrayOS frame: Customize Toolbar → «Title Bar». Firefox draws with GTK
   3, which doesn't speak xdg-decoration: lord-server also advertises
   **`org_kde_kwin_server_decoration_manager`** (KDE's), with «server» as the default mode, so GTK 3
-  windows without their own bar (Firefox with «Title Bar», Mousepad) ask LordOS for the frame. The
+  windows without their own bar (Firefox with «Title Bar», Mousepad) ask MurrayOS for the frame. The
   protocol tables are hand-written in `wl.c`, without plasma-wayland-protocols' XML.
 - **Upgrades** (migration `005-0.8.4-browser-frames`): where the files are still what the 0.8.3 ISO
   wrote, they change to the new defaults. Firefox's is a default pref, so every profile follows it
@@ -808,12 +808,12 @@ What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`
   get them; an existing profile keeps its frame until its user flips the switch below (Settings
   shows how many Chromium profiles don't follow it, with a «Change them» button). The root
   migration never touches home folders.
-- **The LordOS GTK theme's title buttons** (`assets/gtk/LordOS*/gtk-3.0/gtk.css`): GTK sizes a title
+- **The MurrayOS GTK theme's title buttons** (`assets/gtk/MurrayOS*/gtk-3.0/gtk.css`): GTK sizes a title
   button by its 16 px icon, and Chromium does the same when it draws its tab strip with the GTK
   theme, so the button stays 16 px and the circle is a 13 px radial gradient inside it; measured on
-  the VM: 12–13 px circles, 21 px from center to center, like LordOS's own frame.
+  the VM: 12–13 px circles, 21 px from center to center, like MurrayOS's own frame.
 - **GTK 4 / libadwaita (GNOME).** They read the mode, the accent and the button order from
-  **`org.freedesktop.portal.Settings`**, and **`org.freedesktop.portal.FileChooser`** for apps with no file dialog of their own (`OpenFile`, `SaveFile`, version 3 since 0.8.9.6, so Chromium and Google Chrome use it instead of their own GTK dialog, checked with Chrome 158 by `tests/chrome_portal_headless.sh`; it said 2 until then so browsers kept theirs; the dialog is the shell's, inside the home folder, and the answer goes only to the app that asked). It also serves **`org.freedesktop.portal.OpenURI`** (`OpenURI` for http and https, `OpenFile` and `OpenDirectory` with the file as an fd: opened the way LordOS opens files, never an executable or a launcher, and asked first when the app is not the one with the keyboard) and **`org.freedesktop.portal.Inhibit`**, plus **`org.freedesktop.ScreenSaver`**'s `Inhibit`/`UnInhibit`: a hold counts as an idle inhibitor and ends when the app lets it go or leaves the bus (docs/FLATPAK.md, "Portals"). **`org.freedesktop.portal.GlobalShortcuts`** gives an app the keys the person chooses in LordOS's sheet (push-to-talk: `Activated` on press, `Deactivated` on release), and those keys then go only to that app (docs/SHORTCUTS.md, "Linux apps' global shortcuts"). lord-server itself serves them all (`server/src/ui/portal.c`)
+  **`org.freedesktop.portal.Settings`**, and **`org.freedesktop.portal.FileChooser`** for apps with no file dialog of their own (`OpenFile`, `SaveFile`, version 3 since 0.8.9.6, so Chromium and Google Chrome use it instead of their own GTK dialog, checked with Chrome 158 by `tests/chrome_portal_headless.sh`; it said 2 until then so browsers kept theirs; the dialog is the shell's, inside the home folder, and the answer goes only to the app that asked). It also serves **`org.freedesktop.portal.OpenURI`** (`OpenURI` for http and https, `OpenFile` and `OpenDirectory` with the file as an fd: opened the way MurrayOS opens files, never an executable or a launcher, and asked first when the app is not the one with the keyboard) and **`org.freedesktop.portal.Inhibit`**, plus **`org.freedesktop.ScreenSaver`**'s `Inhibit`/`UnInhibit`: a hold counts as an idle inhibitor and ends when the app lets it go or leaves the bus (docs/FLATPAK.md, "Portals"). **`org.freedesktop.portal.GlobalShortcuts`** gives an app the keys the person chooses in MurrayOS's sheet (push-to-talk: `Activated` on press, `Deactivated` on release), and those keys then go only to that app (docs/SHORTCUTS.md, "Linux apps' global shortcuts"). lord-server itself serves them all (`server/src/ui/portal.c`)
   on the session bus, without xdg-desktop-portal, with Passwords' own D-Bus client
   (`server/src/vault/dbus.c`). Keys:
   - `org.freedesktop.appearance`: `color-scheme`, `accent-color`, `contrast`;
@@ -824,18 +824,18 @@ What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`
   - `org.gnome.desktop.wm.preferences`: `button-layout`.
 
   When they change, `SettingChanged` is sent. If another program already owns the name
-  `org.freedesktop.portal.Desktop`, LordOS doesn't take it over and says so in the log.
+  `org.freedesktop.portal.Desktop`, MurrayOS doesn't take it over and says so in the log.
 - **Media players (MPRIS).** lord-server is an MPRIS client on the session bus (`server/src/hw/mpris.c`): the
   players a Linux app publishes (`org.mpris.MediaPlayer2.*`) show in Control Center's Now Playing, and the media
-  keys, which the compositor keeps from the focused app, reach them when LordOS's own Player isn't playing. Every
+  keys, which the compositor keeps from the focused app, reach them when MurrayOS's own Player isn't playing. Every
   call is asynchronous with a 3 s limit, the number of players and every string are bounded, and only local cover
   art is shown (docs/MEDIA.md, "Linux players"). 0.8.8.8; checked on VM 127 with mpv and its MPRIS plugin.
 - **GTK 3.** Outside Flatpak it doesn't read the portal: it reads GSettings.
   - lord-server passes `GSETTINGS_BACKEND=keyfile` to the apps and writes the same keys to
     `~/.config/glib-2.0/settings/keyfile`, without deleting what the apps store. GLib watches that
     file, so GTK 3 also changes live.
-  - The `LordOS`/`LordOS-dark` theme (`assets/gtk/`, installed in `/usr/share/themes`) is Adwaita
-    with LordOS's colors, bar and traffic lights.
+  - The `MurrayOS`/`MurrayOS-dark` theme (`assets/gtk/`, installed in `/usr/share/themes`) is Adwaita
+    with MurrayOS's colors, bar and traffic lights.
   - **The buttons' look per style** (since 0.8.9.6.3; the idea and a first version came in #300).
     Each style's tokens declare `gtkButtonStyle`: `round` (Flow, whose frame has traffic lights, and Luna, whose
     raised coloured buttons are nearer them; also the default for a style that says nothing) or `flat` (Classic and
@@ -843,13 +843,13 @@ What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`
     (`lord.portal.set({ buttonStyle })`, `gtkButtonStyle` in `sdk/windowbuttons.js` keeps only known values), `js_wm.c`
     takes a short lowercase word, and `server/src/ui/gtktheme.h` only compares it with its list: the name written to
     `gtk-theme`, XSETTINGS and the keyfile is always one of its static strings. `flat` names `Flat`/`Flat-dark`
-    (`assets/gtk/Flat*`): the LordOS bar and colors with square transparent buttons, GTK's own symbolic icons in the glyph color (no image
+    (`assets/gtk/Flat*`): the MurrayOS bar and colors with square transparent buttons, GTK's own symbolic icons in the glyph color (no image
     files: an SVG background needs gdk-pixbuf's loader from `librsvg2-common`, not always installed), a tint under the
     pointer, close red, the restore glyph while maximized and dimmed glyphs in a window that isn't in front (GTK 4:
     the same on `windowcontrols`). Because "Flat" is a generic name, the portal takes it only
-    when `/usr/share/themes/<name>/index.theme` has the lordos package's line `X-LordOS-Theme=<name>`; otherwise, and
-    for a missing theme, `LordOS(-dark)`, then Adwaita(-dark). The side is still the layout below, per style, and both
-    looks work on either side. The bar's radius stays the LordOS theme's 12 px (GTK 3 can't be given a radius at run
+    when `/usr/share/themes/<name>/index.theme` has the murrayos package's line `X-MurrayOS-Theme=<name>`; otherwise, and
+    for a missing theme, `MurrayOS(-dark)`, then Adwaita(-dark). The side is still the layout below, per style, and both
+    looks work on either side. The bar's radius stays the MurrayOS theme's 12 px (GTK 3 can't be given a radius at run
     time; the compositor rounds a self-drawn frame by the style's corners, `sdk/cornermodel.js`). Tests:
     `build/gtktheme-test`, `build/portal-gs-test`, `tests/gtk_defaults_test.mjs`, `tests/windowbuttons_test.mjs`.
   - GTK 3 has no accent: its own stays blue.
@@ -863,8 +863,8 @@ What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`
   `appmenu:close`: a lone close button on the right, which is what an app shows when it reads neither
   the keyfile nor the portal: one restricted to «no access to your files» (its view has no
   `~/.config/glib-2.0` and no session bus), or one started outside the session. (GTK 3 on X11, which reads only
-  XSETTINGS, follows the session since the window manager serves it: see "XSETTINGS" below.) The `lordos` package now ships
-  `/usr/share/glib-2.0/schemas/90_lordos.gschema.override` (GLib's dpkg trigger compiles it) and
+  XSETTINGS, follows the session since the window manager serves it: see "XSETTINGS" below.) The `murrayos` package now ships
+  `/usr/share/glib-2.0/schemas/90_murrayos.gschema.override` (GLib's dpkg trigger compiles it) and
   `/etc/gtk-3.0/settings.ini` and `/etc/gtk-4.0/settings.ini` (`gtk-decoration-layout`), both with
   Flow's `close,minimize,maximize:`. They are defaults only: a value stored by the user or the
   theme (the keyfile) wins, and `~/.config/gtk-3.0/settings.ini` wins over `/etc`. Those apps don't
@@ -872,7 +872,7 @@ What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`
   override next to Debian's schema and checks that it, `settings.ini`, `sdk/theme.js` and `portal.c`
   agree.
 - **XSETTINGS** (since 0.8.9.6.2). GTK 3 on X11 (Xwayland) reads neither the portal nor GSettings,
-  only XSETTINGS, so it stayed light on a dark desktop. LordOS's X window manager (`server/src/wl/xwm.c`) now owns
+  only XSETTINGS, so it stayed light on a dark desktop. MurrayOS's X window manager (`server/src/wl/xwm.c`) now owns
   `_XSETTINGS_S0` with a window of its own and serves `Net/ThemeName`, `Net/IconThemeName`, `Gtk/DecorationLayout` and
   `Gtk/FontName`, the values the portal gives GTK on Wayland (`portal_gtk_values`), set before the first X app is let in
   and changed live with a new serial (GTK watches the property). `server/src/wl/xsettings.h` builds the property;
@@ -880,8 +880,8 @@ What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`
 - **Qt** (since 0.8.9.6.2). Qt 5 has no colour scheme, and Qt 6.8's own `gnome` and generic platform
   themes don't read the portal's, so Qt apps drew light on a dark desktop. lord-server gives the apps it starts
   `QT_QPA_PLATFORMTHEME=gnome` (`server/src/wl/toolkitenv.h`; a value the person set is kept), which is QGnomePlatform
-  (`qgnomeplatform-qt5`, `qgnomeplatform-qt6`, Recommends of the `lordos` package and in both images): an Adwaita
-  palette and style that follow LordOS's dark mode from the portal and GSettings. Without the package Qt uses its own
+  (`qgnomeplatform-qt5`, `qgnomeplatform-qt6`, Recommends of the `murrayos` package and in both images): an Adwaita
+  palette and style that follow MurrayOS's dark mode from the portal and GSettings. Without the package Qt uses its own
   `gnome` theme, as before.
 - **Qt/KDE.** They use the theme's frame (xdg-decoration). Qt 6 also reads `color-scheme` from the
   portal; not tested.
@@ -891,18 +891,18 @@ What a window with its own bar still gets from LordOS (both themes, `WINDOWS.md`
 ### The switch in Settings (0.8.4)
 
 **Settings → Appearance → «Browsers: tabs in the title bar»**, on by default. On: Chromium and
-Firefox draw one bar with their tabs and LordOS's window buttons. Off: they use the LordOS frame.
+Firefox draw one bar with their tabs and MurrayOS's window buttons. Off: they use the MurrayOS frame.
 It replaces each browser's own setting for the user, and writes that one preference in the user's
 own profiles, only when the switch is turned (never by itself at login):
 
 | | |
 |---|---|
 | ![switch](browser-switch.png) | ![pending](browser-switch-pending.png) |
-| The switch; a profile made before 0.8.4 still has the LordOS frame, «Change them» applies the switch to it | Turned off while Chromium is open: it waits, and applies as soon as Chromium quits |
+| The switch; a profile made before 0.8.4 still has the MurrayOS frame, «Change them» applies the switch to it | Turned off while Chromium is open: it waits, and applies as soon as Chromium quits |
 
 ![off](browser-switch-off.png)
 
-*Switch off: the same Chromium profile with the LordOS frame.*
+*Switch off: the same Chromium profile with the MurrayOS frame.*
 
 - **Who writes:** `lord-server`, as the user, in C (`server/src/hw/brframe.c`, exposed as
   `lord.browserFrame` in `ui/js_hw.c`; the page is `apps/settings/BrowserFrame.jsx`, the logic
@@ -923,15 +923,15 @@ own profiles, only when the switch is turned (never by itself at login):
   it quits. The edit is surgical: only those values change, the rest of the file stays byte for
   byte; the file must parse as JSON before (strict reader, `sec/json.c`) and after, with the asked
   value in it; a malformed or unexpected file (`browser` not an object, an escaped duplicate key) is
-  left alone and reported. The previous file goes to `Preferences.lordos-backup`, then the new one
+  left alone and reported. The previous file goes to `Preferences.murrayos-backup`, then the new one
   is written next to it (`O_EXCL`, `fsync`) and renamed over it, keeping its mode. Chromium
   accepts the edited file (tested with Chromium 155: no reset, the value survives its own rewrite).
 - **Firefox** (`~/.config/mozilla/firefox`, where Firefox 153 makes new profiles, and the legacy
   `~/.mozilla/firefox`; the relative profiles of `profiles.ini`): one marked line
-  `user_pref("browser.tabs.inTitlebar", 1|0); // lordos: …` in `user.js`, which Firefox reads at
+  `user_pref("browser.tabs.inTitlebar", 1|0); // murrayos: …` in `user.js`, which Firefox reads at
   start, so it can be written while Firefox runs (it applies when Firefox restarts). Not needed
   when `prefs.js` already holds the value. A `user.js` line the user wrote themselves is never
-  touched («kept», and the page says so). At login `lord.browserFrame.tidy()` removes LordOS's line
+  touched («kept», and the page says so). At login `lord.browserFrame.tidy()` removes MurrayOS's line
   again once Firefox has started with it (its `lock` link or `.parentlock` newer than `user.js`,
   the profile not open: a live `.parentlock` lock or a `lock` link to a live `firefox` process), so
   a later choice in Firefox's own «Title Bar» sticks. `prefs.js` is only read, never written.
@@ -957,13 +957,13 @@ Firefox ESR 153, GTK Demo (GTK 4) and foot, both themes, light and dark.
 
 Apps that only speak X11 (xterm, Java/Swing, many games and older tools) open through **Xwayland**
 (Debian's `xwayland` package), started only when one of them connects. They get the theme's frame,
-their icon in the Dock, LordOS's cursor and the shared clipboard, and they run in their app's scope
+their icon in the Dock, MurrayOS's cursor and the shared clipboard, and they run in their app's scope
 like any other Linux app.
 
 | | |
 |---|---|
 | ![xterm](xwayland-xterm.png) | ![menu](xwayland-xterm-menu.png) |
-| XTerm opened from search: the theme's frame, its icon in the Dock (`StartupWMClass=XTerm`), the menu bar, and its process in `app-lordos-debian-xterm.scope` | XTerm's Ctrl+click menu: an override-redirect X window, drawn above the Dock |
+| XTerm opened from search: the theme's frame, its icon in the Dock (`StartupWMClass=XTerm`), the menu bar, and its process in `app-murrayos-debian-xterm.scope` | XTerm's Ctrl+click menu: an override-redirect X window, drawn above the Dock |
 | ![swing](xwayland-swing-clipboard.png) | ![combo](xwayland-swing-combo.png) |
 | A Swing app (OpenJDK 21): pasted with Ctrl+V what a Wayland app copied | Its list, the pointer at the right place |
 | ![neverball](xwayland-neverball.png) | ![fullscreen](xwayland-neverball-fullscreen.png) |
@@ -1001,7 +1001,7 @@ like any other Linux app.
   required, but no authorization protocol specified". The socket is still 0600, so in practice only
   this user's programs and root's reach it. **Same uid included:** with `-auth`, a client of this user
   without the cookie is refused too, so a program that drops `XAUTHORITY` from its environment can't
-  open a window (everything LordOS starts has it). If the file is gone when Xwayland starts again it
+  open a window (everything MurrayOS starts has it). If the file is gone when Xwayland starts again it
   is written again with the same cookie (the X client that started it had already read the missing
   file and fails once; the next ones connect), and it is removed at logout (`xwl_stop`). If it can't be written (no private
   runtime folder), Xwayland starts as before, without `-auth`, and the session log says so.
@@ -1015,8 +1015,8 @@ like any other Linux app.
   both variables removed by the two launchers).
   **Checked on VM 127 (2026-11-11, the 0.8.8.8 release candidate):** before, `sudo env DISPLAY=:0 xdpyinfo`
   gave "Authorization required, but no authorization protocol specified"; with this, Xwayland runs
-  with `-auth /run/user/1000/lord-xauth.0` (0600, 105 bytes: the `lordos-autotest` entry and the wild
-  one), XTerm and UXTerm opened by LordOS carry `XAUTHORITY` and open, root with the cookie connects
+  with `-auth /run/user/1000/lord-xauth.0` (0600, 105 bytes: the `murrayos-autotest` entry and the wild
+  one), XTerm and UXTerm opened by MurrayOS carry `XAUTHORITY` and open, root with the cookie connects
   (`sudo` keeps both variables), root or alex without it or with a wrong one is refused, and
   `pkexec /usr/sbin/gparted` from a terminal (pkexec's text prompt) opened GParted as root on the desktop
   (`xwayland-gparted-root.png`). Through the real launcher (`build/launch-cli`), an unrestricted probe
@@ -1027,10 +1027,10 @@ like any other Linux app.
   | |
   |---|
   | ![gparted](xwayland-gparted-root.png) |
-  | GParted run as root with `pkexec` from a terminal, its window on the LordOS desktop through Xwayland's cookie |
-- Xwayland runs in its own scope (`lordos-xwayland.scope`, never lord-server's), in an empty network
+  | GParted run as root with `pkexec` from a terminal, its window on the MurrayOS desktop through Xwayland's cookie |
+- Xwayland runs in its own scope (`murrayos-xwayland.scope`, never lord-server's), in an empty network
   namespace inside a user namespace that maps only the user (it has no network at all), with
-  `no_new_privs`, a minimal environment and its log in `/var/log/lordos/users/<user>/xwayland.log`. **XTEST is
+  `no_new_privs`, a minimal environment and its log in `/var/log/murrayos/users/<user>/xwayland.log`. **XTEST is
   off**: an X11 app can't type or click into another one with synthetic input.
 - **Off when unused.** The window manager is an X client too, so Xwayland's own `-terminate` never
   fires: 10 s after the last X window closes, the window manager asks the X-Resource extension
@@ -1045,7 +1045,7 @@ asynchronously, so lord-server never waits on Xwayland while Xwayland waits on t
 
 - **Windows.** It redirects the root's children (Composite, manual: rootless Xwayland then gives each
   top-level window a `wl_surface` and says which with `WL_SURFACE_ID`), takes SubstructureRedirect
-  and maps the windows that ask. A normal window becomes a LordOS window (`linux#<surface>`, like
+  and maps the windows that ask. A normal window becomes a MurrayOS window (`linux#<surface>`, like
   Wayland apps) with its title (`_NET_WM_NAME` or `WM_NAME`, Latin-1 converted), and its app from
   `WM_CLASS`: the class, or the instance if only that names a `.desktop` (`StartupWMClass` or the
   desktop id), so the Dock groups it with its launcher icon. Motif "no decorations" (or a splash)
@@ -1068,23 +1068,23 @@ asynchronously, so lord-server never waits on Xwayland while Xwayland waits on t
   asked by apps that draw their own frame (`_NET_WM_MOVERESIZE`) go to the theme like a Wayland
   app's. A resize of the frame becomes `ConfigureWindow`; an app may change its own size, never its
   place.
-- **Cursor.** The root window's cursor is LordOS's arrow (a Render ARGB cursor), so X apps that
+- **Cursor.** The root window's cursor is MurrayOS's arrow (a Render ARGB cursor), so X apps that
   don't set one show ours; those that do (xterm's I-beam) show theirs, like Wayland apps.
 - **Java.** AWT guesses the insets of a reparenting window manager; ours doesn't reparent, so
   `_JAVA_AWT_WM_NONREPARENTING=1` is set for the session's apps (without it Swing windows are blank).
 
 ### X11 apps on HiDPI displays (0.8.8.8, built, not yet checked on the VM)
 
-On a display above 100 % an X11 app used to be drawn at its logical size and enlarged by LordOS: the right
+On a display above 100 % an X11 app used to be drawn at its logical size and enlarged by MurrayOS: the right
 size, but blurry. Now, as in KWin's "apps scale themselves", **the X11 apps scale themselves** by default
 (`server/src/wl/xwscale.c`, the pure part, tested by `build/xwscale-test` in `make -C server test`):
 
 - **One scale per run.** When Xwayland starts, it gets the largest display scale (`wlx_begin_scale` in
-  `wl.c`, 100–300 %) for as long as it runs. X's coordinates are LordOS's logical pixels times it: on the
+  `wl.c`, 100–300 %) for as long as it runs. X's coordinates are MurrayOS's logical pixels times it: on the
   densest display one X pixel is one device pixel. Xwayland's `-hidpi` option is for rootful mode only,
   so this is done in the compositor, for Xwayland's connection alone (a per-client scale, like KWin's).
 - **What wl.c converts** for Xwayland's surfaces: their logical size is the buffer's divided by the scale
-  (so LordOS copies them 1:1 on that display instead of enlarging them), the input region, the pointer
+  (so MurrayOS copies them 1:1 on that display instead of enlarging them), the input region, the pointer
   (`enter`, `motion`), relative motion, touches (`wl_input.c`) and a text field's caret. Its `wl_output`s
   and `zxdg_output_v1`s carry the position and size in X pixels and scale 1.
 - **What xwm.c converts**: every place and size it gives X (`xwm_place`, `xwm_resize`, fullscreen) and
@@ -1093,30 +1093,30 @@ size, but blurry. Now, as in KWin's "apps scale themselves", **the X11 apps scal
   that scale.
 - **The apps are told** with `Xft.dpi` (96 × scale, 192 at 200 %) in the root window's
   `RESOURCE_MANAGER`, set before the window manager lets the first app in. Xft text (xterm with
-  `-fa`), Qt, Chromium and Electron, and Tk read it. LordOS's XSETTINGS (below) carry no `Xft/DPI` or
+  `-fa`), Qt, Chromium and Electron, and Tk read it. MurrayOS's XSETTINGS (below) carry no `Xft/DPI` or
   `Gdk/WindowScalingFactor`, and it sets no `GDK_SCALE` or `QT_SCALE_FACTOR` (neither KWin nor GNOME does; they would
   change Wayland apps too), so an app that reads none of them (core-font xterm, Java/Swing, GTK 3 on X11) looks small.
-- **Settings → Displays → X11 apps**: «Scale themselves (sharp)», the default, or «Scaled by LordOS
-  (blurry)», the old behaviour (`settings.x11Scaling`, `'self'` | `'lordos'`; `sdk/wayland.js` sends it with
+- **Settings → Displays → X11 apps**: «Scale themselves (sharp)», the default, or «Scaled by MurrayOS
+  (blurry)», the old behaviour (`settings.x11Scaling`, `'self'` | `'murrayos'`; `sdk/wayland.js` sends it with
   `lord.wayland.x11SelfScale(on)`). The row shows only where Xwayland is installed. A change of the
   setting or of a display's scale applies the next time Xwayland starts, when no X11 app is open (10 s
   after the last one closes). `lord.wayland.info()` gives `x11SelfScale` and `x11Scale` (the running
   one's scale, 0 when it isn't running), and lord-server's log says the scale it started with
   (`xwayland: started ... X pixels at 200 %`).
 - **Not done:** the scale doesn't follow a display change while X11 apps are open; an X app's cursor
-  follows `XCURSOR_SIZE`, which LordOS sets in logical pixels, so it can look small at 200 %; scroll and
+  follows `XCURSOR_SIZE`, which MurrayOS sets in logical pixels, so it can look small at 200 %; scroll and
   gesture deltas are not converted.
 
 ### Clipboard and primary selection
 
 Both ways, for **CLIPBOARD** and **PRIMARY** (select to copy, middle click to paste):
 
-- **X11 → LordOS.** XFixes tells when an X app takes a selection; the window manager reads it once
+- **X11 → MurrayOS.** XFixes tells when an X app takes a selection; the window manager reads it once
   (`TARGETS`, then the best text — `UTF8_STRING`, `text/plain;charset=utf-8`, `STRING` — or
-  `image/png`; `INCR` for large ones, up to 16 MB) and it becomes LordOS's: the Wayland apps, the
+  `image/png`; `INCR` for large ones, up to 16 MB) and it becomes MurrayOS's: the Wayland apps, the
   Terminal and the history (with the X app's class as its source) see it.
-- **LordOS → X11.** LordOS's selection is put in X **only while an X window has the keyboard** and
-  only if it's newer than what an X app copied; when the keyboard goes to a LordOS or Wayland
+- **MurrayOS → X11.** MurrayOS's selection is put in X **only while an X window has the keyboard** and
+  only if it's newer than what an X app copied; when the keyboard goes to a MurrayOS or Wayland
   window, the window manager gives the selection up. A paste request is answered only for the app with
   the keyboard: a window of the focused window's X client, or of another X client that X-Resource
   (`XResQueryClientIds`, the pid Xwayland reads from the socket) ties to the same process, as with
@@ -1136,12 +1136,12 @@ Both ways, for **CLIPBOARD** and **PRIMARY** (select to copy, middle click to pa
   text is read once through a non-blocking pipe, at most 16 MB; a slower read of an older selection
   is dropped when a newer one came. Offers list `text/plain;charset=utf-8`, `text/plain` and
   `UTF8_STRING`; any other type gives nothing (`build/primary-client`).
-- **LordOS's own text fields and the Terminal** (0.8.8.8) share it both ways: selecting text in a
+- **MurrayOS's own text fields and the Terminal** (0.8.8.8) share it both ways: selecting text in a
   `TextInput`, a `TextArea` (`sdk/primarymodel.js`) or a Terminal pane (with the mouse) makes it
   the primary selection the apps are offered (never a password field's), and a middle click in a
   field or a pane (when the program in it doesn't take the mouse) pastes the primary selection at
   the click point, whoever made it. `lord.primary.set(text)` publishes; `lord.primary.get()` gives
-  the text only while LordOS is handling a middle-button press, so what a Linux app selects can't
+  the text only while MurrayOS is handling a middle-button press, so what a Linux app selects can't
   be read at will (isolated `.lpk` apps have no `lord.primary`). **Settings → Mouse & Trackpad →
   Middle click pastes** (`middlePaste`, on by default) turns it off: selecting still sets it, but
   no Wayland or X11 app is offered it and fields and the Terminal paste nothing.
@@ -1160,34 +1160,34 @@ PRIMARY in X when the host copies, and reads X's CLIPBOARD when the host asks fo
 Wayland session the wrapper also opens `/dev/uinput` (for drag and drop) because
 `XDG_SESSION_TYPE=wayland`. Other desktops start it from `/etc/xdg/autostart/vmware-user.desktop`.
 
-What works with LordOS (0.8.8.7, issue #76):
+What works with MurrayOS (0.8.8.7, issue #76):
 
 - **It can run.** Until 0.8.8.6 the session had `GDK_BACKEND=wayland`; GTK then skips every backend
   the program doesn't allow, so `vmware-user` stopped at `gtk_init` ("cannot open display"). Now it is
   `GDK_BACKEND=wayland,x11`: GTK apps still open on Wayland, and a program that only allows X11 gets
   Xwayland.
 - **Host → guest.** When the host copies, `vmware-user` takes CLIPBOARD in X; XFixes tells the
-  window manager, which reads it as with any X app, and it becomes LordOS's clipboard (the history
+  window manager, which reads it as with any X app, and it becomes MurrayOS's clipboard (the history
   shows `x11` as its source: the agent has no managed window).
 - **Guest → host, from an X11 app**: the X app answers `vmware-user` directly.
 
 What doesn't, and why:
 
-- **Nothing starts it.** LordOS doesn't run XDG autostart entries (`/etc/xdg/autostart`,
+- **Nothing starts it.** MurrayOS doesn't run XDG autostart entries (`/etc/xdg/autostart`,
   `~/.config/autostart`), and lord-server only launches the programs listed in `AGENTS.md`. Starting
   `vmware-user` by itself in a VMware guest is a new launcher exception (a setuid-root program, so it
   can't run with `no_new_privs`) that needs the maintainer's approval. Until then it can be started
   from the Terminal: `setsid vmware-user &` (it lives until the session ends).
-- **Guest → host, from LordOS or a Wayland app.** LordOS's selection is in X only while an X window
-  has the keyboard ("LordOS → X11" above). `vmware-user` never has it: when the pointer leaves the
-  VMware window the keyboard is still on a LordOS window, so what was copied there is not readable by
+- **Guest → host, from MurrayOS or a Wayland app.** MurrayOS's selection is in X only while an X window
+  has the keyboard ("MurrayOS → X11" above). `vmware-user` never has it: when the pointer leaves the
+  VMware window the keyboard is still on a MurrayOS window, so what was copied there is not readable by
   `vmware-user`. Offering it would make it readable by every X client while the agent runs (the
   requestor of a selection isn't authenticated and the data lands in a window property any X client
   can read), which also needs the maintainer's approval.
 - Drag and drop with the host: not tested (XDND inside the guest's session: see "Drag and drop").
 
 Checked by the reporter on a VMware host with 0.8.8.8 (GitHub #76, 2026-11): host → guest works, guest → host doesn't
-(from LordOS's own apps, as expected above). `setsid vmware-user &` "exits at once": that is normal. `setsid` run from
+(from MurrayOS's own apps, as expected above). `setsid vmware-user &` "exits at once": that is normal. `setsid` run from
 a shell's background job forks and returns, and the wrapper replaces itself with `vmtoolsd -n vmusr` (host → guest
 working means an agent is already running). `pgrep -a vmtoolsd` shows whether `vmtoolsd -n vmusr` is there; not
 checked on a VMware host.
@@ -1203,10 +1203,10 @@ Two pieces, each a new exception in `AGENTS.md`; neither can be done with what i
    outside the apps' sandbox. It is setuid root (it opens `/dev/uinput` for drag and drop, then drops to the user and
    execs `vmtoolsd -n vmusr`), so `no_new_privs` can't be set on it; that is why it needs its own review. Never from
    JS, never another path, no XDG autostart in general.
-2. **An authenticated requestor for LordOS's clipboard** (a widening of the approved #125 rule in `xwm.c`). Today
-   LordOS owns CLIPBOARD in X only while an X window has the keyboard, and answers only the focused X client's process.
-   The agent asks for the guest's clipboard when the pointer leaves the VMware window, with a LordOS window focused.
-   The change: in a VMware guest, LordOS also holds CLIPBOARD (never PRIMARY) in X while the agent is connected, and
+2. **An authenticated requestor for MurrayOS's clipboard** (a widening of the approved #125 rule in `xwm.c`). Today
+   MurrayOS owns CLIPBOARD in X only while an X window has the keyboard, and answers only the focused X client's process.
+   The agent asks for the guest's clipboard when the pointer leaves the VMware window, with a MurrayOS window focused.
+   The change: in a VMware guest, MurrayOS also holds CLIPBOARD (never PRIMARY) in X while the agent is connected, and
    answers a paste request when X-Resource `XResQueryClientIds` gives a pid whose `/proc/<pid>/exe` is
    `/usr/bin/vmtoolsd` (root-owned, not writable by others), whose command line is exactly `vmtoolsd -n vmusr`, of the
    session's uid and not sandboxed (`dndg_pid_sandboxed`), checked again when the answer is sent; secrets
@@ -1249,14 +1249,14 @@ display.
 
 ## Notifications of Linux apps (0.8.8.8)
 
-A Linux app's notifications are LordOS banners: `hw/notifyd.c` serves `org.freedesktop.Notifications` on the
+A Linux app's notifications are MurrayOS banners: `hw/notifyd.c` serves `org.freedesktop.Notifications` on the
 session bus (`docs/SETTINGS.md`, "Notifications"). Chromium, Google Chrome and Electron use it only when they reach
 the bus at startup and the service answers `GetCapabilities` with `body` and `actions` and `GetServerInformation`
 with a specification version of at least 1.1 (notifyd: `body`, `body-markup`, `actions`; spec 1.2). Otherwise they
 draw each notification themselves, as a window of their own.
 
 **The address of the bus.** lord-sessiond starts lord-server with `XDG_RUNTIME_DIR` but without
-`DBUS_SESSION_BUS_ADDRESS` (no PAM session sets it), and every app the session starts inherited that. LordOS's own
+`DBUS_SESSION_BUS_ADDRESS` (no PAM session sets it), and every app the session starts inherited that. MurrayOS's own
 D-Bus client and GIO look for `$XDG_RUNTIME_DIR/bus` by themselves; Chromium does not: without the variable it
 has no session bus at all ("Failed to connect to the bus: Could not parse server address" in its log, no connection
 in `busctl --user list`). So it found no notification service and drew its own popups, and it also lost the tray,
@@ -1267,13 +1267,13 @@ session log says `lord-server: DBUS_SESSION_BUS_ADDRESS=…`. An address already
 no bus and doesn't set it. A restricted app still can't reach the bus: its sandbox hides the socket, whatever the
 variable says.
 
-![Chromium's notification as a LordOS banner, with its Settings action](wayland-chromium-notification.png)
+![Chromium's notification as a MurrayOS banner, with its Settings action](wayland-chromium-notification.png)
 
 **The browser's own popups.** A browser that still draws them (another bus, the feature turned off with
 `--disable-features=SystemNotifications`, an old version) makes each one an `xdg_toplevel` with an empty app id
 and an empty title, no parent, `set_min_size(1, 1)` and `set_max_size(0, 0)`, and no activation token. xdg-shell
 has no way to say "a notification" or "don't focus me", and no way to place a toplevel. Taken as a normal window,
-LordOS opened it in the middle of the work area, in front, cascaded over the one before, and gave it the keyboard
+MurrayOS opened it in the middle of the work area, in front, cascaded over the one before, and gave it the keyboard
 (`wl_keyboard.enter` on the popup, the browser shown inactive), so typing went nowhere until it closed.
 `sdk/desktopmodel.js` `isNoticeWindow` names such a window: a Wayland toplevel with no app id, no title, no parent
 and not a dialog (an X11 window of type `_NET_WM_WINDOW_TYPE_NOTIFICATION` was already a popup in `xwm.c`, never a
@@ -1292,7 +1292,7 @@ hints, and `dbus_session_export`: set when unset, escaped, an address already se
 or a runtime directory); `tests/desktop_model_test.mjs` (which windows are notices, where they go, and that the
 keyboard stays with the window below). Checked on VM 127 (Chromium 156) in a dev session started without the
 variable: Chromium launched from the session got the address, called `GetCapabilities`, `GetServerInformation`
-and `Notify`, and showed a LordOS banner; started with no bus, its popup opened in the top right corner, the
+and `Notify`, and showed a MurrayOS banner; started with no bus, its popup opened in the top right corner, the
 keyboard entered only the browser's window, and a click on the popup's close button closed it. On the maintainer's
 computer Google Chrome 157, started from the launcher by a 0.8.8.7 session, had no `DBUS_SESSION_BUS_ADDRESS` and
 no bus connection, and its popup took the keyboard.
@@ -1312,12 +1312,12 @@ socket in the sandbox instead of the normal one (`server/src/wl/secctx.c`).
   bytes of printable ASCII without spaces (`invalid_metadata`), and nothing but `destroy` comes after
   `commit` (`already_used`). At most 64 contexts are alive at once.
 - **Who may make one.** The manager is offered only to a client lord-server knows is outside any
-  sandbox (not an isolated LordOS app, and the same root and mount, pid and user namespaces as
+  sandbox (not an isolated MurrayOS app, and the same root and mount, pid and user namespaces as
   lord-server when it connected): Flatpak's launcher runs outside the sandbox, and a sandboxed app
   must not open connections tagged as another app. A client that connected through a context never
   sees the manager, and asking for one from inside a context is the `nested` error.
 - **Its clients.** Every client that connects through the socket carries the metadata. It counts as
-  sandboxed everywhere: its drags and its clipboard file lists never hand files to LordOS
+  sandboxed everywhere: its drags and its clipboard file lists never hand files to MurrayOS
   (`client_from` answers Flatpak for `org.flatpak`, unknown for another engine). Its windows take the
   context's app id (cut to 127 bytes) until they set one of their own, so the Dock groups them.
 - **What it doesn't see.** Like KWin and wlroots, the display's global filter hides from such a client
@@ -1347,7 +1347,7 @@ socket in the sandbox instead of the normal one (`server/src/wl/secctx.c`).
 Sync clients, messengers, game launchers and VPNs put an icon in the desktop's tray with the
 StatusNotifierItem protocol (Qt, KDE, Ayatana's AppIndicator, Chromium and Electron). lord-server
 serves it itself on the session bus (`server/src/ui/sni.c`), with Passwords' own D-Bus client, and
-the icons show next to LordOS's status items in both themes (`sdk/trayitems.jsx`).
+the icons show next to MurrayOS's status items in both themes (`sdk/trayitems.jsx`).
 
 - **The watcher.** lord-server owns `org.kde.StatusNotifierWatcher` (`/StatusNotifierWatcher`) and is
   its host: `RegisterStatusNotifierItem` in both forms (an object path on the caller's connection, or
@@ -1355,7 +1355,7 @@ the icons show next to LordOS's status items in both themes (`sdk/trayitems.jsx`
   `RegisterStatusNotifierHost`, the `StatusNotifierItemRegistered`/`Unregistered` and
   `StatusNotifierHostRegistered`/`Unregistered` signals, and the `RegisteredStatusNotifierItems`,
   `IsStatusNotifierHostRegistered` (always true) and `ProtocolVersion` properties. At most 32 items,
-  4 per connection. If another program already owns the name, LordOS leaves it and says so in the log.
+  4 per connection. If another program already owns the name, MurrayOS leaves it and says so in the log.
 - **An item.** Its properties are read with `GetAll` and again on each `New*` signal (`NewIcon`,
   `NewStatus`, `NewTitle`, `NewToolTip`, …; one read at a time). It shows `Title` (or `Id`), the
   `ToolTip`'s title as the menu's header, and `Status`: `Passive` hides it, `NeedsAttention` shows
@@ -1401,7 +1401,7 @@ the icons show next to LordOS's status items in both themes (`sdk/trayitems.jsx`
 ## Sharing a screen or a window (ScreenCast, 0.8.8.8, checked on VM 127)
 
 A browser's video call ("share a window / entire screen"), a recorder or a chat app asks the desktop for a screen or
-a window through `org.freedesktop.portal.ScreenCast`. LordOS serves it itself, on the portal name lord-server already
+a window through `org.freedesktop.portal.ScreenCast`. MurrayOS serves it itself, on the portal name lord-server already
 owns (`server/src/ui/portal.c`), with no `xdg-desktop-portal`: version 4, `CreateSession`, `SelectSources`, `Start`,
 `OpenPipeWireRemote` and the `Session` object. The frames go to the app as a PipeWire video stream made by the
 sandboxed helper `lord-screencast`, the only binary that links `libpipewire-0.3` (approved 2026-11-10).
@@ -1416,17 +1416,17 @@ sandboxed helper `lord-screencast`, the only binary that links `libpipewire-0.3`
 - **Not offered: `org.freedesktop.portal.RemoteDesktop`.** Nothing lets a Linux app move the pointer or type into
   the session through a portal, and adding it would be a new security exception (`AGENTS.md`). A remote desktop host
   whose Linux build asks for RemoteDesktop and ScreenCast together finds no portal for it, so it never calls
-  `CreateSession` and LordOS never shows the chooser: what such a host sends is its own fallback. Checked on VM 127:
+  `CreateSession` and MurrayOS never shows the chooser: what such a host sends is its own fallback. Checked on VM 127:
   `AvailableSourceTypes` reads 3 and `RemoteDesktop.AvailableDeviceTypes` is an unknown interface.
 - **The chooser** (`sdk/screencast.jsx`, `sdk/screencastmodel.js`): `Start` asks the bus which process called
   (`GetConnectionUnixProcessID`, the socket's credentials), and the system layer shows the app's name (only an
-  identity LordOS verified: the app id of its launcher's scope, `appid_of_pid`; a process it can't tell is "An unknown
+  identity MurrayOS verified: the app id of its launcher's scope, `appid_of_pid`; a process it can't tell is "An unknown
   program" with a warning, never its `/proc/<pid>/comm`, which any process sets), the displays and the open windows
   (not minimized), each with a picture of it
   now (`lord.portal.castThumb`, only while that chooser is up; painted in capture mode, so a protected window is
   black there too). Nothing is shared until the person picks and presses Share; Cancel answers response 1 and the app
   may `Start` again. An app with "no screen capture" (Firewall, `restrict_blocks(FW_R_NO_SCREEN)`) gets response 2
-  with no question. It fails closed, as the PipeWire guard does (`csm_gate`): a sender LordOS can't identify also gets
+  with no question. It fails closed, as the PipeWire guard does (`csm_gate`): a sender MurrayOS can't identify also gets
   response 2 while any app with "no screen capture" runs (it may be that app, out of its scope), and the chooser with
   the warning otherwise.
 - **While it shares.** The capture indicator by the clock (`sdk/capturestatus.jsx`, docs/PRIVACY.md "What is captured
@@ -1443,7 +1443,7 @@ sandboxed helper `lord-screencast`, the only binary that links `libpipewire-0.3`
   renegotiates). Protected windows (Passwords) are black, as in every capture. Only what changed is painted: the
   frame's UI damage (`paint_ui` → `cast_damage`) and, because on the GPU path an app's new frame is only a texture,
   the boxes of the Linux apps' windows and menus that committed (`wl_content_track`/`wl_content_take`). The pointer,
-  when embedded, is the LordOS arrow drawn into the frame.
+  when embedded, is the MurrayOS arrow drawn into the frame.
 - **The ring** (`server/src/cast/castproto.h`): per stream a memfd of three whole frames, sealed against shrinking
   and growing; the helper gets a read-only reopen. lord-server writes a free slot (only the part of it older than
   the source's canvas), sends `CM_FRAME`, and the slot is the helper's until its `CM_DONE`. Frames go only when the
@@ -1454,9 +1454,9 @@ sandboxed helper `lord-screencast`, the only binary that links `libpipewire-0.3`
   (root's or the user's, not writable by others), no arguments, `LANG` only, the channel on fd 3. lord-server opens
   the connections to the user's PipeWire itself (`$XDG_RUNTIME_DIR/pipewire-0`: a socket owned by the user, the
   daemon at the other end checked with `SO_PEERCRED`) and passes them. The helper sets PipeWire up with no real-time
-  module, no D-Bus and no devices, then `sandbox_apply_helper` (scope `lordos-screencast`, `/usr` read-only, extra
+  module, no D-Bus and no devices, then `sandbox_apply_helper` (scope `murrayos-screencast`, `/usr` read-only, extra
   syscalls only the three `timerfd_*`; no socket, connect, bind, clone of a process or exec) before the connection says
-  a word. Each source is a `Video/Source` node (`media.role` Screen, `node.name` `lordos-screencast-N`), BGRx or RGBx,
+  a word. Each source is a `Video/Source` node (`media.role` Screen, `node.name` `murrayos-screencast-N`), BGRx or RGBx,
   the source's size, a variable rate up to 60, driven by us (`PW_STREAM_FLAG_DRIVER`: each frame from lord-server starts
   a graph cycle with `pw_stream_trigger_process`, and the buffer is filled in that cycle's `process`). Its buffers are
   its own (`PW_STREAM_FLAG_ALLOC_BUFFERS`), each a sealed memfd, as xdg-desktop-portal-wlr's and mutter's are: left to
@@ -1594,7 +1594,7 @@ A held update's frame callbacks and feedback go with it: they are answered for t
 client destroys while its update is held (Mesa does when it recreates a swapchain) makes that update keep what is shown
 instead of unmapping the window. When the surface is destroyed, its held updates are dropped: their feedback is
 `discarded`, their callbacks destroyed, their release points signalled. Subsurfaces apply their commits at once in
-LordOS (synchronized mode is not implemented), so each surface's queue is its own.
+MurrayOS (synchronized mode is not implemented), so each surface's queue is its own.
 
 **fifo-v1.** `set_barrier` and `wait_barrier` are double-buffered. When an update with `set_barrier` applies, the
 surface's barrier goes up; it is cleared right after the next frame of the surface's own display has been latched
@@ -1623,7 +1623,7 @@ past 999 999 999), `timestamp_exists` (twice before a commit), `surface_destroye
 `commit_timer_exists`.
 
 **tearing-control-v1.** The hint (vsync or async) is double-buffered; destroying the object is vsync from the next
-commit. LordOS tears only in one case: the window is fullscreen and its own dmabuf goes straight to the screen (direct
+commit. MurrayOS tears only in one case: the window is fullscreen and its own dmabuf goes straight to the screen (direct
 scanout: one display, no menus, no subsurfaces, the cursor on its plane, `wl_try_scanout`), its current hint is
 async, and the card's driver says it can flip asynchronously (`DRM_CAP_ASYNC_PAGE_FLIP`, read at `kms_setup`). That
 buffer is flipped with `DRM_MODE_PAGE_FLIP_ASYNC` (`kms_flip_fb`); a driver that refuses that flip (amdgpu does when
@@ -1634,7 +1634,7 @@ whose flips don't wait for vblank ignores it. Errors: a second object for a surf
 
 **content-type-v1.** The type (none, photo, video, game) is double-buffered and kept per surface (`WlTiming.ctype`);
 destroying the object is none from the next commit. Nothing uses it yet: it does not turn on tearing (only the tearing
-hint does), and LordOS doesn't set the connector's HDMI content type. Errors: a second object is
+hint does), and MurrayOS doesn't set the connector's HDMI content type. Errors: a second object is
 `already_constructed`.
 
 **How it was checked (2026-11-22, headless lord-server on the CPU path, 1280 × 800, 60 Hz).**
@@ -1677,9 +1677,9 @@ asynchronous flips); mpv (not installed here); several displays at different rat
 ## Idle notifications (`ext_idle_notifier_v1`, 0.8.9.5, approved by the maintainer 2026-11-22)
 
 Chat apps show a person as away, and some apps pause work, with `ext-idle-notify-v1`: they ask to be told after N ms
-without input and again when the person is back. That says when someone is at the computer, so LordOS asks first.
+without input and again when the person is back. That says when someone is at the computer, so MurrayOS asks first.
 
-- **Whose decision.** An isolated LordOS app by its id; any other client by the identity lord-server checked when it
+- **Whose decision.** An isolated MurrayOS app by its id; any other client by the identity lord-server checked when it
   connected (`program:<path>` or `flatpak:<id>`, the same as the keyboard shortcuts permission, `kbinhibit.h`), never
   by an app_id it set. Xwayland (it speaks for every X11 app), the login screen and a client with no identity are
   never told. The answer is the `idle` permission in `permisos.json` (`PERM_IDLE`, `sec/perms.c`): not declarable in a
@@ -1702,20 +1702,20 @@ without input and again when the person is back. That says when someone is at th
 
 A VR runtime (Monado, and anything built on it) drives the headset's display itself: it asks the compositor for a DRM
 lease of the headset's connector and gets a file descriptor that may modeset and page-flip only that connector, a CRTC
-and a plane. That hands an app direct control of a display, so LordOS gates it twice: only headsets, and only with the
+and a plane. That hands an app direct control of a display, so MurrayOS gates it twice: only headsets, and only with the
 person's yes. Approved by the maintainer as a security exception (recorded in `AGENTS.md`).
 
 - **Only non-desktop connectors.** The kernel sets a connector's `non-desktop` property from the EDID (or a quirk) for
   head-mounted displays. `kms.c` reads it (`drm_conn_non_desktop`, `drmcard.h`) and counts such a connector as not
   connected (`KmsOutput.non_desktop`): no head, no Settings → Displays choice, no mirror and no hotplug plan ever lights
-  it, and `drm_card_score` doesn't take a card with only a headset for the display card. A connector LordOS drives as a
-  desktop display is never offered. The leased CRTCs are kept from LordOS's own heads (`kms_set_leased_crtcs`) while a
+  it, and `drm_card_score` doesn't take a card with only a headset for the display card. A connector MurrayOS drives as a
+  desktop display is never offered. The leased CRTCs are kept from MurrayOS's own heads (`kms_set_leased_crtcs`) while a
   lease lasts.
 - **The global.** One `wp_drm_lease_device_v1` (version 1), for the card lord-server is DRM master of, and only while a
   headset is plugged into it (`drmlease_card`, called after the card is attached and at every hotplug from
   `outputs_apply`); with none it is removed (`wl_global_remove`, destroyed 5 s later). It is hidden by the display's
   global filter (`secctx_set_gate`) from every client that may never lease: a sandboxed one (Flatpak, a security
-  context), an isolated LordOS app, Xwayland (it speaks for every X11 app, so an X11 VR runtime such as SteamVR's RandR
+  context), an isolated MurrayOS app, Xwayland (it speaks for every X11 app, so an X11 VR runtime such as SteamVR's RandR
   lease path can't be told apart; not supported), lord-server itself, and every client on the login screen. A client
   that binds it anyway gets nothing and its leases end at once.
 - **`drm_fd`.** A fresh `open()` of the same `/dev/dri/cardN` (the session user is in `video`), done only while
@@ -1768,8 +1768,8 @@ person's yes. Approved by the maintainer as a security exception (recorded in `A
 
 ## Window icons (`xdg_toplevel_icon_manager_v1`, 0.8.9.5, approved by the maintainer 2026-11-22)
 
-An app may hand its window an icon. LordOS's rule: **the official icon wins.** A window whose app has an installed icon
-(its `.desktop` entry, a Flatpak's exported one, an isolated or packaged LordOS app, a web app) always shows that one in
+An app may hand its window an icon. MurrayOS's rule: **the official icon wins.** A window whose app has an installed icon
+(its `.desktop` entry, a Flatpak's exported one, an isolated or packaged MurrayOS app, a web app) always shows that one in
 the Dock, the switcher and the Overview (`windowIcon`, `sdk/apps.js`); the app's own icon is used only for a window with
 none of those (an AppImage, a Wine program, a game), instead of a letter. A window never changes another app's icon:
 the icon belongs to that window, and the Dock entry of an app id nobody installed shows its first window's.
@@ -1791,16 +1791,16 @@ the icon belongs to that window, and the Dock entry of an app id nobody installe
 
 <!-- BEGIN wayland-protocols table: generated by tools/gen-wayland-table.mjs from docs/wayland-protocols.json; edit the JSON, not this -->
 
-Compared on 2026-11-22: LordOS's own globals (`server/src/wl/*.c`) against KDE Plasma's KWin 6.7 and GNOME's Mutter 51 as [wayland.app](https://wayland.app/protocols/) lists them
+Compared on 2026-11-22: MurrayOS's own globals (`server/src/wl/*.c`) against KDE Plasma's KWin 6.7 and GNOME's Mutter 51 as [wayland.app](https://wayland.app/protocols/) lists them
 (its data from 2026-09-04 and 2026-09-06: the globals each advertised to an ordinary client, so protocols a compositor keeps for its own
 trusted programs show as not offered). The number is the version of the protocol's first global; "—" is not advertised. Published as
 [lordos.org/wayland-protocols-table](https://lordos.org/wayland-protocols-table/). To change a row, edit `docs/wayland-protocols.json` and run
 `node tools/gen-wayland-table.mjs`; `server/tests/wayland_table_test.mjs` fails when the JSON and `server/src/wl` disagree.
 
-108 protocols. LordOS offers 47; KWin 6.7 63; Mutter 51 40. Of the 37 that both KWin and Mutter offer, LordOS offers 37;
+108 protocols. MurrayOS offers 47; KWin 6.7 63; Mutter 51 40. Of the 37 that both KWin and Mutter offer, MurrayOS offers 37;
 30 are left out on purpose and 31 are not offered (yet).
 
-| Protocol | Category | LordOS | KWin 6.7 | Mutter 51 | Note |
+| Protocol | Category | MurrayOS | KWin 6.7 | Mutter 51 | Note |
 |---|---|---|---|---|---|
 | [wayland-wl_compositor](https://wayland.app/protocols/wayland#wl_compositor) | core | 6 | 6 | 6 |  |
 | [wayland-wl_shm](https://wayland.app/protocols/wayland#wl_shm) | core | 2 | 2 | 2 | Created by libwayland's wl_display_init_shm (version 2 since libwayland 1.22; Debian 13 has 1.23). |
@@ -1814,21 +1814,21 @@ trusted programs show as not offered). The number is the version of the protocol
 | [viewporter](https://wayland.app/protocols/viewporter) | stable | 1 | 1 | 1 |  |
 | [xdg-shell](https://wayland.app/protocols/xdg-shell) | stable | 7 (6 before 0.8.9.5) | 6 | 7 | Version 7 (constrained_* states) since 0.8.9.5. |
 | [linux-dmabuf-v1](https://wayland.app/protocols/linux-dmabuf-v1) | stable | 5 (4 before 0.8.9.5) | 5 | 5 | Version 5 (one modifier for every plane) since 0.8.9.5. |
-| [tablet-v2](https://wayland.app/protocols/tablet-v2) | stable | 2 (since 0.8.9.5) | 2 | 2 | Pens (pressure, tilt, distance, rotation, slider, buttons, a mouse or lens tool's wheel) and pads (buttons, rings, strips, dials; set_feedback kept) read from evdev by LordOS's own tablet.c, without libinput or libwacom. One mode per pad group (no libwacom data to know the mode-switch button). Not yet checked with a real tablet. |
+| [tablet-v2](https://wayland.app/protocols/tablet-v2) | stable | 2 (since 0.8.9.5) | 2 | 2 | Pens (pressure, tilt, distance, rotation, slider, buttons, a mouse or lens tool's wheel) and pads (buttons, rings, strips, dials; set_feedback kept) read from evdev by MurrayOS's own tablet.c, without libinput or libwacom. One mode per pad group (no libwacom data to know the mode-switch button). Not yet checked with a real tablet. |
 | [xdg-activation-v1](https://wayland.app/protocols/xdg-activation-v1) | staging | 1 | 1 | 1 |  |
 | [drm-lease-v1](https://wayland.app/protocols/drm-lease-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 | Only a connector the kernel marks non-desktop (a VR headset), only to an app the person allowed (the vr permission: Allow once, Always allow, Don't allow), never to a sandboxed or isolated app or Xwayland; revoked on unplug, permission taken back, lock, user switch or text console. Approved by the maintainer 2026-11-22. Not yet checked with a real headset. |
-| [linux-drm-syncobj-v1](https://wayland.app/protocols/linux-drm-syncobj-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 | A dmabuf frame is applied once its acquire point is signalled, without blocking, and its release point is signalled when LordOS is done with it. Offered when a render node has timeline syncobjs and SYNCOBJ_EVENTFD (Linux 6.6), on the GPU and the CPU path (docs/WAYLAND.md, "Explicit sync"). |
-| [ext-session-lock-v1](https://wayland.app/protocols/ext-session-lock-v1) | staging | no, on purpose | — | — | LordOS locks the screen itself; an outside locker would draw over the session (docs/DESKTOP-PARITY.md). |
+| [linux-drm-syncobj-v1](https://wayland.app/protocols/linux-drm-syncobj-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 | A dmabuf frame is applied once its acquire point is signalled, without blocking, and its release point is signalled when MurrayOS is done with it. Offered when a render node has timeline syncobjs and SYNCOBJ_EVENTFD (Linux 6.6), on the GPU and the CPU path (docs/WAYLAND.md, "Explicit sync"). |
+| [ext-session-lock-v1](https://wayland.app/protocols/ext-session-lock-v1) | staging | no, on purpose | — | — | MurrayOS locks the screen itself; an outside locker would draw over the session (docs/DESKTOP-PARITY.md). |
 | [single-pixel-buffer-v1](https://wayland.app/protocols/single-pixel-buffer-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 |  |
 | [content-type-v1](https://wayland.app/protocols/content-type-v1) | staging | 1 | 1 | — | Kept per surface and applied on commit; nothing uses it yet (docs/WAYLAND.md "Frame timing"). |
 | [ext-idle-notify-v1](https://wayland.app/protocols/ext-idle-notify-v1) | staging | 1 (since 0.8.9.5) | 2 | — | Only once the person allowed the app (the idle permission). |
-| [ext-image-capture-source-v1](https://wayland.app/protocols/ext-image-capture-source-v1) | staging | no, on purpose | — | — | No app copies the screen on its own. It asks through LordOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md "Sharing a screen or a window"). |
-| [ext-image-copy-capture-v1](https://wayland.app/protocols/ext-image-copy-capture-v1) | staging | no, on purpose | — | — | No app copies the screen on its own. It asks through LordOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md "Sharing a screen or a window"). |
+| [ext-image-capture-source-v1](https://wayland.app/protocols/ext-image-capture-source-v1) | staging | no, on purpose | — | — | No app copies the screen on its own. It asks through MurrayOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md "Sharing a screen or a window"). |
+| [ext-image-copy-capture-v1](https://wayland.app/protocols/ext-image-copy-capture-v1) | staging | no, on purpose | — | — | No app copies the screen on its own. It asks through MurrayOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md "Sharing a screen or a window"). |
 | [tearing-control-v1](https://wayland.app/protocols/tearing-control-v1) | staging | 1 | 1 | — | The hint is kept; "async" tears only a fullscreen app's own buffer scanned out alone, when the driver reports DRM_CAP_ASYNC_PAGE_FLIP; composed frames wait for vblank. The torn flip is not yet checked on hardware (docs/WAYLAND.md "Frame timing"). |
 | [xwayland-shell-v1](https://wayland.app/protocols/xwayland-shell-v1) | staging | 1 (since 0.8.9.5) | — | — | Offered to Xwayland only (hidden from every other client; a bind by anyone else is an error). X windows are matched to their surfaces by serial (WL_SURFACE_SERIAL), so a recycled surface id can't show another window; WL_SURFACE_ID still works for older Xwayland (server/src/wl/xwshell.c, xwm.c). |
 | [fractional-scale-v1](https://wayland.app/protocols/fractional-scale-v1) | staging | 1 | 1 | 1 |  |
 | [cursor-shape-v1](https://wayland.app/protocols/cursor-shape-v1) | staging | 2 (1 before 0.8.9.5) | 2 | 2 | Version 2 (dnd_ask, all_resize) since 0.8.9.5. |
-| [ext-foreign-toplevel-list-v1](https://wayland.app/protocols/ext-foreign-toplevel-list-v1) | staging | no, on purpose | — | — | A program could list and control other apps' windows (third-party docks and taskbars). LordOS's Dock, switcher and window list are part of the desktop (docs/DESKTOP-PARITY.md). |
+| [ext-foreign-toplevel-list-v1](https://wayland.app/protocols/ext-foreign-toplevel-list-v1) | staging | no, on purpose | — | — | A program could list and control other apps' windows (third-party docks and taskbars). MurrayOS's Dock, switcher and window list are part of the desktop (docs/DESKTOP-PARITY.md). |
 | [security-context-v1](https://wayland.app/protocols/security-context-v1) | staging | 1 (since 0.8.8.8) | 1 | — | Built; not yet checked on the VM with a real Flatpak. |
 | [ext-transient-seat-v1](https://wayland.app/protocols/ext-transient-seat-v1) | staging | — | — | — | Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). |
 | [xdg-toplevel-drag-v1](https://wayland.app/protocols/xdg-toplevel-drag-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 | Tab tear-off: the window follows the pointer at the app's offset, is never the drag's target and stays where it is let go. |
@@ -1836,17 +1836,17 @@ trusted programs show as not offered). The number is the version of the protocol
 | [xdg-dialog-v1](https://wayland.app/protocols/xdg-dialog-v1) | staging | 1 (since 0.8.8.8) | 1 | 1 |  |
 | [alpha-modifier-v1](https://wayland.app/protocols/alpha-modifier-v1) | staging | 1 (since 0.8.9.5) | 1 | — |  |
 | [commit-timing-v1](https://wayland.app/protocols/commit-timing-v1) | staging | 1 | — | 1 | An update is not shown before its target on wp_presentation's clock: it applies at the latch of the first frame predicted at or after it (docs/WAYLAND.md "Frame timing"). |
-| [ext-data-control-v1](https://wayland.app/protocols/ext-data-control-v1) | staging | no, on purpose | 1 | — | A program could read every copy, or replace the clipboard, without having the focus. LordOS gives the clipboard only to the focused app; GNOME doesn't offer it either (docs/DESKTOP-PARITY.md). |
+| [ext-data-control-v1](https://wayland.app/protocols/ext-data-control-v1) | staging | no, on purpose | 1 | — | A program could read every copy, or replace the clipboard, without having the focus. MurrayOS gives the clipboard only to the focused app; GNOME doesn't offer it either (docs/DESKTOP-PARITY.md). |
 | [fifo-v1](https://wayland.app/protocols/fifo-v1) | staging | 1 | 1 | 1 | An update waits until the surface's display has latched a frame since the one that set the barrier: Mesa's Vulkan FIFO mode runs at the display's rate. Held in explicit sync's queue; hidden windows and a screen that is off clear it once a second (docs/WAYLAND.md "Frame timing"). |
-| [xdg-system-bell-v1](https://wayland.app/protocols/xdg-system-bell-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 | LordOS's alert sound (not in Do Not Disturb) and a window not in front marked as wanting attention; at most one ring every 250 ms per app. |
+| [xdg-system-bell-v1](https://wayland.app/protocols/xdg-system-bell-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 | MurrayOS's alert sound (not in Do Not Disturb) and a window not in front marked as wanting attention; at most one ring every 250 ms per app. |
 | [ext-workspace-v1](https://wayland.app/protocols/ext-workspace-v1) | staging | — | — | — | Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). |
 | [color-management-v1](https://wayland.app/protocols/color-management-v1) | staging | partly, 1 (since 0.8.9.5) | 2 | 2 | Parametric descriptions only (no ICC, no luminances or mastering metadata, no scRGB); pixels are converted to the SDR sRGB / gamma 2.2 every display is driven with. No HDR (docs/WAYLAND.md, "Colour management"). |
 | [color-representation-v1](https://wayland.app/protocols/color-representation-v1) | staging | partly, 1 (since 0.8.9.5) | 1 | 1 | Alpha modes premultiplied electrical, premultiplied optical and straight; coefficients and range identity / full only, since lord-server imports no YUV buffer. |
 | [xdg-toplevel-tag-v1](https://wayland.app/protocols/xdg-toplevel-tag-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 | A window's tag keys its own remembered place; its description names the window while it has no title. |
 | [pointer-warp-v1](https://wayland.app/protocols/pointer-warp-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 | Only within the app's own surface, with the pointer over it, the serial of its enter and the keyboard; never while the pointer is locked or in a drag. Not yet checked with an app on the VM. |
 | [ext-background-effect-v1](https://wayland.app/protocols/ext-background-effect-v1) | staging | partly, 1 (since 0.8.9.5) | 1 | 1 | Blur behind a region of a window, drawn with the UI's own backdrop blur: offered only on the CPU path with transparency and blur on, not on the GPU path. |
-| [xdg-session-management-v1](https://wayland.app/protocols/xdg-session-management-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 | An app's windows come back where they were: random session ids, scoped to the program lord-server checked, kept in ~/.config/lordos/wl-sessions (mode 0600). |
-| [xx-input-method-v2](https://wayland.app/protocols/xx-input-method-v2) | experimental | no, on purpose | — | — | An outside input method would read every key. LordOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, "Input methods"). |
+| [xdg-session-management-v1](https://wayland.app/protocols/xdg-session-management-v1) | staging | 1 (since 0.8.9.5) | 1 | 1 | An app's windows come back where they were: random session ids, scoped to the program lord-server checked, kept in ~/.config/murrayos/wl-sessions (mode 0600). |
+| [xx-input-method-v2](https://wayland.app/protocols/xx-input-method-v2) | experimental | no, on purpose | — | — | An outside input method would read every key. MurrayOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, "Input methods"). |
 | [xx-session-management-v1](https://wayland.app/protocols/xx-session-management-v1) | experimental | — | — | — |  |
 | [xx-cutouts-v1](https://wayland.app/protocols/xx-cutouts-v1) | experimental | — | — | — |  |
 | [xx-keyboard-filter-v1](https://wayland.app/protocols/xx-keyboard-filter-v1) | experimental | — | — | — |  |
@@ -1857,7 +1857,7 @@ trusted programs show as not offered). The number is the version of the protocol
 | [xx-fractional-scale-v2](https://wayland.app/protocols/xx-fractional-scale-v2) | experimental | — | — | — |  |
 | [fullscreen-shell-unstable-v1](https://wayland.app/protocols/fullscreen-shell-unstable-v1) | unstable | — | — | — |  |
 | [idle-inhibit-unstable-v1](https://wayland.app/protocols/idle-inhibit-unstable-v1) | unstable | 1 (since 0.8.5) | 1 | 1 |  |
-| [input-method-unstable-v1](https://wayland.app/protocols/input-method-unstable-v1) | unstable | no, on purpose | 1 | — | An outside input method would read every key. LordOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, "Input methods"). |
+| [input-method-unstable-v1](https://wayland.app/protocols/input-method-unstable-v1) | unstable | no, on purpose | 1 | — | An outside input method would read every key. MurrayOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, "Input methods"). |
 | [input-timestamps-unstable-v1](https://wayland.app/protocols/input-timestamps-unstable-v1) | unstable | — | — | — |  |
 | [keyboard-shortcuts-inhibit-unstable-v1](https://wayland.app/protocols/keyboard-shortcuts-inhibit-unstable-v1) | unstable | 1 (since 0.8.8.8) | 1 | 1 | Once the person allowed the app; ❖Esc gives the shortcuts back. |
 | [linux-explicit-synchronization-unstable-v1](https://wayland.app/protocols/linux-explicit-synchronization-unstable-v1) (deprecated) | unstable | — | — | — |  |
@@ -1870,43 +1870,43 @@ trusted programs show as not offered). The number is the version of the protocol
 | [xdg-foreign-unstable-v2](https://wayland.app/protocols/xdg-foreign-unstable-v2) | unstable | 1 (since 0.8.8.8) | 1 | 1 |  |
 | [xdg-output-unstable-v1](https://wayland.app/protocols/xdg-output-unstable-v1) | unstable | 3 | 3 | 3 |  |
 | [xwayland-keyboard-grab-unstable-v1](https://wayland.app/protocols/xwayland-keyboard-grab-unstable-v1) | unstable | — | — | — |  |
-| [wlr-data-control-unstable-v1](https://wayland.app/protocols/wlr-data-control-unstable-v1) | wlr | no, on purpose | — | — | A program could read every copy, or replace the clipboard, without having the focus. LordOS gives the clipboard only to the focused app; GNOME doesn't offer it either (docs/DESKTOP-PARITY.md). |
-| [wlr-export-dmabuf-unstable-v1](https://wayland.app/protocols/wlr-export-dmabuf-unstable-v1) | wlr | no, on purpose | — | — | No app copies the screen on its own. It asks through LordOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md "Sharing a screen or a window"). |
-| [wlr-foreign-toplevel-management-unstable-v1](https://wayland.app/protocols/wlr-foreign-toplevel-management-unstable-v1) | wlr | no, on purpose | — | — | A program could list and control other apps' windows (third-party docks and taskbars). LordOS's Dock, switcher and window list are part of the desktop (docs/DESKTOP-PARITY.md). |
-| [wlr-gamma-control-unstable-v1](https://wayland.app/protocols/wlr-gamma-control-unstable-v1) | wlr | — | — | — | Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). Night Light is LordOS's own (Settings → Displays). |
+| [wlr-data-control-unstable-v1](https://wayland.app/protocols/wlr-data-control-unstable-v1) | wlr | no, on purpose | — | — | A program could read every copy, or replace the clipboard, without having the focus. MurrayOS gives the clipboard only to the focused app; GNOME doesn't offer it either (docs/DESKTOP-PARITY.md). |
+| [wlr-export-dmabuf-unstable-v1](https://wayland.app/protocols/wlr-export-dmabuf-unstable-v1) | wlr | no, on purpose | — | — | No app copies the screen on its own. It asks through MurrayOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md "Sharing a screen or a window"). |
+| [wlr-foreign-toplevel-management-unstable-v1](https://wayland.app/protocols/wlr-foreign-toplevel-management-unstable-v1) | wlr | no, on purpose | — | — | A program could list and control other apps' windows (third-party docks and taskbars). MurrayOS's Dock, switcher and window list are part of the desktop (docs/DESKTOP-PARITY.md). |
+| [wlr-gamma-control-unstable-v1](https://wayland.app/protocols/wlr-gamma-control-unstable-v1) | wlr | — | — | — | Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). Night Light is MurrayOS's own (Settings → Displays). |
 | [wlr-input-inhibitor-unstable-v1](https://wayland.app/protocols/wlr-input-inhibitor-unstable-v1) | wlr | — | — | — | Deprecated in favour of ext-session-lock-v1. |
-| [wlr-layer-shell-unstable-v1](https://wayland.app/protocols/wlr-layer-shell-unstable-v1) | wlr | no, on purpose | 5 | — | Panels, docks and overlays from other programs would draw above every window. LordOS draws its own Dock, menu bar and notifications (docs/DESKTOP-PARITY.md, "Left out on purpose"). |
-| [wlr-output-management-unstable-v1](https://wayland.app/protocols/wlr-output-management-unstable-v1) | wlr | — | — | — | Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). Displays are set in LordOS's Settings. |
+| [wlr-layer-shell-unstable-v1](https://wayland.app/protocols/wlr-layer-shell-unstable-v1) | wlr | no, on purpose | 5 | — | Panels, docks and overlays from other programs would draw above every window. MurrayOS draws its own Dock, menu bar and notifications (docs/DESKTOP-PARITY.md, "Left out on purpose"). |
+| [wlr-output-management-unstable-v1](https://wayland.app/protocols/wlr-output-management-unstable-v1) | wlr | — | — | — | Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). Displays are set in MurrayOS's Settings. |
 | [wlr-output-power-management-unstable-v1](https://wayland.app/protocols/wlr-output-power-management-unstable-v1) | wlr | — | — | — | Only for a trusted desktop tool; if it is ever added, sandboxed clients won't see it (secctx.c's hidden list). |
-| [wlr-screencopy-unstable-v1](https://wayland.app/protocols/wlr-screencopy-unstable-v1) | wlr | no, on purpose | — | — | No app copies the screen on its own. It asks through LordOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md "Sharing a screen or a window"). |
-| [wlr-virtual-pointer-unstable-v1](https://wayland.app/protocols/wlr-virtual-pointer-unstable-v1) | wlr | no, on purpose | — | — | Made-up keys and pointer motion from other programs. LordOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, "Sharing a screen or a window"). |
-| [input-method-unstable-v2](https://wayland.app/protocols/input-method-unstable-v2) | other | no, on purpose | — | — | An outside input method would read every key. LordOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, "Input methods"). |
+| [wlr-screencopy-unstable-v1](https://wayland.app/protocols/wlr-screencopy-unstable-v1) | wlr | no, on purpose | — | — | No app copies the screen on its own. It asks through MurrayOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md "Sharing a screen or a window"). |
+| [wlr-virtual-pointer-unstable-v1](https://wayland.app/protocols/wlr-virtual-pointer-unstable-v1) | wlr | no, on purpose | — | — | Made-up keys and pointer motion from other programs. MurrayOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, "Sharing a screen or a window"). |
+| [input-method-unstable-v2](https://wayland.app/protocols/input-method-unstable-v2) | other | no, on purpose | — | — | An outside input method would read every key. MurrayOS's own input methods (server/src/ime.c) compose into apps through text-input-v3 (docs/WAYLAND.md, "Input methods"). |
 | [kde-appmenu](https://wayland.app/protocols/kde-appmenu) | kde | — | 2 | — |  |
 | [kde-blur](https://wayland.app/protocols/kde-blur) | kde | — | — | — |  |
 | [kde-contrast](https://wayland.app/protocols/kde-contrast) | kde | — | — | — |  |
-| [kde-dpms](https://wayland.app/protocols/kde-dpms) | kde | no, on purpose | 1 | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-external-brightness-v1](https://wayland.app/protocols/kde-external-brightness-v1) | kde | no, on purpose | 3 | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-fake-input](https://wayland.app/protocols/kde-fake-input) | kde | no, on purpose | — | — | Made-up keys and pointer motion from other programs. LordOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, "Sharing a screen or a window"). |
+| [kde-dpms](https://wayland.app/protocols/kde-dpms) | kde | no, on purpose | 1 | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-external-brightness-v1](https://wayland.app/protocols/kde-external-brightness-v1) | kde | no, on purpose | 3 | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-fake-input](https://wayland.app/protocols/kde-fake-input) | kde | no, on purpose | — | — | Made-up keys and pointer motion from other programs. MurrayOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, "Sharing a screen or a window"). |
 | [kde-idle](https://wayland.app/protocols/kde-idle) (deprecated) | kde | — | 1 | — | Deprecated; ext-idle-notify-v1 is offered instead. |
 | [kde-keystate](https://wayland.app/protocols/kde-keystate) | kde | — | 5 | — |  |
-| [kde-lockscreen-overlay-v1](https://wayland.app/protocols/kde-lockscreen-overlay-v1) | kde | no, on purpose | — | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-output-management](https://wayland.app/protocols/kde-output-management) | kde | no, on purpose | — | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-output-management-v2](https://wayland.app/protocols/kde-output-management-v2) | kde | no, on purpose | 21 | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-outputdevice](https://wayland.app/protocols/kde-outputdevice) | kde | no, on purpose | — | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-output-device-v2](https://wayland.app/protocols/kde-output-device-v2) | kde | no, on purpose | 23 | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-output-order-v1](https://wayland.app/protocols/kde-output-order-v1) | kde | no, on purpose | 1 | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-plasma-shell](https://wayland.app/protocols/kde-plasma-shell) | kde | no, on purpose | 8 | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-plasma-virtual-desktop](https://wayland.app/protocols/kde-plasma-virtual-desktop) | kde | no, on purpose | 4 | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-plasma-window-management](https://wayland.app/protocols/kde-plasma-window-management) | kde | no, on purpose | — | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-primary-output-v1](https://wayland.app/protocols/kde-primary-output-v1) | kde | no, on purpose | — | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-screen-edge-v1](https://wayland.app/protocols/kde-screen-edge-v1) | kde | no, on purpose | 1 | — | Plasma's private link between KWin and its own shell or System Settings. LordOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
-| [kde-zkde-screencast-unstable-v1](https://wayland.app/protocols/kde-zkde-screencast-unstable-v1) | kde | no, on purpose | — | — | No app copies the screen on its own. It asks through LordOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md "Sharing a screen or a window"). |
+| [kde-lockscreen-overlay-v1](https://wayland.app/protocols/kde-lockscreen-overlay-v1) | kde | no, on purpose | — | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-output-management](https://wayland.app/protocols/kde-output-management) | kde | no, on purpose | — | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-output-management-v2](https://wayland.app/protocols/kde-output-management-v2) | kde | no, on purpose | 21 | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-outputdevice](https://wayland.app/protocols/kde-outputdevice) | kde | no, on purpose | — | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-output-device-v2](https://wayland.app/protocols/kde-output-device-v2) | kde | no, on purpose | 23 | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-output-order-v1](https://wayland.app/protocols/kde-output-order-v1) | kde | no, on purpose | 1 | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-plasma-shell](https://wayland.app/protocols/kde-plasma-shell) | kde | no, on purpose | 8 | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-plasma-virtual-desktop](https://wayland.app/protocols/kde-plasma-virtual-desktop) | kde | no, on purpose | 4 | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-plasma-window-management](https://wayland.app/protocols/kde-plasma-window-management) | kde | no, on purpose | — | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-primary-output-v1](https://wayland.app/protocols/kde-primary-output-v1) | kde | no, on purpose | — | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-screen-edge-v1](https://wayland.app/protocols/kde-screen-edge-v1) | kde | no, on purpose | 1 | — | Plasma's private link between KWin and its own shell or System Settings. MurrayOS's desktop and Settings run inside lord-server, so no outside program needs it, and it would let one control the desktop. Confirmed by the maintainer 2026-11-22. |
+| [kde-zkde-screencast-unstable-v1](https://wayland.app/protocols/kde-zkde-screencast-unstable-v1) | kde | no, on purpose | — | — | No app copies the screen on its own. It asks through MurrayOS's ScreenCast portal and gets only what the person picks, while the indicator shows it (docs/FIREWALL.md, docs/WAYLAND.md "Sharing a screen or a window"). |
 | [kde-server-decoration](https://wayland.app/protocols/kde-server-decoration) (deprecated) | kde | 1 (since 0.8.4) | 1 | — | GTK 3's way to ask for the theme's frame (Firefox, Mousepad). |
 | [kde-server-decoration-palette](https://wayland.app/protocols/kde-server-decoration-palette) | kde | — | 1 | — |  |
 | [kde-shadow](https://wayland.app/protocols/kde-shadow) | kde | — | 2 | — |  |
 | [kde-slide](https://wayland.app/protocols/kde-slide) | kde | — | — | — |  |
 | [frog-color-management-v1](https://wayland.app/protocols/frog-color-management-v1) | other | — | 1 | — |  |
-| [virtual-keyboard-unstable-v1](https://wayland.app/protocols/virtual-keyboard-unstable-v1) | other | no, on purpose | — | — | Made-up keys and pointer motion from other programs. LordOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, "Sharing a screen or a window"). |
+| [virtual-keyboard-unstable-v1](https://wayland.app/protocols/virtual-keyboard-unstable-v1) | other | no, on purpose | — | — | Made-up keys and pointer motion from other programs. MurrayOS has its own on-screen keyboard, and RemoteDesktop input is not offered: it would be a new security exception (docs/WAYLAND.md, "Sharing a screen or a window"). |
 | [gtk-shell](https://wayland.app/protocols/gtk-shell) | other | — | — | 7 | GNOME's own extensions to GTK windows. |
 | [xdg-foreign-unstable-v1](https://wayland.app/protocols/) (deprecated) | unstable | — | — | 1 | Superseded; xdg-foreign-unstable-v2 is offered. |
 | [text-input-unstable-v2](https://wayland.app/protocols/) (deprecated) | kde | — | 1 | — | KDE's older text input; text-input-unstable-v3 is offered. |
@@ -1914,7 +1914,7 @@ trusted programs show as not offered). The number is the version of the protocol
 <!-- END wayland-protocols table -->
 ## Conformance (`tools/wl-conformance.mjs`, 0.8.9.5)
 
-On an installed system, without the repository, `lordos-testbench --toolkits` scores what real toolkits see instead
+On an installed system, without the repository, `murrayos-testbench --toolkits` scores what real toolkits see instead
 (GTK 3 and 4, Qt 5 and 6 on both backends, and a plain X11 client under Xwayland): see
 [TOOLKIT-AUDIT.md](TOOLKIT-AUDIT.md). This script runs the same audit (the same harnesses and scoring, from this
 tree) against its headless server and reports it as a separate `toolkits` section when the bindings are installed;
@@ -1943,15 +1943,15 @@ a dragged tab), closes the one titled `wlconf-close` and answers the idle, short
 `-DLORD_TEST_HOOKS` for `main.c`, `wl/wl.c` and `wl/drmlease.c` (`make -C server build/lord-server-test`; the
 conformance tool and `tools/wl-proof.mjs` run it). The installed `lord-server` has no `--test-hooks` flag, no socket and
 none of this code (`strings`/`nm` find none of it), and `tools/iso/mkdeb.sh` refuses a `lord-server` that holds it.
-Even in the test build, only with `--headless … --test-hooks` (refused on a monitor and on the login screen): a socket, `$XDG_RUNTIME_DIR/lordos-test-hooks.sock` (0600, the same
+Even in the test build, only with `--headless … --test-hooks` (refused on a monitor and on the login screen): a socket, `$XDG_RUNTIME_DIR/murrayos-test-hooks.sock` (0600, the same
 user only), where the test client asks lord-server for what a session without a screen doesn't have, one short command
 at a time. `ptr`, `btn` and `wheel` go through the remote desktop's injection (the same path a viewer's mouse takes),
 so a window really gets `wl_pointer.enter`, motion and button serials; `tablet add|remove`, `pen` and `pad` make a
 graphics tablet's pen and pad with `tablet.c`'s own `tablet_new` and feed them evdev events through `tablet_input`, as
-a real device's (the tablet path is named `/dev/input/lordos-test-pen`, which doesn't exist); `xwl` makes a Wayland
+a real device's (the tablet path is named `/dev/input/murrayos-test-pen`, which doesn't exist); `xwl` makes a Wayland
 connection the way lord-server makes Xwayland's (a socketpair it creates itself) and takes it as Xwayland's while no
 Xwayland runs, so xwayland-shell-v1 is spoken under the very rule that keeps it from everyone else; `lease
-plug|unplug` gives `drmlease.c` a fake card (a desktop display and a non-desktop "LordOS test headset", memfds for
+plug|unplug` gives `drmlease.c` a fake card (a desktop display and a non-desktop "MurrayOS test headset", memfds for
 `drm_fd` and every `lease_fd`, no ioctl) while the rest is real: `drmlcore.c`'s rules, the `vr` permission, the
 theme's prompt; `painted` answers how many pixels of the UI were repainted since it was last asked (a fullscreen window's
 subsurface repaints its own box, `tests/fsub_headless.sh`, GitHub #232). None of it reaches a device, a card or another session.
@@ -2025,7 +2025,7 @@ same mode"); and the tool's own XML reader dropped everything between a self-clo
 `</description>`, so color-management-v1's error enums (and `wl_touch.shape`) were never scored. Once read: the ICC
 creator's five errors and `get_preferred_parametric`'s `unsupported_feature` are allowed (ICC is an optional feature
 lord-server doesn't advertise, and every description it makes is parametric), and so is `wl_touch.shape` ("only sent
-by the compositor if the touch device supports shape reports": LordOS doesn't read the touch shape yet).
+by the compositor if the touch device supports shape reports": MurrayOS doesn't read the touch shape yet).
 
 What a flow can't make happen headless is left to the static checks and said here: `image_description_changed` and
 `preferred_changed` need a display whose colour description changes (one fixed headless display), and the information
@@ -2056,7 +2056,7 @@ never stricter where they are lenient; where the specification and the big compo
 choice was kept: a wl_surface destroyed before its role object is an error only from version 6 and only for an
 `xdg_toplevel`/`xdg_popup` (a wl_subsurface becomes inert, as wayland.xml says); a positioner's unknown adjustment bits
 are ignored; a popup's grab is refused only once it is mapped. Four exceptions are allowed with the protocol's own
-words (`tools/wl-conformance/allow.json`): `xdg_wm_base.error.unresponsive` (LordOS pings and logs an app that
+words (`tools/wl-conformance/allow.json`): `xdg_wm_base.error.unresponsive` (MurrayOS pings and logs an app that
 doesn't answer, but never disconnects it, as Mutter and KWin), `zwp_tablet_pad_group_v2.modes` (only sent with more
 than one mode; a pad group has one), and the ICC parts of color-management-v1 (an optional feature that isn't
 advertised).
@@ -2078,7 +2078,7 @@ seeds × 800 against an AddressSanitizer/UBSan build of lord-server (no report).
 
 **Xwayland / X11 (2026-11-23, Xwayland 24.1.6, run headless): 28 items, mean 100 %** (74 % before the conformance
 work, 99.9 % after it). Every item is at 100 %. The last one was `_NET_WM_STATE` (96.2 %): `_NET_WM_STATE_ABOVE` was
-kept in the property but not offered, because LordOS had no always-on-top layer (the keyboard always went to the window
+kept in the property but not offered, because MurrayOS had no always-on-top layer (the keyboard always went to the window
 in front). Always on top (`docs/WINDOWS.md`, "Always on top") separated stacking from focus in the SDK, for every theme,
 so `_NET_WM_STATE_ABOVE`, `_NET_WM_STATE_BELOW` and `_NET_WM_STATE_SKIP_PAGER` (out of the Overview) are now honoured
 and in `_NET_SUPPORTED`; `x11-conformance-client` checks the property at map, a window staying at the top of
@@ -2199,7 +2199,7 @@ same for the X11 items with xterm, xprop, xwininfo and zenity on X11. Not instal
 GTK demos, xdotool and wmctrl (the `_NET_ACTIVE_WINDOW`, `_NET_CLOSE_WINDOW` and state requests are sent only by
 `x11-conformance-client`, whose `netstate` mode sends the ABOVE request in `x11-always-on-top.png`). Not checked with
 real hardware: a graphics tablet and a VR headset (the conformance run simulates both through the test hooks: the
-protocol and LordOS's handling are real, the device isn't) and a touchscreen (touch orientation and shape).
+protocol and MurrayOS's handling are real, the device isn't) and a touchscreen (touch orientation and shape).
 
 **Adding to it.** A new global is scored as soon as it's advertised: static checks from its XML and the generic bind.
 To call it complete, add its flow to `server/tests/wl_conformance.c` (a function, under `#ifdef CONF_HAVE_<XML FILE
@@ -2240,7 +2240,7 @@ input, so none is hidden from sandboxed clients (`secctx_hidden`).
   it over another window of the browser reattaches the tab there, and the drag's `enter`/`leave` go to that window.
   Let go where nothing takes the drop, it stays there, as after a move: lord-server then ends the drag with
   `dnd_drop_performed` and `dnd_finished` instead of `cancelled` (a browser takes a cancelled tab back), as Mutter and
-  KWin do; such a drag never hands files to LordOS (it is a window, not a file list). Rules: only a window of the client that owns the source
+  KWin do; such a drag never hands files to MurrayOS (it is a window, not a file list). Rules: only a window of the client that owns the source
   follows (no app moves another app's window); a source used as the selection, before or after, is `invalid_source`;
   `attach` while an attached window still has its role is `toplevel_attached`; `destroy` while the drag runs is
   `ongoing_drag`; a window unmapped while attached is detached; a maximized window is restored first; a locked window
@@ -2255,27 +2255,27 @@ input, so none is hidden from sandboxed clients (`secctx_hidden`).
   app's Dock id; the 200-place limit (`placemodel.js`) still applies. The description is the window's name while it
   has no title.
 - **The bell (`xdg-system-bell-v1`, `sysbell.c`).** `ring` becomes a `bell` event on the window the surface belongs to
-  (its toplevel), or on window 0 with no surface. The shell plays LordOS's own alert sound (`lord.sound.play('error')`,
+  (its toplevel), or on window 0 with no surface. The shell plays MurrayOS's own alert sound (`lord.sound.play('error')`,
   synthesized by lord-server and played as a PipeWire event sound, so the system volume and mute apply) unless Do Not
   Disturb is on, and marks a window that isn't in front as wanting attention in the Dock and the taskbar (the visual
-  bell, as `xdg_activation_v1` does). LordOS has no separate "visual bell" setting; this is it. Rate limit
+  bell, as `xdg_activation_v1` does). MurrayOS has no separate "visual bell" setting; this is it. Rate limit
   (`bellgate.h`): per app at most one ring every 250 ms and five in 10 s, at most one every 100 ms from all apps; a ring
   held back is dropped.
 - **Session management (`xdg-session-management-v1`, `xsession.c`, `xsstore.c`).** An app gets a session (new, or by the
   id it was given), adds its windows by name, and when it starts again restores each by name before its first commit.
-  LordOS keeps, per window of a session, its geometry on screen and whether it was maximized (updated every 2 s while
+  MurrayOS keeps, per window of a session, its geometry on screen and whether it was maximized (updated every 2 s while
   it is open and when it closes; a maximized or fullscreen window keeps its last normal geometry, and one that was
   never normal, opened maximized, keeps the geometry it has, so it comes back too: `xs_top_note`), and a restored
   window opens there: the shell asks once (`lord.wayland.sessionFrame`),
   adds the theme's frame (`restoredFrame`) and fits it on today's displays with session restore's own `fitFrame`
-  (`sdk/sessionmodel.js`). With LordOS's session restore: that one relaunches the apps after a login; a window its app
+  (`sdk/sessionmodel.js`). With MurrayOS's session restore: that one relaunches the apps after a login; a window its app
   then restores by name takes its own place first, ahead of session restore's frame and the remembered place.
   - **Security.** Ids are 16 bytes from `getrandom`, as 32 hex characters. A session belongs to who lord-server checked
-    the app is (`program:<exe>`, `flatpak:<id>`, `app:<isolated LordOS app>`, the same identity as the `shortcuts` and
+    the app is (`program:<exe>`, `flatpak:<id>`, `app:<isolated MurrayOS app>`, the same identity as the `shortcuts` and
     `idle` permissions), never to an app_id or id the app sent, and is found only by id **and** that owner: an app
     that learns another app's id gets a new, empty session, and nothing of the other's is told. Xwayland, the login
-    screen and clients LordOS can't identify get sessions that live in memory only. The file
-    (`~/.config/lordos/wl-sessions/sessions`, 0600 in a 0700 folder, replaced whole by write and rename) is written by
+    screen and clients MurrayOS can't identify get sessions that live in memory only. The file
+    (`~/.config/murrayos/wl-sessions/sessions`, 0600 in a 0700 folder, replaced whole by write and rename) is written by
     lord-server only: the folder is on `fsops_protected`'s list, so `lord.fs` can't touch it. It holds window places for
     windows that already exist and can't launch anything; every line is checked again when read (`xs_load`: a bad
     line is skipped, a bad session with its windows). Limits: 128 sessions, 16 per app (the least recently used goes,
@@ -2345,7 +2345,7 @@ client get the events twice") was checked again on VM 127 on 2026-11-22, with Fi
 
 ## Colour management (`wp_color_manager_v1`, `wp_color_representation_manager_v1`, 0.8.9.5, approved by the maintainer 2026-11-22)
 
-LordOS drives every display as an **SDR sRGB display**: sRGB (BT.709) primaries, D65 white, encoded for a gamma 2.2
+MurrayOS drives every display as an **SDR sRGB display**: sRGB (BT.709) primaries, D65 white, encoded for a gamma 2.2
 display, 8 bits a channel. HDR output (PQ, HLG, more than 8 bits, the display's HDR metadata) is **out of scope**: it
 is not built and not advertised. `color-management-v1` and `color-representation-v1` let an app say what its pixels
 are, and lord-server converts what it can into that encoding. Everything advertised is converted; nothing else is
@@ -2364,7 +2364,7 @@ advertised (`server/src/wl/wlcolor.c`, the conversion in `colorconv.c`).
 - **The conversion** (`colorconv.h`), when a surface's buffer is taken, into the surface's own copy of the pixels (only
   where the buffer was damaged): (1) alpha: straight colour as is; premultiplied electrical divided by alpha
   (interpolated between table steps); premultiplied optical decoded first and divided in linear light; (2) decode to
-  linear light: `gamma22` and `srgb` as a 2.2 power (LordOS shows untagged content, which is sRGB, as it is on a gamma
+  linear light: `gamma22` and `srgb` as a 2.2 power (MurrayOS shows untagged content, which is sRGB, as it is on a gamma
   2.2 display, the display the sRGB standard assumes, so `srgb` and `gamma22` decode the same and both are the output's
   own encoding), `bt1886` as a 2.4 power with a zero black level, `gamma28` and power curves as that power, `ext_linear`
   as is, clamped to [0, 1] (8-bit buffers can't hold more); (3) a 3×3 matrix from the content's primaries to sRGB's, the
@@ -2376,11 +2376,11 @@ advertised (`server/src/wl/wlcolor.c`, the conversion in `colorconv.c`).
   surface shows the same on both. Shared memory is converted as it is copied; a linear dmabuf the CPU can map is copied
   and converted; any other dmabuf is imported, read back from its texture (`gpu_tex_read`, the same read the GPU-lost
   path uses) and converted. A converted dmabuf surface therefore loses zero-copy and direct scanout and costs a CPU pass
-  per frame (and a GPU read-back for tiled buffers): that is the price of a description LordOS has to convert. A new
+  per frame (and a GPU read-back for tiled buffers): that is the price of a description MurrayOS has to convert. A new
   description takes effect with the surface's next buffer (the current pixels are not converted again).
 - **Outputs.** Each display's image description: primaries sRGB (named `srgb`), transfer function `gamma22`, luminances
   0.2 / 80 / 80 cd/m² (the protocol's sRGB defaults), target luminance 0.2–80, and **target primaries the display's own
-  from its EDID** (bytes 25–34, `edid.c`) when they make a gamut, else sRGB's. The target is information only: LordOS
+  from its EDID** (bytes 25–34, `edid.c`) when they make a gamut, else sRGB's. The target is information only: MurrayOS
   doesn't characterise the panel or convert to it, and a wide-gamut panel still gets sRGB values. A display whose
   description changes sends `image_description_changed` before the `wl_output.done`; a display that goes away makes its
   objects inert (`failed`, `no_output`). Descriptions are shared records: the same parameters give the same identity.
@@ -2413,7 +2413,7 @@ advertised (`server/src/wl/wlcolor.c`, the conversion in `colorconv.c`).
 
 ## Explicit sync (`linux-drm-syncobj-v1`, 0.8.9.5, approved by the maintainer 2026-11-22)
 
-With implicit sync a GPU buffer's own fences (its dma-resv) make LordOS's reading of it wait for the app's rendering.
+With implicit sync a GPU buffer's own fences (its dma-resv) make MurrayOS's reading of it wait for the app's rendering.
 With explicit sync the app hands over two timeline points with each buffer instead: NVIDIA's driver needs it (it has no
 reliable implicit sync), and Mesa's Vulkan WSI (24.1 and later) and Xwayland 24.1 and later use it whenever the
 compositor offers it. The design and what differs from it: [SYNCOBJ-PLAN.md](SYNCOBJ-PLAN.md).
@@ -2432,10 +2432,10 @@ compositor offers it. The design and what differs from it: [SYNCOBJ-PLAN.md](SYN
   presentation feedback, viewport, scale, transform, input region, icon…) waits in the surface's queue and the Wayland
   event loop polls an eventfd the kernel signals with the point. Later commits of that surface wait behind it, in order,
   with or without points. Nothing ever blocks: other surfaces, other apps, the shell and the cursor go on.
-- **Release:** the release point is signalled when LordOS stops using the buffer: at once after the CPU copy (or for a
+- **Release:** the release point is signalled when MurrayOS stops using the buffer: at once after the CPU copy (or for a
   buffer it refused), on the GPU path after the frame that replaced it is done or its direct scanout ends, carrying
   the buffer's own fences (the GPU's last read is waited for in the kernel). A frame never shown (its surface destroyed
-  while it waited) is released too, so the app never waits on LordOS forever. `wl_buffer.release` is still sent as
+  while it waited) is released too, so the app never waits on MurrayOS forever. `wl_buffer.release` is still sent as
   before.
 - **A point that never signals:** only that surface freezes on its last frame (its frame callbacks wait with it). After 5
   s lord-server logs it once per surface (`wayland: <app>: a frame waits for its acquire point for 5 s`); closing the
@@ -2466,7 +2466,7 @@ compositor offers it. The design and what differs from it: [SYNCOBJ-PLAN.md](SYN
   lord-server ran the suite with no error. On VM 116 the suite passes headless and with GPU composition on the monitor
   (llvmpipe on virtio-gpu, `LORD_GPU=1`); there virtio-gpu refuses udmabufs in EGL, so buffers are copied on that path
   too. Not checked yet: a buffer sampled in place by a real GPU and released after the next frame with its fences,
-  NVIDIA's driver (LordOS doesn't support it), Xwayland 24.1's own use.
+  NVIDIA's driver (MurrayOS doesn't support it), Xwayland 24.1's own use.
 
 ## Pending
 
@@ -2478,7 +2478,7 @@ compositor offers it. The design and what differs from it: [SYNCOBJ-PLAN.md](SYN
   `pointer-constraints`, real fullscreen (❖Esc exits) and app cursors (image or hidden).
 - (XDND with X11 apps: built in 0.8.8.8, checked on VM 127 on 2026-11-22, see "Drag and drop". Firefox and two
   `wl_seat` bindings: resolved on 2026-11-22, see "Two wl_seat bindings (Firefox)". Wayland drag and drop: done in
-  0.8.8.8, see "Drag and drop". `text-input`, LordOS input methods inside Wayland apps: done in 0.8.8.8, see "Input methods". Activation,
+  0.8.8.8, see "Drag and drop". `text-input`, MurrayOS input methods inside Wayland apps: done in 0.8.8.8, see "Input methods". Activation,
   `xdg-activation`: done, see "Activation" above. Fractional scale and several outputs: done, see `DISPLAYS.md`; primary
   selection and Xwayland: done in 0.8.3, above.)
 
@@ -2487,7 +2487,7 @@ compositor offers it. The design and what differs from it: [SYNCOBJ-PLAN.md](SYN
 - **The selection goes to the focused client, its owner included.** `offer_selection` and `prim_offer_to`
   used to skip the client that set the selection; the protocol says the client with the keyboard gets every
   new selection. Now it does, and `dev_set_selection` offers the new selection at once (a receive from the
-  owner is forwarded to its own source). Found by `lordos-testbench` (`docs/PAPER-VALIDATION.md`).
+  owner is forwarded to its own source). Found by `murrayos-testbench` (`docs/PAPER-VALIDATION.md`).
 - **`zwp_idle_inhibit_manager_v1`**: a video player or a presentation creates an inhibitor on its surface;
   while that surface is mapped, `wl_idle_inhibited()` is true and `main.c` resets the idle timers (screen off,
   lock, sleep; Settings → Battery) on every loop.

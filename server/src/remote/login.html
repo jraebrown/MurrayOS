@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LordOS · Remote desktop</title>
+<title>MurrayOS · Remote desktop</title>
 <style>
   /* Same look as the monitor's login screen (themes/greeter). No list of
      users: from the network we don't reveal who has an account on the machine. */
@@ -62,7 +62,7 @@
           e3: 'The session was locked. Sign in again.',
           e4: 'Too many failed attempts from this computer: it is blocked for a while. An administrator can unblock it in Settings → Sharing.',
           e5: 'User names use lowercase letters, digits, - and _ (up to 32).', e6: 'Enter your password.',
-          foot: 'LordOS remote desktop · encrypted connection. If your browser warns about the certificate, compare its fingerprint with Settings → Sharing.',
+          foot: 'MurrayOS remote desktop · encrypted connection. If your browser warns about the certificate, compare its fingerprint with Settings → Sharing.',
           days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
           months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
           date: (w, d, m) => `${w}, ${m} ${d}`, h12: true },
@@ -70,7 +70,7 @@
           e3: 'La sesión se bloqueó. Volvé a ingresar.',
           e4: 'Demasiados intentos fallidos desde esta computadora: quedó bloqueada por un rato. Un administrador puede desbloquearla en Ajustes → Compartir.',
           e5: 'Los nombres de usuario usan minúsculas, números, - y _ (hasta 32).', e6: 'Escribí tu contraseña.',
-          foot: 'Escritorio remoto de LordOS · conexión cifrada. Si el navegador avisa del certificado, compará su huella con la de Ajustes → Compartir.',
+          foot: 'Escritorio remoto de MurrayOS · conexión cifrada. Si el navegador avisa del certificado, compará su huella con la de Ajustes → Compartir.',
           days: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
           months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
           date: (w, d, m) => `${w}, ${d} de ${m}`, h12: false },
@@ -78,7 +78,7 @@
           e3: 'A sessão foi bloqueada. Entre de novo.',
           e4: 'Muitas tentativas falhas deste computador: ele foi bloqueado por um tempo. Um administrador pode desbloqueá-lo em Ajustes → Compartilhar.',
           e5: 'Nomes de usuário usam letras minúsculas, números, - e _ (até 32).', e6: 'Digite sua senha.',
-          foot: 'Área de trabalho remota do LordOS · conexão criptografada. Se o navegador avisar do certificado, compare a impressão digital com Ajustes → Compartilhar.',
+          foot: 'Área de trabalho remota do MurrayOS · conexão criptografada. Se o navegador avisar do certificado, compare a impressão digital com Ajustes → Compartilhar.',
           days: ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'],
           months: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
           date: (w, d, m) => `${w}, ${d} de ${m}`, h12: false },
@@ -86,7 +86,7 @@
           e3: 'La session a été verrouillée. Reconnectez-vous.',
           e4: 'Trop de tentatives échouées depuis cet ordinateur : il est bloqué pendant un moment. Un administrateur peut le débloquer dans Réglages → Partage.',
           e5: 'Les noms d’utilisateur comportent des minuscules, des chiffres, - et _ (32 caractères au maximum).', e6: 'Saisissez votre mot de passe.',
-          foot: 'Bureau à distance LordOS · connexion chiffrée. Si votre navigateur signale un problème de certificat, comparez son empreinte avec celle de Réglages → Partage.',
+          foot: 'Bureau à distance MurrayOS · connexion chiffrée. Si votre navigateur signale un problème de certificat, comparez son empreinte avec celle de Réglages → Partage.',
           days: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
           months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
           date: (w, d, m) => `${w} ${d} ${m}`, h12: false },
@@ -94,13 +94,13 @@
           e3: 'La sessione è stata bloccata. Accedi di nuovo.',
           e4: 'Troppi tentativi non riusciti da questo computer: è bloccato per un po’. Un amministratore può sbloccarlo in Impostazioni → Condivisione.',
           e5: 'I nomi utente usano lettere minuscole, cifre, - e _ (fino a 32).', e6: 'Inserisci la password.',
-          foot: 'Desktop remoto di LordOS · connessione cifrata. Se il browser avvisa del certificato, confronta la sua impronta con quella in Impostazioni → Condivisione.',
+          foot: 'Desktop remoto di MurrayOS · connessione cifrata. Se il browser avvisa del certificato, confronta la sua impronta con quella in Impostazioni → Condivisione.',
           days: ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'],
           months: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
           date: (w, d, m) => `${w} ${d} ${m}`, h12: false },
   };
   const $ = (id) => document.getElementById(id);
-  let lang = (() => { try { return localStorage.getItem('lordos-lang'); } catch (e) { return null; } })() || (navigator.language || 'en').slice(0, 2);
+  let lang = (() => { try { return localStorage.getItem('murrayos-lang'); } catch (e) { return null; } })() || (navigator.language || 'en').slice(0, 2);
   if (!L[lang]) lang = 'en';
   const PAL = [['#5b9cff', '#2f6fe0'], ['#f0915a', '#d0602b'], ['#4cc37a', '#269653'], ['#e0609d', '#b83574'], ['#a77bf3', '#7a4fd6'], ['#4cc4d3', '#2391a3'], ['#f2c14e', '#d0961d']];
   const hash = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
@@ -137,7 +137,7 @@
   });
   for (const b of document.querySelectorAll('.pill')) b.addEventListener('click', () => {
     lang = b.dataset.l;
-    try { localStorage.setItem('lordos-lang', lang); } catch (e) { /* no storage */ }
+    try { localStorage.setItem('murrayos-lang', lang); } catch (e) { /* no storage */ }
     apply();
   });
   const ERR = document.documentElement.dataset.e || new URLSearchParams(location.search).get('e') || '';
@@ -157,12 +157,12 @@
       (bad === '5' ? $('user') : $('pass')).focus();
       return;
     }
-    try { sessionStorage.setItem('lordos-user', u); } catch (e) { /* no storage */ }
+    try { sessionStorage.setItem('murrayos-user', u); } catch (e) { /* no storage */ }
     $('go').disabled = true;
   });
   $('host').textContent = location.hostname;
   let prev = '';
-  try { prev = sessionStorage.getItem('lordos-user') || ''; } catch (e) { /* no storage */ }
+  try { prev = sessionStorage.getItem('murrayos-user') || ''; } catch (e) { /* no storage */ }
   if (errCode() && NAME.test(prev)) { $('user').value = prev; $('user').dispatchEvent(new Event('input')); }
   if (location.search) history.replaceState(null, '', '/');     // nothing stays in the address bar
   apply();

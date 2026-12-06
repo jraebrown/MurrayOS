@@ -211,7 +211,7 @@ int vm_group_parse(const char *text, size_t len, VmGroup *g, char *err, size_t n
     const JVal *sv = json_get(o, "schema");
     if (!sv || sv->type != J_NUM || sv->num != (double)(int)sv->num) { r = fail(err, n, VM_E_SCHEMA, "schema is missing"); goto out; }
     g->schema = (int)sv->num;
-    if (g->schema > VMG_SCHEMA) { r = fail(err, n, VM_E_NEWER, "schema %d is newer than this LordOS (%d): opened read-only", g->schema, VMG_SCHEMA); goto out; }
+    if (g->schema > VMG_SCHEMA) { r = fail(err, n, VM_E_NEWER, "schema %d is newer than this MurrayOS (%d): opened read-only", g->schema, VMG_SCHEMA); goto out; }
     if (g->schema < 1) { r = fail(err, n, VM_E_SCHEMA, "schema %d", g->schema); goto out; }
     if ((r = only_keys(o, KEYS, "group.json", err, n)) || (r = get_s(o, "id", g->id, sizeof g->id, 1, err, n)) ||
         (r = get_s(o, "name", g->name, sizeof g->name, 1, err, n)) || (r = get_s(o, "kind", kind, sizeof kind, 1, err, n)) ||

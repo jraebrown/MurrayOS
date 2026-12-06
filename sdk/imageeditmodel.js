@@ -165,7 +165,7 @@ export function savePlan(path, suffix, now = Date.now()) {
     replace: !!path && REPLACE_RE.test(path),
     format: jpeg ? 'jpeg' : 'png',
     copy: (n = 1) => `${dir}/${base} (${suffix}${n > 1 ? ` ${n}` : ''}).${ext}`,
-    temp: path ? `${dir}/.${base}.lordos-edit-${now}.${ext}` : null,
+    temp: path ? `${dir}/.${base}.murrayos-edit-${now}.${ext}` : null,
   };
 }
 

@@ -79,8 +79,8 @@ eq('unreadable settings are not overwritten', parseSettings('{ broken'), null);
 
 // ---- read from the screen (screen, tmux, ssh) ----
 const scr = (line, extra = '') => `some output\n${extra}\n❯ \n────\n  ${line}\n  ⏵⏵ auto mode on (shift+tab to cycle)\n`;
-eq('the status line on screen', parseScreenStatus(scr('Opus 5.5 | LordOS | main | ctx 44% | 5h – | sem 26%')),
-  { model: 'Opus 5.5', folder: 'LordOS', branch: 'main', ctx: 44, five: { pct: null, resetsAt: null }, week: { pct: 26, resetsAt: null }, state: 'waiting' });
+eq('the status line on screen', parseScreenStatus(scr('Opus 5.5 | MurrayOS | main | ctx 44% | 5h – | sem 26%')),
+  { model: 'Opus 5.5', folder: 'MurrayOS', branch: 'main', ctx: 44, five: { pct: null, resetsAt: null }, week: { pct: 26, resetsAt: null }, state: 'waiting' });
 eq('working while it says esc to interrupt', parseScreenStatus(scr('Opus 5.5 | srv | ctx 9% | 5h 3% | week 1%', '✶ Thinking… (esc to interrupt)'))?.state, 'working');
 eq('no branch: the folder stays the folder', [parseScreenStatus(scr('Opus 5.5 | srv | ctx 9%'))?.folder, parseScreenStatus(scr('Opus 5.5 | srv | ctx 9%'))?.branch], ['srv', '']);
 eq('no limits (an API key): no 5h, no week', [parseScreenStatus(scr('Sonnet 5.5 | x | ctx 1%'))?.five, parseScreenStatus(scr('Sonnet 5.5 | x | ctx 1%'))?.week], [null, null]);
@@ -97,12 +97,12 @@ eq('a line past 300 characters is not read', parseScreenStatus(`Opus 5.5 | ${'x'
   for (let i = 0; i < 50; i++) parseScreenStatus(evil);
   eq('a hostile screen is read in linear time', Date.now() - t0 < 200, true);
 }
-const v = parseScreenStatus(scr('Opus 5.5 | LordOS | main | ctx 44% | 5h – | sem 26%'));
+const v = parseScreenStatus(scr('Opus 5.5 | MurrayOS | main | ctx 44% | 5h – | sem 26%'));
 const cand = (id, model, ctx, dir) => ({ id, state: 'waiting', st: { model, ctx, dir } });
-eq('the local session that matches', matchSession(v, [cand('a', 'Opus 5.5', 12, '/x/LordOS'), cand('b', 'Opus 5.5', 44, '/mnt/HD08TB/github/LordOS')])?.id, 'b');
+eq('the local session that matches', matchSession(v, [cand('a', 'Opus 5.5', 12, '/x/MurrayOS'), cand('b', 'Opus 5.5', 44, '/mnt/HD08TB/github/MurrayOS')])?.id, 'b');
 eq('another folder with the same numbers is not it', matchSession(v, [cand('a', 'Opus 5.5', 44, '/srv/other')]), null);
-eq('two that could be it: neither', matchSession(v, [cand('a', 'Opus 5.5', 44, '/a/LordOS'), cand('b', 'Opus 5.5', 44, '/b/LordOS')]), null);
-eq('nothing on screen: nothing', matchSession(null, [cand('a', 'Opus 5.5', 44, '/a/LordOS')]), null);
+eq('two that could be it: neither', matchSession(v, [cand('a', 'Opus 5.5', 44, '/a/MurrayOS'), cand('b', 'Opus 5.5', 44, '/b/MurrayOS')]), null);
+eq('nothing on screen: nothing', matchSession(null, [cand('a', 'Opus 5.5', 44, '/a/MurrayOS')]), null);
 
 console.log(`${n - bad}/${n} terminal claude checks passed`);
 if (bad) process.exit(1);

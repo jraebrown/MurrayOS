@@ -9,5 +9,5 @@
   "singleWindow": true,
   "permissions": ["fs:home"],
   "category": "System",
-  "optional": { "package": "lordos-machines", "store": "machines" }
+  "optional": { "package": "murrayos-machines", "store": "machines" }
 }

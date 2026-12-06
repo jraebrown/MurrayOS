@@ -12,7 +12,7 @@
 // tests/notes_editor_scene.mjs (Notes' Edit menu and right-click menu, GitHub #117), tests/notes_breaks_scene.mjs (Notes'
 // reading view keeps the typed line breaks, GitHub #169), tests/screenshots_newcapture_scene.mjs (New Screenshot in the
 // markup editor, GitHub #166), tests/screenshots_displays_scene.mjs (Screenshots with several displays, GitHub #252), tests/screenshots_toolbar_scene.mjs (the Screenshots toolbar and its Options menu),
-// tests/store_origin_scene.mjs (an origin's second column in the Store: Installed first, then its categories). A scene with a tests/<scene>_sdk.js next to it gets that file as '@lordos/sdk': the few SDK modules it needs,
+// tests/store_origin_scene.mjs (an origin's second column in the Store: Installed first, then its categories). A scene with a tests/<scene>_sdk.js next to it gets that file as '@murrayos/sdk': the few SDK modules it needs,
 // not the whole desktop.
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
@@ -66,7 +66,7 @@ try {
   const out = await esbuild.build({
     entryPoints: [path.join(here, path.basename(scene))], bundle: true, write: false, format: 'esm',
     platform: 'node', target: 'es2022', nodePaths, logLevel: 'error', jsx: 'automatic',
-    alias: { '@lordos/runtime': path.join(root, 'runtime', 'index.js'), ...(existsSync(sdkShim) ? { '@lordos/sdk': sdkShim } : {}) }, define: { 'process.env.NODE_ENV': '"production"' },
+    alias: { '@murrayos/runtime': path.join(root, 'runtime', 'index.js'), ...(existsSync(sdkShim) ? { '@murrayos/sdk': sdkShim } : {}) }, define: { 'process.env.NODE_ENV': '"production"' },
     banner: { js: MOCK },
   });
   const file = path.join(dir, 'scene.mjs');

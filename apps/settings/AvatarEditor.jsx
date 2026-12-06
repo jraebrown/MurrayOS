@@ -1,10 +1,10 @@
 // Settings → Users → Avatar → Choose image…: a picture from the file chooser, fitted to the round avatar. The picture is
 // opened by lord-media (any size or format it reads, turned upright by its EXIF), shown in a circle; the slider zooms,
 // dragging moves it. Save cuts the square seen in the circle, scales it to AVATAR_PX and writes a JPEG to
-// ~/.cache/lordos/avatar.jpg (a 100 MB photo becomes a few dozen KB; the same file each time), which the user-avatar action then copies to
-// /var/lib/lordos/users. The original is never changed. All the picture work is lord-media's (sdk/media.js: image, crop,
+// ~/.cache/murrayos/avatar.jpg (a 100 MB photo becomes a few dozen KB; the same file each time), which the user-avatar action then copies to
+// /var/lib/murrayos/users. The original is never changed. All the picture work is lord-media's (sdk/media.js: image, crop,
 // resize, saveImage), no pixels go through JavaScript.
-import { View, Text, Button, Slider, WindowSheet, FilePicker, MediaView, media, fs, addListener, useTheme, useLocale, spacing, typeScale } from '@lordos/sdk';
+import { View, Text, Button, Slider, WindowSheet, FilePicker, MediaView, media, fs, addListener, useTheme, useLocale, spacing, typeScale } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { avatarCrop } from './avatarmodel.js';
 
@@ -80,8 +80,8 @@ export function AvatarEditor({ onSave, onClose }) {
     setBusy(true);
     const cut = media.crop(src.id, box.x, box.y, box.size, box.size);
     const small = cut && box.size > AVATAR_PX ? media.resize(cut, AVATAR_PX, AVATAR_PX) : cut;
-    const out = `${fs.home()}/.cache/lordos/avatar.jpg`;          // one file, written again each time
-    try { fs.mkdir(`${fs.home()}/.cache/lordos`); } catch (e) { /* already there */ }
+    const out = `${fs.home()}/.cache/murrayos/avatar.jpg`;          // one file, written again each time
+    try { fs.mkdir(`${fs.home()}/.cache/murrayos`); } catch (e) { /* already there */ }
     const r = small ? await media.saveImage(small, out, { format: 'jpeg', quality: 88 }) : null;
     if (small && small !== cut) media.close(small);
     if (cut) media.close(cut);

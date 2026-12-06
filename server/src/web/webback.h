@@ -6,7 +6,7 @@
  *   webback_legacy.c    libwpe + wpebackend-fdo, WPE WebKit's legacy API (Debian 13's WPE WebKit 2.48, libwpe 1.16,
  *                       wpebackend-fdo 1.16). WebKit's web process draws into wpebackend-fdo's nested compositor;
  *                       its exportable view backend hands lord-web each frame (webshm.c: its libwayland-server half).
- *   webback_platform.c  WPEPlatform (WPE WebKit 2.50 and later, built with ENABLE_WPE_PLATFORM; LordOS's 2.54
+ *   webback_platform.c  WPEPlatform (WPE WebKit 2.50 and later, built with ENABLE_WPE_PLATFORM; MurrayOS's 2.54
  *                       backport): lord-web's own WPEDisplay, WPEView, WPEToplevel and WPEScreen, no Wayland of
  *                       WPEPlatform's (wpe-platform-wayland is never used: lord-web keeps handing its frames to
  *                       lord-server on its own wl_surface). WebKit's web process hands each frame as a WPEBufferDMABuf

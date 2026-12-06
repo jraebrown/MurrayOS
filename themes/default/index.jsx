@@ -12,8 +12,8 @@ import {
   snapPreview, titleBarPx,
   guestAppsMode,
   windowFrameKey, windowAppName,
-} from '@lordos/sdk';
-import { apps } from '@lordos/apps';
+} from '@murrayos/sdk';
+import { apps } from '@murrayos/apps';
 import { useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import { makeTheme } from './tokens.js';
 import { minimizeStarts } from './minimize.js';

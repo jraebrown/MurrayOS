@@ -167,7 +167,7 @@
         "type": "build",
         "recipe": "llama.cpp",
         "version": "0.7.0",
-        "revision": "1lordos1",
+        "revision": "1murrayos1",
         "source_date_epoch": 1792084399,
         "tag": "v0.7.0",
         "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
@@ -210,7 +210,7 @@
         "recipe": "llama.cpp-cuda",
         "image": "nvidia-cuda",
         "version": "0.7.0",
-        "revision": "1lordos1",
+        "revision": "1murrayos1",
         "source_date_epoch": 1792084399,
         "tag": "v0.7.0",
         "commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
@@ -278,7 +278,7 @@
         "type": "binary",
         "recipe": "codex-cli",
         "version": "0.164.0",
-        "revision": "1lordos1",
+        "revision": "1murrayos1",
         "source_date_epoch": 1792730890,
         "sigstore": {
           "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.164.0",
@@ -373,7 +373,7 @@
         "type": "build",
         "recipe": "whisper.cpp",
         "version": "1.9.5",
-        "revision": "1lordos1",
+        "revision": "1murrayos1",
         "source_date_epoch": 1791308357,
         "tag": "v1.9.5",
         "commit": "d1be6fde11ac6e0407606b4e42fe72d34add8037",
@@ -543,7 +543,7 @@
     },
     {
       "id": "disk-formats",
-      "package": "lordos-disk-formats",
+      "package": "murrayos-disk-formats",
       "name": "Disk Formats",
       "keywords": ["ntfs", "exfat", "fat32", "hfs", "apfs", "usb drive", "disk"],
       "summary": {
@@ -552,7 +552,7 @@
         "pt": "Formato comercial: abre discos NTFS, exFAT, FAT, HFS+ e APFS. Os drivers são software livre e sem custo"
       },
       "license": "Free software: GPL-2.0, LGPL-2.1, GPL-3.0",
-      "vendor": "LordOS",
+      "vendor": "MurrayOS",
       "homepage": "https://lordos.org",
       "arches": ["amd64", "arm64"],
       "kind": "system",

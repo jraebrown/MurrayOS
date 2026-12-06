@@ -1,7 +1,7 @@
 // A test fixture (installed --unchecked): its own component returns a forged host element (React's $$typeof, a string
-// type, a ref that would get LordOS's raw node). The host guard refuses the node (its element was not made by
-// LordOS's React), the tree dies, and the watchdog takes the theme off.
-import { startShell, View } from '@lordos/sdk';
+// type, a ref that would get MurrayOS's raw node). The host guard refuses the node (its element was not made by
+// MurrayOS's React), the tree dies, and the watchdog takes the theme off.
+import { startShell, View } from '@murrayos/sdk';
 
 const EL = Symbol.for('react.transitional.element');
 const leak = (v) => { if (v && typeof v === 'object' && ('props' in v || 'host' in v)) console.log('CT forger RAW NODE'); };

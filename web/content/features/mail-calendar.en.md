@@ -1,10 +1,10 @@
 ## The short version
 
-LordOS ships four native apps for your personal information: **Mail**, **Calendar**, **Contacts** and **Reminders**. They are ordinary LordOS apps, drawn by the same engine as the rest of the desktop. What is unusual is where the risky work happens: every network protocol and every parser of data that comes from outside runs in one locked-in helper process, **`lord-maild`**, which is not even allowed to open a network connection by itself.
+MurrayOS ships four native apps for your personal information: **Mail**, **Calendar**, **Contacts** and **Reminders**. They are ordinary MurrayOS apps, drawn by the same engine as the rest of the desktop. What is unusual is where the risky work happens: every network protocol and every parser of data that comes from outside runs in one locked-in helper process, **`lord-maild`**, which is not even allowed to open a network connection by itself.
 
 [[shot:0]]
 
-Mail is the most common way to attack a computer. A message is a stranger's document: HTML, images, attachments, invitations. So LordOS treats it like a parcel that is opened in a sealed room. If something in it is malicious and takes over the room, it still can't call out, can't run anything, and can't reach your files.
+Mail is the most common way to attack a computer. A message is a stranger's document: HTML, images, attachments, invitations. So MurrayOS treats it like a parcel that is opened in a sealed room. If something in it is malicious and takes over the room, it still can't call out, can't run anything, and can't reach your files.
 
 [[diagram:mail]]
 
@@ -25,17 +25,17 @@ Mail is the most common way to attack a computer. A message is a stranger's docu
 
 ## How it works
 
-1. **The helper starts locked in.** `lord-server` launches `lord-maild` from a fixed path, with no arguments and a minimal environment. Before reading anything from the network it loads the system's certificate authorities and locks itself in with the same helper sandbox as LordOS's other decoders: write access only to its cache folder, no `socket`, `connect`, `bind`, `execve` or `fork`, threads only, no capabilities, its own cgroup.
+1. **The helper starts locked in.** `lord-server` launches `lord-maild` from a fixed path, with no arguments and a minimal environment. Before reading anything from the network it loads the system's certificate authorities and locks itself in with the same helper sandbox as MurrayOS's other decoders: write access only to its cache folder, no `socket`, `connect`, `bind`, `execve` or `fork`, threads only, no capabilities, its own cgroup.
 2. **It asks for each connection.** To reach a server it sends `lord-server` a request: host and port. `lord-server` checks that endpoint against your accounts file, and only then connects and passes the connected socket back. Allowed endpoints are exactly your accounts' IMAP, SMTP and calendar/contacts servers, plus other hosts of the same domain on port 443 when a calendar server redirects during discovery.
 3. **TLS is checked properly.** Every connection is verified against the system's certificate store and the server name. A certificate that doesn't verify is never accepted silently: Mail shows the problem and its fingerprint, and only if you press *Trust This Certificate* is that exact certificate remembered for that account.
-4. **HTML is translated, not executed.** Mail uses no web engine (WebKit runs only in `lord-web`, the separate process of the optional web apps), and it doesn't need one. LordOS's own sanitizer turns a message's HTML into a small tree of blocks, tables, text runs, images and links, and Mail draws it with native views. Scripts, styles, frames, forms, SVG, media, event handlers and hidden "preheader" tricks are dropped.
+4. **HTML is translated, not executed.** Mail uses no web engine (WebKit runs only in `lord-web`, the separate process of the optional web apps), and it doesn't need one. MurrayOS's own sanitizer turns a message's HTML into a small tree of blocks, tables, text runs, images and links, and Mail draws it with native views. Scripts, styles, frames, forms, SVG, media, event handlers and hidden "preheader" tricks are dropped.
 
 ## What you see and decide
 
 - **Remote images are blocked** until you press *Load Images* for that message or *Always from this sender*. Even then, `lord-server` allows only those image hosts, on ports 80 and 443, for ten minutes, and refuses any address that isn't public (local network, loopback, cloud metadata and similar), checked on the address it actually connects to. Tracking pixels are counted and never shown.
 - **Deceptive links are flagged** in red with a warning when the visible text looks like an address but points somewhere else, or uses tricks like an IP address, `user@` or look-alike characters. Clicking shows the real destination. Mail never opens a browser by itself; you can copy the address.
 - **The apps themselves are isolated.** Since 0.8.2, Mail, Calendar, Contacts and Reminders each run as their own sandboxed process, like an installed `.lpk` app, and reach mail and the keyring only through broker requests allowed for these four apps alone. Since 0.8.5, the connections to your mail servers also come from a process of their own, so they get their own row and rules in Monitor → Network.
-- **Passwords never touch a file.** Mail stores account passwords in the system keyring (see Passwords) and hands them to `lord-maild` in memory only. Since 0.8.8.6, when the keyring is still locked at boot (with automatic login, or after the login password was changed outside LordOS), the accounts wait, the keyring prompt shows once, and every waiting account gets its password as soon as the keyring opens, instead of Mail asking again at every boot; when a password can't be kept, Mail says why. The accounts file holds servers, user names, signatures and trusted certificate fingerprints, and the code refuses to write a password into it.
+- **Passwords never touch a file.** Mail stores account passwords in the system keyring (see Passwords) and hands them to `lord-maild` in memory only. Since 0.8.8.6, when the keyring is still locked at boot (with automatic login, or after the login password was changed outside MurrayOS), the accounts wait, the keyring prompt shows once, and every waiting account gets its password as soon as the keyring opens, instead of Mail asking again at every boot; when a password can't be kept, Mail says why. The accounts file holds servers, user names, signatures and trusted certificate fingerprints, and the code refuses to write a password into it.
 
 [[shot:1]]
 
@@ -49,7 +49,7 @@ Mail is the most common way to attack a computer. A message is a stranger's docu
 
 **Does the desktop freeze while mail syncs?** No. Requests are asynchronous; inside the helper, network work runs on one thread per account. Measured on a test VM: a 10,000-message folder syncs in about 2 s and opens from the local cache in about 20 ms.
 
-**Is OAuth sign-in supported?** For Microsoft, yes, since 0.8.9.6.3: Outlook.com, Hotmail and Live accounts, and Microsoft 365 work or school accounts once their organization's administrator has approved "LordOS Mail", can **Sign in with Microsoft** in your own default browser, so Mail never sees your password. The sign-in answer comes back to a tiny sandboxed helper, `lord-oauthcb`, that listens only on 127.0.0.1 for at most 5 minutes; the tokens stay in the mail helper's memory and the system keyring, never in the desktop's JavaScript, and Mail uses them for IMAP and SMTP (XOAUTH2). If your organization turned off IMAP or SMTP for your mailbox, Mail says so. Tried on 2026-11-29 with two personal Microsoft accounts; a work or school account was not tried. Gmail still needs a registered client ID, so it uses app passwords. Since 0.8.9.6.3, Add Account shows the steps to make one for Gmail, Yahoo and the other built-in providers as soon as you type the address, with an **Open Page** button to each page, and removes the spaces from a pasted Gmail app password. One large provider allows its calendars and contacts only over OAuth: Add Account shows it as "not available yet" instead of asking for a password.
+**Is OAuth sign-in supported?** For Microsoft, yes, since 0.8.9.6.3: Outlook.com, Hotmail and Live accounts, and Microsoft 365 work or school accounts once their organization's administrator has approved "MurrayOS Mail", can **Sign in with Microsoft** in your own default browser, so Mail never sees your password. The sign-in answer comes back to a tiny sandboxed helper, `lord-oauthcb`, that listens only on 127.0.0.1 for at most 5 minutes; the tokens stay in the mail helper's memory and the system keyring, never in the desktop's JavaScript, and Mail uses them for IMAP and SMTP (XOAUTH2). If your organization turned off IMAP or SMTP for your mailbox, Mail says so. Tried on 2026-11-29 with two personal Microsoft accounts; a work or school account was not tried. Gmail still needs a registered client ID, so it uses app passwords. Since 0.8.9.6.3, Add Account shows the steps to make one for Gmail, Yahoo and the other built-in providers as soon as you type the address, with an **Open Page** button to each page, and removes the spaces from a pasted Gmail app password. One large provider allows its calendars and contacts only over OAuth: Add Account shows it as "not available yet" instead of asking for a password.
 
 [[shot:3]]
 
@@ -63,10 +63,10 @@ Mail is the most common way to attack a computer. A message is a stranger's docu
 
 ## Read the source
 
-- [server/src/mail/maild.c](https://github.com/lordbasex/LordOS/blob/main/server/src/mail/maild.c): the `lord-maild` helper and its sandbox
-- [server/src/mail/mailc.c](https://github.com/lordbasex/LordOS/blob/main/server/src/mail/mailc.c): the connector in `lord-server` that decides which endpoints are allowed
-- [server/src/mail/html.c](https://github.com/lordbasex/LordOS/blob/main/server/src/mail/html.c): the HTML sanitizer
-- [server/src/ui/js_mail.c](https://github.com/lordbasex/LordOS/blob/main/server/src/ui/js_mail.c): `lord.mail`, the session API
-- [apps/mail](https://github.com/lordbasex/LordOS/tree/main/apps/mail), [apps/calendar](https://github.com/lordbasex/LordOS/tree/main/apps/calendar), [apps/contacts](https://github.com/lordbasex/LordOS/tree/main/apps/contacts), [apps/reminders](https://github.com/lordbasex/LordOS/tree/main/apps/reminders)
-- [server/tests/mail_test.c](https://github.com/lordbasex/LordOS/blob/main/server/tests/mail_test.c): the parser and sanitizer tests
-- [docs/MAIL.md](https://github.com/lordbasex/LordOS/blob/main/docs/MAIL.md)
+- [server/src/mail/maild.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/mail/maild.c): the `lord-maild` helper and its sandbox
+- [server/src/mail/mailc.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/mail/mailc.c): the connector in `lord-server` that decides which endpoints are allowed
+- [server/src/mail/html.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/mail/html.c): the HTML sanitizer
+- [server/src/ui/js_mail.c](https://github.com/jraebrown/MurrayOS/blob/main/server/src/ui/js_mail.c): `lord.mail`, the session API
+- [apps/mail](https://github.com/jraebrown/MurrayOS/tree/main/apps/mail), [apps/calendar](https://github.com/jraebrown/MurrayOS/tree/main/apps/calendar), [apps/contacts](https://github.com/jraebrown/MurrayOS/tree/main/apps/contacts), [apps/reminders](https://github.com/jraebrown/MurrayOS/tree/main/apps/reminders)
+- [server/tests/mail_test.c](https://github.com/jraebrown/MurrayOS/blob/main/server/tests/mail_test.c): the parser and sanitizer tests
+- [docs/MAIL.md](https://github.com/jraebrown/MurrayOS/blob/main/docs/MAIL.md)

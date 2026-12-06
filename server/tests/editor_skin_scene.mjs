@@ -4,7 +4,7 @@
 // (New opens a tab), anything else is refused, and layouts off brings the editor's own regions back. The stub lord has no
 // catalogs: texts are their keys. Prints "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { AppWindowContext } from '../../sdk/components.jsx';
 import { registerAppSkins, APP_REGIONS, settings } from '../../sdk/index.js';
 import Editor from '../../apps/editor/index.jsx';

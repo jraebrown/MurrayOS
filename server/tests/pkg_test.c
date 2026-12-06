@@ -8,7 +8,7 @@
  *   sudo build/pkg-test run <action> [argument]     pkg-update, pkg-install "a b", pkg-autoremove…, as
  *                                        admin.c runs them (progress goes to stdout); pkg-source-add <id>
  *                                        reads <dir>/apt/catalog.json, <dir> being two folders above the
- *                                        binary (root-owned, as the lordos package installs it) */
+ *                                        binary (root-owned, as the murrayos package installs it) */
 #include "pkg/crypto.h"
 #include "pkg/deb.h"
 #include "pkg/idx.h"
@@ -175,10 +175,10 @@ static void test_crypto(void) {
     CHECK(ed25519_verify(pk, sg, (const uint8_t *)"", 0) == 1, "ed25519 valid");
     sg[10] ^= 1;
     CHECK(ed25519_verify(pk, sg, (const uint8_t *)"", 0) == 0, "ed25519 alterada");
-    /* RSA-2048 generated for the test (tests: e = 65537, message "LordOS pkg test") */
+    /* RSA-2048 generated for the test (tests: e = 65537, message "MurrayOS pkg test") */
     static const uint8_t e[] = { 1, 0, 1 };
     uint8_t dig[32];
-    sha256("LordOS pkg test", 15, dig);
+    sha256("MurrayOS pkg test", 15, dig);
     CHECK(rsa_verify(rsa_n, sizeof rsa_n, e, 3, rsa_sig, sizeof rsa_sig, HASH_SHA256, dig) == 1, "rsa valid");
     dig[0] ^= 1;
     CHECK(rsa_verify(rsa_n, sizeof rsa_n, e, 3, rsa_sig, sizeof rsa_sig, HASH_SHA256, dig) == 0, "rsa with another hash");
@@ -323,7 +323,7 @@ static void test_resolver(const char *dir) {
 }
 
 /* apt's preferences: the Raspberry Pi image's pins (tools/rpi/rootfs/etc/apt/preferences.d/raspberrypi
- * and build-img.sh's lordos-kernel), checked against what apt chooses. */
+ * and build-img.sh's murrayos-kernel), checked against what apt chooses. */
 static const char *PI_DEBIAN =
     "Package: chromium\nVersion: 140.0-1~deb13u1\nArchitecture: arm64\nFilename: pool/c/chromium.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: c\n\n"
     "Package: bluez\nVersion: 5.82-1\nArchitecture: arm64\nFilename: pool/b/bluez.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: b\n\n"
@@ -334,15 +334,15 @@ static const char *PI_RPI =
     "Package: rpi-eeprom\nVersion: 28.4-1\nArchitecture: all\nFilename: pool/r/rpi-eeprom.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: r\n\n"
     "Package: raspi-config\nVersion: 2025\nArchitecture: all\nFilename: pool/r/raspi-config.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: r\n\n"
     "Package: linux-image-rpi-2712\nVersion: 1:6.12.47-1+rpt1\nArchitecture: arm64\nFilename: pool/l/k.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: k\n\n";
-static const char *PI_LORDOS =
+static const char *PI_MURRAYOS =
     "Package: rpi-eeprom\nVersion: 28.3-1\nArchitecture: all\nFilename: pool/rpi/r/rpi-eeprom.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: r\n\n";
 static const char *PI_PREFS =
-    "# LordOS on Raspberry Pi\n"
+    "# MurrayOS on Raspberry Pi\n"
     "Package: *\nPin: origin archive.raspberrypi.com\nPin-Priority: 100\n\n"
     "Package: raspi-firmware linux-image-rpi-* linux-image-*-rpi-* rpi-eeprom raspi-utils* raspberrypi-archive-keyring\n"
     "Pin: origin archive.raspberrypi.com\nPin-Priority: 990\n";
 static const char *PI_KERNEL =
-    "Explanation: LordOS's own kernel\nPackage: linux-image-rpi-2712 linux-image-*+rpt-rpi-2712\nPin: version *\nPin-Priority: -1\n";
+    "Explanation: MurrayOS's own kernel\nPackage: linux-image-rpi-2712 linux-image-*+rpt-rpi-2712\nPin: version *\nPin-Priority: -1\n";
 
 static void write_text(const char *path, const char *text) {
     FILE *f = fopen(path, "w");
@@ -354,34 +354,34 @@ static const char *cand_ver(const Idx *x, const char *name, const StPkg *inst) {
     return c < 0 ? "-" : idx_s(x, x->pkg[c].version);
 }
 
-/* (0.8.7) lordos-hwdata, the signed tested-hardware snapshot (tools/iso/mkdeb-hwdata.sh): an Architecture: all
- * package that lordos depends on, whose versions are dates. Updating lordos from a release without it brings it
+/* (0.8.7) murrayos-hwdata, the signed tested-hardware snapshot (tools/iso/mkdeb-hwdata.sh): an Architecture: all
+ * package that murrayos depends on, whose versions are dates. Updating murrayos from a release without it brings it
  * in, and a newer snapshot alone is an ordinary upgrade (docs/BENCHMARK.md, "Newer snapshots between releases"). */
 static const char *HW_REPO =
-    "Package: lordos\nVersion: 0.8.7\nArchitecture: amd64\nDepends: libc6 (>= 2.38), lordos-hwdata (>= 2026.10.27)\nFilename: pool/main/l/lordos/lordos_0.8.7_amd64.deb\nSize: 9000\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: l\n\n"
-    "Package: lordos-hwdata\nVersion: 2026.10.29\nArchitecture: all\nMulti-Arch: foreign\nFilename: pool/main/l/lordos-hwdata/lordos-hwdata_2026.10.29_all.deb\nSize: 3\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: h\n\n"
-    "Package: lordos-hwdata\nVersion: 2026.11.05.1\nArchitecture: all\nMulti-Arch: foreign\nFilename: pool/main/l/lordos-hwdata/lordos-hwdata_2026.11.05.1_all.deb\nSize: 3\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: h\n\n"
-    "Package: lordos-hwdata\nVersion: 2026.11.05\nArchitecture: all\nMulti-Arch: foreign\nFilename: pool/main/l/lordos-hwdata/lordos-hwdata_2026.11.05_all.deb\nSize: 3\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: h\n\n";
-static const char *HW_OLD =        /* a 0.8.5 system: no lordos-hwdata */
+    "Package: murrayos\nVersion: 0.8.7\nArchitecture: amd64\nDepends: libc6 (>= 2.38), murrayos-hwdata (>= 2026.10.27)\nFilename: pool/main/l/murrayos/murrayos_0.8.7_amd64.deb\nSize: 9000\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: l\n\n"
+    "Package: murrayos-hwdata\nVersion: 2026.10.29\nArchitecture: all\nMulti-Arch: foreign\nFilename: pool/main/l/murrayos-hwdata/murrayos-hwdata_2026.10.29_all.deb\nSize: 3\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: h\n\n"
+    "Package: murrayos-hwdata\nVersion: 2026.11.05.1\nArchitecture: all\nMulti-Arch: foreign\nFilename: pool/main/l/murrayos-hwdata/murrayos-hwdata_2026.11.05.1_all.deb\nSize: 3\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: h\n\n"
+    "Package: murrayos-hwdata\nVersion: 2026.11.05\nArchitecture: all\nMulti-Arch: foreign\nFilename: pool/main/l/murrayos-hwdata/murrayos-hwdata_2026.11.05_all.deb\nSize: 3\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: h\n\n";
+static const char *HW_OLD =        /* a 0.8.5 system: no murrayos-hwdata */
     "Package: libc6\nStatus: install ok installed\nVersion: 2.41\nArchitecture: amd64\nDescription: c\n\n"
-    "Package: lordos\nStatus: install ok installed\nVersion: 0.8.5\nArchitecture: amd64\nDepends: libc6 (>= 2.38)\nDescription: l\n\n";
+    "Package: murrayos\nStatus: install ok installed\nVersion: 0.8.5\nArchitecture: amd64\nDepends: libc6 (>= 2.38)\nDescription: l\n\n";
 static const char *HW_NEW =        /* 0.8.7 with an older snapshot */
     "Package: libc6\nStatus: install ok installed\nVersion: 2.41\nArchitecture: amd64\nDescription: c\n\n"
-    "Package: lordos\nStatus: install ok installed\nVersion: 0.8.7\nArchitecture: amd64\nDepends: libc6 (>= 2.38), lordos-hwdata (>= 2026.10.27)\nDescription: l\n\n"
-    "Package: lordos-hwdata\nStatus: install ok installed\nVersion: 2026.10.29\nArchitecture: all\nDescription: h\n\n";
+    "Package: murrayos\nStatus: install ok installed\nVersion: 0.8.7\nArchitecture: amd64\nDepends: libc6 (>= 2.38), murrayos-hwdata (>= 2026.10.27)\nDescription: l\n\n"
+    "Package: murrayos-hwdata\nStatus: install ok installed\nVersion: 2026.10.29\nArchitecture: all\nDescription: h\n\n";
 
 /* An upgrade brings the Recommends the new version adds (0.8.8.7: whiptail and zstd), never one the installed version
  * already had (screen: the user removed it), and one missing from the index doesn't stop it (nowhere; firmware-mediatek,
  * #227, on a system whose sources leave out non-free-firmware). */
 static const char *REC_REPO =
-    "Package: lordos\nVersion: 0.8.8.7\nArchitecture: amd64\nDepends: libc6\nRecommends: screen, vim, whiptail, zstd | gzip, nowhere, firmware-mediatek\nFilename: pool/l.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: l\n\n"
+    "Package: murrayos\nVersion: 0.8.8.7\nArchitecture: amd64\nDepends: libc6\nRecommends: screen, vim, whiptail, zstd | gzip, nowhere, firmware-mediatek\nFilename: pool/l.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: l\n\n"
     "Package: screen\nVersion: 1\nArchitecture: amd64\nFilename: pool/s.deb\nSize: 1\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: s\n\n"
     "Package: whiptail\nVersion: 1\nArchitecture: amd64\nFilename: pool/w.deb\nSize: 1\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: w\n\n"
     "Package: zstd\nVersion: 1\nArchitecture: amd64\nFilename: pool/z.deb\nSize: 1\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: z\n\n";
 static const char *REC_STATUS =
     "Package: libc6\nStatus: install ok installed\nVersion: 2.41\nArchitecture: amd64\nDescription: c\n\n"
     "Package: vim\nStatus: install ok installed\nVersion: 9\nArchitecture: amd64\nDescription: v\n\n"
-    "Package: lordos\nStatus: install ok installed\nVersion: 0.8.8.6\nArchitecture: amd64\nDepends: libc6\nRecommends: screen, vim\nDescription: l\n\n";
+    "Package: murrayos\nStatus: install ok installed\nVersion: 0.8.8.6\nArchitecture: amd64\nDepends: libc6\nRecommends: screen, vim\nDescription: l\n\n";
 
 static void test_new_recommends(const char *dir) {
     IdxBuilder *b = idxb_new();
@@ -403,15 +403,15 @@ static void test_new_recommends(const char *dir) {
     Plan p;
     PlanOpts o = { .upgrade_all = 1 };
     plan_make(&x, &st, NULL, 0, NULL, 0, &o, &p);
-    CHECK(p.ok && has(&p, PA_UPGRADE, "lordos"), "rec: lordos upgraded: %s", p.err);
+    CHECK(p.ok && has(&p, PA_UPGRADE, "murrayos"), "rec: murrayos upgraded: %s", p.err);
     CHECK(has(&p, PA_INSTALL, "whiptail") && has(&p, PA_INSTALL, "zstd"), "rec: the new Recommends come with the upgrade");
     CHECK(!has(&p, PA_INSTALL, "screen"), "rec: one the old version recommended (and the user removed) stays out");
     CHECK(p.n == 3, "rec: nothing else (the missing one doesn't stop it): %d", p.n);
     plan_free(&p);
-    const char *lo[] = { "lordos" };
+    const char *lo[] = { "murrayos" };
     o = (PlanOpts){ 0 };
     plan_make(&x, &st, lo, 1, NULL, 0, &o, &p);
-    CHECK(p.ok && has(&p, PA_INSTALL, "whiptail") && has(&p, PA_INSTALL, "zstd") && !has(&p, PA_INSTALL, "screen"), "rec: updating lordos alone does the same");
+    CHECK(p.ok && has(&p, PA_INSTALL, "whiptail") && has(&p, PA_INSTALL, "zstd") && !has(&p, PA_INSTALL, "screen"), "rec: updating murrayos alone does the same");
     plan_free(&p);
     status_free(&st);
     idx_close(&x);
@@ -429,7 +429,7 @@ static void test_hwdata(const char *dir) {
     CHECK(ver_cmp("2026.11.05.1", "2026.11.05") > 0 && ver_cmp("2026.11.05", "2026.10.29.9") > 0 && ver_cmp("2026.10.29", "2026.10.27") > 0,
           "snapshot versions: the date, then .N for a second one that day");
     IdxBuilder *b = idxb_new();
-    int s = idxb_source(b, "https://lordos.org/apt", "stable", "main", "stable", "LordOS", "LordOS", 0, 0, 500);
+    int s = idxb_source(b, "https://lordos.org/apt", "stable", "main", "stable", "MurrayOS", "MurrayOS", 0, 0, 500);
     idxb_packages(b, s, HW_REPO, strlen(HW_REPO), "amd64");
     CHECK(!idxb_write(b, idir, "amd64", err, sizeof err), "write hwdata index: %s", err);
     idxb_free(b);
@@ -438,19 +438,19 @@ static void test_hwdata(const char *dir) {
     Status st = { 0 };
     Plan p;
     PlanOpts o = { 0 };
-    /* Store → Updates' LordOS card: pkg-install lordos brings the new dependency, its newest version */
+    /* Store → Updates' MurrayOS card: pkg-install murrayos brings the new dependency, its newest version */
     snprintf(sp, sizeof sp, "%s/hwstatus-old", dir);
     write_text(sp, HW_OLD);
     CHECK(!status_load(&st, sp, "amd64") && st.n == 2, "old status");
-    const char *lo[] = { "lordos" };
+    const char *lo[] = { "murrayos" };
     plan_make(&x, &st, lo, 1, NULL, 0, &o, &p);
-    CHECK(p.ok && p.n == 2 && has(&p, PA_UPGRADE, "lordos") && has(&p, PA_INSTALL, "lordos-hwdata") && !strcmp(item_ver(&p, "lordos-hwdata"), "2026.11.05.1"),
-          "updating lordos installs lordos-hwdata 2026.11.05.1: %d %s %s", p.n, item_ver(&p, "lordos-hwdata"), p.err);
+    CHECK(p.ok && p.n == 2 && has(&p, PA_UPGRADE, "murrayos") && has(&p, PA_INSTALL, "murrayos-hwdata") && !strcmp(item_ver(&p, "murrayos-hwdata"), "2026.11.05.1"),
+          "updating murrayos installs murrayos-hwdata 2026.11.05.1: %d %s %s", p.n, item_ver(&p, "murrayos-hwdata"), p.err);
     plan_free(&p);
     /* Update all (pkg-upgrade) does the same */
     o = (PlanOpts){ .upgrade_all = 1 };
     plan_make(&x, &st, NULL, 0, NULL, 0, &o, &p);
-    CHECK(p.ok && has(&p, PA_UPGRADE, "lordos") && has(&p, PA_INSTALL, "lordos-hwdata"), "update all brings lordos-hwdata too: %s", p.err);
+    CHECK(p.ok && has(&p, PA_UPGRADE, "murrayos") && has(&p, PA_INSTALL, "murrayos-hwdata"), "update all brings murrayos-hwdata too: %s", p.err);
     plan_free(&p);
     status_free(&st);
     /* between releases: only the snapshot is newer, an upgrade of one package */
@@ -459,35 +459,35 @@ static void test_hwdata(const char *dir) {
     memset(&st, 0, sizeof st);
     CHECK(!status_load(&st, sp, "amd64") && st.n == 3, "new status");
     plan_make(&x, &st, NULL, 0, NULL, 0, &o, &p);
-    CHECK(p.ok && p.n == 1 && has(&p, PA_UPGRADE, "lordos-hwdata") && !strcmp(item_ver(&p, "lordos-hwdata"), "2026.11.05.1"),
+    CHECK(p.ok && p.n == 1 && has(&p, PA_UPGRADE, "murrayos-hwdata") && !strcmp(item_ver(&p, "murrayos-hwdata"), "2026.11.05.1"),
           "a newer snapshot alone: one upgrade, %d %s", p.n, p.err);
     plan_free(&p);
     status_free(&st);
     idx_close(&x);
 }
 
-/* (0.8.8.9) lordos and lordos-web (tools/iso/mkdeb.sh, mkdeb-web.sh): lordos "Breaks: lordos-web (<< its version)" and
- * lordos-web "Depends: lordos (= its version)". Updating lordos alone, or Update all, brings lordos-web with it,
- * and in the one dpkg run lordos-web comes first: dpkg checks a Breaks when it unpacks, against what's installed
- * then, so lordos first refused the old lordos-web ("deconfiguration is not permitted"). With no newer
- * lordos-web published, updating lordos asks to remove it instead of half-configuring it. */
+/* (0.8.8.9) murrayos and murrayos-web (tools/iso/mkdeb.sh, mkdeb-web.sh): murrayos "Breaks: murrayos-web (<< its version)" and
+ * murrayos-web "Depends: murrayos (= its version)". Updating murrayos alone, or Update all, brings murrayos-web with it,
+ * and in the one dpkg run murrayos-web comes first: dpkg checks a Breaks when it unpacks, against what's installed
+ * then, so murrayos first refused the old murrayos-web ("deconfiguration is not permitted"). With no newer
+ * murrayos-web published, updating murrayos asks to remove it instead of half-configuring it. */
 static const char *WEB_REPO =
-    "Package: lordos\nVersion: 0.8.8.9~test2\nArchitecture: amd64\nDepends: libc6\nBreaks: lordos-web (<< 0.8.8.9~test2)\nFilename: pool/l.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: l\n\n"
-    "Package: lordos-web\nVersion: 0.8.8.9~test2\nArchitecture: amd64\nDepends: lordos (= 0.8.8.9~test2), libc6\nFilename: pool/w.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: w\n\n";
+    "Package: murrayos\nVersion: 0.8.8.9~test2\nArchitecture: amd64\nDepends: libc6\nBreaks: murrayos-web (<< 0.8.8.9~test2)\nFilename: pool/l.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: l\n\n"
+    "Package: murrayos-web\nVersion: 0.8.8.9~test2\nArchitecture: amd64\nDepends: murrayos (= 0.8.8.9~test2), libc6\nFilename: pool/w.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: w\n\n";
 static const char *WEB_REPO_NOWEB =
-    "Package: lordos\nVersion: 0.8.8.9~test2\nArchitecture: amd64\nDepends: libc6\nBreaks: lordos-web (<< 0.8.8.9~test2)\nFilename: pool/l.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: l\n\n"
-    "Package: lordos-web\nVersion: 0.8.8.9~test1\nArchitecture: amd64\nDepends: lordos (= 0.8.8.9~test1), libc6\nFilename: pool/w1.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: w\n\n";
+    "Package: murrayos\nVersion: 0.8.8.9~test2\nArchitecture: amd64\nDepends: libc6\nBreaks: murrayos-web (<< 0.8.8.9~test2)\nFilename: pool/l.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: l\n\n"
+    "Package: murrayos-web\nVersion: 0.8.8.9~test1\nArchitecture: amd64\nDepends: murrayos (= 0.8.8.9~test1), libc6\nFilename: pool/w1.deb\nSize: 9\nSHA256: 0000000000000000000000000000000000000000000000000000000000000000\nDescription: w\n\n";
 static const char *WEB_STATUS =
     "Package: libc6\nStatus: install ok installed\nVersion: 2.41\nArchitecture: amd64\nDescription: c\n\n"
-    "Package: lordos\nStatus: install ok installed\nVersion: 0.8.8.9~test1\nArchitecture: amd64\nDepends: libc6\nBreaks: lordos-web (<< 0.8.8.9~test1)\nDescription: l\n\n"
-    "Package: lordos-web\nStatus: install ok installed\nVersion: 0.8.8.9~test1\nArchitecture: amd64\nDepends: lordos (= 0.8.8.9~test1), libc6\nDescription: w\n\n";
+    "Package: murrayos\nStatus: install ok installed\nVersion: 0.8.8.9~test1\nArchitecture: amd64\nDepends: libc6\nBreaks: murrayos-web (<< 0.8.8.9~test1)\nDescription: l\n\n"
+    "Package: murrayos-web\nStatus: install ok installed\nVersion: 0.8.8.9~test1\nArchitecture: amd64\nDepends: murrayos (= 0.8.8.9~test1), libc6\nDescription: w\n\n";
 
 static Idx web_index(const char *dir, const char *sub, const char *repo) {
     char idir[700], err[200];
     snprintf(idir, sizeof idir, "%s/%s", dir, sub);
     mkdir(idir, 0755);
     IdxBuilder *b = idxb_new();
-    int s = idxb_source(b, "https://lordos.org/apt", "stable", "main", "stable", "LordOS", "LordOS", 0, 0, 500);
+    int s = idxb_source(b, "https://lordos.org/apt", "stable", "main", "stable", "MurrayOS", "MurrayOS", 0, 0, 500);
     idxb_packages(b, s, repo, strlen(repo), "amd64");
     CHECK(!idxb_write(b, idir, "amd64", err, sizeof err), "web: write index %s: %s", sub, err);
     idxb_free(b);
@@ -500,14 +500,14 @@ static void web_check_order(const Idx *x, const Plan *p, const char *what) {
     int ord[16], grp[16], pl = -1, pw = -1;
     int n = plan_order(x, p, ord, grp);
     for (int k = 0; k < n; k++) {
-        if (!strcmp(p->items[ord[k]].name, "lordos")) pl = k;
-        if (!strcmp(p->items[ord[k]].name, "lordos-web")) pw = k;
+        if (!strcmp(p->items[ord[k]].name, "murrayos")) pl = k;
+        if (!strcmp(p->items[ord[k]].name, "murrayos-web")) pw = k;
     }
     CHECK(n == 2 && pl >= 0 && pw >= 0 && grp[pl] == grp[pw], "web: %s: one dpkg run (%d)", what, n);
-    CHECK(pw >= 0 && pw < pl, "web: %s: lordos-web is unpacked before lordos (%d %d)", what, pw, pl);
+    CHECK(pw >= 0 && pw < pl, "web: %s: murrayos-web is unpacked before murrayos (%d %d)", what, pw, pl);
 }
 
-static void test_lordos_web(const char *dir) {
+static void test_murrayos_web(const char *dir) {
     char sp[700];
     snprintf(sp, sizeof sp, "%s/webstatus", dir);
     write_text(sp, WEB_STATUS);
@@ -516,33 +516,33 @@ static void test_lordos_web(const char *dir) {
     Idx x = web_index(dir, "webidx", WEB_REPO);
     Plan p;
     PlanOpts o = { 0 };
-    const char *lo[] = { "lordos" };
+    const char *lo[] = { "murrayos" };
     plan_make(&x, &st, lo, 1, NULL, 0, &o, &p);
-    CHECK(p.ok && p.n == 2 && has(&p, PA_UPGRADE, "lordos") && has(&p, PA_UPGRADE, "lordos-web") &&
-          !strcmp(item_ver(&p, "lordos-web"), "0.8.8.9~test2"), "web: updating lordos alone brings lordos-web: %d %s", p.n, p.err);
-    web_check_order(&x, &p, "lordos alone");
+    CHECK(p.ok && p.n == 2 && has(&p, PA_UPGRADE, "murrayos") && has(&p, PA_UPGRADE, "murrayos-web") &&
+          !strcmp(item_ver(&p, "murrayos-web"), "0.8.8.9~test2"), "web: updating murrayos alone brings murrayos-web: %d %s", p.n, p.err);
+    web_check_order(&x, &p, "murrayos alone");
     plan_free(&p);
     o = (PlanOpts){ .upgrade_all = 1 };
     plan_make(&x, &st, NULL, 0, NULL, 0, &o, &p);
-    CHECK(p.ok && p.n == 2 && has(&p, PA_UPGRADE, "lordos") && has(&p, PA_UPGRADE, "lordos-web"), "web: update all: %d %s", p.n, p.err);
+    CHECK(p.ok && p.n == 2 && has(&p, PA_UPGRADE, "murrayos") && has(&p, PA_UPGRADE, "murrayos-web"), "web: update all: %d %s", p.n, p.err);
     web_check_order(&x, &p, "update all");
     plan_free(&p);
-    const char *wo[] = { "lordos-web" };
+    const char *wo[] = { "murrayos-web" };
     o = (PlanOpts){ 0 };
     plan_make(&x, &st, wo, 1, NULL, 0, &o, &p);
-    CHECK(p.ok && p.n == 2 && has(&p, PA_UPGRADE, "lordos"), "web: updating lordos-web alone brings lordos: %d %s", p.n, p.err);
-    web_check_order(&x, &p, "lordos-web alone");
+    CHECK(p.ok && p.n == 2 && has(&p, PA_UPGRADE, "murrayos"), "web: updating murrayos-web alone brings murrayos: %d %s", p.n, p.err);
+    web_check_order(&x, &p, "murrayos-web alone");
     plan_free(&p);
     idx_close(&x);
-    /* no newer lordos-web published: the plan stops and asks (never a half-configured lordos-web) */
+    /* no newer murrayos-web published: the plan stops and asks (never a half-configured murrayos-web) */
     x = web_index(dir, "webidx2", WEB_REPO_NOWEB);
     plan_make(&x, &st, lo, 1, NULL, 0, &o, &p);
-    CHECK(!p.ok && has(&p, PA_REMOVE, "lordos-web"), "web: no newer lordos-web: asks to remove it: %s", p.err);
+    CHECK(!p.ok && has(&p, PA_REMOVE, "murrayos-web"), "web: no newer murrayos-web: asks to remove it: %s", p.err);
     plan_free(&p);
     o = (PlanOpts){ .upgrade_all = 1 };
     plan_make(&x, &st, NULL, 0, NULL, 0, &o, &p);
-    CHECK(p.ok && !has(&p, PA_UPGRADE, "lordos-web") && !has(&p, PA_REMOVE, "lordos-web") &&
-          (!has(&p, PA_UPGRADE, "lordos") || p.nheld), "web: update all holds lordos back: %d held %d %s", p.n, p.nheld, p.err);
+    CHECK(p.ok && !has(&p, PA_UPGRADE, "murrayos-web") && !has(&p, PA_REMOVE, "murrayos-web") &&
+          (!has(&p, PA_UPGRADE, "murrayos") || p.nheld), "web: update all holds murrayos back: %d held %d %s", p.n, p.nheld, p.err);
     plan_free(&p);
     idx_close(&x);
     status_free(&st);
@@ -558,10 +558,10 @@ static void test_pins(const char *dir) {
     IdxBuilder *b = idxb_new();
     int deb = idxb_source(b, "http://deb.debian.org/debian", "stable", "main", "trixie", "Debian", "Debian", 0, 0, 500);
     int rpi = idxb_source(b, "http://archive.raspberrypi.com/debian", "trixie", "main", "trixie", "Raspberry Pi Foundation", "Raspberry Pi Foundation", 0, 0, 500);
-    int lord = idxb_source(b, "https://lordos.org/apt", "stable", "rpi", "lordos", "LordOS", "LordOS", 0, 0, 500);
+    int lord = idxb_source(b, "https://lordos.org/apt", "stable", "rpi", "murrayos", "MurrayOS", "MurrayOS", 0, 0, 500);
     idxb_packages(b, deb, PI_DEBIAN, strlen(PI_DEBIAN), "arm64");
     idxb_packages(b, rpi, PI_RPI, strlen(PI_RPI), "arm64");
-    idxb_packages(b, lord, PI_LORDOS, strlen(PI_LORDOS), "arm64");
+    idxb_packages(b, lord, PI_MURRAYOS, strlen(PI_MURRAYOS), "arm64");
     char idir[700], err[200];
     snprintf(idir, sizeof idir, "%s/pinidx", dir);
     mkdir(idir, 0755);
@@ -573,7 +573,7 @@ static void test_pins(const char *dir) {
     idx_close(&x);
 
     snprintf(path, sizeof path, "%s/etc/apt/preferences.d/raspberrypi", root); write_text(path, PI_PREFS);
-    snprintf(path, sizeof path, "%s/etc/apt/preferences.d/lordos-kernel", root); write_text(path, PI_KERNEL);
+    snprintf(path, sizeof path, "%s/etc/apt/preferences.d/murrayos-kernel", root); write_text(path, PI_KERNEL);
     snprintf(path, sizeof path, "%s/etc/apt/preferences.d/ignored.list", root); write_text(path, "Package: *\nPin: version *\nPin-Priority: -1\n");
     CHECK(!idx_open(&x, idir) && x.prio, "preferences read");
     CHECK(!strcmp(cand_ver(&x, "chromium", NULL), "140.0-1~deb13u1"), "chromium from Debian: %s", cand_ver(&x, "chromium", NULL));
@@ -744,16 +744,16 @@ static void test_search(void) {
 
 /* ReleaseNotes (docs/UPDATES.md): the stanza of that package and version, " ." as an empty line */
 static void test_notes(void) {
-    const char *t = "Package: lordos\nVersion: 0.8.1\nNotes:\n ### Added\n .\n - Updates from the Store\n\n"
-                    "Package: lordos\nVersion: 0.8.2~beta1\nNotes: one line\n\nPackage: other\nVersion: 0.8.1\nNotes:\n x\n";
+    const char *t = "Package: murrayos\nVersion: 0.8.1\nNotes:\n ### Added\n .\n - Updates from the Store\n\n"
+                    "Package: murrayos\nVersion: 0.8.2~beta1\nNotes: one line\n\nPackage: other\nVersion: 0.8.1\nNotes:\n x\n";
     size_t n = 0;
-    char *s = deb_notes_find(t, strlen(t), "lordos", "0.8.1", &n);
+    char *s = deb_notes_find(t, strlen(t), "murrayos", "0.8.1", &n);
     CHECK(s && !strcmp(s, "### Added\n\n- Updates from the Store") && n == strlen(s), "notes 0.8.1: [%s]", s ? s : "(null)");
     free(s);
-    s = deb_notes_find(t, strlen(t), "lordos", "0.8.2~beta1", &n);
+    s = deb_notes_find(t, strlen(t), "murrayos", "0.8.2~beta1", &n);
     CHECK(s && !strcmp(s, "one line"), "notes on the field line: [%s]", s ? s : "(null)");
     free(s);
-    CHECK(!deb_notes_find(t, strlen(t), "lordos", "0.8.3", &n), "no notes for another version");
+    CHECK(!deb_notes_find(t, strlen(t), "murrayos", "0.8.3", &n), "no notes for another version");
     CHECK(!deb_notes_find(t, strlen(t), "lordo", "0.8.1", &n), "the package name must match whole");
     CHECK(ver_cmp("0.8.1~staging1", "0.8.0") > 0 && ver_cmp("0.8.1~staging1", "0.8.1") < 0 && ver_cmp("0.8.1~beta2", "0.8.1~beta10") < 0,
           "pre-release versions sort between releases");
@@ -1200,7 +1200,7 @@ static void test_steam_vulkan(const char *dir) {
     idx_close(&x);
 }
 
-/* (0.8.8.9) A vendor package that owns its own source (Valve's steam-launcher): LordOS's bootstrap files go
+/* (0.8.8.9) A vendor package that owns its own source (Valve's steam-launcher): MurrayOS's bootstrap files go
  * only once the package is installed with its own list naming the repository and its own keyring holding
  * the pinned key. A fixture system tree and catalog, owned by whoever runs the test. */
 static void mkpath(const char *root, const char *rel) {
@@ -1229,7 +1229,7 @@ static void test_handover(const char *dir) {
     key[kl] = 0;
     char root[600], cat[600];
     snprintf(root, sizeof root, "%s/ho-root", dir);
-    snprintf(cat, sizeof cat, "%s/ho-lordos", dir);
+    snprintf(cat, sizeof cat, "%s/ho-murrayos", dir);
     mkdir(root, 0755);
     mkdir(cat, 0755);
     mkpath(root, "etc/apt/sources.list.d");
@@ -1244,7 +1244,7 @@ static void test_handover(const char *dir) {
         "\"fingerprint\":\"DB23C56BF0F377FD02970A2A84706F31879D59CB\",\"package\":\"steam-launcher\","
         "\"files\":{\"list\":\"steam-stable.list\",\"keyring\":\"steam.gpg\",\"ownedBy\":\"steam-launcher\"}}}]}");
     pkg_sources_owner = getuid();
-    const char *boot = "etc/apt/sources.list.d/lordos-steam.sources", *bkey = "usr/share/keyrings/lordos-steam.asc";
+    const char *boot = "etc/apt/sources.list.d/murrayos-steam.sources", *bkey = "usr/share/keyrings/murrayos-steam.asc";
     const char *vlist = "etc/apt/sources.list.d/steam-stable.list", *vkey = "usr/share/keyrings/steam.gpg";
     const char *good = "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/steam.gpg] https://repo.steampowered.com/steam/ stable steam\n"
                        "deb-src [arch=amd64,i386 signed-by=/usr/share/keyrings/steam.gpg] https://repo.steampowered.com/steam/ stable steam\n";
@@ -1271,14 +1271,14 @@ static void test_handover(const char *dir) {
     CHECK(pkg_sources_handover_in(root, cat) == 0 && exists_in(root, boot), "handover: a list others may write: stays");
     chmod(lp, 0644);
     CHECK(pkg_sources_handover_in(root, cat) == 1 && !exists_in(root, boot) && !exists_in(root, bkey) && exists_in(root, vlist) && exists_in(root, vkey),
-          "handover: the vendor's own source in place: LordOS's two files removed, the vendor's kept");
+          "handover: the vendor's own source in place: MurrayOS's two files removed, the vendor's kept");
     CHECK(pkg_sources_handover_in(root, cat) == 0, "handover: a second run changes nothing");
     pkg_sources_owner = 0;
 }
 
 int main(int argc, char **argv) {
     /* the files the tests make are checked like the system's (owner-only writes): a login shell's umask 002 would
-     * make them group-writable and the checks refuse them (seen from a console session, startlordos) */
+     * make them group-writable and the checks refuse them (seen from a console session, startmurrayos) */
     umask(022);
     if (argc >= 4 && !strcmp(argv[1], "pgp")) {
         PgpKeyring kr = { 0 };
@@ -1328,7 +1328,7 @@ int main(int argc, char **argv) {
     test_resolver(dir);
     test_new_recommends(dir);
     test_hwdata(dir);
-    test_lordos_web(dir);
+    test_murrayos_web(dir);
     test_pins(dir);
     test_dpkg_owner(dir);
     test_multiarch(dir);

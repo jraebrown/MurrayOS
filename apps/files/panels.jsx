@@ -1,7 +1,7 @@
 // panels.jsx — Quick Preview, Get Info and confirm (the context menu is the SDK's, sdk/contextmenu.jsx).
 // All are drawn inside the window, with coordinates relative to it.
-import { View, Text, TextInput, Button, ToolbarButton, Hairline, ScrollView, useTheme, formatBytes, formatDate, formatTime, direction, typeScale, spacing, t as tr, openMarkup, imageEdit, fs, ConfirmDialog } from '@lordos/sdk';
-export { ContextMenu } from '@lordos/sdk';
+import { View, Text, TextInput, Button, ToolbarButton, Hairline, ScrollView, useTheme, formatBytes, formatDate, formatTime, direction, typeScale, spacing, t as tr, openMarkup, imageEdit, fs, ConfirmDialog } from '@murrayos/sdk';
+export { ContextMenu } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { Preview, kindLabel } from './views.jsx';
 import { EntryIcon, TagDots, tagTint } from './glyphs.jsx';

@@ -1,16 +1,16 @@
 #!/bin/sh
-# build-img.sh — LordOS image for Raspberry Pi 5 (arm64; Pi 4 where possible), to write to
+# build-img.sh — MurrayOS image for Raspberry Pi 5 (arm64; Pi 4 where possible), to write to
 # an SD card or an NVMe with Raspberry Pi Imager, dd or balenaEtcher. See docs/RASPBERRY.md.
 #
 # Usage (as root, on Debian 13, from the repository root with the themes already built):
-#   sudo tools/rpi/build-img.sh [work folder]          # default /var/tmp/lordos-rpi
+#   sudo tools/rpi/build-img.sh [work folder]          # default /var/tmp/murrayos-rpi
 #
-# Result: <work>/out/lordos-<version>-rpi5-arm64.img.xz (+ .sha256), lordos_<version>_arm64.deb,
-# lordos-hwdata_<snapshot date>_all.deb (the signed tested-hardware snapshot, which lordos depends on),
-# lordos-themes_<version>_all.deb (Classic, Workspaces and Luna, which lordos recommends; 0.8.9.6.3),
-# lordos-machines_<version>_arm64.deb and lordos-databases_<version>_arm64.deb (the optional apps' programs, for the
+# Result: <work>/out/murrayos-<version>-rpi5-arm64.img.xz (+ .sha256), murrayos_<version>_arm64.deb,
+# murrayos-hwdata_<snapshot date>_all.deb (the signed tested-hardware snapshot, which murrayos depends on),
+# murrayos-themes_<version>_all.deb (Classic, Workspaces and Luna, which murrayos recommends; 0.8.9.6.3),
+# murrayos-machines_<version>_arm64.deb and murrayos-databases_<version>_arm64.deb (the optional apps' programs, for the
 # release and the repository, never installed in the image; 0.8.9.6.3) and
-# lordos-<version>-rpi5-arm64.sources.tsv (the image's source packages, tools/release/image-sources.sh)
+# murrayos-<version>-rpi5-arm64.sources.tsv (the image's source packages, tools/release/image-sources.sh)
 #
 # - On an arm64 host (the Pi 5 itself, an ARM server) everything is native. If server/build/lord-server
 #   is already aarch64 (make -C server on the Pi) it is used; otherwise it is built in the build chroot.
@@ -20,12 +20,12 @@
 # Variables: MIRROR (Debian), RPI_MIRROR (Raspberry Pi archive), IMG_EXTRA_MB (free space in the
 # image before it grows on boot, 512), RPI_SSH=1 (SSH server on from the start, for development;
 # otherwise it ships off and the `ssh` switch file turns it on), RPI_KEY_NOCHECK=1 (do not verify
-# the Raspberry Pi archive key fingerprint; not recommended), KERNEL_DEBS (folder with the LordOS
-# kernel packages from tools/rpi/build-kernel.sh, default /var/tmp/lordos-kernel/out), CODE_CHECK_SERVER
+# the Raspberry Pi archive key fingerprint; not recommended), KERNEL_DEBS (folder with the MurrayOS
+# kernel packages from tools/rpi/build-kernel.sh, default /var/tmp/murrayos-kernel/out), CODE_CHECK_SERVER
 # (an x86-64 host with an aarch64 server/build: a lord-server built for the host from the same tree,
 # used only to check the signed system code; docs/SIGNING.md).
 #
-# Kernel: the LordOS build of the Raspberry Pi kernel (with Landlock, the BPF LSM and BTF) when its
+# Kernel: the MurrayOS build of the Raspberry Pi kernel (with Landlock, the BPF LSM and BTF) when its
 # .debs are in $KERNEL_DEBS; otherwise Raspberry Pi's archive kernel, which has none of them (a loud
 # warning).
 set -eu
@@ -35,7 +35,7 @@ ROOT=$(pwd)
 [ -f "$ROOT/package.json" ] && [ -d "$ROOT/server" ] && [ -f "$ROOT/tools/iso/mkdeb.sh" ] || {
     echo "build-img.sh: run from the repository root" >&2; exit 1; }
 VERSION=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' package.json | head -1)
-WORK=${1:-/var/tmp/lordos-rpi}
+WORK=${1:-/var/tmp/murrayos-rpi}
 MIRROR=${MIRROR:-http://deb.debian.org/debian}
 RPI_MIRROR=${RPI_MIRROR:-http://archive.raspberrypi.com/debian}
 # Raspberry Pi archive key. It is taken from the raspberrypi-archive-keyring package of the archive
@@ -51,11 +51,11 @@ ARCH=arm64
 CH="$WORK/rootfs"           # the image's system
 BR="$WORK/buildroot"        # arm64 chroot to build lord-server (if needed)
 OUT="$WORK/out"
-NAME="lordos-$VERSION-rpi5-arm64"
+NAME="murrayos-$VERSION-rpi5-arm64"
 IMG="$OUT/$NAME.img"
-DEB="$OUT/lordos_${VERSION}_arm64.deb"
+DEB="$OUT/murrayos_${VERSION}_arm64.deb"
 RPI="$ROOT/tools/rpi/rootfs"
-KERNEL_DEBS=${KERNEL_DEBS:-/var/tmp/lordos-kernel/out}
+KERNEL_DEBS=${KERNEL_DEBS:-/var/tmp/murrayos-kernel/out}
 T0=$(date +%s)
 
 for t in debootstrap dpkg-deb sfdisk losetup mkfs.vfat mkfs.ext4 xz curl gpg partx python3; do
@@ -68,14 +68,14 @@ case "$(uname -m)" in
            echo "build-img.sh: host $(uname -m) without aarch64 binfmt: install qemu-user-static (and binfmt-support)" >&2; exit 1; } ;;
 esac
 
-# Packages. LordOS's and the sample apps are the same as the ISO's (tools/iso/build.sh); the
+# Packages. MurrayOS's and the sample apps are the same as the ISO's (tools/iso/build.sh); the
 # kernel and firmware change (Raspberry Pi) and there is no live-boot, grub or disk installer.
 PKGS_BASE="initramfs-tools systemd-sysv udev kmod dbus dbus-user-session sudo locales tzdata
  iproute2 iputils-ping less nano ca-certificates apt dpkg passwd procps e2fsprogs fdisk dosfstools util-linux
  systemd-timesyncd"
-# command-line tools, the same in the ISO and the Raspberry Pi image (also Recommends of the lordos package)
+# command-line tools, the same in the ISO and the Raspberry Pi image (also Recommends of the murrayos package)
 . "$ROOT/tools/iso/packages-tools.sh"
-PKGS_LORDOS="libwayland-server0 libxkbcommon0 xkb-data pipewire pipewire-pulse pipewire-alsa wireplumber rtkit polkitd pkexec
+PKGS_MURRAYOS="libwayland-server0 libxkbcommon0 xkb-data pipewire pipewire-pulse pipewire-alsa wireplumber rtkit polkitd pkexec
  alsa-ucm-conf wpasupplicant openvpn fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji libthai-data
  skkdic rime-data-pinyin-simp fonts-dejavu-core xwayland
  cups avahi-daemon libnss-mdns power-profiles-daemon shared-mime-info gsettings-desktop-schemas
@@ -85,18 +85,18 @@ PKGS_LORDOS="libwayland-server0 libxkbcommon0 xkb-data pipewire pipewire-pulse p
 # network at boot (Settings → Date & Time, "Automatic time"); without it the clock starts months
 # behind and every signed package index is refused as "not valid yet". The rest is the same as the
 # ISO (printing, exFAT/NTFS drives, power profiles, the MIME database, and the GSettings schemas GTK
-# apps need to read LordOS's GTK theme).
+# apps need to read MurrayOS's GTK theme).
 # Raspberry Pi: boot firmware (start*.elf are not used on the Pi 5: its firmware lives in the
 # EEPROM) and Wi-Fi (CYW43455, firmware-brcm80211); kernels below
 PKGS_RPI="raspi-firmware firmware-brcm80211 rsync pciutils usbutils wireless-regdb"
 # Bluetooth (the CYW43455 on a UART, brought up by the kernel; see docs/RASPBERRY.md, "Bluetooth"),
 # all from Debian: BlueZ (bluetoothd, plus hciconfig/hcitool for rpi/bt-uart), the chip's patch
 # (bluez-firmware: brcm/BCM4345C0.hcd), headset audio in PipeWire (libspa-0.2-bluetooth, with the
-# lordos package's WirePlumber drop-in) and rfkill. The same BlueZ packages as the ISO.
+# murrayos package's WirePlumber drop-in) and rfkill. The same BlueZ packages as the ISO.
 PKGS_BT="bluez bluez-firmware libspa-0.2-bluetooth rfkill"
 # The toolkit audit's bindings and Qt's platform theme, the same as the ISO's PKGS_TOOLKITS (tools/iso/build.sh; every
 # one is in trixie for arm64): python3-gi, the GTK 3 and GTK 4 typelibs, PyQt5, PyQt6, Qt's Wayland plugins and
-# QGnomePlatform (QT_QPA_PLATFORMTHEME=gnome: Qt apps follow LordOS's dark mode)
+# QGnomePlatform (QT_QPA_PLATFORMTHEME=gnome: Qt apps follow MurrayOS's dark mode)
 PKGS_TOOLKITS="python3-gi gir1.2-gtk-3.0 gir1.2-gtk-4.0 python3-pyqt5 python3-pyqt6 qtwayland5 qt6-wayland
  qgnomeplatform-qt5 qgnomeplatform-qt6"
 PKGS_RPI_EXTRA="rpi-eeprom raspi-utils"
@@ -104,18 +104,18 @@ PKGS_RPI_EXTRA="rpi-eeprom raspi-utils"
 # per flavour; otherwise Raspberry Pi's.
 OWN_KDEBS=""; ARCHIVE_K=""; OWN_FLAVOURS=""
 for fl in 2712 v8; do
-    d=$(ls "$KERNEL_DEBS"/linux-image-*-lordos*-rpi-${fl}_*_arm64.deb 2>/dev/null | sort -V | tail -1 || true)
+    d=$(ls "$KERNEL_DEBS"/linux-image-*-murrayos*-rpi-${fl}_*_arm64.deb 2>/dev/null | sort -V | tail -1 || true)
     if [ -n "$d" ]; then OWN_KDEBS="$OWN_KDEBS $d"; OWN_FLAVOURS="$OWN_FLAVOURS $fl"
     else ARCHIVE_K="$ARCHIVE_K linux-image-rpi-$fl"; fi
 done
 # Debian 13 Mesa: v3d (OpenGL ES 3.1 on the Pi 5), v3dv (Vulkan 1.2/1.3) and kmsro (vc4 + v3d)
 PKGS_GPU="libgl1-mesa-dri libegl1 libgles2 libgbm1 mesa-vulkan-drivers mesa-utils vulkan-tools glmark2-es2-wayland"
 # the same apps as the ISO, browsers included (Debian's arm64 builds; they draw their own bar with
-# LordOS's window buttons: tools/iso/browser-defaults.sh, docs/WAYLAND.md)
+# MurrayOS's window buttons: tools/iso/browser-defaults.sh, docs/WAYLAND.md)
 PKGS_APPS="foot featherpad qt6-wayland chromium firefox-esr"
 # the SSH server ships off; the `ssh` switch file on the boot partition (rpi/firstboot) or RPI_SSH=1 turns it on
 PKGS_SSH="openssh-server"
-# the boot splash (the LordOS Plymouth theme comes in the lordos package; plymouth-label draws the
+# the boot splash (the MurrayOS Plymouth theme comes in the murrayos package; plymouth-label draws the
 # password prompt's text for encrypted disks). See docs/RASPBERRY.md, "Boot splash".
 PKGS_SPLASH="plymouth plymouth-label"
 # to build lord-server (only in the build chroot, not in the image)
@@ -127,17 +127,17 @@ PKGS_BUILD="build-essential pkg-config libxkbcommon-dev libwayland-dev wayland-p
  libpoppler-glib-dev libarchive-dev libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libswresample-dev libva-dev
  libtesseract-dev libpipewire-0.3-dev cmake glslc libvulkan-dev spirv-headers libsystemd-dev"
 
-echo "== LordOS $VERSION: Raspberry Pi image in $WORK (host $(uname -m))"
+echo "== MurrayOS $VERSION: Raspberry Pi image in $WORK (host $(uname -m))"
 kernel_warning() {
     echo "##########################################################################################" >&2
-    echo "## WARNING: no LordOS kernel for rpi-$1 in $KERNEL_DEBS: using Raspberry Pi's archive kernel." >&2
+    echo "## WARNING: no MurrayOS kernel for rpi-$1 in $KERNEL_DEBS: using Raspberry Pi's archive kernel." >&2
     echo "## It has NO Landlock: app and helper isolation will be seccomp-only on that board and" >&2
     echo "## doc_evil.sh / sandbox-test fail; and no BPF LSM or BTF: \"No Bluetooth\" for Linux apps" >&2
     echo "## isn't enforced. Build it first: tools/rpi/build-kernel.sh (docs/RASPBERRY.md)." >&2
     echo "##########################################################################################" >&2
 }
 for fl in 2712 v8; do
-    case " $OWN_FLAVOURS " in *" $fl "*) echo "   kernel rpi-$fl: LordOS build ($(basename "$(ls "$KERNEL_DEBS"/linux-image-*-lordos*-rpi-${fl}_*_arm64.deb | sort -V | tail -1)"))" ;;
+    case " $OWN_FLAVOURS " in *" $fl "*) echo "   kernel rpi-$fl: MurrayOS build ($(basename "$(ls "$KERNEL_DEBS"/linux-image-*-murrayos*-rpi-${fl}_*_arm64.deb | sort -V | tail -1)"))" ;;
         *) kernel_warning "$fl" ;; esac
 done
 umount_tree() {
@@ -213,54 +213,54 @@ else
     else
         mount_ch "$BR"
     fi
-    rm -rf "$BR/src/LordOS"; mkdir -p "$BR/src/LordOS"
+    rm -rf "$BR/src/MurrayOS"; mkdir -p "$BR/src/MurrayOS"
     # code-manifest.json (+ .sig for a release): the verified system code (docs/SIGNING.md); the
     # ls is split on purpose (zero, one or two file names)
     # shellcheck disable=SC2046
     tar -C "$ROOT" --exclude=server/build --exclude=node_modules -cf - \
         package.json README.md server third_party assets themes tools packaging apt \
-        $(cd "$ROOT" && ls -d code-manifest.json code-manifest.sig code-manifest.d 2>/dev/null) | tar -C "$BR/src/LordOS" -xf -
+        $(cd "$ROOT" && ls -d code-manifest.json code-manifest.sig code-manifest.d 2>/dev/null) | tar -C "$BR/src/MurrayOS" -xf -
     J=$(nproc)
     sh "$ROOT/tools/tts/fetch-audiocpp.sh" >> "$WORK/build.log" 2>&1 || { echo "build-img.sh: can't fetch audio.cpp (tools/tts/fetch-audiocpp.sh)" >&2; exit 1; }
     sh "$ROOT/tools/upscale/fetch-ncnn.sh" >> "$WORK/build.log" 2>&1 || { echo "build-img.sh: can't fetch ncnn (tools/upscale/fetch-ncnn.sh)" >&2; exit 1; }
-    in_root "$BR" sh -c "cd /src/LordOS && make -C server -j$J GPU=1 RELEASE=${RELEASE:-0} && make -C server build/canvas-test" > "$WORK/build.log" 2>&1 || {
+    in_root "$BR" sh -c "cd /src/MurrayOS && make -C server -j$J GPU=1 RELEASE=${RELEASE:-0} && make -C server build/canvas-test" > "$WORK/build.log" 2>&1 || {
         tail -40 "$WORK/build.log"; exit 1; }
-    is_aarch64 "$BR/src/LordOS/server/build/lord-server" || { echo "build-img.sh: the binary is not aarch64" >&2; exit 1; }
+    is_aarch64 "$BR/src/MurrayOS/server/build/lord-server" || { echo "build-img.sh: the binary is not aarch64" >&2; exit 1; }
     # canvas-test: NEON against C, bit for bit (under qemu it measures nothing, but it checks)
-    in_root "$BR" /src/LordOS/server/build/canvas-test > "$WORK/canvas-test.log" 2>&1 || {
+    in_root "$BR" /src/MurrayOS/server/build/canvas-test > "$WORK/canvas-test.log" 2>&1 || {
         cat "$WORK/canvas-test.log"; echo "build-img.sh: canvas-test failed (NEON ≠ C); build with NEON=0" >&2; exit 1; }
-    in_root "$BR" sh -c "cd /src/LordOS && DEB_ARCH=$ARCH REQUIRE_SIGNED_CODE=${REQUIRE_SIGNED_CODE:-0} sh tools/iso/mkdeb.sh /tmp/lordos.deb" >> "$WORK/build.log" 2>&1 || {
+    in_root "$BR" sh -c "cd /src/MurrayOS && DEB_ARCH=$ARCH REQUIRE_SIGNED_CODE=${REQUIRE_SIGNED_CODE:-0} sh tools/iso/mkdeb.sh /tmp/murrayos.deb" >> "$WORK/build.log" 2>&1 || {
         tail -20 "$WORK/build.log"; exit 1; }
-    cp "$BR/tmp/lordos.deb" "$DEB"
-    # (0.8.9.6.3) lordos-themes, checked there by the lord-server just built (docs/SIGNING.md "Package manifests")
-    in_root "$BR" sh -c "cd /src/LordOS && REQUIRE_SIGNED_CODE=${REQUIRE_SIGNED_CODE:-0} sh tools/iso/mkdeb-themes.sh /tmp" > "$WORK/themes-deb.path" 2>> "$WORK/build.log" || {
+    cp "$BR/tmp/murrayos.deb" "$DEB"
+    # (0.8.9.6.3) murrayos-themes, checked there by the lord-server just built (docs/SIGNING.md "Package manifests")
+    in_root "$BR" sh -c "cd /src/MurrayOS && REQUIRE_SIGNED_CODE=${REQUIRE_SIGNED_CODE:-0} sh tools/iso/mkdeb-themes.sh /tmp" > "$WORK/themes-deb.path" 2>> "$WORK/build.log" || {
         tail -20 "$WORK/build.log"; exit 1; }
     THDEB="$OUT/$(basename "$(cat "$WORK/themes-deb.path")")"
     cp "$BR$(cat "$WORK/themes-deb.path")" "$THDEB"
     # (0.8.9.6.3) the optional apps' programs, built there for arm64, for the release and the repository (never installed
-    # in the image: docs/PACKAGES.md "Optional LordOS apps")
+    # in the image: docs/PACKAGES.md "Optional MurrayOS apps")
     for s in machines databases; do
-        in_root "$BR" sh -c "cd /src/LordOS && DEB_ARCH=$ARCH sh tools/iso/mkdeb-$s.sh /tmp" > "$WORK/$s-deb.path" 2>> "$WORK/build.log" || {
+        in_root "$BR" sh -c "cd /src/MurrayOS && DEB_ARCH=$ARCH sh tools/iso/mkdeb-$s.sh /tmp" > "$WORK/$s-deb.path" 2>> "$WORK/build.log" || {
             tail -20 "$WORK/build.log"; exit 1; }
         cp "$BR$(cat "$WORK/$s-deb.path")" "$OUT/"
     done
     # the package must be complete: the documents and media helpers and the firewall's BPF programs
     for f in lord-doc lord-media lord-ocr lord-tts lord-upscale; do
-        dpkg-deb -c "$DEB" | grep -q "/usr/lib/lordos/bin/$f\$" || { echo "build-img.sh: $f missing from the package (build packages, see $WORK/build.log)" >&2; exit 1; }
+        dpkg-deb -c "$DEB" | grep -q "/usr/lib/murrayos/bin/$f\$" || { echo "build-img.sh: $f missing from the package (build packages, see $WORK/build.log)" >&2; exit 1; }
     done
-    [ -s "$BR/src/LordOS/server/build/gen/np_bpf.h" ] || { echo "build-img.sh: lord-netperm built without its BPF programs (clang)" >&2; exit 1; }
+    [ -s "$BR/src/MurrayOS/server/build/gen/np_bpf.h" ] || { echo "build-img.sh: lord-netperm built without its BPF programs (clang)" >&2; exit 1; }
     umount_ch "$BR"
 fi
 # mkdeb.sh (the same as the ISO's) takes the architecture from DEB_ARCH
 echo "   $(basename "$DEB") ($(du -h "$DEB" | cut -f1))"
-# the tested-hardware snapshot lordos depends on: the same Architecture: all package as the ISO's
+# the tested-hardware snapshot murrayos depends on: the same Architecture: all package as the ISO's
 HWDEB=$(sh tools/iso/mkdeb-hwdata.sh "$OUT")
 echo "   $(basename "$HWDEB")"
 echo "   $(basename "$THDEB")"
 # rclone for Cloud (docs/CLOUD.md 3.1): rclone's signed release binary, repackaged by tools/iso/mkdeb-rclone.sh <folder> <arch>; RCLONE_DEB names it,
-# else the newest lordos-rclone_*_<arch>.deb in the output folder
-RCDEB=${RCLONE_DEB:-$(ls "$OUT"/lordos-rclone_*_"$ARCH".deb 2>/dev/null | sort -V | tail -n 1)}
-[ -f "$RCDEB" ] || { echo "no lordos-rclone_<version>_$ARCH.deb: build it with tools/iso/mkdeb-rclone.sh $OUT $ARCH (downloads and checks rclone's signed release), or set RCLONE_DEB" >&2; exit 1; }
+# else the newest murrayos-rclone_*_<arch>.deb in the output folder
+RCDEB=${RCLONE_DEB:-$(ls "$OUT"/murrayos-rclone_*_"$ARCH".deb 2>/dev/null | sort -V | tail -n 1)}
+[ -f "$RCDEB" ] || { echo "no murrayos-rclone_<version>_$ARCH.deb: build it with tools/iso/mkdeb-rclone.sh $OUT $ARCH (downloads and checks rclone's signed release), or set RCLONE_DEB" >&2; exit 1; }
 echo "   $(basename "$RCDEB")"
 
 # ---- 2. the image's system ----
@@ -297,9 +297,9 @@ install -m 644 "$KEY" "$CH/etc/apt/keyrings/raspberrypi.pgp"
 echo "deb [signed-by=/etc/apt/keyrings/raspberrypi.pgp] $RPI_MIRROR $SUITE main" > "$CH/etc/apt/sources.list.d/raspberrypi.list"
 install -m 644 "$RPI/etc/apt/preferences.d/raspberrypi" "$CH/etc/apt/preferences.d/raspberrypi"
 
-echo lordos-pi > "$CH/etc/hostname"
+echo murrayos-pi > "$CH/etc/hostname"
 mkdir -p "$CH/etc/network"; printf 'auto lo\niface lo inet loopback\n' > "$CH/etc/network/interfaces"
-printf '127.0.0.1\tlocalhost\n127.0.1.1\tlordos-pi\n::1\tlocalhost ip6-localhost ip6-loopback\n' > "$CH/etc/hosts"
+printf '127.0.0.1\tlocalhost\n127.0.1.1\tmurrayos-pi\n::1\tlocalhost ip6-localhost ip6-loopback\n' > "$CH/etc/hosts"
 # the Raspberry Pi kernel hooks write to /boot/firmware (here, a regular folder that is later
 # copied to the FAT partition)
 mkdir -p "$CH/boot/firmware"
@@ -308,9 +308,9 @@ mount_ch "$CH"
 echo "== paquetes"
 in_root "$CH" apt-get update -q > "$WORK/apt.log" 2>&1 || { tail -30 "$WORK/apt.log"; exit 1; }
 # shellcheck disable=SC2086
-in_root "$CH" apt-get install -y -q --no-install-recommends $PKGS_BASE $PKGS_TOOLS $PKGS_LORDOS $PKGS_RPI $PKGS_BT $ARCHIVE_K $PKGS_GPU $PKGS_APPS $PKGS_TOOLKITS $PKGS_SSH $PKGS_SPLASH \
+in_root "$CH" apt-get install -y -q --no-install-recommends $PKGS_BASE $PKGS_TOOLS $PKGS_MURRAYOS $PKGS_RPI $PKGS_BT $ARCHIVE_K $PKGS_GPU $PKGS_APPS $PKGS_TOOLKITS $PKGS_SSH $PKGS_SPLASH \
     >> "$WORK/apt.log" 2>&1 || { tail -30 "$WORK/apt.log"; exit 1; }
-# the LordOS kernels (same hooks as Raspberry Pi's: initramfs, raspi-firmware copies kernel_2712.img,
+# the MurrayOS kernels (same hooks as Raspberry Pi's: initramfs, raspi-firmware copies kernel_2712.img,
 # device trees and overlays), and an apt pin so the archive kernel of that flavour never replaces them
 if [ -n "$OWN_KDEBS" ]; then
     mkdir -p "$CH/tmp/kernel"
@@ -320,26 +320,26 @@ if [ -n "$OWN_KDEBS" ]; then
         tail -30 "$WORK/apt.log"; exit 1; }
     rm -rf "$CH/tmp/kernel"
     {
-        echo "# LordOS on Raspberry Pi: the kernel is LordOS's build of the Raspberry Pi kernel (Landlock, BPF LSM,"
+        echo "# MurrayOS on Raspberry Pi: the kernel is MurrayOS's build of the Raspberry Pi kernel (Landlock, BPF LSM,"
         echo "# tools/rpi/build-kernel.sh, docs/RASPBERRY.md). Raspberry Pi's kernel packages for the same"
-        echo "# board are never installed over it; LordOS updates ship as new linux-image-*-lordos*-rpi-* packages."
+        echo "# board are never installed over it; MurrayOS updates ship as new linux-image-*-murrayos*-rpi-* packages."
         for fl in $OWN_FLAVOURS; do
             echo
             echo "Package: linux-image-rpi-$fl linux-image-*+rpt-rpi-$fl linux-headers-rpi-$fl linux-headers-*+rpt-rpi-$fl"
             echo "Pin: version *"
             echo "Pin-Priority: -1"
         done
-    } > "$CH/etc/apt/preferences.d/lordos-kernel"
+    } > "$CH/etc/apt/preferences.d/murrayos-kernel"
 fi
 # shellcheck disable=SC2086
 in_root "$CH" apt-get install -y -q --no-install-recommends $PKGS_RPI_EXTRA >> "$WORK/apt.log" 2>&1 ||
     echo "   warning: $PKGS_RPI_EXTRA were not installed (see $WORK/apt.log)"
-cp "$DEB" "$CH/tmp/lordos.deb"
-cp "$HWDEB" "$CH/tmp/lordos-hwdata.deb"
-cp "$RCDEB" "$CH/tmp/lordos-rclone.deb"
-cp "$THDEB" "$CH/tmp/lordos-themes.deb"
-in_root "$CH" apt-get install -y -q --no-install-recommends /tmp/lordos-hwdata.deb /tmp/lordos-rclone.deb /tmp/lordos.deb /tmp/lordos-themes.deb >> "$WORK/apt.log" 2>&1 || { tail -30 "$WORK/apt.log"; exit 1; }
-rm -f "$CH/tmp/lordos.deb" "$CH/tmp/lordos-hwdata.deb" "$CH/tmp/lordos-rclone.deb" "$CH/tmp/lordos-themes.deb"
+cp "$DEB" "$CH/tmp/murrayos.deb"
+cp "$HWDEB" "$CH/tmp/murrayos-hwdata.deb"
+cp "$RCDEB" "$CH/tmp/murrayos-rclone.deb"
+cp "$THDEB" "$CH/tmp/murrayos-themes.deb"
+in_root "$CH" apt-get install -y -q --no-install-recommends /tmp/murrayos-hwdata.deb /tmp/murrayos-rclone.deb /tmp/murrayos.deb /tmp/murrayos-themes.deb >> "$WORK/apt.log" 2>&1 || { tail -30 "$WORK/apt.log"; exit 1; }
+rm -f "$CH/tmp/murrayos.deb" "$CH/tmp/murrayos-hwdata.deb" "$CH/tmp/murrayos-rclone.deb" "$CH/tmp/murrayos-themes.deb"
 # the browsers' defaults, the same as the ISO's
 sh "$ROOT/tools/iso/browser-defaults.sh" "$CH"
 
@@ -357,37 +357,37 @@ EOF
 in_root "$CH" locale-gen > /dev/null
 echo 'LANG=en_US.UTF-8' > "$CH/etc/default/locale"     # English by default, like the ISO
 ln -sf /usr/share/zoneinfo/UTC "$CH/etc/localtime"; echo UTC > "$CH/etc/timezone"
-echo 'net.ipv4.ping_group_range = 0 2147483647' > "$CH/etc/sysctl.d/50-lordos-ping.conf"
+echo 'net.ipv4.ping_group_range = 0 2147483647' > "$CH/etc/sysctl.d/50-murrayos-ping.conf"
 
 # setup user (first-boot setup mode, see rpi/firstboot): same as the
-# live user. If lordos-user.txt/userconf.txt is present on first boot, it is deleted right away.
-in_root "$CH" useradd -m -s /bin/bash -c "LordOS" -G sudo,audio,video,input,render lordos
-in_root "$CH" passwd -d lordos > /dev/null
-printf '# LordOS on Raspberry Pi: only during setup mode (removed by rpi/firstboot)\nlordos ALL=(ALL) NOPASSWD: ALL\n' > "$CH/etc/sudoers.d/lordos-setup"
-chmod 440 "$CH/etc/sudoers.d/lordos-setup"
-mkdir -p "$CH/var/lib/systemd/linger"; : > "$CH/var/lib/systemd/linger/lordos"
-mkdir -p "$CH/etc/lordos"
-# until first boot nobody logs in automatically; rpi/firstboot decides (login screen or lordos)
-printf '# Raspberry Pi: set by /usr/lib/lordos/rpi/firstboot on first boot.\nAUTOLOGIN=\n' > "$CH/etc/lordos/session.conf"
-in_root "$CH" useradd --system --home-dir /var/lib/lordos-greeter --create-home --shell /usr/sbin/nologin --comment LordOS lordos-greeter
-in_root "$CH" usermod -aG render,video lordos-greeter
+# live user. If murrayos-user.txt/userconf.txt is present on first boot, it is deleted right away.
+in_root "$CH" useradd -m -s /bin/bash -c "MurrayOS" -G sudo,audio,video,input,render murrayos
+in_root "$CH" passwd -d murrayos > /dev/null
+printf '# MurrayOS on Raspberry Pi: only during setup mode (removed by rpi/firstboot)\nmurrayos ALL=(ALL) NOPASSWD: ALL\n' > "$CH/etc/sudoers.d/murrayos-setup"
+chmod 440 "$CH/etc/sudoers.d/murrayos-setup"
+mkdir -p "$CH/var/lib/systemd/linger"; : > "$CH/var/lib/systemd/linger/murrayos"
+mkdir -p "$CH/etc/murrayos"
+# until first boot nobody logs in automatically; rpi/firstboot decides (login screen or murrayos)
+printf '# Raspberry Pi: set by /usr/lib/murrayos/rpi/firstboot on first boot.\nAUTOLOGIN=\n' > "$CH/etc/murrayos/session.conf"
+in_root "$CH" useradd --system --home-dir /var/lib/murrayos-greeter --create-home --shell /usr/sbin/nologin --comment MurrayOS murrayos-greeter
+in_root "$CH" usermod -aG render,video murrayos-greeter
 in_root "$CH" systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service > /dev/null 2>&1 || true
 
 # first boot and wait for vc4
-install -d "$CH/usr/lib/lordos/rpi" "$CH/etc/systemd/system/lordos.service.d"
-install -m 755 "$RPI/usr/lib/lordos/rpi/firstboot" "$RPI/usr/lib/lordos/rpi/wait-kms" "$CH/usr/lib/lordos/rpi/"
-# the post-flash check (docs/RASPBERRY.md, "After flashing"): sudo /usr/lib/lordos/rpi/verify-board
-install -m 755 "$ROOT/tools/rpi/verify-board.sh" "$CH/usr/lib/lordos/rpi/verify-board"
-install -m 644 "$RPI/etc/systemd/system/lordos-rpi-firstboot.service" "$CH/etc/systemd/system/"
-install -m 644 "$RPI/etc/systemd/system/lordos.service.d/rpi.conf" "$CH/etc/systemd/system/lordos.service.d/"
+install -d "$CH/usr/lib/murrayos/rpi" "$CH/etc/systemd/system/murrayos.service.d"
+install -m 755 "$RPI/usr/lib/murrayos/rpi/firstboot" "$RPI/usr/lib/murrayos/rpi/wait-kms" "$CH/usr/lib/murrayos/rpi/"
+# the post-flash check (docs/RASPBERRY.md, "After flashing"): sudo /usr/lib/murrayos/rpi/verify-board
+install -m 755 "$ROOT/tools/rpi/verify-board.sh" "$CH/usr/lib/murrayos/rpi/verify-board"
+install -m 644 "$RPI/etc/systemd/system/murrayos-rpi-firstboot.service" "$CH/etc/systemd/system/"
+install -m 644 "$RPI/etc/systemd/system/murrayos.service.d/rpi.conf" "$CH/etc/systemd/system/murrayos.service.d/"
 # the on-board Bluetooth: SCO routing helper, started by udev for the UART controller (docs/RASPBERRY.md)
-install -m 755 "$RPI/usr/lib/lordos/rpi/bt-uart" "$CH/usr/lib/lordos/rpi/"
-install -m 644 "$RPI/etc/systemd/system/lordos-rpi-bt@.service" "$CH/etc/systemd/system/"
-install -D -m 644 "$RPI/etc/udev/rules.d/90-lordos-rpi-bt.rules" "$CH/etc/udev/rules.d/90-lordos-rpi-bt.rules"
-mkdir -p "$CH/var/lib/lordos/rpi"
-: > "$CH/var/lib/lordos/rpi/resize-pending"
-: > "$CH/var/lib/lordos/rpi/firstboot-pending"
-in_root "$CH" systemctl enable lordos-rpi-firstboot.service lordos.service > /dev/null
+install -m 755 "$RPI/usr/lib/murrayos/rpi/bt-uart" "$CH/usr/lib/murrayos/rpi/"
+install -m 644 "$RPI/etc/systemd/system/murrayos-rpi-bt@.service" "$CH/etc/systemd/system/"
+install -D -m 644 "$RPI/etc/udev/rules.d/90-murrayos-rpi-bt.rules" "$CH/etc/udev/rules.d/90-murrayos-rpi-bt.rules"
+mkdir -p "$CH/var/lib/murrayos/rpi"
+: > "$CH/var/lib/murrayos/rpi/resize-pending"
+: > "$CH/var/lib/murrayos/rpi/firstboot-pending"
+in_root "$CH" systemctl enable murrayos-rpi-firstboot.service murrayos.service > /dev/null
 in_root "$CH" systemctl enable lord-fand.service > /dev/null    # fans by temperature from the first boot (docs/FANS.md)
 # per-app network permissions and the device restrictions in the kernel (docs/FIREWALL.md), as on the ISO
 in_root "$CH" systemctl enable lord-netperm.service > /dev/null
@@ -407,27 +407,27 @@ for kv in $KV2712 $KV8; do
     if grep -q '^CONFIG_BPF_LSM=y' "$CH/boot/config-$kv" 2>/dev/null && grep -q '^CONFIG_DEBUG_INFO_BTF=y' "$CH/boot/config-$kv"; then
         echo "   kernel $kv: BPF LSM and BTF built in"
     else echo "   WARNING: kernel $kv has no BPF LSM/BTF (\"No Bluetooth\" for Linux apps not enforced on that board)" >&2; fi
-    # sock_diag SOCK_DESTROY (6.18.57-3+lordos, 0.8.4): the firewall closes the connections a new rule denies
+    # sock_diag SOCK_DESTROY (6.18.57-3+murrayos, 0.8.4): the firewall closes the connections a new rule denies
     if grep -q '^CONFIG_INET_DIAG_DESTROY=y' "$CH/boot/config-$kv" 2>/dev/null &&
        [ "$(grep -Ec '^CONFIG_INET_(TCP|UDP)_DIAG=[ym]' "$CH/boot/config-$kv")" = 2 ]; then
         echo "   kernel $kv: sock_diag SOCK_DESTROY built in"
     else echo "   WARNING: kernel $kv has no INET_DIAG_DESTROY/INET_UDP_DIAG (blocked connections stall instead of closing)" >&2; fi
 done
-# boot splash: the LordOS theme, and vc4 (HDMI) with DRM in the initramfs so Plymouth draws from the
+# boot splash: the MurrayOS theme, and vc4 (HDMI) with DRM in the initramfs so Plymouth draws from the
 # first seconds instead of waiting for the root file system. Plymouth's own hook adds the rest of
 # kernel/drivers/gpu/drm (MODULES=most), its plugins, the theme and a font for the password prompt.
-in_root "$CH" plymouth-set-default-theme lordos
+in_root "$CH" plymouth-set-default-theme murrayos
 install -d "$CH/etc/initramfs-tools/conf.d"
 grep -qx vc4 "$CH/etc/initramfs-tools/modules" 2>/dev/null || {
-    echo "# LordOS: the display driver early, for the boot splash (docs/RASPBERRY.md, \"Boot splash\")"
+    echo "# MurrayOS: the display driver early, for the boot splash (docs/RASPBERRY.md, \"Boot splash\")"
     echo vc4
 } >> "$CH/etc/initramfs-tools/modules"
-printf '# LordOS: the boot splash needs the DRM drivers in the initramfs (docs/RASPBERRY.md)\nMODULES=most\n' \
-    > "$CH/etc/initramfs-tools/conf.d/lordos-splash.conf"
+printf '# MurrayOS: the boot splash needs the DRM drivers in the initramfs (docs/RASPBERRY.md)\nMODULES=most\n' \
+    > "$CH/etc/initramfs-tools/conf.d/murrayos-splash.conf"
 in_root "$CH" update-initramfs -u -k all > "$WORK/initramfs.log" 2>&1 || { tail -20 "$WORK/initramfs.log"; exit 1; }
 for kv in $KV2712 $KV8; do
-    in_root "$CH" lsinitramfs "/boot/initrd.img-$kv" 2>/dev/null | grep -q 'plymouth/themes/lordos/lordos.script' ||
-        { echo "build-img.sh: the initramfs of $kv has no LordOS splash (see $WORK/initramfs.log)" >&2; exit 1; }
+    in_root "$CH" lsinitramfs "/boot/initrd.img-$kv" 2>/dev/null | grep -q 'plymouth/themes/murrayos/murrayos.script' ||
+        { echo "build-img.sh: the initramfs of $kv has no MurrayOS splash (see $WORK/initramfs.log)" >&2; exit 1; }
 done
 place_kernel() {     # version, kernel name on the FAT, initramfs name
     [ -n "$1" ] || return 0
@@ -442,12 +442,12 @@ place_kernel "$KV2712" kernel_2712.img initramfs_2712
 place_kernel "$KV8" kernel8.img initramfs8
 install -m 644 "$RPI/boot/firmware/config.txt" "$CH/boot/firmware/config.txt"
 # case accessories (Settings → Cooling, admin action rpi-case); config.txt includes it
-printf '# lordos-case.txt: written by LordOS (Settings, Cooling). No case accessories.\n' > "$CH/boot/firmware/lordos-case.txt"
-install -m 644 "$RPI/boot/firmware/lordos-user.txt.example" "$CH/boot/firmware/lordos-user.txt.example"
+printf '# murrayos-case.txt: written by MurrayOS (Settings, Cooling). No case accessories.\n' > "$CH/boot/firmware/murrayos-case.txt"
+install -m 644 "$RPI/boot/firmware/murrayos-user.txt.example" "$CH/boot/firmware/murrayos-user.txt.example"
 
 rm -f "$CH/usr/sbin/policy-rc.d" "$CH/usr/bin/qemu-aarch64-static"
 # the image's source packages and versions, published next to it (docs/SOURCE-OFFER.md); before the APT lists
-# go, so each package's origin (Debian or Raspberry Pi) is read from them. The LordOS kernel's exact commit
+# go, so each package's origin (Debian or Raspberry Pi) is read from them. The MurrayOS kernel's exact commit
 # comes from the SOURCE file build-kernel.sh wrote next to its packages
 KERNEL_SOURCE=$( [ -f "$KERNEL_DEBS/SOURCE" ] && echo "$KERNEL_DEBS/SOURCE" || true) \
     sh "$ROOT/tools/release/image-sources.sh" "$CH" "$OUT/$NAME.sources.tsv"
@@ -488,18 +488,18 @@ cp -r "$CH/boot/firmware/." "$WORK/mnt/boot/firmware/"
 PARTUUID_BOOT="$DISKID-01"
 PARTUUID_ROOT="$DISKID-02"
 cat > "$WORK/mnt/etc/fstab" <<EOF
-# LordOS on Raspberry Pi (tools/rpi/build-img.sh)
+# MurrayOS on Raspberry Pi (tools/rpi/build-img.sh)
 PARTUUID=$PARTUUID_ROOT  /              ext4  defaults,noatime  0 1
 PARTUUID=$PARTUUID_BOOT  /boot/firmware vfat  defaults,umask=0077  0 2
 EOF
-# lordos.gpu=0 (safe mode, everything on the CPU) and lordos.lang=en|pt|fr|it can be added here, as on the ISO.
+# murrayos.gpu=0 (safe mode, everything on the CPU) and murrayos.lang=en|pt|fr|it can be added here, as on the ISO.
 # The boot splash: quiet splash (Plymouth), no serial console for it, no kernel logo or blinking cursor;
 # the console is tty1, where Plymouth draws and where Esc shows the boot messages. Removing "splash"
 # boots in text as before (docs/RASPBERRY.md, "Boot splash").
-# lsm=: the same list as the LordOS kernel's CONFIG_LSM (Landlock for app isolation, server/src/sec;
+# lsm=: the same list as the MurrayOS kernel's CONFIG_LSM (Landlock for app isolation, server/src/sec;
 # Yama for ptrace_scope; bpf for lord-netperm's "No Bluetooth" program); those the kernel lacks are
 # ignored, so the active list is "capability,landlock,yama,bpf".
-printf 'console=serial0,115200 console=tty1 root=PARTUUID=%s rootfstype=ext4 fsck.repair=yes rootwait quiet splash plymouth.ignore-serial-consoles logo.nologo vt.global_cursor_default=0 loglevel=3 cgroup_enable=memory lsm=landlock,lockdown,yama,integrity,bpf lordos.lang=en\n' \
+printf 'console=serial0,115200 console=tty1 root=PARTUUID=%s rootfstype=ext4 fsck.repair=yes rootwait quiet splash plymouth.ignore-serial-consoles logo.nologo vt.global_cursor_default=0 loglevel=3 cgroup_enable=memory lsm=landlock,lockdown,yama,integrity,bpf murrayos.lang=en\n' \
     "$PARTUUID_ROOT" > "$WORK/mnt/boot/firmware/cmdline.txt"
 sync
 umount "$WORK/mnt/boot/firmware"

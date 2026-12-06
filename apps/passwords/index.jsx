@@ -1,4 +1,4 @@
-// Passwords — the LordOS password manager: items by category (a tree, with field templates) and
+// Passwords — the MurrayOS password manager: items by category (a tree, with field templates) and
 // tags, favorites, archived, trash, history, 2FA codes, Wi-Fi with QR, secure notes, cards, the
 // security report, the generator, import/export and the session keyring. Everything decrypted is
 // handled by lord-vault, sandboxed and without network; this window is protected (the protected fill in
@@ -8,7 +8,7 @@
 import {
   View, Text, useTheme, useStore, useAppWindow, useKeyboard, Button, ScrollView, SearchField, SectionTitle, ToolbarButton, EmptyState,
   hasTextFocus, direction, wm, t, vaultAvailable, ContextMenu, useSidebar, useNarrow, SidebarToggle, SidebarOverlay,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { app, req, refreshStatus, wireEvents, reloadLogin, keepCopy, toast, errorText } from './api.js';
 import { allCategories, builtinById, catName } from './templates.js';

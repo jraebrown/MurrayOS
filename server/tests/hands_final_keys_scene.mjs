@@ -7,7 +7,7 @@
 // agent's key. The person's own keys still work, and the marks sit on the focusable node that holds the keys (the one
 // lord-server's GATE_KEYS reads, hands.c). Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React, { useState } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { AppHost, Segmented } from '../../sdk/components.jsx';
 import { MenuButton, Dropdown } from '../../sdk/controls.jsx';
 import { registerBuiltinApp, wm } from '../../sdk/windows.js';
@@ -37,7 +37,7 @@ function Demo() {
       h(Stack, null,
         h(Segmented, { options: [['one', 'One'], ['two', 'Two']], value: plain, onChange: setPlain }),
         h(Segmented, { final: true, options: [['allow', 'Allow'], ['ask', 'Ask'], ['deny', 'Deny']], value: perm, onChange: setPerm }),
-        h(PopUp, { final: true, value: ident, options: [['default', 'LordOS'], ['chrome', 'Chrome'], ['firefox', 'Firefox']], onChange: setIdent }),
+        h(PopUp, { final: true, value: ident, options: [['default', 'MurrayOS'], ['chrome', 'Chrome'], ['firefox', 'Firefox']], onChange: setIdent }),
         h(Dropdown, { final: true, value: drop, options: [['x', 'Ex'], ['y', 'Why']], onChange: setDrop }),
         h(MenuButton, { title: 'More', items: [{ label: 'Rename', onClick: () => { now.chose = 'rename'; } },
           { label: 'Wipe', final: true, onClick: () => { now.chose = 'wipe'; } }] }))));
@@ -97,7 +97,7 @@ check('the agent\'s Home and ← on the focused final Segmented are swallowed', 
 // the person opens the final pop-up with the pointer (no node focused: its keys are a listener); the agent's ↓ and Space
 // never choose from it
 agent = false;
-await click(parents.get(textNode('LordOS')));
+await click(parents.get(textNode('MurrayOS')));
 check('the person opens the final pop-up', !!textNode('Firefox'));
 agent = true;
 await key('ArrowDown');

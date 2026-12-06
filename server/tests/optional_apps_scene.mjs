@@ -1,12 +1,12 @@
 // optional_apps_scene.mjs — (0.8.9.6.3) Machines and Databases as optional apps in a whole theme (docs/PACKAGES.md,
-// "Optional LordOS apps"; sdk/optionalapps.js), run by tests/workspaces_test.mjs:
+// "Optional MurrayOS apps"; sdk/optionalapps.js), run by tests/workspaces_test.mjs:
 //   node tests/workspaces_test.mjs optional_apps_scene.mjs <default|classic|workspaces>
 // With their packages missing (lord.vm.available() and lord.sql.available() false): neither is in the launcher's list
 // (the Dock and Hands' open_app read the same one), search offers each as "Install from the Store", opening one makes no
 // window and shows the notice with Install, which opens its Store page, a deactivated-and-missing app asks to install
 // (not to activate), and their background work waits. Installed during the session (the Store's job ends with
 // refreshApps): they are back in the launcher, open, and the waiting work starts once. Prints "ok <name>" or "FAIL ...".
-const sdk = await import('@lordos/sdk');
+const sdk = await import('@murrayos/sdk');
 const { startAppsOff } = await import('../../sdk/appsoffactions.js');
 const { launcherAppsNow, refreshApps } = await import('../../sdk/apps.js');
 const theme = globalThis.__themeUnderTest;
@@ -42,7 +42,7 @@ sdk.whenAppInstalled('databases', () => { started++; });
 // ---- a new system: neither package ----
 refreshApps();
 check('the manifests name their packages', [sdk.optionalOf(MACHINES), sdk.optionalOf(DATABASES)],
-  [{ package: 'lordos-machines', store: 'machines' }, { package: 'lordos-databases', store: 'databases' }]);
+  [{ package: 'murrayos-machines', store: 'machines' }, { package: 'murrayos-databases', store: 'databases' }]);
 check('not installed', [sdk.appInstalled('machines'), sdk.appInstalled('databases')], [false, false]);
 check('neither is in the launcher (nor the Dock, which lists the same)', ['machines', 'databases'].filter((id) => ids().includes(id)), []);
 check('the other apps are', ids().includes('files') && ids().includes('settings'), true);
@@ -73,7 +73,7 @@ sdk.settings.set({ appsOff: [] });
 check('Databases\' background work waits', started, 0);
 check('nothing changed: refreshing again is no change', sdk.refreshOptionalApps(), false);
 
-// ---- the Store installs lordos-databases, then lordos-machines (its job ends with refreshApps) ----
+// ---- the Store installs murrayos-databases, then murrayos-machines (its job ends with refreshApps) ----
 sqlHere = true;
 refreshApps();
 await flush();

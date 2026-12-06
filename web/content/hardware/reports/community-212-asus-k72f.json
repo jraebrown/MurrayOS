@@ -1,9 +1,9 @@
 {
-  "format": "lordos-hwreport",
+  "format": "murrayos-hwreport",
   "version": 1,
   "createdAt": "2026-11-20",
   "source": "community",
-  "lordos": "0.8.9.2-beta",
+  "murrayos": "0.8.9.2-beta",
   "live": false,
   "system": {
     "machine": {
@@ -434,7 +434,7 @@
       "osId": "debian",
       "osVersion": "13",
       "kernel": "6.12.117+deb13-amd64",
-      "lordos": "0.8.9.2-beta",
+      "murrayos": "0.8.9.2-beta",
       "lsm": "lockdown,capability,landlock,yama,apparmor,tomoyo,bpf,ipe,ima,evm",
       "landlockAbi": 6,
       "bpfLsm": true,

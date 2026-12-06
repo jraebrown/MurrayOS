@@ -2,7 +2,7 @@
  *
  *   pkg-update                      reads apt's sources, downloads the InRelease files, verifies the
  *                                   signatures, downloads Packages/Translation/DEP-11 verified by
- *                                   SHA-256 and builds /var/lib/lordos/pkg/index.bin
+ *                                   SHA-256 and builds /var/lib/murrayos/pkg/index.bin
  *   pkg-install a b [--recommends] [--allow-remove]
  *   pkg-remove a b [--cascade] [--purge] [--keep-orphans]
  *   pkg-autoremove                  removes the dependencies left unused
@@ -10,7 +10,7 @@
  *   pkg-install-file <path.deb in the user's folder> [--allow-remove]
  *   pkg-foreign-arch i386           (0.8.8.9) dpkg --add-architecture i386, on amd64 only
  *
- * Install = resolve (resolve.c), download the .debs (http.c, as nobody) to /var/cache/lordos/pkg,
+ * Install = resolve (resolve.c), download the .debs (http.c, as nobody) to /var/cache/murrayos/pkg,
  * verify their SHA-256 against the signed index and only then hand the files to dpkg (the only
  * one that touches /var/lib/dpkg). Progress for the interface: LOG lines "progress <phase> <done> <total>"
  * (phases: lists, index, download, unpack, configure, remove) and "plan <action> <package>
@@ -462,7 +462,7 @@ static void write_notes(const char *notes, size_t len) {
 }
 
 /* The Store's banner (Store → Discover, apt/featured/ in the repository): a small JSON object and a
- * PNG, both listed in LordOS's signed InRelease. The JSON is checked to parse here and again by the
+ * PNG, both listed in MurrayOS's signed InRelease. The JSON is checked to parse here and again by the
  * Store; the PNG only by its signature and size (it is drawn like the DEP-11 icons). Without them the
  * Store shows its own banner. */
 #define FEATURED_MAX (64u << 10)
@@ -558,7 +558,7 @@ static void gc_lists(Wanted *w, int nw, Source *src, int ns) {
     if (d) closedir(d);
 }
 
-/* (0.8.8.9, multiarch) Does source i serve i386 lists LordOS should read? Only when i386 is enabled (dpkg's
+/* (0.8.8.9, multiarch) Does source i serve i386 lists MurrayOS should read? Only when i386 is enabled (dpkg's
  * list, amd64 only), and either the source names its architectures and i386 is one of them (Valve's
  * arch=amd64,i386), or it names none and is Debian's own archive whose signed Release lists i386: a
  * vendor repository the catalog adds always names its architectures, so it never brings i386 unasked. */
@@ -579,7 +579,7 @@ void pkg_act_update(const AdminReq *r, const char *arg, size_t len) {
     int lk = lock_pkg();
     if (lk == -2) { admin_err("pkg.busy", NULL); return; }
     if (lk < 0 || mkdirs(LISTS, 0755) || mkdirs(LISTS "/partial", 0755) || mkdirs(ICONS, 0755)) { admin_err("pkg.prepareFailed", "path", PKG_DIR, NULL); return; }
-    pkg_sources_handover("");           /* a vendor's own source replaced LordOS's bootstrap one: never both */
+    pkg_sources_handover("");           /* a vendor's own source replaced MurrayOS's bootstrap one: never both */
     const char *arch = pkg_native_arch();
     int i386 = pkg_i386_enabled();
     Source *src = calloc(MAX_SOURCES, sizeof *src);
@@ -657,12 +657,12 @@ void pkg_act_update(const AdminReq *r, const char *arg, size_t len) {
             char base[200];
             const char *ext;
             for (int k = 0; k < 7; k++) {
-                if (k >= 5 && strcmp(R[i].origin, "LordOS")) continue;   /* the Store's banner: LordOS's repository only */
+                if (k >= 5 && strcmp(R[i].origin, "MurrayOS")) continue;   /* the Store's banner: MurrayOS's repository only */
                 if (k == 0) snprintf(base, sizeof base, "%s/binary-%s/Packages", src[i].comps[c], arch);
                 else if (k == 1) snprintf(base, sizeof base, "%s/i18n/Translation-en", src[i].comps[c]);
                 else if (k == 2) snprintf(base, sizeof base, "%s/dep11/Components-%s.yml", src[i].comps[c], arch);
                 else if (k == 3) snprintf(base, sizeof base, "%s/dep11/icons-64x64.tar", src[i].comps[c]);
-                else if (k == 4) snprintf(base, sizeof base, "%s/notes/ReleaseNotes", src[i].comps[c]);   /* LordOS's release notes */
+                else if (k == 4) snprintf(base, sizeof base, "%s/notes/ReleaseNotes", src[i].comps[c]);   /* MurrayOS's release notes */
                 else if (k == 5) snprintf(base, sizeof base, "%s/featured/Featured", src[i].comps[c]);    /* the Store's banner (JSON) */
                 else snprintf(base, sizeof base, "%s/featured/Banner", src[i].comps[c]);                  /* and its image (PNG) */
                 const RelFile *f = rel_pick(&R[i], base, &ext);
@@ -719,7 +719,7 @@ void pkg_act_update(const AdminReq *r, const char *arg, size_t len) {
     for (int i = 0; i < ns; i++) if (rel[i].status != 304) changed = 1;
     free(rel);
     progress("lists", (uint64_t)ns, (uint64_t)ns);
-    /* release notes listed but not stored yet (an index built before LordOS read them): rebuild */
+    /* release notes listed but not stored yet (an index built before MurrayOS read them): rebuild */
     for (int k = 0; k < nw && !changed; k++) if (w[k].kind == 4 && access(PKG_DIR "/notes", F_OK)) changed = 1;
     for (int k = 0; k < nw && !changed; k++) if (w[k].kind == 5 && access(PKG_DIR "/featured.json", F_OK)) changed = 1;
     /* a component or source added or removed: the same InRelease files, other lists */
@@ -1023,12 +1023,12 @@ static int file_sha_ok(const char *path, const uint8_t *sha, uint64_t size) {
 }
 
 /* (0.8.8.9) After a Chromium-based browser from the closed list (browserprefs.c) was installed or
- * upgraded: LordOS's initial preferences next to its binary, merged into the vendor's if it ships one
+ * upgraded: MurrayOS's initial preferences next to its binary, merged into the vendor's if it ships one
  * (docs/PACKAGES.md, "Browser defaults"). Only the package name selects the entry; a failure is logged
  * and never fails the installation. */
 static void browser_defaults(const char *name) {
     int r = browser_prefs_apply_pkg("", name);
-    if (r > 0) fprintf(stderr, "pkg: %s: LordOS's initial preferences written in %s\n", name, browser_prefs_dir(name));
+    if (r > 0) fprintf(stderr, "pkg: %s: MurrayOS's initial preferences written in %s\n", name, browser_prefs_dir(name));
     else if (r < 0) fprintf(stderr, "pkg: %s: initial preferences in %s left as they are\n", name, browser_prefs_dir(name));
 }
 
@@ -1143,7 +1143,7 @@ static int apply_plan(const Idx *x, const Status *st, const Plan *p, int purge, 
         free(group);
     }
     close(lk);
-    pkg_sources_handover("");           /* a vendor package that now has its own source: LordOS's bootstrap one goes */
+    pkg_sources_handover("");           /* a vendor package that now has its own source: MurrayOS's bootstrap one goes */
     if (rc) {
         admin_err("pkg.dpkgFailed", "code", lerr_int(rc), NULL);
         free(files);

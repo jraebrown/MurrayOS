@@ -4,7 +4,7 @@
 // redo, the open menu takes the keys (arrows, letters, Enter, Escape), a triple click selects the line, and what is selected is the primary selection, which a middle click pastes. Every character is 10 px wide and every box starts at 0, 0, so a click at
 // x selects position x / 10. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React, { useState } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { TextInput, TextArea } from '../../sdk/components.jsx';
 import { enableShellLayers } from '../../sdk/layers.js';
 

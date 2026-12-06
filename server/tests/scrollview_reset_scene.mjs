@@ -3,7 +3,7 @@
 // 100 px high over 1000 px of content is scrolled to 600, then its resetKey changes. Prints one line
 // per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { ScrollView } from '../../sdk/components.jsx';
 
 const { styles } = globalThis.__lordTest;

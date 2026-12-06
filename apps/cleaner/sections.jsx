@@ -1,7 +1,7 @@
 // Scan, Cleanup, Large files, Activity and Settings.
 import {
   View, ScrollView, TextInput, ConfirmDialog, admin, cleaner, CLEANER_THEMES, oldKernels, kernelPlanOk, systemInfo, t as tr, formatBytes, formatNumber, formatDate, formatTime, revealPath, useSettings, typeScale, spacing,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Label, Glass, GlassButton, Pill, Check, Bar, Hero, Enter, Tile, PagedList, CountUp, ProgressRing, SectionScan, SelectBar, ORB_SPACE, usePal } from './ui.jsx';
 

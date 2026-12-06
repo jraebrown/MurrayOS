@@ -3,7 +3,7 @@
 // is open, from what the system already reports. There is no monitoring claim here, no memory "free up" and no
 // speed test. The status word has one written rule (statusWord) and appears only when it can be worked out.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, Image, addListener } from '@lordos/runtime';
+import { View, Text, Image, addListener } from '@murrayos/runtime';
 import { useStore } from './store.js';
 import { settings } from './settings.js';
 import { useTheme } from './theme.js';
@@ -14,12 +14,12 @@ import { Overlay } from './layers.js';
 import { registerStatusItem, statusPanelAt, lightColor } from './statusitems.js';
 import { cleaner } from './cleaner.js';
 import { shellPalette } from './cleanertheme.js';
-import { lordosUpdateWaiting } from './updates.js';
+import { murrayosUpdateWaiting } from './updates.js';
 import { cleanerItemShown, cleanerPanelAction } from './menubarmodel.js';
 import { isAppOff } from './appsoff.js';
 
 
-// The rule, documented in docs/CLEANER.md: under 10 % of the disk free is "low"; with a LordOS update waiting,
+// The rule, documented in docs/CLEANER.md: under 10 % of the disk free is "low"; with a MurrayOS update waiting,
 // "update"; otherwise "good". No disk reading: no word.
 export function statusWord(free, total, updateWaiting) {
   if (!(total > 0) || free < 0) return null;
@@ -52,7 +52,7 @@ function Card({ p, name, value, pct }) {
 
 function Panel({ p, onClose }) {
   const [d, setD] = useState(() => read(null));
-  const [waiting] = useState(() => call(lordosUpdateWaiting, false));   // read once, as the panel opens
+  const [waiting] = useState(() => call(murrayosUpdateWaiting, false));   // read once, as the panel opens
   useEffect(() => {
     const id = setInterval(() => setD((o) => read(o)), 2000);
     return () => clearInterval(id);

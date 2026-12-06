@@ -143,7 +143,7 @@ static int arg_lang(JSContext *c, int argc, JSValueConst *argv, char *out, size_
 
 static const char *base(const char *p) { const char *b = strrchr(p, '/'); return b ? b + 1 : p; }
 
-/* App of a process: lord-server itself is LordOS; otherwise, the one from the .desktop whose program
+/* App of a process: lord-server itself is MurrayOS; otherwise, the one from the .desktop whose program
  * matches the executable, argv[0] or the process name (comm, truncated to 15). */
 static const DesktopApp *match(const DesktopApp *apps, int n, const char *exe, const char *cmd, const char *name) {
     const char *eb = exe[0] ? base(exe) : "";
@@ -158,7 +158,7 @@ static const DesktopApp *match(const DesktopApp *apps, int n, const char *exe, c
     return NULL;
 }
 
-/* The cgroup scope of a process (app-lordos-<id>.scope / app-lordos-lpk-<id>.scope), the same
+/* The cgroup scope of a process (app-murrayos-<id>.scope / app-murrayos-lpk-<id>.scope), the same
  * identity the firewall uses in the kernel (docs/FIREWALL.md): this way a curl running inside
  * foot counts as foot. The process list brings it read by the monitor's thread ("sk", "sid"); for the
  * GPU's list, a small /proc read per pid, with a cache of 64 pids. */
@@ -188,14 +188,14 @@ static void str_prop(JSContext *c, JSValueConst o, const char *key, char *out, s
 /* The apps a list is matched against: the .desktop ones, and the Flatpak ones once a process in such a scope is seen */
 typedef struct { const char *lang; const DesktopApp *apps, *fps; int napps, nfps; } AppSet;
 
-/* Sets app, appName and appIcon on e: LordOS itself; the app scope's (an isolated app, a Flatpak app, a .desktop
+/* Sets app, appName and appIcon on e: MurrayOS itself; the app scope's (an isolated app, a Flatpak app, a .desktop
  * app even when its file isn't found); else the .desktop app whose program is the executable, argv[0] or the name. */
 static void app_props(JSContext *c, JSValue e, AppSet *as, int is_self, char sk, const char *sid, const char *exe, const char *cmd, const char *name) {
-    if (is_self) { JS_SetPropertyStr(c, e, "app", JS_NewString(c, "lordos")); return; }
+    if (is_self) { JS_SetPropertyStr(c, e, "app", JS_NewString(c, "murrayos")); return; }
     char id[200];
     const DesktopApp *a = NULL;
     if (sk == 'l') { snprintf(id, sizeof id, "lpk:%s", sid); JS_SetPropertyStr(c, e, "app", JS_NewString(c, id)); return; }
-    if (sk == 'n') { snprintf(id, sizeof id, "lordos:%s", sid); JS_SetPropertyStr(c, e, "app", JS_NewString(c, id)); return; }   /* a component's scope */
+    if (sk == 'n') { snprintf(id, sizeof id, "murrayos:%s", sid); JS_SetPropertyStr(c, e, "app", JS_NewString(c, id)); return; }   /* a component's scope */
     if (sk == 'f') {                                /* every process of a Flatpak app: bubblewrap, its proxy, the app */
         if (as->nfps < 0) as->nfps = apps_flatpak_list(as->lang, &as->fps);
         snprintf(id, sizeof id, "flatpak:%s", sid);

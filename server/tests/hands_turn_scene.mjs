@@ -7,19 +7,19 @@
 // the pill when the turn ends. The stub has no catalogs: a label is its locale key.
 // Prints "ok <name>" or "FAIL <name> <detail>".
 const React = (await import('react')).default;
-const rt = await import('@lordos/runtime');
-const sdk = await import('@lordos/sdk');
+const rt = await import('@murrayos/runtime');
+const sdk = await import('@murrayos/sdk');
 const theme = globalThis.__themeUnderTest;
 if (theme === 'classic') await import('../../themes/classic/index.jsx');
 else await import('../../themes/default/index.jsx');
 const flush = async () => { for (let i = 0; i < 30; i++) await new Promise((res) => setImmediate(res)); await new Promise((res) => setTimeout(res, 5)); for (let i = 0; i < 10; i++) await new Promise((res) => setImmediate(res)); };
 const check = (name, ok, detail = '') => console.log(ok ? `ok ${name}` : `FAIL ${name} ${detail}`);
 
-const D = { id: 1, name: 'LordOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
+const D = { id: 1, name: 'MurrayOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
 lord.screen.displays = [D]; lord.screen.width = 1920; lord.screen.height = 1080; globalThis.__lordScreen();
 sdk.settings.set({ welcomeShown: true });
 
-const client = { bus: ':1.5', name: 'Claude Code', exe: '/usr/bin/lordos-mcp', kind: 'claude', state: 'granted', actions: 3 };
+const client = { bus: ':1.5', name: 'Claude Code', exe: '/usr/bin/murrayos-mcp', kind: 'claude', state: 'granted', actions: 3 };
 const st = { on: true, qa: false, allow: [], clients: [client], events: 0, motion: 'human', turn: null };
 let resumed = 0, stopped = 0;
 const plays = [];
@@ -183,13 +183,13 @@ check('lend: the person\'s tap calls lord.hands.grant', granted === 1 && grantAr
 // (ws185 QA) no window named: the card never names the window in front now (the agent's own terminal), only says to
 // bring one to the front
 check('lend, no window named: the window in front is not named', tx2.includes('hands.turn.grantNoteFront') && !tx2.includes('hands.turn.grantNote'), JSON.stringify(tx2));
-// (0.8.9.6.3) app: LordOS opens the person-only app at the person's press and lends that window (grant with its id)
+// (0.8.9.6.3) app: MurrayOS opens the person-only app at the person's press and lends that window (grant with its id)
 st.turn = { ...st.turn, message: 'Prepare the backup', lend: true, lendFront: false, app: 'backup' };
 sdk.handsStatus.set({ ...st });
 await flush();
 a = agentLayer();
 tx2 = texts(a.nodes);
-check('app: the card says LordOS opens it, its button opens and lends it', tx2.includes('hands.turn.openAppNote') && tx2.includes('hands.turn.openApp') && !tx2.includes('hands.turn.grant'), JSON.stringify(tx2));
+check('app: the card says MurrayOS opens it, its button opens and lends it', tx2.includes('hands.turn.openAppNote') && tx2.includes('hands.turn.openApp') && !tx2.includes('hands.turn.grant'), JSON.stringify(tx2));
 const opened = [];
 const wmOpen = sdk.wm.open;
 sdk.wm.open = (id, o) => { opened.push(id); return 'backup#7'; };

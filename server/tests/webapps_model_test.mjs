@@ -30,17 +30,17 @@ const solo = { ...chat, id: 'notes', name: 'Notes', profiles: [{ id: 'personal',
 // ---- ids, the window's app id ----
 eq('id ok', ['a', '0chat', 'notes-online', 'x'.repeat(40)].map(M.isWebId), [true, true, true, true]);
 eq('id refused', ['', '-a', 'A', 'a_b', 'a.b', 'a/b', 'x'.repeat(41), null, 3].map(M.isWebId), [false, false, false, false, false, false, false, false, false]);
-eq('window id', M.parseWindowAppId('lordos-web.chat.work'), { app: 'chat', profile: 'work' });
-eq('window id made', M.windowAppId('chat', 'work'), 'lordos-web.chat.work');
-for (const bad of ['lordos-web.chat', 'lordos-web.chat.work.x', 'lordos-web..work', 'lordos-web.Chat.work', 'lordos-webx.chat.work', 'org.chat.work', '', null])
+eq('window id', M.parseWindowAppId('murrayos-web.chat.work'), { app: 'chat', profile: 'work' });
+eq('window id made', M.windowAppId('chat', 'work'), 'murrayos-web.chat.work');
+for (const bad of ['murrayos-web.chat', 'murrayos-web.chat.work.x', 'murrayos-web..work', 'murrayos-web.Chat.work', 'murrayos-webx.chat.work', 'org.chat.work', '', null])
   eq(`window id refused ${JSON.stringify(bad)}`, M.parseWindowAppId(bad), null);
 
 // the window counts as the web app only when lord-server says the process is that lord-web
-eq('window: owner agrees', M.windowWebApp('lordos-web.chat.work', { app: 'chat', profile: 'work' }, [chat])?.profile, 'work');
-eq('window: no owner (any program can set the app id)', M.windowWebApp('lordos-web.chat.work', null, [chat]), null);
-eq('window: owner of another profile', M.windowWebApp('lordos-web.chat.work', { app: 'chat', profile: 'personal' }, [chat]), null);
-eq('window: owner of another app', M.windowWebApp('lordos-web.chat.work', { app: 'notes', profile: 'work' }, [chat, solo]), null);
-eq('window: not installed any more', M.windowWebApp('lordos-web.chat.work', { app: 'chat', profile: 'work' }, []), null);
+eq('window: owner agrees', M.windowWebApp('murrayos-web.chat.work', { app: 'chat', profile: 'work' }, [chat])?.profile, 'work');
+eq('window: no owner (any program can set the app id)', M.windowWebApp('murrayos-web.chat.work', null, [chat]), null);
+eq('window: owner of another profile', M.windowWebApp('murrayos-web.chat.work', { app: 'chat', profile: 'personal' }, [chat]), null);
+eq('window: owner of another app', M.windowWebApp('murrayos-web.chat.work', { app: 'notes', profile: 'work' }, [chat, solo]), null);
+eq('window: not installed any more', M.windowWebApp('murrayos-web.chat.work', { app: 'chat', profile: 'work' }, []), null);
 
 // ---- what the Dock, the launcher and the switcher show ----
 eq('label: two profiles', M.windowLabel(chat, 'work'), { name: 'Chat', profile: 'Work' });
@@ -116,7 +116,7 @@ eq('catalog: search by host', M.catalogApps(cat, [], 'web.chat').map((a) => a.id
 eq('catalog: no match', M.catalogApps(cat, [], 'zzz'), []);
 eq('catalog: none', M.catalogApps(null, []), []);
 
-// ---- LordOS's own catalog: valid, its icons real PNGs, its texts in every language ----
+// ---- MurrayOS's own catalog: valid, its icons real PNGs, its texts in every language ----
 const shipped = JSON.parse(fs.readFileSync(path.join(root, 'assets/webapps/catalog.json'), 'utf8'));
 const CATS = ['AudioVideo', 'Development', 'Education', 'Game', 'Graphics', 'Network', 'Office', 'Science', 'System', 'Utility'];
 // every complete language (meta.json without "partial") carries the catalog's texts; a partial one may still lack them
@@ -145,7 +145,7 @@ eq('shipped catalog: no app starts inside another app\'s scope', shipped.apps.fl
   .filter((b) => b.id !== a.id && b.startUrl.startsWith(a.scope)).map((b) => `${b.id} in ${a.id}`)), []);
 eq('shipped catalog: no two apps with one scope', new Set(shipped.apps.map((a) => a.scope)).size, shipped.apps.length);
 eq('shipped catalog: every icon file is used', fs.readdirSync(path.join(root, 'assets/webapps/icons')).filter((f) => !shipped.apps.some((a) => a.icon === f)), []);
-eq('shipped catalog: only whatsapp checked on LordOS so far', shipped.apps.filter((a) => a.tested).map((a) => [a.id, a.verified]), [['whatsapp', '2026-11-11']]);
+eq('shipped catalog: only whatsapp checked on MurrayOS so far', shipped.apps.filter((a) => a.tested).map((a) => [a.id, a.verified]), [['whatsapp', '2026-11-11']]);
 eq('shipped catalog: protected music says so', shipped.apps.filter((a) => (a.limitations || []).includes('drm')).map((a) => a.id).sort(), ['applemusic', 'spotify']);
 eq('shipped catalog: a catalog of 37', shipped.apps.length, 37);
 eq('shipped catalog: lowercase keywords (the search lowers the query only)', shipped.apps.flatMap((a) => a.keywords || []).filter((k) => k !== k.toLowerCase()), []);
@@ -170,9 +170,9 @@ eq('featured: never more than asked', M.featuredApps(two, [], 4).length, 2);
 eq('category apps', M.categoryApps(two, [], 'Office').map((a) => a.id), ['mail']);
 eq('category apps: none', M.categoryApps(two, [], 'Game'), []);
 
-// ---- the Store: Get, with the engine first when lordos-web isn't installed ----
+// ---- the Store: Get, with the engine first when murrayos-web isn't installed ----
 const run = (actions, from = M.GET_IDLE) => actions.reduce((st, a) => M.getReducer(st, a), from);
-const plan = { ok: true, download: 52428800, installedDelta: 209715200, items: [{ name: 'lordos-web', action: 'install', requested: true }] };
+const plan = { ok: true, download: 52428800, installedDelta: 209715200, items: [{ name: 'murrayos-web', action: 'install', requested: true }] };
 eq('get: with the engine, straight to the app', run([{ type: 'start', available: true }]).step, 'app');
 eq('get: with the engine, installed', run([{ type: 'start', available: true }, { type: 'installed', app: 'chat' }]), { ...M.GET_IDLE, step: 'done', app: 'chat' });
 eq('get: without it, the engine step with its plan', run([{ type: 'start', available: false, plan }]), { ...M.GET_IDLE, step: 'engine', plan });
@@ -223,7 +223,7 @@ eq('disk: per profile and total', M.diskUsage(chat, { personal: { size: 1000, co
 eq('disk: a profile not measured (no folder yet) is 0', M.diskUsage(solo, { personal: null }).total, 0);
 eq('memory: live, by profile', M.memoryView({ kb: 829440, processes: 5, profiles: [{ profile: 'personal', kb: 829440 }] }, M.catalogFacts({ typicalMemoryMB: 810 })),
   { kind: 'live', bytes: 849346560, profiles: [{ profile: 'personal', bytes: 849346560 }] });
-eq('memory: not running, what LordOS measured', M.memoryView(null, M.catalogFacts({ typicalMemoryMB: 810 })), { kind: 'typical', bytes: 849346560, profiles: [] });
+eq('memory: not running, what MurrayOS measured', M.memoryView(null, M.catalogFacts({ typicalMemoryMB: 810 })), { kind: 'typical', bytes: 849346560, profiles: [] });
 eq('memory: unknown', M.memoryView({ kb: 0 }, M.catalogFacts({})), { kind: 'unknown', bytes: 0, profiles: [] });
 eq('upstream versions', ['2.48.7-1~deb13u1', '1:2.0+dfsg-3', '2.50', '', null, 'x1'].map(M.upstreamVersion), ['2.48.7', '2.0', '2.50', '', '', '']);
 
@@ -237,7 +237,7 @@ eq('add a profile', [M.canAddProfile(chat), M.canAddProfile({ profiles: Array.fr
 eq('next profile name', [M.nextProfileName(solo, 'Work'), M.nextProfileName(chat, 'Work'), M.nextProfileName({ profiles: [{ name: 'work' }, { name: 'Work 2' }] }, 'Work')],
   ['Work', 'Work 2', 'Work 3']);
 eq('data folder', [M.dataDir('chat', 'work'), M.dataDir('chat'), M.dataDir('../x', 'work'), M.dataDir('chat', '..')],
-  ['.local/share/lordos/web/chat/work', '.local/share/lordos/web/chat', null, null]);
+  ['.local/share/murrayos/web/chat/work', '.local/share/murrayos/web/chat', null, null]);
 eq('the dialog\'s answers', [M.askAnswer(true, true), M.askAnswer(true, false), M.askAnswer(false, true), M.askAnswer(false, false)],
   ['allow', 'once', 'deny', 'deny-once']);
 
@@ -246,15 +246,15 @@ eq('icon cache names', [M.iconCacheName('whatsapp', 'png'), M.iconCacheName('my-
   M.iconCacheName('Chat', 'png'), M.iconCacheName('chat.x', 'png')], ['whatsapp.png', 'my-chat.svg', null, null, null, null]);
 const H = '/home/u';
 eq('a notification\'s icon: only the app\'s own files', [
-  M.webIconPathOk('/home/u/.config/lordos/web/icons/chat.png', 'chat', H),
-  M.webIconPathOk('/home/u/.cache/lordos/web/icons/chat.svg', 'chat', H),
-  M.webIconPathOk('/home/u/.config/lordos/web/icons/chat.work.png', 'chat', H, 'work'),
-  M.webIconPathOk('/home/u/.config/lordos/web/icons/chat.work.png', 'chat', H),
-  M.webIconPathOk('/home/u/.config/lordos/web/icons/mail.png', 'chat', H),
+  M.webIconPathOk('/home/u/.config/murrayos/web/icons/chat.png', 'chat', H),
+  M.webIconPathOk('/home/u/.cache/murrayos/web/icons/chat.svg', 'chat', H),
+  M.webIconPathOk('/home/u/.config/murrayos/web/icons/chat.work.png', 'chat', H, 'work'),
+  M.webIconPathOk('/home/u/.config/murrayos/web/icons/chat.work.png', 'chat', H),
+  M.webIconPathOk('/home/u/.config/murrayos/web/icons/mail.png', 'chat', H),
   M.webIconPathOk('/etc/passwd', 'chat', H),
-  M.webIconPathOk('/home/u/.config/lordos/web/icons/../../../.ssh/id.png', 'chat', H),
-  M.webIconPathOk('/home/u/.config/lordos/web/icons/chat.png', 'chat', 'relative'),
-  M.webIconPathOk('/home/u/.config/lordos/web/icons/chat.png', '../x', H)],
+  M.webIconPathOk('/home/u/.config/murrayos/web/icons/../../../.ssh/id.png', 'chat', H),
+  M.webIconPathOk('/home/u/.config/murrayos/web/icons/chat.png', 'chat', 'relative'),
+  M.webIconPathOk('/home/u/.config/murrayos/web/icons/chat.png', '../x', H)],
   [true, true, true, false, false, false, false, false, false]);
 eq('why the site\'s icon was not kept: a closed code, never the page\'s text', [M.siteIconError({ code: 'webapps.noIcon' }), M.siteIconError({ ok: false, error: 'web.probe.iconType' }),
   M.siteIconError('webapps.iconOrigin'), M.siteIconError({ error: 'https://evil.example/x' }), M.siteIconError({ error: 'web.probe.<b>' }), M.siteIconError(null)],
@@ -278,22 +278,22 @@ const prefsOn = () => ({ badge: true, dockPerProfile: false }), prefsOff = () =>
 eq('the Dock: the app\'s icon sums its profiles', M.dockBadge(b, 'web:chat', prefsOn), '99+');
 eq('the Dock: turned off', M.dockBadge(b, 'web:chat', prefsOff), '');
 eq('the Dock: not a web app', [M.dockBadge(b, 'app:files', prefsOn), M.dockBadge(b, 'linux:firefox', prefsOn)], ['', '']);
-eq('the Dock: per-profile icons', [M.dockBadge(b, 'web:chat', perProfile, (app, p) => p === 'work'), M.dockBadge(b, 'linux:lordos-web.chat.work', perProfile),
+eq('the Dock: per-profile icons', [M.dockBadge(b, 'web:chat', perProfile, (app, p) => p === 'work'), M.dockBadge(b, 'linux:murrayos-web.chat.work', perProfile),
   M.dockBadge(b, 'web:chat', perProfile, () => false)], ['3', '99+', '99+']);
 
 // ---- the shell's choices per app, the Dock entry of a window ----
 eq('per-app choices: defaults and stored', [M.webPrefs({}, 'chat'), M.webPrefs({ webAppPrefs: { chat: { badge: false, dockPerProfile: true } } }, 'chat'), M.webPrefs(null, 'chat')],
   [{ badge: true, dockPerProfile: false }, { badge: false, dockPerProfile: true }, { badge: true, dockPerProfile: false }]);
 eq('a window\'s Dock entry', [M.webDockId(chat, 'work', false), M.webDockId(chat, 'work', true), M.webDockId(chat, 'personal', true), M.webDockId(chat, 'ghost', true), M.webDockId(null, 'work', true)],
-  ['web:chat', 'linux:lordos-web.chat.work', 'web:chat', 'web:chat', null]);
+  ['web:chat', 'linux:murrayos-web.chat.work', 'web:chat', 'web:chat', null]);
 
 // ---- notification sounds ----
 eq('whose sound', [M.notifySoundOf({}), M.notifySoundOf({ notifySound: 'app' }), M.notifySoundOf({ notifySound: 'loud' }), M.notifySoundOf(null)], ['auto', 'app', 'auto', 'auto']);
-eq('LordOS plays its sound', [
+eq('MurrayOS plays its sound', [
   M.playsSystemSound({}, false), M.playsSystemSound({}, true), M.playsSystemSound({ notifySound: 'system' }, true),
   M.playsSystemSound({ notifySound: 'app' }, false), M.playsSystemSound({ notifySound: 'none' }, false)], [true, false, true, false, false]);
-eq('notification keys', [M.notifyKey('chat'), M.notifyKey('../x'), M.appOfNotifyKey('lordos-web.chat'), M.appOfNotifyKey('lordos-web.chat.work'), M.appOfNotifyKey('linux:firefox')],
-  ['lordos-web.chat', null, 'chat', null, null]);
+eq('notification keys', [M.notifyKey('chat'), M.notifyKey('../x'), M.appOfNotifyKey('murrayos-web.chat'), M.appOfNotifyKey('murrayos-web.chat.work'), M.appOfNotifyKey('linux:firefox')],
+  ['murrayos-web.chat', null, 'chat', null, null]);
 
 // ---- appearance (registry colorScheme) ----
 eq('appearance', [M.colorSchemeOf({}), M.colorSchemeOf({ colorScheme: 'dark' }), M.colorSchemeOf({ colorScheme: 'light' }), M.colorSchemeOf({ colorScheme: 'Dark' }),
@@ -305,13 +305,13 @@ eq('appearance shown', [M.shownColorScheme({}), M.shownColorScheme({ colorScheme
   M.shownColorScheme({ colorScheme: 'system' }), M.shownColorScheme(null)], ['auto', 'dark', 'light', 'auto', 'auto']);
 
 // ---- browser identity (a profile's registry userAgent) ----
-const ua = { id: 'chat', profiles: [{ id: 'personal', name: 'P' }, { id: 'work', name: 'W', userAgent: 'firefox' }, { id: 'x', name: 'X', userAgent: 'lordos' },
+const ua = { id: 'chat', profiles: [{ id: 'personal', name: 'P' }, { id: 'work', name: 'W', userAgent: 'firefox' }, { id: 'x', name: 'X', userAgent: 'murrayos' },
   { id: 'e', name: 'E', userAgent: 'experimental' }, { id: 'g', name: 'G', userAgent: 'edge' }, { id: 'y', name: 'Y', userAgent: 'Chrome' }, { id: 'z', name: 'Z', userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' }] };
 eq('browser identity', [M.userAgentOf(ua, 'personal'), M.userAgentOf(ua, 'work'), M.userAgentOf(ua, 'x'), M.userAgentOf(ua, 'e'), M.userAgentOf(ua, 'g'), M.userAgentOf(ua, 'y'), M.userAgentOf(ua, 'z'),
   M.userAgentOf(ua, 'ghost'), M.userAgentOf(null, 'work'), M.userAgentOf({}, 'work'), M.userAgentOf({ profiles: [null] }, 'work')],
-  ['chrome', 'firefox', 'lordos', 'chrome', 'edge', 'chrome', 'chrome', 'chrome', 'chrome', 'chrome', 'chrome']);
+  ['chrome', 'firefox', 'murrayos', 'chrome', 'edge', 'chrome', 'chrome', 'chrome', 'chrome', 'chrome', 'chrome']);
 // "experimental" was removed: an old profile with it shows (and is) the default
-eq('browser identity choices', M.USER_AGENTS, ['chrome', 'edge', 'firefox', 'lordos']);
+eq('browser identity choices', M.USER_AGENTS, ['chrome', 'edge', 'firefox', 'murrayos']);
 
 // ---- profile colors, window titles ----
 const colored = { ...chat, profiles: [{ id: 'personal', name: 'Personal' }, { id: 'work', name: 'trabajo', color: 'blue' }, { id: 'x', name: 'X', color: 'none' }, { id: 'y', name: 'Y' }] };

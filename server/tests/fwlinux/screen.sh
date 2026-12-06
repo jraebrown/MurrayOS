@@ -5,10 +5,10 @@
 #   - the compositor offers no capture protocol (screencopy, image capture, dmabuf export) to a
 #     client (build/wl-globals, connected like any app);
 #   - an X server socket, if any, is the session's own rootless Xwayland (0.8.3): 0600, the user's, and
-#     rootless, so an X11 app sees only X11 windows, never Wayland or LordOS windows; restricted apps
+#     rootless, so an X11 app sees only X11 windows, never Wayland or MurrayOS windows; restricted apps
 #     get no DISPLAY (docs/FIREWALL.md);
 #   - no screen-cast portal is installed that could hand a PipeWire screen stream to an app
-#     (xdg-desktop-portal with a ScreenCast backend); LordOS's own ScreenCast portal (0.8.8.8) shares only
+#     (xdg-desktop-portal with a ScreenCast backend); MurrayOS's own ScreenCast portal (0.8.8.8) shares only
 #     what the person picks, refuses no-screen apps and the PipeWire guard hides its nodes from them;
 #   - no PipeWire node is a screen source (while nobody shares);
 #   - a restricted app can't read the framebuffer device (/dev/fb*, lord-netperm's cgroup/dev).
@@ -34,7 +34,7 @@ command -v /usr/libexec/xdg-desktop-portal >/dev/null 2>&1 || [ -x /usr/libexec/
 [ -z "$portal" ] && ok "no screen-cast portal backend installed (xdg-desktop-portal: $([ $pp = 1 ] && echo present || echo absent))" || bad "screen-cast portal backends: $portal"
 n=$(pw-dump 2>/dev/null | grep -c -E '"media.class": "Video/Source"|"media.role": "Screen"' || true)
 [ "${n:-0}" = 0 ] && ok "no PipeWire video or screen source node" || echo "  note: $n PipeWire video nodes (cameras; screens only come from a portal)"
-if [ -S /run/lordos/netperm.sock ] && ls /dev/fb* >/dev/null 2>&1; then
+if [ -S /run/murrayos/netperm.sock ] && ls /dev/fb* >/dev/null 2>&1; then
     FB=$(ls /dev/fb* | head -1)
     SC=$(scope fwscreen)
     restrict desktop:fwscreen no-screen

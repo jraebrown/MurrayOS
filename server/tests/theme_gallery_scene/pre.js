@@ -1,6 +1,6 @@
-// pre.js — goes before the theme bundle (or LordOS's theme host) in tests/theme_gallery_headless.sh (a test tool, never
+// pre.js — goes before the theme bundle (or MurrayOS's theme host) in tests/theme_gallery_headless.sh (a test tool, never
 // shipped).
-// A demo identity and computer name (the lead's rule for screenshots that may go into docs, the site or LordOS-themes'
+// A demo identity and computer name (the lead's rule for screenshots that may go into docs, the site or MurrayOS-themes'
 // README): a theme's start menu, session menu or bar never shows the real account or host. Same identity as luna_scene.
 (function () {
   const sys = lord.system;
@@ -21,7 +21,7 @@
   try { u.list = demo; } catch (e) { /* below */ }
   if (u.list !== demo) { try { Object.defineProperty(u, 'list', { value: demo, configurable: true, writable: true }); } catch (e) { /* stays real */ } }
 })();
-// the launcher and the search list only LordOS's own apps: the Linux apps and Flatpaks installed on the machine that
+// the launcher and the search list only MurrayOS's own apps: the Linux apps and Flatpaks installed on the machine that
 // takes the pictures (its /usr/share/applications, its system Flatpaks) are that machine's, never in a picture; nor
 // are its disks (Files' sidebar lists the mounted volumes and the partitions it can mount)
 (function () {
@@ -32,13 +32,13 @@
     if (o[name] !== none) { try { Object.defineProperty(o, name, { value: none, configurable: true, writable: true }); } catch (e) { /* stays real */ } }
   }
 })();
-// the wallpaper catalog's pictures this machine downloaded (/var/lib/lordos/wallpapers) are its own: a theme whose
+// the wallpaper catalog's pictures this machine downloaded (/var/lib/murrayos/wallpapers) are its own: a theme whose
 // picture is in the catalog (Luna's Paper hills) shows the copy it bundles, the same on every machine
 (function () {
   const f = lord.fs;
   if (!f || typeof f.list !== 'function') return;
   const real = f.list.bind(f);
-  const list = (dir, ...rest) => (String(dir).replace(/\/+$/, '') === '/var/lib/lordos/wallpapers' ? [] : real(dir, ...rest));
+  const list = (dir, ...rest) => (String(dir).replace(/\/+$/, '') === '/var/lib/murrayos/wallpapers' ? [] : real(dir, ...rest));
   try { f.list = list; } catch (e) { /* below */ }
   if (f.list !== list) { try { Object.defineProperty(f, 'list', { value: list, configurable: true, writable: true }); } catch (e) { /* stays real */ } }
 })();

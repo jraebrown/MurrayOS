@@ -6,8 +6,8 @@ import { createElement as h, memo as memoComponent, useCallback, useEffect, useR
 import {
   View, Text, Image, Button, EmptyState, GroupBox, useTheme, useStore, createStore, admin, formatBytes, formatDate,
   refreshApps, launchApp, useLauncherApps, LetterIcon, typeScale, spacing, direction, t, locale, errorText, statusText,
-  Markdown, Toggle, LordOSLogo, session, lordosUpdate, restartNeeded, updatePrefs, setUpdatePrefs,
-} from '@lordos/sdk';
+  Markdown, Toggle, MurrayOSLogo, session, murrayosUpdate, restartNeeded, updatePrefs, setUpdatePrefs,
+} from '@murrayos/sdk';
 import { Suggested } from './suggested.js';
 import { Card, CardGrid, Facts, Pill, Shelf } from './ui.js';
 import { sysPkgKey, snapshotDate, companionsOf, qemuUpdateRisk } from './syspkg.js';
@@ -69,7 +69,7 @@ function PkgIcon({ app, name, size = 48 }) {
   return h(LetterIcon, { size, name: app?.name || name });
 }
 
-// A package's name as the Updates list and the plans show it: LordOS's data packages in words
+// A package's name as the Updates list and the plans show it: MurrayOS's data packages in words
 // (syspkg.js), every other package by its name.
 // (0.8.8.9) an i386 package (multiarch: Steam's 32-bit libraries) as "libc6 (32-bit)".
 const pkgLabel = (name) => {
@@ -128,7 +128,7 @@ function PlanView({ plan }) {
 // removed with it, when installed. When the app is installed and some extras are not (a catalog entry that gained
 // "with" packages after it was installed: Steam's 32-bit Vulkan drivers), Update installs the missing ones.
 // A few Debian packages bring others with them (syspkg.js companionsOf: OBS Studio's plugins and Qt's Wayland plugin).
-// look (Apps LordOS's own items, lordospages.js): { icon, title, summary, open, removeBlocked } in place of the package's icon, name
+// look (Apps MurrayOS's own items, murrayospages.js): { icon, title, summary, open, removeBlocked } in place of the package's icon, name
 // and summary, and open() for Open once it is installed (a component with no desktop entry of its own).
 function Details({ name, look = null, onBack, onRemoved, extras: given = [], withRemove = [] }) {
   const th = useTheme();
@@ -159,7 +159,7 @@ function Details({ name, look = null, onBack, onRemoved, extras: given = [], wit
   };
   const desc = (info.appDescription || info.description || '').trim();
   const busy = !!job;
-  // look.removeBlocked(): why Remove is refused now ('' when it isn't: lordospages.js, Machines while a machine runs)
+  // look.removeBlocked(): why Remove is refused now ('' when it isn't: murrayospages.js, Machines while a machine runs)
   const blocked = look && typeof look.removeBlocked === 'function' ? look.removeBlocked() : '';
   const primary = !info.installed
     ? h(Button, { primary: true, label: t('store.install'), disabled: !isAdmin, busy, pending: true, onClick: () => isAdmin && !job && doInstall() })
@@ -332,8 +332,8 @@ function Category({ cat, query, onOpen }) {
       : h(EmptyState, { icon: h(StoreGlyph), title: t('store.debian.none'), hint: t('store.debian.noneHint'), style: { minHeight: 300 } }));
 }
 
-// LordOS itself (docs/UPDATES.md): "LordOS <version> is available", its release notes and Update.
-function LordOSCard({ up }) {
+// MurrayOS itself (docs/UPDATES.md): "MurrayOS <version> is available", its release notes and Update.
+function MurrayOSCard({ up }) {
   const th = useTheme();
   const { job } = useStore(state);
   const [plan, setPlan] = useState(null);
@@ -344,18 +344,18 @@ function LordOSCard({ up }) {
   const long = lines.length > 14;
   const confirm = () => {
     const extra = plan.items.some((i) => i.action === 'remove' && !i.requested);
-    runJob('pkg-install', extra ? 'lordos --allow-remove' : 'lordos', t('store.system.updateJob', { version: up.version }));
+    runJob('pkg-install', extra ? 'murrayos --allow-remove' : 'murrayos', t('store.system.updateJob', { version: up.version }));
     setPlan(null);
   };
   return h(View, { style: boxStyle(th, { gap: spacing.m }) },
     h(View, { style: { flexDirection: 'row', alignItems: 'center', gap: spacing.l } },
-      h(LordOSLogo, { size: 56 }),
+      h(MurrayOSLogo, { size: 56 }),
       h(View, { style: { flex: 1, minWidth: 0, gap: 2 } },
         h(Text, { style: { fontSize: typeScale.title, fontWeight: 600, color: th.text, textAlign: 'start' } }, t('store.system.available', { version: up.version })),
         h(Text, { style: { fontSize: typeScale.callout, color: th.textDim, textAlign: 'start' } },
           t('store.system.availableDetail', { installed: up.installed, size: formatBytes(up.size || 0) }))),
       h(Button, { primary: true, label: t('store.system.update'), disabled: !isAdmin, busy: !!job, pending: true,
-        onClick: () => isAdmin && !job && setPlan(lord.pkg.plan({ install: ['lordos'] })) })),
+        onClick: () => isAdmin && !job && setPlan(lord.pkg.plan({ install: ['murrayos'] })) })),
     !isAdmin && h(Text, { style: { fontSize: typeScale.caption, color: '#ff9f0a', textAlign: 'start' } }, t('store.debian.needAdmin')),
     plan && h(View, { style: { gap: spacing.s } },
       h(PlanView, { plan }),
@@ -380,7 +380,7 @@ function RestartCard({ need }) {
   if (later) return null;
   const canRestart = typeof session.canPower === 'function' && session.canPower();
   const kernel = need.packages.some((p) => p.startsWith('linux-image'));
-  const what = need.packages.includes('lordos') ? t('store.restart.lordos') : kernel ? t('store.restart.kernel') : t('store.restart.other');
+  const what = need.packages.includes('murrayos') ? t('store.restart.murrayos') : kernel ? t('store.restart.kernel') : t('store.restart.other');
   return h(View, { style: boxStyle(th, { flexDirection: 'row', alignItems: 'center', gap: spacing.l, borderColor: th.accent }) },
     h(View, { style: { width: 36, height: 36, borderRadius: 18, backgroundColor: th.accent, alignItems: 'center', justifyContent: 'center' } },
       h(Text, { style: { fontSize: 20, color: '#fff', lineHeight: 36 } }, '⟳')),
@@ -399,7 +399,7 @@ function Updates() {
   const [prefs, setPrefs] = useState(updatePrefs);
   void gen;
   const ups = ready() ? lord.pkg.upgrades() : [];
-  const others = ups.filter((u) => u.name !== 'lordos');
+  const others = ups.filter((u) => u.name !== 'murrayos');
   // machines suspended while QEMU itself is updated: their saved sessions may not load in the new build (Machines then
   // offers Resume anyway or Discard saved state)
   let vms = [];
@@ -408,7 +408,7 @@ function Updates() {
   // a full upgrade can list hundreds of packages: a page of rows at a time as the page is scrolled (endless.js)
   const { limit, more } = usePaged(others.length, 'updates');
   if (!ready()) return h(NoIndex);
-  const own = lordosUpdate(lang2());
+  const own = murrayosUpdate(lang2());
   const need = !job ? restartNeeded() : null;
   const auto = (on) => { setUpdatePrefs({ autoCheck: on }); setPrefs(updatePrefs()); };
   return h(View, { style: { gap: 12 } },
@@ -430,7 +430,7 @@ function Updates() {
           const extra = plan.items.some((i) => i.action === 'remove');
           runJob('pkg-upgrade', extra ? '--allow-remove' : '', t('store.job.upgrade')); setPlan(null);
         } }))),
-    own?.available ? h(LordOSCard, { up: own }) : null,
+    own?.available ? h(MurrayOSCard, { up: own }) : null,
     own && !own.available && !ups.length ? h(Text, { style: { fontSize: typeScale.callout, color: th.textDim, textAlign: 'start' } },
       t('store.system.current', { version: own.installed })) : null,
     ups.length === 0 ? h(EmptyState, { mascot: 'celebrate', title: t('store.updates.none'), style: { minHeight: 260 } }) : null,
@@ -485,20 +485,20 @@ function packageOfApp(a) {
   return r;
 }
 
-// The package LordOS itself comes in: a plan that would remove it is never offered.
-const LORDOS_PKG = 'lordos';
-const removesLordOS = (plan) => !!plan && Array.isArray(plan.items) && plan.items.some((i) => i.action === 'remove' && i.name === LORDOS_PKG);
-const refusedPkgs = new Set();          // packages whose removal plan would take LordOS with them (this session)
+// The package MurrayOS itself comes in: a plan that would remove it is never offered.
+const MURRAYOS_PKG = 'murrayos';
+const removesMurrayOS = (plan) => !!plan && Array.isArray(plan.items) && plan.items.some((i) => i.action === 'remove' && i.name === MURRAYOS_PKG);
+const refusedPkgs = new Set();          // packages whose removal plan would take MurrayOS with them (this session)
 
 // Store → Installed: what removing a Linux app's package would do, before doing it (the same plan sheet
-// as the package page): Cancel, or Remove; never when the plan removes LordOS itself.
+// as the package page): Cancel, or Remove; never when the plan removes MurrayOS itself.
 function RemoveSheet({ app, onClose }) {
   const th = useTheme();
   const { job } = useStore(state);
   const owner = packageOfApp(app);
   const [plan] = useState(() => (owner ? lord.pkg.plan({ remove: [owner.name] }) : null));
   if (!owner || !plan) return null;
-  const blocked = removesLordOS(plan);
+  const blocked = removesMurrayOS(plan);
   if (blocked) refusedPkgs.add(owner.name);
   const confirm = () => {
     const extra = plan.items.some((i) => i.action === 'remove' && !i.requested);
@@ -508,7 +508,7 @@ function RemoveSheet({ app, onClose }) {
   return h(View, { style: boxStyle(th, { marginTop: spacing.xs }) },
     h(Text, { style: { fontSize: typeScale.headline, fontWeight: 600, color: th.text, textAlign: 'start' } }, t('store.plan.titleRemove')),
     h(Text, { style: { fontSize: typeScale.caption, color: th.textDim, textAlign: 'start' } }, t('store.remove.package', { name: owner.name })),
-    blocked ? h(Text, { style: { fontSize: 12, color: '#ff453a', lineHeight: 1.4, textAlign: 'start' } }, t('store.remove.wouldRemoveLordOS'))
+    blocked ? h(Text, { style: { fontSize: 12, color: '#ff453a', lineHeight: 1.4, textAlign: 'start' } }, t('store.remove.wouldRemoveMurrayOS'))
       : h(PlanView, { plan }),
     h(View, { style: { flexDirection: 'row', gap: spacing.s, justifyContent: 'flex-end', marginTop: spacing.m } },
       h(Button, { label: t('store.cancel'), onClick: onClose }),
@@ -528,8 +528,8 @@ export const debian = {
   Refused: () => (useStore(state).msg?.notAdmin ? h(AdminRescue) : null),
   installFile: (path) => runJob('pkg-install-file', path, t('store.job.installFile')).then((ok) => { if (!ok) throw new Error(state.get().msg?.text || ''); }),
   // a Linux app a Debian package brought, that may be removed: never an essential or required package,
-  // nor one whose removal plan was seen to remove LordOS (RemoveSheet)
-  canRemove: (a) => { const o = packageOfApp(a); return !!o && !o.essential && !refusedPkgs.has(o.name) && o.name !== LORDOS_PKG; },
+  // nor one whose removal plan was seen to remove MurrayOS (RemoveSheet)
+  canRemove: (a) => { const o = packageOfApp(a); return !!o && !o.essential && !refusedPkgs.has(o.name) && o.name !== MURRAYOS_PKG; },
   RemoveSheet,
   Progress,
   PlanView,

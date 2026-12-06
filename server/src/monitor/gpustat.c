@@ -581,7 +581,7 @@ static int proc_stat(const char *proot, int pid, ProcStat *s) {
     return 0;
 }
 
-/* the AI engines whose processes are listed in "ai" (docs/MONITOR.md, "GPU"): LordOS's own helpers (lord-tts, lord-ocr,
+/* the AI engines whose processes are listed in "ai" (docs/MONITOR.md, "GPU"): MurrayOS's own helpers (lord-tts, lord-ocr,
  * lord-say, lord-studio, lord-llm) and the common local model runners; the model (apps/monitor/gpumodel.js) says what
  * each is. A name only ever labels a row: nothing is trusted because of it. */
 static int ai_name(const char *comm) {
@@ -1140,7 +1140,7 @@ static void say_note(Js *b, const char *home, const ProcStat *s, unsigned uid, i
     GpuSay say;
     char p[PATH_MAX], t[128];
     if (!home || !*home) return;
-    pathf(p, sizeof p, "%s/.cache/lordos/say/%d", home, s->pid);
+    pathf(p, sizeof p, "%s/.cache/murrayos/say/%d", home, s->pid);
     int fd = p[0] ? open(p, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK) : -1;
     if (fd < 0) return;
     struct stat st;

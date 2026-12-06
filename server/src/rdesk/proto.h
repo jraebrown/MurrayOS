@@ -38,7 +38,7 @@ typedef struct { int w, h, drives; const char *drive[8][2]; int admin, scale, so
 
 /* The shared picture, its size sealed: the helper can't shrink it under lord-server's mapping. */
 static inline int rd_picture_memfd(size_t len) {
-    int fd = (int)syscall(SYS_memfd_create, "lordos-rdesk", 3u /* MFD_CLOEXEC | MFD_ALLOW_SEALING */);
+    int fd = (int)syscall(SYS_memfd_create, "murrayos-rdesk", 3u /* MFD_CLOEXEC | MFD_ALLOW_SEALING */);
     if (fd < 0) return -1;
     if (ftruncate(fd, (off_t)len) || fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL)) { close(fd); return -1; }
     return fd;

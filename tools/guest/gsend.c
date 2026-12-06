@@ -1,4 +1,4 @@
-/* gsend.c — "Send to LordOS": files from this guest to the host (see gsend.h). */
+/* gsend.c — "Send to MurrayOS": files from this guest to the host (see gsend.h). */
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
@@ -68,7 +68,7 @@ static void close_cur(void) {
 /* the head of the queue goes (sent, refused, given up) */
 static void drop_head(const char *why) {
     if (!qn) return;
-    if (why) fprintf(stderr, "lordos-guest: %s: %s\n", q[0], why);
+    if (why) fprintf(stderr, "murrayos-guest: %s: %s\n", q[0], why);
     free(q[0]);
     memmove(q, q + 1, (size_t)(qn - 1) * sizeof *q);
     qn--;
@@ -116,7 +116,7 @@ static void offer(int port) {
         sha256_final(&k, o.key);
         uint8_t b[AG_SEND_OFFER_BYTES];
         size_t n = ag_send_offer_write(&o, b, sizeof b);
-        if (!n) { close(f); drop_head("its name can't go to LordOS"); continue; }
+        if (!n) { close(f); drop_head("its name can't go to MurrayOS"); continue; }
         if (send_frame(port, AGK_SEND_OFFER, b, (uint32_t)n)) { close(f); return; }
         fd = f; id = o.id; size = o.size; memcpy(key, o.key, 32);
         sent = acked = prefix = hashed = 0;
@@ -141,12 +141,12 @@ int gsend_frame(int port, uint16_t kind, const uint8_t *p, uint32_t n) {
         if (ag_send_accept_parse(p, n, &i, &status, &off, sha) || st != GS_OFFERED || i != id) return 1;
         if (status == AGSA_BUSY) {
             close_cur();
-            if (mono() - first_at > GS_GIVE_UP_MS) drop_head("LordOS didn't take it for 10 minutes (is the machine's window open?)");
+            if (mono() - first_at > GS_GIVE_UP_MS) drop_head("MurrayOS didn't take it for 10 minutes (is the machine's window open?)");
             else retry_at = mono() + GS_RETRY_MS;
             return 1;
         }
         if (status != AGSA_OK) {
-            drop_head(status == AGSA_OFF ? "this machine doesn't take files (Machines: Configure, Sharing)" : status == AGSA_SPACE ? "no room on LordOS" : "refused by LordOS");
+            drop_head(status == AGSA_OFF ? "this machine doesn't take files (Machines: Configure, Sharing)" : status == AGSA_SPACE ? "no room on MurrayOS" : "refused by MurrayOS");
             return 1;
         }
         sha256_init(&hs);
@@ -165,9 +165,9 @@ int gsend_frame(int port, uint16_t kind, const uint8_t *p, uint32_t n) {
     if (kind == AGK_SEND_DONE) {
         uint8_t code;
         if (ag_send_done_parse(p, n, &i, &code) || !id || i != id) return 1;
-        if (code == AGSD_OK) { fprintf(stderr, "lordos-guest: sent to LordOS: %s\n", qn ? q[0] : "?"); drop_head(NULL); return 1; }
+        if (code == AGSD_OK) { fprintf(stderr, "murrayos-guest: sent to MurrayOS: %s\n", qn ? q[0] : "?"); drop_head(NULL); return 1; }
         if (code == AGSD_LATER) { close_cur(); retry_at = mono() + GS_RETRY_MS; return 1; }
-        drop_head(code == AGSD_CANCELLED ? "cancelled on LordOS" : code == AGSD_BADHASH ? "it changed while it was sent" : code == AGSD_SPACE ? "no room on LordOS" : "LordOS couldn't keep it");
+        drop_head(code == AGSD_CANCELLED ? "cancelled on MurrayOS" : code == AGSD_BADHASH ? "it changed while it was sent" : code == AGSD_SPACE ? "no room on MurrayOS" : "MurrayOS couldn't keep it");
         return 1;
     }
     return 0;
@@ -245,16 +245,16 @@ int gsend_pump(int port) {
 
 int gsend_cli(int argc, char **argv) {
     char sp[256];
-    if (gshell_sock_path(sp, sizeof sp)) { fprintf(stderr, "lordos-guest: no XDG_RUNTIME_DIR\n"); return 1; }
+    if (gshell_sock_path(sp, sizeof sp)) { fprintf(stderr, "murrayos-guest: no XDG_RUNTIME_DIR\n"); return 1; }
     int worst = 0;
     for (int i = 0; i < argc; i++) {
         char real[PATH_MAX];
-        if (!realpath(argv[i], real)) { fprintf(stderr, "lordos-guest: %s: %s\n", argv[i], strerror(errno)); worst = worst ? worst : 2; continue; }
+        if (!realpath(argv[i], real)) { fprintf(stderr, "murrayos-guest: %s: %s\n", argv[i], strerror(errno)); worst = worst ? worst : 2; continue; }
         struct sockaddr_un sa = { .sun_family = AF_UNIX };
         if (strlen(sp) >= sizeof sa.sun_path) return 1;
         memcpy(sa.sun_path, sp, strlen(sp) + 1);
         int s = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
-        if (s < 0 || connect(s, (struct sockaddr *)&sa, sizeof sa)) { fprintf(stderr, "lordos-guest: the LordOS tools aren't running in this session\n"); if (s >= 0) close(s); return 1; }
+        if (s < 0 || connect(s, (struct sockaddr *)&sa, sizeof sa)) { fprintf(stderr, "murrayos-guest: the MurrayOS tools aren't running in this session\n"); if (s >= 0) close(s); return 1; }
         uint8_t ans = GSA_NOHOST;
         if (!send_frame(s, AGK_SEND_OFFER, (const uint8_t *)real, (uint32_t)strlen(real))) {
             struct pollfd p = { s, POLLIN, 0 };
@@ -263,10 +263,10 @@ int gsend_cli(int argc, char **argv) {
         close(s);
         switch (ans) {
         case GSA_SENT: break;
-        case GSA_REFUSED: fprintf(stderr, "lordos-guest: this machine doesn't take files (Machines: Configure, Sharing)\n"); return 3;
-        case GSA_MALFORMED: fprintf(stderr, "lordos-guest: %s: only your own files (not folders or links) go to LordOS\n", argv[i]); worst = 2; break;
-        case GSA_FULL: fprintf(stderr, "lordos-guest: too many files wait to go: try again later\n"); return 1;
-        default: fprintf(stderr, "lordos-guest: not connected to LordOS\n"); return 1;
+        case GSA_REFUSED: fprintf(stderr, "murrayos-guest: this machine doesn't take files (Machines: Configure, Sharing)\n"); return 3;
+        case GSA_MALFORMED: fprintf(stderr, "murrayos-guest: %s: only your own files (not folders or links) go to MurrayOS\n", argv[i]); worst = 2; break;
+        case GSA_FULL: fprintf(stderr, "murrayos-guest: too many files wait to go: try again later\n"); return 1;
+        default: fprintf(stderr, "murrayos-guest: not connected to MurrayOS\n"); return 1;
         }
     }
     return worst;

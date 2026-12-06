@@ -1,10 +1,10 @@
 #!/bin/sh
-# verify-board.sh — checks a Raspberry Pi freshly flashed with the LordOS image and prints a
+# verify-board.sh — checks a Raspberry Pi freshly flashed with the MurrayOS image and prints a
 # PASS/FAIL table. See docs/RASPBERRY.md, "After flashing".
 #
 # Usage, on the board (as root, or with sudo, so the kernel log and listening sockets are visible):
 #   sudo sh verify-board.sh                    # system checks only (nothing to install)
-#   sudo sh verify-board.sh --repo ~/LordOS    # also builds the tree and runs make -C server test-full
+#   sudo sh verify-board.sh --repo ~/MurrayOS    # also builds the tree and runs make -C server test-full
 #                                              # (needs the build packages of "Developing on the board")
 #
 # It changes nothing on the system: it only reads /sys, /proc, the kernel log and the configs, and
@@ -34,8 +34,8 @@ MODEL=$(tr -d '\0' < /proc/device-tree/model 2>/dev/null || echo unknown)
 KREL=$(uname -r)
 row INFO "board" "$MODEL"
 case "$KREL" in
-    *-lordos-rpi-*|*-lordos.*-rpi-*) row PASS "kernel (LordOS build)" "$KREL" ;;
-    *) row FAIL "kernel (LordOS build)" "$KREL is not a -lordos[.<rev>]-rpi-* kernel (Raspberry Pi's has no Landlock)" ;;
+    *-murrayos-rpi-*|*-murrayos.*-rpi-*) row PASS "kernel (MurrayOS build)" "$KREL" ;;
+    *) row FAIL "kernel (MurrayOS build)" "$KREL is not a -murrayos[.<rev>]-rpi-* kernel (Raspberry Pi's has no Landlock)" ;;
 esac
 PS=$(getconf PAGESIZE 2>/dev/null || echo ?)
 case "$KREL:$PS" in
@@ -70,7 +70,7 @@ if [ -f "$CFG" ]; then
     done
     if [ -z "$MISS" ]; then row PASS "kernel config" "LANDLOCK SECCOMP_FILTER CGROUP_BPF BPF_SYSCALL BPF_LSM DEBUG_INFO_BTF MEMCG"
     else row FAIL "kernel config" "missing:$MISS"; fi
-    # sock_diag SOCK_DESTROY (0.8.4's kernel, 6.18.57-3+lordos): lord-netperm closes the open
+    # sock_diag SOCK_DESTROY (0.8.4's kernel, 6.18.57-3+murrayos): lord-netperm closes the open
     # connections a new rule denies (docs/FIREWALL.md, "Existing connections are cut"); without it
     # they are only dropped and the app stalls until its own timeout
     if grep -q '^CONFIG_INET_DIAG_DESTROY=y' "$CFG" && [ "$(grep -Ec '^CONFIG_INET_(TCP|UDP)_DIAG=[ym]' "$CFG")" = 2 ]; then
@@ -86,15 +86,15 @@ esac
 
 # ---- first boot ----
 DF=$(df -h / | awk 'NR == 2 { print $2 " (" $5 " used)" }')
-if [ -e /var/lib/lordos/rpi/resize-pending ]; then row FAIL "root partition grown" "resize still pending: $DF"
+if [ -e /var/lib/murrayos/rpi/resize-pending ]; then row FAIL "root partition grown" "resize still pending: $DF"
 else row PASS "root partition grown" "$DF"; fi
 LEFT=""
-for f in ssh ssh.txt remote-desktop remote-desktop.txt lordos-user.txt userconf.txt; do
+for f in ssh ssh.txt remote-desktop remote-desktop.txt murrayos-user.txt userconf.txt; do
     [ -e "/boot/firmware/$f" ] && LEFT="$LEFT $f"
 done
 if [ -z "$LEFT" ]; then row PASS "switch files consumed" "none left on /boot/firmware"
 else row WARN "switch files consumed" "still there:$LEFT (remote-desktop waits for an account with a password)"; fi
-if [ -e /var/lib/lordos/rpi/setup-mode ]; then row WARN "user account" "setup mode (create your account in Settings → Users)"
+if [ -e /var/lib/murrayos/rpi/setup-mode ]; then row WARN "user account" "setup mode (create your account in Settings → Users)"
 else row PASS "user account" "first-boot user created (login screen)"; fi
 
 # ---- display and GPU ----
@@ -119,11 +119,11 @@ if command -v eglinfo >/dev/null; then
     if echo "$R" | grep -q 'V3D'; then row PASS "GPU (EGL on GBM)" "$R"
     else row FAIL "GPU (EGL on GBM)" "renderer: '${R:-none}'"; fi
 else row WARN "GPU (EGL on GBM)" "eglinfo missing (mesa-utils)"; fi
-SLOG=$(ls -t /var/log/lordos/users/*/compositor.log /home/*/.cache/lordos/compositor.log /home/*/.cache/lordos/session.log 2>/dev/null | grep -v lordos-greeter | head -1)
+SLOG=$(ls -t /var/log/murrayos/users/*/compositor.log /home/*/.cache/murrayos/compositor.log /home/*/.cache/murrayos/session.log 2>/dev/null | grep -v murrayos-greeter | head -1)
 if [ -n "$SLOG" ]; then
     G=$(grep -m1 'gpu:' "$SLOG" | sed 's/^.*gpu: //')
-    if echo "$G" | grep -q 'GPU composition'; then row PASS "LordOS GPU composition" "$G"
-    else row WARN "LordOS GPU composition" "${G:-no gpu: line} ($SLOG)"; fi
+    if echo "$G" | grep -q 'GPU composition'; then row PASS "MurrayOS GPU composition" "$G"
+    else row WARN "MurrayOS GPU composition" "${G:-no gpu: line} ($SLOG)"; fi
 fi
 
 # ---- fan and temperature ----
@@ -161,8 +161,8 @@ if [ -n "$HCI" ]; then
     row PASS "Bluetooth controller" "$HCI on the UART${FW:+ ($FW)}"
     if systemctl is-active -q bluetooth.service; then row PASS "bluetoothd" "active"
     else row FAIL "bluetoothd" "$(systemctl is-active bluetooth.service)"; fi
-    if systemctl is-active -q "lordos-rpi-bt@$HCI.service"; then row PASS "Bluetooth UART helper" "lordos-rpi-bt@$HCI: $(journalctl -b -u "lordos-rpi-bt@$HCI" -o cat --no-pager 2>/dev/null | grep -m1 'bt-uart:' | sed 's/^bt-uart: //')"
-    else row WARN "Bluetooth UART helper" "lordos-rpi-bt@$HCI is $(systemctl is-active "lordos-rpi-bt@$HCI.service")"; fi
+    if systemctl is-active -q "murrayos-rpi-bt@$HCI.service"; then row PASS "Bluetooth UART helper" "murrayos-rpi-bt@$HCI: $(journalctl -b -u "murrayos-rpi-bt@$HCI" -o cat --no-pager 2>/dev/null | grep -m1 'bt-uart:' | sed 's/^bt-uart: //')"
+    else row WARN "Bluetooth UART helper" "murrayos-rpi-bt@$HCI is $(systemctl is-active "murrayos-rpi-bt@$HCI.service")"; fi
     if command -v btmgmt > /dev/null; then
         A=$(btmgmt --index "${HCI#hci}" info 2>/dev/null | sed -n 's/^[[:space:]]*addr \([0-9A-F:]*\).*/\1/p' | head -1)
         case "$A" in ""|43:45:C0:*|AA:AA:AA:AA:AA:AA|00:00:00:00:00:00) row FAIL "Bluetooth address" "'${A}' (the chip's default: no local-bd-address)" ;;
@@ -172,7 +172,7 @@ elif [ -e /proc/device-tree/aliases/bluetooth ]; then row FAIL "Bluetooth contro
 else row INFO "Bluetooth controller" "none on this board"; fi
 
 # ---- remote desktop: listening on its port only when enabled ----
-RC=/etc/lordos/remote/config
+RC=/etc/murrayos/remote/config
 EN=0; PORT=5673
 if [ -f "$RC" ]; then
     EN=$(sed -n 's/^enabled=//p' "$RC" | head -1); PORT=$(sed -n 's/^port=//p' "$RC" | head -1)
@@ -190,15 +190,15 @@ if systemctl is-enabled -q ssh.service 2>/dev/null; then
     if systemctl is-active -q ssh.service; then row INFO "SSH server" "on (ssh switch file or RPI_SSH=1)"
     else row FAIL "SSH server" "enabled but $(systemctl is-active ssh.service)"; fi
 else row INFO "SSH server" "off"; fi
-if systemctl is-active -q lordos.service; then row PASS "lordos.service" "active"
-else row FAIL "lordos.service" "$(systemctl is-active lordos.service)"; fi
+if systemctl is-active -q murrayos.service; then row PASS "murrayos.service" "active"
+else row FAIL "murrayos.service" "$(systemctl is-active murrayos.service)"; fi
 
 # ---- the test suites (optional: needs the tree and the build packages) ----
 if [ -n "$REPO" ]; then
-    if [ ! -f "$REPO/server/Makefile" ]; then row FAIL "test-full" "$REPO is not a LordOS tree"
+    if [ ! -f "$REPO/server/Makefile" ]; then row FAIL "test-full" "$REPO is not a MurrayOS tree"
     else
         OWNER=$(stat -c %U "$REPO")
-        LOG=/tmp/lordos-verify-tests.log
+        LOG=/tmp/murrayos-verify-tests.log
         run() { if [ "$(id -u)" = 0 ] && [ "$OWNER" != root ]; then su "$OWNER" -s /bin/sh -c "$1"; else sh -c "$1"; fi; }
         echo "verify-board.sh: building and running make -C server test-full as $OWNER (log $LOG)…" >&2
         if run "cd '$REPO' && make -C server -j$(nproc) && make -C server test-full" > "$LOG" 2>&1; then
@@ -218,7 +218,7 @@ if [ -n "$REPO" ]; then
         else row FAIL "sandbox-test" "$SB/3 ok (see $LOG)"; fi
     fi
 else
-    row INFO "test-full" "not run (pass --repo <LordOS tree> with the build packages installed)"
+    row INFO "test-full" "not run (pass --repo <MurrayOS tree> with the build packages installed)"
 fi
 
 echo

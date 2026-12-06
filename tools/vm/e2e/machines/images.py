@@ -1,4 +1,4 @@
-# images.py — the guests the Machines harness boots, cached in /var/tmp/lordos-m100-images (MH_IMAGES), each made once:
+# images.py — the guests the Machines harness boots, cached in /var/tmp/murrayos-m100-images (MH_IMAGES), each made once:
 #
 #   debian13-<arch>.qcow2        Debian 13's "nocloud" cloud image as Debian publishes it, its SHA-512 checked against
 #                                Debian's SHA512SUMS (fetched over HTTPS from cloud.debian.org) before it is kept
@@ -49,7 +49,7 @@ ExecStart=
 ExecStart=-/sbin/agetty --autologin root --noclear --keep-baud 115200,57600,38400,9600 %I linux
 EOF
 done
-# a display for the clipboard's test (Xvfb :0, no TCP), where lordos-guest and xclip meet; nothing draws on it
+# a display for the clipboard's test (Xvfb :0, no TCP), where murrayos-guest and xclip meet; nothing draws on it
 cat > /etc/systemd/system/mh-xvfb.service <<'EOF'
 [Unit]
 Description=Machines harness: a display for the clipboard
@@ -110,7 +110,7 @@ def sha256(path):
 
 
 def fetch(url, out):
-    req = urllib.request.Request(url, headers={"User-Agent": "lordos-test-harness"})
+    req = urllib.request.Request(url, headers={"User-Agent": "murrayos-test-harness"})
     with urllib.request.urlopen(req, timeout=60) as r, open(out, "wb") as f:
         shutil.copyfileobj(r, f, 1 << 20)
 
@@ -164,7 +164,7 @@ def fetch_pinned(f, out):
     part = out + ".part"
     have = os.path.getsize(part) if os.path.exists(part) else 0
     if have < f["bytes"]:
-        req = urllib.request.Request(f["url"], headers={"User-Agent": "lordos-test-harness", "Range": "bytes=%d-" % have})
+        req = urllib.request.Request(f["url"], headers={"User-Agent": "murrayos-test-harness", "Range": "bytes=%d-" % have})
         try:
             with urllib.request.urlopen(req, timeout=120) as r, open(part, "ab" if have and r.status == 206 else "wb") as o:
                 shutil.copyfileobj(r, o, 4 << 20)

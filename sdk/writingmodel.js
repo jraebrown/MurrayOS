@@ -7,7 +7,7 @@
 
 export const WRITE_ACTIONS = ['fix', 'improve', 'shorter'];
 export const WRITE_MAX_CHARS = 4000;          // the selection; the engine's context is 4,096 tokens (docs/SENTINELA.md)
-// the translation targets: LordOS's interface languages (writing.c's closed list)
+// the translation targets: MurrayOS's interface languages (writing.c's closed list)
 export const TRANSLATE_LANGS = ['ar', 'az', 'bg', 'bn', 'ca', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fil', 'fr', 'hi', 'hu', 'id', 'it', 'ja',
   'ko', 'lt', 'ms', 'nl', 'pl', 'pt', 'ro', 'ru', 'sv', 'sw', 'th', 'tr', 'uk', 'ur', 'vi', 'zh-Hans', 'zh-Hant'];
 const COMMON = ['en', 'es', 'pt', 'fr', 'de', 'it', 'zh-Hans', 'ja'];

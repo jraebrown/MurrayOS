@@ -3,7 +3,7 @@
 // interface uses, with no new channel into lord-server (the Cloud bench's approach): it writes ~/.e2e/cmd-<n>.js, the
 // body of an async function; this polls for it with lord.fs, runs it with { lord, wm, admin, launchApp, sleep, log }
 // and writes ~/.e2e/out-<n>.json: { ok, value } or { ok: false, error }. Also in scope: mh (machines/probe.js: what is on
-// screen, by text) and sdk (@lordos/sdk, the same instances the apps use).
+// screen, by text) and sdk (@murrayos/sdk, the same instances the apps use).
 import { windows, wm as shellWm, createDesktop, setActiveDesktop } from '../../../sdk/windows.js';
 import { launchApp } from '../../../sdk/apps.js';
 import { admin } from '../../../sdk/admin.js';

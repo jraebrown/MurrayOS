@@ -11,13 +11,13 @@
 //
 // Everything the page had before is here: the Voice capability page holds reading aloud (on/off, ❖Esc, the player, live
 // speech, where speech is made, quality), the languages' models and voices with their recorded samples, downloaded and
-// removed as signed lordos-voice-* packages (sdk/voicemanager.js), the voice used, and the person's own voices
-// (PersonalVoice.jsx, CloneSheet below). The Brain holds the lordos-llm-* models and the engine (sdk/llmcatalog.js),
+// removed as signed murrayos-voice-* packages (sdk/voicemanager.js), the voice used, and the person's own voices
+// (PersonalVoice.jsx, CloneSheet below). The Brain holds the murrayos-llm-* models and the engine (sdk/llmcatalog.js),
 // chosen for Sentinela, whose page (Sentinela.jsx) opens from its function card or with { section: 'ai', page:
 // 'sentinela' }. Vision is Tesseract (the confined lord-ocr helper) with Debian's language data. Image is Real-ESRGAN in
-// the confined lord-upscale helper (sdk/upscale.js), its two models installed and removed as the lordos-ai-esrgan-*
+// the confined lord-upscale helper (sdk/upscale.js), its two models installed and removed as the murrayos-ai-esrgan-*
 // packages, tried on the sheet with "Enhance a picture…" (opened with { section: 'ai', page: 'img' }, as Files' "Get AI
-// image tools…" does). The Ear (Whisper) is not inside LordOS yet: its cards show their facts and "coming soon". The pure
+// image tools…" does). The Ear (Whisper) is not inside MurrayOS yet: its cards show their facts and "coming soon". The pure
 // parts are sdk/aistore.js.
 import {
   View, Text, Image, Button, Toggle, Segmented, Dropdown, TextInput, SearchField, WindowSheet, useWindowSheetArea, FilePicker, ScrollView, Lumo, useTheme, useLocale,
@@ -28,7 +28,7 @@ import {
   removeLlm, lumoReady, translateWithLumo, ENGINE_PACKAGE, writingChoice, writingEnabled, setWritingOn,
   upscaleModels, enhanceImage, openFileWithApps,
   Checkbox, CommandBlock, listApps, appName, handsStatus, setHandsOn, setHandsAllow, handsAllowSaved, handsMotionSaved, setHandsMotion, stopHands, refreshHands,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import {
   CAPS, CAP_COLOR, CAP_ICON, FUNCTIONS, matchFunctions, llmFunctions, llmTryReady, LEVELS, AI_FILTERS, TESSDATA, ocrPackageOk, imagePackageOk, tessCodes, ocrLangs, brainEntries, voiceEntries,
@@ -43,9 +43,9 @@ import { subPage } from './subpage.js';
 const BACKENDS = ['auto', 'cpu', 'gpu'];
 const QUALITIES = ['auto', 'standard', 'hd'];
 const CARD = 200, GAP = 12, FN_CARD = 190;
-const SYS_VOICE = '/usr/share/lordos/voice', LLM_DIR = '/usr/share/lordos/llm', ESRGAN_DIR = '/usr/share/lordos/ai/esrgan';
-const userVoice = () => `${fs.home()}/.local/share/lordos/voice`;
-// the recorded samples (lordos-voice-previews), where say looks for them: the person's voice folder, then the system's
+const SYS_VOICE = '/usr/share/murrayos/voice', LLM_DIR = '/usr/share/murrayos/llm', ESRGAN_DIR = '/usr/share/murrayos/ai/esrgan';
+const userVoice = () => `${fs.home()}/.local/share/murrayos/voice`;
+// the recorded samples (murrayos-voice-previews), where say looks for them: the person's voice folder, then the system's
 const hasPreviews = () => [userVoice(), SYS_VOICE].some((root) => { try { return !!fs.stat(`${root}/previews/es/lola.wav`); } catch (e) { return false; } });
 // Tesseract's language data on this computer; ready: lord-ocr's English is there
 function readTess() {
@@ -61,7 +61,7 @@ const progressOf = (line) => { const m = /^progress download (\d+) (\d+)/.exec(S
 const ocrNames = (list) => { if (!list.length || !list.every(ocrPackageOk)) throw new Error('not an OCR package'); return list.join(' '); };
 const installOcr = (list, onP) => admin.run('pkg-install', ocrNames(list), (l) => { const p = progressOf(l); if (p && onP) onP(p); });
 const removeOcr = (list) => admin.run('pkg-remove', ocrNames(list));
-// Image's models (lordos-ai-esrgan-*), through the same package engine actions: only those packages
+// Image's models (murrayos-ai-esrgan-*), through the same package engine actions: only those packages
 const imageNames = (list) => { if (!list.length || !list.every(imagePackageOk)) throw new Error('not an image model package'); return list.join(' '); };
 const installImage = (list, onP) => admin.run('pkg-install', imageNames(list), (l) => { const p = progressOf(l); if (p && onP) onP(p); });
 const removeImage = (list) => admin.run('pkg-remove', imageNames(list));
@@ -784,10 +784,10 @@ function WritingPage({ ready, onBrain }) {
 // The whole page is handsDeny: an agent never reads it, clicks it or sees it in a screenshot, so it can't turn itself on,
 // widen its allowlist or answer for the person. On is for this session only (lord-server forgets it at the next login).
 
-// the commands the Hands page shows, each with Copy (docs/HANDS.md): -s user adds lordos-mcp for every project, not only
+// the commands the Hands page shows, each with Copy (docs/HANDS.md): -s user adds murrayos-mcp for every project, not only
 // the folder the command runs in
-export const HANDS_MCP_ADD = 'claude mcp add -s user lordos-mcp -- lordos-mcp';
-export const HANDS_MCP_QA = 'lordos-mcp --headless notes';
+export const HANDS_MCP_ADD = 'claude mcp add -s user murrayos-mcp -- murrayos-mcp';
+export const HANDS_MCP_QA = 'murrayos-mcp --headless notes';
 
 function HandsPage() {
   const t = useTheme();
@@ -1132,7 +1132,7 @@ export function AISettings({ alert }) {
 
 // ---- a voice from a recording the person already has (the guided recording is PersonalVoice.jsx) ----
 
-const CACHE = '.cache/lordos/voice';
+const CACHE = '.cache/murrayos/voice';
 const MAX_MS = 30000;
 const MIN_MS = 3000;
 
@@ -1141,11 +1141,11 @@ function CloneSheet({ onClose }) {
   const { t: tr } = useLocale();
   const [name, setName] = useState('');
   const [consent, setConsent] = useState(false);
-  const [wav, setWav] = useState(null);           // the clip, a WAV in ~/.cache/lordos/voice
+  const [wav, setWav] = useState(null);           // the clip, a WAV in ~/.cache/murrayos/voice
   const [picking, setPicking] = useState(true);
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { for (const d of ['.cache', '.cache/lordos', CACHE]) { try { fs.mkdir(d); } catch (e) { /* there */ } } }, []);
+  useEffect(() => { for (const d of ['.cache', '.cache/murrayos', CACHE]) { try { fs.mkdir(d); } catch (e) { /* there */ } } }, []);
 
   // any audio file → a WAV of its first 30 s (lord-media, sandboxed), checked for length
   const convert = async (path) => {

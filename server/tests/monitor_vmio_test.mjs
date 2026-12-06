@@ -18,22 +18,22 @@ t('a counter that is not a number: nothing', diskStep(s, { at: 'x', ioBytes: 1 }
 t('a read after nothing: no rate', diskStep({ at: null, io: null, disk: null }, { at: 5000, ioBytes: 1 }).disk === null);
 
 // network: lord-netperm's counts for the machine's scope
-const counts = { [`lordos:vm-${ID}`]: [3, 0, 1e6, 2e5, 1500, 250, []], 'desktop:org.x': [1, 0, 9, 9, 99, 99] };
+const counts = { [`murrayos:vm-${ID}`]: [3, 0, 1e6, 2e5, 1500, 250, []], 'desktop:org.x': [1, 0, 9, 9, 99, 99] };
 t('the machine\'s rates', JSON.stringify(netOf(counts, ID)) === JSON.stringify({ rx: 1500, tx: 250 }), netOf(counts, ID));
 t('not counted: null', netOf(counts, 'aaaaaaaa-0000-0000-0000-000000000000') === null && netOf(null, ID) === null && netOf(counts, '') === null);
-t('counts without rates: null', netOf({ [`lordos:vm-${ID}`]: [1, 0, 5, 5] }, ID) === null);
-t('a bad rate is 0 beside a good one', JSON.stringify(netOf({ [`lordos:vm-${ID}`]: [1, 0, 5, 5, 10, 'x'] }, ID)) === JSON.stringify({ rx: 10, tx: 0 }));
-t('another app\'s counts are never the machine\'s', netOf({ 'lordos:vm-': [0, 0, 0, 0, 5, 5] }, '') === null);
+t('counts without rates: null', netOf({ [`murrayos:vm-${ID}`]: [1, 0, 5, 5] }, ID) === null);
+t('a bad rate is 0 beside a good one', JSON.stringify(netOf({ [`murrayos:vm-${ID}`]: [1, 0, 5, 5, 10, 'x'] }, ID)) === JSON.stringify({ rx: 10, tx: 0 }));
+t('another app\'s counts are never the machine\'s', netOf({ 'murrayos:vm-': [0, 0, 0, 0, 5, 5] }, '') === null);
 
 // which rows are machines
-t('a machine\'s scope', machineIdOf(`desktop:lordos-vm-${ID}`) === ID);
-t('a Tor gateway\'s scope', machineIdOf(`desktop:lordos-vm-tor-${ID}`) === ID);
-t('not a machine', machineIdOf('desktop:org.gnome.Calculator') === null && machineIdOf('desktop:lordos-vm-../x') === null && machineIdOf(null) === null);
+t('a machine\'s scope', machineIdOf(`desktop:murrayos-vm-${ID}`) === ID);
+t('a Tor gateway\'s scope', machineIdOf(`desktop:murrayos-vm-tor-${ID}`) === ID);
+t('not a machine', machineIdOf('desktop:org.gnome.Calculator') === null && machineIdOf('desktop:murrayos-vm-../x') === null && machineIdOf(null) === null);
 const groups = [
-  { kind: 'app', item: { app: `desktop:lordos-vm-${ID}` } },
-  { kind: 'app', item: { app: `desktop:lordos-vm-${ID}` } },
-  { kind: 'app', gone: true, item: { app: 'desktop:lordos-vm-aaaaaaaa-0000-0000-0000-000000000000' } },
-  { kind: 'tree', item: { app: `desktop:lordos-vm-${ID.replace('0', '1')}` } },
+  { kind: 'app', item: { app: `desktop:murrayos-vm-${ID}` } },
+  { kind: 'app', item: { app: `desktop:murrayos-vm-${ID}` } },
+  { kind: 'app', gone: true, item: { app: 'desktop:murrayos-vm-aaaaaaaa-0000-0000-0000-000000000000' } },
+  { kind: 'tree', item: { app: `desktop:murrayos-vm-${ID.replace('0', '1')}` } },
   { kind: 'app', item: { app: 'desktop:org.x' } },
 ];
 t('the machines shown, once each, not an ended or a tree row', JSON.stringify(machineIds(groups)) === JSON.stringify([ID]), machineIds(groups));

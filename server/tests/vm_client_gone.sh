@@ -22,7 +22,7 @@ sleep 6
 python3 -I -c 'import socket, sys, time
 h = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET); h.connect(sys.argv[1])
 h.shutdown(socket.SHUT_RD)        # reads no more, stays open
-time.sleep(120)' "$XDG_RUNTIME_DIR/lordos-vm/$ID.sock" &
+time.sleep(120)' "$XDG_RUNTIME_DIR/murrayos-vm/$ID.sock" &
 HP=$!
 end=$(( $(date +%s) + 90 ))
 while [ "$(date +%s)" -lt "$end" ] && ! grep -q "agent: connected" "$D/log/lord-vm.log"; do sleep 1; done

@@ -1,11 +1,11 @@
-// updates.js — updating LordOS in place (docs/UPDATES.md).
+// updates.js — updating MurrayOS in place (docs/UPDATES.md).
 //
-//   lordosUpdate(lang)   { installed, version, available, size, notes } of the lordos package, or null
-//   lordosUpdateWaiting() true when the last check found a newer lordos package
+//   murrayosUpdate(lang)   { installed, version, available, size, notes } of the murrayos package, or null
+//   murrayosUpdateWaiting() true when the last check found a newer murrayos package
 //   restartNeeded()      null, or { packages: [...] } when an installed update needs a restart
 //   updatePrefs()        { autoCheck } (settings.json "updates"); setUpdatePrefs({ autoCheck })
 //
-// The packages come from the signed LordOS repository on lordos.org (and Debian's), through our own
+// The packages come from the signed MurrayOS repository on lordos.org (and Debian's), through our own
 // package engine (lord.pkg, admin.run('pkg-update' | 'pkg-install' | 'pkg-upgrade')). The optional
 // daily check only downloads the signed lists and notifies; it never installs anything.
 import { settings } from './settings.js';
@@ -13,7 +13,7 @@ import { admin } from './admin.js';
 import { notify } from './notify.js';
 import { t } from './i18n.js';
 import { wm } from './windows.js';
-import { lordosVersion } from './system.js';
+import { murrayosVersion } from './system.js';
 
 const has = () => typeof lord !== 'undefined' && !!lord.pkg && typeof lord.pkg.rebootRequired === 'function';
 
@@ -23,10 +23,10 @@ export function setUpdatePrefs(patch) {
   settings.set((s) => ({ ...s, updates: { ...updatePrefs(s), ...patch } }));
 }
 
-// The lordos package: what is installed, the newest version offered and its release notes.
-export function lordosUpdate(lang) {
+// The murrayos package: what is installed, the newest version offered and its release notes.
+export function murrayosUpdate(lang) {
   if (!has() || !lord.pkg.available()) return null;
-  const info = lord.pkg.info('lordos', { lang });
+  const info = lord.pkg.info('murrayos', { lang });
   if (!info || !info.installed) return null;
   const offered = (info.versions || []).find((v) => v.version === info.version);
   return {
@@ -34,30 +34,30 @@ export function lordosUpdate(lang) {
     version: info.version,
     available: !!info.upgradable,
     size: offered ? offered.size : info.size,
-    notes: info.upgradable ? lord.pkg.releaseNotes('lordos', info.version) : null,
+    notes: info.upgradable ? lord.pkg.releaseNotes('murrayos', info.version) : null,
   };
 }
 
-// Is a newer lordos package waiting? The signed lists' last check, read when asked: nothing is fetched here.
-export function lordosUpdateWaiting() {
+// Is a newer murrayos package waiting? The signed lists' last check, read when asked: nothing is fetched here.
+export function murrayosUpdateWaiting() {
   if (!has() || !lord.pkg.available()) return false;
-  const info = lord.pkg.info('lordos');
+  const info = lord.pkg.info('murrayos');
   return !!(info && info.installed && info.upgradable);
 }
 
 // A restart is needed when a package asked for one (/run/reboot-required: a new kernel, or the
-// lordos postinst) or when the installed LordOS is not the one running in this session.
+// murrayos postinst) or when the installed MurrayOS is not the one running in this session.
 export function restartNeeded() {
   if (!has()) return null;
   const asked = lord.pkg.rebootRequired() || null;
   let changed = false;
   if (lord.pkg.available()) {
-    const installed = lord.pkg.info('lordos')?.installed;
-    const running = lordosVersion().version;
+    const installed = lord.pkg.info('murrayos')?.installed;
+    const running = murrayosVersion().version;
     changed = !!installed && !!running && installed !== running;
   }
   if (!asked && !changed) return null;
-  const packages = [...new Set([...(asked || []), ...(changed ? ['lordos'] : [])])];
+  const packages = [...new Set([...(asked || []), ...(changed ? ['murrayos'] : [])])];
   return { packages };
 }
 
@@ -76,12 +76,12 @@ function maybeNotify() {
   const key = fingerprint(ups);
   if (!key || key === updatePrefs().notified) return;
   setUpdatePrefs({ notified: key });
-  const own = ups.find((u) => u.name === 'lordos');
+  const own = ups.find((u) => u.name === 'murrayos');
   const open = [{ id: 'open', label: t('store.notify.open'), run: () => wm.open('store', { args: { page: 'updates' } }) }];
   notify({
     app: 'store',
-    title: own ? t('store.notify.lordosTitle', { version: own.to }) : t('store.notify.title', { count: ups.length }),
-    body: own ? t('store.notify.lordosBody') : t('store.notify.body'),
+    title: own ? t('store.notify.murrayosTitle', { version: own.to }) : t('store.notify.title', { count: ups.length }),
+    body: own ? t('store.notify.murrayosBody') : t('store.notify.body'),
     actions: open,
   });
 }
@@ -89,7 +89,7 @@ function maybeNotify() {
 let checking = false;
 function check() {
   // No readable package list (a new install, or an update that changed its format): build it now,
-  // even with the daily check off, or the Store shows only the LordOS catalog until someone checks.
+  // even with the daily check off, or the Store shows only the MurrayOS catalog until someone checks.
   const missing = !lord.pkg.available();
   if (checking || !admin.available() || (!missing && !updatePrefs().autoCheck)) return;
   const last = lord.pkg.available() ? lord.pkg.lastUpdate() : 0;

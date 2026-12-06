@@ -1,6 +1,6 @@
 #!/bin/sh
-# testbench_globals_headless.sh — `lordos-testbench --globals` against a headless build/lord-server-test (--test-hooks, CPU
-# path, a private runtime folder and home; never a live session). Wants every global of LordOS's protocol table
+# testbench_globals_headless.sh — `murrayos-testbench --globals` against a headless build/lord-server-test (--test-hooks, CPU
+# path, a private runtime folder and home; never a live session). Wants every global of MurrayOS's protocol table
 # (src/testbench/expected_globals.h, from docs/wayland-protocols.json) offered at its version:
 #   - an ordinary client, with the test hooks' fake VR headset plugged in: everything but xwayland_shell_v1 (Xwayland's
 #     only), and wp_linux_drm_syncobj_manager_v1 only on a machine with a render node that has timeline syncobjs;
@@ -9,7 +9,7 @@
 # needs is missing, 1 on a failure. TBG_DEBUG=1 shows the reports.
 cd "$(dirname "$0")/.." || exit 1
 [ -x build/lord-server-test ] || { echo "skipped: needs build/lord-server-test"; exit 77; }
-[ -x build/lordos-testbench ] || { echo "skipped: needs build/lordos-testbench"; exit 77; }
+[ -x build/murrayos-testbench ] || { echo "skipped: needs build/murrayos-testbench"; exit 77; }
 [ -f ../themes/default/theme.bundle.js ] || { echo "skipped: needs the theme bundle (npm run build)"; exit 77; }
 command -v python3 >/dev/null 2>&1 || { echo "skipped: needs python3"; exit 77; }
 P='' D=''
@@ -17,9 +17,9 @@ stop() { [ -n "$P" ] && { kill $P 2>/dev/null; sleep 0.3; kill -9 $P 2>/dev/null
 trap stop EXIT
 D=$(mktemp -d "${TMPDIR:-/tmp}/ltbg.XXXXXX") || exit 1
 chmod 700 "$D"
-mkdir -p "$D/home/.config/lordos"
-printf '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true}\n' >"$D/home/.config/lordos/settings.json"
-env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+mkdir -p "$D/home/.config/murrayos"
+printf '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true}\n' >"$D/home/.config/murrayos/settings.json"
+env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LORD_HEADLESS_DRAW=1 LANG=en_US.UTF-8 \
     ./build/lord-server-test --headless 1280x800 --theme ../themes/default/theme.bundle.js --timeout 90 --user "$(id -un)" --test-hooks >"$D/server.log" 2>&1 &
 P=$!
@@ -30,13 +30,13 @@ while [ $i -lt 120 ] && [ -z "$sock" ]; do
 done
 [ -n "$sock" ] || { echo "FAIL: lord-server made no Wayland socket"; tail -n 30 "$D/server.log"; exit 1; }
 i=0
-while [ $i -lt 40 ] && [ ! -S "$D/lordos-test-hooks.sock" ]; do sleep 0.25; i=$((i + 1)); done
+while [ $i -lt 40 ] && [ ! -S "$D/murrayos-test-hooks.sock" ]; do sleep 0.25; i=$((i + 1)); done
 sleep 1
 python3 - "$D" "$sock" <<'EOF'
 import array, json, os, socket, subprocess, sys
 d, sock = sys.argv[1], sys.argv[2]
 h = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
-h.connect(os.path.join(d, 'lordos-test-hooks.sock'))
+h.connect(os.path.join(d, 'murrayos-test-hooks.sock'))
 h.settimeout(10)
 def hook(cmd, fds=False):
     h.send(cmd.encode())
@@ -54,9 +54,9 @@ r, _ = hook('lease plug')
 print('hook lease plug:', r)
 def run(extra, pass_fds=()):
     e = dict(env, **extra)
-    p = subprocess.run(['build/lordos-testbench', '--globals'], env=e, capture_output=True, text=True, timeout=20, pass_fds=pass_fds)
+    p = subprocess.run(['build/murrayos-testbench', '--globals'], env=e, capture_output=True, text=True, timeout=20, pass_fds=pass_fds)
     if p.returncode != 0:
-        print('FAIL: lordos-testbench --globals exited', p.returncode, p.stderr.strip()); sys.exit(1)
+        print('FAIL: murrayos-testbench --globals exited', p.returncode, p.stderr.strip()); sys.exit(1)
     j = json.loads(p.stdout)
     if os.environ.get('TBG_DEBUG'): print(json.dumps(j['table'], indent=1))
     return j['table']

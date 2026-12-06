@@ -21,8 +21,8 @@ command -v qemu-img >/dev/null || { echo "SKIP  qemu-img isn't installed"; exit 
 # the "secret": a file the person can read, with a marker the guest must never see
 SECRET="$W/secret.raw"
 head -c 1048576 /dev/zero >"$SECRET"
-printf 'LORDOS-IMPORT-SECRET-MARKER' | dd of="$SECRET" conv=notrunc 2>/dev/null
-has_secret() { qemu-img convert -q -O raw "$1" "$W/probe.raw" 2>/dev/null && grep -aq LORDOS-IMPORT-SECRET-MARKER "$W/probe.raw"; r=$?; rm -f "$W/probe.raw"; return $r; }
+printf 'MURRAYOS-IMPORT-SECRET-MARKER' | dd of="$SECRET" conv=notrunc 2>/dev/null
+has_secret() { qemu-img convert -q -O raw "$1" "$W/probe.raw" 2>/dev/null && grep -aq MURRAYOS-IMPORT-SECRET-MARKER "$W/probe.raw"; r=$?; rm -f "$W/probe.raw"; return $r; }
 
 refused() {   # NAME IMAGE
     D="$W/m-$1.lordvm"

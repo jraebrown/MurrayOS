@@ -749,7 +749,7 @@ static void test_sqlc(void) {
 
 int main(int argc, char **argv) {
     lordsql = argc > 1 ? argv[1] : "build/lord-sql";
-    unsetenv("LORDOS_SESSIOND");   /* sockets made here, not by a session connector (sec/netconn.h) */
+    unsetenv("MURRAYOS_SESSIOND");   /* sockets made here, not by a session connector (sec/netconn.h) */
     signal(SIGPIPE, SIG_IGN);
     if (access(lordsql, X_OK)) { printf("sql-e2e-test: skipped: needs %s\n", lordsql); return 0; }
     make_cert();

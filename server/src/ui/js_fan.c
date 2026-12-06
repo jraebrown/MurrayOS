@@ -7,10 +7,10 @@
  *   lord.fan.setGpuFan(n, v)     an amdgpu card's fan by hand (0.8.8.6): n from status().gpuFans, v 'auto' or a
  *                                percentage 0..100 (lord-fand keeps it within 30..100 and gives it back to the card
  *                                above 85 °C, on errors and when this session ends)
- *   lord.fan.caseConfig()        'argon-one-v5' | 'none' | null (not a LordOS Raspberry Pi image)
+ *   lord.fan.caseConfig()        'argon-one-v5' | 'none' | null (not a MurrayOS Raspberry Pi image)
  *
  * Everything is validated here and again in lord-fand (which also checks that the user is an
- * administrator). The requests are one short line over /run/lordos/fand.sock; the daemon answers
+ * administrator). The requests are one short line over /run/murrayos/fand.sock; the daemon answers
  * at once, and a call never waits more than FAN_WAIT_MS. LORD_FAND_SOCK and LORD_FAN_CASE_FILE
  * point elsewhere for tests and screenshots (they only change what this user's session reads). */
 #include "js_fan.h"
@@ -28,9 +28,9 @@
 #include <time.h>
 #include <unistd.h>
 
-#define FAN_SOCK      "/run/lordos/fand.sock"
-#define FAN_CASE_FILE "/boot/firmware/lordos-case.txt"
-#define FAN_CASE_NOTE "/var/lib/lordos/case"
+#define FAN_SOCK      "/run/murrayos/fand.sock"
+#define FAN_CASE_FILE "/boot/firmware/murrayos-case.txt"
+#define FAN_CASE_NOTE "/var/lib/murrayos/case"
 #define FAN_WAIT_MS   300
 #define FAN_REPLY_MAX 8192
 

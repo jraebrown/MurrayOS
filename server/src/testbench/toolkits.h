@@ -1,10 +1,10 @@
-/* toolkits.h — `lordos-testbench --toolkits`: how well the Linux GUI toolkits work on this compositor
+/* toolkits.h — `murrayos-testbench --toolkits`: how well the Linux GUI toolkits work on this compositor
  * (docs/TOOLKIT-AUDIT.md). The model is pure (toolkits.c: the combinations, the WAYLAND_DEBUG and stderr reader, the
  * harness's JSON line, the scoring, the JSON and the table); tkrun.c runs the harnesses. Tested by
  * tests/toolkit_audit_test.c with fake harnesses.
  *
  * A combination is one toolkit on one backend (gtk4-wayland, qt5-xcb, ...): its harness, a small Python 3 program in
- * /usr/lib/lordos/toolkit-audit/, opens one window, checks from inside what an app of that toolkit sees, prints ONE
+ * /usr/lib/murrayos/toolkit-audit/, opens one window, checks from inside what an app of that toolkit sees, prints ONE
  * JSON line and exits. Its checks are weighted, and on Wayland every global it bound is one more check (weight 1)
  * that passes when no protocol error is attributed to it. A crash, a kill at 8 s or a fatal Wayland, EGL or Vulkan
  * error gives the combination 0 %. Privacy: a result carries only toolkit names and versions, the backend, numbers
@@ -143,7 +143,7 @@ void tk_report_json(FILE *o, const TkReport *rep);
 typedef const char *(*TkText)(const char *key);
 void tk_report_table(FILE *o, const TkReport *rep, TkText T);
 
-/* --toolkits --last (for lordos-issue): the saved result (docs/TOOLKIT-AUDIT.md's JSON, at most TK_LAST_MAX bytes) as a
+/* --toolkits --last (for murrayos-issue): the saved result (docs/TOOLKIT-AUDIT.md's JSON, at most TK_LAST_MAX bytes) as a
  * few fixed English lines. Every value printed is checked against the fixed lists first; a file that doesn't pass
  * prints one "unreadable" line and returns 1. now_ms: the clock, for the result's age. */
 #define TK_LAST_MAX (256 * 1024)
@@ -153,13 +153,13 @@ int tk_last_summary(FILE *o, const char *json, size_t len, long long now_ms);
  * With --show a harness slows down so a person can follow it, and before its JSON line it prints on stdout, as it
  * goes:
  *
- *   #lordos-ta step <check id>                      the step it is on now (one of the 14 shared ids)
- *   #lordos-ta check <check id> pass|fail|skip      a check just decided
+ *   #murrayos-ta step <check id>                      the step it is on now (one of the 14 shared ids)
+ *   #murrayos-ta check <check id> pass|fail|skip      a check just decided
  *
  * Exactly that: one space between words, no other character, at most TK_PROG_LINE_MAX bytes with the newline. Any
  * other line (or one cut by TK_PROG_LINE_MAX) is ignored, never shown: the harness's output is untrusted. Only the
  * fixed ids are kept, as indexes; the final result still comes from the JSON line alone. */
-#define TK_PROG_PREFIX "#lordos-ta "
+#define TK_PROG_PREFIX "#murrayos-ta "
 #define TK_PROG_LINE_MAX 96
 #define TK_PROG_MAX_EVENTS 512          /* per run: the rest are dropped */
 

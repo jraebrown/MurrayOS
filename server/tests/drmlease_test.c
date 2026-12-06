@@ -15,7 +15,7 @@ static DrmlConn card[6];
 static int ncard;
 static uint32_t kernel_leases[16];     /* lessee ids alive in the "kernel" */
 static int nkl, next_lessee = 100, next_fd = 40, master = 1, crtc_count = 4;
-static uint32_t heads = 0x1;           /* CRTC 0 drives LordOS's own display */
+static uint32_t heads = 0x1;           /* CRTC 0 drives MurrayOS's own display */
 static uint32_t reserved;
 static int perm_state = DRML_ASK, asks, offers, granted_fd, finished_n, revokes, revoke_fail;
 static void *last_finished, *last_granted;
@@ -87,7 +87,7 @@ static void reset(void) {
     asks = offers = granted_fd = finished_n = revokes = revoke_fail = 0;
     last_finished = last_granted = NULL;
     reserved = 0;
-    add_conn(10, 1, 0, "DP-1", "DELL U2720Q");          /* LordOS's own display */
+    add_conn(10, 1, 0, "DP-1", "DELL U2720Q");          /* MurrayOS's own display */
     add_conn(11, 0, 0, "HDMI-A-1", "HDMI-A-1");         /* nothing plugged in */
     add_conn(12, 1, 1, "DP-2", "Valve Index");          /* a VR headset */
     drml_init(&D, &ops);
@@ -116,9 +116,9 @@ int main(void) {
     reset();
     check("one headset present", drml_present(&D), 1);
     check("the headset is offered", drml_offered(&D, 12), 1);
-    check("LordOS's own display is never offered", drml_offered(&D, 10), 0);
+    check("MurrayOS's own display is never offered", drml_offered(&D, 10), 0);
     check("an empty connector is never offered", drml_offered(&D, 11), 0);
-    check("asking for LordOS's display: finished at once", drml_submit(&D, &t1, APP, (uint32_t[]){ 10 }, 1, 1), DRML_NEVER);
+    check("asking for MurrayOS's display: finished at once", drml_submit(&D, &t1, APP, (uint32_t[]){ 10 }, 1, 1), DRML_NEVER);
     check("... and no prompt", asks, 0);
 
     /* the prompt, then "allow once" */
@@ -135,7 +135,7 @@ int main(void) {
     check("... the first request is leased", last_granted == &t1 || last_granted == &t2, 1);
     check("... one kernel lease (the second finds the headset taken)", nkl, 1);
     check("... the second request finished", finished_n, 1);
-    check("... the leased CRTC is reserved from LordOS's heads", reserved != 0 && !(reserved & heads), 1);
+    check("... the leased CRTC is reserved from MurrayOS's heads", reserved != 0 && !(reserved & heads), 1);
     check("... the headset is withdrawn while leased", drml_offered(&D, 12), 0);
     check("an answer when nothing waits is ignored", drml_answer(&D, APP, DRML_ANSWER_ALWAYS), 0);
     void *holder = last_granted;
@@ -244,7 +244,7 @@ int main(void) {
     reset();
     perm_state = DRML_ALLOW;
     heads = 0xf;
-    check("every CRTC drives LordOS's displays: finished", drml_submit(&D, &t1, APP, (uint32_t[]){ 12 }, 1, 1), DRML_NEVER);
+    check("every CRTC drives MurrayOS's displays: finished", drml_submit(&D, &t1, APP, (uint32_t[]){ 12 }, 1, 1), DRML_NEVER);
     check("... no lease", nkl, 0);
     heads = 0x1;
 
@@ -257,7 +257,7 @@ int main(void) {
     uint32_t first = reserved;
     drml_submit(&D, &t2, "program:/usr/bin/other", (uint32_t[]){ 13 }, 1, 1);
     check("two leases", nkl, 2);
-    check("... on different CRTCs, none of LordOS's", (first & (reserved & ~first)) == 0 && !(reserved & heads) && reserved != first, 1);
+    check("... on different CRTCs, none of MurrayOS's", (first & (reserved & ~first)) == 0 && !(reserved & heads) && reserved != first, 1);
     drml_destroy(&D, &t1);
     check("one ends: the other is still leased", nkl == 1 && alive((uint32_t)next_lessee - 1), 1);
 

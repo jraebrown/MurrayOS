@@ -2,7 +2,7 @@
  * docs/DATABASES.md).
  *
  * lord-server never takes a host from JS: `open` names a favorite id, and host, port, socket and
- * TLS settings are read here from ~/.config/lordos/databases/favorites.json (in fsops_protected;
+ * TLS settings are read here from ~/.config/murrayos/databases/favorites.json (in fsops_protected;
  * written only by sql_favorites_save, which refuses anything that could hold a secret). A thread
  * per connection resolves and connects the socket, opens the favorite's CA / client certificate
  * files, starts lord-sql (fixed path next to this binary, no arguments, LANG only, channel on fd
@@ -22,7 +22,7 @@
 #define SQL_FAV_MAX        500         /* favorites, and groups */
 
 int  sql_available(void);                       /* 0 if lord-sql is there and safe to run */
-const char *sql_favorites_path(void);           /* ~/.config/lordos/databases/favorites.json */
+const char *sql_favorites_path(void);           /* ~/.config/murrayos/databases/favorites.json */
 /* The favorites file (malloc'd), or the empty one when it is missing or not valid. */
 char *sql_favorites_read(size_t *len);
 /* 1 if json is a favorites file we accept; why (optional) says what is wrong otherwise. */
@@ -45,7 +45,7 @@ typedef struct {
 /* Finds favorite id in a (valid) favorites file. 0 found, -1 not. Pure: used by the tests. */
 int  sql_fav_find(const char *json, size_t len, const char *id, SqlFav *f);
 /* May lord-server connect to this Unix socket (already resolved with realpath)? Not the session's
- * or the system's own sockets (runtime dir, D-Bus, systemd, X11, LordOS). */
+ * or the system's own sockets (runtime dir, D-Bus, systemd, X11, MurrayOS). */
 int  sql_socket_ok(const char *real, const char *runtime_dir);
 
 /* A request {"op":…} from JS. → request id (its answer comes through sql_poll), or -1 when

@@ -28,7 +28,7 @@ int main(int argc, char **argv) {
     if (argc < 2 || argc > 3) { fprintf(stderr, "usage: fpspawn-cli <Flatpak app id> [seconds]\n"); return 2; }
     const char *home = getenv("HOME");
     char path[4096], err[200] = "";
-    snprintf(path, sizeof path, "%s/.config/lordos/firewall.json", home ? home : "/nonexistent");
+    snprintf(path, sizeof path, "%s/.config/murrayos/firewall.json", home ? home : "/nonexistent");
     FwStore *s = fw_store_new();
     if (!s || fw_load(s, path, err, sizeof err) < 0) fprintf(stderr, "fpspawn-cli: %s: %s (no restrictions)\n", path, err);
     restrict_set_store(s);

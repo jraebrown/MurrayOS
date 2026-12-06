@@ -1,4 +1,4 @@
-/* vmsig.c — the OpenPGP check of a person's system (vmsig.h), with LordOS's own OpenPGP code (pkg/pgp.c). */
+/* vmsig.c — the OpenPGP check of a person's system (vmsig.h), with MurrayOS's own OpenPGP code (pkg/pgp.c). */
 #include "vmsig.h"
 #include "../pkg/pgp.h"
 

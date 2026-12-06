@@ -1,4 +1,4 @@
-/* pointerlock.c — pointer lock for LordOS's own windows (pointerlock.h) */
+/* pointerlock.c — pointer lock for MurrayOS's own windows (pointerlock.h) */
 #include "pointerlock.h"
 
 #include <linux/input-event-codes.h>

@@ -1,4 +1,4 @@
-# mh.py — the Machines end-to-end harness (README.md here): a real headless LordOS session (build/lord-server-test with
+# mh.py — the Machines end-to-end harness (README.md here): a real headless MurrayOS session (build/lord-server-test with
 # the real default theme, plus the test-only driver and probe) in private user and mount namespaces, with a private home
 # whose Machines library is a scratch folder; driven through its remote.sock (pointer, keys) and its test hooks (pictures),
 # with commands run in the session as its user (driver.js). Test only: nothing here ships.
@@ -19,8 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
 SERVER = os.path.join(ROOT, "server")
 BUILD = os.path.join(SERVER, "build")
-SCRATCH = os.environ.get("MH_SCRATCH", "/var/tmp/lordos-m100-e2e")
-IMAGES = os.environ.get("MH_IMAGES", "/var/tmp/lordos-m100-images")
+SCRATCH = os.environ.get("MH_SCRATCH", "/var/tmp/murrayos-m100-e2e")
+IMAGES = os.environ.get("MH_IMAGES", "/var/tmp/murrayos-m100-images")
 SKIP = 77
 
 
@@ -404,7 +404,7 @@ class Session:
         self.check()
         self.D = tempfile.mkdtemp(prefix="%s." % self.name, dir=scratch())
         os.chmod(self.D, 0o700)
-        for d in ("home", "run", "fake", "shots", "home/Machines", "home/.e2e", "home/.config/lordos"):
+        for d in ("home", "run", "fake", "shots", "home/Machines", "home/.e2e", "home/.config/murrayos"):
             os.makedirs(os.path.join(self.D, d), exist_ok=True)
         os.chmod(self.run, 0o700)
         os.chmod(self.home, 0o700)
@@ -412,7 +412,7 @@ class Session:
               "keyboards": [{"layout": "us", "variant": ""}],
               "reduceMotion": True, "firstStartDone": True}
         st.update(self.extra_settings)
-        with open(os.path.join(self.home, ".config/lordos/settings.json"), "w") as f:
+        with open(os.path.join(self.home, ".config/murrayos/settings.json"), "w") as f:
             json.dump(st, f)
         for rel, src in self.files.items():
             self.put(rel, src)
@@ -424,8 +424,8 @@ class Session:
         self.log = open(os.path.join(self.D, "server.log"), "w")
         self.proc = subprocess.Popen(args, cwd=SERVER, env=self.env(), stdout=self.log, stderr=subprocess.STDOUT,
                                      start_new_session=True)
-        sock = os.path.join(self.run, "lordos/remote.sock")
-        hooks = os.path.join(self.run, "lordos-test-hooks.sock")
+        sock = os.path.join(self.run, "murrayos/remote.sock")
+        hooks = os.path.join(self.run, "murrayos-test-hooks.sock")
         end = time.time() + 30
         while time.time() < end and not (os.path.exists(sock) and os.path.exists(hooks)):
             if self.proc.poll() is not None:
@@ -439,10 +439,10 @@ class Session:
         return self
 
     def logtext(self):
-        """What the session printed: server.log and its own logs (~/.cache/lordos/shell.log, compositor.log)."""
+        """What the session printed: server.log and its own logs (~/.cache/murrayos/shell.log, compositor.log)."""
         t = ""
-        for f in (os.path.join(self.D, "server.log"), os.path.join(self.home, ".cache/lordos/compositor.log"),
-                  os.path.join(self.home, ".cache/lordos/shell.log")):
+        for f in (os.path.join(self.D, "server.log"), os.path.join(self.home, ".cache/murrayos/compositor.log"),
+                  os.path.join(self.home, ".cache/murrayos/shell.log")):
             try:
                 t += open(f, errors="replace").read()
             except OSError:
@@ -628,14 +628,14 @@ class Session:
     def hook(self, cmd, timeout=10):
         s = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         s.settimeout(timeout)
-        s.connect(os.path.join(self.run, "lordos-test-hooks.sock"))
+        s.connect(os.path.join(self.run, "murrayos-test-hooks.sock"))
         s.send(cmd.encode())
         r = s.recv(256).decode(errors="replace")
         s.close()
         return r
 
     def shot(self, name, which="output"):
-        ppm = os.path.join(self.run, "lordos-test-frame-%s.ppm" % which)
+        ppm = os.path.join(self.run, "murrayos-test-frame-%s.ppm" % which)
         try:
             os.unlink(ppm)
         except FileNotFoundError:
@@ -736,7 +736,7 @@ class Console:
         import array
         s = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         s.settimeout(timeout)
-        s.connect(os.path.join(run_dir, "lordos-vm", "%s.sock" % machine_id))
+        s.connect(os.path.join(run_dir, "murrayos-vm", "%s.sock" % machine_id))
         s.send(struct.pack("<HHIiiii200s", 13, 1, 77, 0, 0, 0, 0, b""))
         fd = -1
         end = time.time() + timeout
@@ -895,7 +895,7 @@ def _cli():
         elif a[0] == "shot":
             img = s.shot(a[1]); print(img.path)
         elif a[0] == "ui":
-            s.remote = Input(os.path.join(s.run, "lordos-test-hooks.sock"))
+            s.remote = Input(os.path.join(s.run, "murrayos-test-hooks.sock"))
             for c in a[1:]:
                 v, _, arg = c.partition(":")
                 if v == "click": s.click(*map(int, arg.split(",")))

@@ -11,7 +11,7 @@
 // startNetStatus() (startShell) also asks lord-server, once an hour, to download the enabled
 // blocklists that are a day old (lord.fw.updateLists; lord-server does nothing when they are fresh).
 import { memo, useEffect, useRef, useState } from 'react';
-import { View, Text, addListener } from '@lordos/runtime';
+import { View, Text, addListener } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { settings } from './settings.js';
 import { useTheme, popupBg } from './theme.js';
@@ -105,7 +105,7 @@ const Graph = memo(function Graph({ hist }) {
 }, (a, b) => a.bucket === b.bucket);
 
 function appLabel(id, launcher) {
-  if (id === 'lordos') return t('monitor.lordos');
+  if (id === 'murrayos') return t('monitor.murrayos');
   if (vmIdOf(id)) return componentLabel(t, id, monitor.machineNames([vmIdOf(id)]));
   if (COMPONENTS[id]) return t(COMPONENTS[id].label);
   const a = launcher.find((x) => x.id === id || `lpk:${x.id}` === id || `desktop:${x.id}` === id);

@@ -63,9 +63,9 @@
     {
       "file": "docs/protected-window-capture.png",
       "caption": {
-        "en": "A protected window (Calculator, left) comes out as a gray box with a lock in a LordOS screenshot.",
-        "es": "Una ventana protegida (Calculadora, a la izquierda) sale como un recuadro gris con un candado en una captura de LordOS.",
-        "pt": "Uma janela protegida (Calculadora, à esquerda) sai como um quadro cinza com um cadeado numa captura do LordOS."
+        "en": "A protected window (Calculator, left) comes out as a gray box with a lock in a MurrayOS screenshot.",
+        "es": "Una ventana protegida (Calculadora, a la izquierda) sale como un recuadro gris con un candado en una captura de MurrayOS.",
+        "pt": "Uma janela protegida (Calculadora, à esquerda) sai como um quadro cinza com um cadeado numa captura do MurrayOS."
       }
     },
     {
@@ -307,9 +307,9 @@
       ],
       "edges": [],
       "caption": {
-        "en": "All of this is LordOS's own code calling the kernel directly; no container tool is involved.",
-        "es": "Todo esto es código propio de LordOS que llama directamente al kernel; no interviene ninguna herramienta de contenedores.",
-        "pt": "Tudo isso é código próprio do LordOS chamando o kernel diretamente; nenhuma ferramenta de contêiner é usada."
+        "en": "All of this is MurrayOS's own code calling the kernel directly; no container tool is involved.",
+        "es": "Todo esto es código propio de MurrayOS que llama directamente al kernel; no interviene ninguna herramienta de contenedores.",
+        "pt": "Tudo isso é código próprio do MurrayOS chamando o kernel diretamente; nenhuma ferramenta de contêiner é usada."
       }
     },
     {

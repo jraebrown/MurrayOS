@@ -8,7 +8,7 @@
 //                           Escape puts it back. A short line at the window's centre says so.
 // Both are in the popover layer of startShell's root (sdk/index.js LocaleRoot).
 import { useEffect, useRef } from 'react';
-import { View, Text, addListener, displayAt, holdKeyboard } from '@lordos/runtime';
+import { View, Text, addListener, displayAt, holdKeyboard } from '@murrayos/runtime';
 import { useStore } from './store.js';
 import { useTheme } from './theme.js';
 import { t } from './i18n.js';

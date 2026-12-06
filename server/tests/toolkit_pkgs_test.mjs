@@ -1,6 +1,6 @@
 // toolkit_pkgs_test.mjs — the toolkit audit's bindings and Qt's platform theme (docs/TOOLKIT-AUDIT.md, "Shipped"): the
 // same packages in the ISO (tools/iso/build.sh PKGS_TOOLKITS), the Raspberry Pi image (tools/rpi/build-img.sh) and
-// the lordos package's Recommends (tools/iso/mkdeb.sh TOOLKITRECS, which the Store's update installs on existing
+// the murrayos package's Recommends (tools/iso/mkdeb.sh TOOLKITRECS, which the Store's update installs on existing
 // systems), each list really installed, and the platform theme lord-server names (server/src/wl/toolkitenv.h) among
 // them. Run: node tests/toolkit_pkgs_test.mjs
 import { readFileSync } from 'node:fs';
@@ -22,7 +22,7 @@ const rpiL = words((rpi.match(/^PKGS_TOOLKITS="([^"]*)"/m) || [])[1]);
 const recL = words((mkdeb.match(/^TOOLKITRECS=", ([^"]*)"/m) || [])[1]);
 for (const p of WANT) check(`${p} in the ISO's PKGS_TOOLKITS`, isoL.has(p));
 check('the Raspberry Pi image has the ISO\'s list', same(isoL, rpiL));
-check('the lordos package recommends the ISO\'s list', same(isoL, recL));
+check('the murrayos package recommends the ISO\'s list', same(isoL, recL));
 check('the ISO installs PKGS_TOOLKITS', /apt-get install [^\n]*\$PKGS_TOOLKITS/.test(iso));
 check('the Raspberry Pi image installs PKGS_TOOLKITS', /apt-get install [^\n]*\$PKGS_TOOLKITS/.test(rpi));
 check('the Recommends line carries TOOLKITRECS', /^Recommends: .*\$TOOLKITRECS/m.test(mkdeb));

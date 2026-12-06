@@ -3,7 +3,7 @@
 // checks each of them makes (the stubs drawn, the model frozen, the commands a closed list that refuses anything else,
 // layouts off bringing the app's own regions back, no React errors). The stub lord has no catalogs: texts are keys.
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { AppWindowContext } from '../../sdk/components.jsx';
 import { registerAppSkins, APP_REGIONS, settings } from '../../sdk/index.js';
 

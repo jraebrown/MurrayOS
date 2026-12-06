@@ -1,6 +1,6 @@
 /* share.c — the public screen-sharing API, in lord-server (docs/SCREEN-SHARING.md).
  *
- * A separate door: $XDG_RUNTIME_DIR/lordos/share.sock (0600), with its own table and parser (sharewire.c).
+ * A separate door: $XDG_RUNTIME_DIR/murrayos/share.sock (0600), with its own table and parser (sharewire.c).
  * It shares with remote.sock only the composed frame, the session's encoder and the media and input formats.
  * Everything here runs on the main loop, so one request is decided before the next is read.
  *
@@ -485,7 +485,7 @@ int share_start(const ShareHost *host) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     if (!rt) return -1;
     char dir[200];
-    snprintf(dir, sizeof dir, "%s/lordos", rt);
+    snprintf(dir, sizeof dir, "%s/murrayos", rt);
     struct stat st;
     if (lstat(dir, &st) || !S_ISDIR(st.st_mode) || st.st_uid != getuid() || (st.st_mode & 077)) return -1;
     snprintf(sock_path, sizeof sock_path, "%s/share.sock", dir);

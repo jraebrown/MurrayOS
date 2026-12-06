@@ -85,13 +85,13 @@ static void wake(void) {
     if (wakefd >= 0 && write(wakefd, &one, sizeof one) < 0) { /* a wakeup is already pending */ }
 }
 
-/* Measurements in the log: LORD_DOC_TRACE=1 or the file ~/.cache/lordos/doc-trace */
+/* Measurements in the log: LORD_DOC_TRACE=1 or the file ~/.cache/murrayos/doc-trace */
 static int trace(void) {
     static int t = -1;
     if (t < 0) {
         char p[1024];
         const char *h = getenv("HOME");
-        snprintf(p, sizeof p, "%s/.cache/lordos/doc-trace", h ? h : "/nonexistent");
+        snprintf(p, sizeof p, "%s/.cache/murrayos/doc-trace", h ? h : "/nonexistent");
         t = getenv("LORD_DOC_TRACE") || access(p, F_OK) == 0;
     }
     return t;

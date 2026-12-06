@@ -667,7 +667,7 @@ int vm_machine_check(const VmMachine *m, char *err, size_t n) {
     if (m->transfer & ~1) return fail(err, n, VM_E_RANGE, "transfer is true or false");
     if (m->clipboard_ask & ~1) return fail(err, n, VM_E_RANGE, "clipboard_ask is true or false");
     if (m->schema < 9 && m->clipboard_ask) return fail(err, n, VM_E_FIELD, "clipboard_ask needs schema 9");
-    if (m->pointer_guest & ~1) return fail(err, n, VM_E_RANGE, "pointer is lordos or guest");
+    if (m->pointer_guest & ~1) return fail(err, n, VM_E_RANGE, "pointer is murrayos or guest");
     if (m->vgpu < VM_VGPU_NONE || m->vgpu > VM_VGPU_SHARED) return fail(err, n, VM_E_RANGE, "gpu is intel-whole or intel-shared");
     if (m->schema < 11 && m->vgpu) return fail(err, n, VM_E_FIELD, "gpu needs schema 11");
     if (m->vgpu && (m->arch != VM_ARCH_AMD64 || m->firmware != VM_FW_UEFI)) return fail(err, n, VM_E_RANGE, "an Intel vGPU is for amd64 machines with UEFI");
@@ -1068,7 +1068,7 @@ int vm_machine_parse(const char *text, size_t len, VmMachine *m, char *err, size
     if (o->type != J_OBJ) { r = fail(err, n, VM_E_JSON, "not a JSON object"); goto out; }
     /* schema first: a newer file is refused before its other keys are judged */
     if ((r = get_int(o, "schema", &m->schema, err, n))) { r = VM_E_SCHEMA; goto out; }
-    if (m->schema > VM_SCHEMA) { r = fail(err, n, VM_E_NEWER, "schema %d is newer than this LordOS (%d): opened read-only", m->schema, VM_SCHEMA); goto out; }
+    if (m->schema > VM_SCHEMA) { r = fail(err, n, VM_E_NEWER, "schema %d is newer than this MurrayOS (%d): opened read-only", m->schema, VM_SCHEMA); goto out; }
     if (m->schema < 1) { r = fail(err, n, VM_E_SCHEMA, "schema %d", m->schema); goto out; }
     for (const JVal *k = o->kid; k; k = k->next) {
         int known = 0;
@@ -1132,10 +1132,10 @@ int vm_machine_parse(const char *text, size_t len, VmMachine *m, char *err, size
         const JVal *ca = json_get(o, "clipboard_ask");
         if (ca && ca->type != J_BOOL) { r = fail(err, n, VM_E_FIELD, "clipboard_ask must be true or false"); goto out; }
         m->clipboard_ask = ca ? json_bool(o, "clipboard_ask", 0) : 0;
-        /* schema 10: missing means LordOS draws a Windows guest's pointer */
+        /* schema 10: missing means MurrayOS draws a Windows guest's pointer */
         char ptr[16];
         if ((r = get_str(o, "pointer", ptr, sizeof ptr, 0, err, n))) goto out;
-        if (ptr[0] && strcmp(ptr, "lordos") && strcmp(ptr, "guest")) { r = fail(err, n, VM_E_RANGE, "pointer is lordos or guest"); goto out; }
+        if (ptr[0] && strcmp(ptr, "murrayos") && strcmp(ptr, "guest")) { r = fail(err, n, VM_E_RANGE, "pointer is murrayos or guest"); goto out; }
         m->pointer_guest = !strcmp(ptr, "guest");
         /* schema 11: missing means no real GPU */
         char g[16];

@@ -207,7 +207,7 @@ void term_clipboard_wipe(void) {
 }
 
 void term_clipboard_mark(const char *origin, int sensitive) {
-    snprintf(clip_origin, sizeof clip_origin, "%s", origin && origin[0] ? origin : "lordos");
+    snprintf(clip_origin, sizeof clip_origin, "%s", origin && origin[0] ? origin : "murrayos");
     clip_sensitive = sensitive != 0;
 }
 const char *term_clipboard_origin(void) { return clip_origin; }
@@ -828,7 +828,7 @@ int term_replay(Session *s, int index) {
     return s->replay;
 }
 
-/* Session log in ~/.local/share/lordos/terminal (raw output). */
+/* Session log in ~/.local/share/murrayos/terminal (raw output). */
 const char *term_log(Session *s, int on) {
     if (!on) { if (s->log) fclose(s->log); s->log = NULL; return NULL; }
     if (s->log) return s->log_path;
@@ -837,8 +837,8 @@ const char *term_log(Session *s, int on) {
     char dir[400];
     snprintf(dir, sizeof dir, "%s/.local", home); mkdir(dir, 0755);
     snprintf(dir, sizeof dir, "%s/.local/share", home); mkdir(dir, 0755);
-    snprintf(dir, sizeof dir, "%s/.local/share/lordos", home); mkdir(dir, 0755);
-    snprintf(dir, sizeof dir, "%s/.local/share/lordos/terminal", home); mkdir(dir, 0700);
+    snprintf(dir, sizeof dir, "%s/.local/share/murrayos", home); mkdir(dir, 0755);
+    snprintf(dir, sizeof dir, "%s/.local/share/murrayos/terminal", home); mkdir(dir, 0700);
     time_t now = time(NULL);
     struct tm tm;
     localtime_r(&now, &tm);

@@ -3,7 +3,7 @@
  * broker, so isolated .lpk apps get no lord.webapps. JS never names a URL to start or a command: launch takes
  * an app and a profile that must be in the registry, install takes a catalog id or a finished probe.
  *
- *   available()                         is lord-web (the lordos-web package) installed?
+ *   available()                         is lord-web (the murrayos-web package) installed?
  *   list()                              [registry entry + iconPath], sorted by id
  *   get(app)                            one entry, or null
  *   probe(url)                          → probe id; starts lord-web --probe (https: only); throws a code
@@ -18,7 +18,7 @@
  *   setProfileColor(app, profile, color) red|orange|yellow|green|blue|purple|gray|none; a new profile gets one by itself
  *                                       (webreg_profile_default_color). Each colored profile's icon (the app's icon
  *                                       with the color's dot and the profile's initial) is kept as
- *                                       ~/.config/lordos/web/icons/<app>.<profile>.png for lord-web's tray icon
+ *                                       ~/.config/murrayos/web/icons/<app>.<profile>.png for lord-web's tray icon
  *   setTray(app, on)                    the app's tray icon, Open and Quit (registry "tray"; lord-web reads it); background
  *                                       mode (setBackground) stays its own switch
  *   setNotifySound(app, value)          auto|app|system|none (registry "notifySound": whose sound a notification makes)
@@ -26,7 +26,7 @@
  *                                       preference its pages are told; auto follows the desktop). Running profiles get
  *                                       it at once (SetColorScheme, webask_app_scheme). Light and dark are stored
  *                                       but act as auto until WPEPlatform (webscheme.h, WEBSCHEME_PER_APP)
- *   setUserAgent(app, profile, value)   chrome|edge|firefox|lordos (the profile's registry "userAgent": its Browser identity,
+ *   setUserAgent(app, profile, value)   chrome|edge|firefox|murrayos (the profile's registry "userAgent": its Browser identity,
  *                                       the browser its pages are told it is; lord-web maps the word to the string). A
  *                                       running profile gets it at once and loads its page again (SetUserAgent,
  *                                       webask_user_agent)
@@ -36,7 +36,7 @@
  *                                       fetches leave one fetch and WEB_PROBE_RESERVED probe slots to it, and a probe
  *                                       is freed as soon as iconResult read it
  *   iconResult(app)                     null while it runs; { done, ok, iconPath } once the icon is kept in
- *                                       ~/.cache/lordos/web/icons/<app>.<png|svg> (webicon.c), or { done, ok: false, error }
+ *                                       ~/.cache/murrayos/web/icons/<app>.<png|svg> (webicon.c), or { done, ok: false, error }
  *                                       (webapps.iconOrigin, webapps.noIcon, or the runtime's web.probe.… code: the
  *                                       probe's, or the last icon's when none was usable)
  *   icons()                             { [app]: path } of the cached icons (list() and get() already use them)
@@ -55,12 +55,12 @@
  *   answer(id, value)                   a permission question (the "webapps-ask" event): allow|deny|once|deny-once
  *   asks()                              the questions still waiting
  *   edit(app, profile, command)         the Edit menu on that web app's window: undo|redo|cut|copy|paste|selectAll, to its
- *                                       lord-web (org.lordos.WebApp1.Edit, which checks the caller is lord-server)
+ *                                       lord-web (org.murrayos.WebApp1.Edit, which checks the caller is lord-server)
  *   menuAnswer(id, item)                the person's choice in a page's context menu (the "webapps-menu" event), or ""
  *   writeReplace(app, profile, text)    ✨ AI's Replace in a page: the text to lord-web (webask_write_replace)
  *   searchEngine() · setSearchEngine(name)  Settings → Web Apps → Search the web with (google, duckduckgo, bing,
- *                                       startpage; ~/.config/lordos/web/search.json): the page's context menu's search
- *   developerMode() · setDeveloperMode(on)  Settings → Web Apps → Developer mode (~/.config/lordos/web/developer.json);
+ *                                       startpage; ~/.config/murrayos/web/search.json): the page's context menu's search
+ *   developerMode() · setDeveloperMode(on)  Settings → Web Apps → Developer mode (~/.config/murrayos/web/developer.json);
  *                                       off ends every window that has developer tools on
  *   inspect(app, profile)               → 'started' or 'running': that window again with WebKit's remote inspector on
  *                                       127.0.0.1 (lord-web --inspect, webinspect.h), only while developer mode is on
@@ -468,11 +468,11 @@ static JSValue f_fetch_icon(JSContext *c, JSValueConst t, int argc, JSValueConst
     return done(c, id ? NULL : err ? err : "webapps.probeFailed", JS_NewInt32(c, id));
 }
 
-/* the probe's icon file: only one lord-server wrote, in $XDG_RUNTIME_DIR/lordos-web-probe/ */
+/* the probe's icon file: only one lord-server wrote, in $XDG_RUNTIME_DIR/murrayos-web-probe/ */
 static int probe_icon_path_ok(const char *p) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     char dir[PATH_MAX];
-    if (!rt || rt[0] != '/' || !p || snprintf(dir, sizeof dir, "%s/lordos-web-probe/", rt) >= (int)sizeof dir) return 0;
+    if (!rt || rt[0] != '/' || !p || snprintf(dir, sizeof dir, "%s/murrayos-web-probe/", rt) >= (int)sizeof dir) return 0;
     size_t n = strlen(dir);
     return !strncmp(p, dir, n) && !strchr(p + n, '/') && p[n] && !strstr(p, "..");
 }
@@ -586,7 +586,7 @@ static JSValue f_launch(JSContext *c, JSValueConst t, int argc, JSValueConst *ar
         /* the one way a running app comes forward: lord-server's own activation token, handed to its lord-web over
          * the bus (Show); lord-web activates its window with it, or maps it again from behind its tray icon */
         char wid[2 * WEBREG_ID_MAX + 16];
-        snprintf(wid, sizeof wid, "lordos-web.%s.%s", app, prof);
+        snprintf(wid, sizeof wid, "murrayos-web.%s.%s", app, prof);
         const char *tk = xact_issue(xact_now(), XACT_LAUNCH_MS, 1, wid);
         if (webask_show(app, prof, tk)) fprintf(stderr, "webapps: %s/%s is running but the session bus is not there to show it\n", app, prof);
         /* and it must answer within 5 s: a lord-web that hangs shows nothing, so it is started again (webalive.h) */
@@ -677,7 +677,7 @@ static JSValue f_memory(JSContext *c, JSValueConst t, int argc, JSValueConst *ar
     return o;
 }
 
-/* A window says it is lordos-web.<app>.<profile>: only a window of the lord-web we started for that app and
+/* A window says it is murrayos-web.<app>.<profile>: only a window of the lord-web we started for that app and
  * profile is shown as that web app (any client can set any app id). */
 static JSValue f_owner(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
@@ -776,7 +776,7 @@ static JSValue f_inspect(JSContext *c, JSValueConst t, int argc, JSValueConst *a
     const char *err = !app || !prof ? "sys.badArgument" : webmgr_inspect(app, prof, &already);
     if (!err && already) {
         char wid[2 * WEBREG_ID_MAX + 16];
-        snprintf(wid, sizeof wid, "lordos-web.%s.%s", app, prof);
+        snprintf(wid, sizeof wid, "murrayos-web.%s.%s", app, prof);
         webask_show(app, prof, xact_issue(xact_now(), XACT_LAUNCH_MS, 1, wid));
     }
     JS_FreeCString(c, app);

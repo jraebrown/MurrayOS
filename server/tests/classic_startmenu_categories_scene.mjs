@@ -6,9 +6,9 @@
 // the mouse and the keyboard (→, ←, Enter launches), checks that search stays global, mirrors the arrows right to
 // left, and that the menu opens again on the view chosen last. Prints "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
-import { refreshApps, settings, locale } from '@lordos/sdk';
+import { refreshApps, settings, locale } from '@murrayos/sdk';
 import { StartMenu } from '../../themes/classic/components/StartMenu.jsx';
 import { makeTheme } from '../../themes/classic/tokens.js';
 

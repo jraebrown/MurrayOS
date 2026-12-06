@@ -1,7 +1,7 @@
 // sftp.js — the Terminal's Files mode, the part without a screen (docs/TERMINAL.md "Files mode"): the client of
 // lord.sftp (server/src/term/sftpc.c; a request answers through poll()), the transfers queue with its speed history,
 // and the pure helpers the view and server/tests/terminal_sftp_test.mjs use.
-import { createStore } from '@lordos/sdk';
+import { createStore } from '@murrayos/sdk';
 
 // ---- pure ----
 

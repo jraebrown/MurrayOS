@@ -3,14 +3,14 @@
 // more than one, issue #58), what is playing, the battery and a way into Settings. Every tile with a Settings page
 // has the › half that opens it, as Network and Bluetooth always had: Do Not Disturb opens Notifications, Night Light
 // Displays, Dark mode and Transparency Appearance; the › at the end of the volume row opens Sound (issue #58).
-// The brightness slider (issue #114) is there when LordOS can set the screen's backlight (a laptop's or tablet's own
+// The brightness slider (issue #114) is there when MurrayOS can set the screen's backlight (a laptop's or tablet's own
 // panel), with the › to Settings → Displays; the network glyph lights the Wi-Fi signal's bars.
 // Everything comes from the SDK's stores (sound, Bluetooth, battery, Night Light, notifications, displays);
 // nothing here polls except the network glyph (every 5 s, Taskbar.jsx useNet).
 import {
   View, Text, Slider, useSettings, settings, useSound, defaultSink, sound, useBluetooth, setBluetoothPower, useBattery, BatteryGlyph, NowPlayingTile,
   nightActive, setNightManual, notifyPrefs, dndActive, wm, addListener, t as tr, SoundOutputList, useSoundOutputs, useBacklight,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { NetworkGlyph, BluetoothGlyph, MoonGlyph, SunGlyph, ContrastGlyph, LayersGlyph, SpeakerGlyph, GearGlyph, Chevron } from '../glyphs.jsx';
 import { useNet } from './Taskbar.jsx';

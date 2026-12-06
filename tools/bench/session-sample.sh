@@ -7,7 +7,7 @@
 # It waits for that user's session (`lord-server --headless … --user <user>`, never the login screen's), then
 # reads /proc/<pid>/status (VmRSS, RssAnon, RssFile) and /proc/<pid>/stat (utime + stime, in clock ticks) and
 # /proc/meminfo (MemAvailable). Run it as the session's user or as root. It only reads; it changes nothing.
-# Header lines start with '#': the LordOS version, theme, displays, kernel, processor and session start.
+# Header lines start with '#': the MurrayOS version, theme, displays, kernel, processor and session start.
 set -eu
 U=${1:?user}; MIN=${2:?minutes}; OUT=${3:?out.csv}; IV=${4:-10}
 find_pid() {
@@ -20,11 +20,11 @@ PID=$(find_pid)
 while [ -z "$PID" ]; do sleep 5; PID=$(find_pid); done
 HZ=$(getconf CLK_TCK)
 HOME_U=$(getent passwd "$U" | cut -d: -f6)
-theme=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('theme','default'))" "$HOME_U/.config/lordos/settings.json" 2>/dev/null || echo '?')
+theme=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('theme','default'))" "$HOME_U/.config/murrayos/settings.json" 2>/dev/null || echo '?')
 displays=$(for f in /sys/class/drm/card*-*/status; do [ "$(cat "$f")" = connected ] && basename "$(dirname "$f")"; done 2>/dev/null | tr '\n' ' ')
 started=$(ps -o lstart= -p "$PID")
 {
-    echo "# lordos $(dpkg-query -W -f '${Version}' lordos 2>/dev/null)"
+    echo "# murrayos $(dpkg-query -W -f '${Version}' murrayos 2>/dev/null)"
     echo "# theme $theme"
     echo "# displays ${displays:-none}"
     echo "# kernel $(uname -r) $(uname -m)"

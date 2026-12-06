@@ -1,7 +1,7 @@
 /* perms.h — per-app permissions with system-drawn prompts (see perms.c and docs/PRIVACY.md).
  *
  * Each permission of each app has a state: ask (the first time), allowed or denied.
- * Decisions are stored per user in ~/.config/lordos/permisos.json, a file that
+ * Decisions are stored per user in ~/.config/murrayos/permisos.json, a file that
  * apps can NOT write (it's on lord.fs's deny list, like settings.json). The
  * broker (and, while apps run in the same context, the system SDK) looks it up here:
  * the lookup is O(1) over an in-memory table. */
@@ -24,7 +24,7 @@ typedef enum {
     PERM_BLUETOOTH,
     PERM_APPS,          /* launch other apps */
     PERM_STATUS,        /* an item by the clock (sec/statusitem.c) */
-    PERM_SHORTCUTS,     /* take ❖ and ⌥Tab while in front: a Linux app or a LordOS window, never a manifest's (wl/kbinhibit.h) */
+    PERM_SHORTCUTS,     /* take ❖ and ⌥Tab while in front: a Linux app or a MurrayOS window, never a manifest's (wl/kbinhibit.h) */
     PERM_IDLE,          /* be told the person is away (ext-idle-notify): asked by lord-server only, never a manifest's (wl/idlenotify.h) */
     PERM_VR,            /* lease a VR headset's connector (drm-lease-v1): asked by lord-server only, never a manifest's (wl/drmlease.c) */
     PERM_COUNT,
@@ -58,6 +58,6 @@ int perm_list(PermEntry *out, int max);
 
 /* Loads permisos.json (once). The path is added to lord.fs's deny list. */
 void perm_init(const char *home);
-const char *perm_file_suffix(void);         /* "/.config/lordos/permisos.json" for the deny list */
+const char *perm_file_suffix(void);         /* "/.config/murrayos/permisos.json" for the deny list */
 
 #endif

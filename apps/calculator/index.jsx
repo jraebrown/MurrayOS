@@ -1,5 +1,5 @@
 // Calculator — sample native app: buttons and keyboard (no eval: our own parser, model.js).
-import { View, Text, useTheme, useKeyboard, t as tr, formatNumber, SkinRegion, useSkinned } from '@lordos/sdk';
+import { View, Text, useTheme, useKeyboard, t as tr, formatNumber, SkinRegion, useSkinned } from '@murrayos/sdk';
 import { useRef, useState } from 'react';
 import { evaluate, addPercent, toggleSign } from './model.js';
 

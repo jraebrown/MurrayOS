@@ -85,11 +85,11 @@ static void descriptors(void) {
     CHECK(!vm_link_fd_ok(-1, why, sizeof why), "no descriptor");
 }
 
-/* a stand-in lord-vm: listens on <rt>/lordos-vm/<id>.sock, takes one VM_LINK, checks its descriptor like lord-vm, answers
+/* a stand-in lord-vm: listens on <rt>/murrayos-vm/<id>.sock, takes one VM_LINK, checks its descriptor like lord-vm, answers
  * (refuse: VME_BAD_REQUEST), then writes its name on the end it got and reads the other's */
 static pid_t fake_vm(const char *rt, const char *id, const char *name, int refuse, int out) {
     char path[sizeof ((struct sockaddr_un *)0)->sun_path];
-    snprintf(path, sizeof path, "%s/lordos-vm/%s.sock", rt, id);
+    snprintf(path, sizeof path, "%s/murrayos-vm/%s.sock", rt, id);
     int l = socket(AF_UNIX, SOCK_SEQPACKET, 0);
     struct sockaddr_un a = { .sun_family = AF_UNIX };
     memcpy(a.sun_path, path, strlen(path) + 1);
@@ -128,7 +128,7 @@ static void pairing(void) {
     char rt[] = "/tmp/vmlink-test.XXXXXX";
     if (!mkdtemp(rt)) { fails++; return; }
     char d[96], err[200], buf[512];
-    snprintf(d, sizeof d, "%s/lordos-vm", rt);
+    snprintf(d, sizeof d, "%s/murrayos-vm", rt);
     mkdir(d, 0700);
     for (int round = 0; round < 2; round++) {
         int pp[2];

@@ -13,7 +13,7 @@ void csm_path(const char *obj, const char *what, const char *sender, const char 
     size_t t = 0;
     for (const char *s = token ? token : ""; *s && t + 1 < sizeof tok; s++)
         if ((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || (*s >= '0' && *s <= '9') || *s == '_') tok[t++] = *s;
-    if (!t) snprintf(tok, sizeof tok, "lordos%d", id);
+    if (!t) snprintf(tok, sizeof tok, "murrayos%d", id);
     snprintf(out, n, "%s/%s/%s/%s", obj, what, who, tok);
 }
 

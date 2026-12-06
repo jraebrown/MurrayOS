@@ -1,21 +1,21 @@
-# Hands: an AI agent uses the LordOS desktop (since 0.8.9.6.2)
+# Hands: an AI agent uses the MurrayOS desktop (since 0.8.9.6.2)
 
-**Hands** (Manos) lets an AI agent use the LordOS desktop the way **Claude in Chrome** lets Claude use a browser: it
+**Hands** (Manos) lets an AI agent use the MurrayOS desktop the way **Claude in Chrome** lets Claude use a browser: it
 reads the windows, clicks, types, scrolls and takes screenshots. It is for **Claude Code** today and for **Lumo**'s own
 agent later. The maintainer approved the design on 2026-11-26 (AGENTS.md).
 
-LordOS's desktop is drawn by lord-server from React. Every button, field, menu and list row is a node in a tree that
+MurrayOS's desktop is drawn by lord-server from React. Every button, field, menu and list row is a node in a tree that
 lord-server and the shell both know, with its text and its box. An agent can read that tree as Claude in Chrome reads a
 page's accessibility tree, instead of guessing from pixels.
 
 ## Add it to Claude Code
 
 ```sh
-claude mcp add -s user lordos-mcp -- lordos-mcp
+claude mcp add -s user murrayos-mcp -- murrayos-mcp
 ```
 
 `-s user` adds it for every project (without it, Claude Code keeps it only for the folder the command ran in). Settings →
-AI → Hands shows this command with a Copy button (`<CommandBlock>`, `sdk/codeblock.jsx`); LordOS only copies it, it
+AI → Hands shows this command with a Copy button (`<CommandBlock>`, `sdk/codeblock.jsx`); MurrayOS only copies it, it
 never types or runs it.
 
 Or in a project's `.mcp.json`:
@@ -23,38 +23,38 @@ Or in a project's `.mcp.json`:
 ```json
 {
   "mcpServers": {
-    "lordos": { "command": "lordos-mcp", "args": [] },
-    "lordos-qa": { "command": "lordos-mcp", "args": ["--headless", "notes"] }
+    "murrayos": { "command": "murrayos-mcp", "args": [] },
+    "murrayos-qa": { "command": "murrayos-mcp", "args": ["--headless", "notes"] }
   }
 }
 ```
 
-Then turn on **Settings → AI → Hands** (for this session). The first time Claude Code acts, LordOS asks you in a system
+Then turn on **Settings → AI → Hands** (for this session). The first time Claude Code acts, MurrayOS asks you in a system
 prompt: **This session** or **Deny**.
 
 ## The tools
 
-They mirror Claude in Chrome's. `lordos-mcp` (`server/src/cli/lordosmcp.c`, schemas in `server/src/hands/mcp.c`) is an
-MCP server over stdio; each tool is one or two calls to lord-server's `org.lordos.Hands1`.
+They mirror Claude in Chrome's. `murrayos-mcp` (`server/src/cli/murrayosmcp.c`, schemas in `server/src/hands/mcp.c`) is an
+MCP server over stdio; each tool is one or two calls to lord-server's `org.murrayos.Hands1`.
 
-| Claude in Chrome | lordos-mcp | What it does |
+| Claude in Chrome | murrayos-mcp | What it does |
 |---|---|---|
 | `tabs_context` | `windows_context` | the windows: id, app, title, display, focused, minimized, kind (native, linux, package), frame |
-| `tabs_create`, `navigate` | `open_app(app)` | opens an app as the launcher's search finds it: a LordOS app's id or shown name, a Linux, Flatpak or web app's shown name, its plain `.desktop` Name or a `Name[xx]` in any language the file has, `desktop:<id>` or `<id>`, a word of its name; answers its window id once its tree is there (`"ready":true`; at most 3 s, then `"ready":false`). An app that brings its own window (a Linux or Flatpak app, an isolated one) answers that window's real id (`linux#149`) once it maps (at most 10 s; none in time: `"window":null`, `"ready":false`). No app of that name: "No app named …" |
+| `tabs_create`, `navigate` | `open_app(app)` | opens an app as the launcher's search finds it: a MurrayOS app's id or shown name, a Linux, Flatpak or web app's shown name, its plain `.desktop` Name or a `Name[xx]` in any language the file has, `desktop:<id>` or `<id>`, a word of its name; answers its window id once its tree is there (`"ready":true`; at most 3 s, then `"ready":false`). An app that brings its own window (a Linux or Flatpak app, an isolated one) answers that window's real id (`linux#149`) once it maps (at most 10 s; none in time: `"window":null`, `"ready":false`). No app of that name: "No app named …" |
 | `navigate` | `open_path(path)` | a file or folder of the home folder or a disk in its default app, through `openFileWithApps` with `untrusted` (a file that would run code is only shown in Files) |
 | `tabs_close` | `close_window(window_id)` | closes a window (the app may ask about unsaved changes); a Linux app's goes a moment later and the answer waits for it (`closed:true`; at most 2.5 s, then `closed:false`) |
 | `read_page` | `read_window(window_id, filter, depth)` | the UI tree as text (below) |
 | `find` | `find(window_id, query)` | words matched against roles, names and values; the best lines with their refs, or `No matches for "<query>"` (never a bare `done`; `read_app_log` likewise says `No log lines`) |
 | `computer` | `computer(action, …, mode)` | `screenshot` (`display`, `display:<id>`, `window:<id>`), `left_click`, `right_click`, `middle_click`, `double_click`, `triple_click`, `hover` (at a `ref` or a `coordinate`), `left_click_drag` (`start_coordinate` → `coordinate`), `type` (`text`), `key` (`text`: `ctrl+s`, `Return`, `ctrl+a Delete`, the keypad's `KP_0`…`KP_9`, `KP_Add`, `KP_Subtract`, `KP_Multiply`, `KP_Divide`, `KP_Decimal`, `KP_Enter`, `Num_Lock`; `repeat`), `scroll` (`scroll_direction`, `scroll_amount`), `zoom` (`region` [x0, y0, x1, y1]); `save` on `screenshot` and `zoom` (below), `wait` (`duration`, at most 10 s); `mode` `human` or `machine` for this call (below) |
 | `form_input` | `set_value(ref, value, mode)` | a text field or area, a checkbox or switch, a pop-up (`combobox`) or a segmented control (by an option's value or label: exact, then ignoring case and accents, then the one label it starts; never a disabled option), a slider; never a password field |
-| — | `hands_mode(mode)` | `human`, `machine` or `default` for the rest of the session (also `lordos-mcp --mode human\|machine`) |
+| — | `hands_mode(mode)` | `human`, `machine` or `default` for the rest of the session (also `murrayos-mcp --mode human\|machine`) |
 | — | `handoff(message, window_id, detect, timeout, point_ref, point_coordinate, picture, grant)` | passes the turn to the person for a step only they may do (a sign-in, a password, a person-only page or dialog, a final button) and blocks until it ends: `done`, `granted`, `detected`, `stopped` or `timeout`; marks the control to press, shows the steps and a picture, and can ask the person to lend a person-only window (below, "Passing the turn" and "Preparing a window") |
 | `read_console_messages` | `read_app_log(app, pattern, max_lines)` | an app's own log: its file in the session's log folder (`apps/<app>.log`, a web app's `web/<app>-*.log`), else its lines of `shell.log`, through `lord.logs` (the Logs app's own access rules) |
-| `gif_creator` | `record(start \| stop \| export, name)` | every action adds a frame; `export` returns the animated GIF, or with `name` (a bare file name ending in `.gif`, no folders) saves it as a new file in `~/Pictures/LordOS QA`, the only place lordos-mcp ever writes (each folder opened `O_DIRECTORY \| O_NOFOLLOW`, the file `O_CREAT \| O_EXCL \| O_NOFOLLOW`, 0600) |
+| `gif_creator` | `record(start \| stop \| export, name)` | every action adds a frame; `export` returns the animated GIF, or with `name` (a bare file name ending in `.gif`, no folders) saves it as a new file in `~/Pictures/MurrayOS QA`, the only place murrayos-mcp ever writes (each folder opened `O_DIRECTORY \| O_NOFOLLOW`, the file `O_CREAT \| O_EXCL \| O_NOFOLLOW`, 0600) |
 
 There is **no `javascript_tool`**: nothing runs code. lord-server never runs a command for an agent.
 
-Coordinates are pixels of the last screenshot (desktop points before the first one); `lordos-mcp` maps them back with the
+Coordinates are pixels of the last screenshot (desktop points before the first one); `murrayos-mcp` maps them back with the
 screenshot's area (`{x, y, w, h, width, height}`: the part of the desktop it really shows, so a window that runs off the
 screen maps right). Screenshots are at most 1,568 px on their long side by default; a zoom may grow up to 4 times. A
 window's screenshot includes its sheets (Settings → Wallpaper's sheet, a file dialog: `wm.addSheet`), as Screenshots'
@@ -64,9 +64,9 @@ QA BUG-17: Settings → AI → Voice's open Language list was missing). A zoom i
 
 **Saving a capture for the person** (`save` on `screenshot` and `zoom`): the agent's image is scaled for the model
 (1,568 px), too small for a person reading QA evidence. With `save` (a bare file name with the same rules as `record`'s,
-`.png` added when missing) lordos-mcp also asks lord-server for the same capture at its own resolution (`Screenshot`
+`.png` added when missing) murrayos-mcp also asks lord-server for the same capture at its own resolution (`Screenshot`
 with maxdim `HANDS_SHOT_NATIVE`: not scaled, a zoom never grown) and writes it as a new file
-`~/Pictures/LordOS QA/<name>.png` (`O_EXCL | O_NOFOLLOW`, as a recording's export). It goes through the very same capture
+`~/Pictures/MurrayOS QA/<name>.png` (`O_EXCL | O_NOFOLLOW`, as a recording's export). It goes through the very same capture
 path, so the same areas are black (protected and password areas, `handsDeny`, prompts) and it never holds more of the
 screen than the agent's image does, only more pixels of it. The result says the path and the size, or why it was not
 saved (an existing file is never replaced).
@@ -117,7 +117,7 @@ it lands.
 `handsDeny` page, so only the person changes it; `lord.hands.motion`, which refuses a change while the agent owns the
 input but takes the same values again, as a shell re-mounted by a theme switch the agent clicked sends them; the shell
 sends a refused change again until it is taken); a client's own choice wins for that connection:
-`hands_mode` (`SetMode` on the bus) or `lordos-mcp --mode`, and `mode` on one `computer` or `set_value` call.
+`hands_mode` (`SetMode` on the bus) or `murrayos-mcp --mode`, and `mode` on one `computer` or `set_value` call.
 
 **What it never weakens**: the glide itself injects nothing; the hover move and the action pass the whole gate at the
 moment they happen (a target that became protected, covered or refused meanwhile is refused then); each scroll step and
@@ -149,16 +149,16 @@ to that step, hands the turn to the person, and goes on by itself afterwards.
   `timeout`: 10 to 3,600 s (default 600). `point_ref` (a ref the agent read) or `point_coordinate` (a point of its last
   screenshot): the control the person must press. `picture`: a small picture of the window with that mark on it.
   `grant`: ask the person to lend the window (below, "Preparing a window"). `app` (with `grant`, 0.8.9.6.3): a
-  person-only app or Settings page LordOS opens at the person's press and lends (below). It blocks and answers how the
+  person-only app or Settings page MurrayOS opens at the person's press and lends (below). It blocks and answers how the
   turn ended: **done** (the person pressed *Done, continue*), **granted** (the person lent the window: the grant's number, the window,
   15 minutes), **detected** (with a reason: `window-closed`, `title-changed`, `surface-closed`, `dialog-closed`,
   `prompt-closed`), **stopped** (Stop, the panic key, the lock, the switch: the agent must not go on), **timeout**. On the
   bus it is `Handoff2(sssuusii) → s` (message, window, detect, timeout, flags: 1 lend, 2 picture; ref; x, y or -1 -1;
   the first version's `Handoff(sssu)`, one line of 240 bytes, stays), which answers when the turn ends or after 20 s
-  with `{"result":"waiting"}` (`HANDS_TURN_POLL_MS`), and lordos-mcp calls it again (a long-blocking D-Bus call would
+  with `{"result":"waiting"}` (`HANDS_TURN_POLL_MS`), and murrayos-mcp calls it again (a long-blocking D-Bus call would
   meet the bus's and the client's reply timeouts); an end that comes between two calls is answered to the next call
   with the same message. One turn at a time. `Handoff3(sssuusiis) → s` (0.8.9.6.3) is `Handoff2` and the app (64 bytes
-  at most, cleaned like a name); lordos-mcp calls it only when the agent passes `app`.
+  at most, cleaned like a name); murrayos-mcp calls it only when the agent passes `app`.
 - **What the person sees**: the violet pill stays at the top of every display, waiting (*<client> is waiting for your
   turn*, es: *<cliente> espera tu turno*, with **Stop** and the cursor's eye): it is what says Hands is on, and the
   maintainer wants it seen for the whole session (ws185 QA, 2026-11-29; until 0.8.9.6.2 the card replaced it). Below it,
@@ -166,10 +166,10 @@ to that step, hands the turn to the person, and goes on by itself afterwards.
   of the system band, `handsDeny`): **Your turn**, "Message from <client>, in its own words:", the agent's steps as plain
   text in a box of their own, numbered when there are several (each cut at 140 characters), the picture if asked,
   "<client> asks you to press the marked button" (es: *<cliente> te pide que toques el botón marcado*: the agent's
-  request, never LordOS's instruction) when a control is marked, "Until you continue, the agent can't click,
+  request, never MurrayOS's instruction) when a control is marked, "Until you continue, the agent can't click,
   type or see your screen. Never tell it a password.", the lend button if asked, and **Done, continue** (es: *Listo,
   seguí*) next to **Stop**. A chime plays once when the turn becomes theirs. Nothing in the message can look like
-  LordOS's own text: it is always under the line that names whose words they are, in its own box, never a title or a
+  MurrayOS's own text: it is always under the line that names whose words they are, in its own box, never a title or a
   button.
 - **One card, where the step is, movable**: on the display of the marked control, else of the step's window, else the
   main display (it was on every display in the first version); at the top middle below the pill unless that covers the
@@ -180,7 +180,7 @@ to that step, hands the turn to the person, and goes on by itself afterwards.
   display it was dragged to holds it for the rest of that turn, and a new turn starts again on the marked control's
   display, at the place kept there.
 - **The marker**: a pulsing amber ring drawn by the shell in the `agent` layer, above every window and the theme's
-  layers, on the control's box (`point_ref`) or around a point; it takes no clicks. Because it looks like LordOS's own,
+  layers, on the control's box (`point_ref`) or around a point; it takes no clicks. Because it looks like MurrayOS's own,
   it goes only where the agent could click (security review of v2, 2026-11-28; `hands.c` `turn_marker`): the ref or
   point passes the same gate as a click (never the system band, an authentication prompt, a protected or password
   field, a `handsDeny` place, a person-only surface that isn't lent, a covered ref, outside the desktop or the
@@ -198,7 +198,7 @@ to that step, hands the turn to the person, and goes on by itself afterwards.
   delivered for an agent (`ButtonEvent.agent`, set by `hands_button`), and `hands_person_click` ignores anything while
   the agent's input or a shell call made for it is being delivered (`hands_delivering`); mouse, touchpad, touch screen,
   tablet, a remote viewer and the test hooks all pass through it. The agent learns only that it happened: the turn's
-  answer carries `"pressed":true` and lordos-mcp adds "The person pressed the marked control first." (never where,
+  answer carries `"pressed":true` and murrayos-mcp adds "The person pressed the marked control first." (never where,
   when or anything else). Logged as `hands: claude handoff pressed`. If the marked control moves or goes away the marker
   stays where it was, as before.
 - **The picture** (`picture`): lord-server's own capture of the step's window through the agent's screenshot path
@@ -206,7 +206,7 @@ to that step, hands the turn to the person, and goes on by itself afterwards.
   most 360 px, with the ring drawn on it in C (`hands_pic_ring`); the shell shows it as an `Image` of pixels it reads
   with `lord.hands.turnPicture()`. The agent sends no image: only which window and which control.
 - **While it is the person's turn, no agent can do anything but wait**: `hands_may` answers every call but `Handoff` itself
-  with `org.lordos.Hands1.Error.PersonsTurn` (`HANDS_E_TURN`), for every client: no click, key, scroll, typing,
+  with `org.murrayos.Hands1.Error.PersonsTurn` (`HANDS_E_TURN`), for every client: no click, key, scroll, typing,
   `set_value`, opening or closing, no `read_window`, `find`, `windows_context` or screenshot. The agent's cursor stays
   at its spot, dimmed, and comes back when the turn ends.
 - **Done** is the person's alone: the card is in the system band (no agent click or read reaches it), and
@@ -340,7 +340,7 @@ selected, expanded, busy, focused), a **value** for fields that aren't secret, a
 Roles come from the SDK's controls (`accessibilityRole`, `accessibilityState`, `accessibilityValue`, set on Button,
 Toggle, Checkbox, RadioGroup, Tabs, Segmented, Dropdown, TextInput, TextArea, Slider, SidebarItem, the menus), else from
 what a node does (a click handler or `focusable`: `clickable`). A Linux app's window is one `app` line: it has no tree in
-LordOS; take a screenshot of it. An isolated `.lpk` app runs in its own process: the same. Its `handsDeny` and
+MurrayOS; take a screenshot of it. An isolated `.lpk` app runs in its own process: the same. Its `handsDeny` and
 protected nodes are still out of reach: the app's engine tells lord-server their boxes, window by window, before the frame
 that shows them (`BOP_HANDS_MARKS`, `app/appclient.c`, `sec/brokerhands.c`), and a click, scroll or drag there is refused
 (`hidden-from-agent`, `protected`), as is every key while a `handsDeny` surface (Mail's account sheets) or a protected
@@ -354,9 +354,9 @@ refused at once after that until it acks.
 
 ### The connection
 
-- `lordos-mcp` (`/usr/bin/lordos-mcp` → `/usr/lib/lordos/bin/lordos-mcp`) runs as the person, links libc only (and
+- `murrayos-mcp` (`/usr/bin/murrayos-mcp` → `/usr/lib/murrayos/bin/murrayos-mcp`) runs as the person, links libc only (and
   vendored stb_image to decode lord-server's own PNGs for a recording), and opens nothing of the desktop itself.
-- It calls **`org.lordos.Hands1`** on the session bus (`/org/lordos/Hands1`), served by lord-server on the portal's
+- It calls **`org.murrayos.Hands1`** on the session bus (`/org/murrayos/Hands1`), served by lord-server on the portal's
   connection (`server/src/ui/handsbus.c`). The bus says each caller's uid (`GetConnectionCredentials`) before its first
   call is served; another uid gets AccessDenied. Methods are closed and typed: `Hello(s)`, `Status()`, `Windows()`,
   `ReadWindow(ssu)`, `Find(ss)`, `Pointer(ssiiii)`, `Scroll(siisu)`, `Key(su)`, `Type(s)`, `SetValue(ss)`,
@@ -478,7 +478,7 @@ refused at once after that until it acks.
 - **keys**: the whole key gate runs before every chord and repeat of a Key call and before each Tab or Enter of a Type
   call; a person-only app in front takes no agent key; paste chords and a middle click are refused while the clipboard
   holds a secret (`sensitive-clipboard`); an agent's Tab skips person-only controls and their keys are swallowed.
-- **sandboxed callers**: Hands1 answers only calls addressed to `org.lordos.Hands1` (never through the portal's names,
+- **sandboxed callers**: Hands1 answers only calls addressed to `org.murrayos.Hands1` (never through the portal's names,
   which a Flatpak's D-Bus proxy lets through; Writing1 and WebApps1 likewise), and refuses a Flatpak app or its proxy
   (`/.flatpak-info`, an `app-flatpak-*` cgroup, `xdg-dbus-proxy`).
 - the **lock screen** and the **greeter**: other processes; Hands1 is never served there.
@@ -493,7 +493,7 @@ is painted as the protected fill and the rest is shown.
 ### Threat model
 
 Programs of the same user are one trust boundary, as for any desktop automation: one can claim any name, run inside any
-program (fork and exec, `LD_PRELOAD`, ptrace), or edit the user's files. LordOS doesn't pretend to tell them apart: the
+program (fork and exec, `LD_PRELOAD`, ptrace), or edit the user's files. MurrayOS doesn't pretend to tell them apart: the
 prompt shows the client's name and program path as **reported, not verified**. The controls are the person's own
 per-session consent on a prompt only real input answers, the visible banner with Stop, the panic key, pausing on real
 input, the closed list of what an agent can do, the system layer and password exclusions, and the optional allowlist.
@@ -510,9 +510,9 @@ and `status().events` count it. Every action passes **one gate** (`hands.c` `gat
 the point (system band, protected, `handsDeny`, an authentication prompt), the ref really under the point (not covered),
 never a secret field, the allowlist; for keys, the field and the node with the keyboard focus and every node they are in.
 
-## QA mode: `lordos-mcp --headless APP`
+## QA mode: `murrayos-mcp --headless APP`
 
-The safest way to test an app with an agent: `lordos-mcp --headless notes` starts a **private desktop** nobody sees: a
+The safest way to test an app with an agent: `murrayos-mcp --headless notes` starts a **private desktop** nobody sees: a
 private `dbus-daemon`, `lord-server --headless 1280x800 --hands-qa` and a demo home with a few sample files
 (`Documents/Shopping list.md`, `Meeting notes.txt`, `Ideas.md`), then opens the app. The person keeps working on their own
 desktop, and the private desktop's own apps start in the demo home. **It is not a sandbox**: lord-server runs as the
@@ -523,7 +523,7 @@ agents or content; real isolation (own user and mount namespaces, the real home 
 login "demo", host "demo-pc" (`lord.system.info`, `lord.users`, the environment, the terminal's prompt); `tests/hands_e2e.py`
 fails if the real account or host name appears in its trees. `--hands-qa` is accepted only with `--headless` (never with a monitor or
 on the login screen): Hands is on and every client granted with no prompt, and there is no person to yield to. It all
-ends, and the folder is deleted, when `lordos-mcp` exits. `LORDOS_MCP_SIZE` (e.g. `1920x1080`) and `LORDOS_MCP_LANG`
+ends, and the folder is deleted, when `murrayos-mcp` exits. `MURRAYOS_MCP_SIZE` (e.g. `1920x1080`) and `MURRAYOS_MCP_LANG`
 change the desktop. It needs `dbus-daemon` (Debian's `dbus-daemon` package).
 
 ## Code
@@ -532,7 +532,7 @@ change the desktop. It needs `dbus-daemon` (Debian's `dbus-daemon` package).
 |---|---|
 | `server/src/hands/hands.c` | state and policy: clients, the gate, rate limits, the calls, the log's words, human mode's actions over frames |
 | `server/src/hands/handsmotion.c`, `handscur.c` | human mode's motion (Fitts's law, the curve, typing's pace); the agent's cursor on the screen |
-| `server/src/ui/handsbus.c` | `org.lordos.Hands1`: the uid, the pidfd, the arguments |
+| `server/src/ui/handsbus.c` | `org.murrayos.Hands1`: the uid, the pidfd, the arguments |
 | `server/src/main.c` | the host: where a point or a key lands, the injection, screenshots, the panic key, `--hands-qa` |
 | `server/src/hands/handsmark.c`, `handsimg.c` | what a screenshot hides (fail closed); fitting and PNG |
 | `server/src/ui/js_hands.c` | `lord.hands` (desktop context only: never a community theme's or an isolated app's) |
@@ -540,7 +540,7 @@ change the desktop. It needs `dbus-daemon` (Debian's `dbus-daemon` package).
 | `sdk/handsdeny.js` | the person-only surfaces, and those the person may lend |
 | `sdk/components.jsx`, `sdk/controls.jsx`, `sdk/contextmenu.jsx` | `final` on the controls (`finalOf`, `handsFinal`) |
 | `apps/settings/AI.jsx` | Settings → AI → Hands |
-| `server/src/cli/lordosmcp.c`, `server/src/hands/mcp.c` | lordos-mcp |
+| `server/src/cli/murrayosmcp.c`, `server/src/hands/mcp.c` | murrayos-mcp |
 
 ## Tests
 
@@ -553,7 +553,7 @@ change the desktop. It needs `dbus-daemon` (Debian's `dbus-daemon` package).
   action at a time, SetMode, the QA default, Stop hiding the cursor, a handoff only dimming it and Done bringing it back
   where it was), a fuzz of every method's arguments, the bus's uid
   check on a private `dbus-daemon`, the pidfd, the screenshot's marks (black, not `protect`; forty denied rows; failing
-  closed), lordos-mcp's pure parts, the catalog-wallpaper admin allowlist (the allowed actions with valid arguments;
+  closed), murrayos-mcp's pure parts, the catalog-wallpaper admin allowlist (the allowed actions with valid arguments;
   a person's own picture, other actions, a name with a prefix or a suffix, extra spaces, paths, URLs, a NUL refused) and
   its log line.
 - `build/hands-test` also covers passing the turn: the hints' and reasons' words, the message cleaned and cut on a
@@ -562,7 +562,7 @@ change the desktop. It needs `dbus-daemon` (Debian's `dbus-daemon` package).
   Status), one turn and one waiting call, changes while it settles moving the baseline, the poll's "waiting",
   detection on two looks (title, closed, surface), Done (the yield cleared), the timeout, an end between two calls, a
   missing window, the allowlist, Stop answering stopped, the agent leaving, `hands.resume` on the refused list, and
-  lordos-mcp's sentences.
+  murrayos-mcp's sentences.
 - `build/hands-test` also covers the lent window and Handoff2: the steps cleaned (6 lines, cut, empty dropped), the lent
   window's keys, the picture's ring, the new words, `hands.grant`/`hands.renew` refused and `hands.revoke` not,
   `Handoff2`'s arguments (bad flags, ref, half a point, 7 lines, a bidi control refused) and its fuzz, the marker and
@@ -576,7 +576,7 @@ change the desktop. It needs `dbus-daemon` (Debian's `dbus-daemon` package).
   change during a click's glide pressing nothing, the shell's ops and the status naming the lent surfaces, and
   `webapps.setPermission`/`setUserAgent` refused.
 - `build/hands-test` also covers (0.8.9.6.3) the marked press: a press beside the marker's box changing nothing, one in
-  it marking the turn pressed without ending it, Done's answer and lordos-mcp's sentence saying so, a press inside a
+  it marking the turn pressed without ending it, Done's answer and murrayos-mcp's sentence saying so, a press inside a
   shell call made for the agent never counting; the banner's eye: the person's press hiding the cursor, the status
   saying hidden, the agent's next action showing it again, `hands.hideCursor` refused to the agent's input and inside its
   delivered input; no window named: a title changing never ending the turn; `app`: only with grant, never with a marker
@@ -601,9 +601,9 @@ change the desktop. It needs `dbus-daemon` (Debian's `dbus-daemon` package).
   Space change the plain `Segmented` but never the final one, pop-up, `Dropdown` or menu item; its keys on a final
   `Segmented` the person focused are swallowed; a final pop-up, `Dropdown` or menu the person opened with the pointer
   never chooses from the agent's keys, a plain menu item does; the person's own keys still work.
-- `tests/hands_e2e.py` (run by `make test` when the themes are built): `lordos-mcp --headless` with the test hooks:
+- `tests/hands_e2e.py` (run by `make test` when the themes are built): `murrayos-mcp --headless` with the test hooks:
   Notes' File → Import… of a fixture file (the note exists; a GIF recorded, returned and saved only under a bare name in
-  `~/Pictures/LordOS QA` of a temporary HOME); a click and a key aimed at a permission
+  `~/Pictures/MurrayOS QA` of a temporary HOME); a click and a key aimed at a permission
   prompt refused and the prompt black in screenshots; the banner on the display and the person's Stop ending the agent;
   Enter and a click on a community theme's trust dialog refused, the theme left untrusted; Monitor's Network tab
   captured as a window (it used to fail) and as the display with its firewall switches black in both; a window dragged

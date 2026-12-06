@@ -10,7 +10,7 @@
  *   isolated apps (.lpk and Passwords), firewall id "lpk:<id>": the broker (brokersrv.c,
  *     brokercam.c) for camera, microphone, screen, USB (the FIDO2 key of Passwords), the file
  *     picker (powerbox) and reading the clipboard;
- *   built-in apps inside lord-server, firewall id "lordos": js_media.c (camera, microphone,
+ *   built-in apps inside lord-server, firewall id "murrayos": js_media.c (camera, microphone,
  *     screen capture and recording).
  *
  * Linux apps (desktop:<id>) are not sandboxed: they reach devices directly, so only the network
@@ -28,7 +28,7 @@ struct FwStore;
 /* The rule store to consult (js_fw.c sets it after loading firewall.json). NULL = no restrictions. */
 void restrict_set_store(const struct FwStore *s);
 
-/* Is the app with firewall id `fwid` ("lpk:<id>", "lordos"…) restricted in `flag` (FW_R_*)? */
+/* Is the app with firewall id `fwid` ("lpk:<id>", "murrayos"…) restricted in `flag` (FW_R_*)? */
 int restrict_blocks(const char *fwid, uint32_t flag);
 /* The same for an isolated app by its broker id (the verified package id, "lpk:" is added). */
 int restrict_blocks_pkg(const char *id, uint32_t flag);

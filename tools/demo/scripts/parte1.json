@@ -1,17 +1,17 @@
 [
  {
-  "chapter": "LordOS",
+  "chapter": "MurrayOS",
   "chapter_es": "Instalación y recorrido completo · versión 0.7",
-  "en": "This is LordOS, a desktop environment built from scratch: its own display server in C, its own React engine, and its own apps, on top of Debian. Let's install it.",
-  "es": "Esto es LordOS, un escritorio hecho desde cero: servidor gráfico propio en C, motor de React propio y apps propias, sobre Debian. Vamos a instalarlo.",
+  "en": "This is MurrayOS, a desktop environment built from scratch: its own display server in C, its own React engine, and its own apps, on top of Debian. Let's install it.",
+  "es": "Esto es MurrayOS, un escritorio hecho desde cero: servidor gráfico propio en C, motor de React propio y apps propias, sobre Debian. Vamos a instalarlo.",
   "actions": [],
   "min": 4
  },
  {
   "chapter": "Arranque",
   "chapter_es": "Desde el ISO, como un pendrive",
-  "en": "We boot a new virtual machine from the LordOS ISO, exactly as you would from a USB stick. In about fifteen seconds you are in a live LordOS desktop, and the installer opens on its own.",
-  "es": "Arrancamos una máquina virtual nueva desde el ISO de LordOS, igual que desde un pendrive. En unos quince segundos estás en LordOS en vivo, y el instalador se abre solo.",
+  "en": "We boot a new virtual machine from the MurrayOS ISO, exactly as you would from a USB stick. In about fifteen seconds you are in a live MurrayOS desktop, and the installer opens on its own.",
+  "es": "Arrancamos una máquina virtual nueva desde el ISO de MurrayOS, igual que desde un pendrive. En unos quince segundos estás en MurrayOS en vivo, y el instalador se abre solo.",
   "actions": [
    [
     "host",
@@ -75,8 +75,8 @@
   "min": 6
  },
  {
-  "en": "Then the keyboard layout. LordOS supports every layout, plus Japanese, Chinese and Korean input methods.",
-  "es": "Después, la distribución del teclado. LordOS trae todas, más métodos de entrada para japonés, chino y coreano.",
+  "en": "Then the keyboard layout. MurrayOS supports every layout, plus Japanese, Chinese and Korean input methods.",
+  "es": "Después, la distribución del teclado. MurrayOS trae todas, más métodos de entrada para japonés, chino y coreano.",
   "actions": [
    [
     "click",
@@ -175,7 +175,7 @@
    ],
    [
     "type",
-    "lordos2026"
+    "murrayos2026"
    ],
    [
     "click",
@@ -184,7 +184,7 @@
    ],
    [
     "type",
-    "lordos2026"
+    "murrayos2026"
    ],
    [
     "click",
@@ -193,7 +193,7 @@
    ],
    [
     "type",
-    "{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}lordospc"
+    "{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}{backspace}murrayospc"
    ],
    [
     "wait",
@@ -241,9 +241,9 @@
  },
  {
   "chapter": "Primer arranque",
-  "chapter_es": "LordOS instalado en el disco",
-  "en": "We take out the installation media and reboot. LordOS starts from the disk and logs in automatically with the user we just created.",
-  "es": "Sacamos el medio de instalación y reiniciamos. LordOS arranca desde el disco y entra solo con el usuario que creamos.",
+  "chapter_es": "MurrayOS instalado en el disco",
+  "en": "We take out the installation media and reboot. MurrayOS starts from the disk and logs in automatically with the user we just created.",
+  "es": "Sacamos el medio de instalación y reiniciamos. MurrayOS arranca desde el disco y entra solo con el usuario que creamos.",
   "actions": [
    [
     "host",

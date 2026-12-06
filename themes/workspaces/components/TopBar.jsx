@@ -13,7 +13,7 @@ import {
   View, Text, TextInput, useStore, desktopList, desktopNames, desktopName, activeDesktop, renameDesktop, switchDesktop, formatTime, formatDate,
   StatusItems, PrivacyIndicators, clockPrefs, weekdayName, useSound, defaultSink, sound, Slider, SoundOutputList, addListener, t as tr, createStore, Layer, windows, windowTitle, windowIcon,
   getApp, appName, wm, useLauncherApps, direction,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { activitySummary } from '../model/activities.js';
 import { Fragment, memo, useEffect, useRef, useState } from 'react';
 import { tween, EASE } from '../motion.js';

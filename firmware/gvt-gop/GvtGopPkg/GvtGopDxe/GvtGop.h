@@ -1,5 +1,5 @@
 /** @file
-  LordOS GVT-g GOP driver: shared declarations.
+  MurrayOS GVT-g GOP driver: shared declarations.
 
   Copyright (c) 2026 iPERFEX and the LordOS contributors
   SPDX-License-Identifier: MIT

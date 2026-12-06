@@ -1,4 +1,4 @@
-// "Minimal" — an example LordOS theme (docs/THEMES-GUIDE.md). It is deliberately small: a bar at
+// "Minimal" — an example MurrayOS theme (docs/THEMES-GUIDE.md). It is deliberately small: a bar at
 // the bottom of the main display with an apps menu, one button per open window and a clock; a plain
 // window frame; menus from the SDK's item lists. Everything an app needs from a theme is here
 // (tokens, frames, both kinds of window, the work area, layers); the polish of the bundled themes
@@ -10,8 +10,8 @@ import {
   startShell, View, Text, Image, Layer, ScrollView, ThemeProvider, useSettings, useWindows, configureWindows, getApp, wm, AppHost,
   WindowShell, windowTitle, windowIcon, useAppMenus, windowMenuItems, useLauncherApps, launchApp, DesktopWidgets, PowerDialog,
   findWallpaper, wallpaperSrc, mainDisplay, screenDisplays, screen, useClock, formatTime, solidOver, session, t as tr,
-} from '@lordos/sdk';
-import { apps } from '@lordos/apps';
+} from '@murrayos/sdk';
+import { apps } from '@murrayos/apps';
 import { useState } from 'react';
 import { makeTheme } from './tokens.js';
 

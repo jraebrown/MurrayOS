@@ -29,8 +29,8 @@
  *   (events) "recv-offer", "recv": a file the guest sends (VM_RECV_OFFER, 6.21), taken into the machine's quarantine
  *                       folder as lord-server does (vmrecv.c; LORDVM_DEV_RECV=no answers "not now")
  *   recv-cancel ID      cancel it (VM_RECV_CANCEL)          file-cancel SEQ   cancel a drop (VM_FILE_CANCEL)
- *   agent install       the guest agent's Install (VAG_INSTALL: lordos-guest, or the LordOS guest tools on Windows)
- *   agent disc | agent disc-out   the LordOS Guest Tools disc in or out of the CD drive (VAG_DISC; a guest without
+ *   agent install       the guest agent's Install (VAG_INSTALL: murrayos-guest, or the MurrayOS guest tools on Windows)
+ *   agent disc | agent disc-out   the MurrayOS Guest Tools disc in or out of the CD drive (VAG_DISC; a guest without
  *                       qemu-guest-agent): lord-vm takes it out by itself when the agent answers
  *   clip-text TEXT | clip-html HTML | clip-png PATH    the host's clipboard for the guest (VM_CLIP); the guest's comes
  *                       back as "clip" events (a picture is saved as clip-in.png in the current folder)
@@ -55,7 +55,7 @@
  *   sound-stats         bytes the stream took from the ring, the loudest sample in them, the guest's streams
  *   mic tone|silence|off   the microphone's ring, filled here at the real rate with a 440 Hz tone or silence (as
  *                       lord-server's capture stream would), or none
- *   agent install       copies lordos-guest into the guest (VAG_INSTALL, as Install Helper does)
+ *   agent install       copies murrayos-guest into the guest (VAG_INSTALL, as Install Helper does)
  *   apps on|off         apps mode (VM_APPS): the guest's helper hides its desktop and lists its windows
  *   windows             the guest's last window list (VM_WINDATA); apps-list: its apps; each icon the guest sends is
  *                       saved as icon-<id>.png in the current folder
@@ -644,7 +644,7 @@ static void mic_on(int tone) {
     mic_off();
     uint32_t size = 1u << 17;
     mic_len = ar_bytes(size);
-    int fd = (int)syscall(SYS_memfd_create, "lordos-audio", 3u);
+    int fd = (int)syscall(SYS_memfd_create, "murrayos-audio", 3u);
     if (fd < 0 || ftruncate(fd, (off_t)mic_len) || fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL)) { if (fd >= 0) close(fd); return; }
     mic = mmap(NULL, mic_len, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     if (mic == MAP_FAILED) { mic = NULL; close(fd); return; }
@@ -721,7 +721,7 @@ static void save_png(const char *path) {
 
 /* the host's clipboard for the guest, as lord-server sends it (VM_CLIP: a sealed memfd) */
 static void clip_send_host(const void *p, size_t n, int form) {
-    int fd = (int)syscall(SYS_memfd_create, "lordos-vm-clipboard", 3u);
+    int fd = (int)syscall(SYS_memfd_create, "murrayos-vm-clipboard", 3u);
     VmMsg m = vm_msg(VM_CLIP, ++seq, (int)n, form, 0, 0, NULL);
     int ok = fd >= 0 && write(fd, p, n) == (ssize_t)n && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL) && !vm_send(vm, &m, fd);
     if (fd >= 0) close(fd);
@@ -775,7 +775,7 @@ static void clip_req(const VmMsg *m) {
     uint8_t *b = NULL;
     size_t n = 0;
     clip_part(&b, &n, AGF_TEXT, offer_text, strlen(offer_text));
-    int fd = (int)syscall(SYS_memfd_create, "lordos-vm-clipboard", 3u);
+    int fd = (int)syscall(SYS_memfd_create, "murrayos-vm-clipboard", 3u);
     if (fd >= 0 && write(fd, b, n) == (ssize_t)n && fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE | F_SEAL_SEAL) == 0) {
         VmMsg c = vm_msg(VM_CLIP, ++seq, (int)n, VCF_CLIPX, m->a, AGF_TEXT, NULL);
         vm_send(vm, &c, fd);
@@ -1035,7 +1035,7 @@ static int connect_runtime(const char *dir) {
     snprintf(machine_id, sizeof machine_id, "%.36s", id + 7);
     const char *rt = getenv("XDG_RUNTIME_DIR");
     char sp[PATH_MAX];
-    snprintf(sp, sizeof sp, "%s/lordos-vm/%s.sock", rt ? rt : "/nonexistent", machine_id);
+    snprintf(sp, sizeof sp, "%s/murrayos-vm/%s.sock", rt ? rt : "/nonexistent", machine_id);
     int fd = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
     struct sockaddr_un a = { .sun_family = AF_UNIX };
     if (strlen(sp) >= sizeof a.sun_path) { close(fd); return -1; }

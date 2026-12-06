@@ -1,9 +1,9 @@
 /* np_slice_test.c — the machines' slice (docs/VIRTUALIZATION.md 3.7) in lord-netperm's programs, in the real kernel:
- * a machine's scope one level below its session's lordos-machines.slice is decided by its own np_apps entry when the
- * slice's entry carries NP_A_SLICE, and by the slice's entry (lordos:machines) while it isn't registered yet; never by
+ * a machine's scope one level below its session's murrayos-machines.slice is decided by its own np_apps entry when the
+ * slice's entry carries NP_A_SLICE, and by the slice's entry (murrayos:machines) while it isn't registered yet; never by
  * nothing. lord-netperm's own programs (build/gen/np_bpf.h) with private maps, attached ONLY to a throwaway cgroup this
- * test makes (/sys/fs/cgroup/lordos-slicetest-<pid>: its "lordos-machines.slice" at level 2, the scopes at level 3),
- * never to lordos.service, user@ or the running lord-netperm's maps; removed at the end.
+ * test makes (/sys/fs/cgroup/murrayos-slicetest-<pid>: its "murrayos-machines.slice" at level 2, the scopes at level 3),
+ * never to murrayos.service, user@ or the running lord-netperm's maps; removed at the end.
  *
  *   sudo build/np-slice-test      (without root, `make test` says it skipped)
  *
@@ -68,7 +68,7 @@ static int setup(void) {
 #define NP_MKMAP(n, t, k, v, m, f) map_names[nmaps] = #n; maps[nmaps] = bpfs_map_create(t, k, v, m, f, #n); if (maps[nmaps] < 0) { perror(#n); return -1; } nmaps++;
     NP_MAPS(NP_MKMAP)
 #undef NP_MKMAP
-    snprintf(cgroot, sizeof cgroot, "/sys/fs/cgroup/lordos-slicetest-%d", (int)getpid());
+    snprintf(cgroot, sizeof cgroot, "/sys/fs/cgroup/murrayos-slicetest-%d", (int)getpid());
     snprintf(cgslice, sizeof cgslice, "%s/" FW_VM_SLICE, cgroot);
     snprintf(cgvm, sizeof cgvm, "%s/" FW_VM_SCOPE_PREFIX "6f1c0d2e-1111-4222-8333-444455556666.scope", cgslice);
     snprintf(cgnew, sizeof cgnew, "%s/" FW_VM_SCOPE_PREFIX "7f1c0d2e-1111-4222-8333-444455556666.scope", cgslice);
@@ -94,10 +94,10 @@ static int setup(void) {
         links[nlinks++] = l;
     }
     close(rfd);
-    /* the slice: what lord-netperm writes for it (lordos:machines, NP_A_SLICE), with "no network" to be told apart */
+    /* the slice: what lord-netperm writes for it (murrayos:machines, NP_A_SLICE), with "no network" to be told apart */
     FwStore *s = fw_store_new();
     NpCompiled c;
-    if (!s || np_compile_app(s, "lordos:machines", 1, NULL, NULL, 0, &c)) return -1;
+    if (!s || np_compile_app(s, "murrayos:machines", 1, NULL, NULL, 0, &c)) return -1;
     slice_app = c.app;
     slice_app.flags |= NP_R_NO_NETWORK | NP_A_SLICE;
     slice_app.can_deny = 1;
@@ -108,7 +108,7 @@ static int setup(void) {
     np_compiled_free(&c);
     fw_store_free(s);
     uint32_t zero = 0;
-    NpCfg cfg = { 2, 1, 0, 0, 0 };                  /* lordos-slicetest-<pid>/lordos-machines.slice */
+    NpCfg cfg = { 2, 1, 0, 0, 0 };                  /* murrayos-slicetest-<pid>/murrayos-machines.slice */
     NpCount z = { 0, 0, 0, 0, 0 };
     if (bpfs_map_update(map_fd("np_cfg"), &zero, &cfg, BPF_ANY) || bpfs_map_update(map_fd("np_apps"), &slice_cg, &slice_app, BPF_ANY) ||
         bpfs_map_update(map_fd("np_counts"), &slice_cg, &z, BPF_ANY) || bpfs_map_update(map_fd("np_apps"), &vm_cg, &vm_app, BPF_ANY) ||

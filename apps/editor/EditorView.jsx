@@ -2,7 +2,7 @@
 // selections, multiple cursors and search matches; and handles keyboard, mouse, wheel and
 // the input method. The font is monospaced (JetBrains Mono): the width of a cell is
 // measured with lord.measureText and positions with wide characters (CJK, emoji) are measured for real.
-import { View, Text, useAppWindow, addListener, ime, clipboard, hasTextFocus } from '@lordos/sdk';
+import { View, Text, useAppWindow, addListener, ime, clipboard, hasTextFocus } from '@murrayos/sdk';
 import { memo, useEffect, useRef, useState } from 'react';
 import { cmp, head, anchor, hasSel, selStart, selEnd, cursorAt } from './buffer.js';
 import { tokenizeLine } from './syntax.js';

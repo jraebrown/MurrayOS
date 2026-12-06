@@ -3,7 +3,7 @@
 // "Group of 2 machines"), its menu (group.js groupMenu), the group's start and stop in order (model.js groupPlan),
 // "Destroy and start fresh…" (the confirm dialog: the workstation only, "Also reset the Gateway" with the warning about
 // Tor's entry guards) and "Group snapshot…".
-import { View, Text, TextInput, ConfirmDialog, Checkbox, t as tr } from '@lordos/sdk';
+import { View, Text, TextInput, ConfirmDialog, Checkbox, t as tr } from '@murrayos/sdk';
 import { useState } from 'react';
 import { groupPlan, groupStartFailed, stateView } from './model.js';
 import { groupBudget, groupSpec, freshPlan, groupDamage, renameProblemKey } from './group.js';

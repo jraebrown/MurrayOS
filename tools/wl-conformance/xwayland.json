@@ -550,7 +550,7 @@
      "id": "render_cursor",
      "file": "server/src/wl/xwm.c",
      "pattern": "X\\.cursor = cur",
-     "what": "the root's cursor is LordOS's arrow (Render)"
+     "what": "the root's cursor is MurrayOS's arrow (Render)"
     }
    ]
   },

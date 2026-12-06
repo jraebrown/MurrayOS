@@ -1,7 +1,7 @@
 /* bgeffect.c — ext-background-effect-v1: blur behind part of a window (docs/WAYLAND.md, "Blur behind windows").
  *
  * A translucent app (a terminal with a see-through background, a panel) asks for what is behind a region of its
- * window to be blurred. LordOS draws that with the same backdrop blur its own panels use (the UI's backdropBlur, with
+ * window to be blurred. MurrayOS draws that with the same backdrop blur its own panels use (the UI's backdropBlur, with
  * its damage rules and cache, ui/paint.c): the shell puts blurred boxes right under the window's surface
  * (sdk/wayland.js), one per rectangle of the region (bgregion.h), clipped to the window geometry.
  *

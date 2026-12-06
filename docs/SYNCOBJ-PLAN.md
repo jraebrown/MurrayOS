@@ -56,7 +56,7 @@ timeline points the app and the compositor hand each other:
 
 - **NVIDIA's own driver** has no reliable implicit sync; GNOME, KDE and wlroots added `linux-drm-syncobj-v1` so that
   Xwayland 24.1+ and Vulkan/EGL apps don't flicker or show half-drawn frames on it. (The NVIDIA driver is not supported
-  by LordOS, `HARDWARE-REPORT.md`; this would be the first step if it ever is.)
+  by MurrayOS, `HARDWARE-REPORT.md`; this would be the first step if it ever is.)
 - **Mesa** (Vulkan WSI from 24.1, EGL soon after) uses it when the compositor offers it: frames are no longer tied to
   the buffer's implicit fences, and a game's frame can be shown as soon as it is ready instead of whenever the kernel
   attaches the fence.
@@ -135,7 +135,7 @@ surface destroyed), so the app never waits on lord-server forever.
 - **Xwayland 24.1+** binds the global when present and uses it for its GL/Vulkan clients; with it, X11 games on a
   dmabuf path present through syncobj too. Our Xwayland launcher (`xwayland.c`) passes nothing new.
 - **NVIDIA's driver** (555+) needs it to avoid flicker under Xwayland and in native Wayland Vulkan; the rest of what it
-  needs (GBM, `linux-dmabuf` with its modifiers) LordOS already has, but the driver stays unsupported.
+  needs (GBM, `linux-dmabuf` with its modifiers) MurrayOS already has, but the driver stays unsupported.
 - **Mesa's Vulkan WSI** (24.1+) uses it when offered and falls back to implicit sync when not, so offering it changes
   no behaviour for an app that doesn't bind it. Mesa's EGL Wayland platform does the same.
 - Chromium and Firefox don't need it today (implicit sync on Mesa).
@@ -165,7 +165,7 @@ surface destroyed), so the app never waits on lord-server forever.
   in `tests/run_suites.sh`. They pass on the development PC (Linux 6.12, i915 + amdgpu render nodes) and on VM 116
   (virtio-gpu render node), headless on the CPU path.
 - **GPU path, VM 116:** lord-server on the monitor with `gpu: GPU composition (llvmpipe …)` (`LORD_GPU=1`, the card
-  lent by `build/seat-cycle` with `lordos.service` stopped for the run and started again): the same client passes every
+  lent by `build/seat-cycle` with `murrayos.service` stopped for the run and started again): the same client passes every
   check (the presentation check aside: in that setup no frame is presented at all, the same with `origin/main` and a
   plain `dmabuf-client`, so it is not this work). virtio-gpu refuses to import udmabufs in EGL (`GPU.md`), so there too
   the buffers are copied and released at once: **a buffer sampled in place on a real GPU and released after the next

@@ -1,14 +1,14 @@
-// syspkg.js — how Store → Updates (and its plans) name LordOS's own data packages: in words instead of
-// the package name. Only presentation; what gets installed is the same. The lordos package itself has
-// its own card (LordOSCard in debian.js). No imports, so tests/store_syspkg_test.mjs can load it.
+// syspkg.js — how Store → Updates (and its plans) name MurrayOS's own data packages: in words instead of
+// the package name. Only presentation; what gets installed is the same. The murrayos package itself has
+// its own card (MurrayOSCard in debian.js). No imports, so tests/store_syspkg_test.mjs can load it.
 //
 //   sysPkgKey(name)       the t() key prefix for a known system package, or null
-//   snapshotDate(version) the date of a lordos-hwdata version (YYYY.MM.DD or YYYY.MM.DD.N,
+//   snapshotDate(version) the date of a murrayos-hwdata version (YYYY.MM.DD or YYYY.MM.DD.N,
 //                         tools/iso/mkdeb-hwdata.sh) as a local Date, or null when it isn't one
 //   companionsOf(name, known) the Debian packages the Store installs with this one (those known(p) says the index
-//                         has): what an app needs to work in LordOS that Debian leaves to Recommends or to nothing
+//                         has): what an app needs to work in MurrayOS that Debian leaves to Recommends or to nothing
 
-const KEYS = { 'lordos-hwdata': 'store.updates.hwdata' };
+const KEYS = { 'murrayos-hwdata': 'store.updates.hwdata' };
 
 export const sysPkgKey = (name) => (typeof name === 'string' && Object.prototype.hasOwnProperty.call(KEYS, name) ? KEYS[name] : null);
 

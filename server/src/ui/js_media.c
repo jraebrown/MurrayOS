@@ -8,7 +8,7 @@
  *   - camera, microphone and screen are checked against the system permissions (sec/perms.c,
  *     per-app permission prompts) in C, not only in the SDK: the prompt is shown by the system (sdk/privacy.js) and here
  *     the saved decision is required to be "allow";
- *   - a firewall restriction of the built-in apps (firewall id "lordos", sec/restrict.h) beats the
+ *   - a firewall restriction of the built-in apps (firewall id "murrayos", sec/restrict.h) beats the
  *     permission: refused with fw.restricted.<perm>, and restricting while a camera, microphone
  *     or screen recording runs stops it at once (media_restricted below);
  *   - the decoder (lord-media) never receives a path: lord-server opens the file and passes the fd. */
@@ -112,8 +112,8 @@ static int arg_id(JSContext *c, JSValueConst v) {
     return id;
 }
 
-/* Built-in apps run inside lord-server: their firewall id is "lordos" (docs/FIREWALL.md). */
-#define BUILTIN_FWID "lordos"
+/* Built-in apps run inside lord-server: their firewall id is "murrayos" (docs/FIREWALL.md). */
+#define BUILTIN_FWID "murrayos"
 
 static int permitted(JSContext *c, const char *app, Perm p) {
     uint32_t rf = restrict_flag_of(p);
@@ -280,7 +280,7 @@ static JSValue f_control(JSContext *c, JSValueConst t, int argc, JSValueConst *a
 static JSValue f_close(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
     MediaSrc *s = argc ? media_src_get(arg_id(c, argv[0])) : NULL;
-    /* LordOS Studio's loopback writer belongs to the session (media/mstudio.c): the popover lets go of its preview
+    /* MurrayOS Studio's loopback writer belongs to the session (media/mstudio.c): the popover lets go of its preview
      * with lord.studio.endPreview() instead */
     if (s && !mstudio_is_hub(s->id)) media_src_close(s);
     return JS_UNDEFINED;
@@ -620,7 +620,7 @@ static JSValue f_ocr(JSContext *c, JSValueConst t, int argc, JSValueConst *argv)
  * sealed memfd, with the models folder as a read-only fd; never a path. One session (one helper process) per job, at
  * most UPS_JOBS at once; cancelling closes the session (the helper is killed). The answer is checked against what was
  * asked (ups_check_reply: exactly the size ups_out_size gives) before it becomes a picture again. */
-#define UPS_MODELS_DIR "/usr/share/lordos/ai/esrgan"
+#define UPS_MODELS_DIR "/usr/share/murrayos/ai/esrgan"
 #define UPS_JOBS 2
 static struct { int sid; UpsReq q; char app[MEDIA_APP_MAX]; int agent; } ups_jobs[UPS_JOBS];
 
@@ -897,7 +897,7 @@ static JSValue f_copy_image(JSContext *c, JSValueConst t, int argc, JSValueConst
     if (!rt) return js_throw_code(c, "media.noRuntimeDir", NULL);
     static unsigned seq;
     char dir[PATH_MAX], dst[PATH_MAX + 64], tmp[PATH_MAX + 64];
-    snprintf(dir, sizeof dir, "%s/lordos", rt);
+    snprintf(dir, sizeof dir, "%s/murrayos", rt);
     mkdir(dir, 0700);
     snprintf(dst, sizeof dst, "%s/clip-shot%d-%u.png", dir, (int)getpid(), ++seq);
     snprintf(tmp, sizeof tmp, "%s/.shot%d-%u.part", dir, (int)getpid(), seq);
@@ -1028,7 +1028,7 @@ static int dev_ok(const char *d) {
     return 1;
 }
 
-/* camera(app, '/dev/videoN' | 'studio', { width, height }) → id. 'studio' is LordOS Studio (media/mstudio.c): the
+/* camera(app, '/dev/videoN' | 'studio', { width, height }) → id. 'studio' is MurrayOS Studio (media/mstudio.c): the
  * same camera permission, and lord-studio instead of lord-media on the camera the person chose for it */
 static JSValue f_camera(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;

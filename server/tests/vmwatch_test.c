@@ -21,15 +21,15 @@ static int recv_wait(int c, VmMsg *q, int *qfd) {
 }
 
 int main(void) {
-    const char *self = "/lordos.slice/lordos-session-1000/server";
+    const char *self = "/murrayos.slice/murrayos-session-1000/server";
     const char *id = "6f1c0d2e-1111-4222-8333-444455556666";
     char sc[256];
 
     /* where the scope must be: in the machines' slice (3.7), or beside the server leaf for one started before it */
-    CHECK(!vmwatch_scope_path(self, id, 0, 0, sc, sizeof sc) && !strcmp(sc, "/lordos.slice/lordos-session-1000/app-lordos-lordos-vm-6f1c0d2e-1111-4222-8333-444455556666.scope"), "old place: %s", sc);
-    CHECK(!vmwatch_scope_path(self, id, 1, 0, sc, sizeof sc) && !strcmp(sc, "/lordos.slice/lordos-session-1000/app-lordos-lordos-vm-tor-6f1c0d2e-1111-4222-8333-444455556666.scope"), "a Tor gateway's old place: %s", sc);
-    CHECK(!vmwatch_scope_path(self, id, 1, 1, sc, sizeof sc) && !strcmp(sc, "/lordos.slice/lordos-session-1000/lordos-machines.slice/app-lordos-lordos-vm-tor-6f1c0d2e-1111-4222-8333-444455556666.scope"), "a Tor gateway in the slice: %s", sc);
-    CHECK(vmwatch_scope_path("/user.slice/session-3.scope", id, 0, 1, sc, sizeof sc) && !sc[0], "not a LordOS session: unknown");
+    CHECK(!vmwatch_scope_path(self, id, 0, 0, sc, sizeof sc) && !strcmp(sc, "/murrayos.slice/murrayos-session-1000/app-murrayos-murrayos-vm-6f1c0d2e-1111-4222-8333-444455556666.scope"), "old place: %s", sc);
+    CHECK(!vmwatch_scope_path(self, id, 1, 0, sc, sizeof sc) && !strcmp(sc, "/murrayos.slice/murrayos-session-1000/app-murrayos-murrayos-vm-tor-6f1c0d2e-1111-4222-8333-444455556666.scope"), "a Tor gateway's old place: %s", sc);
+    CHECK(!vmwatch_scope_path(self, id, 1, 1, sc, sizeof sc) && !strcmp(sc, "/murrayos.slice/murrayos-session-1000/murrayos-machines.slice/app-murrayos-murrayos-vm-tor-6f1c0d2e-1111-4222-8333-444455556666.scope"), "a Tor gateway in the slice: %s", sc);
+    CHECK(vmwatch_scope_path("/user.slice/session-3.scope", id, 0, 1, sc, sizeof sc) && !sc[0], "not a MurrayOS session: unknown");
     CHECK(vmwatch_scope_path("/x/notasession/server", id, 0, 1, sc, sizeof sc) && !sc[0], "a server leaf outside a session");
     CHECK(vmwatch_scope_path(self, "../../evil", 0, 1, sc, sizeof sc) && !sc[0], "an id with a path in it");
     CHECK(vmwatch_scope_path(self, "", 0, 1, sc, sizeof sc) && !sc[0], "no id");
@@ -38,12 +38,12 @@ int main(void) {
     char mid[110];   /* fits the old place, not the slice's */
     CHECK(vmwatch_scope_path(self, id, 0, 1, mid, sizeof mid) && !mid[0], "the slice's path doesn't fit: nothing");
     vmwatch_scope_path(self, id, 0, 1, sc, sizeof sc);
-    CHECK(!strcmp(sc, "/lordos.slice/lordos-session-1000/lordos-machines.slice/app-lordos-lordos-vm-6f1c0d2e-1111-4222-8333-444455556666.scope"), "in the slice: %s", sc);
+    CHECK(!strcmp(sc, "/murrayos.slice/murrayos-session-1000/murrayos-machines.slice/app-murrayos-murrayos-vm-6f1c0d2e-1111-4222-8333-444455556666.scope"), "in the slice: %s", sc);
     {
         char t0[512];
-        snprintf(t0, sizeof t0, "0::/lordos.slice/lordos-session-1000/app-lordos-lordos-vm-%s.scope\n", id);
+        snprintf(t0, sizeof t0, "0::/murrayos.slice/murrayos-session-1000/app-murrayos-murrayos-vm-%s.scope\n", id);
         CHECK(!vmwatch_cg_under(t0, sc), "the old place isn't the slice's scope");
-        snprintf(t0, sizeof t0, "0::/lordos.slice/lordos-session-1000/lordos-machines.slice\n");
+        snprintf(t0, sizeof t0, "0::/murrayos.slice/murrayos-session-1000/murrayos-machines.slice\n");
         CHECK(!vmwatch_cg_under(t0, sc), "the slice itself isn't the machine's scope");
     }
 
@@ -58,11 +58,11 @@ int main(void) {
     /* the substring trap: names that contain it but aren't it */
     snprintf(t, sizeof t, "0::/user.slice/user-1000.slice/fake%s\n", sc);
     CHECK(!vmwatch_cg_under(t, sc), "another root that contains the path");
-    snprintf(t, sizeof t, "0::/lordos.slice/lordos-session-1000/lordos-machines.slice/app-lordos-lordos-vm-%s.scope2/qemu\n", id);
+    snprintf(t, sizeof t, "0::/murrayos.slice/murrayos-session-1000/murrayos-machines.slice/app-murrayos-murrayos-vm-%s.scope2/qemu\n", id);
     CHECK(!vmwatch_cg_under(t, sc), "a longer name with the same start");
-    snprintf(t, sizeof t, "0::/elsewhere/app-lordos-lordos-vm-%s.scope/qemu\n", id);
+    snprintf(t, sizeof t, "0::/elsewhere/app-murrayos-murrayos-vm-%s.scope/qemu\n", id);
     CHECK(!vmwatch_cg_under(t, sc), "the scope's name under another parent");
-    snprintf(t, sizeof t, "0::/lordos.slice/lordos-session-1000/server\n");
+    snprintf(t, sizeof t, "0::/murrayos.slice/murrayos-session-1000/server\n");
     CHECK(!vmwatch_cg_under(t, sc), "lord-server's own leaf");
     snprintf(t, sizeof t, "0::%s/../server\n", sc);
     CHECK(!vmwatch_cg_under(t, sc), "a .. component");
@@ -72,13 +72,13 @@ int main(void) {
     CHECK(!vmwatch_cg_under(t, ""), "no scope known: never in");
 
     /* the installed program */
-    CHECK(vmwatch_exe_same("/usr/lib/lordos/bin/lord-vm", "/usr/lib/lordos/bin/lord-vm"), "the same");
-    CHECK(vmwatch_exe_same("/usr/lib/lordos/bin/lord-vm (deleted)", "/usr/lib/lordos/bin/lord-vm"), "upgraded under it");
-    CHECK(!vmwatch_exe_same("/home/ana/bin/lord-vm", "/usr/lib/lordos/bin/lord-vm"), "a copy elsewhere");
-    CHECK(!vmwatch_exe_same("/usr/lib/lordos/bin/lord-vm2", "/usr/lib/lordos/bin/lord-vm"), "a longer name");
-    CHECK(!vmwatch_exe_same("/usr/lib/lordos/bin/lord-vm (deleted)x", "/usr/lib/lordos/bin/lord-vm"), "a lookalike suffix");
-    CHECK(!vmwatch_exe_same("/usr/lib/lordos/bin/lord-vmXXXXXXXXXX", "/usr/lib/lordos/bin/lord-vm"), "same length as the suffix");
-    CHECK(!vmwatch_exe_same("", "/usr/lib/lordos/bin/lord-vm"), "none");
+    CHECK(vmwatch_exe_same("/usr/lib/murrayos/bin/lord-vm", "/usr/lib/murrayos/bin/lord-vm"), "the same");
+    CHECK(vmwatch_exe_same("/usr/lib/murrayos/bin/lord-vm (deleted)", "/usr/lib/murrayos/bin/lord-vm"), "upgraded under it");
+    CHECK(!vmwatch_exe_same("/home/ana/bin/lord-vm", "/usr/lib/murrayos/bin/lord-vm"), "a copy elsewhere");
+    CHECK(!vmwatch_exe_same("/usr/lib/murrayos/bin/lord-vm2", "/usr/lib/murrayos/bin/lord-vm"), "a longer name");
+    CHECK(!vmwatch_exe_same("/usr/lib/murrayos/bin/lord-vm (deleted)x", "/usr/lib/murrayos/bin/lord-vm"), "a lookalike suffix");
+    CHECK(!vmwatch_exe_same("/usr/lib/murrayos/bin/lord-vmXXXXXXXXXX", "/usr/lib/murrayos/bin/lord-vm"), "same length as the suffix");
+    CHECK(!vmwatch_exe_same("", "/usr/lib/murrayos/bin/lord-vm"), "none");
 
     /* the live answer: a stand-in lord-vm on a socket (mode: 0 both answers, 1 silent, 2 only its state) */
     for (int mode = 0; mode < 3; mode++) {
@@ -118,12 +118,12 @@ int main(void) {
         rmdir(d);
     }
     VmLive none;
-    CHECK(vmwatch_live("/nonexistent/lordos-vm/x.sock", &none, 150) == -1 && none.pid == 0, "no socket");
+    CHECK(vmwatch_live("/nonexistent/murrayos-vm/x.sock", &none, 150) == -1 && none.pid == 0, "no socket");
 
     /* lord-vm's own cgroup: the scope itself or its supervisor leaf; never QEMU's or passt's leaf, a lookalike or a path
      * that climbs out */
     {
-        const char *scope = "/s/lordos-session-1000/lordos-machines.slice/app-lordos-lordos-vm-ab.scope";
+        const char *scope = "/s/murrayos-session-1000/murrayos-machines.slice/app-murrayos-murrayos-vm-ab.scope";
         char t[512];
         snprintf(t, sizeof t, "0::%s\n", scope);
         CHECK(vmwatch_cg_lordvm(t, scope), "the scope itself");

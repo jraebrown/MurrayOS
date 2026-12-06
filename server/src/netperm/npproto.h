@@ -1,13 +1,13 @@
 /* npproto.h — the closed protocol between lord-server (each session, not root) and lord-netperm (root).
  * See docs/FIREWALL.md, step 2, "The socket".
  *
- * Unix socket /run/lordos/netperm.sock (0666: anyone can connect; lord-netperm knows who it is
+ * Unix socket /run/murrayos/netperm.sock (0666: anyone can connect; lord-netperm knows who it is
  * via SO_PEERCRED and only tells it about that user's apps). Each message is:
  *
  *   u32 length (little endian, counts the type and the data) · u8 type · data
  *
  * From lord-server to lord-netperm there is ONE single message, with no data:
- *   NP_MSG_RELOAD   "reread my user's ~/.config/lordos/firewall.json" (and, 0.8.5, fwlists.txt, the
+ *   NP_MSG_RELOAD   "reread my user's ~/.config/murrayos/firewall.json" (and, 0.8.5, fwlists.txt, the
  *                   compiled blocklists, through the same reader)
  * Rules never travel over the socket: lord-netperm reads the user's file itself, from a fixed,
  * validated path (no links, owned by the user, regular file, up to 4 MB) with the strict reader
@@ -38,7 +38,7 @@
 #ifndef LORD_NP_PROTO_H
 #define LORD_NP_PROTO_H
 
-#define NP_SOCK_PATH  "/run/lordos/netperm.sock"
+#define NP_SOCK_PATH  "/run/murrayos/netperm.sock"
 #define NP_MSG_RELOAD 1
 #define NP_MSG_STATUS 10
 #define NP_MSG_EVENT  11

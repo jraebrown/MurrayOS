@@ -4,7 +4,7 @@
 // .lordvm by lord-vm --import-machine. The original is only read. Its identity (the SMBIOS UUID, every MAC address,
 // the disks' serials, firmware, CPU topology) is kept so the guest sees as little change as possible; it starts on
 // devices every system has drivers for, and Configure offers the faster ones later.
-import { View, Text, TextInput, ScrollView, t as tr } from '@lordos/sdk';
+import { View, Text, TextInput, ScrollView, t as tr } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { parsePlan, importProgress, uniqueName, planNotes, planBlockers, systemOf } from './model.js';
 import { usePal, Btn, Bar, gb, bytes, OsMark } from './ui.jsx';

@@ -3,29 +3,29 @@
   "langName": "English",
   "ogLocale": "en_US",
   "meta": {
-    "title": "LordOS — the free, fast and secure Linux desktop",
-    "description": "LordOS is a free GNU/Linux distribution based on Debian with its own desktop environment, display server and Wayland compositor, built on solid Debian and Wayland foundations. Private by design. Runs on 64-bit PCs (amd64) and on the Raspberry Pi 5 (arm64).",
-    "galleryTitle": "LordOS gallery — every screen",
-    "galleryDescription": "Real screenshots of LordOS, the free GNU/Linux distribution based on Debian with a desktop environment of its own. No mockups, no retouching."
+    "title": "MurrayOS — the free, fast and secure Linux desktop",
+    "description": "MurrayOS is a free GNU/Linux distribution based on Debian with its own desktop environment, display server and Wayland compositor, built on solid Debian and Wayland foundations. Private by design. Runs on 64-bit PCs (amd64) and on the Raspberry Pi 5 (arm64).",
+    "galleryTitle": "MurrayOS gallery — every screen",
+    "galleryDescription": "Real screenshots of MurrayOS, the free GNU/Linux distribution based on Debian with a desktop environment of its own. No mockups, no retouching."
   },
   "skip": "Skip to content",
   "navLabel": "Main",
   "langLabel": "Language",
-  "homeLabel": "LordOS home",
+  "homeLabel": "MurrayOS home",
   "navFeatures": "Features",
   "navGallery": "Gallery",
   "navDownload": "Download",
   "navSupport": "Support",
-  "ghLabel": "LordOS on GitHub",
+  "ghLabel": "MurrayOS on GitHub",
   "navCommunity": "Community",
   "navBlog": "Blog",
   "navAbout": "About",
   "badge": "Version {version} · Beta",
   "heroTitle": "The free, fast and secure Linux desktop.",
-  "heroLead": "LordOS is a free GNU/Linux distribution based on Debian with its own desktop environment, display server and Wayland compositor written in C, its own interface engine, and native apps made to feel calm, clear and private.",
-  "ctaDownload": "Download LordOS",
+  "heroLead": "MurrayOS is a free GNU/Linux distribution based on Debian with its own desktop environment, display server and Wayland compositor written in C, its own interface engine, and native apps made to feel calm, clear and private.",
+  "ctaDownload": "Download MurrayOS",
   "ctaTour": "Take the tour",
-  "altDesktop": "The LordOS desktop with the Dock, the menu bar and the About window",
+  "altDesktop": "The MurrayOS desktop with the Dock, the menu bar and the About window",
   "featTitle": "Everything you need. Nothing you don’t.",
   "featLead": "A complete desktop with native apps, privacy built in, and the Linux and web apps you already use.",
   "features": [
@@ -35,7 +35,7 @@
     ],
     [
       "Private by design",
-      "Installable LordOS apps run isolated and ask before using your camera, microphone, files or network. You decide."
+      "Installable MurrayOS apps run isolated and ask before using your camera, microphone, files or network. You decide."
     ],
     [
       "A firewall you can see",
@@ -54,12 +54,12 @@
       "Chromium, Firefox and GTK apps fit right in, with the same window frame and dark mode."
     ],
     [
-      "LordOS Web Runtime",
-      "Web apps and PWAs as real LordOS apps: their own window, Dock icon and accounts, apart from your browser."
+      "MurrayOS Web Runtime",
+      "Web apps and PWAs as real MurrayOS apps: their own window, Dock icon and accounts, apart from your browser."
     ],
     [
       "Flathub apps",
-      "Thousands of Linux apps from Flathub, installed from the Store and run under your Firewall and LordOS's rules. Settings → Flatpak removes it all."
+      "Thousands of Linux apps from Flathub, installed from the Store and run under your Firewall and MurrayOS's rules. Settings → Flatpak removes it all."
     ]
   ],
   "showcase": [
@@ -82,8 +82,8 @@
       "Settings, General page"
     ]
   ],
-  "dlTitle": "Get LordOS",
-  "dlLead": "Pay what you want, including nothing. Your support keeps LordOS free for everyone.",
+  "dlTitle": "Get MurrayOS",
+  "dlLead": "Pay what you want, including nothing. Your support keeps MurrayOS free for everyone.",
   "isoTitle": "PC and arm64",
   "isoText": "Live and installable ISOs: one for 64-bit PCs, and one for arm64 UEFI machines and virtual machines, so far run only on emulated QEMU. Try it without installing.",
   "isoBtn": "Download ISO",
@@ -96,24 +96,24 @@
   "piText": "A ready-to-flash image for SD card or NVMe, with fan control and our own kernel.",
   "piBtn": "Download image",
   "debTitle": "Already on Debian 13?",
-  "debText": "Add LordOS to the system you already have, on a PC or a server (VPS), with one command:",
+  "debText": "Add MurrayOS to the system you already have, on a PC or a server (VPS), with one command:",
   "copy": "Copy",
   "copied": "Copied",
   "copyCmdLabel": "Copy the install command",
-  "imgTitle": "LordOS Imager",
-  "imgText": "Write LordOS to an SD card or a USB stick from the computer you already have, and set up the Raspberry Pi 5's first boot: its name, your account, Wi-Fi, remote access, appearance and cooling. Every official image is checked against the release signature before anything is erased.",
+  "imgTitle": "MurrayOS Imager",
+  "imgText": "Write MurrayOS to an SD card or a USB stick from the computer you already have, and set up the Raspberry Pi 5's first boot: its name, your account, Wi-Fi, remote access, appearance and cooling. Every official image is checked against the release signature before anything is erased.",
   "imgMac": "Download for Mac",
   "imgWin": "Download for Windows",
   "imgLinux": "Download for Linux",
-  "imgNote": "It also comes with LordOS (App Launcher → System). Free and open source, it collects nothing.",
+  "imgNote": "It also comes with MurrayOS (App Launcher → System). Free and open source, it collects nothing.",
   "dlNote": "Downloads are published on GitHub Releases with SHA-256 checksums.",
   "dlSource": "Each image comes with the list of the source packages it contains, and the source of every GPL program in it is offered for three years.",
   "dlSourceLink": "Source code",
   "verifyTitle": "Verify your download",
-  "verifyText": "Every release is signed with the LordOS release key. Check the signature before you install. Key fingerprint (SHA-256):",
+  "verifyText": "Every release is signed with the MurrayOS release key. Check the signature before you install. Key fingerprint (SHA-256):",
   "verifyKey": "Download the public key",
-  "supTitle": "Support LordOS",
-  "supLead": "LordOS is free and open source. If it makes your computer better, help us keep building it.",
+  "supTitle": "Support MurrayOS",
+  "supLead": "MurrayOS is free and open source. If it makes your computer better, help us keep building it.",
   "amountLabel": "Amount",
   "custom": "Other",
   "customAria": "Custom amount in US dollars",
@@ -123,12 +123,12 @@
   "payNote": "With Mercado Pago you choose the amount on the next page.",
   "altLumoCelebrate": "Lumo celebrating with confetti",
   "lumoKicker": "Meet Lumo",
-  "lumoTitle": "The guardian of LordOS",
+  "lumoTitle": "The guardian of MurrayOS",
   "lumoText": "Lumo is a small celestial fox with white fur and violet highlights. Its crown and cape stand for protection, freedom and control, and it shows up when something needs your attention.",
   "altLumoWave": "Lumo waving hello",
   "altLumoShield": "Lumo holding a shield",
   "aboutTitle": "Made by iPERFEX",
-  "aboutLead": "LordOS is created by the iPERFEX group, by Pablo Miranda and Federico Pereira.",
+  "aboutLead": "MurrayOS is created by the iPERFEX group, by Pablo Miranda and Federico Pereira.",
   "aboutGithub": "Follow the project on GitHub",
   "role": "Co-creator",
   "photoOf": "Photo of",
@@ -146,13 +146,13 @@
     "download": "Download",
     "kicker": "Gallery",
     "title": "Every screen, as it is.",
-    "lead": "Real screenshots of LordOS, taken from the running system: no mockups, no retouching. Look around and decide if it’s for you.",
+    "lead": "Real screenshots of MurrayOS, taken from the running system: no mockups, no retouching. Look around and decide if it’s for you.",
     "filterLabel": "Category",
     "themeLabel": "Appearance",
     "all": "All",
     "light": "Light",
     "dark": "Dark",
-    "note": "All screenshots come from the docs folder of the LordOS repository and are updated with each release.",
+    "note": "All screenshots come from the docs folder of the MurrayOS repository and are updated with each release.",
     "close": "Close",
     "prev": "Previous",
     "next": "Next",
@@ -174,16 +174,16 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "apps": {
-    "title": "Every app, made for LordOS.",
+    "title": "Every app, made for MurrayOS.",
     "kicker": "Apps",
-    "lead": "The native apps that come with LordOS, built on its own interface engine. Calm, clear and private, with the same look in light and dark mode.",
+    "lead": "The native apps that come with MurrayOS, built on its own interface engine. Calm, clear and private, with the same look in light and dark mode.",
     "filterLabel": "Category",
     "all": "All",
     "isolated": "Runs isolated",
     "isolatedTitle": "Runs in its own sandboxed process",
     "shotOpen": "Open screenshot",
-    "metaTitle": "LordOS apps — every native app",
-    "metaDescription": "The native apps of LordOS, the free GNU/Linux distribution based on Debian with a desktop environment of its own: mail, calendar, files, passwords, media and more.",
+    "metaTitle": "MurrayOS apps — every native app",
+    "metaDescription": "The native apps of MurrayOS, the free GNU/Linux distribution based on Debian with a desktop environment of its own: mail, calendar, files, passwords, media and more.",
     "teaserKicker": "Native apps",
     "teaserTitle": "Apps for everything you do",
     "teaserText": "Mail, calendar, files, passwords, photos, music and more: native apps that look and feel the same.",
@@ -198,15 +198,15 @@
     },
     "upcoming": "Coming in {v} (in development)",
     "optional": "Optional from {v}: installed from the Store (in development)",
-    "thirdpartyNote": "Open source apps and suites from other projects that we think are worth having. LordOS does not make them: the Store installs each one from its maker, from the maker's signed repository with the key LordOS pins or from the maker's own package kept with a pinned checksum, and they get the same firewall and permissions as any other Linux app.",
+    "thirdpartyNote": "Open source apps and suites from other projects that we think are worth having. MurrayOS does not make them: the Store installs each one from its maker, from the maker's signed repository with the key MurrayOS pins or from the maker's own package kept with a pinned checksum, and they get the same firewall and permissions as any other Linux app.",
     "by": "By {v}",
     "website": "Website",
     "fromStore": "In the Store",
     "more": "{n} more",
-    "webappsNote": "The {n} web apps in the Store's catalog, installed by the LordOS Web Runtime (new in 0.8.8.8): each one in its own window, with its own Dock icon, accounts and permissions, apart from your browser. You can also add any other site from its address.",
-    "webappsMore": "How the LordOS Web Runtime works",
-    "webappTested": "Tested on LordOS",
-    "webappsTrademark": "The product and service names, logos and icons above are trademarks of their respective owners, used only to identify the services. LordOS is not affiliated with, endorsed or sponsored by them. The icons are LordOS's own letter tiles.",
+    "webappsNote": "The {n} web apps in the Store's catalog, installed by the MurrayOS Web Runtime (new in 0.8.8.8): each one in its own window, with its own Dock icon, accounts and permissions, apart from your browser. You can also add any other site from its address.",
+    "webappsMore": "How the MurrayOS Web Runtime works",
+    "webappTested": "Tested on MurrayOS",
+    "webappsTrademark": "The product and service names, logos and icons above are trademarks of their respective owners, used only to identify the services. MurrayOS is not affiliated with, endorsed or sponsored by them. The icons are MurrayOS's own letter tiles.",
     "trademarkPolicy": "Trademark policy"
   },
   "debHintA": "On a server without a screen, add",
@@ -227,29 +227,29 @@
   "navRaspberry": "Raspberry Pi",
   "explore": {
     "kicker": "Apps and screenshots",
-    "title": "Explore LordOS",
-    "lead": "Every app that comes with LordOS and the gallery of the whole desktop, in one place.",
+    "title": "Explore MurrayOS",
+    "lead": "Every app that comes with MurrayOS and the gallery of the whole desktop, in one place.",
     "jumpLabel": "Go to",
     "apps": "Apps",
     "shots": "Screenshots",
-    "metaTitle": "Explore LordOS: apps and screenshots",
-    "metaDescription": "Every LordOS app with its screenshots, and a gallery of the desktop in light and dark."
+    "metaTitle": "Explore MurrayOS: apps and screenshots",
+    "metaDescription": "Every MurrayOS app with its screenshots, and a gallery of the desktop in light and dark."
   },
   "pi": {
-    "metaTitle": "LordOS on the Raspberry Pi 5 and Raspberry Pi 500",
+    "metaTitle": "MurrayOS on the Raspberry Pi 5 and Raspberry Pi 500",
     "metaDescription": "A full desktop on the Raspberry Pi 5 and Pi 500: GPU-composed, hardware video decoding, fan control and the Argon ONE V5 case, with numbers from real boards.",
     "kicker": "Raspberry Pi 5 · Raspberry Pi 500",
     "title": "A full desktop on your Raspberry Pi",
-    "lead": "LordOS draws its desktop on the Pi's GPU, decodes HEVC video in hardware, drives the fan and knows the Argon ONE V5 case by name. One image for both boards, written with LordOS Imager.",
+    "lead": "MurrayOS draws its desktop on the Pi's GPU, decodes HEVC video in hardware, drives the fan and knows the Argon ONE V5 case by name. One image for both boards, written with MurrayOS Imager.",
     "download": "Download the Pi image",
-    "guide": "LordOS Imager guide",
+    "guide": "MurrayOS Imager guide",
     "capArgon": "Raspberry Pi 5 in the Argon ONE V5 case",
     "cap500": "Raspberry Pi 500: a Pi 5 inside a keyboard",
     "artArgon": "Drawing of a Raspberry Pi 5 inside the Argon ONE V5 aluminium case",
     "art500": "Drawing of the Raspberry Pi 500 keyboard computer",
     "artPi5": "Drawing of the Raspberry Pi 5 board",
     "testedTitle": "Tested on real boards",
-    "testedLead": "Numbers from the reports LordOS makes itself ({cmd} and About LordOS), not from a spec sheet.",
+    "testedLead": "Numbers from the reports MurrayOS makes itself ({cmd} and About MurrayOS), not from a spec sheet.",
     "pi5Title": "Raspberry Pi 5 · 16 GB",
     "pi500Title": "Raspberry Pi 500 · 8 GB",
     "pi5Rows": [
@@ -310,7 +310,7 @@
     ],
     "thanks": "Tested by {name}. Thank you, Steve!",
     "argonTitle": "The Argon ONE V5 case, supported",
-    "argonText": "LordOS finds the case on the first boot and asks you once. After that, Settings → Cooling drives its blower with LordOS's own fan service, and its front USB ports and audio jack work. No vendor scripts.",
+    "argonText": "MurrayOS finds the case on the first boot and asks you once. After that, Settings → Cooling drives its blower with MurrayOS's own fan service, and its front USB ports and audio jack work. No vendor scripts.",
     "argonPoints": [
       [
         "Quiet by design:",
@@ -326,14 +326,14 @@
       ],
       [
         "Safe:",
-        "LordOS never changes the bootloader's power settings."
+        "MurrayOS never changes the bootloader's power settings."
       ]
     ],
-    "argonMore": "How LordOS drives the fan",
+    "argonMore": "How MurrayOS drives the fan",
     "shotsTitle": "See it on a Pi",
     "shots": {
       "desktop": "The desktop, 1920 × 1080",
-      "about": "About LordOS: board, case and signed code",
+      "about": "About MurrayOS: board, case and signed code",
       "monitor-overview": "Monitor: the whole system at a glance",
       "monitor-cpu": "Monitor: each core of the Cortex-A76",
       "monitor-memory": "Monitor: memory in use",
@@ -346,33 +346,33 @@
       "cleaner-review": "Cleaner: review before anything is removed"
     },
     "toolsTitle": "Four tools in the terminal",
-    "toolsLead": "They come with LordOS, work over SSH too, and never send anything on their own.",
+    "toolsLead": "They come with MurrayOS, work over SSH too, and never send anything on their own.",
     "tools": [
       [
-        "lordos-fetch",
+        "murrayos-fetch",
         "The crown and a one-screen summary: version, board, kernel, display, CPU, GPU, memory, disk and isolation. --share hides your user and computer names for a screenshot."
       ],
       [
-        "lordos-issue",
+        "murrayos-issue",
         "A complete report for a bug or a hardware test: devices, drivers, displays, signed code, failed services and this boot's errors. Names and addresses are replaced; it only reads, and saves a file you check before posting."
       ],
       [
-        "lordos-sysreport",
+        "murrayos-sysreport",
         "System Information from a terminal: report for the hardware, and bench --quick or --full for LordBench, the same measurements as the app, also as JSON."
       ],
       [
-        "lordos-testbench",
+        "murrayos-testbench",
         "A test card in a window: frames a second and frame times, every key lit as you press it, the mouse and its wheel, and what the display server reports. Handy to check a new keyboard, mouse or screen."
       ]
     ],
-    "shareTitle": "Tried LordOS on your Pi? Tell us",
-    "shareText": "Every report helps the next person: which board, which case, which screen, what worked. LordOS writes the report for you, with names and addresses removed, and changes nothing.",
+    "shareTitle": "Tried MurrayOS on your Pi? Tell us",
+    "shareText": "Every report helps the next person: which board, which case, which screen, what worked. MurrayOS writes the report for you, with names and addresses removed, and changes nothing.",
     "shareAlt": "Or open System Information → Compatibility and share it from there.",
-    "shareReddit": "Post it on r/LordOS",
+    "shareReddit": "Post it on r/MurrayOS",
     "shareGithub": "Send a hardware report on GitHub",
     "shareBrowse": "Browse reports from the community",
     "benchTitle": "Measure your Pi with LordBench",
-    "benchLead": "LordOS comes with its own benchmark. It waits for a quiet system, measures the CPU, memory, GPU, the compositor and video, and compares your board with our reference Raspberry Pi 5.",
+    "benchLead": "MurrayOS comes with its own benchmark. It waits for a quiet system, measures the CPU, memory, GPU, the compositor and video, and compares your board with our reference Raspberry Pi 5.",
     "benchSteps": [
       [
         "In the app",
@@ -384,10 +384,10 @@
       ],
       [
         "Share it",
-        "Post a screenshot of the Performance tab on r/LordOS, or paste the JSON in a hardware report, with your board, case and power supply. That is how we see where LordOS is fast and where it isn't yet."
+        "Post a screenshot of the Performance tab on r/MurrayOS, or paste the JSON in a hardware report, with your board, case and power supply. That is how we see where MurrayOS is fast and where it isn't yet."
       ]
     ],
-    "lumoAlt": "Lumo, the LordOS mascot, waving"
+    "lumoAlt": "Lumo, the MurrayOS mascot, waving"
   },
   "search": {
     "label": "Search",
@@ -410,11 +410,11 @@
         "/raspberry-pi/"
       ],
       [
-        "Download LordOS",
+        "Download MurrayOS",
         "/#download"
       ],
       [
-        "LordOS Imager guide",
+        "MurrayOS Imager guide",
         "/imager/"
       ],
       [
@@ -455,7 +455,7 @@
     "eyebrow": "One system · many faces",
     "title1": "We didn't copy a desktop.",
     "title2": "We built the engine to create many.",
-    "lead": "Pick the desktop style that fits how you work and switch live, without logging out: your windows and apps stay. The official styles come with LordOS; the community's install from Settings → Appearance.",
+    "lead": "Pick the desktop style that fits how you work and switch live, without logging out: your windows and apps stay. The official styles come with MurrayOS; the community's install from Settings → Appearance.",
     "label": "Desktop styles",
     "slide": "{i} of {n}",
     "prev": "Previous style",
@@ -469,11 +469,11 @@
     "tryLive": "See screenshots"
   },
   "themes": {
-    "metaTitle": "Desktop styles — LordOS",
-    "metaDescription": "Every LordOS desktop style, official and from the community: real screenshots of each one in dark and light, and how to install it.",
+    "metaTitle": "Desktop styles — MurrayOS",
+    "metaDescription": "Every MurrayOS desktop style, official and from the community: real screenshots of each one in dark and light, and how to install it.",
     "kicker": "Desktop styles",
-    "title": "Choose the face of your LordOS",
-    "lead": "The official styles come with LordOS. The community ones install from Settings → Appearance. See each one here first, in real screenshots, dark and light.",
+    "title": "Choose the face of your MurrayOS",
+    "lead": "The official styles come with MurrayOS. The community ones install from Settings → Appearance. See each one here first, in real screenshots, dark and light.",
     "tryLabel": "The selected style",
     "mode": "Mode",
     "dark": "Dark",
@@ -498,21 +498,21 @@
     "countN": "{n} styles",
     "none": "No style matches your search.",
     "by": "by {a}",
-    "comes": "Comes with LordOS",
-    "install": "Install in LordOS",
-    "installHow": "Download the .zip, then in LordOS open Settings → Appearance → Install from a File… and choose it. LordOS checks the source, builds it and asks you before it runs. Installing {name} straight from Appearance, without the download, is in development.",
+    "comes": "Comes with MurrayOS",
+    "install": "Install in MurrayOS",
+    "installHow": "Download the .zip, then in MurrayOS open Settings → Appearance → Install from a File… and choose it. MurrayOS checks the source, builds it and asks you before it runs. Installing {name} straight from Appearance, without the download, is in development.",
     "download": "Download .zip",
     "github": "View on GitHub",
     "wallpaper": "Wallpaper",
     "version": "Version",
-    "needs": "LordOS {v} or later",
+    "needs": "MurrayOS {v} or later",
     "license": "License",
     "categories": "Categories",
-    "communityNote": "A community style: LordOS didn't make it. It checks the source and builds it when you install it, and it runs isolated, without access to your files, your passwords or administrator actions.",
-    "officialNote": "An official style, made and signed by LordOS.",
+    "communityNote": "A community style: MurrayOS didn't make it. It checks the source and builds it when you install it, and it runs isolated, without access to your files, your passwords or administrator actions.",
+    "officialNote": "An official style, made and signed by MurrayOS.",
     "peek": "See it",
     "makeTitle": "Do you make your own style?",
-    "makeText": "Use the theme kit, try it on your LordOS and send it with a pull request to LordOS-themes-community. Once it is approved, it shows up here and in everyone's Settings → Appearance.",
+    "makeText": "Use the theme kit, try it on your MurrayOS and send it with a pull request to MurrayOS-themes-community. Once it is approved, it shows up here and in everyone's Settings → Appearance.",
     "makeCta": "How to publish a style",
     "shotAlt": "{name} in dark and light mode, with an app window open",
     "shotNote": "Drawn preview"

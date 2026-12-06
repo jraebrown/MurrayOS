@@ -2,7 +2,7 @@
 // "server host:port → 127.0.0.1:port" (the local port automatic or fixed); they open when an ssh started in one of its
 // sessions connects, through that ssh's control socket (lord.sftp's forward: MUX_C_OPEN_FWD in server/src/term/sftpc.c,
 // no program run), and end with the connection. The tab's badge lists them and adds more for this connection only.
-import { createStore, term, clipboard, openUrl, notify, t as T } from '@lordos/sdk';
+import { createStore, term, clipboard, openUrl, notify, t as T } from '@murrayos/sdk';
 import { meta, patchMeta } from './state.js';
 import { getProfile } from './profiles.js';
 import { request } from './sftp.js';

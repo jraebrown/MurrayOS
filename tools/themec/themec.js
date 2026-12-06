@@ -1,4 +1,4 @@
-// themec.js — LordOS's theme compiler: checks a community theme's source and builds its code (docs/THEMES-GUIDE.md,
+// themec.js — MurrayOS's theme compiler: checks a community theme's source and builds its code (docs/THEMES-GUIDE.md,
 // "Community themes"; AGENTS.md "Community themes").
 //
 // lord-themec (server/src/themec/) runs this file in its own QuickJS, inside the helpers' sandbox, on the files of the
@@ -11,11 +11,11 @@
 //     keep,          the names of the files to install as they are (theme.json, assets, locales, licence texts)
 //   }
 //
-// The checks are lordos-theme-kit's (scripts/check.mjs, MIT, the same project), run on the files in memory, plus what
+// The checks are murrayos-theme-kit's (scripts/check.mjs, MIT, the same project), run on the files in memory, plus what
 // the compiler itself needs (no identifier starting with "__", no host elements in JSX). The build turns JSX into
 // calls of the theme's React (createElement) and each file into a function of a tiny module table; imports resolve to
-// the theme's own files or to what LordOS gives it (react, @lordos/sdk, @lordos/apps). The result runs in the theme's
-// own realm (server/src/ui/js.c start_community), never in LordOS's.
+// the theme's own files or to what MurrayOS gives it (react, @murrayos/sdk, @murrayos/apps). The result runs in the theme's
+// own realm (server/src/ui/js.c start_community), never in MurrayOS's.
 (function (G) {
   'use strict';
 
@@ -27,20 +27,20 @@
   const LANGUAGES = ['ar', 'az', 'bg', 'bn', 'ca', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fil', 'fr', 'hi', 'hu', 'id', 'it', 'ja', 'ko',
     'lt', 'ms', 'nl', 'pl', 'pt', 'ro', 'ru', 'sv', 'sw', 'th', 'tr', 'uk', 'ur', 'vi', 'zh-Hans', 'zh-Hant'];
   const CAPABILITIES = ['wifi', 'bluetooth', 'sound', 'battery', 'brightness', 'media', 'notifications'];
-  // (0.8.9.6.3) theme.json "supports": the LordOS settings a theme follows (sdk/thememeta.js SUPPORTS, the same list:
-  // server/tests/theme_supports_test.mjs compares them). A name this LordOS doesn't know is only a warning: a theme made
+  // (0.8.9.6.3) theme.json "supports": the MurrayOS settings a theme follows (sdk/thememeta.js SUPPORTS, the same list:
+  // server/tests/theme_supports_test.mjs compares them). A name this MurrayOS doesn't know is only a warning: a theme made
   // for a newer one still installs, and Settings drops the name.
   const SUPPORTS = ['accent', 'transparency', 'windowButtonSize', 'windowButtonSide', 'windowMenuTiling', 'snap', 'browserTabs',
     'dock', 'taskbar', 'menuBar', 'controlCenter', 'windowMenu'];
   // (0.8.9.6.3) theme.json "windowMenu": { "opener": [...], "linuxMenuRow": false } (sdk/windowmenumodel.js OPENERS): where
-  // the theme opens the window menu. An opener this LordOS doesn't know is only a warning, as for "supports".
+  // the theme opens the window menu. An opener this MurrayOS doesn't know is only a warning, as for "supports".
   const OPENERS = ['icon', 'titlebarRightClick', 'altSpace', 'button', 'menuBar'];
   const THEME_ID = /^[A-Za-z0-9_-]{1,26}$/;
   const SEGMENT = /^[A-Za-z0-9_][A-Za-z0-9._-]*$/;
   const CODE_EXT = ['.js', '.jsx'];
   const IMAGE_EXT = ['.png', '.jpg', '.jpeg'];
   const TEXT_NAMES = ['LICENSE', 'NOTICE', 'COPYING', 'AUTHORS'];
-  const HOST_MODULES = ['react', '@lordos/sdk', '@lordos/apps'];
+  const HOST_MODULES = ['react', '@murrayos/sdk', '@murrayos/apps'];
   // eslint-disable-next-line no-control-regex
   const UNSAFE_TEXT = /[\u0000-\u001f\u007f-\u009f‎‏‪-‮⁦-⁩]/;
   const LICENSE = /^[A-Za-z0-9.+-]{1,40}( (OR|AND|WITH) [A-Za-z0-9.+-]{1,40}){0,3}$/;
@@ -48,9 +48,9 @@
   const LORD_UI = new Set(['getLayout', 'setStyle', 'measureText', 'now', 'log', 'version']);
   const LORD_FORBIDDEN = {
     term: 'the terminal', fs: 'files', admin: 'administrator actions', perms: 'permission answers', pkg: 'packages',
-    broker: "isolated apps' broker", apps: 'launching programs (use launchApp from @lordos/sdk)', vault: 'the password vault',
+    broker: "isolated apps' broker", apps: 'launching programs (use launchApp from @murrayos/sdk)', vault: 'the password vault',
     greeter: 'the login screen', themes: 'switching themes', exec: 'running commands', spawn: 'running commands',
-    codesig: 'the verified-code check', session: 'the session (use session from @lordos/sdk)', vm: 'virtual machines',
+    codesig: 'the verified-code check', session: 'the session (use session from @murrayos/sdk)', vm: 'virtual machines',
     clipboard: 'the clipboard', keyboard: 'keyboard layouts', net: 'the network (use the SDK models)', portal: 'the desktop portal',
     remote: 'remote access', rdesk: 'remote desktop', cloud: 'cloud accounts', mail: 'mail', settings: 'the settings file',
     wayland: "Linux apps' windows", sec: 'security', ssh: 'SSH', users: 'accounts', share: 'screen sharing', media: 'cameras and recordings',
@@ -64,7 +64,7 @@
   const dirOf = (n) => (n.includes('/') ? n.slice(0, n.lastIndexOf('/')) : '');
 
   // ------------------------------------------------------------------------------------------------------------------
-  // The scanner (lordos-theme-kit scripts/lib/lex.mjs): comments, strings, templates, regexes and JSX text found and
+  // The scanner (murrayos-theme-kit scripts/lib/lex.mjs): comments, strings, templates, regexes and JSX text found and
   // blanked out in `masked`, so the checks look at code only.
   const ID_START = /[A-Za-z_$\u0080-￿]/;
   const ID_PART = /[A-Za-z0-9_$\u0080-￿]/;
@@ -494,7 +494,7 @@
     function typeExpr(name) {
       if (name.includes(':') || name.includes('-')) fail(`<${name}>: no namespaced or hyphenated tags`);
       const first = name.split('.')[0];
-      if (!name.includes('.') && /^[a-z]/.test(first)) fail(`<${name}>: a community theme draws with View, Text and Image from @lordos/sdk, never host elements`);
+      if (!name.includes('.') && /^[a-z]/.test(first)) fail(`<${name}>: a community theme draws with View, Text and Image from @murrayos/sdk, never host elements`);
       if (!name.split('.').every(plainName)) fail(`<${name}>: not a component name`);
       return name;
     }
@@ -638,7 +638,7 @@
   }
 
   // ------------------------------------------------------------------------------------------------------------------
-  // The checks (lordos-theme-kit scripts/check.mjs, on files in memory)
+  // The checks (murrayos-theme-kit scripts/check.mjs, on files in memory)
 
   function checkFiles(files, add) {
     let total = 0, count = 0;
@@ -678,7 +678,7 @@
     if (!okText(m.name, 48)) err('name', '"name": plain text on one line, at most 48 characters');
     if (!okText(m.description, 240)) err('description', '"description": one sentence of plain text');
     if (m.hidden === true) err('hidden', '"hidden": true keeps the theme out of Settings');
-    if (m.community !== true) err('community', '"community": true is required for a theme LordOS didn\'t make');
+    if (m.community !== true) err('community', '"community": true is required for a theme MurrayOS didn\'t make');
     if (!okText(m.author, 80) || /^author pending$/i.test(String(m.author).trim())) err('author', '"author": who made it, plain text, at most 80 characters');
     if (typeof m.license !== 'string' || !LICENSE.test(m.license)) err('license', '"license": an SPDX expression such as "MIT"');
     if (typeof m.version !== 'string' || !VERSION_RE.test(m.version)) err('version', '"version": "1.0.0" style');
@@ -686,7 +686,7 @@
       if (!Array.isArray(m.capabilities) || m.capabilities.length > CAPABILITIES.length) err('capabilities', `"capabilities": a list of ${CAPABILITIES.join(', ')}`);
       else for (const c of m.capabilities) if (!CAPABILITIES.includes(c)) err('capabilities', `"capabilities": "${String(c).slice(0, 40)}" is not one of ${CAPABILITIES.join(', ')}`);
     }
-    if (m.minLordOS !== undefined && (typeof m.minLordOS !== 'string' || !/^[0-9]{1,5}(\.[0-9]{1,5}){1,5}$/.test(m.minLordOS))) err('minLordOS', '"minLordOS": a LordOS version such as "0.8.9.6.2"');
+    if (m.minMurrayOS !== undefined && (typeof m.minMurrayOS !== 'string' || !/^[0-9]{1,5}(\.[0-9]{1,5}){1,5}$/.test(m.minMurrayOS))) err('minMurrayOS', '"minMurrayOS": a MurrayOS version such as "0.8.9.6.2"');
     if (m.mode !== undefined && m.mode !== 'light' && m.mode !== 'dark') err('mode', '"mode": "light" or "dark", the mode the theme starts in');
     if (m.windowButtonsDefault !== undefined && m.windowButtonsDefault !== 'left' && m.windowButtonsDefault !== 'right') {
       err('windowButtonsDefault', '"windowButtonsDefault": "left" or "right", where its window buttons go when the person didn\'t choose');
@@ -702,12 +702,12 @@
       const wmn = m.windowMenu;
       if (!wmn || typeof wmn !== 'object' || Array.isArray(wmn)) err('windowMenu', '"windowMenu": an object such as { "opener": ["icon", "altSpace"], "linuxMenuRow": false }');
       else {
-        for (const k of Object.keys(wmn)) if (k !== 'opener' && k !== 'linuxMenuRow') add('warning', 'manifest.windowMenu', 'theme.json', null, `"windowMenu": "${k.slice(0, 40)}" is not one of opener, linuxMenuRow; LordOS ignores it`);
+        for (const k of Object.keys(wmn)) if (k !== 'opener' && k !== 'linuxMenuRow') add('warning', 'manifest.windowMenu', 'theme.json', null, `"windowMenu": "${k.slice(0, 40)}" is not one of opener, linuxMenuRow; MurrayOS ignores it`);
         if (wmn.opener !== undefined) {
           if (!Array.isArray(wmn.opener) || wmn.opener.length > 16 || wmn.opener.some((x) => typeof x !== 'string' || !/^[A-Za-z]{1,32}$/.test(x))) {
             err('windowMenu', `"windowMenu": "opener" is a list of names such as ${OPENERS.slice(0, 3).join(', ')}`);
           } else {
-            for (const x of wmn.opener) if (!OPENERS.includes(x)) add('warning', 'manifest.windowMenu', 'theme.json', null, `"windowMenu": opener "${x}" is not one of ${OPENERS.join(', ')}; LordOS ignores it`);
+            for (const x of wmn.opener) if (!OPENERS.includes(x)) add('warning', 'manifest.windowMenu', 'theme.json', null, `"windowMenu": opener "${x}" is not one of ${OPENERS.join(', ')}; MurrayOS ignores it`);
           }
         }
         if (wmn.linuxMenuRow !== undefined && typeof wmn.linuxMenuRow !== 'boolean') err('windowMenu', '"windowMenu": "linuxMenuRow" is true or false');
@@ -722,7 +722,7 @@
     const out = {};
     for (const f of files.filter((x) => x.name.startsWith('locales/'))) {
       const m = /^locales\/([A-Za-z-]+)\.json$/.exec(f.name);
-      if (!m || !LANGUAGES.includes(m[1])) { add('error', 'i18n.file', f.name, null, 'locales/ holds <language>.json for LordOS\'s languages'); continue; }
+      if (!m || !LANGUAGES.includes(m[1])) { add('error', 'i18n.file', f.name, null, 'locales/ holds <language>.json for MurrayOS\'s languages'); continue; }
       let c;
       try { c = JSON.parse(f.text); } catch (e) { add('error', 'i18n.json', f.name, null, `not valid JSON: ${e.message}`); continue; }
       if (!c || typeof c !== 'object' || Array.isArray(c) || Object.values(c).some((v) => typeof v !== 'string')) { add('error', 'i18n.flat', f.name, null, 'a flat object of "key": "text"'); continue; }
@@ -754,15 +754,15 @@
     const forbid = [
       [/\beval\b/g, 'code.eval', 'eval is not allowed'],
       [/\bnew\s+Function\b|(?<![\w$.])Function\b/g, 'code.function', 'Function builds code from text: not allowed'],
-      [/\bglobalThis\b|(?<![\w$.])(self|global|window|frames|parent|top)\s*(\.|\[)/g, 'code.globalThis', 'the global object is off limits: use what @lordos/sdk exports'],
-      [/(?<![\w$])__[A-Za-z0-9_$]*/g, 'code.internal', 'names starting with "__" are LordOS\'s (its internals and the theme compiler\'s)'],
+      [/\bglobalThis\b|(?<![\w$.])(self|global|window|frames|parent|top)\s*(\.|\[)/g, 'code.globalThis', 'the global object is off limits: use what @murrayos/sdk exports'],
+      [/(?<![\w$])__[A-Za-z0-9_$]*/g, 'code.internal', 'names starting with "__" are MurrayOS\'s (its internals and the theme compiler\'s)'],
       [/\b__proto__\b|\bconstructor\b|\bprototype\s*\[|\bcaller\b|\bcallee\b|\b__defineGetter__\b|\b__lookupGetter__\b/g, 'code.prototype', 'prototype tricks are not allowed'],
       [/\bReflect\b|\bObject\s*\.\s*(setPrototypeOf|defineProperty|defineProperties|getOwnPropertyDescriptors?|getPrototypeOf|__proto__)\b|\bsetPrototypeOf\b/g, 'code.patch', 'reflection and patching objects are not allowed'],
       [/\b(fetch|XMLHttpRequest|WebSocket|EventSource|importScripts|Worker|SharedArrayBuffer|Atomics|WebAssembly)\b/g, 'code.network', 'a theme doesn\'t reach the network or run other code'],
       [/\bset(Timeout|Interval)\s*\(\s*['"`]/g, 'code.timerString', 'a timer with a string runs it as code: pass a function'],
       [/\bwith\s*\(/g, 'code.with', '"with" is not allowed'],
       [/\batob\s*\(|\bbtoa\s*\(|\bString\s*\.\s*fromCharCode\s*\(|\bString\s*\.\s*fromCodePoint\s*\(/g, 'code.decode', 'decoding hidden text looks like obfuscation: write it plainly'],
-      [/\bSymbol\s*\.\s*for\b/g, 'code.symbol', 'Symbol.for reaches values shared with LordOS\'s code'],
+      [/\bSymbol\s*\.\s*for\b/g, 'code.symbol', 'Symbol.for reaches values shared with MurrayOS\'s code'],
       [/\bnew\s+Proxy\b|\bProxy\s*\./g, 'code.proxy', 'Proxy objects are not allowed in a community theme'],
     ];
     for (const [re, rule, msg] of forbid) for (const mm of m.matchAll(re)) err(rule, lineOf(mm.index), msg);
@@ -782,7 +782,7 @@
       // a module's specifier (import … from '../tokens.js') is the resolver's: it stays inside the theme or the build fails
       const specifier = s.kind !== 'jsxattr' && s.kind !== 'template' && /(?<![\w$.])(from|import)\s*$/.test(m.slice(Math.max(0, s.pos - 24), s.pos));
       if (!specifier && (s.attr === 'src' || /^(\.\.\/|\/)/.test(s.value)) && (/(^|\/)\.\.(\/|$)/.test(s.value) || (s.attr === 'src' && s.value.startsWith('/')))) {
-        err('code.path', s.line, 'images come from assets/ (or LordOS\'s "asset:" pictures), never outside the theme');
+        err('code.path', s.line, 'images come from assets/ (or MurrayOS\'s "asset:" pictures), never outside the theme');
       }
       if (!WORDS.test(s.value) || /^[a-z][\w-]*(\.[\w-]+)+$/.test(s.value) || s.dynamic) continue;
       if (/^[A-Z0-9]{2,5}$/.test(s.value) || SHORTCUT.test(s.value)) continue;
@@ -810,8 +810,8 @@
     'const __h = __host.react.createElement, __Fragment = __host.react.Fragment;',
     'const __hostMods = {',
     '  "react": Object.freeze(Object.assign({ default: __host.react }, __host.react)),',
-    '  "@lordos/sdk": Object.freeze(Object.assign({ default: __host.sdk }, __host.sdk)),',
-    '  "@lordos/apps": Object.freeze({ apps: __host.apps, default: { apps: __host.apps } }),',
+    '  "@murrayos/sdk": Object.freeze(Object.assign({ default: __host.sdk }, __host.sdk)),',
+    '  "@murrayos/apps": Object.freeze({ apps: __host.apps, default: { apps: __host.apps } }),',
     '};',
     'const __mods = new Map(), __done = new Map();',
     'const __def = (n, f) => { __mods.set(n, f); };',

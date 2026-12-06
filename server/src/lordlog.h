@@ -1,6 +1,6 @@
-/* lordlog.h — where LordOS writes its logs, and in what shape (docs/SYSTEM.md, "Log files").
+/* lordlog.h — where MurrayOS writes its logs, and in what shape (docs/SYSTEM.md, "Log files").
  *
- *   /var/log/lordos/                         root-owned, 0755
+ *   /var/log/murrayos/                         root-owned, 0755
  *       lord-sessiond.log lord-netd.log       the root daemons (0640; each also still goes to the journal)
  *       lord-fand.log admin.log
  *       users/                                root-owned, 0711: nobody can list the user names
@@ -13,17 +13,17 @@
  *               apps/<app>.log                each isolated native app and each Linux app
  *               web/<app>-<profile>.log       each web app (lord-web)
  *
- * Without a usable /var/log/lordos/users/<user> (a nested or development lord-server, no lord-sessiond)
- * the same names go under ~/.cache/lordos, so development keeps working.
+ * Without a usable /var/log/murrayos/users/<user> (a nested or development lord-server, no lord-sessiond)
+ * the same names go under ~/.cache/murrayos, so development keeps working.
  *
- * Lines that LordOS writes itself carry a timestamp, a level and a subsystem:
+ * Lines that MurrayOS writes itself carry a timestamp, a level and a subsystem:
  *     2026-11-11T12:43:56.123-03:00 INFO  xwayland: started on :0
  * They are stamped by a small "lord-log" process that reads the program's stderr through a pipe, so a
  * crash loses nothing that was already written. lord-web's log is stamped the same way, WebKit's
  * own lines in it included (lordlog_stamp_start). Output of other programs (a Linux app, Xwayland,
  * rclone) is theirs, written as is, between stamped start lines.
  *
- * Rotation: /etc/logrotate.d/lordos rotates only the root daemons' files directly in /var/log/lordos
+ * Rotation: /etc/logrotate.d/murrayos rotates only the root daemons' files directly in /var/log/murrayos
  * (daily, 7 copies, compressed, copytruncate). Root never rotates inside users/<user>: logrotate works
  * on path strings, and a user could swap apps/ or web/ for a symlink while it runs. A user's files are
  * kept small by their own writers instead, running as that user: a cap of LORDLOG_CAP per file, above
@@ -35,7 +35,7 @@
 #include <stddef.h>
 #include <sys/types.h>
 
-#define LORDLOG_ROOT     "/var/log/lordos"
+#define LORDLOG_ROOT     "/var/log/murrayos"
 #define LORDLOG_CAP      ((off_t)16 << 20)
 #define LORDLOG_NAME_MAX 96
 
@@ -56,16 +56,16 @@ int lordlog_prepare_user_at(const char *root, const char *user, uid_t uid, gid_t
 int lordlog_prepare_user(const char *user, uid_t uid, gid_t gid);           /* LORDLOG_ROOT, root */
 
 /* Which directory a user's logs go to: <root>/users/<user> when it is a real directory (not a
- * symlink) owned by uid with no group/other access (returns 1), else <home>/.cache/lordos, made
+ * symlink) owned by uid with no group/other access (returns 1), else <home>/.cache/murrayos, made
  * if needed (returns 0); -1 when neither works. */
 int lordlog_user_dir_at(const char *root, const char *user, uid_t uid, const char *home, char *out, size_t n);
 /* The same for this process (getuid(), its name and $HOME), worked out once. "" if none. Call it
- * before forking children that open logs. /var/log/lordos is used only under lord-sessiond
- * (LORDOS_SESSIOND) with $HOME the account's own home, so a nested or test lord-server keeps to
- * its own ~/.cache/lordos. */
+ * before forking children that open logs. /var/log/murrayos is used only under lord-sessiond
+ * (MURRAYOS_SESSIOND) with $HOME the account's own home, so a nested or test lord-server keeps to
+ * its own ~/.cache/murrayos. */
 const char *lordlog_dir(void);
 extern const char *lordlog_root;                 /* LORDLOG_ROOT; a test points it elsewhere before lordlog_dir() */
-int lordlog_dir_is_system(void);                                             /* 1: under /var/log/lordos */
+int lordlog_dir_is_system(void);                                             /* 1: under /var/log/murrayos */
 /* <dir>[/<sub>]/<sanitized name>.log; sub is NULL, "apps" or "web" (made 0700 when missing).
  * 0, or -1 when there is no log directory or the result doesn't fit. */
 int lordlog_path(const char *sub, const char *name, char *out, size_t n);
@@ -103,7 +103,7 @@ void lordlog_write(int fd, const char *level, const char *sub, const char *fmt, 
  * <dir>/shell.log. Both are rotated to .prev first. Every minute the child also caps every log under
  * <dir>. Call it once, early, before any thread starts. 0, or -1 (stderr left as it was). */
 int lordlog_session_start(void);
-/* A root daemon: its stderr is stamped into /var/log/lordos/<name>.log and still copied, as it was,
+/* A root daemon: its stderr is stamped into /var/log/murrayos/<name>.log and still copied, as it was,
  * to the original stderr (the journal). 0, or -1 (stderr left as it was). */
 int lordlog_system_start(const char *name);
 /* The original stderr kept by lordlog_system_start (close-on-exec), or -1: a child that has its own

@@ -22,7 +22,7 @@ typedef struct {
     int comment_l10n;                   /* (0.8.9.6) the Comment is in the language asked for (Comment[lang]) */
 } DesktopApp;
 
-/* Lists the apps visible to LordOS (Type=Application, no NoDisplay/Hidden, OnlyShowIn and
+/* Lists the apps visible to MurrayOS (Type=Application, no NoDisplay/Hidden, OnlyShowIn and
  * NotShowIn, TryExec present). Terminal apps (Terminal=true) are listed with terminal = 1 only if
  * their Exec line's program is also found in the launcher's fixed PATH. lang = "es-AR": translated names.
  * Returns the count; *out is an internal array valid until the next call. */
@@ -52,7 +52,7 @@ int apps_is_terminal(const char *id);
 int apps_launch_with(const char *id, const char *path);
 int apps_launch_uri(const char *id, const char *uri);    /* vnc://, rdp://, http(s):// for the app that declares the scheme */
 /* Flatpak apps (docs/FLATPAK.md, E1 and E2): only an installed app's id (fpak_id_ok), started by `flatpak run` with a
- * command line built in C, in its root-owned app-lordos-fp-<id>.scope and the launcher's view. With: one real path in
+ * command line built in C, in its root-owned app-murrayos-fp-<id>.scope and the launcher's view. With: one real path in
  * the home folder or the user's mounts. 0 started; -1 refused (apps_last_error says why when it can). */
 int apps_launch_flatpak(const char *id);
 /* Who takes the lord-server end of a Flatpak app's Spawn helper (fpspawner.h): fpspawn_add_view in lord-server. Without
@@ -61,7 +61,7 @@ void apps_set_spawn_hook(void (*hook)(int fd, const char *id));
 /* each Flatpak view's lending socket (fplend.h): lord-server's end and the app id; the hook owns the fd */
 void apps_set_lend_hook(void (*hook)(int fd, const char *id));
 /* "Open with" through a lent copy (fplent.h): a file under the home whose folder is read-only in the app's view goes to
- * the app as a copy in ~/.var/app/<id>/lordos-lent/<token>/, put back atomically by lord-server; the app starts once
+ * the app as a copy in ~/.var/app/<id>/murrayos-lent/<token>/, put back atomically by lord-server; the app starts once
  * the copy is made (off the main thread). Without hooks (tests,
  * launch-cli) the file is opened as before. */
 typedef struct {
@@ -84,7 +84,7 @@ int apps_flatpak_list(const char *lang, const DesktopApp **out);
 int apps_launch_view_main(void);
 #define APPS_URI_WEB_MAX 3000                                /* an http(s) address at most (the others: 300) */
 /* The app that opens files of a MIME type, as apps_launch_with(id = "") picks it: out gets its desktop
- * id ("firefox-esr.desktop", or the user's "lordos-<app>.desktop"). Order: [Default Applications] of
+ * id ("firefox-esr.desktop", or the user's "murrayos-<app>.desktop"). Order: [Default Applications] of
  * the mimeapps.list files (the user's first, then the system's: /etc/xdg,
  * /usr/local/share/applications, /usr/share/applications, then defaults.list), then their [Added
  * Associations], then the installed apps whose MimeType declares the type, in mimeinfo.cache order
@@ -119,7 +119,7 @@ int apps_launch_action(const char *id, const char *action);
 void apps_name_of_program(const char *exe, const char *flatpak_id, const char *hint, char *out, size_t n);
 /* Does a window with this app_id (xdg_toplevel.set_app_id, or an X11 WM_CLASS) name the listed app with this desktop
  * id, as the shell matches them: the id itself, its StartupWMClass, or the last part of a reverse-DNS id, ignoring
- * case. 1 or 0. What the app chose, never an identity: wl.c takes it only beside a launch LordOS made a moment ago
+ * case. 1 or 0. What the app chose, never an identity: wl.c takes it only beside a launch MurrayOS made a moment ago
  * (xact_take_launch). */
 int apps_window_names(const char *desktop_id, const char *app_id);
 /* The .desktop file of a listed system app (from /usr/share/applications, never the user's

@@ -1,6 +1,6 @@
 // Tokens of the "Flow" theme. The base keys (text, accent, windowBg…) are the contract
 // with apps (see sdk/theme.js); the rest belongs to this theme.
-import { lordosWallpapers } from '@lordos/sdk';
+import { murrayosWallpapers } from '@murrayos/sdk';
 
 export const accents = {
   azul: '#0a84ff',
@@ -11,7 +11,7 @@ export const accents = {
   grafito: '#8e8e93',
 };
 
-// The LordOS collection (Signature, Lumo, Cosmos; sdk/wallpapers.js) and this theme's own
+// The MurrayOS collection (Signature, Lumo, Cosmos; sdk/wallpapers.js) and this theme's own
 // gradients (tools/gen-wallpaper.py). name: English fallback; the shown name is the translation of
 // nameKey (assets/locales/*/shell.json). Thumbnails: assets/thumbs/ (320×180).
 const gradients = [
@@ -20,7 +20,7 @@ const gradients = [
   { id: 'sunset', category: 'gradients', nameKey: 'shell.wallpaper.sunset', name: 'Sunset', src: 'assets/sunset.png', thumb: 'assets/thumbs/sunset.jpg' },
   { id: 'graphite', category: 'gradients', nameKey: 'shell.wallpaper.graphite', name: 'Graphite', src: 'assets/graphite.png', thumb: 'assets/thumbs/graphite.jpg' },
 ];
-export const wallpapers = [...lordosWallpapers, ...gradients];
+export const wallpapers = [...murrayosWallpapers, ...gradients];
 
 export function makeTheme({ mode, accent, effects }) {
   const dark = mode === 'dark';

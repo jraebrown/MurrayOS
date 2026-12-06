@@ -1,7 +1,7 @@
 // Step 5 — review, confirm and write: download (resumable) → signature → write → read back and
 // compare → first-run file → eject. Progress, speed and time left; cancelling is safe (the card is
 // wiped so it never looks half-bootable).
-import { View, Text, Button, useTheme, useLocale, typeScale, spacing } from '@lordos/sdk';
+import { View, Text, Button, useTheme, useLocale, typeScale, spacing } from '@murrayos/sdk';
 import { platform } from '../platform.js';
 import { app, set, run, cancel, isBusy } from '../state.js';
 import { deviceById, deviceLabel, COOLERS } from '../core/catalog.js';
@@ -36,7 +36,7 @@ function Review({ s }) {
       <StepHeader title={tr('imager.review.title')} text={tr('imager.review.text')} />
       <Group>
         <KeyValue label={tr('imager.step.device')} value={deviceLabel(dev, tr)} />
-        <KeyValue label={tr('imager.step.image')} value={img.official ? `LordOS ${img.release.version} · ${formatSize(img.size)}` : `${img.name} · ${formatSize(img.size)}`} />
+        <KeyValue label={tr('imager.step.image')} value={img.official ? `MurrayOS ${img.release.version} · ${formatSize(img.size)}` : `${img.name} · ${formatSize(img.size)}`} />
         <KeyValue label={tr('imager.step.storage')} value={`${s.drive.model} · ${formatSize(s.drive.size)} (${s.drive.name})`} />
         <KeyValue label={tr('imager.review.check')} value={tr(img.official ? 'imager.review.checkOfficial' : 'imager.review.checkCustom')} />
       </Group>

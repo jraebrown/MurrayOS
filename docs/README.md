@@ -1,11 +1,11 @@
-# LordOS documentation
+# MurrayOS documentation
 
-LordOS is a free GNU/Linux distribution based on Debian 13, with its own desktop environment:
+MurrayOS is a free GNU/Linux distribution based on Debian 13, with its own desktop environment:
 a display server and Wayland compositor written in C, its own interface engine, and native apps.
 This folder documents how it works, how to build it and how to verify it. Start with the
 [paper](PAPER.md) for the big picture, or [ARCHITECTURE.md](ARCHITECTURE.md) for the technical map.
 
-Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS-BRAND.md)
+Website: [lordos.org](https://lordos.org) · Brand kit: [MURRAYOS-BRAND.md](MURRAYOS-BRAND.md)
 
 ## Start here
 
@@ -15,9 +15,9 @@ Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS
 | [PAPER.md](PAPER.md) | The project paper: vision, architecture, security model, performance, roadmap |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Components, processes, dependencies and platforms |
 | [ROADMAP.md](ROADMAP.md) | Milestones, what is done and what comes next |
-| [DESKTOP-PARITY.md](DESKTOP-PARITY.md) | What KDE Plasma and GNOME have that LordOS still lacks, in phases by priority, with what needs approval |
-| [DESIGN.md](DESIGN.md) | Design guide for LordOS apps |
-| [LORDOS-BRAND.md](LORDOS-BRAND.md) | Logo, colours, typography and the Lumo mascot |
+| [DESKTOP-PARITY.md](DESKTOP-PARITY.md) | What KDE Plasma and GNOME have that MurrayOS still lacks, in phases by priority, with what needs approval |
+| [DESIGN.md](DESIGN.md) | Design guide for MurrayOS apps |
+| [MURRAYOS-BRAND.md](MURRAYOS-BRAND.md) | Logo, colours, typography and the Lumo mascot |
 
 ## Install and build
 
@@ -25,13 +25,13 @@ Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS
 |---|---|
 | [ISO.md](ISO.md) | The live and installable ISO for 64-bit PCs: building, booting, final test results |
 | [RASPBERRY.md](RASPBERRY.md) | The Raspberry Pi 5 image, our kernel with Landlock, boot switch files |
-| [IMAGER.md](IMAGER.md) | LordOS Imager: writing LordOS to cards and sticks, in LordOS and on other computers, and the first-run file |
-| [UNATTENDED.md](UNATTENDED.md) | The unattended install: the ISO installs itself from `lordos-auto.conf`, for test machines |
-| [INSTALL-DEBIAN.md](INSTALL-DEBIAN.md) | Installing LordOS on an existing Debian 13 with one command |
+| [IMAGER.md](IMAGER.md) | MurrayOS Imager: writing MurrayOS to cards and sticks, in MurrayOS and on other computers, and the first-run file |
+| [UNATTENDED.md](UNATTENDED.md) | The unattended install: the ISO installs itself from `murrayos-auto.conf`, for test machines |
+| [INSTALL-DEBIAN.md](INSTALL-DEBIAN.md) | Installing MurrayOS on an existing Debian 13 with one command |
 | [VM-SETUP.md](VM-SETUP.md) | The development VM, step by step |
 | [UPDATES.md](UPDATES.md) | Updating an installed system in place from the signed APT repository, and migrations |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Known problems and how to fix them (for example a modified system component) |
-| [HARDWARE-REPORT.md](HARDWARE-REPORT.md) | The machines LordOS was run on: the maintainer's PC and every community hardware report on GitHub, compared by GPU, CPU, kind and boot medium |
+| [HARDWARE-REPORT.md](HARDWARE-REPORT.md) | The machines MurrayOS was run on: the maintainer's PC and every community hardware report on GitHub, compared by GPU, CPU, kind and boot medium |
 | [RELEASING.md](RELEASING.md) | How a release is made: changelog, tag, build, sign, SBOM and the GitHub release notes |
 | [../CHANGELOG.md](../CHANGELOG.md) | What changed in each version (also the body of each GitHub release) |
 
@@ -40,10 +40,10 @@ Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS
 | Document | What it covers |
 |---|---|
 | [WAYLAND.md](WAYLAND.md) | Linux apps (GTK, Qt, browsers) on our Wayland compositor; its point-by-point conformance scores are in [wayland-conformance.json](wayland-conformance.json) (`tools/wl-conformance.mjs`) |
-| [TOOLKIT-AUDIT.md](TOOLKIT-AUDIT.md) | `lordos-testbench --toolkits`: GTK 3/4, Qt 5/6 and plain X11 scored 0 to 100 % on this compositor, on the person's own machine; the harnesses, the weights and the JSON schema |
+| [TOOLKIT-AUDIT.md](TOOLKIT-AUDIT.md) | `murrayos-testbench --toolkits`: GTK 3/4, Qt 5/6 and plain X11 scored 0 to 100 % on this compositor, on the person's own machine; the harnesses, the weights and the JSON schema |
 | [SYNCOBJ-PLAN.md](SYNCOBJ-PLAN.md) | Plan for explicit sync (`linux-drm-syncobj-v1`): approved, built and released in 0.8.9.5 |
-| [WEBAPPS.md](WEBAPPS.md) | Web apps and PWAs: the LordOS Web Runtime (`lord-web`, WPE WebKit), profiles, isolation (0.8.8.8) |
-| [WPEWEBKIT.md](WPEWEBKIT.md) | LordOS's backport of WPE WebKit 2.54 with WPEPlatform to Debian 13: build, verification, source offer, security rebuilds |
+| [WEBAPPS.md](WEBAPPS.md) | Web apps and PWAs: the MurrayOS Web Runtime (`lord-web`, WPE WebKit), profiles, isolation (0.8.8.8) |
+| [WPEWEBKIT.md](WPEWEBKIT.md) | MurrayOS's backport of WPE WebKit 2.54 with WPEPlatform to Debian 13: build, verification, source offer, security rebuilds |
 | [WINDOWS.md](WINDOWS.md) | Moving and resizing windows, the Window menu, cursors |
 | [DISPLAYS.md](DISPLAYS.md) | Several displays and HiDPI |
 | [GPU.md](GPU.md) | GPU composition, dmabuf and the CPU path |
@@ -54,9 +54,9 @@ Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS
 | [WALLPAPERS.md](WALLPAPERS.md) | Moving wallpapers on the desktop and the login screen |
 | [MOVING-WALLPAPERS.md](MOVING-WALLPAPERS.md) | How moving wallpapers stay cheap: per-display pause, NV12, zero-copy, the GPU loop cache, measurements, comparison |
 | [ON-SCREEN-KEYBOARD.md](ON-SCREEN-KEYBOARD.md) | The on-screen keyboard, for a computer with no physical keyboard |
-| [THEMES-GUIDE.md](THEMES-GUIDE.md) | How to build a LordOS appearance (theme): anatomy, tokens, frames, building, verified code, testing |
+| [THEMES-GUIDE.md](THEMES-GUIDE.md) | How to build a MurrayOS appearance (theme): anatomy, tokens, frames, building, verified code, testing |
 | [THEMES-PLAN.md](THEMES-PLAN.md) | Plan: many appearances, community themes from a file, a theme store with review and signing |
-| [design/THEMES-CATALOG.md](design/THEMES-CATALOG.md) | Design: the one signed catalog of desktop styles (lordos.org/themes/catalog.json), its schema, signing, publishing, the `lordos-themes` package plan |
+| [design/THEMES-CATALOG.md](design/THEMES-CATALOG.md) | Design: the one signed catalog of desktop styles (lordos.org/themes/catalog.json), its schema, signing, publishing, the `murrayos-themes` package plan |
 | [WORKSPACES.md](WORKSPACES.md) | Workspaces (since 0.8.9): activities, tiling per display, effects styles, performance, what is deferred |
 | [LAYERS.md](LAYERS.md) | The desktop's stacking order: what is drawn and clicked above what |
 | [SPOTLIGHT.md](SPOTLIGHT.md) | Search and the advanced clipboard |
@@ -87,7 +87,7 @@ Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS
 | Document | What it covers |
 |---|---|
 | [NATIVE-APPS.md](NATIVE-APPS.md) | Installable native apps (`.lpk`) |
-| [PACKAGED-APPS.md](PACKAGED-APPS.md) | Native apps a signed `.deb` installs in `/usr/lib/lordos-apps/<id>/`, with one sandboxed companion program (0.8.8) |
+| [PACKAGED-APPS.md](PACKAGED-APPS.md) | Native apps a signed `.deb` installs in `/usr/lib/murrayos-apps/<id>/`, with one sandboxed companion program (0.8.8) |
 | [PACKAGES.md](PACKAGES.md) | Debian packages and the Store: our package engine, HTTPS downloads (0.8.5), the AI and Commercial catalogs |
 | [WASM.md](WASM.md) | WebAssembly apps |
 | [FILES.md](FILES.md) | Files |
@@ -102,11 +102,11 @@ Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS
 | [MAIL.md](MAIL.md) | Mail, Calendar, Contacts and Reminders |
 | [CLOUD.md](CLOUD.md) | Cloud: the person's cloud storage accounts (rclone) in Files, Settings and Backups (0.8.8.5) |
 | [DATABASES.md](DATABASES.md) | Databases, the MySQL / MariaDB client: connections, structure, content, queries, import and export |
-| [HANDS.md](HANDS.md) | Hands: an AI agent (Claude Code, Lumo) uses the desktop through `lordos-mcp` and `org.lordos.Hands1`, with consent, a banner, Stop, the panic key, and the system layer and passwords out of reach; since 0.8.9.6.2 |
+| [HANDS.md](HANDS.md) | Hands: an AI agent (Claude Code, Lumo) uses the desktop through `murrayos-mcp` and `org.murrayos.Hands1`, with consent, a banner, Stop, the panic key, and the system layer and passwords out of reach; since 0.8.9.6.2 |
 | [AI.md](AI.md) | Settings → Artificial intelligence: the store around Lumo (its pieces, the brain's functions, the models of each capability) |
 | [VOICE.md](VOICE.md) | Text to speech without the internet (`lord-tts`): voice packages, reading aloud from the desktop |
 | [SENTINELA.md](SENTINELA.md) | Sentinela, the process guard: rules over the Monitor's process list, a local model (llama-server in its sandbox, no network) that explains alerts; since 0.8.9.6 |
-| [SPELLING.md](SPELLING.md) | Spell checking in LordOS's text fields: lord-spell (Hunspell in its sandbox), the frames, languages, the personal dictionary shared with lord-web; ✨ AI on selected text is in AI.md; since 0.8.9.6.2 |
+| [SPELLING.md](SPELLING.md) | Spell checking in MurrayOS's text fields: lord-spell (Hunspell in its sandbox), the frames, languages, the personal dictionary shared with lord-web; ✨ AI on selected text is in AI.md; since 0.8.9.6.2 |
 | [MONITOR.md](MONITOR.md) | Monitor: usage, processes, network map and connections, firewall, disk health, cooling |
 | [SYSTEM.md](SYSTEM.md) | Disks, Backups, Logs, Clock and Help |
 | [CLEANER.md](CLEANER.md) | Cleaner: storage and maintenance |
@@ -116,10 +116,10 @@ Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS
 | [CLEANER-ROADMAP.md](CLEANER-ROADMAP.md) | The state of each Cleaner feature |
 | [DISK-HEALTH.md](DISK-HEALTH.md) | Disk life: how much life each disk has left; a design, not built |
 | [VIRTUALIZATION.md](VIRTUALIZATION.md) | Machines, the virtualization app: design and status (the MVP shipped in 0.8.8.5) |
-| [TRADEMARKS.md](TRADEMARKS.md) | Trademarks: LordOS ships no third-party logo; the opt-in official logos of Machines and which projects are listed, and why |
+| [TRADEMARKS.md](TRADEMARKS.md) | Trademarks: MurrayOS ships no third-party logo; the opt-in official logos of Machines and which projects are listed, and why |
 | [MACHINES-GPU.md](MACHINES-GPU.md) | Machines: plan for a smoother picture and a real GPU for a machine (Intel GVT-g, full passthrough); Part 1 and Mode A since 0.8.9.5 |
 | [NVIDIA-PLAN.md](NVIDIA-PLAN.md) | NVIDIA graphics cards: marked experimental, with compatibility reports and the guided Secure Boot step (0.8.9.5); the rest of the plan for the maintainer's review |
-| [GO-LINK.md](GO-LINK.md) | go-link Desk on LordOS and the public screen-sharing API: design, API since 0.8.8, status in the document |
+| [GO-LINK.md](GO-LINK.md) | go-link Desk on MurrayOS and the public screen-sharing API: design, API since 0.8.8, status in the document |
 | [FLATPAK.md](FLATPAK.md) | Flatpak and Flathub: the design review and what is built (phase 1 since 0.8.9.4, x86-64; the Store's Flathub home and Chromium/Electron apps since 0.8.9.5) |
 
 ## System and hardware
@@ -155,7 +155,7 @@ Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS
 | [polish/](polish/) | Before and after screenshots of the visual polish pass |
 | [packs/](packs/) | Sample language pack and script test text |
 | [classic/](classic/) | Screenshots of the Classic theme and the Flow theme, light and dark |
-| [imager/](imager/) | Screenshots of LordOS Imager (native app and desktop app) |
+| [imager/](imager/) | Screenshots of MurrayOS Imager (native app and desktop app) |
 | [qa/](qa/) | Screenshots of the app-by-app QA pass (see [VM-SETUP.md](VM-SETUP.md)) |
 
 ## Research notes
@@ -163,4 +163,4 @@ Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS
 | Document | What it covers |
 |---|---|
 | [HANDWIRED_NOTES.md](HANDWIRED_NOTES.md) | Research notes on a related UI project |
-- [LORDBRIDGE.md](LORDBRIDGE.md) — LordBridge, the separate project for Windows (Wine), games (Proton) and Android apps: phases and what it needs from LordOS.
+- [LORDBRIDGE.md](LORDBRIDGE.md) — LordBridge, the separate project for Windows (Wine), games (Proton) and Android apps: phases and what it needs from MurrayOS.

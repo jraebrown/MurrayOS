@@ -3,7 +3,7 @@
 // component renders again only for the settings it read), ThemeProvider keeping its value while the tokens are equal,
 // and sortByName giving compareNames' order. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React, { useState } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { Toggle, Button, usePending } from '../../sdk/components.jsx';
 import { ThemeProvider, useTheme } from '../../sdk/theme.js';
 import { settings, useTrackedSettings } from '../../sdk/settings.js';

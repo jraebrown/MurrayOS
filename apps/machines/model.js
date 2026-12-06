@@ -35,7 +35,7 @@ export function offers2d(why) { return why === 'qemu-3d-crash'; }
 export function restartsAgain(state, reason) { return state === 'stopped' && reason === 'reset'; }
 
 // "Close the window when the machine stops" (Configure → Startup, app.json closeOnStop, off by default; GitHub #267): only
-// after a clean stop (the guest shut down, LordOS shut down, Shut Down or Turn Off), never after a failure, so its error
+// after a clean stop (the guest shut down, MurrayOS shut down, Shut Down or Turn Off), never after a failure, so its error
 // stays on screen, and not after the installer's restart (the installed system starts next)
 const CLEAN_STOPS = ['guest-shutdown', 'host-shutdown', 'poweroff'];
 export function closesOnStop(meta, state, reason) {
@@ -201,7 +201,7 @@ const OPTIONAL = ['swtpm'];
 // (an id "engine.amd64" uses "engine" with { arch })
 // With sys (the system chosen in the assistant: { windows, unattended }), the page is that system's (5.2, "Requirements
 // check"): the TPM only for a virtio-win guest, and the parts that aren't packages: its drivers and WinFsp (downloaded at
-// Create from the maker's pinned file, 'download'), the LordOS guest tools (in the lordos package, host.guestTools) and
+// Create from the maker's pinned file, 'download'), the MurrayOS guest tools (in the murrayos package, host.guestTools) and
 // the unattended install's answers (made by lord-vm itself, 'builtin')
 export function reqRows(host, list, missing, sys = null) {
   const have = (pk) => !missing.includes(pk);
@@ -346,8 +346,8 @@ export function wheelSteps(acc, deltaY, precise) {
 export const CTRL_ALT_DEL = [29, 56, 111];
 
 // ---- the Keys panel: held keys, combinations and single keys sent straight to the guest ----
-// evdev codes (linux/input-event-codes.h). Sent with lord.vm.key, they never pass through LordOS's shortcuts, so ❖P
-// reaches a Windows guest even while LordOS keeps ❖ for itself.
+// evdev codes (linux/input-event-codes.h). Sent with lord.vm.key, they never pass through MurrayOS's shortcuts, so ❖P
+// reaches a Windows guest even while MurrayOS keeps ❖ for itself.
 export const KEY = {
   esc: 1, tab: 15, e: 18, r: 19, t: 20, p: 25, ctrl: 29, s: 31, d: 32, l: 38, shift: 42, alt: 56,
   f1: 59, f2: 60, f3: 61, f4: 62, f5: 63, f6: 64, f7: 65, f8: 66, f9: 67, f10: 68, f11: 87, f12: 88,
@@ -514,7 +514,7 @@ export function renameOutcome(out) {
 // Systems recognized from an ISO's volume label or a file's name: an id for the card's mark, the name shown. Our own
 // marks (ui.jsx OsMark), never a project's logo.
 const SYSTEMS = [
-  ['lordos', /lordos/i, 'LordOS'], ['debian', /debian|\bd-i\b/i, 'Debian'], ['ubuntu', /ubuntu|kubuntu|xubuntu|lubuntu/i, 'Ubuntu'],
+  ['murrayos', /murrayos/i, 'MurrayOS'], ['debian', /debian|\bd-i\b/i, 'Debian'], ['ubuntu', /ubuntu|kubuntu|xubuntu|lubuntu/i, 'Ubuntu'],
   ['fedora', /fedora/i, 'Fedora'], ['mint', /\bmint\b|linuxmint/i, 'Mint'], ['arch', /\barch(linux)?\b|archlinux/i, 'Arch'],
   ['alpine', /alpine/i, 'Alpine'], ['opensuse', /suse/i, 'openSUSE'], ['kali', /kali/i, 'Kali'], ['rocky', /rocky/i, 'Rocky'],
   ['alma', /alma/i, 'Alma'], ['centos', /centos/i, 'CentOS'], ['freebsd', /freebsd/i, 'FreeBSD'], ['raspios', /raspios|raspberry/i, 'Pi OS'],
@@ -890,7 +890,7 @@ export function seenNext(seen, count, shown, query) {
   return s.count === count && s.shown === shown ? null : { count, shown };
 }
 // the systems a machine may run, as the chips group them: 'windows', 'linux' or 'other'
-const LINUX = ['lordos', 'debian', 'ubuntu', 'fedora', 'mint', 'arch', 'alpine', 'opensuse', 'kali', 'rocky', 'alma', 'centos', 'raspios', 'linux'];
+const LINUX = ['murrayos', 'debian', 'ubuntu', 'fedora', 'mint', 'arch', 'alpine', 'opensuse', 'kali', 'rocky', 'alma', 'centos', 'raspios', 'linux'];
 export function familyOf(m) {
   if (isWindowsMachine(m) || m?.meta?.os === 'windows') return 'windows';
   const id = m?.meta?.os || systemOf(m?.meta?.osName, m?.name).id;
@@ -995,11 +995,11 @@ export const machineProtectedOf = (entry, meta, homeProtected = false) =>
 // lord-vm's capability bits (vmproto.h VAC_*) → the popover's list: what works now, and what doesn't and why
 // transfer: the guest has the transfer folder (6.7.1) mounted; transferSetup: a Windows guest that gets it once WinFsp is
 // installed (Set Up the Transfer Folder); clipNoTool: the Linux guest's helper runs but the guest has no clipboard tool
-// (xclip or wl-clipboard: lordos-guest's hello said "noclip")
+// (xclip or wl-clipboard: murrayos-guest's hello said "noclip")
 // shell: the tools start the agent's shell (6.18, tools 8 / w12); links, notify: they pass the guest's links and
 // notifications on, and this machine takes them (6.12); eventlog: a Windows guest's event logs come in (6.19)
-export const AGENT_CAPS = { shutdown: 1, time: 2, exec: 4, files: 8, journal: 16, clipboard: 32, awake: 64, display: 128, windows: 256, transfer: 512, transferSetup: 1024, clipNoTool: 2048, clipLazy: 4096, open: 8192, place: 16384, extra: 32768, extraOff: 65536, shell: 131072, links: 262144, notify: 524288, eventlog: 1048576, toolsDisc: 2097152, send: 4194304, oldLordos: 8388608 };
-// a Windows guest (the system qemu-guest-agent reported): its clipboard and its display's size need the LordOS tools
+export const AGENT_CAPS = { shutdown: 1, time: 2, exec: 4, files: 8, journal: 16, clipboard: 32, awake: 64, display: 128, windows: 256, transfer: 512, transferSetup: 1024, clipNoTool: 2048, clipLazy: 4096, open: 8192, place: 16384, extra: 32768, extraOff: 65536, shell: 131072, links: 262144, notify: 524288, eventlog: 1048576, toolsDisc: 2097152, send: 4194304, oldMurrayos: 8388608 };
+// a Windows guest (the system qemu-guest-agent reported): its clipboard and its display's size need the MurrayOS tools
 // (tools/guest-win), installed from the agent's popover; a Linux guest's size follows QEMU's own display by itself
 export const guestWindows = (agent) => /^windows/i.test(agent?.system || '');
 export function agentLines(agent, cfg) {
@@ -1008,7 +1008,7 @@ export function agentLines(agent, cfg) {
   const win = guestWindows(agent);
   return [
     ['shell', 'works'],                                       // the serial console needs no agent
-    // the agent's shell (6.18): the signed-in person's own shell, with the LordOS tools 8 / w12
+    // the agent's shell (6.18): the signed-in person's own shell, with the MurrayOS tools 8 / w12
     ['agentShell', on && caps & AGENT_CAPS.shell ? 'works' : on ? 'needsTools' : 'needsAgent'],
     // the guest's journal (systemd) or a Windows guest's event logs (6.19); keeping the guest awake is systemd's
     ['logs', on && caps & (win ? AGENT_CAPS.eventlog : AGENT_CAPS.journal) ? 'works' : 'needsAgent'],
@@ -1021,12 +1021,12 @@ export function agentLines(agent, cfg) {
     // links and notifications from the guest (6.12): off unless Configure turned them on
     ['links', !cfg?.guestLinks ? 'off' : on && caps & AGENT_CAPS.links ? 'works' : on ? 'needsTools' : 'needsAgent'],
     ['notify', !cfg?.guestNotify ? 'off' : on && caps & AGENT_CAPS.notify ? 'works' : on ? 'needsTools' : 'needsAgent'],
-    // files from the guest (6.21, "Send to LordOS"): on unless Configure turned them off; the tools 10 / w13
+    // files from the guest (6.21, "Send to MurrayOS"): on unless Configure turned them off; the tools 10 / w13
     ['sendFiles', cfg?.guestFiles === false ? 'off' : on && caps & AGENT_CAPS.send ? 'works' : on ? 'needsTools' : 'needsAgent'],
   ].filter(Boolean);
 }
 // the clipboard's line: 'off' (Configure), 'works', 'needsXclip' (the helper runs but the guest has no clipboard tool),
-// 'needsTools' (a Windows guest without the LordOS tools), 'needsHelper' (a Linux guest without lordos-guest)
+// 'needsTools' (a Windows guest without the MurrayOS tools), 'needsHelper' (a Linux guest without murrayos-guest)
 export function clipState(agent, cfg) {
   const caps = agent?.caps || 0;
   if ((cfg?.clipboard || 'off') === 'off') return 'off';
@@ -1034,7 +1034,7 @@ export function clipState(agent, cfg) {
   if (caps & AGENT_CAPS.clipNoTool) return 'needsXclip';
   return guestWindows(agent) ? 'needsTools' : 'needsHelper';
 }
-// The LordOS Guest Tools disc (6.17, lordvm.c VAG_DISC): for a Linux guest without a usable qemu-guest-agent.
+// The MurrayOS Guest Tools disc (6.17, lordvm.c VAG_DISC): for a Linux guest without a usable qemu-guest-agent.
 // → null (nothing to offer), 'insert' (the popover offers "Install the Agent from a Disc") or 'guide' (the disc is in the
 // drive: the steps to run in the machine). Never for a protected (anonymity) machine, a Windows guest, a machine that is
 // off or whose agent is off, nor when qemu-guest-agent answers and lets Install copy files and run its script.
@@ -1048,8 +1048,8 @@ export function discOffer(agent, cfg, running, isProtected) {
   if (agent?.state === 'connected' && (caps & AGENT_CAPS.exec) && (caps & AGENT_CAPS.files)) return null;
   return 'insert';
 }
-// what to run in the machine (install.sh on the disc, volume LORDOS_TOOLS): where desktops mount it, and by hand
-export const DISC_LABEL = 'LORDOS_TOOLS';
+// what to run in the machine (install.sh on the disc, volume MURRAYOS_TOOLS): where desktops mount it, and by hand
+export const DISC_LABEL = 'MURRAYOS_TOOLS';
 export const discCommands = () => [
   { key: 'debian', cmd: `sh /media/$USER/${DISC_LABEL}/install.sh` },
   { key: 'others', cmd: `sh /run/media/$USER/${DISC_LABEL}/install.sh` },
@@ -1060,7 +1060,7 @@ export const discCommands = () => [
 export const discCanCopy = (agent, cfg) => clipTo(cfg?.clipboard || 'off') && !!((agent?.caps || 0) & AGENT_CAPS.clipboard);
 // the agent's popover says what to install in the guest: connected, the clipboard on, the helper there without a tool
 export const clipNeedsTool = (agent, cfg) => agent?.state === 'connected' && clipState(agent, cfg) === 'needsXclip';
-// The LordOS tools this LordOS ships: lordos-guest-win's VERSION (tools/guest-win) and lordos-guest's (tools/guest);
+// The MurrayOS tools this MurrayOS ships: murrayos-guest-win's VERSION (tools/guest-win) and murrayos-guest's (tools/guest);
 // vm_model_test checks them against the sources. A connected guest's tools say theirs in their hello (agent.tools)
 export const TOOLS_SHIPPED = { windows: 'w13', linux: '11' };
 const toolsVer = (v) => /^(w?)([0-9]{1,6})$/.exec(String(v || ''));
@@ -1073,14 +1073,14 @@ export function toolsOutdated(agent, shipped = TOOLS_SHIPPED) {
   const want = toolsVer(have[1] ? shipped?.windows : shipped?.linux);
   return !!want && want[1] === have[1] && Number(have[2]) < Number(want[2]);
 }
-// the version this LordOS ships for that guest's tools when theirs is older ('' when it isn't, or nothing is known)
+// the version this MurrayOS ships for that guest's tools when theirs is older ('' when it isn't, or nothing is known)
 export function toolsWant(agent, shipped = TOOLS_SHIPPED) {
   if (!toolsOutdated(agent, shipped)) return '';
   return toolsVer(agent.tools)[1] ? String(shipped.windows) : String(shipped.linux);
 }
-// the popover's line about the LordOS tools, apart from qemu-guest-agent's version: null (not connected, or no tools said
+// the popover's line about the MurrayOS tools, apart from qemu-guest-agent's version: null (not connected, or no tools said
 // hello), { key: 'current', have } (the ones shipped, or newer), { key: 'old', have, want }, or { key: 'other', have } (a
-// version this LordOS can't compare)
+// version this MurrayOS can't compare)
 export function toolsLine(agent, shipped = TOOLS_SHIPPED) {
   if (agent?.state !== 'connected' || !agent.tools) return null;
   const have = String(agent.tools);
@@ -1089,7 +1089,7 @@ export function toolsLine(agent, shipped = TOOLS_SHIPPED) {
   return toolsVer(have) ? { key: 'current', have } : { key: 'other', have };
 }
 
-// ---- the LordOS tools brought up to date by themselves (docs/VIRTUALIZATION.md "Keeping the LordOS tools up to date") ----
+// ---- the MurrayOS tools brought up to date by themselves (docs/VIRTUALIZATION.md "Keeping the MurrayOS tools up to date") ----
 // When a machine's agent is connected and its tools are older than the ones shipped, Machines asks for the same install
 // as the popover's button (lord.vm.agent 'update', which lord-vm logs), unless the person turned it off: the machine's
 // Configure → Agent (app.json toolsAuto) or, for machines that don't say, Machines settings (machinesDefaults.toolsAuto).
@@ -1149,7 +1149,7 @@ export function toolsAutoStep(s0, { agent, on, busy, now, snap = false }, shippe
 }
 // the agent's light: gray (off or not installed), amber (waiting for it), green (connected)
 // red ('bad'): the agent answered in this run of the guest and stopped answering while it runs (lost), or installing
-// the LordOS tools failed (install 3)
+// the MurrayOS tools failed (install 3)
 export const agentTone = (a, configured) => (!configured ? 'off' : a?.state === 'connected' ? (a.install === 3 ? 'bad' : 'run') : a?.lost ? 'bad' : 'pause');
 
 // ---- files dropped on the window: copied into the guest's Downloads by its agent (lord.vm.sendFile) ----
@@ -1183,7 +1183,7 @@ export function midName(name, max = 36) {
   return c.slice(0, max - 1 - tail).join('') + '…' + c.slice(c.length - tail).join('');
 }
 
-// ---- the transfer folder (6.7.1): <library>/Transfer/<name>, the guest's LordOS folder or drive ----
+// ---- the transfer folder (6.7.1): <library>/Transfer/<name>, the guest's MurrayOS folder or drive ----
 // What the machine's window says of it: 'off' (Configure), 'ready' (the guest has it mounted), 'setup' (a Windows guest
 // that needs WinFsp: Set Up the Transfer Folder), 'settingUp' (that is running), 'waiting' (the machine isn't running,
 // its agent hasn't answered, or the guest hasn't mounted it yet). cfg: lord.vm.list()'s row; st: the session's poll
@@ -1361,7 +1361,7 @@ export function soundDevChoices(list, chosen) {
 export const soundDevChosen = (list, chosen) => soundDevChoices(list, chosen).find((x) => x.checked);
 
 // lord.vm.poll's sound.mic: 'live' shows the microphone in use (the bar's light and the menu bar's indicator); 'wait'
-// asks LordOS's microphone permission once per window while the guest records
+// asks MurrayOS's microphone permission once per window while the guest records
 export const micLive = (snd) => snd?.mic === 'live';
 export const micAsk = (snd, asked) => snd?.mic === 'wait' && !asked;
 
@@ -1394,7 +1394,7 @@ export const cloneHostname = (name) => `${hostnameFrom(name).slice(0, 57).replac
 export const WIN_NAME_MAX = 15;
 export const winNameValid = (h) => hostnameValid(h) && h.length <= WIN_NAME_MAX && /[a-z-]/.test(h);
 export const cloneWinName = (name) => `${hostnameFrom(name).slice(0, WIN_NAME_MAX - 6).replace(/-+$/, '')}-clone`;
-// A machine whose machine.json this LordOS can't read (lord.vm.list's error): "newer" (a newer LordOS wrote it) or
+// A machine whose machine.json this MurrayOS can't read (lord.vm.list's error): "newer" (a newer MurrayOS wrote it) or
 // "invalid"; its numbers aren't known and it can't start
 export const unreadableOf = (m) => (m?.error === 'newer' || m?.error === 'invalid' ? m.error : null);
 // a template (5.1) doesn't start from the library: it stays as it was made, and New Machine from Template clones it
@@ -1654,17 +1654,17 @@ export function installError(msg) {
   return { key, detail };
 }
 
-// ---- apps mode (docs/VIRTUALIZATION.md 7.2): each window of the guest as its own LordOS window ----
+// ---- apps mode (docs/VIRTUALIZATION.md 7.2): each window of the guest as its own MurrayOS window ----
 
-// Why apps mode can't be turned on now, or null: 'needsAgent' (the machine's agent is off or not connected), 'oldLordos'
-// (the guest runs LordOS older than APPS_GUEST_LORDOS: its tools (11) said "oldlordos"; updating LordOS in the machine
-// is what helps, not the tools), 'needsTools' (the guest's helper doesn't list its windows: it needs LordOS or Windows
-// in the machine, with the LordOS tools)
-export const APPS_GUEST_LORDOS = '0.8.9.5';          // server/src/vm/vmagent.h AG_APPS_LORDOS
+// Why apps mode can't be turned on now, or null: 'needsAgent' (the machine's agent is off or not connected), 'oldMurrayos'
+// (the guest runs MurrayOS older than APPS_GUEST_MURRAYOS: its tools (11) said "oldmurrayos"; updating MurrayOS in the machine
+// is what helps, not the tools), 'needsTools' (the guest's helper doesn't list its windows: it needs MurrayOS or Windows
+// in the machine, with the MurrayOS tools)
+export const APPS_GUEST_MURRAYOS = '0.8.9.5';          // server/src/vm/vmagent.h AG_APPS_MURRAYOS
 export function appsBlocker(agent, cfg) {
   if (!cfg?.agent || agent?.state !== 'connected') return 'needsAgent';
   if (agent.caps & AGENT_CAPS.windows) return null;
-  return agent.caps & AGENT_CAPS.oldLordos ? 'oldLordos' : 'needsTools';
+  return agent.caps & AGENT_CAPS.oldMurrayos ? 'oldMurrayos' : 'needsTools';
 }
 
 // The size the guest is asked for in apps mode: the display's, so its windows are never cut by a smaller screen (even,
@@ -1680,11 +1680,11 @@ export function guestScale(gw, gh, d) {
 export const toHostRect = (r, k, d) => ({ x: Math.round(d.x + r.x * k), y: Math.round(d.y + r.y * k), w: Math.max(1, Math.round(r.w * k)), h: Math.max(1, Math.round(r.h * k)) });
 export const toGuestRect = (r, k, d) => ({ x: Math.round((r.x - d.x) / k), y: Math.round((r.y - d.y) / k), w: Math.max(1, Math.round(r.w / k)), h: Math.max(1, Math.round(r.h / k)) });
 
-// Apps mode with more than one display: the guest has one screen (gw × gh) laid over the main display d, but its LordOS
+// Apps mode with more than one display: the guest has one screen (gw × gh) laid over the main display d, but its MurrayOS
 // windows can be anywhere, another monitor included (x ≥ the main display's width, or negative). A guest window asked
-// to go outside its own screen is clamped, hidden or dropped from its list by the guest (Windows), and its LordOS window
+// to go outside its own screen is clamped, hidden or dropped from its list by the guest (Windows), and its MurrayOS window
 // closed. So the place asked of the guest (ask) is always inside its screen, its size kept as far as it fits, and the
-// LordOS window keeps where the person put it: off is how far it is from where the guest's window maps (0, 0 when it
+// MurrayOS window keeps where the person put it: off is how far it is from where the guest's window maps (0, 0 when it
 // is over the guest's screen); the window then shows, and follows, the guest's window moved by off.
 export function guestPlace(here, k, d, gw, gh) {
   const r = toGuestRect(here, k, d);
@@ -1716,7 +1716,7 @@ export function cropPoint(px, py, box, crop, gw, gh) {
 
 // A point while a button is held on a guest's window (dragging its own title bar, a selection): mapped as the window and
 // its crop were when the button went down (anchor { box, crop }), never as they are now. The guest moves its window as
-// the pointer goes and the LordOS window follows a moment later; mapped through the window as it is now, every move of
+// the pointer goes and the MurrayOS window follows a moment later; mapped through the window as it is now, every move of
 // the guest's window pushed the point further by as much again and the window ran away from the pointer. Outside the
 // box too (the pointer may leave it during a drag); kept inside the guest's screen (gw × gh)
 export function anchorPoint(px, py, anchor, gw, gh) {
@@ -1734,11 +1734,11 @@ export const STALE_MS = 1500;
 export const cropsStale = (resizedAt, listedAt, now) => !!resizedAt && !(listedAt >= resizedAt - 400) && now - resizedAt < STALE_MS;
 
 // Apps mode: a place asked of a guest's window (lord.vm.winAct move) that the guest didn't take, and won't: its window
-// is still elsewhere (a smaller size than its minimum, a maximized window) a while after the ask. The LordOS window
+// is still elsewhere (a smaller size than its minimum, a maximized window) a while after the ask. The MurrayOS window
 // then goes back to where the guest's window is, or it would show the guest's picture squeezed into the wrong size.
 export const guestKept = (asked, askedAt, got, now, wait = 1500) => !!asked && !!got && !nearRect(asked, got) && now - askedAt >= wait;
 
-// Apps mode: where a guest window's picture (r, this computer's coordinates) goes so its LordOS frame (inset: the
+// Apps mode: where a guest window's picture (r, this computer's coordinates) goes so its MurrayOS frame (inset: the
 // theme's chrome around the content) starts inside the work area (work: { x, y, w, h }), never under the menu bar or
 // a bar at the start side; null when it fits as it is. The guest is then asked to move its window there too, so the
 // window still shows its own part of the picture 1:1.
@@ -1806,12 +1806,12 @@ export function popupRect(r, work) {
 export const SAVE_APPS_MS = 2000;
 export const saveDelay = (last, now) => (!(last > 0) || !(now >= last) ? 0 : Math.max(0, last + SAVE_APPS_MS - now));
 
-// The LordOS window's instance name for a guest window (wm.open('machines', { instance }))
+// The MurrayOS window's instance name for a guest window (wm.open('machines', { instance }))
 export const guestInstance = (mid, id) => `ga-${String(mid || '').replace(/[^A-Za-z0-9-]/g, '')}-${Number(id) >>> 0}`;
 
-// What changes between the guest's list and the LordOS windows open for it: open (new and not minimized, a sane size),
+// What changes between the guest's list and the MurrayOS windows open for it: open (new and not minimized, a sane size),
 // close (gone from the list), minimize / restore (the guest's state changed), follow (the guest moved or resized it:
-// the LordOS window follows, unless it's the place this side asked for). have: Map gid → { rect, minimized, asked }.
+// the MurrayOS window follows, unless it's the place this side asked for). have: Map gid → { rect, minimized, asked }.
 export function planWindows(list, have) {
   const open = [], close = [], follow = [], minimize = [], restore = [];
   const ids = new Set();
@@ -1828,7 +1828,7 @@ export function planWindows(list, have) {
 }
 
 // The tracks (Map gid → { winId, icon }) whose icon is asked of lord.vm.winIcon now (appsmode.jsx): every one with a
-// LordOS window but no icon yet, on each new list or new icons. Before 2026-11-22 the icons were asked only when the
+// MurrayOS window but no icon yet, on each new list or new icons. Before 2026-11-22 the icons were asked only when the
 // guest's icons changed, so a window opened from a later list (one minimized in the guest when apps mode began, or
 // opened after the icons came, as on a re-attach) kept a letter tile in the Dock for good. iconsSeq: an icon already
 // taken is asked again when the guest's icons changed since (an app that changed its icon)
@@ -2214,7 +2214,7 @@ export function usbRows(devs, usb, sid) {
 // what the machine's USB devices capture now: the capture indicator's camera and microphone
 export const usbCamLive = (usb) => !!(usb?.devices || []).some((d) => d.camera);
 export const usbMicLive = (usb) => !!(usb?.devices || []).some((d) => d.audio);
-// an attach refused for want of LordOS's permission: the one to ask for ('' none)
+// an attach refused for want of MurrayOS's permission: the one to ask for ('' none)
 export const usbNeedsPerm = (code) => (code === 'vm.usbCameraPerm' ? 'camera' : code === 'vm.usbMicPerm' ? 'microphone' : '');
 // Configure's list of auto-connect rules, with the device's name when it is plugged in now
 export const usbAutoRows = (rules, devs) => (rules || []).map((r) => {

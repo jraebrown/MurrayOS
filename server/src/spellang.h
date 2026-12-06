@@ -1,5 +1,5 @@
-/* spellang.h — which spelling dictionaries LordOS checks with (docs/WEBAPPS.md, "Spelling"): one small model for every
- * spell checker LordOS has. Today lord-web (WebKit's own checker, through enchant and hunspell) reads it; LordOS's own
+/* spellang.h — which spelling dictionaries MurrayOS checks with (docs/WEBAPPS.md, "Spelling"): one small model for every
+ * spell checker MurrayOS has. Today lord-web (WebKit's own checker, through enchant and hunspell) reads it; MurrayOS's own
  * text fields will read the same one, so both always agree. Pure apart from spellang_installed (tests/webapp_test.c).
  *
  * The rule: the interface language's dictionary, then English's, only ones that are installed (hunspell's

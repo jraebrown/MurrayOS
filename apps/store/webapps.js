@@ -1,15 +1,15 @@
-// webapps.js — the Store's Web apps section (0.8.8.8, docs/WEBAPPS.md): LordOS's list of web apps
+// webapps.js — the Store's Web apps section (0.8.8.8, docs/WEBAPPS.md): MurrayOS's list of web apps
 // (assets/webapps/catalog.json, bundled at build time; lord-server installs an entry from its own copy, never from
 // what JS says) and "Add from an address" (addweb.js) as the shop, and the installed ones under the second column's
 // Installed (WebInstalled); each app's page is webdetail.js. Web apps
 // also show in Discover (a banner and a shelf), in its search and in their category, always as cards with a "Web app"
-// tag. Without the lordos-web package (lord-web missing) the list is still there: the first Get installs the engine
+// tag. Without the murrayos-web package (lord-web missing) the list is still there: the first Get installs the engine
 // first, in the same sheet (getweb.js).
 import { createElement as h, useEffect, useState } from 'react';
 import {
   View, Text, Image, Button, GroupBox, useTheme, useWebApps, webAppsAvailable, webAppIcon, webAppsModel as M,
   wm, typeScale, spacing, t, useStore, siteIcons, wantSiteIcon, iconFromFile,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import catalog from '../../assets/webapps/catalog.json';
 import { debian } from './debian.js';
 import { Card, CardGrid, Featured, Pill, Shelf } from './ui.js';
@@ -22,7 +22,7 @@ export const webCatalog = () => M.catalogApps(catalog, []);
 export const webCatalogData = catalog;
 
 // A catalog app's icon: the site's own once lord-web fetched it (asked for here, lazily, one at a time, when the engine
-// is installed), else LordOS's letter tile from the catalog (the only icon the repository ships).
+// is installed), else MurrayOS's letter tile from the catalog (the only icon the repository ships).
 const siteIconOf = new Map();
 export function CatalogIcon({ a, size }) {
   const own = useStore(siteIcons, (m) => m[a.id] || '');
@@ -66,7 +66,7 @@ function CatalogSheet({ a, onDone, onMore }) {
       idle ? h(Button, { primary: true, label: t('store.install'), onClick: g.start }) : null) : null);
 }
 
-// Discover: LordOS's web apps in a banner (the first apps' icons, "See all" opens the section), then a shelf of cards.
+// Discover: MurrayOS's web apps in a banner (the first apps' icons, "See all" opens the section), then a shelf of cards.
 function Mosaic({ apps }) {
   return h(View, { style: { width: 96, height: 96, flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'center' } },
     ...apps.slice(0, 4).map((a) => h(CatalogIcon, { key: a.id, a, size: 44 })));
@@ -117,7 +117,7 @@ export function WebAppsPage({ query, onOpen }) {
   const [sheet, setSheet] = useState(null);
   const sec = M.storeSection({ available, installed });
   const list = M.catalogApps(catalog, installed, query);
-  // (2026-11-23) straight on the shop: what web apps are and whether LordOS's web engine is installed are in its
+  // (2026-11-23) straight on the shop: what web apps are and whether MurrayOS's web engine is installed are in its
   // Settings (WebSettings, the second column's item under Installed); Add from an address is an action and stays here
   return h(View, null,
     sheet ? h(CatalogSheet, { key: sheet.id, a: sheet, onDone: () => setSheet(null), onMore: onOpen }) : null,
@@ -150,7 +150,7 @@ export function WebInstalled({ query, onOpen }) {
         h(Button, { small: true, label: t('store.open'), onClick: () => open(e.id) }))))));
 }
 
-// Web apps (PWA) → Settings (2026-11-23, the second column's item under Installed): what a web app is, LordOS's web
+// Web apps (PWA) → Settings (2026-11-23, the second column's item under Installed): what a web app is, MurrayOS's web
 // engine (installed or not: the first Get installs it) and Settings → Web apps, where profiles and permissions are.
 export function WebSettings() {
   const th = useTheme();
@@ -163,5 +163,5 @@ export function WebSettings() {
       h(Text, { style: { fontSize: typeScale.callout, color: th.textDim, lineHeight: 1.45, textAlign: 'start' } }, t('webapps.store.engineBody'))) : null,
     h(Group, null,
       h(Row, { label: t('store.settings.webManage'),
-        control: h(Button, { small: true, label: t('store.lordos.openSettings'), onClick: () => wm.open('settings', { args: { section: 'webapps', nonce: Date.now() } }) }) })));
+        control: h(Button, { small: true, label: t('store.murrayos.openSettings'), onClick: () => wm.open('settings', { args: { section: 'webapps', nonce: Date.now() } }) }) })));
 }

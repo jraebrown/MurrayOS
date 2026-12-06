@@ -1,6 +1,6 @@
-# Network and VPN in LordOS
+# Network and VPN in MurrayOS
 
-LordOS's networking is its own and runs directly on top of the kernel. It doesn't use NetworkManager, libnl, wg-quick or wireguard-tools, and it uses D-Bus for one thing only: `lord-netd` listens for logind's sleep and wake signal (see "After waking from sleep"). The code is in `server/src/net/` and has two sides:
+MurrayOS's networking is its own and runs directly on top of the kernel. It doesn't use NetworkManager, libnl, wg-quick or wireguard-tools, and it uses D-Bus for one thing only: `lord-netd` listens for logind's sleep and wake signal (see "After waking from sleep"). The code is in `server/src/net/` and has two sides:
 
 | Side | What it does | Files |
 |---|---|---|
@@ -11,7 +11,7 @@ LordOS's networking is its own and runs directly on top of the kernel. It doesn'
 ## The network belongs to the system: `lord-netd` (M9)
 
 Up to M8 the network was brought up by the root helper of the **first session** that logged in
-(`/run/lordos/net-owner`). On an installed system that had three problems:
+(`/run/murrayos/net-owner`). On an installed system that had three problems:
 
 - there was no network before the first login, so the greeter showed the hostname instead of the
   IP and the remote desktop was unreachable;
@@ -22,13 +22,13 @@ Up to M8 the network was brought up by the root helper of the **first session** 
 Now the network belongs to the system, like NetworkManager or systemd-networkd:
 
 ```
-lordos.service
+murrayos.service
 └── lord-sessiond
     └── lord-netd                       the network: DHCP, saved Wi-Fi, configs, DNS, VPN
         ├── if:<if>                     DHCP client (our own code)
         ├── wpa:<if>                    wpa_supplicant
         └── vpn:<name>                  openvpn, charon, pppd…
-lord-server --user lord ── lord-admin ──┐  /run/lordos/netd.sock (0600, root only)
+lord-server --user lord ── lord-admin ──┐  /run/murrayos/netd.sock (0600, root only)
 lord-server --user ana  ── lord-admin ──┘  net-* actions are forwarded as they are
 ```
 
@@ -36,7 +36,7 @@ lord-server --user ana  ── lord-admin ──┘  net-* actions are forwarded
   `main`). Its table has **only** the `net-*` actions, with the same validation, and it runs
   nothing those actions didn't already run. libc only.
 - **Its own cgroup leaf** (0.8.5): before its execve, the child moves itself into the root-owned
-  `lordos.service/netd` leaf (`cgroup_service_leaf`), next to lord-sessiond's `supervisor` leaf, so
+  `murrayos.service/netd` leaf (`cgroup_service_leaf`), next to lord-sessiond's `supervisor` leaf, so
   Monitor → Network can count the network service's own traffic ("Network service", never
   blockable; `FIREWALL.md`, "The essential system services"). A lord-netd adopted from before the
   update stays where it was until it restarts.
@@ -47,7 +47,7 @@ lord-server --user ana  ── lord-admin ──┘  net-* actions are forwarded
   - no arguments and a minimal environment;
   - in its own session (`setsid`).
 
-  `lord-netd` runs `net-restore` by itself: the configs in `/etc/lordos/net/if`, DHCP on free
+  `lord-netd` runs `net-restore` by itself: the configs in `/etc/murrayos/net/if`, DHCP on free
   physical NICs, Wi-Fi with the saved networks, and DNS. That is why there is an IP before anyone
   logs in.
 - **Interfaces that come later.** A radio whose driver is still loading its firmware at that moment
@@ -58,31 +58,31 @@ lord-server --user ana  ── lord-admin ──┘  net-* actions are forwarded
   A device is remembered by index, so a later notification never undoes `net-down`. The same path
   serves a USB adapter plugged in later. Turning on an interface saved as `off`, or joining a Wi-Fi
   network on it, changes the saved method to `dhcp`, so it stays on at the next boot.
-- **Sessions** bring nothing up. Each session's helper connects to `/run/lordos/netd.sock`
+- **Sessions** bring nothing up. Each session's helper connects to `/run/murrayos/netd.sock`
   (`SO_PEERCRED`: uid 0 only), introduces itself with `HELLO <user>` and forwards every `net-*`
   action as it is. `lord-netd` works out again whether that user is an administrator (groups sudo, admin or wheel)
   and applies `A_ANYONE` as before. Replies go back to the helper that asked; events
   (`net dhcp…`, `net wifi…`, `net vpn…`) go to every session. Settings → Network didn't change.
 - **A session's `net-restore`** answers `OK net.restoreSystem` ("The network is managed by the system").
-- **Wi-Fi and VPN passwords** stay in `/etc/lordos/net/wifi` and `/etc/lordos/net/vpn` (root, 0600).
+- **Wi-Fi and VPN passwords** stay in `/etc/murrayos/net/wifi` and `/etc/murrayos/net/vpn` (root, 0600).
   They travel over the socket between two root processes and never go back to a session.
 - **If `lord-netd` exits,** `lord-sessiond` starts it again: it waits 1, 2, 4… up to 30 s, and goes
   back to 1 s if it had run for more than a minute.
   - Its DHCP client gets `SIGUSR1` (`PR_SET_PDEATHSIG`): it exits **without releasing the address**
-    and leaves the lease in `/run/lordos/dhcp/<if>.lease` (0600). The new client confirms it
+    and leaves the lease in `/run/murrayos/dhcp/<if>.lease` (0600). The new client confirms it
     (INIT-REBOOT) and connections are not dropped.
-  - VPNs that were up are reconnected (`/run/lordos/netd-vpns`).
+  - VPNs that were up are reconnected (`/run/murrayos/netd-vpns`).
   - wpa_supplicant does restart: Wi-Fi reassociates within a few seconds.
 - **If `lord-sessiond` restarts** (`KillMode=process`), `lord-netd` keeps running and the new
-  `lord-sessiond` **adopts** it: it reads `/run/lordos/netd.pid`, checks that it is a root process
+  `lord-sessiond` **adopts** it: it reads `/run/murrayos/netd.pid`, checks that it is a root process
   named `lord-netd` and watches it with a `pidfd` in its `poll`, without polling. The lock
-  `/run/lordos/netd.lock` (`flock`) prevents two from running.
+  `/run/murrayos/netd.lock` (`flock`) prevents two from running.
 - **Sessions reconnect:** when `lord-netd` restarts, each session's helper sees it come back with
-  inotify on `/run/lordos` (the socket is created under another name and renamed once it listens)
+  inotify on `/run/murrayos` (the socket is created under another name and renamed once it listens)
   and reconnects. An action in progress answers `ERR netd.restarted` ("The system network service
   restarted; try again").
 - **Without `lord-sessiond`** (a standalone `lord-server`, in development) there is no
-  `/run/lordos/netd.enabled`, and the session's helper runs the network itself, as before (with
+  `/run/murrayos/netd.enabled`, and the session's helper runs the network itself, as before (with
   `net-owner`). With that mark, a session never brings the network up on its own.
 - **Resident processes no longer inherit the helper's descriptors** (`admin_daemon_fork` and
   `A_FORK` actions keep only their pipe): a DHCP client that outlives `lord-netd` doesn't hold its
@@ -96,7 +96,7 @@ until the card is turned off and on by hand (reported with the Broadcom BCM43602
 `lord-netd` now does what the person had to do:
 
 - **How it hears the wake.** logind's `PrepareForSleep(b)` signal on the system bus (`true` before
-  sleeping, `false` after waking), with LordOS's own D-Bus client (`server/src/vault/dbus.c`, libc
+  sleeping, `false` after waking), with MurrayOS's own D-Bus client (`server/src/vault/dbus.c`, libc
   only) in `net/sleepbus.c`. It is subscribed to that one signal and believes it only from the
   connection that owns `org.freedesktop.login1` (the bus sets the sender). It owns no name, exports
   nothing and calls nothing else. Without a system bus it tries again (5 s, 10 s… up to 80 s), and a
@@ -120,8 +120,8 @@ until the card is turned off and on by hand (reported with the Broadcom BCM43602
      wpa_supplicant with the saved networks, DHCP).
   4. Not working 20 s after that: it is logged as `failed` and left alone (no loop).
   An interface turned off meanwhile (`net-down`) is left alone.
-- **The log.** Each step goes to `lord-netd`'s log (since 0.8.8.8 `/var/log/lordos/lord-netd.log`, root's, mode
-  0640, stamped lines; see `SYSTEM.md`, "Log files"; also still `journalctl -u lordos`, lines starting with
+- **The log.** Each step goes to `lord-netd`'s log (since 0.8.8.8 `/var/log/murrayos/lord-netd.log`, root's, mode
+  0640, stamped lines; see `SYSTEM.md`, "Log files"; also still `journalctl -u murrayos`, lines starting with
   `lord-netd: after sleep:` and `lord-netd: woke from sleep`) and as a `net wake …` notification
   (below).
 - **Tested (build VM, November 4):** `net-test wake` (the state machine: working, late association,
@@ -136,10 +136,10 @@ until the card is turned off and on by hand (reported with the Broadcom BCM43602
 ### Test (VM 119, October 17)
 
 VM 119 runs `lord-sessiond` installed like the `.deb`; it was not installed from the ISO (see
-`VM-SETUP.md`, step 23). `eth0` is managed by systemd-networkd (netplan) and LordOS leaves it
-alone, so the test uses a LordOS-managed NIC: the veth `lnt0`, whose peer is in the netns `lnt`
-with a `dnsmasq` there (`lordos-test-netns.service`, which starts before `lordos.service`), and
-`/etc/lordos/net/if/lnt0.conf` with `method=dhcp`.
+`VM-SETUP.md`, step 23). `eth0` is managed by systemd-networkd (netplan) and MurrayOS leaves it
+alone, so the test uses a MurrayOS-managed NIC: the veth `lnt0`, whose peer is in the netns `lnt`
+with a `dnsmasq` there (`murrayos-test-netns.service`, which starts before `murrayos.service`), and
+`/etc/murrayos/net/if/lnt0.conf` with `method=dhcp`.
 
 | Test | Result |
 |---|---|
@@ -149,7 +149,7 @@ with a `dnsmasq` there (`lordos-test-netns.service`, which starts before `lordos
 | `lord` logs out (it was the "first" session) | `lnt0` keeps its IP |
 | `ana` logs out too: no session left | `lnt0` keeps its IP and the remote desktop answers 200 |
 | `kill -9` on `lord-netd` | restarted in 1 s, lease `resume`: the address **never dropped** (sampled every 0.5 s) |
-| `systemctl restart lordos` | `lord-netd still running (pid …): the network was not interrupted`; killing it afterwards: restarted and resumed the same way |
+| `systemctl restart murrayos` | `lord-netd still running (pid …): the network was not interrupted`; killing it afterwards: restarted and resumed the same way |
 
 | | |
 |---|---|
@@ -158,10 +158,10 @@ with a `dnsmasq` there (`lordos-test-netns.service`, which starts before `lordos
 | ![greeter, no sessions](network-login-screen-no-sessions.png) | |
 | Both users logged out: back at the greeter, the network stays up | |
 
-A fix that came out of the test: `systemctl restart lordos` failed with "Failed to spawn executor:
+A fix that came out of the test: `systemctl restart murrayos` failed with "Failed to spawn executor:
 Device or resource busy" while processes were still alive (greeter, sessions and now `lord-netd`):
 systemd tries to put the new main process in the service cgroup's root, which has controllers
-enabled. `lordos.service` now has `DelegateSubgroup=supervisor`.
+enabled. `murrayos.service` now has `DelegateSubgroup=supervisor`.
 
 ## What's there (tested in the VM)
 
@@ -172,7 +172,7 @@ enabled. `lordos.service` now has `DelegateSubgroup=supervisor`.
 | DHCPv4 | Our own client (RFC 2131). Uses AF_PACKET, renews at T1 by unicast and asks again at T2. DHCPRELEASE when stopping. | ✅ against dnsmasq: lease, renewal and release |
 | Static IP | address/prefix, gateway and DNS | ✅ |
 | DNS | With systemd-resolved: `resolvectl` per interface. Without resolved: `/etc/resolv.conf`. | ✅ resolved |
-| Coexistence with systemd-networkd | System interfaces are shown but not touched. `net-manage` hands them to LordOS and `net-unmanage` gives them back. | ✅ with a test interface |
+| Coexistence with systemd-networkd | System interfaces are shown but not touched. `net-manage` hands them to MurrayOS and `net-unmanage` gives them back. | ✅ with a test interface |
 | Coexistence with NetworkManager | Interfaces with `managed=true` in `/run/NetworkManager/devices/<ifindex>` (read without D-Bus) are system interfaces too: lord-netd doesn't start DHCP or wpa_supplicant on them. `net-manage` only knows how to take them from systemd-networkd. | ✅ code; found on a Raspberry Pi OS board (2026-10-18), where lord-netd had started a second DHCP client and wpa_supplicant |
 | Wi-Fi WPA2-Personal and open networks | wpa_supplicant (Debian) through its control socket. The PSK is computed with PBKDF2. | ✅ scan, wrong key, connection and DHCP, reconnection on restart, forget (with mac80211_hwsim + hostapd); on real laptops Broadcom BCM43602, Intel 3165 and Intel 8265 ([HARDWARE-REPORT.md](HARDWARE-REPORT.md)) |
 | Wi-Fi WPA3 (SAE) | `sae_password` and `key_mgmt WPA-PSK SAE` | ⚠️ untested: the test hostapd is WPA2 |
@@ -181,8 +181,8 @@ enabled. `lordos.service` now has `DelegateSubgroup=supervisor`.
 | OpenVPN | Debian's program, with the config filtered by a list of allowed options and the management interface | ✅ against an openvpn 2.6 server: inline certificates, username and password (including the wrong password), pushed routes and DNS |
 | IPsec/IKEv2 (included) | strongSwan: Debian's `charon`, one per VPN, driven over VICI with our own client (`vici.c`, without swanctl). XFRM interface `ips-<n>` with `if_id`. | ✅ against a charon 6.0.1 in a netns: EAP-MSCHAPv2 (correct and wrong password), PSK, virtual IP, pushed DNS, split tunnel (host) and full tunnel (netns) |
 | IPsec with client certificate (`auth=cert`) | the same, with `load-key` | ⚠️ implemented, untested |
-| PPTP (included, **insecure**) | Debian's `pppd` + `pptp` with the pppd config LordOS writes | ✅ against `pptpd` in a netns: MS-CHAPv2, mandatory MPPE 128 negotiated, routes, DNS, wrong password |
-| OpenConnect (optional: `net-vpn-enable openconnect`) | Debian's `openconnect` with our own fixed-content script | ✅ AnyConnect against `ocserv` 1.3 in a netns: certificate pin, split routes and DNS/domain sent by the server, wrong password, unknown certificate without pin (fails correctly). Installation with LordOS's package engine was tested too. GlobalProtect and Pulse: ⚠️ no test server |
+| PPTP (included, **insecure**) | Debian's `pppd` + `pptp` with the pppd config MurrayOS writes | ✅ against `pptpd` in a netns: MS-CHAPv2, mandatory MPPE 128 negotiated, routes, DNS, wrong password |
+| OpenConnect (optional: `net-vpn-enable openconnect`) | Debian's `openconnect` with our own fixed-content script | ✅ AnyConnect against `ocserv` 1.3 in a netns: certificate pin, split routes and DNS/domain sent by the server, wrong password, unknown certificate without pin (fails correctly). Installation with MurrayOS's package engine was tested too. GlobalProtect and Pulse: ⚠️ no test server |
 | Fortinet (optional: `net-vpn-enable fortinet`) | Debian's `openfortivpn` | User name and password, or **single sign-on** (the organization's sign-in page, see "Fortinet with single sign-on"). An untrusted certificate is a prompt (fingerprint, subject, issuer, **Trust**). Tested: installation, generated config, startup, the readable errors, and against a real gateway up to the organization's sign-in page and the certificate prompt. ⚠️ A complete sign-in and the tunnel coming up with single sign-on: not yet (it needs the organization's account) |
 | DHCPv6, 802.1X/WPA-Enterprise | — | pending |
 
@@ -193,7 +193,7 @@ connection, Wi-Fi and VPN (`apps/settings/Network.jsx`). Control Center shows th
 and whether there are active VPNs, and opens that section; its Wi-Fi tile (and Classic's network glyph) lights
 the signal's bars (issue #114).
 
-**Wi-Fi page (0.8.8.10, GitHub #167):** "Available Wi-Fi networks" lists the scan with the network LordOS is connected
+**Wi-Fi page (0.8.8.10, GitHub #167):** "Available Wi-Fi networks" lists the scan with the network MurrayOS is connected
 to first, whatever its signal, named "<name> — Connected" with its own **Disconnect** button; the others follow by
 signal, each with the Control Center's bars (`SignalGlyph`, `wifiBars`) and its level in dBm. The header keeps only the
 radio picker (with two or more) and **Scan**. "Saved networks" puts the connected one first, then those in range (with
@@ -209,7 +209,7 @@ characters), the security (**None**, **WPA2-Personal**, **WPA3-Personal** or **W
 password (the SDK's secure `TextInput`; 8–63 bytes for WPA2 and WPA2/WPA3, 8–128 for WPA3; none for None). Settings
 checks it first (`hiddenError` in `wifimodel.js`) and sends the existing `net-wifi-connect` with a fourth line,
 `hidden security=<open|wpa2|wpa3|wpa2-wpa3>` (`connectArg`); root checks everything again (below). The backend needed
-nothing new to find it: every network LordOS loads into wpa_supplicant has `scan_ssid=1`, so wpa_supplicant probes for it
+nothing new to find it: every network MurrayOS loads into wpa_supplicant has `scan_ssid=1`, so wpa_supplicant probes for it
 by name, and a saved hidden network is rejoined at boot and on wake like any other. WPA2 pins `key_mgmt WPA-PSK
 WPA-PSK-SHA256`, WPA3 pins `SAE` with `ieee80211w 2` (management frame protection required), WPA2/WPA3 is the mixed
 `WPA-PSK WPA-PSK-SHA256 SAE` a network picked from the scan already gets. The pinned security is kept in the `.key`
@@ -222,7 +222,7 @@ names, never arguments.
 | | |
 |---|---|
 | ![network](settings-network.png) | ![vpn](vpn-wireguard.png) |
-| eth0, managed by systemd-networkd: LordOS shows it and doesn't touch it, unless it's handed to LordOS on purpose | WireGuard imported from `~/Descargas/oficina.conf` and connected: last handshake and traffic. The peer was in a test netns; ping through the tunnel answered and eth0's DNS didn't change |
+| eth0, managed by systemd-networkd: MurrayOS shows it and doesn't touch it, unless it's handed to MurrayOS on purpose | WireGuard imported from `~/Descargas/oficina.conf` and connected: last handshake and traffic. The peer was in a test netns; ping through the tunnel answered and eth0's DNS didn't change |
 | ![cc](control-center-network.png) | |
 | Control Center: network and active VPNs | |
 
@@ -233,7 +233,7 @@ names, never arguments.
 | `lord.net.interfaces()` | `[{ name, index, type, kind, up, carrier, operstate, mac, mtu, master, managed, rxBytes, txBytes, rxPackets, txPackets, rxErrors, txErrors, addresses: [{ family: 4\|6, address, prefix, scope: 'global'\|'link'\|'host', dynamic, validLifetime }], config, signal?, ssid? }]`; `signal` (issue #114): a Wi-Fi interface's level in dBm from `/proc/net/wireless`, only when it is a real reading (-110..-1; not associated, absent). The Control Center's Wi-Fi icon and Classic's tray light 4 bars from -55 dBm, 3 to -67, 2 to -78, 1 below (`wifiBars`, `sdk/menubarmodel.js`). `ssid` (issue #192): the network a Wi-Fi interface is joined to, from nl80211's `GET_INTERFACE` (no privilege needed, like `iw dev`), only while associated and only when it is well-formed UTF-8 without control characters (`net_ssid_text`); the Control Center's Wi-Fi tile shows it under its name (`wifiTile`, `wifiTileView`) |
 | `lord.net.routes()` | `[{ family, dst: 'default'\|'a.b.c.d/n', gateway, dev, metric, table, protocol: 'kernel'\|'boot'\|'static'\|'dhcp'\|'ra'\|n }]` (without the local table or the fe80::/64 routes) |
 | `lord.net.dns()` | `{ source: 'systemd-resolved'\|'resolv.conf', servers: [...], search: [...] }` |
-| `lord.net.config(if)` | `{ method, addresses: [], gateway, dns: [] }` or `null` (what LordOS saved) |
+| `lord.net.config(if)` | `{ method, addresses: [], gateway, dns: [] }` or `null` (what MurrayOS saved) |
 | `lord.net.vpnList()` | No secrets. `[{ name, type: 'wireguard', ifname, server, address, fullTunnel, publicKey, peers }` \| `{ name, type: 'openvpn', ifname, server, needsAuth, hasCredentials }` \| `{ name, type: 'ipsec', ifname, server, auth: 'eap'\|'psk'\|'cert', user, fullTunnel, insecure: false }` \| `{ name, type: 'pptp'\|'openconnect'\|'fortinet', ifname, server, user, fullTunnel, insecure }]` (`insecure: true` only for PPTP) |
 | `lord.net.vpnTypes()` | `[{ type, available, optional, package, insecure }]` for the six types: `wireguard`, `openvpn`, `ipsec`, `pptp` (included) and `openconnect`, `fortinet` (`optional: true`: if `available` is `false`, the UI shows "Enable" → `net-vpn-enable`). `package`: the Debian packages needed. |
 | `lord.net.wifiKnown()` | `[{ ssid, security: 'psk'\|'open', hidden?: true, auth?: 'wpa2'\|'wpa3' }]`; `hidden` and `auth` only for a network joined by name (since 0.8.9.6.3) |
@@ -243,8 +243,8 @@ names, never arguments.
 Field values:
 - `type`: `ethernet`, `wifi`, `wireguard`, `tun`, `bridge`, `loopback`, `other` or the kernel's `kind` (`veth`, `vlan`, `bond`, `dummy`…).
 - `managed`:
-  - `system`: managed by systemd-networkd or ifupdown. LordOS doesn't touch it.
-  - `lordos`: it has a LordOS configuration, or it is a LordOS VPN.
+  - `system`: managed by systemd-networkd or ifupdown. MurrayOS doesn't touch it.
+  - `murrayos`: it has a MurrayOS configuration, or it is a MurrayOS VPN.
   - `none`: free.
 - Counters: `interfaces()` does a fresh dump on every call, so for live traffic it is enough to call it every one or two seconds.
 
@@ -257,16 +257,16 @@ replies carry only data (a count, a public key).
 
 | Action | Argument | Who | Response |
 |---|---|---|---|
-| `net-restore` | — | anyone | With `lord-netd`, it runs it by itself at boot; the one each session sends answers `OK net.restoreSystem`. Without `lord-netd` (development) the first session applies it, noted in `/run/lordos/net-owner` while alive. It applies the configs in `/etc/lordos/net/if`, and free physical interfaces without a config go through DHCP (with Wi-Fi: wpa_supplicant plus the saved networks). `OK net.restored count=<n>` |
+| `net-restore` | — | anyone | With `lord-netd`, it runs it by itself at boot; the one each session sends answers `OK net.restoreSystem`. Without `lord-netd` (development) the first session applies it, noted in `/run/murrayos/net-owner` while alive. It applies the configs in `/etc/murrayos/net/if`, and free physical interfaces without a config go through DHCP (with Wi-Fi: wpa_supplicant plus the saved networks). `OK net.restored count=<n>` |
 | `net-up` / `net-down` | `if` | admin | `net-down` also stops its DHCP/wpa |
 | `net-config` | `if\nmethod=dhcp\|static\|off\naddress=ip/n\n…gateway=ip\ndns=ip…` | admin | Saves and applies. Rejects system interfaces. |
-| `net-manage` / `net-unmanage` | `if` | admin | Writes and deletes `/etc/systemd/network/00-lordos-<if>.network` (`Unmanaged=yes`) and runs `networkctl reload`. |
+| `net-manage` / `net-unmanage` | `if` | admin | Writes and deletes `/etc/systemd/network/00-murrayos-<if>.network` (`Unmanaged=yes`) and runs `networkctl reload`. |
 | `net-wifi-scan` | `if` | anyone | One `LOG` per network with `{ ssid, bssid, freq, signal, security: open\|wep\|wpa\|wpa2\|wpa2/wpa3\|wpa3\|enterprise, known, current }`, then `OK <n>` (≈3–10 s). `current` (0.8.8.10, GitHub #167): the network the interface is joined to, from wpa_supplicant's `STATUS` (`wpa_state=COMPLETED` and its `ssid=`, `wifi_status_ssid`, tested by `net-test wifi-status`); one the scan missed is listed anyway with `SIGNAL_POLL`'s level. Read only: the same action, no new argument |
 | `net-wifi-connect` | `if\nssid\npassword` (empty if open)`[\noptions]` | anyone | `OK wifi.connecting ssid=<ssid>`. The optional fourth line (since 0.8.9.6.3; `wifi_parse_opts`, `net-test wifi-hidden`) is space-separated words from a closed list, each at most once and at most 63 bytes in all: `hidden` (saved with `"hidden": true`) and `security=open\|wpa2\|wpa3\|wpa2-wpa3` (the password must fit it, `wifi_key_mgmt`/`wifi_pass_ok`: none for open, 8–63 bytes for wpa2 and wpa2-wpa3, 8–128 for wpa3; wpa2 and wpa3 are pinned in the `.key` as `sec=`); anything else is `admin.invalidArgument`. `security=open` with no password saves the network again as open (the person chose None) instead of keeping a saved key. The result arrives as an EVENT. An empty password for a network saved with a password or a derived key joins it with the saved one and leaves its files as they are (a click on a saved network in Settings; GitHub #124, 0.8.8.8). A network an earlier version had already saved again as open can't be repaired that way, so Settings asks for the password when a network saved as open shows up as secured in the scan, and joining with it saves it again. |
 | `net-wifi-disconnect` | `if` | anyone | |
 | `net-wifi-forget` | `ssid` | admin | |
 | `net-vpn-import` | `type\nname\nconfig`, type `wireguard\|openvpn\|ipsec\|pptp\|openconnect\|fortinet` | admin | WireGuard: `OK <public key>`; with `PrivateKey = generate` it creates it. The others: `OK vpn.imported`. For OpenVPN, first `lord.net.prepareOvpn`. The formats are below. If the program is missing: `ERR vpn.missingProgram type=<type> package=<package>` |
-| `net-vpn-enable` | `openconnect\|fortinet` | admin | Installs `openconnect` or `openfortivpn` with LordOS's package engine (the same as `pkg-install`): `LOG progress …` and the package engine's `OK`. If it was already there: `OK vpn.alreadyInstalled`. |
+| `net-vpn-enable` | `openconnect\|fortinet` | admin | Installs `openconnect` or `openfortivpn` with MurrayOS's package engine (the same as `pkg-install`): `LOG progress …` and the package engine's `OK`. If it was already there: `OK vpn.alreadyInstalled`. |
 | `net-vpn-credentials` | `name\nuser\npassword` | admin | OpenVPN only. Stored with mode 0600. |
 | `net-vpn-trust` | `name\nsha256[\nhost]` | admin | Fortinet: the certificate the person accepted (64 hex digits, `:` allowed) becomes that server's trusted certificate (`trusted-cert=host@hex`), replacing an earlier one for the same server; without `host`, the untagged ones. `OK vpn.trusted`. Settings then calls `net-vpn-up` again. |
 | `net-vpn-config` | `name` | admin | IPsec, PPTP, OpenConnect, Fortinet: `LOG {name, type, values: {key: value}, secrets: ["password"…], files: ["cert", "key"…], trustedServers: [host…]}` — the saved settings without passwords, keys or PEM contents (to fill Settings' **Edit…** form), then `OK 1`. WireGuard / OpenVPN: `ERR vpn.editFromFile`. |
@@ -324,15 +324,15 @@ Routes and DNS are sent by the server. If it sends no routes, all traffic goes t
 Settings' Fortinet form follows what the vendor's own client offers, as far as openfortivpn
 1.23.1 (Debian 13) can do it:
 
-| Option | In LordOS |
+| Option | In MurrayOS |
 |---|---|
 | Connection name, description | **Name** and **Description** (`description`, shown under the name in the VPN row). |
 | Several remote gateways | **More servers** (`+ Add server`, one `host` or `host:port` per row, up to 4 after the main one). `forti_run` tries them in order: an unreachable server, a name that doesn't resolve or a failed TLS handshake moves on to the next; a certificate to trust, a refused sign-in or a tunnel that came up stops there. `net vpn <name> gateway <host:port>` says which one answered, and the row shows "via …" while connected. A certificate trusted from the prompt is saved for that server only (`trusted-cert=host@hex`; `net-vpn-trust name\nsha256\nhost`). Edit… lists the servers with a trusted certificate and can **Forget** them. |
 | Custom port | **Port** (and `host:port` for the other servers). |
 | Single sign-on | **Authentication → Single sign-on** (see below). |
-| "Use external browser as user agent" | The only way LordOS can do it: the SDK has no web view, so the page always opens in the default browser. The form shows it as a fixed line ("Sign-in page opens in: Default browser"), not as a choice. |
-| Auto-login with the identity provider from the OS account | Not applicable: LordOS accounts aren't directory accounts. The browser keeps the identity provider's session, so after the first sign-in the page usually goes straight through (or only asks for the authenticator approval), which is the same effect. |
-| Client certificate | **Client certificate → Choose…**: the system file dialog; one PEM file with both, or the certificate and the key separately (`.pem`, `.crt`, `.cer`, `.key`). Settings takes the first `CERTIFICATE` block and the first private-key block (RSA, EC, PKCS#8, encrypted or not) and sends them to lord-netd, which keeps root-only copies (`/etc/lordos/net/vpn/<n>.cert.pem` and `.key.pem`, 0600) and passes them to openfortivpn as `user-cert` / `user-key` in its 0600 config. The key's pass phrase (**Key password**) goes into that same 0600 config as `pem-passphrase`, never on the command line. **PKCS#12 (`.p12`, `.pfx`) is not supported**: lord-netd has no PKCS#12 decoder (it needs ASN.1 plus RC2/3DES/AES and PBKDF), and adding one means a crypto library in the root network service; Settings says to export the certificate and key as PEM. A smartcard (`pkcs11:`) isn't offered either. A key that can't be loaded (wrong pass phrase, key of another certificate) is `vpn.fortiClientCert`. |
+| "Use external browser as user agent" | The only way MurrayOS can do it: the SDK has no web view, so the page always opens in the default browser. The form shows it as a fixed line ("Sign-in page opens in: Default browser"), not as a choice. |
+| Auto-login with the identity provider from the OS account | Not applicable: MurrayOS accounts aren't directory accounts. The browser keeps the identity provider's session, so after the first sign-in the page usually goes straight through (or only asks for the authenticator approval), which is the same effect. |
+| Client certificate | **Client certificate → Choose…**: the system file dialog; one PEM file with both, or the certificate and the key separately (`.pem`, `.crt`, `.cer`, `.key`). Settings takes the first `CERTIFICATE` block and the first private-key block (RSA, EC, PKCS#8, encrypted or not) and sends them to lord-netd, which keeps root-only copies (`/etc/murrayos/net/vpn/<n>.cert.pem` and `.key.pem`, 0600) and passes them to openfortivpn as `user-cert` / `user-key` in its 0600 config. The key's pass phrase (**Key password**) goes into that same 0600 config as `pem-passphrase`, never on the command line. **PKCS#12 (`.p12`, `.pfx`) is not supported**: lord-netd has no PKCS#12 decoder (it needs ASN.1 plus RC2/3DES/AES and PBKDF), and adding one means a crypto library in the root network service; Settings says to export the certificate and key as PEM. A smartcard (`pkcs11:`) isn't offered either. A key that can't be loaded (wrong pass phrase, key of another certificate) is `vpn.fortiClientCert`. |
 | Dual-stack IPv4/IPv6 | **Not offered**: openfortivpn 1.23.1 only brings up IPv4 inside the tunnel (it has no IPv6 address or route handling), so a switch would do nothing. |
 
 ### Fortinet with single sign-on
@@ -354,13 +354,13 @@ sign-in page (an identity provider over SAML, often with an authenticator-app ap
    without opening the browser. The wait lasts 5 minutes (`vpn.fortiSsoTimeout`).
 3. **The return.** After the sign-in, the gateway redirects the browser to
    `http://127.0.0.1:<sso-port>/?id=<id>`. The port is set on the gateway (its "SAML redirect port",
-   8020 unless the organization changed it), which is why it isn't a random free port. LordOS
+   8020 unless the organization changed it), which is why it isn't a random free port. MurrayOS
    answers with a short "Signed in" page, checks the id (letters, digits and `-`, like
    openfortivpn), closes its listener, starts `openfortivpn --saml-login=<sso-port>` and, as soon as
    it says "Listening for SAML login", hands it the same request. openfortivpn exchanges the id for
    the session cookie and brings the tunnel up as usual ("Tunnel is up and running" → `connected`).
 
-Why LordOS listens itself instead of leaving it to `--saml-login`: openfortivpn 1.23 waits only
+Why MurrayOS listens itself instead of leaving it to `--saml-login`: openfortivpn 1.23 waits only
 5 × 10 s for the browser, too little for a person typing a password and approving on a phone.
 
 The per-app firewall doesn't get in the way: lord-netd is a system service, not an app, and the
@@ -398,7 +398,7 @@ line as `vpn.fortiFailed detail=<text>`.
 - `0.0.0.0/1` and `128.0.0.0/1` through the tunnel;
 - a `/32` route to the server through where it went before.
 
-All three use protocol 76 (`RTPROT_LORDOS`): they're deleted on disconnect, and `net-restore` deletes any left over from an interruption.
+All three use protocol 76 (`RTPROT_MURRAYOS`): they're deleted on disconnect, and `net-restore` deletes any left over from an interruption.
 
 ### Notifications (`admin.onEvent`, text)
 
@@ -425,33 +425,33 @@ daemon <process> exit <code>   (end of "if:<if>", "wpa:<if>", "vpn:<name>")
   - Networks are loaded through that socket: the SSID goes in hex and the WPA2 key as an already computed PSK.
   - The WPA3 password travels in quotes and is rejected if it contains control characters.
 - **WireGuard.**
-  - `PostUp`/`PreUp`/`PostDown`/`PreDown`/`SaveConfig`/`Table`/`FwMark` are ignored with a warning: LordOS doesn't run commands.
+  - `PostUp`/`PreUp`/`PostDown`/`PreDown`/`SaveConfig`/`Table`/`FwMark` are ignored with a warning: MurrayOS doesn't run commands.
   - An unknown key rejects the file.
 - **OpenVPN.**
   - Only the client options in `ovpn.c`'s `allowed` list pass.
   - `up`, `down`, `script-security`, `plugin`, `route-up`, `config`, `cd`, `setenv`, `management`, `log`, `<connection>`, `auth-user-pass file`, certificates as files, etc. reject the file (tested).
-  - LordOS adds `script-security 1` (only openvpn's own programs, such as `ip`), its own management interface and `verb 3`.
-  - DNS servers pushed by the server are read from the `PUSH_REPLY` and applied by LordOS, because OpenVPN doesn't apply them without scripts.
+  - MurrayOS adds `script-security 1` (only openvpn's own programs, such as `ip`), its own management interface and `verb 3`.
+  - DNS servers pushed by the server are read from the `PUSH_REPLY` and applied by MurrayOS, because OpenVPN doesn't apply them without scripts.
 - **IPsec.**
-  - Each VPN has its own `charon` with a generated `strongswan.conf`. The file goes in `/etc/strongswan.d/lordos/<n>.conf` (0600) and the VICI socket in `/run/charon.lordos-<n>.vici`.
+  - Each VPN has its own `charon` with a generated `strongswan.conf`. The file goes in `/etc/strongswan.d/murrayos/<n>.conf` (0600) and the VICI socket in `/run/charon.murrayos-<n>.vici`.
   - Those paths are the ones Debian's AppArmor profile allows for charon: with others, charon doesn't start ("invalid configuration"). The system's `strongswan.conf` doesn't include that folder.
-  - charon loads only the plugins LordOS names: no `updown` (scripts) or `stroke`.
+  - charon loads only the plugins MurrayOS names: no `updown` (scripts) or `stroke`.
   - Keys, passwords and certificates travel over VICI with our own client. swanctl isn't used because its AppArmor profile only lets it talk to `/run/charon.vici`.
   - The DNS pushed by the server is taken from charon's log. The `resolve` plugin points to `resolvconf` at `/nonexistent`, so it touches nothing.
   - It uses random ports (`port = 0`), so it doesn't clash with a system strongSwan.
 - **PPTP** is insecure: MS-CHAPv2 is broken and MPPE is RC4. It's there because old networks ask for it, and `vpnList`/`vpnTypes` mark it with `insecure: true`.
-  - LordOS writes the pppd config. The `pty` is the only command: `/usr/sbin/pptp <already resolved IP> --nolaunchpppd`.
+  - MurrayOS writes the pppd config. The `pty` is the only command: `/usr/sbin/pptp <already resolved IP> --nolaunchpppd`.
   - `ip-up`/`ip-down` point to a file that doesn't exist, and there is no way to add `plugin`, `connect` or any other option.
   - Only MS-CHAPv2 is accepted: PAP, CHAP, MS-CHAP and EAP are rejected.
 - **OpenConnect.**
-  - Its `--script` is `/etc/lordos/net/oc-script`, with fixed content. It only records in `/run/lordos/oc/<if>.connect` the variables the server sends (address, routes, DNS), and LordOS validates and applies them. vpnc-script isn't used.
+  - Its `--script` is `/etc/murrayos/net/oc-script`, with fixed content. It only records in `/run/murrayos/oc/<if>.connect` the variables the server sends (address, routes, DNS), and MurrayOS validates and applies them. vpnc-script isn't used.
   - The server certificate is validated against the system CAs or the `servercert` (pin) from the import.
-- **Fortinet.** openfortivpn runs with `set-routes = 0`, `set-dns = 0` and `pppd-use-peerdns = 0`: LordOS sets routes and DNS. With `set-routes` it would change the system's default route. The pppd that openfortivpn launches does run the system's `/etc/ppp/ip-up.d` scripts; they don't belong to the user.
+- **Fortinet.** openfortivpn runs with `set-routes = 0`, `set-dns = 0` and `pppd-use-peerdns = 0`: MurrayOS sets routes and DNS. With `set-routes` it would change the system's default route. The pppd that openfortivpn launches does run the system's `/etc/ppp/ip-up.d` scripts; they don't belong to the user.
 - **Secrets.**
-  - They go in `/etc/lordos/net/vpn/<n>.conf|.ovpn|.auth|.ipsec|.pptp|.openconnect|.fortinet|.<ca|cert|key>.pem` and `/etc/lordos/net/wifi/<ssid-hex>.key`, root 0600.
-  - Also in the generated configs: `/etc/lordos/net/ppp/<n>.options` and `/etc/lordos/net/fortinet/<n>.conf`, 0600.
+  - They go in `/etc/murrayos/net/vpn/<n>.conf|.ovpn|.auth|.ipsec|.pptp|.openconnect|.fortinet|.<ca|cert|key>.pem` and `/etc/murrayos/net/wifi/<ssid-hex>.key`, root 0600.
+  - Also in the generated configs: `/etc/murrayos/net/ppp/<n>.options` and `/etc/murrayos/net/fortinet/<n>.conf`, 0600.
   - The UI only sees the public `.json` files (0644). No action returns a private key; the public one, yes.
-- **DNS.** It is only changed on LordOS interfaces (never on `managed: system` ones) and only from the system's network namespace (`sys.c`).
+- **DNS.** It is only changed on MurrayOS interfaces (never on `managed: system` ones) and only from the system's network namespace (`sys.c`).
   - Why the namespace matters: `resolvectl` talks to the system's systemd-resolved with the interface number from its own namespace. Launched from another netns, that number may be eth0's.
   - This happened in a test: the tunnel's DNS ended up on eth0 and the VM was left without name resolution until running `resolvectl revert eth0`.
   - When a VPN goes down its DNS is reverted with `resolvectl revert`, while the interface still exists.
@@ -463,7 +463,7 @@ They are children of `lord-netd` (or, without it, of the session's helper), whic
 | Process | What it is |
 |---|---|
 | `if:<if>` | DHCP client. On Wi-Fi it also translates wpa_supplicant's notifications. `SIGUSR2`: confirm the lease now (after waking from sleep). |
-| `wpa:<if>` | wpa_supplicant. Leaves a pidfile in `/run/lordos/wpa/<if>.pid` to kill one left over from a previous session. |
+| `wpa:<if>` | wpa_supplicant. Leaves a pidfile in `/run/murrayos/wpa/<if>.pid` to kill one left over from a previous session. |
 | `vpn:<name>` | Drives openvpn, charon, pppd, openconnect or openfortivpn. The program dies with it (`PDEATHSIG`). |
 
 If `lord-netd` restarts, it brings everything back up and resumes the DHCP leases and the VPNs that were up. After a shutdown, VPNs don't reconnect by themselves.
@@ -480,7 +480,7 @@ make -C server build/net-test
 ./build/net-test wifi-hidden # net-wifi-connect's options line (hidden, security=…) and the key each security allows
 ```
 
-`sudo net-test act <action> '<arg with \n>'` runs an action like the helper does. `@file` adds a file. Resident processes leave their log in `/run/lordos/test/<process>.log`.
+`sudo net-test act <action> '<arg with \n>'` runs an action like the helper does. `@file` adds a file. Resident processes leave their log in `/run/murrayos/test/<process>.log`.
 
 **DHCP**
 
@@ -578,15 +578,15 @@ Then `net-vpn-import` and `net-vpn-up`. Result: `connected 10.20.0.1`, ping to 1
    sign-in page and Settings waited with the time left; **Cancel** stopped it. The sign-in itself and
    the tunnel need the organization's account.
 
-**To clean up:** `ip netns del …`, `rmmod mac80211_hwsim` and delete `/etc/lordos/net/if`.
+**To clean up:** `ip netns del …`, `rmmod mac80211_hwsim` and delete `/etc/murrayos/net/if`.
 
 ## Packages in the VM
 
 | Package | What for |
 |---|---|
-| `wpasupplicant` | Wi-Fi (LordOS launches it). It ships `wpa_supplicant.service`, which in D-Bus mode doesn't touch interfaces; on a LordOS image it should be disabled. |
-| `openvpn` | OpenVPN VPN (LordOS launches it). `openvpn.service` is an empty service. |
-| `strongswan-charon`, `libcharon-extauth-plugins` | IPsec/IKEv2: the `charon` daemon and the EAP-MSCHAPv2 plugin. This is the minimum: `charon-systemd` and `strongswan-swanctl` aren't needed. `strongswan-charon` pulls in `strongswan-starter`, which enables itself and was disabled (`systemctl disable --now strongswan-starter`); on a LordOS image it ships disabled. |
+| `wpasupplicant` | Wi-Fi (MurrayOS launches it). It ships `wpa_supplicant.service`, which in D-Bus mode doesn't touch interfaces; on a MurrayOS image it should be disabled. |
+| `openvpn` | OpenVPN VPN (MurrayOS launches it). `openvpn.service` is an empty service. |
+| `strongswan-charon`, `libcharon-extauth-plugins` | IPsec/IKEv2: the `charon` daemon and the EAP-MSCHAPv2 plugin. This is the minimum: `charon-systemd` and `strongswan-swanctl` aren't needed. `strongswan-charon` pulls in `strongswan-starter`, which enables itself and was disabled (`systemctl disable --now strongswan-starter`); on a MurrayOS image it ships disabled. |
 | `pptp-linux`, `ppp` | PPTP |
 | `openconnect`, `openfortivpn` | **Optional.** Not in the image: `net-vpn-enable` installs them. In the VM they were installed that way and removed again so the UI could test "Enable". |
 | `hostapd`, `dnsmasq-base`, `iw`, `wireguard-tools` | Tests only: access point, DHCP server, moving radios between namespaces and the "official" WireGuard peer to compare against. |

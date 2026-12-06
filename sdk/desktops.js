@@ -10,7 +10,7 @@
 // the transform of each one's node (lord.setStyle: no React render per frame). A short timer loop runs
 // only during a switch, and none at all with Reduce motion.
 import { createElement as h } from 'react';
-import { View, Text, mainDisplay } from '@lordos/runtime';
+import { View, Text, mainDisplay } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t, direction } from './i18n.js';
 import { settings } from './settings.js';

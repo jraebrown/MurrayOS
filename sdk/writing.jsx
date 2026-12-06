@@ -5,7 +5,7 @@
 // streams in and inserted only on Replace. On whenever a model is installed, unless the person turned it off in
 // Settings → AI → Writing (settings.writing.on === false, never turned back on by itself; writingmodel.js writingEnabled).
 import { useEffect, useRef, useState } from 'react';
-import { View, Text } from '@lordos/runtime';
+import { View, Text } from '@murrayos/runtime';
 import { useTheme } from './theme.js';
 import { t as tr, tOptional, locale } from './i18n.js';
 import { settings } from './settings.js';
@@ -95,7 +95,7 @@ export function WritingPanel({ anchor, at, bounds, job, onReplace, onClose }) {
     cancel.current = runJob(job, setSt);
     return () => cancel.current?.();
   }, []);
-  const copy = () => { const s = view.current.st; if (s.text) { lord.clipboard.set(s.text, { origin: 'lordos' }); setNote('copied'); } };
+  const copy = () => { const s = view.current.st; if (s.text) { lord.clipboard.set(s.text, { origin: 'murrayos' }); setNote('copied'); } };
   const replace = () => {
     const s = view.current.st;
     if (!canReplace(s)) return;

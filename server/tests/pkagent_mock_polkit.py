@@ -16,7 +16,7 @@ XML = """
       <arg type="(sa{sv})" direction="in"/><arg type="s" direction="in"/>
     </method>
   </interface>
-  <interface name="org.lordos.Test.MockPolkit">
+  <interface name="org.murrayos.Test.MockPolkit">
     <method name="Begin">
       <arg type="u" name="pid" direction="in"/><arg type="s" name="action" direction="in"/>
       <arg type="u" name="uid" direction="in"/><arg type="b" name="stranger" direction="in"/>

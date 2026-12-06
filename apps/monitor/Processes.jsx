@@ -3,7 +3,7 @@
 // statistics, open files and ports), from the toolbar, a right-click menu, a double click and the
 // keyboard (⌘/Ctrl+I, Delete).
 //
-// Grouped (docs/MONITOR.md, "Grouped view"): one row per app (its scope), per LordOS, the kernel or a process tree
+// Grouped (docs/MONITOR.md, "Grouped view"): one row per app (its scope), per MurrayOS, the kernel or a process tree
 // (procgroupmodel.js), opened with its arrow (→ ← or Enter), with the totals and a hover summary; Quit All ends the
 // processes the group had when it was chosen (PID and start time), and offers Force Quit for the ones still open.
 // A steady list (docs/MONITOR.md, "A steady list"): while the pointer is over the table, a menu or a sheet is open, and
@@ -13,13 +13,13 @@
 // The user's own processes are signalled by lord-server itself (lord.monitor.signal); another
 // user's or root's go through the root helper's proc-signal / proc-info (administrators only).
 // Both check the process's start time, so a PID reused meanwhile is never hit, and both refuse
-// the protected ones (PID 1, kernel threads, the session, LordOS's services and helpers,
+// the protected ones (PID 1, kernel threads, the session, MurrayOS's services and helpers,
 // PipeWire), which the table marks with `prot`. Quit All uses the same calls, once per process.
 import {
   wm, View, Text, ScrollView, Segmented, SearchField, ToolbarButton, Button, GroupBox, FormRow, Disclosure, typeScale, spacing, useTheme, useLocale,
   useStore, useSettings, useKeyboard, createStore, monitor, monitorProcesses, monitorDetail, firewall, firewallState, formatNumber,
   formatDate, formatTime, addListener, appName, Table, TABLE_HEAD, useNarrow, direction, Tooltip, Dropdown, Image, webAppEntry, refreshWebApps, webAppsModel,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fmt, AppGlyph, isolatedAppOf, componentName } from './index.jsx';
 import { sealPixels, SEAL_COLORS } from './seal.js';
@@ -99,18 +99,18 @@ function machineIoText(tr, disk, net) {
 }
 
 const myUid = (procs) => procs?.list.find((p) => p.self)?.uid;
-const procLabel = (tr, p) => (p.app === 'lordos' ? tr('monitor.lordos') : isolatedAppOf(p) ? appName(isolatedAppOf(p)) : p.name);
+const procLabel = (tr, p) => (p.app === 'murrayos' ? tr('monitor.murrayos') : isolatedAppOf(p) ? appName(isolatedAppOf(p)) : p.name);
 // a machine's name (Machines' list), else "Machines"
-const machineOf = (app) => /^desktop:lordos-vm-(?:tor-)?(.+)$/.exec(app || '')?.[1] || null;
+const machineOf = (app) => /^desktop:murrayos-vm-(?:tor-)?(.+)$/.exec(app || '')?.[1] || null;
 const machineName = (id) => (id ? monitor.machineNames([id])[id] || null : null);
 const groupLabel = (tr, g) => {
   if (g.kind === 'kernel') return tr('monitor.group.kernel');
-  if (g.kind === 'lordos') return tr('monitor.lordos');
+  if (g.kind === 'murrayos') return tr('monitor.murrayos');
   if (isolatedAppOf(g.item)) return appName(isolatedAppOf(g.item));
   if (g.kind !== 'app') return procLabel(tr, g.lead);
   const vm = machineOf(g.item.app);
   if (vm) return machineName(vm) || tr('monitor.comp.machines');
-  const web = /^desktop:lordos-web-(.+)$/.exec(g.item.app || '')?.[1];
+  const web = /^desktop:murrayos-web-(.+)$/.exec(g.item.app || '')?.[1];
   if (web && webAppEntry(web)?.name) return webAppEntry(web).name;
   return componentName(tr, g.item.app) || g.item.appName || g.item.name;
 };
@@ -144,7 +144,7 @@ const withStats = (x, key, w, cur, mem) => {
   return s ? { ...x, cpuAvg: s.cpu[w].avg, cpuPeak: s.cpu[w].peak, memAvg: s.mem[w].avg, memPeak: s.mem[w].peak }
     : { ...x, cpuAvg: cur, cpuPeak: cur, memAvg: mem, memPeak: mem };
 };
-const groupGlyph = (g) => (g.kind === 'lordos' ? { app: 'lordos' } : g.item);
+const groupGlyph = (g) => (g.kind === 'murrayos' ? { app: 'murrayos' } : g.item);
 const findProc = (procs, sel) => (sel ? procs?.list.find((p) => p.pid === sel.pid && p.st === sel.st) || null : null);
 const selKeyOf = (sel) => (!sel ? '' : sel.group ? groupRowKey(sel.group) : `${sel.pid}:${sel.st}`);
 const selOf = (r) => (r.group ? { group: r.group.key } : { pid: r.proc.pid, st: r.proc.st });
@@ -215,13 +215,13 @@ function RowButton({ label, color, onClick }) {
 
 // ---- origin badges (procgroupmodel.js originOf) ----
 
-// LordOS's own get a verified seal (seal.js): blue for LordOS itself, pink for a LordOS app; the other origins a small
+// MurrayOS's own get a verified seal (seal.js): blue for MurrayOS itself, pink for a MurrayOS app; the other origins a small
 // labelled pill. Each says why in its tooltip; updated: a pill saying it needs a restart.
 function badgeTip(tr, o) {
   switch (o.kind) {
     case 'system': return tr('monitor.badge.systemTip', { exe: o.exe, pkg: o.pkg });
-    case 'lordos': return o.signer?.signer ? tr('monitor.badge.lordosTip', { id: o.id, signer: o.signer.signer })
-      : o.signer?.trust === 'lordos' ? tr('monitor.badge.lordosTipLordos', { id: o.id }) : tr('monitor.badge.lordosTipUnsigned', { id: o.id });
+    case 'murrayos': return o.signer?.signer ? tr('monitor.badge.murrayosTip', { id: o.id, signer: o.signer.signer })
+      : o.signer?.trust === 'murrayos' ? tr('monitor.badge.murrayosTipMurrayos', { id: o.id }) : tr('monitor.badge.murrayosTipUnsigned', { id: o.id });
     case 'flatpak': return tr('monitor.badge.flatpakTip', { id: o.id });
     case 'deb': return o.origin ? tr('monitor.badge.debTip', { pkg: o.pkg, origin: o.origin }) : tr('monitor.badge.debTipFile', { pkg: o.pkg });
     case 'webapp': return o.site ? tr('monitor.badge.webappTip', { site: o.site }) : tr('monitor.badge.webappTipId', { id: o.id });
@@ -255,7 +255,7 @@ export function OriginBadge({ o, selected, onHover }) {
   const { t: tr } = useLocale();
   if (!o) return null;
   const tip = badgeTip(tr, o);
-  const mark = o.kind === 'system' || o.kind === 'lordos'
+  const mark = o.kind === 'system' || o.kind === 'murrayos'
     ? <Seal kind={o.kind} />
     : <Pill color={PILL[o.kind]} label={pillLabel(tr, o)} selected={selected} />;
   const badges = (
@@ -279,7 +279,7 @@ function FilterChip({ kind, label, on, onChange }) {
     <View focusable onClick={() => onChange(!on)} accessibilityLabel={label}
       style={{ height: 22, paddingHorizontal: 9, borderRadius: 11, flexDirection: 'row', alignItems: 'center', gap: 5,
         backgroundColor: on ? t.accent : t.control, border: `1px solid ${on ? t.accent : t.separator}` }}>
-      {kind === 'system' || kind === 'lordos' ? <Seal kind={kind} size={11} />
+      {kind === 'system' || kind === 'murrayos' ? <Seal kind={kind} size={11} />
         : <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: PILL[kind] }} />}
       <Text style={{ fontSize: 11, fontWeight: 500, color: on ? '#fff' : t.text, whiteSpace: 'nowrap' }}>{label}</Text>
     </View>
@@ -288,7 +288,7 @@ function FilterChip({ kind, label, on, onChange }) {
 
 // ---- who started it ----
 
-const linkLabel = (tr, chain, i) => (chain[i].self ? componentName(tr, chain[i + 1]?.app) || tr('monitor.lordos') : chain[i].name);
+const linkLabel = (tr, chain, i) => (chain[i].self ? componentName(tr, chain[i + 1]?.app) || tr('monitor.murrayos') : chain[i].name);
 
 // A child row's chain of ancestors (chain: the whole chain, the process itself last, which isn't shown), the nearest
 // last ("Terminal › bash › claude › sh"); a link selects that process.
@@ -858,11 +858,11 @@ function GroupStopSheet({ want }) {
     }
   });
   const protectedAll = want.snap.length > 0 && want.snap.every((s) => s.prot);
-  const cant = want.kind === 'lordos' || want.kind === 'kernel' || protectedAll || (!own && !isAdmin());
+  const cant = want.kind === 'murrayos' || want.kind === 'kernel' || protectedAll || (!own && !isAdmin());
   let title, body, actions;
   if (cant) {
     title = tr('monitor.group.cantStop', { name: want.name });
-    body = want.kind === 'lordos' || want.kind === 'kernel' ? tr(`monitor.group.why.${want.kind}`)
+    body = want.kind === 'murrayos' || want.kind === 'kernel' ? tr(`monitor.group.why.${want.kind}`)
       : protectedAll ? tr('monitor.group.why.protected') : tr('monitor.group.needAdmin', { user: want.user });
     actions = <><View style={{ flex: 1 }} /><Button primary label={tr('monitor.proc.ok')} onClick={close} /></>;
   } else if (phase === 'ask') {

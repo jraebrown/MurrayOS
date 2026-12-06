@@ -3,7 +3,7 @@
 // skin draws and screenshot. The same demo identity as luna_scene (pre.js), and the same check that the real account
 // and computer never show. Lines start with "APP-SCENE".
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -38,7 +38,7 @@
     ['clock', {}, (sdk) => sdk.t('clock.tab.stopwatch')],
     ['screenshots', { shortcut: 'capture.panel' }, (sdk) => sdk.t('screenshots.capture')],
     ['disks', {}, (sdk) => sdk.t('disks.title')],
-    ['about', {}, 'LordOS'],
+    ['about', {}, 'MurrayOS'],
     ['help', {}, (sdk) => sdk.t('help.tour.open')],
     ['characters', {}, (sdk) => sdk.t('characters.tab.symbols')],
     ['fonts', {}, (sdk) => sdk.t('fonts.coll.mono')],

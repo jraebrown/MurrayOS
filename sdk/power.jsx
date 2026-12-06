@@ -10,7 +10,7 @@
 // shows the same rule beforehand, and a refusal from lord-sessiond comes back as
 // {t:'power', ok:false, why:'admin'}.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, addListener, mainDisplay } from '@lordos/runtime';
+import { View, Text, addListener, mainDisplay } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { t } from './i18n.js';
 import { useTheme } from './theme.js';

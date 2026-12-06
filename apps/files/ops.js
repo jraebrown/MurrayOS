@@ -1,7 +1,7 @@
 // ops.js — what the Files windows share: the file clipboard, copy jobs in progress, color tags
 // and opening files with the right app.
 import { bundleFor, createStore, fs, wm, launchApp, archive, defaultOpenerId, nativeOf, errorText, clipboard, appsOff, openersAvailable, offerActivate,
-  openProvidersFor, suggestedProviderFor, defaultProviderFor, openHintsFor, openWithFlatpak } from '@lordos/sdk';
+  openProvidersFor, suggestedProviderFor, defaultProviderFor, openHintsFor, openWithFlatpak } from '@murrayos/sdk';
 import { kindOf, mimesOf, appOpens, isTextual, isImage, isProgram, isForeignProgram } from './kinds.js';
 import { quarantineBlocks } from './quarantine.js';
 import { pasteFrom, offerable } from './clipfiles.js';
@@ -132,8 +132,8 @@ export function paste(destDir, known, c = pastePlan(), ask, opts) {
   if (c.move) fileClipboard.set(null);
 }
 
-// ---- tags (~/.local/share/lordos/tags.json: path → [colors]) ----
-const TAGS_FILE = '.local/share/lordos/tags.json';
+// ---- tags (~/.local/share/murrayos/tags.json: path → [colors]) ----
+const TAGS_FILE = '.local/share/murrayos/tags.json';
 export const tagStore = createStore((() => {
   try { return JSON.parse(fs.read(TAGS_FILE)); } catch (e) { return {}; }
 })());
@@ -141,17 +141,17 @@ export const tagsOf = (path) => tagStore.get()[path] || [];
 export function toggleTag(paths, color) {
   const all = toggledTags(tagStore.get(), paths, color);
   tagStore.set(() => all);                 // whole, not merged: a removed last tag stays removed (#181)
-  try { fs.mkdir('.local/share/lordos'); fs.write(TAGS_FILE, JSON.stringify(all, null, 1)); } catch (e) { /* no disk */ }
+  try { fs.mkdir('.local/share/murrayos'); fs.write(TAGS_FILE, JSON.stringify(all, null, 1)); } catch (e) { /* no disk */ }
 }
-// Comments, kept like tags (~/.local/share/lordos/comments.json: path → text).
-const COMMENTS_FILE = '.local/share/lordos/comments.json';
+// Comments, kept like tags (~/.local/share/murrayos/comments.json: path → text).
+const COMMENTS_FILE = '.local/share/murrayos/comments.json';
 export const commentStore = createStore((() => {
   try { return JSON.parse(fs.read(COMMENTS_FILE)); } catch (e) { return {}; }
 })());
 export const commentOf = (path) => commentStore.get()[path] || '';
 const saveComments = (all) => {
   commentStore.set(() => all);
-  try { fs.mkdir('.local/share/lordos'); fs.write(COMMENTS_FILE, JSON.stringify(all, null, 1)); } catch (e) { /* no disk */ }
+  try { fs.mkdir('.local/share/murrayos'); fs.write(COMMENTS_FILE, JSON.stringify(all, null, 1)); } catch (e) { /* no disk */ }
 };
 export function setComment(path, text) { saveComments(withComment(commentStore.get(), path, text)); }
 // Moving or renaming keeps the tags and the comment.
@@ -169,7 +169,7 @@ export function moveTags(from, to) {
 // Apps that open an entry: [{ id, label, run }] (the first one is the default).
 export function openersFor(e, linuxApps, t) { return openersOf(e, linuxApps, t).list; }
 
-// { list, off }: off names the deactivated LordOS apps (Store → Installed) that would have opened it, left
+// { list, off }: off names the deactivated MurrayOS apps (Store → Installed) that would have opened it, left
 // out of the list; a file only they open offers to activate one (openEntry).
 function openersOf(e, linuxApps, t) {
   const all = [];
@@ -243,12 +243,12 @@ export function openEntry(e, ctx) {
   // it): offered, with "Always open .ext files with …"
   const suggested = !apps.length ? suggestedProviderFor(e) : null;
   if (suggested && ctx.askProvider) { ctx.askProvider(e, suggested, { start: suggested.needsStart?.() === true, offerAlways: true }); return; }
-  // only a deactivated LordOS app opens it (Photos, PDF Viewer…): the notice offers to activate it
+  // only a deactivated MurrayOS app opens it (Photos, PDF Viewer…): the notice offers to activate it
   if (off.length && !list.some((o) => o.id !== 'editor')) { offerActivate(off[0], () => openEntry(e, ctx)); return; }
   if (isImage(e) && !apps.some((o) => o.id !== 'editor')) { ctx.quickLook(e); return; }    // no viewer: Quick Preview
   if (apps.length) apps[0].run();
   else if (isProgram(e) && ctx.say) ctx.say(ctx.t('files.programNoOpener', { name: e.name }));  // not TextEdit (#159)
-  // a provider says why none opens it yet (a Windows machine whose LordOS tools are too old): that, else the general line
+  // a provider says why none opens it yet (a Windows machine whose MurrayOS tools are too old): that, else the general line
   else if (isForeignProgram(e) && ctx.say) ctx.say(openHintsFor(e)[0] || ctx.t('files.foreignProgramNoOpener', { name: e.name }));
   else ctx.quickLook(e);
 }

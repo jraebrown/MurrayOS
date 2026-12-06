@@ -55,7 +55,7 @@ typedef struct {
     char turn_realm[256];
     unsigned max_kbps;
     /* ICE over TCP: lord-sessiond's root connection child hands us, over this listening socket (root's
-     * /run/lordos/rtc/<route>, created before the bridge dropped root), each TCP connection to the
+     * /run/murrayos/rtc/<route>, created before the bridge dropped root), each TCP connection to the
      * remote desktop port whose first ICE check names our route; -1: no ICE-TCP */
     int ice_lfd;
     char route[9];                      /* 8 characters [A-Za-z0-9]: the start of every ufrag we use */

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds LordOS's own UEFI GOP option ROM for Intel GVT-g vGPUs (firmware/gvt-gop) against a pinned EDK2.
+# Builds MurrayOS's own UEFI GOP option ROM for Intel GVT-g vGPUs (firmware/gvt-gop) against a pinned EDK2.
 #
 #   tools/firmware/build-gvt-gop.sh [--out DIR] [--work DIR] [--device-id 0x9BC5]
 #
@@ -12,7 +12,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/firmware/gvt-gop/out"
-WORK="${XDG_CACHE_HOME:-$HOME/.cache}/lordos-firmware"
+WORK="${XDG_CACHE_HOME:-$HOME/.cache}/murrayos-firmware"
 DEVICE_ID=0x9BC5
 
 EDK2_TAG=edk2-stable202502
@@ -46,7 +46,7 @@ echo "$EDK2_SHA256  $TARBALL" | sha256sum -c --quiet - || { echo "EDK2 tarball h
 COMMIT="$(set +o pipefail; gzip -dc "$TARBALL" 2>/dev/null | git get-tar-commit-id)"
 [ "$COMMIT" = "$EDK2_COMMIT" ] || { echo "EDK2 tarball is commit $COMMIT, expected $EDK2_COMMIT" >&2; exit 1; }
 
-if [ ! -f "$EDK2/.lordos-extracted" ]; then
+if [ ! -f "$EDK2/.murrayos-extracted" ]; then
   rm -rf "$EDK2" "$WORK/extract"
   mkdir -p "$WORK/extract"
   tar -xzf "$TARBALL" -C "$WORK/extract"
@@ -58,7 +58,7 @@ if [ ! -f "$EDK2/.lordos-extracted" ]; then
     tr -d '\r' < "$EDK2/$dec" | awk '/^\[/ { inc = ($0 ~ /^\[Includes/); next } inc && $1 !~ /^#/ && NF { print $1 }' |
       while read -r inc; do mkdir -p "$EDK2/$(dirname "$dec")/$inc"; done
   done
-  touch "$EDK2/.lordos-extracted"
+  touch "$EDK2/.murrayos-extracted"
 fi
 
 # 2. Only the BaseTools this build uses (the full set needs git submodules the tarball lacks).
@@ -90,11 +90,11 @@ build_target() {
   # sources and EDK2, not on where --work is.
   "$EDK2/BaseTools/Source/C/bin/GenFw" -z -o "$OUT/GvtGopDxe-$tag.efi" "$efi" >/dev/null
   "$EDK2/BaseTools/Source/C/bin/EfiRom" -f 0x8086 -i "$DEVICE_ID" -l 0x030000 -ec "$OUT/GvtGopDxe-$tag.efi" \
-    -o "$OUT/lordos-gvt-gop-$tag.rom" >/dev/null
+    -o "$OUT/murrayos-gvt-gop-$tag.rom" >/dev/null
 }
 
 build_target RELEASE
 build_target DEBUG
 
 cd "$OUT"
-sha256sum GvtGopDxe-release.efi lordos-gvt-gop-release.rom GvtGopDxe-debug.efi lordos-gvt-gop-debug.rom | tee SHA256SUMS
+sha256sum GvtGopDxe-release.efi murrayos-gvt-gop-release.rom GvtGopDxe-debug.efi murrayos-gvt-gop-debug.rom | tee SHA256SUMS

@@ -1,6 +1,6 @@
 // handsmodel.js — Hands' reader, the pure part (sdk/hands.jsx, docs/HANDS.md; tested by server/tests/hands_model_test.mjs).
 //
-// An AI agent (Claude Code, Lumo) reads a window as Claude in Chrome reads a page: LordOS's UI tree as a compact text
+// An AI agent (Claude Code, Lumo) reads a window as Claude in Chrome reads a page: MurrayOS's UI tree as a compact text
 // tree, one line per thing a person sees or uses, with a role, a name, its state and its box, and a stable `ref_N` the
 // agent can click or set. The tree is the React host tree the runtime keeps (runtime/index.js): every node has its type,
 // its props, its children (first/next) and, for a text, its text.
@@ -374,7 +374,7 @@ export function windowsList(list, { focusedId, displayOf, titleOf, allow, kindOf
 }
 
 // an app named by the agent: its id, or a shown name ("Notes", "notas"), case and accents ignored
-// An app by what the agent called it, as the launcher's search finds it: its id (a LordOS app's "notes", a Linux app's
+// An app by what the agent called it, as the launcher's search finds it: its id (a MurrayOS app's "notes", a Linux app's
 // "desktop:<id>" or just "<id>" of its .desktop file), its name as shown, any other name it has (aliases: its .desktop
 // Name when the desktop shows Name[lang]); exact first, then a name that starts with it, then one that holds it as a word.
 export function matchApp(apps, wanted) {
@@ -388,7 +388,7 @@ export function matchApp(apps, wanted) {
     (q.length >= 3 ? list.find((a) => names(a).some((n) => n.split(/[^\p{L}\p{N}]+/u).includes(q) || n.includes(` ${q}`))) : null) || null;
 }
 
-// (0.8.9.6.3) handoff's app: the person-only app or Settings page the agent asks LordOS to open and lend at the person's
+// (0.8.9.6.3) handoff's app: the person-only app or Settings page the agent asks MurrayOS to open and lend at the person's
 // press, by what the agent called it. targets: [{ id: 'backup' | 'settings:network', names: [...] }] (the lendable ones
 // only, with their shown names); settings: Settings' own names. "Settings > Network", "Settings › Red", "network" and
 // "settings:network" are the same page. The target's id, or null.

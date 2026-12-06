@@ -13,7 +13,7 @@
 
 /* "type/subtype" (also x-scheme-handler/https): [a-z0-9] start, then [A-Za-z0-9.+_-]. */
 int  mime_valid(const char *mime);
-/* A desktop file id: "org.gnome.Evince.desktop", "lordos-photos.desktop". No '/', no "..". */
+/* A desktop file id: "org.gnome.Evince.desktop", "murrayos-photos.desktop". No '/', no "..". */
 int  desktop_id_valid(const char *id);
 
 /* First application in [Default Applications] for mime (the "mime=a.desktop;b.desktop;" list).

@@ -5,7 +5,7 @@
 #include "cloud_pure.h"
 
 typedef struct {
-    char sock[108];         /* $XDG_RUNTIME_DIR/lordos/cloud/rc.sock */
+    char sock[108];         /* $XDG_RUNTIME_DIR/murrayos/cloud/rc.sock */
     char auth[160];         /* base64 of user:password, random per start */
 } RcConn;
 

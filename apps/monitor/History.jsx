@@ -3,7 +3,7 @@
 // lord-server keeps (monitor.history). Step back and forward one window at a time; "Now" comes back
 // to the present. The file holds bytes per minute (7 days) and per hour (30 days), for the machine
 // and for each app; never an address or a name.
-import { View, Text, Segmented, useTheme, useLocale, monitor, formatDate, formatTime } from '@lordos/sdk';
+import { View, Text, Segmented, useTheme, useLocale, monitor, formatDate, formatTime } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { TrafficChart } from './TrafficChart.jsx';
 

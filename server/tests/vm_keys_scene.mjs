@@ -1,12 +1,12 @@
 // vm_keys_scene.mjs — the scene of `node tests/focus_scene_test.mjs vm_keys_scene.mjs` (not run by itself): a machine's
-// window and LordOS's Terminal rendered through runtime/index.js, the SDK's AppHost and FloatingWindows over a stub
+// window and MurrayOS's Terminal rendered through runtime/index.js, the SDK's AppHost and FloatingWindows over a stub
 // `lord`, driven with the server's own key events (__lordKey). Security: a key typed while another window or a system
 // prompt has the keyboard never reaches lord.vm.key, whether the machine is framed or full screen, and what was held
 // in the guest is let go of. The machine forwards keys as apps/machines (vmwindow.jsx, appsmode.jsx GuestWindow) do:
 // a listener installed while its window is focused, asking wm.hasKeyboard at each key (model.js guestKeys).
 // Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React, { useEffect } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { AppHost, FloatingWindows, useAppWindow } from '../../sdk/components.jsx';
 import { registerBuiltinApp, wm, useWindows } from '../../sdk/windows.js';
 import { Layer, enableShellLayers } from '../../sdk/layers.js';
@@ -112,7 +112,7 @@ check('full screen behind: the Terminal gets the password', typedIn.term.join(''
 check('full screen behind: the machine is not focused', focusOf.vm === false && focusOf.term === true, JSON.stringify(focusOf));
 check('full screen behind: no key reaches the guest', !sent.some((x) => x[0] === 'key'), JSON.stringify(sent));
 
-// 4. a system prompt (password, keyring) over the machine in front: its keys are LordOS's
+// 4. a system prompt (password, keyring) over the machine in front: its keys are MurrayOS's
 wm.focus('vm');
 await flush();
 setPrompt(true);

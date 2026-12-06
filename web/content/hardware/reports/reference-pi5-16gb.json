@@ -1,9 +1,9 @@
 {
-  "format": "lordos-hwreport",
+  "format": "murrayos-hwreport",
   "version": 1,
   "createdAt": "2026-10-27",
   "source": "reference",
-  "lordos": "0.8.5-beta",
+  "murrayos": "0.8.5-beta",
   "live": false,
   "system": {
     "machine": {
@@ -100,8 +100,8 @@
       "os": "Debian GNU/Linux 13 (trixie)",
       "osId": "debian",
       "osVersion": "13",
-      "kernel": "6.18.57-lordos.3",
-      "lordos": "0.8.5-beta",
+      "kernel": "6.18.57-murrayos.3",
+      "murrayos": "0.8.5-beta",
       "lsm": "landlock,lockdown,yama,integrity,bpf",
       "landlockAbi": null,
       "bpfLsm": true,
@@ -173,7 +173,7 @@
     "mode": "full",
     "status": "done",
     "stopReason": "",
-    "lordos": "0.8.5-beta",
+    "murrayos": "0.8.5-beta",
     "live": false,
     "results": {
       "cpu.sha256.1": {
@@ -261,7 +261,7 @@
         "value": 54.526
       }
     },
-    "kernel": "6.18.57-lordos.3",
+    "kernel": "6.18.57-murrayos.3",
     "arch": "aarch64",
     "threads": 4,
     "cpus": 4,

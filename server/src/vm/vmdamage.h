@@ -7,8 +7,8 @@
  * least area are merged to make room. Merging only ever grows a box, so the result always covers every rectangle that
  * went in. Coordinates are checked by the caller (rect_ok in vmdisplay.c); the arithmetic is in 64 bits anyway, so a
  * picture of up to VD_MAX_DIM on a side never overflows. Pure: no I/O, tested by vmdamage-test. */
-#ifndef LORDOS_VMDAMAGE_H
-#define LORDOS_VMDAMAGE_H
+#ifndef MURRAYOS_VMDAMAGE_H
+#define MURRAYOS_VMDAMAGE_H
 
 #include <stdint.h>
 

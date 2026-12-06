@@ -1,5 +1,5 @@
-// appsoffactions.js — turning a built-in LordOS app off and on (Store → Installed: Deactivate / Activate;
-// docs/PACKAGES.md, "Deactivating LordOS apps"). The rules are in appsoffmodel.js, the list in
+// appsoffactions.js — turning a built-in MurrayOS app off and on (Store → Installed: Deactivate / Activate;
+// docs/PACKAGES.md, "Deactivating MurrayOS apps"). The rules are in appsoffmodel.js, the list in
 // settings.json → appsOff (appsoff.js).
 //
 //   deactivateApp(id) → { ok: true } | { ok: false, reason: 'core' | 'vm' | 'open' | 'backup' }

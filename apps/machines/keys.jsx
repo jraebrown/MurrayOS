@@ -1,8 +1,8 @@
 // The Keys panel of a machine's window (toolbar and full-screen bar): keys held down until the next one, the guest
-// system's usual combinations, single keys that a keyboard may lack, and LordOS's on-screen keyboard. Everything goes
-// to the guest with lord.vm.key, never through LordOS's shortcuts (model.js keyCombos, latch*). While the panel is
+// system's usual combinations, single keys that a keyboard may lack, and MurrayOS's on-screen keyboard. Everything goes
+// to the guest with lord.vm.key, never through MurrayOS's shortcuts (model.js keyCombos, latch*). While the panel is
 // open the keyboard still types into the machine, so a held Windows key and P typed after it make Windows+P.
-import { View, Text, ScrollView, Overlay, screen, addListener, osk, t as tr } from '@lordos/sdk';
+import { View, Text, ScrollView, Overlay, screen, addListener, osk, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { KEY, HELD_KEYS, SINGLE_KEYS, F_KEYS, CONSOLE_KEYS, keyCombos, keyName, comboLabel } from './model.js';
 import { usePal, IconBtn, menus } from './ui.jsx';
@@ -113,7 +113,7 @@ function KeysPanel({ k, onClose }) {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 4, direction: 'ltr' }}>
           {F_KEYS.map((f) => <Chip key={f} label={keyName(f)} disabled={off} onClick={() => one(f)} />)}
         </View>
-        {/* LordOS's own on-screen keyboard: its keys go down the same path as a physical key's, to the window in front */}
+        {/* MurrayOS's own on-screen keyboard: its keys go down the same path as a physical key's, to the window in front */}
         {osk.available() ? <View style={{ marginTop: 8 }}>
           <Row label={tr('machines.keys.osk')} keys="" onClick={() => { onClose(); osk.show(); }} />
         </View> : null}

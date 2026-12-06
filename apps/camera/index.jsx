@@ -7,7 +7,7 @@
 import {
   View, Text, Image, MediaView, Toggle, useTheme, useKeyboard, wm,
   t as tr, errorText, media, usePlayer, useThumb, userDirs, fs, mediaFormatTime, useSettings, useCameras, SkinHeader, appName, getApp,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 
 const APP = 'camera';

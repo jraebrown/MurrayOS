@@ -1,4 +1,4 @@
-// platform.js — the LordOS Imager on LordOS itself: everything the shared UI needs from the system.
+// platform.js — the MurrayOS Imager on MurrayOS itself: everything the shared UI needs from the system.
 // The desktop app (desktop/imager) replaces this module with its own (desktop/imager/web/platform.js,
 // Tauri commands) and keeps the same functions. docs/IMAGER.md, "One UI, two platforms".
 //
@@ -7,11 +7,11 @@
 // disk-unmount, disk-eject and disk-cancel (the Disks app's). The first-run file goes onto the
 // card's boot partition through lord.fs, mounted for the user like any USB stick.
 import { createElement as h } from 'react';
-import { admin, disks, fs, settings, keyboard, sound, notify, t, FilePicker, createStore, useStore, useSidebar, SidebarToggle, SidebarOverlay } from '@lordos/sdk';
+import { admin, disks, fs, settings, keyboard, sound, notify, t, FilePicker, createStore, useStore, useSidebar, SidebarToggle, SidebarOverlay } from '@murrayos/sdk';
 import zonesData from './data/zones.json';
 import layoutsData from './data/layouts.json';
 
-const CACHE = '.cache/lordos/imager';
+const CACHE = '.cache/murrayos/imager';
 const has = () => typeof lord !== 'undefined' && !!lord.imager;
 
 // progress phase=<p> done=<n> total=<n>
@@ -40,7 +40,7 @@ function driveOf(d) {
 export const platform = {
   kind: 'native',
   domFocus: false,
-  a11y: () => ({}),               // LordOS has no screen reader yet; the desktop app fills these in
+  a11y: () => ({}),               // MurrayOS has no screen reader yet; the desktop app fills these in
   available: () => has() && admin.available(),
 
   // ---- drives: removable, not the system disk, not read-only (the root side checks it again) ----
@@ -50,7 +50,7 @@ export const platform = {
   watchDrives(fn) { return disks.watch(fn); },
   hiddenDriveCount() { return disks.list().filter((d) => (!d.removable || d.system) && d.transport !== 'optical').length; },
 
-  // ---- releases and downloads (curl as the user, in ~/.cache/lordos/imager) ----
+  // ---- releases and downloads (curl as the user, in ~/.cache/murrayos/imager) ----
   cacheDir: () => `${fs.home()}/${CACHE}`,
   cachePath: (tag, name) => `${fs.home()}/${CACHE}/${tag}/${name}`,
   async releases() {
@@ -145,13 +145,13 @@ export const platform = {
   // ---- the app's own options and profiles (settings.json "imager"; profiles never hold secrets) ----
   loadOptions() { return settings.get().imager || {}; },
   saveOptions(o) { settings.set((s) => ({ ...s, imager: { ...(s.imager || {}), ...o } })); },
-  loadProfiles() { try { const p = JSON.parse(fs.read('.config/lordos/imager-profiles.json')); return Array.isArray(p) ? p : []; } catch { return []; } },
-  saveProfiles(list) { fs.mkdir('.config/lordos'); fs.write('.config/lordos/imager-profiles.json', JSON.stringify(list, null, 2)); },
+  loadProfiles() { try { const p = JSON.parse(fs.read('.config/murrayos/imager-profiles.json')); return Array.isArray(p) ? p : []; } catch { return []; } },
+  saveProfiles(list) { fs.mkdir('.config/murrayos'); fs.write('.config/murrayos/imager-profiles.json', JSON.stringify(list, null, 2)); },
   // a promise here (the desktop app answers a number): the cache holds whole images, measured on one of lord-server's
   // workers (fs.duAsync) instead of the main thread
   cacheSize() { return fs.duAsync(CACHE, 3000).then((r) => r?.size || 0, () => 0); },
   async clearCache() { await admin.run('imager-cache-clear', '', null, { quiet: true }); },
-  // the language and theme follow LordOS; updates come with LordOS itself
+  // the language and theme follow MurrayOS; updates come with MurrayOS itself
   followsSystem: true,
   appUpdates: null,
 

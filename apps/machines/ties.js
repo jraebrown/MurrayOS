@@ -12,7 +12,7 @@
 // machine chose to start with the session, and search only when the person types.
 // The decisions are model.js's pure functions (searchMachines, sessionStarts, batteryNotice, awayStep), tested in
 // server/tests/vm_model_test.mjs.
-import { registerSpotlightSource, settings, battery, notify, addListener, t as tr, vmState, vmAnyActive, appInstalled } from '@lordos/sdk';
+import { registerSpotlightSource, settings, battery, notify, addListener, t as tr, vmState, vmAnyActive, appInstalled } from '@murrayos/sdk';
 import { openMachine } from './library.jsx';
 import { startPrep, vmRefusal } from './ui.jsx';
 import { readMeta } from './meta.js';

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # esrgan2ncnn.py — Real-ESRGAN's official RRDBNet weights (.pth) to ncnn's .param/.bin, without PyTorch.
 #
-# Used by tools/upscale/build-model-debs.sh (docs/AI.md "Image": the lordos-ai-esrgan-* packages). Upstream's own
+# Used by tools/upscale/build-model-debs.sh (docs/AI.md "Image": the murrayos-ai-esrgan-* packages). Upstream's own
 # path is torch.load + scripts/pytorch2onnx.py + onnx2ncnn; this writes the same network (RRDBNet: conv_first, the RRDB
 # trunk, conv_body, two nearest ×2 upsamplings each followed by a 3×3 convolution, conv_hr, conv_last; every leaky ReLU
 # 0.2, every residual scaled by 0.2) straight in ncnn's format, for two reasons:

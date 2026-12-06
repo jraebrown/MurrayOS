@@ -1,4 +1,4 @@
-// Disks — the LordOS disk utility, like GNOME Disks (see docs/SYSTEM.md,
+// Disks — the MurrayOS disk utility, like GNOME Disks (see docs/SYSTEM.md,
 // "Disks"). On the left, the disks and their partitions; on the right, usage, details, health
 // (SMART) and the actions: mount, unmount, eject, format, rename, erase and create a bootable USB
 // from an image.
@@ -12,7 +12,7 @@ import {
   partMountable, partUnmountable, statusText, needsDiskFormats, openDiskFormats, View, Text, ScrollView, useTheme, useLocale, useSystemInfo, useAppWindow, admin, useDisks, disks, formatBytes,
   Toolbar as Bar, ToolbarButton, ToolbarSpacer, MenuButton, Hairline, GroupBox, FormRow, EmptyState, spacing, typeScale,
   useSidebar, SidebarToggle, SidebarOverlay, Button, SkinRegion, useSkinned, listPane, pickItem,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DisksIcon, DriveGlyph, PartGlyph, fsColor } from './icons.jsx';
 import { DiskDialog } from './dialogs.jsx';

@@ -58,7 +58,7 @@ static double now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &
 const char *sql_favorites_path(void) {
     if (!fav_path[0]) {
         const char *h = getenv("HOME");
-        snprintf(fav_path, sizeof fav_path, "%s/.config/lordos/databases/favorites.json", h ? h : "/nonexistent");
+        snprintf(fav_path, sizeof fav_path, "%s/.config/murrayos/databases/favorites.json", h ? h : "/nonexistent");
     }
     return fav_path;
 }
@@ -371,7 +371,7 @@ void sql_items_free(SqlItem *items, int n) {
 /* ---- connecting ---- */
 
 int sql_socket_ok(const char *real, const char *runtime_dir) {
-    static const char *const deny[] = { "/run/user", "/run/dbus", "/run/systemd", "/run/lordos", "/run/udev",
+    static const char *const deny[] = { "/run/user", "/run/dbus", "/run/systemd", "/run/murrayos", "/run/udev",
                                         "/var/run", "/tmp/.X11-unix", "/tmp/.ICE-unix", "/proc", "/sys", "/dev", NULL };
     if (!real || real[0] != '/') return 0;
     for (int i = 0; deny[i]; i++) {
@@ -413,7 +413,7 @@ static int connect_tcp(const char *host, int port, const char **why) {
     int fd = -1;
     for (struct addrinfo *a = res; a && fd < 0; a = a->ai_next) {
         /* made and connected by the sql connector, so the firewall counts and decides it as
-         * lordos:sql (sec/netconn.h); a denied connection fails with EPERM */
+         * murrayos:sql (sec/netconn.h); a denied connection fails with EPERM */
         fd = netconn_socket(NC_SQL, a->ai_family, SOCK_STREAM, a->ai_addr, a->ai_addrlen);
         if (fd < 0) continue;
         struct pollfd p = { fd, POLLOUT, 0 };
@@ -465,11 +465,11 @@ static int ssh_key_real(const char *path, char *real) {
     return 0;
 }
 
-/* $XDG_RUNTIME_DIR/lordos-sql, 0700 and the user's: where each tunnel's known_hosts file lives */
+/* $XDG_RUNTIME_DIR/murrayos-sql, 0700 and the user's: where each tunnel's known_hosts file lives */
 static int ssh_dir(char *out, size_t cap) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     if (!rt || rt[0] != '/' || strlen(rt) > 200) return -1;
-    snprintf(out, cap, "%s/lordos-sql", rt);
+    snprintf(out, cap, "%s/murrayos-sql", rt);
     mkdir(out, 0700);
     struct stat st;
     if (lstat(out, &st) || !S_ISDIR(st.st_mode) || st.st_uid != getuid()) return -1;

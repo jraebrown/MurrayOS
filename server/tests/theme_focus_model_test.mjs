@@ -1,6 +1,6 @@
 // theme_focus_model_test.mjs — a community theme's own text focus (sdk/themefocusmodel.js; security scan 0.8.9.6.2, F2):
-// its tokens are registered under the facade's own, LordOS's real tokens never reach it, and it never takes the keys
-// while a field of LordOS's, a system prompt or a dialog has them.
+// its tokens are registered under the facade's own, MurrayOS's real tokens never reach it, and it never takes the keys
+// while a field of MurrayOS's, a system prompt or a dialog has them.
 //
 //   node tests/theme_focus_model_test.mjs        (from server/; run_suites.sh runs it when node exists)
 import path from 'node:path';
@@ -28,14 +28,14 @@ const key = (e) => { if (focused !== null && handlers.has(focused)) handlers.get
 const heard = [];
 const f = createThemeFocus({ ...real, blocked: () => blocked, wrap: (fn) => (e) => fn(e) });
 
-// the keyring prompt's password field (LordOS's own TextInput) has the keys
-const secret = Symbol('lordos field');
+// the keyring prompt's password field (MurrayOS's own TextInput) has the keys
+const secret = Symbol('murrayos field');
 const typedInSecret = [];
 real.take(secret, (e) => typedInSecret.push(e.char));
-eq('LordOS\'s field: the theme sees the stand-in, never the real token', f.owner(), f.other);
+eq('MurrayOS\'s field: the theme sees the stand-in, never the real token', f.owner(), f.other);
 eq('… and focusToken is the same stand-in', f.owner() === secret, false);
 const mine = {};
-eq('takeTextFocus refused while LordOS\'s field has the keys', f.take(mine, (e) => heard.push(e.char)), false);
+eq('takeTextFocus refused while MurrayOS\'s field has the keys', f.take(mine, (e) => heard.push(e.char)), false);
 eq('a token object made up by the theme refused too', f.take({}, (e) => heard.push(e.char)), false);
 eq('the stand-in can\'t be taken either', f.take(f.other, () => {}), false);
 eq('restoreFocus(stand-in) does nothing', f.restore(f.other), false);
@@ -43,7 +43,7 @@ eq('the field keeps the keys', focused, secret);
 key({ char: 'p' });
 eq('the password goes to the field, not the theme', typedInSecret.join('') + '|' + heard.join(''), 'p|');
 
-// the person clicks the theme's menu bar: LordOS's field lets go, the menu takes the keys under the facade's token
+// the person clicks the theme's menu bar: MurrayOS's field lets go, the menu takes the keys under the facade's token
 real.release(secret);
 eq('no one has the keys: null', f.owner(), null);
 eq('the theme\'s menu takes them', f.take(mine, (e) => heard.push(e.char)), true);
@@ -62,7 +62,7 @@ blocked = false;
 
 // the prompt's field takes the keys: the theme can't take them back, by its token or restoreFocus
 real.take(secret, (e) => typedInSecret.push(e.char));
-eq('LordOS\'s field took the keys: the theme sees the stand-in', f.owner(), f.other);
+eq('MurrayOS\'s field took the keys: the theme sees the stand-in', f.owner(), f.other);
 eq('re-taking with its own token refused', f.take(mine, (e) => heard.push(e.char)), false);
 eq('restoreFocus(its own token) refused', f.restore(mine), false);
 key({ char: 's' });
@@ -84,15 +84,15 @@ key({ char: 'z' });
 eq('… and its handler hears nothing more', heard.join(''), 'a');
 eq('… its token is forgotten (restoreFocus does nothing)', f.restore(mine), false);
 real.take(secret, () => {});
-eq('drop never touches a LordOS field\'s keys', f.drop() === false && focused === secret, true);
+eq('drop never touches a MurrayOS field\'s keys', f.drop() === false && focused === secret, true);
 real.release(secret);
 
 // the policy (themeFocusBlocked): the same as a theme's own key listeners (themekeysmodel.js)
 const pol = (o) => themeFocusBlocked({ layerOpen: false, dialogOwner: false, focusedApp: null, holds: 0, ...o });
 eq('nothing open, no window focused: free', pol({}), false);
-eq('any keyboard layer (LordOS\'s search, a sheet, a prompt): blocked', pol({ layerOpen: true }), true);
+eq('any keyboard layer (MurrayOS\'s search, a sheet, a prompt): blocked', pol({ layerOpen: true }), true);
 eq('a dialog with the keyboard: blocked', pol({ dialogOwner: true }), true);
-eq('a LordOS window focused (the Terminal): blocked', pol({ focusedApp: 'terminal' }), true);
+eq('a MurrayOS window focused (the Terminal): blocked', pol({ focusedApp: 'terminal' }), true);
 eq('… even while the theme holds the keyboard', pol({ focusedApp: 'terminal', holds: 1 }), true);
 eq('an unknown window focused: blocked', pol({ focusedApp: '?' }), true);
 eq('a Linux app focused: blocked', pol({ focusedApp: 'linux' }), true);

@@ -9,7 +9,7 @@
 // Without a text focus keys pass through as-is (app shortcuts keep working).
 // <ImeOverlay /> is mounted by startShell: every theme has it without doing anything.
 import { createElement as h } from 'react';
-import { View, Text } from '@lordos/runtime';
+import { View, Text } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { useTheme } from './theme.js';
 import { noteTextField } from './textfocus.js';

@@ -3,13 +3,13 @@
  *
  * Why: a Flatpak app's home is read-only in its view (home_ro, E2) but for its own ~/.var/app/<id>, the person's folders
  * of user-dirs.dirs and the opened path. An app whose own file dialog saves a new document elsewhere (LibreOffice's
- * in-process GtkFileChooserDialog never asks the FileChooser portal) fails with EROFS, and LordOS never sees that dialog.
- * So the person may let one app change one more folder: asked where LordOS does see the intent (Files' "Open with" of a
+ * in-process GtkFileChooserDialog never asks the FileChooser portal) fails with EROFS, and MurrayOS never sees that dialog.
+ * So the person may let one app change one more folder: asked where MurrayOS does see the intent (Files' "Open with" of a
  * file in such a folder, Files' "Let a Flatpak app save here…", Settings → Flatpak → the app's page), and kept in a list
  * only the person edits. At launch each listed folder is bound writable in that app's view, as the person's folders are,
  * and given to Flatpak with --filesystem=<folder>.
  *
- * The list: ~/.config/lordos/flatpak-folders.json (fsops_protected, with its .tmp; ~/.config/lordos is hidden from every
+ * The list: ~/.config/murrayos/flatpak-folders.json (fsops_protected, with its .tmp; ~/.config/murrayos is hidden from every
  * Flatpak app and read-only in its view), written only by lord-server from the person's own Settings and Files sheets
  * (lord.flatpak.allowFolder / revokeFolder / folderFileOnly, refused to an AI agent's input: hands_native_guard; not in
  * the broker nor in a community theme's realm). Every field is checked again when it is read; a folder that no longer
@@ -25,7 +25,7 @@
 #include <limits.h>
 #include <stddef.h>
 
-#define FPF_FILE "flatpak-folders.json"          /* in ~/.config/lordos */
+#define FPF_FILE "flatpak-folders.json"          /* in ~/.config/murrayos */
 #define FPF_ALLOW_MAX 16                         /* folders per app (also FPAK_FOLDERS_MAX) */
 #define FPF_ONLY_MAX 64                          /* "Only this file" answers per app */
 #define FPF_APPS_MAX 128
@@ -51,9 +51,9 @@ const char *fpf_reason(int e);                   /* "path", "notdir"…: flathub
  * lend_sensitive lists, which refuse ~/.var/app and every ancestor of those). → FPF_OK or FPF_E_*. */
 int fpf_folder_ok(const char *path);
 
-/* The list's folder: ~/.config/lordos of home (tests: any folder). 0, or -1. */
+/* The list's folder: ~/.config/murrayos of home (tests: any folder). 0, or -1. */
 int fpf_init(const char *cfgdir);
-int fpf_start(void);                             /* lord-server: fpf_init($HOME/.config/lordos) */
+int fpf_start(void);                             /* lord-server: fpf_init($HOME/.config/murrayos) */
 
 /* The folders app id may change, from the file, each checked again: shape always (canonical, no ':'), and with live
  * set fpf_folder_ok too (the launcher; a folder that fails is skipped with a log line). out gets up to max paths

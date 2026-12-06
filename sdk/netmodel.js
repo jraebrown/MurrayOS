@@ -15,28 +15,28 @@
 //   // [{ key, kind: 'app'|'domain'|'ip'|'port'|'country', label, rx, tx, rateRx, rateTx, conns, denied,
 //   //    last, flows, children: [...] }]
 
-// LordOS's own parts that use the network, each a row of its own (0.8.5): label key, the built-in app
+// MurrayOS's own parts that use the network, each a row of its own (0.8.5): label key, the built-in app
 // whose icon it shows (or a glyph), whether the firewall can block it, and what blocking it means.
-//   lordos:<name>  in its own scope (sec/netconn.h): the kernel enforces its rules
+//   murrayos:<name>  in its own scope (sec/netconn.h): the kernel enforces its rules
 //   system:<name>  an essential system service: shown, never blocked
-//   lordos:vpn     the VPN tunnels (their interfaces' counters): shown, managed in Settings → Network
+//   murrayos:vpn     the VPN tunnels (their interfaces' counters): shown, managed in Settings → Network
 import { compareNames } from './collate.js';
 export const COMPONENTS = {
-  'lordos:mail': { label: 'monitor.comp.mail', icon: 'mail', hint: 'monitor.comp.mailHint' },
-  'lordos:store': { label: 'monitor.comp.store', icon: 'store', hint: 'monitor.comp.storeHint', warn: 'monitor.comp.storeWarn' },
-  'lordos:print': { label: 'monitor.comp.print', glyph: 'printer', hint: 'monitor.comp.printHint' },
-  'lordos:terminal': { label: 'monitor.comp.terminal', icon: 'terminal', hint: 'monitor.comp.terminalHint' },
-  'lordos:lan': { label: 'monitor.comp.lan', glyph: 'network', hint: 'monitor.comp.lanHint' },
-  'lordos:sql': { label: 'monitor.comp.sql', glyph: 'database', hint: 'monitor.comp.sqlHint' },
-  'lordos:lists': { label: 'monitor.comp.lists', glyph: 'shield', hint: 'monitor.comp.listsHint' },
-  'lordos:weather': { label: 'monitor.comp.weather', glyph: 'network', hint: 'monitor.comp.weatherHint' },
-  'lordos:streams': { label: 'monitor.comp.streams', glyph: 'network', hint: 'monitor.comp.streamsHint' },
-  'lordos:machines': { label: 'monitor.comp.machines', icon: 'machines', hint: 'monitor.comp.machinesHint' },
-  // a machine group's Tor gateway (Whonix): its own scope app-lordos-lordos-vm-tor-<id>.scope, with lord-netperm's
+  'murrayos:mail': { label: 'monitor.comp.mail', icon: 'mail', hint: 'monitor.comp.mailHint' },
+  'murrayos:store': { label: 'monitor.comp.store', icon: 'store', hint: 'monitor.comp.storeHint', warn: 'monitor.comp.storeWarn' },
+  'murrayos:print': { label: 'monitor.comp.print', glyph: 'printer', hint: 'monitor.comp.printHint' },
+  'murrayos:terminal': { label: 'monitor.comp.terminal', icon: 'terminal', hint: 'monitor.comp.terminalHint' },
+  'murrayos:lan': { label: 'monitor.comp.lan', glyph: 'network', hint: 'monitor.comp.lanHint' },
+  'murrayos:sql': { label: 'monitor.comp.sql', glyph: 'database', hint: 'monitor.comp.sqlHint' },
+  'murrayos:lists': { label: 'monitor.comp.lists', glyph: 'shield', hint: 'monitor.comp.listsHint' },
+  'murrayos:weather': { label: 'monitor.comp.weather', glyph: 'network', hint: 'monitor.comp.weatherHint' },
+  'murrayos:streams': { label: 'monitor.comp.streams', glyph: 'network', hint: 'monitor.comp.streamsHint' },
+  'murrayos:machines': { label: 'monitor.comp.machines', icon: 'machines', hint: 'monitor.comp.machinesHint' },
+  // a machine group's Tor gateway (Whonix): its own scope app-murrayos-murrayos-vm-tor-<id>.scope, with lord-netperm's
   // built-in restriction (only outgoing TCP to the internet; docs/FIREWALL.md, "The Tor gateway")
-  'lordos:tor-gateway': { label: 'monitor.comp.torGateway', icon: 'machines', hint: 'monitor.comp.torGatewayHint' },
-  'lordos:flathub': { label: 'monitor.comp.flathub', icon: 'store', hint: 'monitor.comp.flathubHint' },   // docs/FLATPAK.md (E3)
-  'lordos:vpn': { label: 'monitor.comp.vpn', glyph: 'tunnel', hint: 'monitor.comp.vpnHint', system: true },
+  'murrayos:tor-gateway': { label: 'monitor.comp.torGateway', icon: 'machines', hint: 'monitor.comp.torGatewayHint' },
+  'murrayos:flathub': { label: 'monitor.comp.flathub', icon: 'store', hint: 'monitor.comp.flathubHint' },   // docs/FLATPAK.md (E3)
+  'murrayos:vpn': { label: 'monitor.comp.vpn', glyph: 'tunnel', hint: 'monitor.comp.vpnHint', system: true },
   'system:dns': { label: 'monitor.comp.dns', glyph: 'dns', hint: 'monitor.comp.dnsHint', system: true },
   'system:time': { label: 'monitor.comp.time', glyph: 'clock', hint: 'monitor.comp.timeHint', system: true },
   'system:network': { label: 'monitor.comp.network', glyph: 'network', hint: 'monitor.comp.networkHint', system: true },
@@ -44,14 +44,14 @@ export const COMPONENTS = {
 export const isSystemId = (id) => !!COMPONENTS[id]?.system || /^system:/.test(id || '');
 
 // (Machines to 100 %) Each running machine is its own firewall app and row: its QEMU and passt run in
-// app-lordos-lordos-vm-<id>.scope, which lord-netperm and Monitor (fw_scope_app) both read as
-// "lordos:vm-<id>". It inherits the Machines component's rules, restrictions and trust (fw/rules.h
+// app-murrayos-murrayos-vm-<id>.scope, which lord-netperm and Monitor (fw_scope_app) both read as
+// "murrayos:vm-<id>". It inherits the Machines component's rules, restrictions and trust (fw/rules.h
 // fw_app_parent): a rule for Machines still decides for every machine; a machine's own rules only add.
-// conn.c adds the machine's id ("cgSub"). The Tor gateway keeps lordos:tor-gateway and inherits nothing.
-export const VM_APP_PREFIX = 'lordos:vm-';
-export const VM_PARENT = 'lordos:machines';
+// conn.c adds the machine's id ("cgSub"). The Tor gateway keeps murrayos:tor-gateway and inherits nothing.
+export const VM_APP_PREFIX = 'murrayos:vm-';
+export const VM_PARENT = 'murrayos:machines';
 // the machine's id of a machine's firewall app, else null (the same test as fw_app_parent)
-export const vmIdOf = (id) => (typeof id === 'string' && /^lordos:vm-[0-9a-f-]{1,36}$/.test(id) ? id.slice(VM_APP_PREFIX.length) : null);
+export const vmIdOf = (id) => (typeof id === 'string' && /^murrayos:vm-[0-9a-f-]{1,36}$/.test(id) ? id.slice(VM_APP_PREFIX.length) : null);
 export const vmAppOf = (machineId) => (typeof machineId === 'string' && /^[0-9a-f-]{1,36}$/.test(machineId) ? VM_APP_PREFIX + machineId : null);
 const VM_COMPONENT = { label: 'monitor.comp.machine', icon: 'machines', hint: 'monitor.comp.machineHint', parent: VM_PARENT };
 // COMPONENTS[id], or the entry every machine's app shares
@@ -83,7 +83,7 @@ export function forwardedRules(ports) {
 // Which row a connection of conn.c's list belongs to: a socket made in an app's scope is that app's
 // ("cgApp"), whoever holds it (Mail's connector's are Mail's, a guest's are Machines'); otherwise
 // lord-server's own, then the app, the executable or the process name.
-export const connAppKey = (c) => c.cgApp || (c.self ? 'lordos' : c.app || c.exe || c.name || '?');
+export const connAppKey = (c) => c.cgApp || (c.self ? 'murrayos' : c.app || c.exe || c.name || '?');
 
 export function machinesLabel(base, ids, names = {}) {
   const list = [...new Set([...(ids || [])].map((id) => names?.[id]).filter((s) => typeof s === 'string' && s))];

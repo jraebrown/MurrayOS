@@ -1,4 +1,4 @@
-/* studio_fx_test.c — LordOS Studio's phase 3 looks on fixed frames (docs/CAMERA-STUDIO-PLAN.md 4.4, 5; 11).
+/* studio_fx_test.c — MurrayOS Studio's phase 3 looks on fixed frames (docs/CAMERA-STUDIO-PLAN.md 4.4, 5; 11).
  *
  *   build/studio-fx-test          each effect on tests/data/studio's CC0 photographs (scaled to 1280×720) and on frames
  *                                 made from them (a green screen behind the person): what it must do where the

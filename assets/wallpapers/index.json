@@ -2,375 +2,375 @@
  {
   "id": "crystal-crown",
   "category": "signature",
-  "thumb": "thumbs/signature/lordos-crystal-crown.jpg",
+  "thumb": "thumbs/signature/murrayos-crystal-crown.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "signature/lordos-crystal-crown.jpg"
+    "file": "signature/murrayos-crystal-crown.jpg"
    }
   ],
-  "file": "signature/lordos-crystal-crown.jpg"
+  "file": "signature/murrayos-crystal-crown.jpg"
  },
  {
   "id": "eternal-dawn",
   "category": "signature",
-  "thumb": "thumbs/signature/lordos-eternal-dawn.jpg",
+  "thumb": "thumbs/signature/murrayos-eternal-dawn.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "signature/lordos-eternal-dawn.jpg"
+    "file": "signature/murrayos-eternal-dawn.jpg"
    }
   ],
-  "file": "signature/lordos-eternal-dawn.jpg"
+  "file": "signature/murrayos-eternal-dawn.jpg"
  },
  {
   "id": "royal-flow",
   "category": "signature",
-  "thumb": "thumbs/signature/lordos-royal-flow.jpg",
+  "thumb": "thumbs/signature/murrayos-royal-flow.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "signature/lordos-royal-flow.jpg"
+    "file": "signature/murrayos-royal-flow.jpg"
    }
   ],
-  "file": "signature/lordos-royal-flow.jpg"
+  "file": "signature/murrayos-royal-flow.jpg"
  },
  {
   "id": "royal-waves",
   "category": "signature",
-  "thumb": "thumbs/signature/lordos-royal-waves.jpg",
+  "thumb": "thumbs/signature/murrayos-royal-waves.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "signature/lordos-royal-waves.jpg"
+    "file": "signature/murrayos-royal-waves.jpg"
    }
   ],
-  "file": "signature/lordos-royal-waves.jpg"
+  "file": "signature/murrayos-royal-waves.jpg"
  },
  {
   "id": "violet-horizon",
   "category": "signature",
-  "thumb": "thumbs/signature/lordos-violet-horizon.jpg",
+  "thumb": "thumbs/signature/murrayos-violet-horizon.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "signature/lordos-violet-horizon.jpg"
+    "file": "signature/murrayos-violet-horizon.jpg"
    }
   ],
-  "file": "signature/lordos-violet-horizon.jpg"
+  "file": "signature/murrayos-violet-horizon.jpg"
  },
  {
   "id": "lumo-aurora",
   "category": "lumo",
-  "thumb": "thumbs/lumo/lordos-lumo-aurora.jpg",
+  "thumb": "thumbs/lumo/murrayos-lumo-aurora.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "lumo/lordos-lumo-aurora.jpg"
+    "file": "lumo/murrayos-lumo-aurora.jpg"
    }
   ],
-  "file": "lumo/lordos-lumo-aurora.jpg"
+  "file": "lumo/murrayos-lumo-aurora.jpg"
  },
  {
   "id": "lumo-celestial",
   "category": "lumo",
-  "thumb": "thumbs/lumo/lordos-lumo-celestial.jpg",
+  "thumb": "thumbs/lumo/murrayos-lumo-celestial.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "lumo/lordos-lumo-celestial.jpg"
+    "file": "lumo/murrayos-lumo-celestial.jpg"
    }
   ],
-  "file": "lumo/lordos-lumo-celestial.jpg"
+  "file": "lumo/murrayos-lumo-celestial.jpg"
  },
  {
   "id": "event-horizon",
   "category": "cosmos",
-  "thumb": "thumbs/cosmos/lordos-event-horizon.jpg",
+  "thumb": "thumbs/cosmos/murrayos-event-horizon.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cosmos/lordos-event-horizon.jpg"
+    "file": "cosmos/murrayos-event-horizon.jpg"
    }
   ],
-  "file": "cosmos/lordos-event-horizon.jpg"
+  "file": "cosmos/murrayos-event-horizon.jpg"
  },
  {
   "id": "infinite-galaxy",
   "category": "cosmos",
-  "thumb": "thumbs/cosmos/lordos-infinite-galaxy.jpg",
+  "thumb": "thumbs/cosmos/murrayos-infinite-galaxy.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cosmos/lordos-infinite-galaxy.jpg"
+    "file": "cosmos/murrayos-infinite-galaxy.jpg"
    }
   ],
-  "file": "cosmos/lordos-infinite-galaxy.jpg"
+  "file": "cosmos/murrayos-infinite-galaxy.jpg"
  },
  {
   "id": "solar-odyssey",
   "category": "cosmos",
-  "thumb": "thumbs/cosmos/lordos-solar-odyssey.jpg",
+  "thumb": "thumbs/cosmos/murrayos-solar-odyssey.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cosmos/lordos-solar-odyssey.jpg"
+    "file": "cosmos/murrayos-solar-odyssey.jpg"
    }
   ],
-  "file": "cosmos/lordos-solar-odyssey.jpg"
+  "file": "cosmos/murrayos-solar-odyssey.jpg"
  },
  {
   "id": "stellar-voyage",
   "category": "cosmos",
-  "thumb": "thumbs/cosmos/lordos-stellar-voyage.jpg",
+  "thumb": "thumbs/cosmos/murrayos-stellar-voyage.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cosmos/lordos-stellar-voyage.jpg"
+    "file": "cosmos/murrayos-stellar-voyage.jpg"
    }
   ],
-  "file": "cosmos/lordos-stellar-voyage.jpg"
+  "file": "cosmos/murrayos-stellar-voyage.jpg"
  },
  {
   "id": "cyberpunk-panorama",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-panorama.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-panorama.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-panorama.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-panorama.jpg"
    },
    {
     "w": 3840,
     "h": 2160,
-    "file": "cyberpunk/lordos-cyberpunk-panorama@3840x2160.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-panorama@3840x2160.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-panorama.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-panorama.jpg"
  },
  {
   "id": "cyberpunk-neon-road-entrance",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-neon-road-entrance.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-neon-road-entrance.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-neon-road-entrance.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-neon-road-entrance.jpg"
    },
    {
     "w": 3840,
     "h": 2160,
-    "file": "cyberpunk/lordos-cyberpunk-neon-road-entrance@3840x2160.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-neon-road-entrance@3840x2160.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-neon-road-entrance.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-neon-road-entrance.jpg"
  },
  {
   "id": "cyberpunk-heart-of-the-city",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-heart-of-the-city.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-heart-of-the-city.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-heart-of-the-city.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-heart-of-the-city.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-heart-of-the-city.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-heart-of-the-city.jpg"
  },
  {
   "id": "cyberpunk-skyline-highway",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-skyline-highway.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-skyline-highway.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-skyline-highway.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-skyline-highway.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-skyline-highway.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-skyline-highway.jpg"
  },
  {
   "id": "cyberpunk-rings-and-bridges",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-rings-and-bridges.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-rings-and-bridges.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-rings-and-bridges.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-rings-and-bridges.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-rings-and-bridges.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-rings-and-bridges.jpg"
  },
  {
   "id": "cyberpunk-flower-boulevard",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-flower-boulevard.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-flower-boulevard.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-flower-boulevard.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-flower-boulevard.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-flower-boulevard.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-flower-boulevard.jpg"
  },
  {
   "id": "cyberpunk-neon-cherry-avenue",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-neon-cherry-avenue.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-neon-cherry-avenue.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-neon-cherry-avenue.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-neon-cherry-avenue.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-neon-cherry-avenue.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-neon-cherry-avenue.jpg"
  },
  {
   "id": "cyberpunk-maglev-station",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-maglev-station.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-maglev-station.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-maglev-station.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-maglev-station.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-maglev-station.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-maglev-station.jpg"
  },
  {
   "id": "cyberpunk-pier-and-train",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-pier-and-train.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-pier-and-train.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-pier-and-train.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-pier-and-train.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-pier-and-train.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-pier-and-train.jpg"
  },
  {
   "id": "cyberpunk-sky-terrace",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-sky-terrace.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-sky-terrace.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-sky-terrace.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-sky-terrace.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-sky-terrace.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-sky-terrace.jpg"
  },
  {
   "id": "cyberpunk-metropolis-lookout",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-metropolis-lookout.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-metropolis-lookout.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-metropolis-lookout.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-metropolis-lookout.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-metropolis-lookout.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-metropolis-lookout.jpg"
  },
  {
   "id": "cyberpunk-hover-rider",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-hover-rider.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-hover-rider.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-hover-rider.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-hover-rider.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-hover-rider.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-hover-rider.jpg"
  },
  {
   "id": "cyberpunk-terrace-woman",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-terrace-woman.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-terrace-woman.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-terrace-woman.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-terrace-woman.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-terrace-woman.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-terrace-woman.jpg"
  },
  {
   "id": "cyberpunk-hooded",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-hooded.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-hooded.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-hooded.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-hooded.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-hooded.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-hooded.jpg"
  },
  {
   "id": "cyberpunk-unmasked",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-unmasked.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-unmasked.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-unmasked.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-unmasked.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-unmasked.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-unmasked.jpg"
  },
  {
   "id": "cyberpunk-fashion",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-fashion.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-fashion.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-fashion.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-fashion.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-fashion.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-fashion.jpg"
  },
  {
   "id": "cyberpunk-portrait",
   "category": "cyberpunk",
-  "thumb": "thumbs/cyberpunk/lordos-cyberpunk-portrait.jpg",
+  "thumb": "thumbs/cyberpunk/murrayos-cyberpunk-portrait.jpg",
   "variants": [
    {
     "w": 1920,
     "h": 1080,
-    "file": "cyberpunk/lordos-cyberpunk-portrait.jpg"
+    "file": "cyberpunk/murrayos-cyberpunk-portrait.jpg"
    }
   ],
-  "file": "cyberpunk/lordos-cyberpunk-portrait.jpg"
+  "file": "cyberpunk/murrayos-cyberpunk-portrait.jpg"
  }
 ]

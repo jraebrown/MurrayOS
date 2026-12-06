@@ -51,12 +51,12 @@
     if (d && typeof d.list === 'function') {
       const realDisks = d.list() || [];
       // serial numbers, WWNs and UUIDs identify the machine; a label counts unless it is a word every system has
-      const COMMON = /^(lordos|efi|esp|boot|root|home|swap|system|data|recovery|windows|linux|ubuntu|debian|basic data partition|microsoft reserved partition|biosboot)$/i;
+      const COMMON = /^(murrayos|efi|esp|boot|root|home|swap|system|data|recovery|windows|linux|ubuntu|debian|basic data partition|microsoft reserved partition|biosboot)$/i;
       globalThis.__sceneReal.disks = realDisks.flatMap((x) => [x.serial, x.wwn, ...(x.partitions || []).flatMap((p) => [p.uuid, ...[p.label, p.partlabel].filter((l) => l && !COMMON.test(l))])])
         .filter((v) => typeof v === 'string' && v.length > 3);
       const DEMO = [
         { name: 'sda', model: 'Demo SSD 512', serial: 'DEMO0001', size: 512e9, removable: false, system: true, transport: 'sata', table: 'gpt', rota: false, partitions: [
-          { name: 'sda1', number: 1, label: 'EFI', size: 5e8, fstype: 'vfat', mounts: ['/boot/efi'] }, { name: 'sda2', number: 2, label: 'LordOS', size: 5.1e11, fstype: 'ext4', mounts: ['/'] }] },
+          { name: 'sda1', number: 1, label: 'EFI', size: 5e8, fstype: 'vfat', mounts: ['/boot/efi'] }, { name: 'sda2', number: 2, label: 'MurrayOS', size: 5.1e11, fstype: 'ext4', mounts: ['/'] }] },
         { name: 'sdb', model: 'Demo USB Stick', serial: 'DEMO0002', size: 32e9, removable: true, transport: 'usb', table: 'dos', partitions: [
           { name: 'sdb1', number: 1, label: 'STICK', size: 32e9, fstype: 'exfat', mounts: [] }] },
       ];
@@ -64,7 +64,7 @@
       try { lord.disks = fake; } catch (e) { /* stays real */ }
     }
   } catch (e) { /* no disks */ }
-  // the system journal and LordOS's log files hold user names, paths and commands: the scenes show none
+  // the system journal and MurrayOS's log files hold user names, paths and commands: the scenes show none
   try {
     const L = lord.logs;
     if (L) lord.logs = new Proxy(L, { get: (o, k) => (k === 'files' ? () => [] : k === 'take' ? () => [] : k === 'tail' ? () => '' : o[k]) });

@@ -1,5 +1,5 @@
 // dialogs.jsx — Go to Folder, Connect to Server and Files → Settings: sheets inside the window; the name conflict dialog.
-import { View, Text, Button, TextInput, ScrollView, Toggle, Segmented, useTheme, fs, addListener, spacing, typeScale, t as tr, ChoiceDialog, Checkbox } from '@lordos/sdk';
+import { View, Text, Button, TextInput, ScrollView, Toggle, Segmented, useTheme, fs, addListener, spacing, typeScale, t as tr, ChoiceDialog, Checkbox } from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TAG_COLORS } from './glyphs.jsx';
 import { SIDEBAR_ITEMS, setPrefs, useFilesPrefs, toggleFavorite } from './prefs.js';

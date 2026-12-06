@@ -1,4 +1,4 @@
-/* bkcli.c — the lordos-backup command's session channel: requests and answers (see bkcli.h). */
+/* bkcli.c — the murrayos-backup command's session channel: requests and answers (see bkcli.h). */
 #include "bkcli.h"
 
 #include <stdio.h>

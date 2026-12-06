@@ -21,7 +21,7 @@ Pensalo como vaciar una casa con cuidado. Alguien la recorre y hace una lista, s
 - **Duplicados** encuentra copias exactas en las carpetas que elijas y, si lo pedís, imágenes parecidas. No se selecciona nada por vos.
 - **Actividad** registra lo que se ejecutó: cantidades y tamaños, nunca una ruta.
 
-Una cosa sí queda en el disco con nombres adentro: el mapa de almacenamiento se guarda entre sesiones, en `~/.cache/lordos/cleaner-map.txt`, legible solo por tu usuario. Tiene nombres y tamaños de carpetas, y se queda en esta computadora. Viene activado: lo apagás en Ajustes o lo borrás con Borrar en Actividad. Un mapa guardado no tiene nada sobre lo que se pueda actuar; para limpiar, analizás otra vez.
+Una cosa sí queda en el disco con nombres adentro: el mapa de almacenamiento se guarda entre sesiones, en `~/.cache/murrayos/cleaner-map.txt`, legible solo por tu usuario. Tiene nombres y tamaños de carpetas, y se queda en esta computadora. Viene activado: lo apagás en Ajustes o lo borrás con Borrar en Actividad. Un mapa guardado no tiene nada sobre lo que se pueda actuar; para limpiar, analizás otra vez.
 
 [[shot:1]]
 
@@ -37,7 +37,7 @@ Los archivos de caché regenerables bajo carpetas fijas se pueden borrar de verd
 
 ## Lo que cuesta su movimiento
 
-La app viene con tres aspectos (uno de ellos, Noche, sigue el modo claro y oscuro) y funciona en todos los idiomas de LordOS: inglés, español, portugués, francés, italiano y lituano, y, desde la 0.8.8.9, 29 más. Su diseño se invierte para los idiomas de derecha a izquierda, comprobado por ahora con un idioma de prueba con texto en inglés. Su movimiento corre solo con la ventana al frente y se detiene por completo con Reducir movimiento. Las partes que se mueven van en cuadros separados para que la pantalla se repinte lo menos posible; los números están en `docs/CLEANER-TESTS.md`. Se midieron en una máquina virtual y en una Raspberry Pi 5 con su monitor, donde la sesión tomó 4,5–7,2 % de un núcleo con la pantalla inicial quieta, 12,2–18,0 % analizando y 0,1 % con la app cerrada.
+La app viene con tres aspectos (uno de ellos, Noche, sigue el modo claro y oscuro) y funciona en todos los idiomas de MurrayOS: inglés, español, portugués, francés, italiano y lituano, y, desde la 0.8.8.9, 29 más. Su diseño se invierte para los idiomas de derecha a izquierda, comprobado por ahora con un idioma de prueba con texto en inglés. Su movimiento corre solo con la ventana al frente y se detiene por completo con Reducir movimiento. Las partes que se mueven van en cuadros separados para que la pantalla se repinte lo menos posible; los números están en `docs/CLEANER-TESTS.md`. Se midieron en una máquina virtual y en una Raspberry Pi 5 con su monitor, donde la sesión tomó 4,5–7,2 % de un núcleo con la pantalla inicial quieta, 12,2–18,0 % analizando y 0,1 % con la app cerrada.
 
 [[shot:2]]
 

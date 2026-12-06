@@ -1,4 +1,4 @@
-/* hands_test.c — Hands (docs/HANDS.md): lord-server's policy (src/hands/hands.c), org.lordos.Hands1's arguments and its
+/* hands_test.c — Hands (docs/HANDS.md): lord-server's policy (src/hands/hands.c), org.murrayos.Hands1's arguments and its
  * callers (src/ui/handsbus.c), and the screenshot's fit (src/hands/handsimg.c). Built under ASan and UBSan by make test.
  *   - pure: client names, kinds, texts, refs, ids, paths, key chords (the physical keyboard's own refused), screenshot
  *     targets, rate buckets, the log's closed words, the screenshot's size;
@@ -99,7 +99,7 @@ static char *shell(const char *op, const char *json) {
     /* close_window and open_app (FIX-2, FIX-3): a window closing a moment later, a tree drawing over a few frames */
     else if (!strcmp(op, "close")) snprintf(b, sizeof b, "{\"closed\":%s}", close_at_once ? "true" : "false");
     else if (!strcmp(op, "gone")) snprintf(b, sizeof b, "{\"gone\":%s}", ++gone_looks > gone_after ? "true" : "false");
-    else if (!strcmp(op, "open") && open_launches) snprintf(b, sizeof b, "{\"window\":\"launch-1\",\"app\":\"desktop:lordos-toolkit-audit\"}");
+    else if (!strcmp(op, "open") && open_launches) snprintf(b, sizeof b, "{\"window\":\"launch-1\",\"app\":\"desktop:murrayos-toolkit-audit\"}");
     else if (!strcmp(op, "open")) snprintf(b, sizeof b, "{\"window\":\"notes\",\"app\":\"notes\"}");
     /* a launched app (ws170 QA BUG-15): no window for launch_after looks, then linux#149 and its tree */
     else if (!strcmp(op, "ready") && open_launches) {
@@ -243,10 +243,10 @@ static void policy(void) {
     hands_motion(HANDS_MODE_MACHINE, 0);    /* these checks are machine mode's (human mode: human_mode below) */
     HandsReq r = { .call = HANDS_C_READ };
     int why = 0;
-    CHECK(hands_hello(":1.1", "Claude Code", "/usr/bin/lordos-mcp") == HANDS_E_OFF, "off until turned on");
+    CHECK(hands_hello(":1.1", "Claude Code", "/usr/bin/murrayos-mcp") == HANDS_E_OFF, "off until turned on");
     hands_serve(1, NULL, 0);
-    CHECK(hands_hello(":1.1", "Claude Code", "/usr/bin/lordos-mcp") == HANDS_E_ASKING, "the prompt");
-    CHECK(strstr(last_event, "\"exe\":\"/usr/bin/lordos-mcp\"") && strstr(last_event, "\"bus\":\":1.1\""), "the prompt shows the verified program: %s", last_event);
+    CHECK(hands_hello(":1.1", "Claude Code", "/usr/bin/murrayos-mcp") == HANDS_E_ASKING, "the prompt");
+    CHECK(strstr(last_event, "\"exe\":\"/usr/bin/murrayos-mcp\"") && strstr(last_event, "\"bus\":\":1.1\""), "the prompt shows the verified program: %s", last_event);
     CHECK(call(":1.1", &r, &why) == HANDS_E_ASKING, "nothing before the answer");
     hands_answer(":1.1", 1);
     CHECK(call(":1.1", &r, &why) == HANDS_OK, "granted: read");
@@ -715,9 +715,9 @@ static void marks(void) {
 }
 
 
-/* lordos-mcp's pure parts: the tools, the errors' sentences, a screenshot's points, base64, the GIF */
+/* murrayos-mcp's pure parts: the tools, the errors' sentences, a screenshot's points, base64, the GIF */
 /* F1, F5 and the rest: the security-state natives an agent's input never sets off */
-/* Screenshot's maxdim: 64..2560, or HANDS_SHOT_NATIVE (lordos-mcp's save: the capture at its own size, maxdim 0) */
+/* Screenshot's maxdim: 64..2560, or HANDS_SHOT_NATIVE (murrayos-mcp's save: the capture at its own size, maxdim 0) */
 static int shot_maxdim(uint32_t u, int *maxdim) {
     DBuf body;
     dw_init(&body);
@@ -959,7 +959,7 @@ static void mcp(void) {
     uint8_t *g = mcp_gif(f, 2, 50, &n);
     CHECK(g && n > 800 && !memcmp(g, "GIF89a", 6) && g[n - 1] == 0x3b, "a GIF of two frames");
     free(g);
-    /* the export: a bare name in ~/Pictures/LordOS QA only, a new file, never through a link */
+    /* the export: a bare name in ~/Pictures/MurrayOS QA only, a new file, never through a link */
     CHECK(mcp_export_name_ok("qa run 1.gif") && !mcp_export_name_ok("../x.gif") && !mcp_export_name_ok("a/b.gif") &&
           !mcp_export_name_ok(".hidden.gif") && !mcp_export_name_ok("x.desktop") && !mcp_export_name_ok("/tmp/x.gif") &&
           !mcp_export_name_ok("a..gif"), "export names");
@@ -972,23 +972,23 @@ static void mcp(void) {
           mcp_shot_save_name("/tmp/x.png", sv, sizeof sv), "save: never a path or a hidden name");
     char home[] = "/tmp/hands-export-XXXXXX", path[PATH_MAX + 128], sneaky[PATH_MAX];
     if (mkdtemp(home)) {
-        CHECK(!mcp_write_export(home, "shot.png", (const uint8_t *)"\x89PNG", 4, path, sizeof path) && strstr(path, "/Pictures/LordOS QA/shot.png"),
-              "a saved screenshot in ~/Pictures/LordOS QA: %s", path);
+        CHECK(!mcp_write_export(home, "shot.png", (const uint8_t *)"\x89PNG", 4, path, sizeof path) && strstr(path, "/Pictures/MurrayOS QA/shot.png"),
+              "a saved screenshot in ~/Pictures/MurrayOS QA: %s", path);
         CHECK(mcp_write_export(home, "shot.png", (const uint8_t *)"x", 1, path, sizeof path) == -1, "a screenshot never over an existing file");
         CHECK(mcp_write_export(home, "shot.desktop", (const uint8_t *)"x", 1, path, sizeof path) == -1, "only .gif and .png");
-        snprintf(sneaky, sizeof sneaky, "%s/Pictures/LordOS QA/shot.png", home);
+        snprintf(sneaky, sizeof sneaky, "%s/Pictures/MurrayOS QA/shot.png", home);
         unlink(sneaky);
-        CHECK(!mcp_write_export(home, "run.gif", (const uint8_t *)"GIF89a", 6, path, sizeof path) && strstr(path, "/Pictures/LordOS QA/run.gif"),
-              "written in ~/Pictures/LordOS QA: %s", path);
+        CHECK(!mcp_write_export(home, "run.gif", (const uint8_t *)"GIF89a", 6, path, sizeof path) && strstr(path, "/Pictures/MurrayOS QA/run.gif"),
+              "written in ~/Pictures/MurrayOS QA: %s", path);
         CHECK(mcp_write_export(home, "run.gif", (const uint8_t *)"x", 1, path, sizeof path) == -1, "never over an existing file");
         CHECK(mcp_write_export(home, "../../x.gif", (const uint8_t *)"x", 1, path, sizeof path) == -1, "never a path");
-        snprintf(sneaky, sizeof sneaky, "%s/Pictures/LordOS QA/link.gif", home);
+        snprintf(sneaky, sizeof sneaky, "%s/Pictures/MurrayOS QA/link.gif", home);
         CHECK(!symlink("/tmp/hands-export-target.gif", sneaky) && mcp_write_export(home, "link.gif", (const uint8_t *)"x", 1, path, sizeof path) == -1 &&
               access("/tmp/hands-export-target.gif", F_OK), "never through a link");
         unlink(sneaky);
-        snprintf(sneaky, sizeof sneaky, "%s/Pictures/LordOS QA/run.gif", home);
+        snprintf(sneaky, sizeof sneaky, "%s/Pictures/MurrayOS QA/run.gif", home);
         unlink(sneaky);
-        snprintf(sneaky, sizeof sneaky, "%s/Pictures/LordOS QA", home);
+        snprintf(sneaky, sizeof sneaky, "%s/Pictures/MurrayOS QA", home);
         rmdir(sneaky);
         /* the folder itself a link (to ~/.config/autostart, say): refused */
         char target[PATH_MAX];
@@ -1107,13 +1107,13 @@ static void waits(void) {
     open_launches = 1; launch_after = 4; ready_looks = 0; done_n = 0;
     CHECK(hands_call(":3.1", &o, &out, NULL, NULL, &why) == HANDS_E_PENDING, "open: a Linux app launching");
     CHECK(run_until_done(12000) == 1 && done_rc == HANDS_OK &&
-          !strcmp(done_out, "{\"window\":\"linux#149\",\"app\":\"desktop:lordos-toolkit-audit\",\"ready\":true}"),
+          !strcmp(done_out, "{\"window\":\"linux#149\",\"app\":\"desktop:murrayos-toolkit-audit\",\"ready\":true}"),
           "open: the Linux app's own window, ready (%s)", done_out);
     /* its window never comes: window null, ready false, after the launch's longer limit */
     launch_after = 1000000; ready_looks = 0; done_n = 0;
     t0 = clock_ms;
     CHECK(hands_call(":3.1", &o, &out, NULL, NULL, &why) == HANDS_E_PENDING, "open: a launch whose window never comes");
-    CHECK(run_until_done(20000) == 1 && !strcmp(done_out, "{\"window\":null,\"app\":\"desktop:lordos-toolkit-audit\",\"ready\":false}") &&
+    CHECK(run_until_done(20000) == 1 && !strcmp(done_out, "{\"window\":null,\"app\":\"desktop:murrayos-toolkit-audit\",\"ready\":false}") &&
           clock_ms - t0 > 3100 && clock_ms - t0 <= 10100, "open: no window in time (%s, %.0f ms)", done_out, clock_ms - t0);
     open_launches = 0;
     hands_gone(":3.1");
@@ -1348,7 +1348,7 @@ static void turns(void) {
     hands_init(&host);
     hands_on_done(on_done);
     hands_serve(1, NULL, 0);
-    hands_hello(":4.1", "Claude Code", "/usr/bin/lordos-mcp");
+    hands_hello(":4.1", "Claude Code", "/usr/bin/murrayos-mcp");
     hands_answer(":4.1", 1);
     hands_hello(":4.2", "Lumo", "");
     hands_answer(":4.2", 1);
@@ -1426,10 +1426,10 @@ static void turns(void) {
      * spinner): a title is never the sign then, whatever the hint */
     clock_ms += 10000;
     done_n = 0;
-    snprintf(turn_title, sizeof turn_title, "\xe2\x97\x90 LordOS - claude");
+    snprintf(turn_title, sizeof turn_title, "\xe2\x97\x90 MurrayOS - claude");
     CHECK(turn_begin(":4.1", "Sign in, then press Done", "", HANDS_HINT_AUTO, 0) == HANDS_E_PENDING, "handoff: no window named");
     run_ms(2500);
-    snprintf(turn_title, sizeof turn_title, "\xe2\x97\x91 LordOS - claude");
+    snprintf(turn_title, sizeof turn_title, "\xe2\x97\x91 MurrayOS - claude");
     run_ms(1500);
     snprintf(turn_title, sizeof turn_title, "Something else");
     run_ms(1500);
@@ -1528,7 +1528,7 @@ static void turns(void) {
     hands_gone(":4.3");
     CHECK(!done_n && !hands_turn_on(), "handoff: its agent gone, the turn ends, nobody to answer");
     hands_on_done(NULL);
-    /* lordos-mcp's sentences */
+    /* murrayos-mcp's sentences */
     char t[512];
     CHECK(strstr(mcp_handoff_text("{\"result\":\"done\",\"seconds\":42}", t, sizeof t), "done: the person pressed Done after 42 s"), "mcp: done (%s)", t);
     CHECK(strstr(mcp_handoff_text("{\"result\":\"detected\",\"reason\":\"title-changed\",\"seconds\":9}", t, sizeof t), "detected (title-changed)"), "mcp: detected");
@@ -1654,7 +1654,7 @@ static void grants(void) {
     hands_init(&host);
     hands_on_done(on_done);
     hands_serve(1, NULL, 0);
-    hands_hello(":5.1", "Claude Code", "/usr/bin/lordos-mcp");
+    hands_hello(":5.1", "Claude Code", "/usr/bin/murrayos-mcp");
     hands_answer(":5.1", 1);
     hands_hello(":5.2", "Lumo", "");
     hands_answer(":5.2", 1);
@@ -1960,7 +1960,7 @@ static void grants(void) {
     #undef MARK_TRY
     #undef MARK_END
     CHECK(pending == 3, "marker: only the three allowed began a turn (%d)", pending);
-    /* (0.8.9.6.3) handoff's app: LordOS opens a person-only app or page at the person's press and lends that window */
+    /* (0.8.9.6.3) handoff's app: MurrayOS opens a person-only app or page at the person's press and lends that window */
     HandsReq ar = { .call = HANDS_C_HANDOFF2, .hint = HANDS_HINT_NONE, .text = "Prepare the backup", .text_len = 18, .x = -1, .y = -1 };
     snprintf(ar.app, sizeof ar.app, "Settings > Network");
     char *ao = NULL;
@@ -2002,7 +2002,7 @@ static void grants(void) {
     hands_on_done(NULL);
     memset(flags_of, 0, sizeof flags_of);
     same = 0;
-    /* lordos-mcp's words */
+    /* murrayos-mcp's words */
     char t[700];
     CHECK(strstr(mcp_handoff_text("{\"result\":\"granted\",\"grant\":4,\"minutes\":15,\"window\":\"settings\"}", t, sizeof t), "granted: the person lent you window settings (grant 4)"),
           "mcp: granted (%s)", t);

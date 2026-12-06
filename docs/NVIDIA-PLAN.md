@@ -5,7 +5,7 @@ reports**. That first part shipped in 0.8.9.5: an NVIDIA card is marked experime
 Settings → Graphics cards and every computer can send a compatibility report. **Part A follows the maintainer's
 decision of 2026-11-22** (the driver as an opt-in from the Store's suggestion card, NVIDIA's own repository through the
 existing vendor-repository mechanism) and asked for one closed action only, `gpu-mok-enroll`: **approved by the maintainer
-on 2026-11-22 and built as `dkms-mok-enroll`** (A.5), shared with LordOS Studio's camera card. **The rest of Parts A and B
+on 2026-11-22 and built as `dkms-mok-enroll`** (A.5), shared with MurrayOS Studio's camera card. **The rest of Parts A and B
 are designs, FOR REVIEW**: nothing else in them is built, no admin action is added and no package is installed until the maintainer
 approves (AGENTS.md: every root action needs the same review). Nothing here is claimed to work on any card until the
 test matrix says so; facts marked *to verify* were not checked.
@@ -44,7 +44,7 @@ an RTX 3070 Ti on 550.163.01, saw some apps' windows not show on NVIDIA's driver
   `build/gpureport-test` (a fake machine full of such values, ASan/UBSan, random input) and `tests/gpu_report_test.mjs`.
 - **Sending:** the whole text is shown first; **Open the Form on GitHub** copies it to the clipboard and opens
   `.github/ISSUE_TEMPLATE/gpu-report.yml` prefilled (version, card, driver, report; under `ISSUE_URL_MAX`, cut on whole
-  lines and marked). Nothing is sent by LordOS. Without a browser: `lordos-issue --gpu` (or `lordos-sysreport gpu`)
+  lines and marked). Nothing is sent by MurrayOS. Without a browser: `murrayos-issue --gpu` (or `murrayos-sysreport gpu`)
   prints the same report without the session's part.
 
 ## Part A — design: NVIDIA's driver from the Store, CUDA as an option — FOR REVIEW
@@ -111,9 +111,9 @@ A catalog entry in `apt/catalog.json`, key in `apt/keys/nvidia-cuda.asc`, read o
   "files": { "list": "cuda-debian13-x86_64.list", "keyring": "cuda-archive-keyring.gpg", "ownedBy": "cuda-keyring" } }
 ```
 
-- LordOS doesn't install `cuda-keyring` (no driver package depends on it). `files`/`ownedBy` is the Steam pattern for a
+- MurrayOS doesn't install `cuda-keyring` (no driver package depends on it). `files`/`ownedBy` is the Steam pattern for a
   person who installs it by hand from NVIDIA's guide: its conffile and keyring then take over and
-  `pkg_sources_handover()` removes LordOS's bootstrap files, so apt never sees the repository twice with different
+  `pkg_sources_handover()` removes MurrayOS's bootstrap files, so apt never sees the repository twice with different
   `Signed-By`.
 - **Code, no new privilege** (normal review, Claude Security, tests):
   1. **Flat repositories in the engine.** `add_source()` skips them today (`pkg.c`, `pkg.flatRepo`). It must fetch
@@ -142,20 +142,20 @@ A catalog entry in `apt/catalog.json`, key in `apt/keys/nvidia-cuda.asc`, read o
   Debian's 550 from today's card must have those removed: the plan shows the removals (`pkg-install --allow-remove`); the engine's handling of it is
   to verify on the matrix.
 - **Pinning is needed.** Without it every `pkg-upgrade` moves to NVIDIA's newest branch (620.70.06 today). The set
-  starts with `nvidia-driver-pinning-<branch>`; which branch LordOS pins (a production branch NVIDIA supports for
-  long) is decided per LordOS release and is **to verify**; moving the pin is a LordOS update (a migration).
+  starts with `nvidia-driver-pinning-<branch>`; which branch MurrayOS pins (a production branch NVIDIA supports for
+  long) is decided per MurrayOS release and is **to verify**; moving the pin is a MurrayOS update (a migration).
 - **Mesa and glvnd stay Debian's.** NVIDIA's repository has no `libglvnd0`, `libegl1`, `libgl1`, `libgbm1` or Mesa;
   `nvidia-driver-libs` depends on Debian's `libglx0` and `libopengl0`. Mesa stays for other GPUs and `nouveau`.
 - **Xorg server.** `nvidia-driver` (NVIDIA's and Debian's) pulls `xserver-xorg-video-nvidia` → `xserver-xorg-core`,
-  unused by LordOS. NVIDIA's compute-only set avoids it but has no GL or Vulkan for apps, so the card installs the
+  unused by MurrayOS. NVIDIA's compute-only set avoids it but has no GL or Vulkan for apps, so the card installs the
   full driver.
 - **`contrib`.** NVIDIA's guide enables it; which dependency needs it on Debian 13 is to verify (the plan says when a
-  component is missing; the LordOS ISO enables `main contrib non-free non-free-firmware`).
+  component is missing; the MurrayOS ISO enables `main contrib non-free non-free-firmware`).
 - **DKMS.** `nvidia-kernel-open-dkms` builds with Debian's `dkms` and `g++` at install and again at each kernel
   upgrade (DKMS's kernel hooks run inside `dpkg`, so under our engine as under apt: to confirm on the matrix);
   `linux-headers-amd64` keeps the headers in step with the kernel. A failed build leaves the card without NVIDIA's
   module; that `nouveau`'s blacklist and the initramfs are handled by NVIDIA's packages as by Debian's is to verify.
-  The first evidence is [#235](https://github.com/lordbasex/LordOS/issues/235) (RTX 5070 Ti, `nvidia` 620.73.04 open,
+  The first evidence is [#235](https://github.com/jraebrown/MurrayOS/issues/235) (RTX 5070 Ti, `nvidia` 620.73.04 open,
   kernel 7.3.4+deb13): the graphics report shows `nouveau` loaded next to `nvidia`, with the card bound to `nvidia`
   and the desktop working. The report reads `/sys/module/nouveau`, so the module really is loaded (Debian builds it
   as a module); it holds no device there, but nothing should load it once NVIDIA's driver is in. How that driver was
@@ -179,7 +179,7 @@ log or the clipboard. Until this action is approved, the card's `secureBoot` not
 
 **As built (2026-11-22, released in 0.8.9.5; `server/src/hw/mok_admin.c`, the Store's `apps/store/suggested.js`).** The
 maintainer approved it on 2026-11-22, renamed **`dkms-mok-enroll`** and shared by every Store card whose package DKMS
-builds (the cards with the `secureBoot` note: `nvidiaDriver` and LordOS Studio's `studioCamera`). Administrators only;
+builds (the cards with the `secureBoot` note: `nvidiaDriver` and MurrayOS Studio's `studioCamera`). Administrators only;
 its argument is one of three words:
 
 - `status` (read-only): `unsupported` (no EFI variables), `off`, `nokey` (DKMS made no key yet), `enrolled`, `pending`
@@ -197,7 +197,7 @@ its argument is one of three words:
 
 The key pair must be DKMS's own at its fixed place (`mok.pub` and `mok.key`: regular files, not links, owned by root,
 not writable by group or others, in a root-owned folder only root writes), `mok.pub` one DER certificate under 8 KB, and
-mokutil a root-owned regular file nobody else can write. `mokutil` is now a dependency of `lordos-studio-camera` on amd64
+mokutil a root-owned regular file nobody else can write. `mokutil` is now a dependency of `murrayos-studio-camera` on amd64
 and one of the `nvidiaDriver` card's packages. The Store card of an installed item asks `status` and, when the key is
 needed, shows *One more step at the next restart* and **Prepare the Key**; the password is shown large once with the
 steps (the firmware's own words: *Enroll MOK → Continue → Yes*, the password, *Reboot*; press a key within 10 seconds),
@@ -236,8 +236,8 @@ status read from those facts, so `gpu-role … ai` (Machines' action) doesn't ch
 | `secureBoot` | the key must be enrolled at the next restart | Points to the guided step (A.5) once approved; until then the manual MokManager steps |
 | `older` | cards older than about 2014 need the free driver | *GTX 9xx, GTX 10 and Volta get Debian's driver 550; Kepler and older keep `nouveau` (Debian 13 has no driver for them)* |
 | new `rtx50` | — | RTX 50 needs NVIDIA's repository: Debian 13's 550 doesn't support it |
-| new `branch` | — | Driver updates come from NVIDIA through the Store's updates, held to the branch LordOS tested |
-| desktop | the LordOS desktop hasn't been tested with this driver | Since 2026-11-27 (`note.older`): experimental; one community report composed on the card (#276, a GTX 1070 on 580), an earlier one composed by the processor (#171) |
+| new `branch` | — | Driver updates come from NVIDIA through the Store's updates, held to the branch MurrayOS tested |
+| desktop | the MurrayOS desktop hasn't been tested with this driver | Since 2026-11-27 (`note.older`): experimental; one community report composed on the card (#276, a GTX 1070 on 580), an earlier one composed by the processor (#171) |
 
 Every text through `t()`, in en, es and pt.
 
@@ -248,7 +248,7 @@ Every text through `t()`, in en, es and pt.
 | `gpu-nvidia-sources "<on\|off>"` | **dropped** | NVIDIA's repository goes through `pkg-source-add nvidia-cuda` / `pkg-source-remove` (catalog, pinned fingerprint). Debian's `non-free`/`contrib` for older cards: the ISO already writes them, and on an `install.sh` system without them the card already explains instead of offering (`ifUnavailable: "explain"`) |
 | `gpu-nvidia-install "<pci address>"` | **dropped** | The set is installed by the Store's existing `pkg-install` after the plan and confirmation. The flavour is data in the card: an administrator who could pick a wrong set can already install any package through the same action, so a root-side choice added nothing. The packages handle `nouveau`'s blacklist and the initramfs (to verify); `nvidia-drm.modeset=1` is only needed to draw the desktop and moves to Part B. The role isn't recorded (A.7) |
 | `gpu-nvidia-remove` | **dropped** | `pkg-remove` on the set plus `pkg-source-remove` with the last package |
-| `gpu-mok-enroll "<import\|cancel>"` | **approved 2026-11-22, built as `dkms-mok-enroll "<status\|import\|cancel>"`** (A.5) | No existing action can run `mokutil --import` with a one-time password made and hashed root-side. `import` only when Secure Boot is on, the key pair exists at DKMS's fixed path, root-owned, not a link, and isn't enrolled; fixed `/usr/bin/mokutil` arguments; returns the password once. `cancel`: `mokutil --revoke-import`. Administrators only; `mokutil` comes with the cards that need it (`lordos-studio-camera` on amd64, the `nvidiaDriver` set), not with the `lordos` package |
+| `gpu-mok-enroll "<import\|cancel>"` | **approved 2026-11-22, built as `dkms-mok-enroll "<status\|import\|cancel>"`** (A.5) | No existing action can run `mokutil --import` with a one-time password made and hashed root-side. `import` only when Secure Boot is on, the key pair exists at DKMS's fixed path, root-owned, not a link, and isn't enrolled; fixed `/usr/bin/mokutil` arguments; returns the password once. `cancel`: `mokutil --revoke-import`. Administrators only; `mokutil` comes with the cards that need it (`murrayos-studio-camera` on amd64, the `nvidiaDriver` set), not with the `murrayos` package |
 
 ## Part B — design: NVIDIA drawing the desktop — FOR REVIEW
 
@@ -264,7 +264,7 @@ card.
 - **KMS:** `nvidia-drm.modeset=1` so `/dev/dri/cardN` does atomic modesetting; lord-server drives
   KMS itself (`kms.c`, no libdrm). `fbdev=1` keeps a console and a clean hand-off to the greeter (to verify per
   generation). NVIDIA's 590 README still calls DRM KMS "disabled by default"; whether its or Debian's packages turn it
-  on is to verify. If they don't, a fixed `/etc/modprobe.d/lordos-nvidia.conf` (`options nvidia-drm modeset=1 fbdev=1`,
+  on is to verify. If they don't, a fixed `/etc/modprobe.d/murrayos-nvidia.conf` (`options nvidia-drm modeset=1 fbdev=1`,
   then `update-initramfs -u`) is part of Part B's request, written only when the desktop role is chosen.
 - **GBM:** `gpu.c` creates a GBM device on the card's fd. Mesa's `libgbm` loads NVIDIA's backend
   (`gbm/nvidia-drm_gbm.so`, package `libnvidia-egl-gbm1`): `nvidia-driver-libs` already depends on it in NVIDIA's repository (A.1).
@@ -290,8 +290,8 @@ card.
 - **If the display stays dark after a restart:** a **boot fallback**. Design (needs its own approval, a root
   capability for `lord-sessiond`, and a closed action of its own since `gpu-nvidia-install` was dropped): when the
   desktop role is chosen, root adds a GRUB entry
-  *LordOS (safe graphics)* with `modprobe.blacklist=nvidia,nvidia_drm,nvidia_modeset nouveau.modeset=1` (a fixed file
-  in `/etc/grub.d`, then `update-grub`), and arms a counter in `/var/lib/lordos/gpu-boot`; `lord-sessiond` clears it when
+  *MurrayOS (safe graphics)* with `modprobe.blacklist=nvidia,nvidia_drm,nvidia_modeset nouveau.modeset=1` (a fixed file
+  in `/etc/grub.d`, then `update-grub`), and arms a counter in `/var/lib/murrayos/gpu-boot`; `lord-sessiond` clears it when
   the greeter has shown a frame. Two boots in a row that don't reach the greeter make the next boot use the safe entry
   (`grub-reboot`), and Settings then explains what happened and offers **Remove the Driver**. The entry stays in the
   boot menu while the driver is installed, so a person can always choose it by hand.

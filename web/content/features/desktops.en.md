@@ -2,7 +2,7 @@
 
 **Workspaces is new in 0.8.9, released on 18 November 2026.**
 
-LordOS doesn't have one desktop: it has four, and you choose. **Flow** has a menu bar on top and a Dock at the bottom. **Classic** puts everything in one taskbar with a start menu. **Workspaces** organizes your work by activities, with a layout for each screen and widgets on the desktop. **Luna** is a tribute to the desktops of 2001.
+MurrayOS doesn't have one desktop: it has four, and you choose. **Flow** has a menu bar on top and a Dock at the bottom. **Classic** puts everything in one taskbar with a start menu. **Workspaces** organizes your work by activities, with a layout for each screen and widgets on the desktop. **Luna** is a tribute to the desktops of 2001.
 
 The four run on the same display server, the same interface engine and the same apps. Files, Settings, Mail, the Terminal and your Linux apps are the same in all of them. What changes is the way you get to them, and you can change it at any time, live, without logging out.
 
@@ -14,8 +14,8 @@ The four run on the same display server, the same interface engine and the same 
 - **The menu bar** holds the app's menus, the status items and the clock; the **Control Center** gathers network, sound, brightness, Do Not Disturb and the rest.
 - **The app launcher** shows every app, and Search finds apps, settings and files.
 - **Snap windows** by dragging them to the edges: a half, a quarter or the whole screen (in Flow since 0.8.9).
-- **Linux apps: one menu bar** (since 0.8.9.6.3, in every LordOS desktop). LibreOffice, GIMP or any other Linux app keeps only its own menus: no second row of LordOS's under the title bar. The window's options are in its **window menu**, opened from the app's icon in the title bar, a right click on the title bar, **Alt+Space**, or the app's own title bar (a GNOME header bar, Chrome's tabs); in Flow, the app's name and one Window menu in the menu bar. *Show LordOS's menu row in this app* brings the row back for an app that needs it.
-- **Always on Top** in the window menu keeps a window over the others while you type in another one (since 0.8.9.5, in every LordOS desktop; X11 apps can ask for it too).
+- **Linux apps: one menu bar** (since 0.8.9.6.3, in every MurrayOS desktop). LibreOffice, GIMP or any other Linux app keeps only its own menus: no second row of MurrayOS's under the title bar. The window's options are in its **window menu**, opened from the app's icon in the title bar, a right click on the title bar, **Alt+Space**, or the app's own title bar (a GNOME header bar, Chrome's tabs); in Flow, the app's name and one Window menu in the menu bar. *Show MurrayOS's menu row in this app* brings the row back for an app that needs it.
+- **Always on Top** in the window menu keeps a window over the others while you type in another one (since 0.8.9.5, in every MurrayOS desktop; X11 apps can ask for it too).
 - **Desktops** with an Overview, since 0.8.7, and an app switcher on ❖Tab.
 
 **Who it's for:** anyone who wants to start working without learning anything new.
@@ -46,7 +46,7 @@ The four run on the same display server, the same interface engine and the same 
 - **The Control Atlas**: light or dark, high contrast, the effects style (Opaque, Translucent or Crystal), the accent colour, the wallpaper, the layout and your activities, in one place.
 - **Widgets**: 21 of them, in six groups, on a grid of each display. They all read from one shared feed, and only while you can see them: a widget behind a window, on a display that is off, or while the session is locked reads nothing.
 - **Its own look**: a pink accent and the Cyberpunk City HD wallpapers by default, an optional slideshow, and a pointer filled with your accent colour.
-- **The bar on each display (since 0.8.9.6)** lists the activity's windows there, open and minimized, and a click brings one back to its place. A window you launch from a display goes to that display and that activity, in its slot, even if you switched meanwhile. Chrome, Chromium, Brave and Edge open in the profile you use in that activity, and Chrome's Save as uses LordOS's own file dialog.
+- **The bar on each display (since 0.8.9.6)** lists the activity's windows there, open and minimized, and a click brings one back to its place. A window you launch from a display goes to that display and that activity, in its slot, even if you switched meanwhile. Chrome, Chromium, Brave and Edge open in the profile you use in that activity, and Chrome's Save as uses MurrayOS's own file dialog.
 
 **Who it's for:** anyone who works with many windows, or with two or three monitors.
 
@@ -56,19 +56,19 @@ The four run on the same display server, the same interface engine and the same 
 
 Since 0.8.9.6.2: a tribute to the desktops of 2001, with art drawn by us in that style. Glossy blue title bars with rounded tops, a green start button on a blue taskbar with quick launch and a button for every window, and Files as that era's explorer: big Back, Forward and Up buttons, an address bar with Go, and a task pane with "File and Folder Tasks", "Other Places" and "Details".
 
-It is also the first desktop that brings a **style pack** and **app skins**: its own icons, white pointers, a few short sounds and its own font, and Files' toolbar, sidebar, items and status bar drawn its way. Files still does every action itself, with its usual checks. In **Settings → Appearance → From this style** you can turn each part off, for example to keep its frames and use LordOS's own icons.
+It is also the first desktop that brings a **style pack** and **app skins**: its own icons, white pointers, a few short sounds and its own font, and Files' toolbar, sidebar, items and status bar drawn its way. Files still does every action itself, with its usual checks. In **Settings → Appearance → From this style** you can turn each part off, for example to keep its frames and use MurrayOS's own icons.
 
 ## Celeste (a community style since 0.8.9.6.3)
 
-*Since 0.8.9.6.3.* Celeste was made by Reddit user u/ExcuseOutside4981, inspired by Caelestia Shell, and adapted for LordOS by our team; it shipped with LordOS from 0.8.9.5 to 0.8.9.6.2, and was credited to us by mistake. It now lives in [LordOS-themes-community](https://github.com/lordbasex/LordOS-themes-community) with its author's name, and you install it from its .zip with **Settings → Appearance → Install from a File…** As a community style it runs with a restricted API: it shows Bluetooth, sound, brightness, battery, what is playing and your notifications, and its tiles open Settings to change them; it has no Wi-Fi icon. If you used Celeste, the update gives you Flow with your wallpaper and other settings kept, and a notification tells you where Celeste went.
+*Since 0.8.9.6.3.* Celeste was made by Reddit user u/ExcuseOutside4981, inspired by Caelestia Shell, and adapted for MurrayOS by our team; it shipped with MurrayOS from 0.8.9.5 to 0.8.9.6.2, and was credited to us by mistake. It now lives in [MurrayOS-themes-community](https://github.com/lordbasex/LordOS-themes-community) with its author's name, and you install it from its .zip with **Settings → Appearance → Install from a File…** As a community style it runs with a restricted API: it shows Bluetooth, sound, brightness, battery, what is playing and your notifications, and its tiles open Settings to change them; it has no Wi-Fi icon. If you used Celeste, the update gives you Flow with your wallpaper and other settings kept, and a notification tells you where Celeste went.
 
 It draws a frame around each display with a bar on its thick side and drawers that slide out of its edges: the dashboard, the launcher, the session menu and a sidebar with your notifications, in five colour schemes and four surfaces.
 
 ## Names of their own, and their own repository (since 0.8.9.6.2)
 
-Since 0.8.9.6.2, the desktops dropped "Lord" from their names: Lord Flow, Lord Classic, Lord Workspaces and Lord Celeste are now **Flow**, **Classic**, **Workspaces** and **Celeste**, in every language. Nothing changes for you: LordOS keeps your choice, because it was always stored by an id that didn't change. Each desktop now names its author in Settings → Appearance (ours: Federico Pereira, IPERFEX).
+Since 0.8.9.6.2, the desktops dropped "Lord" from their names: Lord Flow, Lord Classic, Lord Workspaces and Lord Celeste are now **Flow**, **Classic**, **Workspaces** and **Celeste**, in every language. Nothing changes for you: MurrayOS keeps your choice, because it was always stored by an id that didn't change. Each desktop now names its author in Settings → Appearance (ours: Federico Pereira, IPERFEX).
 
-The official desktops (Flow, Classic, Workspaces and Luna) are now developed in their own repository, **LordOS-themes-official** (LordOS-themes until 28 November 2026), like the wallpapers: one folder per desktop with its source, screenshots, a README, its license and where it came from, and a catalog with the SHA-256 of every file. LordOS builds from a checked copy of one pinned version of it, so building LordOS still needs no network, and every file must match the catalog before it's copied in. To make your own, start with [lordos-theme-kit](https://github.com/lordbasex/lordos-theme-kit).
+The official desktops (Flow, Classic, Workspaces and Luna) are now developed in their own repository, **MurrayOS-themes-official** (MurrayOS-themes until 28 November 2026), like the wallpapers: one folder per desktop with its source, screenshots, a README, its license and where it came from, and a catalog with the SHA-256 of every file. MurrayOS builds from a checked copy of one pinned version of it, so building MurrayOS still needs no network, and every file must match the catalog before it's copied in. To make your own, start with [murrayos-theme-kit](https://github.com/lordbasex/lordos-theme-kit).
 
 ## Switching
 
@@ -78,21 +78,21 @@ A few things belong to each desktop. Workspaces starts with a pink accent; Flow 
 
 ## First start
 
-On a new installation, the first time a new account logs in, LordOS asks which desktop you want:
+On a new installation, the first time a new account logs in, MurrayOS asks which desktop you want:
 
 1. **Choose your desktop.** Three equal cards, each with a real picture. They come in a random order every time, none is chosen and none is marked as recommended.
 2. **See it live.** The desktop you picked is applied for real. A small box lets you switch between the three, live, until one feels right.
 3. **Change it whenever you like.** A picture of Settings → Appearance shows where to change it later.
 
-It never shows on the live system, on the login screen or to anyone who already used LordOS.
+It never shows on the live system, on the login screen or to anyone who already used MurrayOS.
 
 ## Why we can have many
 
-On LordOS, a desktop is one theme on one engine. The display server, the compositor and the interface engine are LordOS's own, written for it, and a theme is the whole desktop on top: the bars, the panels, the menus and every window frame, written in React and drawn by that engine. That's why Workspaces didn't need a fork of the system, a new toolkit or a chain of plugins, and why it switches live.
+On MurrayOS, a desktop is one theme on one engine. The display server, the compositor and the interface engine are MurrayOS's own, written for it, and a theme is the whole desktop on top: the bars, the panels, the menus and every window frame, written in React and drawn by that engine. That's why Workspaces didn't need a fork of the system, a new toolkit or a chain of plugins, and why it switches live.
 
 On other desktops, such as GNOME or KDE, a desktop that works like Workspaces would mean stacking extensions: one for tiling, another for per-monitor workspaces, a third for a taskbar on each screen, each with its own release schedule. Here it is the desktop itself.
 
-That is also why there will be more. If you have an idea for the next one, [tell us on GitHub](https://github.com/lordbasex/LordOS/issues/new?template=feature_request.yml).
+That is also why there will be more. If you have an idea for the next one, [tell us on GitHub](https://github.com/jraebrown/MurrayOS/issues/new?template=feature_request.yml).
 
 ## Honest limits
 
@@ -100,5 +100,5 @@ That is also why there will be more. If you have an idea for the next one, [tell
 - **Not in Workspaces yet:** live miniatures of hidden activities (the Overview shows frames with each app's icon), real frosted glass over Linux apps on the GPU path, and a different activity on each monitor.
 - **The wallpaper slideshow** was checked on test displays only, not on real monitors or the GPU path.
 - **The first-start chooser** is covered by automated tests in all three desktops, but hasn't been seen yet on a real first start.
-- **A theme you build yourself** runs only on a development build of LordOS for now: a release build loads only code listed in LordOS's signed manifest.
+- **A theme you build yourself** runs only on a development build of MurrayOS for now: a release build loads only code listed in MurrayOS's signed manifest.
 - **Luna** and app skins were checked with automated tests and headless screenshots, in light and dark; not yet in a real session. Every native app that runs in the desktop's process can be skinned; Mail and Calendar, which run as isolated processes, take only the colours.

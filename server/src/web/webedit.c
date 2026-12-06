@@ -121,12 +121,12 @@ int webmenu_parse(const char *const *names, int n, int out[WEBMENU_N]) {
 const char WEBAI_MARK_JS[] =
     "const a = document.activeElement;\n"
     "const ok = !!a && (a instanceof HTMLTextAreaElement || a instanceof HTMLInputElement || a.isContentEditable);\n"
-    "globalThis.__lordosAiField = ok ? a : null;\n"
+    "globalThis.__murrayosAiField = ok ? a : null;\n"
     "return ok;\n";
 
 const char WEBAI_REPLACE_JS[] =
-    "const f = globalThis.__lordosAiField || null;\n"
-    "globalThis.__lordosAiField = null;\n"
+    "const f = globalThis.__murrayosAiField || null;\n"
+    "globalThis.__murrayosAiField = null;\n"
     "if (!f || !f.isConnected) return 'gone';\n"
     "if (document.activeElement !== f) return 'other-field';\n"
     "const TEXT = ['', 'text', 'search', 'url', 'tel', 'email'];\n"

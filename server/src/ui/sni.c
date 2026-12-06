@@ -1,6 +1,6 @@
 /* sni.c — the tray of Linux apps (see sni.h): lord-server owns org.kde.StatusNotifierWatcher on the session bus, the
  * name Qt, KDE, Ayatana's AppIndicator and Chromium register their StatusNotifierItem with, and is its own host. Each
- * item's properties are read with GetAll and read again on its New* signals; the theme draws it next to LordOS's
+ * item's properties are read with GetAll and read again on its New* signals; the theme draws it next to MurrayOS's
  * status items (sdk/trayitems.jsx). Its menu is com.canonical.dbusmenu's layout, shown with the SDK's menu.
  *
  * Nothing here waits for an app: every call is sent and its answer handled when it comes, so an app that hangs only

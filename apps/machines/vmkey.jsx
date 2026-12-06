@@ -4,7 +4,7 @@
 // its recovery key) and hands it to lord-vm itself. The app only asks for it (lord.vm.keyState(…, true)) before a start, a
 // copy or an export, and when the keyring is locked shows the system's own unlock prompt. The one place a key is typed is
 // the recovery key of a machine brought from another computer: a window of its own, protected whole (never captured).
-import { View, Text, TextInput, Toggle, Segmented, FilePicker, wm, useAppWindow, t as tr } from '@lordos/sdk';
+import { View, Text, TextInput, Toggle, Segmented, FilePicker, wm, useAppWindow, t as tr } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { usePal, Btn, Sheet } from './ui.jsx';
 import { normalizeRecoveryKey, exportRefusal, exportName, exportTarget, jobProgress, jobError } from './storagemodel.js';
@@ -101,7 +101,7 @@ export function ExportSheet({ m, running, onClose }) {
   );
 }
 
-// Bring in a machine exported from LordOS (6.4): the folder chosen, its manifest read, the key asked for when it's
+// Bring in a machine exported from MurrayOS (6.4): the folder chosen, its manifest read, the key asked for when it's
 // encrypted (this computer's keyring, else its recovery key), then lord-vm --import-lordvm checks every file and copies it
 export function ImportExportSheet({ onClose, onDone }) {
   const p = usePal();

@@ -7,12 +7,12 @@
  *   power-profile <p>                  performance|balanced|power-saver: powerprofilesctl if
  *                                      installed, else the cpufreq governor (and EPP)         anyone
  *   power-suspend                      systemctl suspend                                      anyone
- *   power-buttons <power> <lid> <lidac> [<hold>]  /etc/systemd/logind.conf.d/lordos.conf + reload logind; <hold>:
+ *   power-buttons <power> <lid> <lidac> [<hold>]  /etc/systemd/logind.conf.d/murrayos.conf + reload logind; <hold>:
  *                                      the power button held 5 s (HandlePowerKeyLongPress, issue #131)  admin
  *   time-ntp on|off                    timedatectl set-ntp                                    admin
  *   time-set YYYY-MM-DD HH:MM:SS       timedatectl set-time (automatic time must be off)       admin
  *   bt-unblock                         rfkill: unblock Bluetooth (/dev/rfkill)               anyone
- *   rpi-case none|argon-one-v5         Raspberry Pi 5 only: writes /boot/firmware/lordos-case.txt
+ *   rpi-case none|argon-one-v5         Raspberry Pi 5 only: writes /boot/firmware/murrayos-case.txt
  *                                      (fixed text, included from config.txt; takes effect
  *                                      after a restart)                                      admin
  *   rpi-case-detect                    (no arguments) Raspberry Pi 5 only: turns the USB-C controller into a host
@@ -45,19 +45,19 @@
  *   video-optimize <mode> <lower> <vp9> <av1>   auto|always|never, on|off, yes|no, yes|no (the
  *                                      last two: hardware VP9/AV1 decoding found this boot).
  *                                      Writes the browsers' video settings from fixed text:
- *                                      /etc/chromium/policies/managed/lordos-video.json and
- *                                      /etc/firefox-esr/lordos-video.js (docs/VIDEO.md)      anyone
+ *                                      /etc/chromium/policies/managed/murrayos-video.json and
+ *                                      /etc/firefox-esr/murrayos-video.js (docs/VIDEO.md)      anyone
  *   browser-restore on|off             on: each browser continues where it left off, from fixed text:
- *                                      /etc/chromium/policies/recommended/lordos-session.json and
- *                                      /etc/firefox-esr/lordos-session.js; off: removes both
+ *                                      /etc/chromium/policies/recommended/murrayos-session.json and
+ *                                      /etc/firefox-esr/murrayos-session.js; off: removes both
  *                                      (docs/SESSIONS.md, "Session restore")                 anyone
  *   boot-text on|off                   on: the next boots start in text mode, a login prompt on tty1 and
- *                                      startlordos to start the desktop; writes the fixed file
- *                                      /etc/lordos/text-mode, off removes it (docs/SESSIONS.md,
+ *                                      startmurrayos to start the desktop; writes the fixed file
+ *                                      /etc/murrayos/text-mode, off removes it (docs/SESSIONS.md,
  *                                      "Text mode")                                           admin
  *   boot-test <n>                      LordBench's boot time test (bench/boottest.h): n restarts
  *                                      in a row, 2..10; writes only the fixed-format state file
- *                                      /var/lib/lordos/boot-test, which lord-sessiond follows at
+ *                                      /var/lib/murrayos/boot-test, which lord-sessiond follows at
  *                                      each boot; refused in the live session                  admin
  *   boot-test-cancel                   (no arguments) removes that file: no more restarts      anyone
  *   dkms-mok-enroll status|import|cancel  Secure Boot enrolment of DKMS's own key with mokutil and a one-time
@@ -136,7 +136,7 @@ void hw_act_wallpaper_remove(const AdminReq *r, const char *arg, size_t len);
 void hw_act_wallpaper_login(const AdminReq *r, const char *arg, size_t len);
 void hw_act_wallpaper_image(const AdminReq *r, const char *arg, size_t len);
 void hw_act_wallpaper_login_image(const AdminReq *r, const char *arg, size_t len);
-void hw_act_studio_bg_get(const AdminReq *r, const char *arg, size_t len);        /* studio_bg_admin.c (LordOS Studio) */
+void hw_act_studio_bg_get(const AdminReq *r, const char *arg, size_t len);        /* studio_bg_admin.c (MurrayOS Studio) */
 void hw_act_studio_bg_remove(const AdminReq *r, const char *arg, size_t len);
 
 #define HW_ADMIN_ACTIONS \

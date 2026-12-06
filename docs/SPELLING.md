@@ -1,6 +1,6 @@
 # Spelling (since 0.8.9.6.2)
 
-LordOS checks spelling in its own text fields as you type: a misspelled word gets a wavy red underline, and a right
+MurrayOS checks spelling in its own text fields as you type: a misspelled word gets a wavy red underline, and a right
 click on it starts the field's menu with suggestions, **Add to dictionary** and **Ignore**. Everything happens on the
 computer; nothing goes online. Approved by the maintainer on 2026-11-26; since 0.8.9.6.2.
 
@@ -35,7 +35,7 @@ or the user's, not writable by group or others) with no arguments, an empty envi
 The helper reads the first frame (`'L'`: the languages' names), dlopens `libhunspell-1.7.so.0` (`RTLD_NOW |
 RTLD_LOCAL`) only from Debian's fixed library folders after checking that the folder, its parents and the real file
 are root's and not writable by group or others, creates one Hunspell per language through `/proc/self/fd`, closes every
-descriptor but the channel and applies `sandbox_apply_helper` (scope `lordos-spell`: no files, no network, no new
+descriptor but the channel and applies `sandbox_apply_helper` (scope `murrayos-spell`: no files, no network, no new
 sockets, no exec, a syscall allowlist, 512 MB). Only then does it answer (`'R'`: which languages loaded) and read words.
 Dictionaries in UTF-8 and ISO-8859-1 are used (the second converted both ways); any other encoding leaves that language
 off.
@@ -80,7 +80,7 @@ follows the boxes the selection would have (`lord.text.carets`).
 ## Fields
 
 - **`TextInput` and `TextArea`** (every app): on by default. `spellCheck={false}` turns it off for a field; a password
-  field (`secure`) is never checked and never offers ✨ AI. `SearchField` and LordOS's address, host, user, path,
+  field (`secure`) is never checked and never offers ✨ AI. `SearchField` and MurrayOS's address, host, user, path,
   port, key and URL fields pass `spellCheck={false}`.
 - **Notes and Mail's body** (their own editors): `sdk/editorextras.jsx` (`useEditorSpell`, `EditorSquiggles`,
   `editorMenuRows`).
@@ -95,7 +95,7 @@ interface language's dictionary (the region first, `es_AR` for Spanish in Argent
 `es_ES`, `pt_BR`, `en_US`…), then English, only installed ones.
 
 The images ship `hunspell-en-us`, `hunspell-es` and `hunspell-pt-br` (and `libhunspell-1.7-0`): `tools/iso/build.sh`,
-`tools/rpi/build-img.sh` and the `lordos` package's Recommends (`tools/iso/mkdeb.sh`). **More languages** installs
+`tools/rpi/build-img.sh` and the `murrayos` package's Recommends (`tools/iso/mkdeb.sh`). **More languages** installs
 Debian 13's other dictionaries through the package engine (`pkg-install`, an administrator), only the names of
 `SPELL_PACKAGES` (English UK, Portuguese, French, German, Italian, Dutch, Polish, Russian, Ukrainian, Turkish, Arabic,
 Bulgarian, Bengali, Catalan, Greek, Hindi, Hungarian, Indonesian, Lithuanian, Romanian, Swedish, Swahili, Thai,
@@ -103,14 +103,14 @@ Vietnamese, Korean). Debian 13 has none for Azerbaijani, Persian, Finnish, Filip
 
 ## The person's dictionary
 
-One store for LordOS and the web apps: **enchant's word lists**, `$XDG_CONFIG_HOME/enchant/<tag>.dic` (else
+One store for MurrayOS and the web apps: **enchant's word lists**, `$XDG_CONFIG_HOME/enchant/<tag>.dic` (else
 `~/.config/enchant/<tag>.dic`), one word per line — the files lord-web's WebKit (through enchant) reads and its "Add to
-Dictionary" appends to. LordOS reads the lists of the languages in use; **Add to dictionary** writes the word into each
+Dictionary" appends to. MurrayOS reads the lists of the languages in use; **Add to dictionary** writes the word into each
 of them (as WebKit's Learn Spelling adds to each of its dictionaries), and Settings → Keyboard → Your dictionary removes
 it. lord-server writes them (a `.new` file created with `O_EXCL | O_NOFOLLOW`, 0600, then renamed; lines it doesn't
 understand are kept as they are); the helper never sees them. A word kept in lower case is good capitalised; one kept
-capitalised (a name) stays so. WebKit reads a list when it loads a language, so a word added in LordOS reaches an open
-web app after it is reopened. **Ignore** lasts for the session, in every LordOS field.
+capitalised (a name) stays so. WebKit reads a list when it loads a language, so a word added in MurrayOS reaches an open
+web app after it is reopened. **Ignore** lasts for the session, in every MurrayOS field.
 
 ## Tests
 

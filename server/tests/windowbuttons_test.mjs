@@ -68,7 +68,7 @@ eq('the patch takes only a side', windowButtonsSidePatch({}, 'classic', 'top'), 
   eq('Flow keeps right after Classic moved', windowButtonsFor(windowButtonsSidePatch(s, 'classic', 'left'), 'default'), 'right');
 }
 
-// the look GTK apps' buttons get (lord-server picks Flat or LordOS by it, src/ui/gtktheme.h): only the known names
+// the look GTK apps' buttons get (lord-server picks Flat or MurrayOS by it, src/ui/gtktheme.h): only the known names
 eq('GTK looks', GTK_BUTTON_STYLES, ['round', 'flat']);
 eq('GTK look: flat', gtkButtonStyle('flat'), 'flat');
 eq('GTK look: round', gtkButtonStyle('round'), 'round');

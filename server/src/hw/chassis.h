@@ -1,5 +1,5 @@
 /* chassis.h — what kind of computer an SMBIOS chassis type (/sys/class/dmi/id/chassis_type) names.
- * Header only and libc free, so the small root hook lordos-lid-wake (hw/lidwake.h) and lord-server
+ * Header only and libc free, so the small root hook murrayos-lid-wake (hw/lidwake.h) and lord-server
  * (osk.c) share one list. */
 #ifndef LORD_CHASSIS_H
 #define LORD_CHASSIS_H

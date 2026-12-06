@@ -12,10 +12,10 @@ P='' D=''
 stop() { [ -n "$P" ] && { kill $P 2>/dev/null; sleep 0.3; kill -9 $P 2>/dev/null; }; [ -n "$D" ] && rm -rf "$D"; P='' D=''; }
 trap stop EXIT
 D=$(mktemp -d "${TMPDIR:-/tmp}/lxp.XXXXXX") || exit 1
-mkdir -p "$D/home/.config/lordos"
+mkdir -p "$D/home/.config/murrayos"
 chmod 700 "$D"
-printf '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true}\n' >"$D/home/.config/lordos/settings.json"
-env -u WAYLAND_DISPLAY -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+printf '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true}\n' >"$D/home/.config/murrayos/settings.json"
+env -u WAYLAND_DISPLAY -u DISPLAY -u XAUTHORITY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LORD_HEADLESS_DRAW=1 LANG=en_US.UTF-8 \
     ./build/lord-server-test --headless 1280x800 --theme "$THEME" --timeout 90 --user "$(id -un)" --test-hooks >"$D/server.log" 2>&1 &
 P=$!
@@ -27,12 +27,12 @@ while [ $i -lt 120 ] && [ -z "$S" ]; do
 done
 [ -n "$S" ] || { echo "lord-server made no Wayland socket"; tail -20 "$D/server.log"; exit 1; }
 sleep 2.5                                   # the theme is up
-X=$(cat "$D/server.log" "$D/home/.cache/lordos/compositor.log" 2>/dev/null | sed -n 's/.*xwayland: DISPLAY=\(:[0-9]*\).*/\1/p' | head -1)
+X=$(cat "$D/server.log" "$D/home/.cache/murrayos/compositor.log" 2>/dev/null | sed -n 's/.*xwayland: DISPLAY=\(:[0-9]*\).*/\1/p' | head -1)
 [ -n "$X" ] || { echo "lord-server opened no X socket"; exit 1; }
 env -u WAYLAND_DISPLAY XDG_RUNTIME_DIR="$D" DISPLAY="$X" XAUTHORITY="$D/lord-xauth.${X#:}" ./build/xpopup-x11
 R=$?
 [ $R -eq 77 ] && exit 77
 sleep 0.5
-[ -n "$XPOPUP_DEBUG" ] && { tail -60 "$D/server.log"; tail -40 "$D/home/.cache/lordos/compositor.log" 2>/dev/null; }
+[ -n "$XPOPUP_DEBUG" ] && { tail -60 "$D/server.log"; tail -40 "$D/home/.cache/murrayos/compositor.log" 2>/dev/null; }
 kill -0 $P 2>/dev/null || { echo "lord-server is gone"; tail -20 "$D/server.log"; R=1; }
 exit $R

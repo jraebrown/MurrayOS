@@ -1,15 +1,15 @@
 /* wifi.c — Wi-Fi with wpa_supplicant (Debian's, fixed path), root side.
  *
- * For each Wi-Fi interface LordOS manages it runs a wpa_supplicant ("wpa:<if>", a resident
+ * For each Wi-Fi interface MurrayOS manages it runs a wpa_supplicant ("wpa:<if>", a resident
  * process of the helper) with a minimal configuration we write ourselves (only the control
  * socket) and a DHCP client ("if:<if>", dhcp.c) that also translates its notices. Networks
  * are loaded over the control socket: the SSID goes in hexadecimal and the WPA2 key as an
  * already computed PSK (PBKDF2), so no user text reaches wpa_supplicant raw except the
  * WPA3 password (sae_password), which is validated (no line breaks or control characters).
  *
- * Saved networks: /etc/lordos/net/wifi/<ssid in hex>.json (public: ssid and security) and
- * <ssid in hex>.key (0600: the password, "pass=…"). A network saved by the LordOS Imager's first-run
- * file (lordos-firstrun, docs/IMAGER.md) has the already derived key instead ("psk=<64 hex>"), so
+ * Saved networks: /etc/murrayos/net/wifi/<ssid in hex>.json (public: ssid and security) and
+ * <ssid in hex>.key (0600: the password, "pass=…"). A network saved by the MurrayOS Imager's first-run
+ * file (murrayos-firstrun, docs/IMAGER.md) has the already derived key instead ("psk=<64 hex>"), so
  * the password never reaches the card: it joins WPA2/WPA3-transition networks (not WPA3-only ones,
  * which need the password itself for SAE).
  *
@@ -360,7 +360,7 @@ static void unescape_ssid(const char *in, char *out, size_t n) {
 
 /* The network an interface is joined to, from wpa_supplicant's STATUS reply: 1 and its SSID (unescaped) when
  * wpa_state is COMPLETED and an ssid= line is there, else 0 and "". Read only; used by net-wifi-scan to mark the
- * network LordOS is connected to (GitHub #167). */
+ * network MurrayOS is connected to (GitHub #167). */
 int wifi_status_ssid(const char *status, char *ssid, size_t n) {
     if (n) ssid[0] = 0;
     if (!status || n < 2) return 0;

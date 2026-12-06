@@ -5,7 +5,7 @@
 // The stub lord has no catalogs: texts are their keys. Prints "ok <name>" or "FAIL <name> <detail>".
 import { termLog } from './terminal_skin_scene_lord.js';
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { AppWindowContext } from '../../sdk/components.jsx';
 import { registerAppSkins, APP_REGIONS, settings } from '../../sdk/index.js';
 import Terminal from '../../apps/terminal/index.jsx';

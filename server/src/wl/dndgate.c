@@ -1,8 +1,8 @@
-/* dndgate.c — who may drop files on LordOS (wl.c): a Linux app's drag of text/uri-list released over LordOS
+/* dndgate.c — who may drop files on MurrayOS (wl.c): a Linux app's drag of text/uri-list released over MurrayOS
  * is copied by Files, so it must name files the app could reach itself. A Flatpak app (its root holds
  * .flatpak-info), or any process in another root or mount, pid or user namespace, sees only part of the
- * person's files, so its drags never hand files to LordOS (nor do an
- * isolated LordOS app's, which wl.c checks through the broker). And a drop is taken only by what the UI runs
+ * person's files, so its drags never hand files to MurrayOS (nor do an
+ * isolated MurrayOS app's, which wl.c checks through the broker). And a drop is taken only by what the UI runs
  * for the release that made it (DropGate): nothing later can claim a drop left pending. Nor do those drags hand
  * files to a web app: lord-web opens a drop's files itself for the page, so wl.c leaves their file lists out of the
  * offer (dndg_file_mime) and the drop arrives as text. Tests:

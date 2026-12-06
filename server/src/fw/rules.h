@@ -120,57 +120,57 @@ typedef struct FwStore FwStore;
 FwStore *fw_store_new(void);
 void     fw_store_free(FwStore *s);
 
-/* Canonical id: "lordos", "desktop:<id>", "lpk:<id>" or an absolute executable path. cgroup
- * scopes are translated: app-lordos-lpk-<id>.scope → lpk:<id>, app-lordos-<id>.scope →
+/* Canonical id: "murrayos", "desktop:<id>", "lpk:<id>" or an absolute executable path. cgroup
+ * scopes are translated: app-murrayos-lpk-<id>.scope → lpk:<id>, app-murrayos-<id>.scope →
  * desktop:<id>. 0 ok, -1 if it isn't a valid id (empty, too long, odd characters). */
 int fw_app_canon(const char *in, char *out, size_t n);
 
-/* (0.8.5) LordOS's own components that use the network, each in its own scope
- * lordos-net-<name>.scope so the kernel enforces their rules (docs/MONITOR.md, "Native apps as
- * their own rows"): their firewall id is "lordos:<name>". 1 if name is one of them. */
+/* (0.8.5) MurrayOS's own components that use the network, each in its own scope
+ * murrayos-net-<name>.scope so the kernel enforces their rules (docs/MONITOR.md, "Native apps as
+ * their own rows"): their firewall id is "murrayos:<name>". 1 if name is one of them. */
 #define FW_COMPONENTS { "mail", "store", "print", "terminal", "lists", "lan", "machines", "sql", "weather", "streams", "flathub", NULL }
 int fw_component_ok(const char *name);
-/* "lordos-net-<name>.scope" of a known component → "lordos:<name>" in app. 0 ok, -1 otherwise. */
+/* "murrayos-net-<name>.scope" of a known component → "murrayos:<name>" in app. 0 ok, -1 otherwise. */
 int fw_component_scope(const char *scope, char *app, size_t n);
-/* (0.8.8.6) A running virtual machine's scope, "app-lordos-lordos-vm-<id>.scope" (vm/lordvm.c; the id is
+/* (0.8.8.6) A running virtual machine's scope, "app-murrayos-murrayos-vm-<id>.scope" (vm/lordvm.c; the id is
  * the machine's lowercase UUID, and the prefix is reserved: sec/cgroup.h app_scope_reserved). Its QEMU and
- * passt make the guest's sockets; (Machines to 100 %) its firewall app is that machine's own, "lordos:vm-<id>"
+ * passt make the guest's sockets; (Machines to 100 %) its firewall app is that machine's own, "murrayos:vm-<id>"
  * (fw_vm_app), which inherits the Machines component's rules (fw_app_parent): the rules of the image downloads
- * (lordos-net-machines.scope, lordos:machines) still decide for every guest. 0 and the machine's id in id
+ * (murrayos-net-machines.scope, murrayos:machines) still decide for every guest. 0 and the machine's id in id
  * (optional, n bytes) if scope is one, -1 otherwise. */
-#define FW_VM_SCOPE_PREFIX "app-lordos-lordos-vm-"
+#define FW_VM_SCOPE_PREFIX "app-murrayos-murrayos-vm-"
 /* (docs/VIRTUALIZATION.md 3.7) Since 0.8.9.6 lord-sessiond places the machines' scopes one level down, in the session's
- * root-owned "lordos-machines.slice" (the same name as CG_MACHINES_SLICE in sec/cgroup.h): one parent for all of them,
+ * root-owned "murrayos-machines.slice" (the same name as CG_MACHINES_SLICE in sec/cgroup.h): one parent for all of them,
  * with a lower CPU and I/O weight than the rest of the session. A machine started before the update stays directly in
  * the session folder until it stops; both places are read. */
-#define FW_VM_SLICE "lordos-machines.slice"
+#define FW_VM_SLICE "murrayos-machines.slice"
 int fw_vm_scope(const char *scope, char *id, size_t n);
-/* (Whonix groups) A machine group's Tor gateway runs in "app-lordos-lordos-vm-tor-<id>.scope" (vm/lordvm.c, the member
+/* (Whonix groups) A machine group's Tor gateway runs in "app-murrayos-murrayos-vm-tor-<id>.scope" (vm/lordvm.c, the member
  * with uplink "tor"): firewall app FW_APP_TOR_GATEWAY, with FW_R_TOR_UPLINK built in. fw_vm_scope accepts it too (the
  * id without "tor-"); fw_vm_scope_tor says which form it is: 1 the gateway's, 0 another machine's, -1 not a machine's. */
-#define FW_VMTOR_SCOPE_PREFIX "app-lordos-lordos-vm-tor-"
-#define FW_APP_TOR_GATEWAY "lordos:tor-gateway"
+#define FW_VMTOR_SCOPE_PREFIX "app-murrayos-murrayos-vm-tor-"
+#define FW_APP_TOR_GATEWAY "murrayos:tor-gateway"
 int fw_vm_scope_tor(const char *scope);
 /* The restrictions an app always has whatever firewall.json says: FW_R_TOR_UPLINK for FW_APP_TOR_GATEWAY, else 0 */
 uint32_t fw_builtin_restricted(const char *app);
 /* FW_R_TOR_UPLINK's own test: 1 if it denies (dir, proto, lan as fw_decide computes it: 1 LAN, 0 internet, -1 unknown,
  * remote port) */
 int fw_tor_uplink_denies(FwDir dir, FwProto proto, int lan, unsigned port);
-/* (Machines to 100 %) Each machine is its own firewall app, "lordos:vm-<id>" (the id of its scope, a lowercase UUID),
- * so Monitor and the rules name it. It never stands alone: FW_APP_MACHINES ("lordos:machines", the Machines component
+/* (Machines to 100 %) Each machine is its own firewall app, "murrayos:vm-<id>" (the id of its scope, a lowercase UUID),
+ * so Monitor and the rules name it. It never stands alone: FW_APP_MACHINES ("murrayos:machines", the Machines component
  * and its downloads) is its parent. What decides for a machine (fw_decide, lord-netperm's compile) is the parent's rules
  * and the machine's own together, with the same precedence (more specific wins, deny on a tie), the restrictions of
  * both (fw_effective_restricted), and trust from either (fw_effective_trusted; trust only decides what no rule or
  * restriction of either app decides). The Tor gateway keeps its own app and inherits nothing. */
-#define FW_APP_MACHINES "lordos:machines"
-#define FW_APP_VM_PREFIX "lordos:vm-"
-/* FW_APP_MACHINES if app is "lordos:vm-<id>" with an id of 1 to 36 of [0-9a-f-], else NULL */
+#define FW_APP_MACHINES "murrayos:machines"
+#define FW_APP_VM_PREFIX "murrayos:vm-"
+/* FW_APP_MACHINES if app is "murrayos:vm-<id>" with an id of 1 to 36 of [0-9a-f-], else NULL */
 const char *fw_app_parent(const char *app);
-/* "lordos:vm-<id>" for a machine's id (fw_vm_scope's form). 0 ok, -1 not one. */
+/* "murrayos:vm-<id>" for a machine's id (fw_vm_scope's form). 0 ok, -1 not one. */
 int fw_vm_app(const char *id, char *app, size_t n);
 /* The firewall app of a session scope, the one translation lord-netperm and Monitor share:
- * lordos-net-<name>.scope → lordos:<name>, a machine's scope → lordos:vm-<id> (the gateway's: lordos:tor-gateway),
- * app-lordos-lpk-<id>.scope → lpk:<id>, app-lordos-<id>.scope → desktop:<id>. 0 ok, -1 otherwise. */
+ * murrayos-net-<name>.scope → murrayos:<name>, a machine's scope → murrayos:vm-<id> (the gateway's: murrayos:tor-gateway),
+ * app-murrayos-lpk-<id>.scope → lpk:<id>, app-murrayos-<id>.scope → desktop:<id>. 0 ok, -1 otherwise. */
 int fw_scope_app(const char *scope, char *app, size_t n);
 
 /* Destination as text ("any", "lan", "internet", "example.com", "*.example.com", "10.0.0.0/8",
@@ -228,7 +228,7 @@ uint32_t    fw_flag_from_name(const char *name);            /* 0 if it doesn't e
 char *fw_to_json(const FwStore *s, size_t *len);
 /* Replaces the contents of s with those of the JSON. If anything fails validation, s stays the same and err says what. */
 int   fw_from_json(FwStore *s, const char *text, size_t len, char *err, size_t errlen);
-/* Per-user file (~/.config/lordos/firewall.json): atomic write with mode 0600. */
+/* Per-user file (~/.config/murrayos/firewall.json): atomic write with mode 0600. */
 int   fw_save(const FwStore *s, const char *path);
 int   fw_load(FwStore *s, const char *path, char *err, size_t errlen);
 

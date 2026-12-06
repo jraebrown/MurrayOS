@@ -1,6 +1,6 @@
 // App options: sound and eject when finished, updates of the app, language and theme (the desktop
-// app; on LordOS they follow the system), the download cache. No telemetry, ever.
-import { View, Text, Button, useTheme, useLocale, typeScale, spacing } from '@lordos/sdk';
+// app; on MurrayOS they follow the system), the download cache. No telemetry, ever.
+import { View, Text, Button, useTheme, useLocale, typeScale, spacing } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { platform } from '../platform.js';
 import { set, setOptions } from '../state.js';
@@ -12,7 +12,7 @@ export function OptionsDialog({ s }) {
   const t = useTheme();
   const { t: tr } = useLocale();
   const o = s.options;
-  // the cache's size: a number (the desktop app) or a promise (LordOS measures it on a worker); null while it measures
+  // the cache's size: a number (the desktop app) or a promise (MurrayOS measures it on a worker); null while it measures
   const [first] = useState(() => platform.cacheSize());
   const [cache, setCache] = useState(typeof first === 'number' ? first : null);
   const settle = (v) => Promise.resolve(v).then(setCache, () => setCache(0));

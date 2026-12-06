@@ -5,7 +5,7 @@
 import {
   View, Text, useTheme, useLocale, useSettings, Toggle, Button, TextInput, ScrollView, SearchField, admin, useTimedate, clockPrefs, menuClock,
   formatDate, formatTime, useClock,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { GroupBox, SettingRow, PopUp, Note, Stack } from './ui.jsx';
 

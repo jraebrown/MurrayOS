@@ -1,4 +1,4 @@
-/* globtable.c — a compositor's registry against LordOS's protocol table (globtable.h). */
+/* globtable.c — a compositor's registry against MurrayOS's protocol table (globtable.h). */
 #include "globtable.h"
 
 #include <string.h>

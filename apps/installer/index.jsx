@@ -1,4 +1,4 @@
-// Install LordOS: a wizard that installs the live system (ISO) on the disk.
+// Install MurrayOS: a wizard that installs the live system (ISO) on the disk.
 // It only shows up in the live session ("live": true in the manifest). What needs root is done by
 // the administration helper with closed actions (server/src/install): install-disks, install-run
 // (validates everything again on the root side) and install-reboot. See docs/ISO.md.
@@ -8,7 +8,7 @@ import {
   View, Text, Button, TextInput, ScrollView, Toggle, Segmented, SearchField, Hairline, GroupBox, FormRow, MenuButton, useTheme, useLocale, useStore, createStore,
   admin, keyboard, languages, setLanguage, formatBytes, locale, regionOf, localeOf, regionCountry, localeLanguage, tOptional, wm, useAppWindow, useSystemInfo, typeScale, statusText, errorText, Lumo,
   useSidebar, SidebarToggle, SidebarOverlay, SkinHeader, appName, getApp,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { emptyManual, actionsFor, setAction, addPartition, removeAdded, placeIn, rows as manualRows, review as manualReview } from './manualmodel.js';
 import { diskCollector } from './diskmodel.js';
@@ -401,7 +401,7 @@ function ManualPanel() {
 
 const userErrors = (s, tr) => ({
   fullname: !s.fullname.trim() ? tr('installer.user.errFull') : /[:,\n]/.test(s.fullname) ? tr('installer.user.errFullChars') : null,
-  user: !RE_USER.test(s.user) ? tr('installer.user.errUser') : RESERVED.includes(s.user) || (FIRST_ACCOUNT && s.user === 'lordos') ? tr('installer.user.errReserved') : null,
+  user: !RE_USER.test(s.user) ? tr('installer.user.errUser') : RESERVED.includes(s.user) || (FIRST_ACCOUNT && s.user === 'murrayos') ? tr('installer.user.errReserved') : null,
   pass: !s.pass ? tr('installer.user.errPass') : null,
   pass2: s.pass !== s.pass2 ? tr('installer.user.errPass2') : null,
   host: !RE_HOST.test(s.host) ? tr('installer.user.errHost') : null,

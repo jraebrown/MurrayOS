@@ -6,14 +6,14 @@ consent. It's stage 1 of [GO-LINK.md](GO-LINK.md), general, and knows nothing ab
 the media and input formats. Code: `server/src/remote/share.c`, `sharewire.c` (format and limits), `sharegrant.c` and `sgrant_admin.c`
 (grants), `server/src/ui/js_share.c`, `sdk/share.js`.
 
-Linux apps (a browser's video call, a recorder) use neither door: they ask through LordOS's own ScreenCast portal (0.8.8.8,
+Linux apps (a browser's video call, a recorder) use neither door: they ask through MurrayOS's own ScreenCast portal (0.8.8.8,
 [WAYLAND.md](WAYLAND.md), "Sharing a screen or a window"), where the person picks a screen or a window every time and the frames go
 to a PipeWire stream. It shows in the same indicator, a row per session with the same Stop, and its frames also wait for the indicator
 to be on screen. A lock or a user switch ends it, as it ends a share here.
 
 ## Who may connect
 
-`$XDG_RUNTIME_DIR/lordos/share.sock`, 0600, created only by a user session. **The login screen's `lord-server` doesn't create it.**
+`$XDG_RUNTIME_DIR/murrayos/share.sock`, 0600, created only by a user session. **The login screen's `lord-server` doesn't create it.**
 The app's id comes from the peer's root-owned scope, read through `SO_PEERPIDFD` so a dead pid can't be reused, and is read again at
 each start. A process in no app scope gets `no_identity` and is closed: Terminal programs, `systemd-run --user`, anything the launcher
 didn't start. A kernel without `SO_PEERPIDFD` gets the same answer. A package's id is never taken from a socket: its process can't make one, and a Linux app
@@ -47,7 +47,7 @@ Reasons: 1 `no_identity`, 2 `denied`, 3 `no_person`, 4 `no_indicator`, 5 `busy`,
 
 ## Consent
 
-Two permissions, `screen-share` and `remote-input`, in `/var/lib/lordos/share/<uid>.json`: root's, 0640, group the user's. The closed
+Two permissions, `screen-share` and `remote-input`, in `/var/lib/murrayos/share/<uid>.json`: root's, 0640, group the user's. The closed
 actions `share-grant <id> <perm> allow|deny|ask [exe]` and `share-forget <id>` write it, for the session user only; they are reachable only
 from `lord-server`, and `lord.admin` exists only in the shell's context. `lord-server` reads the file and accepts it only if root owns it and
 neither group nor others can write it. A damaged file grants nothing.
@@ -128,7 +128,7 @@ takes only this computer's keys.
 
 ## Fullscreen
 
-A fullscreen Wayland or X11 surface is drawn over every layer, the indicator's too, on the CPU path and the GPU path. So while an app holds a share there is none: a surface asking for it stays in its window, and one already fullscreen goes back to it. A LordOS window in fullscreen stays, because it's drawn under the `notification` layer. It was found by running one on VM 125: a fullscreen `xterm` covered the indicator whole.
+A fullscreen Wayland or X11 surface is drawn over every layer, the indicator's too, on the CPU path and the GPU path. So while an app holds a share there is none: a surface asking for it stays in its window, and one already fullscreen goes back to it. A MurrayOS window in fullscreen stays, because it's drawn under the `notification` layer. It was found by running one on VM 125: a fullscreen `xterm` covered the indicator whole.
 
 ## Keyframes
 
@@ -160,9 +160,9 @@ On VM 116 (amd64, 2026-11-01), against isolated headless sessions with a test cl
 - `remote.sock`: a process of the same user is closed at once, root is served, and a client that connects as root and then drops to the user
   stays connected, which is the bridge's order. The real `lord-sessiond` was not run.
 
-**On VM 127** (an installed LordOS, one display, 2026-11-12), with this build: `share_e2e.sh` in isolated headless sessions,
+**On VM 127** (an installed MurrayOS, one display, 2026-11-12), with this build: `share_e2e.sh` in isolated headless sessions,
 59 of 61 checks passed, the six display checks among them; the two that failed count the `lord-media` processes of the same
-user, and another LordOS session of that user had one running. With Desk go-link and a visitor from desk.go-link.org in headless
+user, and another MurrayOS session of that user had one running. With Desk go-link and a visitor from desk.go-link.org in headless
 Chromium: no chooser, the main display shown, the pointer, clicks, the wheel, shortcuts, and text with accents, ñ, € and
 Japanese into Notes and into GTK 4's Print Editor on a US layout ([GO-LINK.md](GO-LINK.md), section 12). Switching to a second
 display was not tested: VM 127 has one.

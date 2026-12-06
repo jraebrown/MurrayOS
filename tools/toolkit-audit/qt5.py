@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-# tools/toolkit-audit/qt5.py — the Qt 5 harness of the toolkit audit (`lordos-testbench --toolkits`, docs/WAYLAND.md).
-# Installed as /usr/lib/lordos/toolkit-audit/qt5.py. It runs only when PyQt5 is already installed (python3-pyqt5,
-# and qtwayland5 for the Wayland backend): LordOS depends on neither and this program never installs anything.
+# tools/toolkit-audit/qt5.py — the Qt 5 harness of the toolkit audit (`murrayos-testbench --toolkits`, docs/WAYLAND.md).
+# Installed as /usr/lib/murrayos/toolkit-audit/qt5.py. It runs only when PyQt5 is already installed (python3-pyqt5,
+# and qtwayland5 for the Wayland backend): MurrayOS depends on neither and this program never installs anything.
 #
 # The orchestrator picks the backend with QT_QPA_PLATFORM (wayland or xcb) and, on Wayland, sets WAYLAND_DEBUG=1 to
 # read the globals bound from stderr. This program opens one 600x400 window (QMainWindow: a menu bar, a top row with
@@ -18,11 +18,11 @@
 # Exit status: 0 the checks ran, 2 PyQt5 is not installed, 3 the asked backend can't start (no display, no platform
 # plugin: qtwayland5 for Wayland, or the display refused the connection); the JSON line says so too.
 #
-# Show mode (--show, or LORDOS_TOOLKIT_AUDIT_SHOW=1; the test bench's Frameworks screen): the same checks and the same
+# Show mode (--show, or MURRAYOS_TOOLKIT_AUDIT_SHOW=1; the test bench's Frameworks screen): the same checks and the same
 # line, slowed down so a person can follow them (each popup held open about 0.9 s, the text typed one character at a
 # time, fullscreen held on and off), the current step's id in a label on the window (a check id, never translated),
-# and before the line one progress line per step and per check on stdout: "#lordos-ta step <id>" and
-# "#lordos-ta check <id> pass|fail|skip". The watchdog then fires at 14.6 s (the orchestrator kills at 20 s).
+# and before the line one progress line per step and per check on stdout: "#murrayos-ta step <id>" and
+# "#murrayos-ta check <id> pass|fail|skip". The watchdog then fires at 14.6 s (the orchestrator kills at 20 s).
 import json
 import os
 import sys
@@ -33,7 +33,7 @@ T0 = time.monotonic()
 CHECK_IDS = ('map', 'size', 'scale', 'theme', 'backend', 'decoration', 'first_frame', 'menu', 'combo', 'tooltip',
              'clipboard', 'dnd', 'text', 'fullscreen')
 WANT_W, WANT_H = 600, 400
-SHOW = '--show' in sys.argv[1:] or os.environ.get('LORDOS_TOOLKIT_AUDIT_SHOW') == '1'
+SHOW = '--show' in sys.argv[1:] or os.environ.get('MURRAYOS_TOOLKIT_AUDIT_SHOW') == '1'
 DEADLINE_S = 14.6 if SHOW else 4.6   # the orchestrator asks for an exit within 5 s (15 s) and kills at 8 s (20 s)
 HOLD_MS = 900 if SHOW else 0         # show mode: how long a popup or a state stays on screen once decided
 GAP_MS = 300 if SHOW else 0          # show mode: the pause between two steps
@@ -56,7 +56,7 @@ def emit_and_exit(code=0):
                 checks[cid] = {'ok': False, 'detail': 'timed out'}
                 if SHOW:
                     try:
-                        sys.stdout.write('#lordos-ta check %s fail\n' % cid)
+                        sys.stdout.write('#murrayos-ta check %s fail\n' % cid)
                     except Exception:
                         pass
         out = {'toolkit': result['toolkit'], 'version': result['version'], 'backend': result['backend'],
@@ -98,7 +98,7 @@ def progress(line):
     with _lock:
         if not _done:
             try:
-                sys.stdout.write('#lordos-ta ' + line + '\n')
+                sys.stdout.write('#murrayos-ta ' + line + '\n')
                 sys.stdout.flush()
             except Exception:
                 pass
@@ -155,7 +155,7 @@ class Win(QtWidgets.QMainWindow):
         super().__init__()
         self.first_paint_ms = None
         self.dropped = False
-        self.setWindowTitle('lordos-toolkit-audit')
+        self.setWindowTitle('murrayos-toolkit-audit')
         self.setAcceptDrops(True)
 
         self.menu = self.menuBar().addMenu('☰')
@@ -207,11 +207,11 @@ class Win(QtWidgets.QMainWindow):
             self.first_paint_ms = process_age_ms()
 
     def dragEnterEvent(self, ev):
-        if ev.mimeData().hasFormat('application/x-lordos-audit'):
+        if ev.mimeData().hasFormat('application/x-murrayos-audit'):
             ev.acceptProposedAction()
 
     def dropEvent(self, ev):
-        if ev.mimeData().hasFormat('application/x-lordos-audit'):
+        if ev.mimeData().hasFormat('application/x-murrayos-audit'):
             self.dropped = True
             ev.acceptProposedAction()
 
@@ -420,7 +420,7 @@ class Audit:
             else:
                 check('decoration', False, detail='none (no Qt decoration plugin and no frame)')
         else:
-            # a window manager that frames a window sets _NET_FRAME_EXTENTS on it; LordOS's draws the frame outside
+            # a window manager that frames a window sets _NET_FRAME_EXTENTS on it; MurrayOS's draws the frame outside
             # the X window and says 0 0 0 0, so the property being there is what tells
             if margins > 0:
                 check('decoration', True, detail='ssd (top %d)' % m.top())
@@ -463,7 +463,7 @@ class Audit:
             QTest = None
         self.win.activateWindow()
         self.win.entry.setFocus(QtCore.Qt.OtherFocusReason)
-        word = 'lordos'
+        word = 'murrayos'
 
         how = 'QTest' if QTest is not None else 'key events'
 
@@ -505,7 +505,7 @@ class Audit:
 
     def s_clipboard(self):
         cb = QtWidgets.QApplication.clipboard()
-        token = 'lordos-audit-%d' % (int(time.monotonic() * 1e6) % 1000000007)
+        token = 'murrayos-audit-%d' % (int(time.monotonic() * 1e6) % 1000000007)
         t = time.monotonic()
         cb.setText(token, QtGui.QClipboard.Clipboard)
 
@@ -685,7 +685,7 @@ class Audit:
             self.next()
             return
         md = QtCore.QMimeData()
-        md.setData('application/x-lordos-audit', QtCore.QByteArray(b'1'))
+        md.setData('application/x-murrayos-audit', QtCore.QByteArray(b'1'))
         drag = QtGui.QDrag(self.win.start_btn)
         drag.setMimeData(md)
         QtCore.QTimer.singleShot(600, QtGui.QDrag.cancel)
@@ -864,14 +864,14 @@ def main():
         emit_and_exit(3)
         return
     try:
-        app = QtWidgets.QApplication(['lordos-toolkit-audit'])
+        app = QtWidgets.QApplication(['murrayos-toolkit-audit'])
     except Exception:
         for cid in CHECK_IDS:
             skip(cid, 'Qt could not start')
         emit_and_exit(3)
         return
-    app.setApplicationName('lordos-toolkit-audit')
-    app.setDesktopFileName('lordos-toolkit-audit-qt5')     # the Wayland app_id, not "python3" (no window memory for it)
+    app.setApplicationName('murrayos-toolkit-audit')
+    app.setDesktopFileName('murrayos-toolkit-audit-qt5')     # the Wayland app_id, not "python3" (no window memory for it)
     app.setQuitOnLastWindowClosed(False)
     win = Win()
     audit = Audit(app, win)

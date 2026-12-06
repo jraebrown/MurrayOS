@@ -1,6 +1,6 @@
 # Notes (sticky notes)
 
-A native LordOS app that comes preinstalled: `apps/notes`, in the Dock by default. They are
+A native MurrayOS app that comes preinstalled: `apps/notes`, in the Dock by default. They are
 markdown notes that are read with formatting and a table of contents, accept images, attachments
 and emoji, and can be placed on the desktop as sticky notes (widgets) that move and resize. They
 save themselves in the home folder.
@@ -181,7 +181,7 @@ and `toggleTask(text, line)`.
 - **Inline:** bold, italic, strikethrough, `code`, links, bare URLs, local images
   `![](image.png)` (relative to the note's folder, at their real size up to the available
   width) and `:emoji:`.
-- **How mixed-style text is built.** The LordOS engine has no runs with different styles inside
+- **How mixed-style text is built.** The MurrayOS engine has no runs with different styles inside
   a single `<Text>`. So a paragraph is a row with `flexWrap: 'wrap'` and one `<Text>` per word
   (the space is attached to the word): it breaks lines between words and each word carries its
   style.

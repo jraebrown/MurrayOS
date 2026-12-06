@@ -1,7 +1,7 @@
 // Settings → Privacy — per-app permissions («Privacy & Security»). Lists each
 // permission with the apps that requested it and lets you revoke it. The Monitor adds its own section
 // through registerPrivacySection (see sdk/privacy.js); this page does not know about the Monitor.
-import { View, Text, useTheme, useLocale, Segmented, useStore, perms, permsRev, privacySections, useIndicators, share, shareRev, packages, appName, getApp, listApps, spacing, typeScale, shortcutsWho, shortcutsWhoText } from '@lordos/sdk';
+import { View, Text, useTheme, useLocale, Segmented, useStore, perms, permsRev, privacySections, useIndicators, share, shareRev, packages, appName, getApp, listApps, spacing, typeScale, shortcutsWho, shortcutsWhoText } from '@murrayos/sdk';
 import { Stack, Section, SettingRow, Badge, Note, StatusDot, tint } from './ui.jsx';
 import { privacyApps, permChoices } from './privacymodel.js';
 
@@ -58,7 +58,7 @@ function linuxName(id, who) {
 // Permissions lord-server keeps by the identity it checked (server/src/wl/kbinhibit.h), never declared by a manifest
 const BY_IDENTITY = new Set(['shortcuts', 'idle', 'vr']);
 
-// A decision's app as the person knows it: a LordOS app's name, or a Linux app's for "shortcuts", "idle" and "vr"
+// A decision's app as the person knows it: a MurrayOS app's name, or a Linux app's for "shortcuts", "idle" and "vr"
 function nameOf(id, perm) {
   const who = BY_IDENTITY.has(perm) ? shortcutsWho(id) : null;
   if (who && who.kind !== 'lord') return linuxName(id, who);

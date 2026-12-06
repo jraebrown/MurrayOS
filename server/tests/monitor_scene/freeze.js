@@ -4,7 +4,7 @@
 // opens, while it stays open (the list is redrawn every second) and when it closes.
 // Lines start with "MONITOR-FREEZE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__monitorScene;
   const L = globalThis.MONITOR_L || {};
   const log = (s) => lord.log(`MONITOR-FREEZE ${s}`);

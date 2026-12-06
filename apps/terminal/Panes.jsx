@@ -1,5 +1,5 @@
 // Panes.jsx — un panel de terminal y el árbol de paneles divididos.
-import { View, Text, Terminal, addListener, term, clipboard, useStore, wm, fs, ime, openUrl, t as T } from '@lordos/sdk';
+import { View, Text, Terminal, addListener, term, clipboard, useStore, wm, fs, ime, openUrl, t as T } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { meta, setRatio, focusPane, toast } from './state.js';
 import { tmuxFocus } from './tmux.js';
@@ -14,7 +14,7 @@ import { nameAt } from './lsnames.js';
 export const paneNodes = new Map();     // sid → instancia del nodo (para navegar entre paneles)
 
 // Ctrl/❖+clic: carpetas y archivos de la carpeta personal se abren en Archivos ("semantic
-// history"); web links are copied (LordOS has no browser yet).
+// history"); web links are copied (MurrayOS has no browser yet).
 function openLink(wid, sid, url) {
   const web = /^https?:\/\//i.test(url) ? url : url.startsWith('www.') ? `https://${url}` : '';
   if (web && openUrl(web)) return;

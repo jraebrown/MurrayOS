@@ -10,14 +10,14 @@ import { utf8Length } from './utf8.js';
 export const WEB_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 export const PERM_KINDS = ['notifications', 'camera', 'microphone', 'screen', 'location'];
 export const PERM_VALUES = ['allow', 'ask', 'deny'];
-export const WINDOW_PREFIX = 'lordos-web.';
+export const WINDOW_PREFIX = 'murrayos-web.';
 export const DOCK_PREFIX = 'web:';
-export const RUNTIME_PACKAGE = 'lordos-web';
+export const RUNTIME_PACKAGE = 'murrayos-web';
 export const URL_MAX = 2047;                 // the probe's one line on fd 3 is at most 2 KB
 
 export const isWebId = (s) => typeof s === 'string' && WEB_ID_RE.test(s);
 
-// The xdg_toplevel app id of a lord-web window, "lordos-web.<app>.<profile>" → { app, profile }, or null.
+// The xdg_toplevel app id of a lord-web window, "murrayos-web.<app>.<profile>" → { app, profile }, or null.
 export function parseWindowAppId(appId) {
   if (typeof appId !== 'string' || !appId.startsWith(WINDOW_PREFIX)) return null;
   const rest = appId.slice(WINDOW_PREFIX.length).split('.');
@@ -158,7 +158,7 @@ export function storeSection({ available, installed }) {
   return { view: 'list', canAdd: !!available, needsEngine: !available, count: installed.length };
 }
 
-// The catalog's first apps, for Discover's banner and shelf (the catalog's order is LordOS's choice).
+// The catalog's first apps, for Discover's banner and shelf (the catalog's order is MurrayOS's choice).
 export const featuredApps = (catalog, installed = [], n = 4) => catalogApps(catalog, installed).slice(0, n);
 // The catalog's apps of one of the Store's categories (its category pages show them above the packages).
 export const categoryApps = (catalog, installed, cat) => catalogApps(catalog, installed).filter((a) => a.category === cat);
@@ -167,7 +167,7 @@ export const categoryApps = (catalog, installed, cat) => catalogApps(catalog, in
 
 // The steps of Get / Install (the catalog sheet and a web app's page):
 //   idle → app → done                                   lord-web is installed: lord.webapps.install, nothing else
-//   idle → engine → engineJob → app → done              the first web app: the lordos-web package's plan is shown
+//   idle → engine → engineJob → app → done              the first web app: the murrayos-web package's plan is shown
 //                                                       (its download and disk size), Install runs the Store's own
 //                                                       package job (the admin password, the progress), and when it
 //                                                       ends well the app is installed with no other click
@@ -202,10 +202,10 @@ export function engineSizes(plan) {
 // ---- the Store: a web app's page ----
 
 // The catalog's data about an app that the page shows (all optional; a wrong value reads as missing):
-//   publisher        who makes the service (data: a name, never in LordOS's texts)
-//   verified         "YYYY-MM-DD": the day LordOS last checked it works (docs/WEBAPPS.md)
-//   typicalMemoryMB  what one profile took when LordOS measured it (Pss of lord-web and WebKit's processes)
-//   limitations      keys of what doesn't work in LordOS's engine (webapps.limit.<key>)
+//   publisher        who makes the service (data: a name, never in MurrayOS's texts)
+//   verified         "YYYY-MM-DD": the day MurrayOS last checked it works (docs/WEBAPPS.md)
+//   typicalMemoryMB  what one profile took when MurrayOS measured it (Pss of lord-web and WebKit's processes)
+//   limitations      keys of what doesn't work in MurrayOS's engine (webapps.limit.<key>)
 export const LIMITATIONS = ['drm', 'calls', 'push', 'theme'];
 export function validDate(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
@@ -221,7 +221,7 @@ export function catalogFacts(a) {
     limitations: a && Array.isArray(a.limitations) ? LIMITATIONS.filter((k) => a.limitations.includes(k)) : [],
   };
 }
-// "Tested on LordOS": the day it was verified; tested with no day recorded; or not tested yet.
+// "Tested on MurrayOS": the day it was verified; tested with no day recorded; or not tested yet.
 export function testedState(a) {
   const f = catalogFacts(a);
   if (f.verified) return { state: 'verified', date: f.verified };
@@ -255,7 +255,7 @@ export function diskUsage(entry, sizes = {}) {
   return { installed: true, total: profiles.reduce((t, p) => t + p.bytes, 0), complete: profiles.every((p) => p.complete), profiles };
 }
 
-// Memory: what it takes now (lord.webapps.memory: Pss in kB, by running profile), else what LordOS measured.
+// Memory: what it takes now (lord.webapps.memory: Pss in kB, by running profile), else what MurrayOS measured.
 export function memoryView(live, facts) {
   if (live && Number.isFinite(live.kb) && live.kb > 0) {
     return { kind: 'live', bytes: live.kb * 1024,
@@ -293,23 +293,23 @@ export function nextProfileName(entry, base) {
 }
 
 // The data folder of a profile, relative to the home folder (read-only from JS: lord.fs.du measures it).
-export const dataDir = (app, profile) => (isWebId(app) && (!profile || isWebId(profile)) ? `.local/share/lordos/web/${app}${profile ? `/${profile}` : ''}` : null);
+export const dataDir = (app, profile) => (isWebId(app) && (!profile || isWebId(profile)) ? `.local/share/murrayos/web/${app}${profile ? `/${profile}` : ''}` : null);
 
 // The answer the permission dialog sends: remembered (allow / deny, kept in the registry) or this time only.
 export const askAnswer = (allow, remember) => (allow ? (remember ? 'allow' : 'once') : remember ? 'deny' : 'deny-once');
 
-// ---- the site's own icon (lord.webapps.fetchIcon / iconResult: ~/.cache/lordos/web/icons/<app>.<png|svg>) ----
+// ---- the site's own icon (lord.webapps.fetchIcon / iconResult: ~/.cache/murrayos/web/icons/<app>.<png|svg>) ----
 
-export const ICON_CACHE_DIR = '.cache/lordos/web/icons';
+export const ICON_CACHE_DIR = '.cache/murrayos/web/icons';
 // The cached icon's file name: the app id and the kind's extension, nothing taken from the site. null when either is bad.
 export const iconCacheName = (app, kind) => (isWebId(app) && (kind === 'png' || kind === 'svg') ? `${app}.${kind}` : null);
 // Is path exactly one of app's own icon files (the registry's, the cache's or a profile's), under home? A notification
 // from lord-web names its icon as app_icon: the shell shows that file only when this holds, else the app's known icon.
 export function webIconPathOk(path, app, home, profile = null) {
   if (typeof path !== 'string' || typeof home !== 'string' || !home.startsWith('/') || !isWebId(app) || path.includes('/../')) return false;
-  const ok = [`${home}/.config/lordos/web/icons/${app}.png`, `${home}/.config/lordos/web/icons/${app}.svg`,
+  const ok = [`${home}/.config/murrayos/web/icons/${app}.png`, `${home}/.config/murrayos/web/icons/${app}.svg`,
     `${home}/${ICON_CACHE_DIR}/${iconCacheName(app, 'png')}`, `${home}/${ICON_CACHE_DIR}/${iconCacheName(app, 'svg')}`];
-  if (isWebId(profile)) ok.push(`${home}/.config/lordos/web/icons/${app}.${profile}.png`);
+  if (isWebId(profile)) ok.push(`${home}/.config/murrayos/web/icons/${app}.${profile}.png`);
   return ok.includes(path);
 }
 // Whether the Store or a launch should fetch the site's icon now: lord-web there, not fetched yet and not tried
@@ -322,7 +322,7 @@ export function siteIconError(x) {
   return typeof code === 'string' && /^(webapps|web\.probe)\.[A-Za-z]{1,40}$/.test(code) ? code : 'webapps.probeFailed';
 }
 
-// ---- unread counts on the Dock (org.lordos.WebApps1.SetBadge → the "webapps-badge" event) ----
+// ---- unread counts on the Dock (org.murrayos.WebApps1.SetBadge → the "webapps-badge" event) ----
 
 // The counts after one event { app, profile, count }: { [app]: { [profile]: count } }, a 0 dropping the profile.
 export function badgeReducer(state, ev) {
@@ -347,7 +347,7 @@ export const badgeLabel = (n) => (!(n > 0) ? '' : n > 99 ? '99+' : String(Math.f
 
 export const NOTIFY_SOUNDS = ['auto', 'app', 'system', 'none'];
 export const notifySoundOf = (entry) => (entry && NOTIFY_SOUNDS.includes(entry.notifySound) ? entry.notifySound : 'auto');
-// Does LordOS play its own sound for a notification of this app? auto: only when the page played none of its own
+// Does MurrayOS play its own sound for a notification of this app? auto: only when the page played none of its own
 // (lord-web sends the suppress-sound hint then); system: always; app and none: never.
 export function playsSystemSound(entry, suppressed) {
   const s = notifySoundOf(entry);
@@ -362,7 +362,7 @@ export const appOfNotifyKey = (key) => {
 
 // ---- appearance (Settings → Web apps and the app menu: registry "colorScheme") ----
 
-// What the app's pages are told about light and dark (prefers-color-scheme): auto follows LordOS's mode.
+// What the app's pages are told about light and dark (prefers-color-scheme): auto follows MurrayOS's mode.
 export const COLOR_SCHEMES = ['auto', 'light', 'dark'];
 export const colorSchemeOf = (entry) => (entry && COLOR_SCHEMES.includes(entry.colorScheme) ? entry.colorScheme : 'auto');
 // Light and dark per app since 0.8.9.6.2: lord-web on WPEPlatform tells the pages' CSS too (WPE_SETTING_DARK_MODE;
@@ -378,7 +378,7 @@ export const shownColorScheme = (entry) => {
 // Which browser a profile's pages are told it is. Only these words: lord-server and lord-web map each to its string in
 // C, and nothing else is accepted. chrome (Chrome on Linux, exactly as Chrome sends it) is the default and what a
 // profile without the key gets; so does an old "experimental" (removed: lord-web reads it as chrome too).
-export const USER_AGENTS = ['chrome', 'edge', 'firefox', 'lordos'];
+export const USER_AGENTS = ['chrome', 'edge', 'firefox', 'murrayos'];
 export function userAgentOf(entry, profile) {
   const p = entry && Array.isArray(entry.profiles) ? entry.profiles.find((x) => x && x.id === profile) : null;
   return p && USER_AGENTS.includes(p.userAgent) ? p.userAgent : 'chrome';
@@ -405,7 +405,7 @@ export function profileColor(entry, profileId) {
 // The letter in a profile's dot: its name's first character, in capitals.
 export const profileInitial = (p) => (p && typeof p.name === 'string' && p.name.trim() ? Array.from(p.name.trim())[0].toLocaleUpperCase() : '');
 
-// What LordOS calls a web app's window: with more than one profile the frame and the switcher say "<app> — <profile>"
+// What MurrayOS calls a web app's window: with more than one profile the frame and the switcher say "<app> — <profile>"
 // and the Dock's window list "<page title> — <profile>"; with one, the page's title (or the app's name).
 // → { frame, menu, color } (color: the profile's color id or null).
 export function webWindowTitles(entry, profileId, pageTitle) {
@@ -423,7 +423,7 @@ export function webPrefs(s, app) {
   return { badge: !(p && p.badge === false), dockPerProfile: !!(p && p.dockPerProfile === true) };
 }
 // The Dock entry of a web app's window: the app's own ("web:<app>"), or with "Each profile has its own Dock icon" a
-// profile other than the first gets one of its own while it has windows ("linux:lordos-web.<app>.<profile>", never
+// profile other than the first gets one of its own while it has windows ("linux:murrayos-web.<app>.<profile>", never
 // pinned; the first profile stays on the app's icon).
 export function webDockId(entry, profileId, perProfile) {
   if (!entry) return null;
@@ -490,7 +490,7 @@ export const WEB_MENU_KEYS = {
   undo: 'Ctrl+Z', redo: 'Ctrl+Shift+Z', cut: 'Ctrl+X', copy: 'Ctrl+C', paste: 'Ctrl+V', pastePlain: 'Ctrl+Shift+V', selectAll: 'Ctrl+A',
   emoji: '❖.', back: 'Alt+←', forward: 'Alt+→', reload: 'Ctrl+R',
 };
-// Items the shell runs itself, never lord-web (webmenu_shell_only): LordOS's emoji picker, its Speech submenu, and
+// Items the shell runs itself, never lord-web (webmenu_shell_only): MurrayOS's emoji picker, its Speech submenu, and
 // Inspect (developer tools), which shows only while developer mode is on.
 export const WEB_MENU_SHELL = ['emoji', 'speech', 'inspect'];
 

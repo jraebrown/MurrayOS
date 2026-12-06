@@ -1,5 +1,5 @@
 // flathub_model_test.mjs — the Store's Flathub section as plain data (sdk/flathubmodel.js, docs/FLATPAK.md): metadata
-// from `flatpak remote-info --show-metadata` (real outputs from Flathub, 2026-11-19), the permission rows and LordOS's
+// from `flatpak remote-info --show-metadata` (real outputs from Flathub, 2026-11-19), the permission rows and MurrayOS's
 // changes, the Chromium/Electron apps marked "not yet supported", the catalog filter, `flatpak list`, progress lines; the
 // home's collections, categories and subcategories on a recorded piece of Flathub's real catalog and on hostile entries;
 // and every permission and change key in every language.
@@ -81,7 +81,7 @@ eq('session bus', mt.session, { 'com.canonical.AppMenu.Registrar': 'talk', 'org.
 // Chromium and Electron apps are not set apart any more (their sub-sandboxes are served, docs/FLATPAK.md E9)
 eq('no sub-sandbox marking left', [M.needsSubsandbox, M.SUBSANDBOX_BASES], [undefined, undefined]);
 eq('the base is still read', M.parseMetadata(['[Application]', 'base=app/org.chromium.Chromium.BaseApp/x86_64/24.08']).base, 'app/org.chromium.Chromium.BaseApp/x86_64/24.08');
-// LordOS's Spawn portal is a portal like the others: never shown as "running programs outside its sandbox"
+// MurrayOS's Spawn portal is a portal like the others: never shown as "running programs outside its sandbox"
 eq('portal.Flatpak alone: no spawn row', M.permissionRows(M.parseMetadata(['[Session Bus Policy]', 'org.freedesktop.portal.Flatpak=talk'])), []);
 eq('org.freedesktop.Flatpak still is', M.permissionRows(M.parseMetadata(['[Session Bus Policy]', 'org.freedesktop.Flatpak=talk'])).map((r) => r.perm), ['spawn']);
 eq('empty and junk', M.parseMetadata(['', 'junk', '=x', '[Context', 'shared=network']).context.shared, []);

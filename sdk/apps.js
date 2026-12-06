@@ -1,6 +1,6 @@
 // apps.js — every app that can be opened, for the app launcher, the start menu and the Store:
-//   - the LordOS apps bundled with the theme (apps/),
-//   - the LordOS apps installed as a package (.lpk, see docs/NATIVE-APPS.md),
+//   - the MurrayOS apps bundled with the theme (apps/),
+//   - the MurrayOS apps installed as a package (.lpk, see docs/NATIVE-APPS.md),
 //   - the installed Linux apps (.desktop files; they open as Wayland windows),
 //   - the installed web apps (lord.webapps, docs/WEBAPPS.md; kind 'web', id "web:<app>"): each one opens
 //     with its first profile, through lord.webapps.launch,
@@ -16,7 +16,7 @@
 // A terminal app (Terminal=true: htop, mc…) is not run by it: the server keeps its command and answers
 // { terminal: token }, a one-shot token that opens it in a Terminal tab (lord.term.create({ app: token })).
 import { createElement as h, useEffect } from 'react';
-import { View, Text, Image } from '@lordos/runtime';
+import { View, Text, Image } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { settings } from './settings.js';
 import { locale, appName, t, direction } from './i18n.js';
@@ -188,7 +188,7 @@ let made = { deps: null, every: [], views: new Map() };
 function launcherList(lin, fps, web, all) {
   const deps = [lin, fps, web, appRegistry.get(), locale.get(), guestLauncherApps.get()];
   if (!made.deps || deps.some((d, i) => d !== made.deps[i])) {
-    const own = listApps().map((a) => ({ ...a, kind: a.package ? 'package' : 'lordos', name: appName(a) }));
+    const own = listApps().map((a) => ({ ...a, kind: a.package ? 'package' : 'murrayos', name: appName(a) }));
     // "go-link Desk" among the G's (#64)
     made = { deps, every: sortByName([...own, ...lin, ...fps, ...webItems(web), ...guestItems(guestLauncherApps.get())], (a) => a.name), views: new Map() };
   }
@@ -197,7 +197,7 @@ function launcherList(lin, fps, web, all) {
   let out = made.views.get(key);
   if (!out) {
     const every = made.every;
-    out = all ? (off.length ? every.map((a) => (a.kind === 'lordos' && off.includes(a.id) ? { ...a, off: true } : a)) : every) : launchable(every, off);
+    out = all ? (off.length ? every.map((a) => (a.kind === 'murrayos' && off.includes(a.id) ? { ...a, off: true } : a)) : every) : launchable(every, off);
     if (made.views.size > 8) made.views.clear();
     made.views.set(key, out);
   }
@@ -205,7 +205,7 @@ function launcherList(lin, fps, web, all) {
 }
 
 // Main freedesktop standard categories (the same as AppStream's in the Store).
-// A Linux app takes it from the Categories field of its .desktop; a LordOS one, from "category" in its
+// A Linux app takes it from the Categories field of its .desktop; a MurrayOS one, from "category" in its
 // manifest.
 export const APP_CATEGORIES = ['AudioVideo', 'Development', 'Education', 'Game', 'Graphics', 'Network', 'Office', 'Science', 'Settings', 'System', 'Utility'];
 const ALIASES = { Audio: 'AudioVideo', Video: 'AudioVideo', TerminalEmulator: 'System', FileManager: 'System', WebBrowser: 'Network', TextEditor: 'Utility' };
@@ -322,7 +322,7 @@ function prettyAppId(appId) {
   return s ? s[0].toUpperCase() + s.slice(1) : '';
 }
 
-// The app name of a window, never its title: a LordOS app's name; for a Linux window, the isolated
+// The app name of a window, never its title: a MurrayOS app's name; for a Linux window, the isolated
 // app's package name, its .desktop's short name or its app_id.
 // Icons an app hands for its own windows as pixels: window id → { width, height, data } (RGBA). Machines' apps mode
 // (docs/VIRTUALIZATION.md 7.2): a guest's window shows its app's icon in the Dock, the taskbar and the switcher.

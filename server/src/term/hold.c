@@ -28,8 +28,8 @@
 
 static char dir[256];
 
-/* $XDG_RUNTIME_DIR/lordos-term (the session's, /run/user/<uid> for lord-sessiond's: a tmpfs wiped
- * when the machine reboots) or, if there is none, ~/.cache/lordos/term. Always 0700. The session's
+/* $XDG_RUNTIME_DIR/murrayos-term (the session's, /run/user/<uid> for lord-sessiond's: a tmpfs wiped
+ * when the machine reboots) or, if there is none, ~/.cache/murrayos/term. Always 0700. The session's
  * runtime folder, as for the rest of lord-server's sockets: a lord-server started with a runtime
  * folder of its own (a test, another session) does not find the holders of the user's desktop
  * (0.8.8.6). */
@@ -40,16 +40,16 @@ const char *hold_dir(void) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     if (rt && rt[0] == '/' && strlen(rt) < sizeof run - 16) snprintf(run, sizeof run, "%s", rt);
     else snprintf(run, sizeof run, "/run/user/%d", (int)getuid());
-    if (!stat(run, &st) && S_ISDIR(st.st_mode) && st.st_uid == getuid()) snprintf(dir, sizeof dir, "%s/lordos-term", run);
+    if (!stat(run, &st) && S_ISDIR(st.st_mode) && st.st_uid == getuid()) snprintf(dir, sizeof dir, "%s/murrayos-term", run);
     else {
         const char *home = getenv("HOME");
         if (!home) return NULL;
         char p[256];
         snprintf(p, sizeof p, "%s/.cache", home);
         mkdir(p, 0700);
-        snprintf(p, sizeof p, "%s/.cache/lordos", home);
+        snprintf(p, sizeof p, "%s/.cache/murrayos", home);
         mkdir(p, 0700);
-        snprintf(dir, sizeof dir, "%s/.cache/lordos/term", home);
+        snprintf(dir, sizeof dir, "%s/.cache/murrayos/term", home);
     }
     mkdir(dir, 0700);
     if (stat(dir, &st) || !S_ISDIR(st.st_mode) || st.st_uid != getuid() || (st.st_mode & 077)) { dir[0] = 0; return NULL; }

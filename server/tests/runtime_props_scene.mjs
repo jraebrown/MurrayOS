@@ -3,7 +3,7 @@
 // banner, so it exists before the runtime loads). Prints every native call, then each node's final
 // style. Usage, after the test bundles it: node <bundle> SEED STEPS
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 
 const { log, fmt, state } = globalThis.__lordTest;
 const seed0 = +(process.argv[2] || 1), STEPS = +(process.argv[3] || 300);

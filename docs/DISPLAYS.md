@@ -1,10 +1,10 @@
 # Several displays and sharp HiDPI
 
-LordOS drives every connected display at once, as one desktop (**extend**) or showing the same
+MurrayOS drives every connected display at once, as one desktop (**extend**) or showing the same
 picture (**mirror**), and draws each display at its own scale — 100 to 300 % in 25 % steps (the recommended one at most 200 %),
 and 75 or 80 % for more space on a small screen (0.8.8.10, GitHub #158; see "Below 100 %") — with
 text, vectors and images rasterized at the display's real resolution. A 4K panel at 150 % next to
-a 1080p one at 100 % is sharp on both. Tested on VM 118 (`lordos-notes`) with two virtio-gpu heads
+a 1080p one at 100 % is sharp on both. Tested on VM 118 (`murrayos-notes`) with two virtio-gpu heads
 (1280×800 and 2560×1600), on the CPU path and on the GPU path (Mesa llvmpipe forced).
 
 | | |
@@ -77,8 +77,8 @@ already used with k < 1 by a mirrored display smaller than the main one; layout,
 same `k` (`paint_view.k`). What stays at 100 %:
 
 - **Wayland clients** are asked for 100 % (`wp_fractional_scale_v1` 120, `preferred_buffer_scale` 1; `client_pct` in
-  `wl.c`) and LordOS draws their buffers smaller (bilinear), since several toolkits don't handle a preferred scale below
-  1. They look a little softer than LordOS's own UI, which is rasterized at the display's pixels.
+  `wl.c`) and MurrayOS draws their buffers smaller (bilinear), since several toolkits don't handle a preferred scale below
+  1. They look a little softer than MurrayOS's own UI, which is rasterized at the display's pixels.
 - **X11 apps** get 100 % (`xws_pick` clamps to `XWS_MIN`, no `Xft.dpi`) and are drawn smaller the same way.
 - **The pointer** keeps its 32 px size (`cursor_effective_pct` never goes below 100).
 - `wl_output.scale` is 1 and `xdg_output`'s logical size is the larger desktop size.
@@ -100,7 +100,7 @@ Like macOS's "Arrange Displays", with more than one display (extend mode):
   another display the main one renumbers them (the main one is always 1). No numbers in mirror mode
   or with a single display.
 - **Identify.** Clicking a tile (without dragging it) or the **Identify** button under the
-  arrangement calls `identifyDisplays(ids?)` (`sdk/displaysui.jsx`, exported by `@lordos/sdk`): the
+  arrangement calls `identifyDisplays(ids?)` (`sdk/displaysui.jsx`, exported by `@murrayos/sdk`): the
   number is drawn big (a 120–240 px rounded badge, 30 % of the display's short side) centered on
   the real display for 1.5 s, fading in (120 ms) and out (the last 450 ms) with `lord.setStyle`
   on the overlay's opacity (no React render per frame; no fade with "Reduce motion"). The clicked
@@ -212,7 +212,7 @@ Like macOS's "Arrange Displays", with more than one display (extend mode):
   `displays` as `screenDisplays`).
 - `configureWindows({ workArea })` accepts a function `display → rect` (menu bar and Dock margins
   per display); an object is still the main display's area.
-- New windows (LordOS and Linux) open on the display under the pointer; maximize uses the work
+- New windows (MurrayOS and Linux) open on the display under the pointer; maximize uses the work
   area of the display with most of the window; `wm.beginMove` passes each display's top limit, so
   a window never goes under a menu bar but can go up to the top of a display without one.
 - System dialogs (permission prompts, Search, clipboard, keyring, print dialog, the display
@@ -228,7 +228,7 @@ Like macOS's "Arrange Displays", with more than one display (extend mode):
 
 | Protocol | Version | What it does |
 |---|---|---|
-| `wl_output` | 4 | one global per display: geometry with the logical position, physical mode, `scale` = the scale rounded up (legacy clients render at 2 for 150 % and LordOS downscales), name (connector) and description (EDID name); updated live, removed on unplug |
+| `wl_output` | 4 | one global per display: geometry with the logical position, physical mode, `scale` = the scale rounded up (legacy clients render at 2 for 150 % and MurrayOS downscales), name (connector) and description (EDID name); updated live, removed on unplug |
 | `zxdg_output_manager_v1` | 3 | logical position and size of each output |
 | `wp_fractional_scale_v1` | 1 | `preferred_scale` per surface (×120): the densest display it touches |
 | `wl_surface` 6 | — | `enter`/`leave` per display, `preferred_buffer_scale`; `set_buffer_scale` is honored |
@@ -310,7 +310,7 @@ head: `screendump file.ppm vga 1` in `qm monitor 118`.
   with a Radeon RX 580 (amdgpu) and three monitors, DisplayPort among them. That PC brought 0.8.8.6's
   fixes (the login screen on the chosen main display, the cursor plane at the driver's size, `GPU.md`) and
   0.8.8.7's hand-off with a black frame and CLOSEFB, so the displays keep their signal across lock,
-  logout and login (`SESSIONS.md`). That PC has been the author's daily LordOS machine since 2026-11-07.
+  logout and login (`SESSIONS.md`). That PC has been the author's daily MurrayOS machine since 2026-11-07.
   The community's machines (`HARDWARE-REPORT.md`) add laptop panels, a 15.3" 4K panel at 300 %, three
   laptops with an external monitor (lid closing since 0.8.8.8, #97; a screenshot selection offset on one,
   #98), two 120 Hz monitors on a Radeon RX 7800 XT (window dragging sometimes uneven, #159) and one HDMI
@@ -323,7 +323,7 @@ head: `screendump file.ppm vga 1` in `qm monitor 118`.
   with two displays was not tested with a browser.
 - **Legacy Wayland clients at 125/150/175 %** get `scale = 2` and are downscaled (bilinear): not
   pixel-exact. X11 apps (Xwayland) scale themselves since 0.8.8.8 (built, not yet checked on the VM): their pixels are
-  device pixels on the densest display and `Xft.dpi` tells them the scale; «Scaled by LordOS» in
+  device pixels on the densest display and `Xft.dpi` tells them the scale; «Scaled by MurrayOS» in
   Settings → Displays brings back the enlarged (blurry) way (`WAYLAND.md`, "X11 apps on HiDPI displays").
 - Apps' own cursor images (`wl_pointer.set_cursor`) are not scaled.
 - Different refresh rates: each display flips on its own vblank, but `wp_presentation` and frame
@@ -343,7 +343,7 @@ shows its clock, users and buttons on the main display and its wallpaper on ever
 
 Its main display is the one last chosen in the session shown on the monitor: that session sends the
 connector to `lord-sessiond` (`{"a":"display","main":"DP-2"}`) when it changes, `lord-sessiond` keeps
-it in `/var/lib/lordos/main-display` and starts the login screen with `LORD_MAIN_DISPLAY=<connector>`.
+it in `/var/lib/murrayos/main-display` and starts the login screen with `LORD_MAIN_DISPLAY=<connector>`.
 If that connector isn't connected, the first connected one is the main display, as before. It goes by
 connector because identical monitors can report the same EDID serial.
 
@@ -369,8 +369,8 @@ different scales overwrite each other: the last one wins.
   (`is_admin`, `admin_membership_is_admin` in `server/src/users/admingroups.c`: the sudo, admin or wheel group). A
   refusal is logged and nothing changes. It takes one request every 2 s at most (the others are dropped before
   they are parsed or logged), and writes only a change.
-- **The file.** `/var/lib/lordos/greeter-scale`, one line `<connector> <scale>`, root's, 0644, written to a `.new` with
-  `O_EXCL | O_NOFOLLOW` and renamed; `/var/lib/lordos` itself must be a directory of root's that no one else can
+- **The file.** `/var/lib/murrayos/greeter-scale`, one line `<connector> <scale>`, root's, 0644, written to a `.new` with
+  `O_EXCL | O_NOFOLLOW` and renamed; `/var/lib/murrayos` itself must be a directory of root's that no one else can
   write, or nothing is saved. 0 removes it. At start `lord-sessiond` reads it back only if it is a regular file of
   root's, not group- or world-writable, shorter than 48 bytes, that parses (`gscale_parse_file`).
 - **The login screen.** `lord-sessiond` starts the login screen (and so the lock screen, which is the same login

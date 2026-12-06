@@ -63,7 +63,7 @@ const MOCK = `globalThis.__lordTest = (() => {
       { name: 'wlan0', type: 'wifi', up: true, signal: -70, addresses: [{ family: 4, scope: 'global', address: '192.168.1.5' }] },
     ] },
     bt: { state: () => ({ adapter: { powered: true }, devices: [] }) },
-    // (issue #114) a laptop's panel whose brightness LordOS can set; the admin requests are recorded (and refused)
+    // (issue #114) a laptop's panel whose brightness MurrayOS can set; the admin requests are recorded (and refused)
     display: new Proxy({ list: () => ({ outputs: [], backlight: [{ name: 'intel_backlight', value: 400, max: 1000 }] }) },
       { get: (o, k) => (k in o ? o[k] : () => undefined) }),
     admin: new Proxy({ request: (action, arg) => { calls.push('admin:' + action + ':' + arg); return 0; } },
@@ -84,7 +84,7 @@ try {
     const out = await esbuild.build({
       entryPoints: [path.join(here, scene)], bundle: true, write: false, format: 'esm',
       platform: 'node', target: 'es2022', nodePaths, logLevel: 'error', jsx: 'automatic',
-      alias: { '@lordos/runtime': path.join(root, 'runtime', 'index.js'), '@lordos/sdk': path.join(root, 'sdk', 'index.js') },
+      alias: { '@murrayos/runtime': path.join(root, 'runtime', 'index.js'), '@murrayos/sdk': path.join(root, 'sdk', 'index.js') },
       define: { 'process.env.NODE_ENV': '"production"' },
       banner: { js: MOCK },
     });

@@ -9,7 +9,7 @@
 // With a menu open, the pointer on another title opens that one (sdk/menunav.js barHover; #190). Every item takes the
 // bar's whole height, so the pointer pushed against the top of the display is on it (Fitts's law; #190: the 22 px
 // items, centered in the 28 px bar, left the top 3 px of the display on the bar itself, where a click did nothing).
-import { View, Text, useStore, sharedTicker, barDisplays, activeBarId, pinBar, wm, getApp, session, useMenusWithSpeech, t as tr, appName, formatDate, formatTime, keyboard, useSettings, direction, screen, windowAppName, LordOSGlyph, spotlight, PrivacyIndicators, StatusItems, help, menuClock, appMenuItems, recentItems, storeUpdates, windowMenuItems, menuBarPrefs, addMenuBarKeys, barIndex, barHover, webHelpItems, systemMenuItems, useLinuxMenuRow, ownMenusWindow } from '@lordos/sdk';
+import { View, Text, useStore, sharedTicker, barDisplays, activeBarId, pinBar, wm, getApp, session, useMenusWithSpeech, t as tr, appName, formatDate, formatTime, keyboard, useSettings, direction, screen, windowAppName, MurrayOSGlyph, spotlight, PrivacyIndicators, StatusItems, help, menuClock, appMenuItems, recentItems, storeUpdates, windowMenuItems, menuBarPrefs, addMenuBarKeys, barIndex, barHover, webHelpItems, systemMenuItems, useLinuxMenuRow, ownMenusWindow } from '@murrayos/sdk';
 import { memo, useState, useRef, useEffect } from 'react';
 import { Menu } from './Menu.jsx';
 
@@ -77,8 +77,8 @@ export function MenuBar({ t, height, focused, onLaunchpad, onControlCenter, cont
   const app = focused ? getApp(focused) : null;
   const extra = useMenusWithSpeech(focused) || [];
   // (0.8.9.6.3, "Linux apps: one menu bar") a Linux app has its own menus in its window: the bar keeps its name and one
-  // menu, Window, with the window's options (sdk/windowmenu.js systemMenuItems), unless the person brought LordOS's
-  // menus back for that app (its window menu's "Show LordOS's menu row in this app")
+  // menu, Window, with the window's options (sdk/windowmenu.js systemMenuItems), unless the person brought MurrayOS's
+  // menus back for that app (its window menu's "Show MurrayOS's menu row in this app")
   const focusWin = focused ? wm.get(focused) : null;
   const rowShown = useLinuxMenuRow(focusWin);
   const linuxOnly = !!focusWin && ownMenusWindow(focusWin) && !rowShown;
@@ -155,10 +155,10 @@ export function MenuBar({ t, height, focused, onLaunchpad, onControlCenter, cont
         position: 'absolute', left: area.x, top: area.y, width: area.w, height, flexDirection: 'row', alignItems: 'center',
         paddingHorizontal: 8, backgroundColor: t.menuBg, backdropFilter: `blur(${t.blur}px)`,
       }}>
-        <BarItem t={t} label="LordOS" active={open?.name === 'logo'} anchorRef={refs.logo} onClick={() => toggle('logo', refs.logo)} onEnter={() => slide('logo', refs.logo)}>
-          <LordOSGlyph size={16} color={t.menuText} />
+        <BarItem t={t} label="MurrayOS" active={open?.name === 'logo'} anchorRef={refs.logo} onClick={() => toggle('logo', refs.logo)} onEnter={() => slide('logo', refs.logo)}>
+          <MurrayOSGlyph size={16} color={t.menuText} />
         </BarItem>
-        <BarItem t={t} active={open?.name === 'app'} anchorRef={refs.app} onClick={() => toggle('app', refs.app)} onEnter={() => slide('app', refs.app)}><Label t={t} bold dim={dim}>{app ? (app.builtin ? windowAppName(wm.get(focused)) : appName(app)) : 'LordOS'}</Label></BarItem>
+        <BarItem t={t} active={open?.name === 'app'} anchorRef={refs.app} onClick={() => toggle('app', refs.app)} onEnter={() => slide('app', refs.app)}><Label t={t} bold dim={dim}>{app ? (app.builtin ? windowAppName(wm.get(focused)) : appName(app)) : 'MurrayOS'}</Label></BarItem>
         {extra.map((m, i) => {
           const key = `app${i}`;
           const ref = { get current() { return appRefs.current[key]; } };

@@ -27,7 +27,7 @@ eq('own component: callable as children(color)', own('#fff'), 'glyph #fff');
 eq('own component: not cleaned (the node cleaner turned it into null)', cleaned.length, 0);
 eq('own component: not wrapped', wrapped.length, 0);
 
-// a memo or forwardRef of the theme's, LordOS's component: wrapped, still callable
+// a memo or forwardRef of the theme's, MurrayOS's component: wrapped, still callable
 const other = themeChild(renderProp, { clean, wrap });
 eq('other component: wrapped', other.wrapped, true);
 eq('other component: the wrapper calls the render prop', other('#000'), 'glyph #000');

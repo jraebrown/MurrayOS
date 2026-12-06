@@ -5,15 +5,15 @@
 // buttons each carry an accessibilityLabel (their role stays "clickable", which Hands' e2e finds them by). The stub has no catalogs: a label is its locale key.
 // Prints "ok <name>" or "FAIL <name> <detail>".
 const React = (await import('react')).default;
-const rt = await import('@lordos/runtime');
-const sdk = await import('@lordos/sdk');
+const rt = await import('@murrayos/runtime');
+const sdk = await import('@murrayos/sdk');
 const theme = globalThis.__themeUnderTest;
 if (theme === 'default') await import('../../themes/default/index.jsx');
 else await import('../../themes/workspaces/index.jsx');
 const flush = async () => { for (let i = 0; i < 30; i++) await new Promise((res) => setImmediate(res)); await new Promise((res) => setTimeout(res, 5)); for (let i = 0; i < 10; i++) await new Promise((res) => setImmediate(res)); };
 const check = (name, ok, detail = '') => console.log(ok ? `ok ${name}` : `FAIL ${name} ${detail}`);
 
-const D = { id: 1, name: 'LordOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
+const D = { id: 1, name: 'MurrayOS', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
 lord.screen.displays = [D]; lord.screen.width = 1920; lord.screen.height = 1080; globalThis.__lordScreen();
 sdk.settings.set({ welcomeShown: true });
 rt.render(React.createElement(() => globalThis.__shellElement));
@@ -28,7 +28,7 @@ if (theme === 'default') {
   const trash = labelled((p) => p.dropTrash);
   check('Flow: the Dock\'s Trash is named Trash', trash.length === 1 && named(trash[0]) && trash[0].props.accessibilityLabel === 'shell.trash.name',
     JSON.stringify(trash.map((n) => n.props.accessibilityLabel)));
-  const names = labelled((p) => p.accessibilityLabel === 'shell.shortcuts.search' || p.accessibilityLabel === 'shell.shortcuts.quickSettings' || p.accessibilityLabel === 'LordOS');
+  const names = labelled((p) => p.accessibilityLabel === 'shell.shortcuts.search' || p.accessibilityLabel === 'shell.shortcuts.quickSettings' || p.accessibilityLabel === 'MurrayOS');
   check('Flow: the menu bar\'s logo, search and quick settings are named', names.length >= 3 && names.every(named), String(names.length));
   const dockIcons = all.filter((n) => typeof n.props.onContextMenu === 'function' && typeof n.props.onMouseDown === 'function' && n.props.style?.position === 'absolute' && !n.props.dropTrash);
   check('Flow: every Dock icon is named', dockIcons.length > 0 && dockIcons.every(named), JSON.stringify(dockIcons.map((n) => n.props.accessibilityLabel)));

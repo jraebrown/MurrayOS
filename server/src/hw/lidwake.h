@@ -144,7 +144,7 @@ static inline unsigned lidwake_plan_pre(int chassis_type, int lid, const LidWake
     return mask;
 }
 
-/* The note in /run/lordos (what the hook turned off): one valid name per line, each line ended by
+/* The note in /run/murrayos (what the hook turned off): one valid name per line, each line ended by
  * a newline, at most max names, no repeats. Fills names[]; the count, or -1. An empty note is 0. */
 static inline int lidwake_parse_note(const char *b, size_t n, char names[][LIDWAKE_NAME + 1], int max) {
     int count = 0;

@@ -1,5 +1,5 @@
 // Where a window will go, Workspaces only (the other themes keep the SDK's own preview):
-//   GlassTarget     the glass rectangle of a target: the Crystal material's blur over LordOS's own surfaces (a tint over
+//   GlassTarget     the glass rectangle of a target: the Crystal material's blur over MurrayOS's own surfaces (a tint over
 //                   Linux apps, whose pixels the renderer doesn't blur on the GPU yet), a 1 px inner light, the accent edge;
 //                   it grows from the pointer in 150 ms, with no motion under Reduce motion
 //   DropTarget      while a window is dragged over a tiled display: the slot it will land in (tiler.js slotPreview); the
@@ -8,7 +8,7 @@
 //                   window menu: Linux apps such as Chrome draw their own maximize button): halves, thirds, main and side,
 //                   quarters; a click puts the window in that zone (Free: the SDK's snap zones, the magnet fills the other
 //                   half) or in that slot of that layout (a tiled display: the layout is set there)
-import { View, Text, Layer, addListener, useStore, createStore, moveGrab, displayAt, activeDesktop, wm, t as tr } from '@lordos/sdk';
+import { View, Text, Layer, addListener, useStore, createStore, moveGrab, displayAt, activeDesktop, wm, t as tr } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { tween, EASE } from '../motion.js';
 import { slotPreview, dropHint, layoutOf, keyOfDisplay, placeInSlot, windowLocked } from '../tiler.js';

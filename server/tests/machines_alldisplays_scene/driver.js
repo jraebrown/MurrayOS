@@ -4,7 +4,7 @@
 // goes, the machine's window leaves full screen and lord.vm.allDisplays(…, null) puts one display back. Screenshots in
 // the home folder (shot-1.png …); lines start with "AD-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene, S = globalThis.__adScene;
   const L = globalThis.APP_L || {};
   const log = (s) => lord.log(`AD-SCENE ${s}`);

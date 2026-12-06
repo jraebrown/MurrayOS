@@ -335,14 +335,14 @@ static void test_schema(void) {
         CHECK(m.sound == 1 && m.volume == 100 && m.microphone == 0);
     }
     /* schema 7 (the transfer folder, 6.7.1): true or false; a file without it reads as off (a machine made before keeps
-     * its hardware), new machines have it; never below schema 7; the tag LordOS is the transfer folder's then */
+     * its hardware), new machines have it; never below schema 7; the tag MurrayOS is the transfer folder's then */
     {
         struct { const char *add; int schema, want, on; } s7[] = {
             { "\"transfer\":true", 7, VM_OK, 1 }, { "\"transfer\":false", 7, VM_OK, 0 },
             { "\"transfer\":1", 7, VM_E_FIELD, 0 }, { "\"transfer\":\"on\"", 7, VM_E_FIELD, 0 },
             { "\"transfer\":true", 6, VM_E_FIELD, 0 }, { "\"transfer\":false", 6, VM_OK, 0 },
-            { "\"transfer\":true,\"shares\":[{\"tag\":\"LordOS\",\"path\":\"/home/u/x\",\"writable\":true}]", 7, VM_E_RANGE, 0 },
-            { "\"transfer\":false,\"shares\":[{\"tag\":\"LordOS\",\"path\":\"/home/u/x\",\"writable\":true}]", 7, VM_OK, 0 },
+            { "\"transfer\":true,\"shares\":[{\"tag\":\"MurrayOS\",\"path\":\"/home/u/x\",\"writable\":true}]", 7, VM_E_RANGE, 0 },
+            { "\"transfer\":false,\"shares\":[{\"tag\":\"MurrayOS\",\"path\":\"/home/u/x\",\"writable\":true}]", 7, VM_OK, 0 },
             { "\"transfer\":true,\"shares\":[{\"tag\":\"Work\",\"path\":\"/home/u/x\",\"writable\":true}]", 7, VM_OK, 1 },
         };
         for (size_t i = 0; i < sizeof s7 / sizeof s7[0]; i++) {
@@ -435,12 +435,12 @@ static void test_schema(void) {
             }
             CHECK(VM_SCHEMA >= 9);
         }
-        /* schema 10: pointer, "lordos" (the default, never written) or "guest", never below schema 10 */
+        /* schema 10: pointer, "murrayos" (the default, never written) or "guest", never below schema 10 */
         {
             struct { const char *add; int schema, want, guest; } s10[] = {
-                { "\"pointer\":\"guest\"", 10, VM_OK, 1 }, { "\"pointer\":\"lordos\"", 10, VM_OK, 0 }, { "\"agent\":true", 10, VM_OK, 0 },
+                { "\"pointer\":\"guest\"", 10, VM_OK, 1 }, { "\"pointer\":\"murrayos\"", 10, VM_OK, 0 }, { "\"agent\":true", 10, VM_OK, 0 },
                 { "\"pointer\":\"host\"", 10, VM_E_RANGE, 0 }, { "\"pointer\":1", 10, VM_E_FIELD, 0 }, { "\"pointer\":true", 10, VM_E_FIELD, 0 },
-                { "\"pointer\":\"guest\"", 9, VM_E_FIELD, 0 }, { "\"pointer\":\"lordos\"", 9, VM_OK, 0 },
+                { "\"pointer\":\"guest\"", 9, VM_E_FIELD, 0 }, { "\"pointer\":\"murrayos\"", 9, VM_OK, 0 },
             };
             for (size_t i = 0; i < sizeof s10 / sizeof s10[0]; i++) {
                 char t[4096];
@@ -453,7 +453,7 @@ static void test_schema(void) {
                 CHECK(m.pointer_guest == s10[i].guest);
                 m.schema = VM_SCHEMA;
                 char *jj = vm_machine_json(&m);
-                CHECK(jj && !!strstr(jj, "\"pointer\": \"guest\"") == s10[i].guest && !strstr(jj, "\"lordos\""));
+                CHECK(jj && !!strstr(jj, "\"pointer\": \"guest\"") == s10[i].guest && !strstr(jj, "\"murrayos\""));
                 CHECK(jj && vm_machine_parse(jj, strlen(jj), &m2, err, sizeof err) == VM_OK && !memcmp(&m, &m2, sizeof m));
                 free(jj);
             }
@@ -1312,7 +1312,7 @@ static void test_messages(void) {
     /* the transfer folder (6.7.1): VAG_TRANSFER is an agent request (WinFsp's hash as text, or none); the agent's state
      * says whether the guest has it (VAC_TRANSFER) or can once WinFsp is in (VAC_XFER_SETUP) */
     q = vm_msg(VM_AGENT, 7, VAG_TRANSFER, 0, 0, 0, ""); CHECK(vm_msg_valid(&q, 1));
-    /* the LordOS Guest Tools disc (6.17): VAG_DISC is the last agent request; VAC_TOOLS_DISC says it's in the drive */
+    /* the MurrayOS Guest Tools disc (6.17): VAG_DISC is the last agent request; VAC_TOOLS_DISC says it's in the drive */
     q = vm_msg(VM_AGENT, 7, VAG_DISC, 1, 0, 0, ""); CHECK(vm_msg_valid(&q, 1));
     q = vm_msg(VM_AGENT, 7, VAG_DISC + 1, 0, 0, 0, ""); CHECK(!vm_msg_valid(&q, 1));
     q = vm_msg(VM_AGENT_STATE, 0, VAS_WAITING, VAC_TOOLS_DISC, 0, 0, "\t\t"); CHECK(vm_msg_valid(&q, 0));
@@ -1589,7 +1589,7 @@ static void test_ops(void) {
     (void)!system(p);
 }
 
-/* Beta: org.lordos.agent frames, UTF-8, base64 (the guest is untrusted) */
+/* Beta: org.murrayos.agent frames, UTF-8, base64 (the guest is untrusted) */
 static void test_agent(void) {
     uint8_t b[64];
     ag_frame_head(b, AGK_CLIP, 0, 3);
@@ -1645,16 +1645,16 @@ static void test_drop_names(void) {
     ag_exec_text(e, t, 4); CHECK(!strcmp(t, "\xc3\xa9"));                           /* cut on a character */
     ag_exec_text(NULL, t, sizeof t); CHECK(!t[0]);
     /* the private folders a drop is written into: only the ones the fixed scripts make */
-    CHECK(ag_drop_staging_ok("/var/tmp/lordos-drop.Ab3dE9xZ", 0) && !ag_drop_staging_ok("/var/tmp/lordos-drop.Ab3d", 0));
-    CHECK(!ag_drop_staging_ok("/home/a/lordos-drop.Ab3dE9xZ", 0) && !ag_drop_staging_ok("/var/tmp/lordos-drop.Ab3dE9x/", 0) && !ag_drop_staging_ok(NULL, 0));
-    CHECK(ag_drop_staging_ok("C:\\Windows\\Temp\\lordos-drop-0123456789abcdef0123456789abcdef", 1));
-    CHECK(ag_drop_staging_ok("D:\\WINDOWS\\TEMP\\lordos-drop-0123456789abcdef0123456789abcdef", 1));
-    CHECK(!ag_drop_staging_ok("C:\\Users\\a\\Temp\\..\\lordos-drop-0123456789abcdef0123456789abcdef", 1));
-    CHECK(!ag_drop_staging_ok("C:\\Windows\\Temp\\lordos-drop-0123456789ABCDEF0123456789abcdef", 1));
-    CHECK(!ag_drop_staging_ok("C:\\Windows\\Temp\\lordos-drop-0123456789abcdef0123456789abcde", 1));
-    CHECK(!ag_drop_staging_ok("C:/Windows/Temp/lordos-drop-0123456789abcdef0123456789abcdef", 1));
-    CHECK(!ag_drop_staging_ok("\\\\srv\\Temp\\lordos-drop-0123456789abcdef0123456789abcdef", 1));
-    CHECK(!ag_drop_staging_ok("/var/tmp/lordos-drop.Ab3dE9xZ", 1) && !ag_drop_staging_ok("C:\\Windows\\Temp\\lordos-drop-0123456789abcdef0123456789abcdef", 0));
+    CHECK(ag_drop_staging_ok("/var/tmp/murrayos-drop.Ab3dE9xZ", 0) && !ag_drop_staging_ok("/var/tmp/murrayos-drop.Ab3d", 0));
+    CHECK(!ag_drop_staging_ok("/home/a/murrayos-drop.Ab3dE9xZ", 0) && !ag_drop_staging_ok("/var/tmp/murrayos-drop.Ab3dE9x/", 0) && !ag_drop_staging_ok(NULL, 0));
+    CHECK(ag_drop_staging_ok("C:\\Windows\\Temp\\murrayos-drop-0123456789abcdef0123456789abcdef", 1));
+    CHECK(ag_drop_staging_ok("D:\\WINDOWS\\TEMP\\murrayos-drop-0123456789abcdef0123456789abcdef", 1));
+    CHECK(!ag_drop_staging_ok("C:\\Users\\a\\Temp\\..\\murrayos-drop-0123456789abcdef0123456789abcdef", 1));
+    CHECK(!ag_drop_staging_ok("C:\\Windows\\Temp\\murrayos-drop-0123456789ABCDEF0123456789abcdef", 1));
+    CHECK(!ag_drop_staging_ok("C:\\Windows\\Temp\\murrayos-drop-0123456789abcdef0123456789abcde", 1));
+    CHECK(!ag_drop_staging_ok("C:/Windows/Temp/murrayos-drop-0123456789abcdef0123456789abcdef", 1));
+    CHECK(!ag_drop_staging_ok("\\\\srv\\Temp\\murrayos-drop-0123456789abcdef0123456789abcdef", 1));
+    CHECK(!ag_drop_staging_ok("/var/tmp/murrayos-drop.Ab3dE9xZ", 1) && !ag_drop_staging_ok("C:\\Windows\\Temp\\murrayos-drop-0123456789abcdef0123456789abcdef", 0));
     ag_exec_text("!!", t, sizeof t); CHECK(!t[0]);
 }
 
@@ -1856,10 +1856,10 @@ static void test_network(void) {
     char al[96], aid[37];
     uid_t u = 0;
     vmnet_alias(al, sizeof al, 1000, "0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2b");
-    CHECK(!strcmp(al, "lordos-vm 1000 0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2b") && vmnet_alias_parse(al, &u, aid) && u == 1000 && !strcmp(aid, "0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2b"));
-    CHECK(vmnet_alias_parse("lordos-vm 1000 0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2b\n", &u, NULL));
-    CHECK(!vmnet_alias_parse("lordos-vm -1 0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2b", &u, NULL) && !vmnet_alias_parse("lordos-vm 1000 x", &u, NULL) &&
-          !vmnet_alias_parse("my card", &u, NULL) && !vmnet_alias_parse("lordos-vm 1000 0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2bx", &u, NULL) && !vmnet_alias_parse("", &u, NULL));
+    CHECK(!strcmp(al, "murrayos-vm 1000 0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2b") && vmnet_alias_parse(al, &u, aid) && u == 1000 && !strcmp(aid, "0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2b"));
+    CHECK(vmnet_alias_parse("murrayos-vm 1000 0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2b\n", &u, NULL));
+    CHECK(!vmnet_alias_parse("murrayos-vm -1 0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2b", &u, NULL) && !vmnet_alias_parse("murrayos-vm 1000 x", &u, NULL) &&
+          !vmnet_alias_parse("my card", &u, NULL) && !vmnet_alias_parse("murrayos-vm 1000 0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2bx", &u, NULL) && !vmnet_alias_parse("", &u, NULL));
     /* what a card is, over an invented sysfs */
     char sys[] = "/tmp/vm-net-test.XXXXXX", q[512];
     if (mkdtemp(sys)) {
@@ -1954,27 +1954,27 @@ static void test_apps_mode(void) {
     CHECK(ag_hello_caps((const uint8_t *)"2 clipboard clipx windows", 25) == (AG_HELLO_CLIPBOARD | AG_HELLO_CLIPX | AG_HELLO_WINDOWS));
     CHECK(ag_hello_caps((const uint8_t *)"2 clipboard windowsx", 20) == AG_HELLO_CLIPBOARD && ag_hello_caps((const uint8_t *)"", 0) == 0);
     CHECK(ag_hello_caps((const uint8_t *)"4 noclip windows", 16) == (AG_HELLO_NOCLIP | AG_HELLO_WINDOWS) && ag_hello_caps((const uint8_t *)"4 noclipx", 9) == 0);
-    /* (tools 11) a LordOS guest too old for apps mode says "oldlordos": the version from dpkg's status, compared */
-    CHECK(ag_hello_caps((const uint8_t *)"11 clipboard oldlordos shell", 28) == (AG_HELLO_CLIPBOARD | AG_HELLO_OLDLORDOS | AG_HELLO_SHELL));
-    CHECK(ag_hello_caps((const uint8_t *)"11 oldlordosx", 13) == 0);
-    CHECK(ag_lordos_older("0.8.9-beta", AG_APPS_LORDOS) && ag_lordos_older("0.8.9.4+ws12", AG_APPS_LORDOS) && ag_lordos_older("0.8.8.10", AG_APPS_LORDOS));
-    CHECK(!ag_lordos_older("0.8.9.5", AG_APPS_LORDOS) && !ag_lordos_older("0.8.9.6.1+ws173", AG_APPS_LORDOS) && !ag_lordos_older("0.9", AG_APPS_LORDOS) &&
-          !ag_lordos_older("1.0", AG_APPS_LORDOS) && !ag_lordos_older("0.8.10", AG_APPS_LORDOS));
-    CHECK(!ag_lordos_older("", AG_APPS_LORDOS) && !ag_lordos_older("x1", AG_APPS_LORDOS) && !ag_lordos_older(NULL, AG_APPS_LORDOS) &&
-          !ag_lordos_older("99999999999999999999.1", AG_APPS_LORDOS));
+    /* (tools 11) a MurrayOS guest too old for apps mode says "oldmurrayos": the version from dpkg's status, compared */
+    CHECK(ag_hello_caps((const uint8_t *)"11 clipboard oldmurrayos shell", 28) == (AG_HELLO_CLIPBOARD | AG_HELLO_OLDMURRAYOS | AG_HELLO_SHELL));
+    CHECK(ag_hello_caps((const uint8_t *)"11 oldmurrayosx", 13) == 0);
+    CHECK(ag_murrayos_older("0.8.9-beta", AG_APPS_MURRAYOS) && ag_murrayos_older("0.8.9.4+ws12", AG_APPS_MURRAYOS) && ag_murrayos_older("0.8.8.10", AG_APPS_MURRAYOS));
+    CHECK(!ag_murrayos_older("0.8.9.5", AG_APPS_MURRAYOS) && !ag_murrayos_older("0.8.9.6.1+ws173", AG_APPS_MURRAYOS) && !ag_murrayos_older("0.9", AG_APPS_MURRAYOS) &&
+          !ag_murrayos_older("1.0", AG_APPS_MURRAYOS) && !ag_murrayos_older("0.8.10", AG_APPS_MURRAYOS));
+    CHECK(!ag_murrayos_older("", AG_APPS_MURRAYOS) && !ag_murrayos_older("x1", AG_APPS_MURRAYOS) && !ag_murrayos_older(NULL, AG_APPS_MURRAYOS) &&
+          !ag_murrayos_older("99999999999999999999.1", AG_APPS_MURRAYOS));
     {
         char v[64];
-        static const char st1[] = "Package: lordos-web\nStatus: install ok installed\nVersion: 0.8.9.6\n\n"
-                                  "Package: lordos\nStatus: install ok installed\nArchitecture: amd64\nVersion: 0.8.9-beta\n\n";
-        CHECK(ag_dpkg_lordos(st1, sizeof st1 - 1, v, sizeof v) && !strcmp(v, "0.8.9-beta") && ag_lordos_older(v, AG_APPS_LORDOS));
-        static const char st2[] = "Package: lordos\nStatus: deinstall ok config-files\nVersion: 0.8.8\n";
-        CHECK(!ag_dpkg_lordos(st2, sizeof st2 - 1, v, sizeof v));
+        static const char st1[] = "Package: murrayos-web\nStatus: install ok installed\nVersion: 0.8.9.6\n\n"
+                                  "Package: murrayos\nStatus: install ok installed\nArchitecture: amd64\nVersion: 0.8.9-beta\n\n";
+        CHECK(ag_dpkg_murrayos(st1, sizeof st1 - 1, v, sizeof v) && !strcmp(v, "0.8.9-beta") && ag_murrayos_older(v, AG_APPS_MURRAYOS));
+        static const char st2[] = "Package: murrayos\nStatus: deinstall ok config-files\nVersion: 0.8.8\n";
+        CHECK(!ag_dpkg_murrayos(st2, sizeof st2 - 1, v, sizeof v));
         static const char st3[] = "Package: bash\nStatus: install ok installed\nVersion: 5.2\n";
-        CHECK(!ag_dpkg_lordos(st3, sizeof st3 - 1, v, sizeof v) && !ag_dpkg_lordos(NULL, 0, v, sizeof v));
-        static const char st4[] = "Package: lordos\nStatus: install ok installed\nVersion: 0.8.9 `rm`\n";
-        CHECK(!ag_dpkg_lordos(st4, sizeof st4 - 1, v, sizeof v));
-        static const char st5[] = "Package: lordos\nStatus: install ok installed\nVersion: 0.8.9.6.1+ws173";   /* no final newline */
-        CHECK(ag_dpkg_lordos(st5, sizeof st5 - 1, v, sizeof v) && !strcmp(v, "0.8.9.6.1+ws173") && !ag_lordos_older(v, AG_APPS_LORDOS));
+        CHECK(!ag_dpkg_murrayos(st3, sizeof st3 - 1, v, sizeof v) && !ag_dpkg_murrayos(NULL, 0, v, sizeof v));
+        static const char st4[] = "Package: murrayos\nStatus: install ok installed\nVersion: 0.8.9 `rm`\n";
+        CHECK(!ag_dpkg_murrayos(st4, sizeof st4 - 1, v, sizeof v));
+        static const char st5[] = "Package: murrayos\nStatus: install ok installed\nVersion: 0.8.9.6.1+ws173";   /* no final newline */
+        CHECK(ag_dpkg_murrayos(st5, sizeof st5 - 1, v, sizeof v) && !strcmp(v, "0.8.9.6.1+ws173") && !ag_murrayos_older(v, AG_APPS_MURRAYOS));
     }
     size_t o = put32(b, 0, 7);
     o = put16(b, o, 2);
@@ -2037,8 +2037,8 @@ static void test_apps_mode(void) {
     a.action = LAGA_MOVE; a.w = 0; CHECK(!lag_act_write(&a, c, sizeof c));
     /* launch and the list of apps */
     char tok[LAG_TOKEN_MAX + 1];
-    n = lag_launch_write("org.lordos.notes", c, sizeof c);
-    CHECK(n == 18 && !lag_launch_token(c, n, tok, sizeof tok) && !strcmp(tok, "org.lordos.notes"));
+    n = lag_launch_write("org.murrayos.notes", c, sizeof c);
+    CHECK(n == 18 && !lag_launch_token(c, n, tok, sizeof tok) && !strcmp(tok, "org.murrayos.notes"));
     CHECK(!lag_launch_write("", c, sizeof c) && lag_launch_token(c, n + 1, tok, sizeof tok) == -1 && lag_launch_token(c, n, tok, 8) == -1);
     static LagAppList al, al2;
     al.n = 2;
@@ -2101,7 +2101,7 @@ static void tbwin(TB *t, uint32_t id, int32_t x, int32_t y, int32_t w, int32_t h
     if (flags & LAGW_OWNED) tb32(t, owner);
     tb32(t, 4242); tbs(t, title); tbs(t, app);
 }
-/* AGK_DISPLAYS: the guest's displays, for lord-vm's log (lordos-guest-win w7) */
+/* AGK_DISPLAYS: the guest's displays, for lord-vm's log (murrayos-guest-win w7) */
 static void test_displays(void) {
     AgDisplay in[AG_DISPLAYS_MAX], out[AG_DISPLAYS_MAX];
     memset(in, 0, sizeof in);
@@ -2167,7 +2167,7 @@ static void test_displays(void) {
     }
 }
 
-/* which display the picture shows (lordos-guest-win w8): the maintainer's GVT-g guest as w7 reported it */
+/* which display the picture shows (murrayos-guest-win w8): the maintainer's GVT-g guest as w7 reported it */
 static void test_shown_pick(void) {
     AgDisplay d[3];
     memset(d, 0, sizeof d);
@@ -2687,7 +2687,7 @@ static void test_gvtwin(void) {
         { "already kept off PCI\\VEN_8086&DEV_9BC5", 0, GW_D_ALREADY, GW_B_KEPT, GW_P_OFF, "PCI\\VEN_8086&DEV_9BC5", "" },
         { "installed added turned PCI\\VEN_8086&DEV_3E92 ", 0, GW_D_INSTALLED, GW_B_ADDED, GW_P_TURNED, "PCI\\VEN_8086&DEV_3E92", "" },
         { "restart added off PCI\\VEN_8086&DEV_9BC5 ", 0, GW_D_RESTART, GW_B_ADDED, GW_P_OFF, "PCI\\VEN_8086&DEV_9BC5", "" },
-        { "refused none off PCI\\VEN_8086&DEV_9BC5 the download is not the driver LordOS checked (SHA-256)", 0, GW_D_REFUSED, GW_B_NONE, GW_P_OFF, "PCI\\VEN_8086&DEV_9BC5", "the download is not the driver LordOS checked (SHA-256)" },
+        { "refused none off PCI\\VEN_8086&DEV_9BC5 the download is not the driver MurrayOS checked (SHA-256)", 0, GW_D_REFUSED, GW_B_NONE, GW_P_OFF, "PCI\\VEN_8086&DEV_9BC5", "the download is not the driver MurrayOS checked (SHA-256)" },
         { "failed none failed - hibernation: access denied", 0, GW_D_FAILED, GW_B_NONE, GW_P_FAILED, "", "hibernation: access denied" },
         { "nodevice none off - ", 0, GW_D_NODEVICE, GW_B_NONE, GW_P_OFF, "", "" },
         { "busy none failed - another run is at work", 0, GW_D_BUSY, GW_B_NONE, GW_P_FAILED, "", "another run is at work" },
@@ -2743,7 +2743,7 @@ static void test_perfwin(void) {
     CHECK(strstr(PERFWIN_SEARCH_ON, "$O='on'") && strstr(PERFWIN_SEARCH_OFF, "$O='off'"));
     CHECK(strstr(PERFWIN_SEARCH_ON, "start= demand") && !strstr(PERFWIN_SEARCH_OFF, "start= demand"));
     CHECK(strstr(PERFWIN_SEARCH_OFF, "'delayed-auto'") && !strstr(PERFWIN_SEARCH_ON, "Start-Service"));
-    CHECK(strstr(PERFWIN_SEARCH_ON, "HKLM:\\SOFTWARE\\LordOS\\GuestWin") && strstr(PERFWIN_SEARCH_ON, "Global\\LordOS-wsearch"));
+    CHECK(strstr(PERFWIN_SEARCH_ON, "HKLM:\\SOFTWARE\\MurrayOS\\GuestWin") && strstr(PERFWIN_SEARCH_ON, "Global\\MurrayOS-wsearch"));
     /* every "<on|off> <start> <service>" against the rule written out again here */
     static const char *const S[] = { "set", "ours", "manual", "disabled", "restored", "changed", "nothing", "dropped", "none", "busy" };
     static const char *const V[] = { "stopped", "idle", "started", "notstarted", "-" };
@@ -2958,7 +2958,7 @@ static void test_guest_links(void) {
       CHECK(n >= 10000 / AG_CLIP_EVERY_MS && n <= AG_CLIP_BURST + 10000 / AG_CLIP_EVERY_MS + 1); }                                     /* the clock went back: a fresh bucket */
 
     /* the hello's words */
-    const char *h = "lordos-guest 8 clipboard clipx shell links notify";
+    const char *h = "murrayos-guest 8 clipboard clipx shell links notify";
     unsigned caps = ag_hello_caps((const uint8_t *)h + 13, strlen(h) - 13);
     CHECK((caps & AG_HELLO_SHELL) && (caps & AG_HELLO_LINKS) && (caps & AG_HELLO_NOTIFY));
     CHECK(!(ag_hello_caps((const uint8_t *)"shells linksx notif", 19) & (AG_HELLO_SHELL | AG_HELLO_LINKS | AG_HELLO_NOTIFY)));
@@ -3147,7 +3147,7 @@ static void test_vmrecv(void) {
     uint64_t have = 9;
     int status = -1;
     int f = vmrecv_part_open(d, key, 20, part, &have, &status);
-    CHECK(f >= 0 && have == 0 && status == AGSA_OK && !strncmp(part, ".lordos-part-000102", 19) && strlen(part) == 13 + 64);
+    CHECK(f >= 0 && have == 0 && status == AGSA_OK && !strncmp(part, ".murrayos-part-000102", 19) && strlen(part) == 13 + 64);
     if (f >= 0) { CHECK(write(f, "0123456789", 10) == 10); close(f); }
     f = vmrecv_part_open(d, key, 20, part, &have, &status);
     CHECK(f >= 0 && have == 10);
@@ -3159,7 +3159,7 @@ static void test_vmrecv(void) {
     uint8_t k2[32];
     memset(k2, 0xee, sizeof k2);
     char p2[VMRECV_PART_NAME];
-    int n = snprintf(p2, sizeof p2, ".lordos-part-");
+    int n = snprintf(p2, sizeof p2, ".murrayos-part-");
     for (int i = 0; i < 32; i++) n += snprintf(p2 + n, sizeof p2 - (size_t)n, "ee");
     CHECK(!symlinkat("/etc/passwd", d, p2));
     CHECK(vmrecv_part_open(d, k2, 20, part, &have, &status) == -1 && status == AGSA_BUSY);
@@ -3178,7 +3178,7 @@ static void test_vmrecv(void) {
     CHECK(!vmrecv_finish(d, f, part, "run me.sh", "Test VM", "0f8e2c1a-3b4d-4e5f-8a6b-7c8d9e0f1a2b", 4, fin, sizeof fin, &marked) && !strcmp(fin, "run me (2).sh"));
     CHECK(!fstatat(d, fin, &st, 0) && (st.st_mode & 0777) == 0600 && st.st_size == 4);
     char x[64];
-    ssize_t xl = fgetxattr(f, "user.lordos.from", x, sizeof x);
+    ssize_t xl = fgetxattr(f, "user.murrayos.from", x, sizeof x);
     CHECK(!marked || (xl == 7 && !memcmp(x, "Test VM", 7)));
     if (f >= 0) close(f);
     /* a size that isn't the one offered: removed, not named */
@@ -3204,16 +3204,16 @@ static void test_vmrecv(void) {
     /* parts nobody came back for: at most VMRECV_PARTS_MAX, old ones gone */
     for (int i = 0; i < 12; i++) {
         char nm[VMRECV_PART_NAME];
-        snprintf(nm, sizeof nm, ".lordos-part-%064d", i);
+        snprintf(nm, sizeof nm, ".murrayos-part-%064d", i);
         t = openat(d, nm, O_CREAT | O_WRONLY, 0600);
         if (t >= 0) { struct timespec ts[2] = { { 1000000 + i, 0 }, { time(NULL) - (i == 0 ? 30 * 86400 : 100 - i), 0 } }; futimens(t, ts); close(t); }
     }
     vmrecv_parts_trim(d, NULL);
     int left = 0;
-    for (int i = 0; i < 12; i++) { char nm[VMRECV_PART_NAME]; snprintf(nm, sizeof nm, ".lordos-part-%064d", i); left += !faccessat(d, nm, F_OK, 0); }
+    for (int i = 0; i < 12; i++) { char nm[VMRECV_PART_NAME]; snprintf(nm, sizeof nm, ".murrayos-part-%064d", i); left += !faccessat(d, nm, F_OK, 0); }
     char nm0[VMRECV_PART_NAME], nm11[VMRECV_PART_NAME];
-    snprintf(nm0, sizeof nm0, ".lordos-part-%064d", 0);
-    snprintf(nm11, sizeof nm11, ".lordos-part-%064d", 11);
+    snprintf(nm0, sizeof nm0, ".murrayos-part-%064d", 0);
+    snprintf(nm11, sizeof nm11, ".murrayos-part-%064d", 11);
     CHECK(left == VMRECV_PARTS_MAX - 1 && faccessat(d, nm0, F_OK, 0) && !faccessat(d, nm11, F_OK, 0));
     close(d);
     char cmd[PATH_MAX + 16];
@@ -3222,7 +3222,7 @@ static void test_vmrecv(void) {
 }
 /* a host stop's steps (vmhoststop.h, 6.1): everything, SIGKILL included, inside logind's delay with a margin */
 static void test_host_stop_plan(void) {
-    VmHostStopPlan p = vm_host_stop_plan(45000);            /* LordOS's InhibitDelayMaxSec=45 */
+    VmHostStopPlan p = vm_host_stop_plan(45000);            /* MurrayOS's InhibitDelayMaxSec=45 */
     CHECK(p.kill_at == 44000 && p.quit_at == 41000 && p.save_until == 33000);
     CHECK(p.quit_at - p.save_until >= VM_HOST_ACPI_MIN_MS);
     VmHostStopPlan d = vm_host_stop_plan(-1);               /* unknown (no logind, SIGTERM only): the shipped 45 s */
@@ -3230,7 +3230,7 @@ static void test_host_stop_plan(void) {
     VmHostStopPlan o = vm_host_stop_plan(30000);            /* 0.8.9.5's 30 s, still in logind until it reloads */
     CHECK(o.kill_at == 29000 && o.quit_at == 26000 && o.save_until == 18000);
     /* the file and the default agree */
-    FILE *cf = fopen("../packaging/systemd/logind-lordos-machines.conf", "r");
+    FILE *cf = fopen("../packaging/systemd/logind-murrayos-machines.conf", "r");
     int secs = -1;
     if (cf) { char ln[256]; while (fgets(ln, sizeof ln, cf)) sscanf(ln, "InhibitDelayMaxSec=%d", &secs); fclose(cf); }
     CHECK(!cf || secs * 1000 == VM_HOST_DELAY_DEFAULT_MS);

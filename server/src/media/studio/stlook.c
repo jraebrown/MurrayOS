@@ -1,4 +1,4 @@
-/* stlook.c — LordOS Studio's looks (see st.h; docs/CAMERA-STUDIO-PLAN.md 4.4, 5.3, 5.4): the filters' 3D LUTs, the
+/* stlook.c — MurrayOS Studio's looks (see st.h; docs/CAMERA-STUDIO-PLAN.md 4.4, 5.3, 5.4): the filters' 3D LUTs, the
  * colour match, the chroma key, Face Light's gains and Retouch. All our own code. The filters are built here from a
  * few numbers each (no file is read or parsed); the colour transfer is Reinhard, Ashikhmin, Gooch and Shirley's
  * ("Color Transfer between Images", IEEE CG&A 2001) moved into a linear opponent space so that it is one affine map

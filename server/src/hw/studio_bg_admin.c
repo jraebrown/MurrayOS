@@ -1,13 +1,13 @@
-/* studio_bg_admin.c — LordOS Studio's backgrounds on disk (docs/CAMERA-STUDIO-PLAN.md 6.2; AGENTS.md, E-S4). Closed
+/* studio_bg_admin.c — MurrayOS Studio's backgrounds on disk (docs/CAMERA-STUDIO-PLAN.md 6.2; AGENTS.md, E-S4). Closed
  * actions of the admin helper, the twins of wallpaper-get and wallpaper-remove (wallpaper_admin.c):
  *
- *   studio-bg-get "<id> <variant>"     anyone: downloads one file of the catalog to /var/lib/lordos/studio/<sha256>.jpg
+ *   studio-bg-get "<id> <variant>"     anyone: downloads one file of the catalog to /var/lib/murrayos/studio/<sha256>.jpg
  *                                      (a picture) or .mp4 (a video); answers its sha256
  *   studio-bg-remove "<id> <variant>"  an administrator: deletes it
  *
  * What is fetched comes only from the catalog in the package (assets/studio/backgrounds.json), read here as root: JS
  * names an entry, never a URL or a path. The base must be the project's GitHub owner on raw.githubusercontent.com, the
- * bytes go through fetch_batch (a child as nobody, in the Store's scope, so the firewall sees lordos:store), and a file
+ * bytes go through fetch_batch (a child as nobody, in the Store's scope, so the firewall sees murrayos:store), and a file
  * whose size or SHA-256 isn't the catalog's is never kept. lord-server then opens the file read-only (media/mstudio.c,
  * root-owned files of that folder only) and gives lord-studio the fd. */
 #include "hw_admin.h"
@@ -25,10 +25,10 @@
 #include <unistd.h>
 
 #ifndef STUDIO_BG_CATALOG
-#define STUDIO_BG_CATALOG "/usr/lib/lordos/assets/studio/backgrounds.json"
+#define STUDIO_BG_CATALOG "/usr/lib/murrayos/assets/studio/backgrounds.json"
 #endif
 #ifndef STUDIO_BG_STORE
-#define STUDIO_BG_STORE "/var/lib/lordos/studio"
+#define STUDIO_BG_STORE "/var/lib/murrayos/studio"
 #endif
 #ifndef STUDIO_BG_OWNER_OK                              /* the tests run as a user: their catalog is theirs */
 #define STUDIO_BG_OWNER_OK(st) ((st).st_uid == 0)
@@ -84,7 +84,7 @@ void hw_act_studio_bg_get(const AdminReq *r, const char *arg, size_t len) {
     const char *ext = NULL;
     unsigned long long size = 0;
     if (entry(arg, len, url, sizeof url, sha, sizeof sha, &size, &ext)) { admin_err("admin.invalidArgument", NULL); return; }
-    mkdir("/var/lib/lordos", 0755);
+    mkdir("/var/lib/murrayos", 0755);
     mkdir(STUDIO_BG_STORE, 0755);
     chmod(STUDIO_BG_STORE, 0755);
     FetchItem it;

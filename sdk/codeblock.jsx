@@ -2,7 +2,7 @@
 // button that puts exactly that text on the clipboard and says "Copied" for a moment. Used where a page tells the person
 // to run something themselves (Settings → AI → Hands' `claude mcp add …`). It only copies: nothing is typed or run.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text } from '@lordos/runtime';
+import { View, Text } from '@murrayos/runtime';
 import { useTheme } from './theme.js';
 import { t } from './i18n.js';
 import { clipboard } from './clipboard.js';

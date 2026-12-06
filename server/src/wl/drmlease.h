@@ -9,7 +9,7 @@ struct wl_client;
 
 /* What only wl.c knows of a client */
 typedef struct {
-    /* 1 if the client may ever lease: not sandboxed (Flatpak, a security context), not an isolated LordOS app, not
+    /* 1 if the client may ever lease: not sandboxed (Flatpak, a security context), not an isolated MurrayOS app, not
      * Xwayland (it speaks for every X11 app), not lord-server itself, and not on the login screen */
     int (*trusted)(struct wl_client *c);
     /* who lord-server checked the client is ("program:<path>"; "" when it can't be told) */

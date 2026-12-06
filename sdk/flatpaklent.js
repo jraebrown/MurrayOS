@@ -2,7 +2,7 @@
 // docs/FLATPAK.md, "The lent folder for Open with").
 //
 // A file opened in a Flatpak app from a folder that is read-only in the app's view goes to the app as a copy in its own
-// ~/.var/app/<id>/lordos-lent/; lord-server puts the app's version back atomically when the app saves and when it exits.
+// ~/.var/app/<id>/murrayos-lent/; lord-server puts the app's version back atomically when the app saves and when it exits.
 // Here only what the person sees: lord-server's "flatpak-lent" events ({ state, token, app, name, folder, saved, path })
 // become notifications, and copies that couldn't be put back (also those of an earlier session) are offered for
 // recovery. Nothing here names a path to lord-server: lentRecover/lentDiscard take the tokens it made.

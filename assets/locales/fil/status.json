@@ -25,7 +25,7 @@
   "imager.verifiedImage": "Tugma ang image sa naka-sign nitong SHA-256",
   "imager.written": "Naisulat at na-verify",
   "install.chownWarning": "Babala: hindi mapalitan ang may-ari ng isang file",
-  "install.done": "Na-install ang LordOS sa {dev}",
+  "install.done": "Na-install ang MurrayOS sa {dev}",
   "install.homedirsWarning": "Babala: hindi magawa ang mga folder ng user",
   "install.installingTo": "Ini-install sa {dev}",
   "install.rebooting": "Nagre-restart",
@@ -36,14 +36,14 @@
     "one": "{count} package ang na-install para sa “{lang}”",
     "other": "{count} package ang na-install para sa “{lang}”"
   },
-  "lang.noDebianPackages": "Walang Debian package para sa “{lang}”: ang rehiyon at mga teksto lang ng LordOS",
+  "lang.noDebianPackages": "Walang Debian package para sa “{lang}”: ang rehiyon at mga teksto lang ng MurrayOS",
   "lang.package": "Package: {name}",
   "locale.generated": "Na-install ang rehiyong {name}",
   "locale.systemSet": "Rehiyon ng system: {name}",
-  "net.alreadyLordos": "Pinamamahalaan na ng LordOS ang {name}",
+  "net.alreadyMurrayos": "Pinamamahalaan na ng MurrayOS ang {name}",
   "net.configured": "{name}: {method}",
   "net.down": "Pinatay ang {name}",
-  "net.managed": "Pinamamahalaan na ngayon ng LordOS ang {name}",
+  "net.managed": "Pinamamahalaan na ngayon ng MurrayOS ang {name}",
   "net.otherSession": "Ibang session ang namamahala sa network",
   "net.restoreSystem": "Ang system ang namamahala sa network",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "Na-import ang VPN",
   "vpn.saved": "Na-save",
   "wg.ignoredLines": {
-    "one": "{count} linya ang binalewala (PostUp, PreDown, Table…): hindi nagpapatakbo ng mga command ang LordOS",
-    "other": "{count} linya ang binalewala (PostUp, PreDown, Table…): hindi nagpapatakbo ng mga command ang LordOS"
+    "one": "{count} linya ang binalewala (PostUp, PreDown, Table…): hindi nagpapatakbo ng mga command ang MurrayOS",
+    "other": "{count} linya ang binalewala (PostUp, PreDown, Table…): hindi nagpapatakbo ng mga command ang MurrayOS"
   },
   "wifi.connecting": "Kumokonekta sa {ssid}…",
   "wifi.disconnected": "Nadiskonekta",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "Ibinabalik ang partition table",
   "install.free.rolledBack": "Gaya ng dati ang partition table",
   "install.free.rollbackFailed": "Hindi maibalik ang partition table: may kopya sa {path}. Huwag mag-restart: i-save muna ito",
-  "install.manual.installing": "Ini-install ang LordOS sa {dev} gamit ang mga partition na pinili mo",
+  "install.manual.installing": "Ini-install ang MurrayOS sa {dev} gamit ang mga partition na pinili mo",
   "install.manual.tableKept": "Huminto ang pag-install pagkatapos mabura ang mga partition: mananatili ang bagong table, dahil maaaring nasulatan na ang espasyo nila. Hindi ginalaw ang ibang partition",
   "install.creatingAccount": "Ginagawa ang account na {user}",
   "install.accountDone": "Handa na ang account",

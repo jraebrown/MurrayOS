@@ -6,7 +6,7 @@
 import {
   View, Text, Button, Toggle, useTheme, useLocale, useStore, useSettings, useAppWindow, wm, formatNumber, formatTemp, heatColor,
   diskTempHistory, DISK_TEMP_HISTORY, smart, useSmartSummaries, diskTempLimit, diskAlertPrefs, setDiskAlerts, typeScale,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useState } from 'react';
 import { Card, Big, Pair, Stat, StatRow, Table, Cell, C, fmt, useCardStyle } from './index.jsx';
 import { Chart } from './Chart.jsx';

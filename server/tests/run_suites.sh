@@ -183,15 +183,15 @@ EOF
     if ! have python3 || ! python3 -c 'import PIL, numpy' 2>/dev/null; then skip "gen-mascot --check" "python3 with Pillow and NumPy"
     else run "gen-mascot --check (assets/mascot)" python3 -I ../tools/gen-mascot.py --check; fi
 
-    # the toolkit audit's plain X11 harness (lordos-testbench --toolkits, docs/TOOLKIT-AUDIT.md) against a private Xvfb
+    # the toolkit audit's plain X11 harness (murrayos-testbench --toolkits, docs/TOOLKIT-AUDIT.md) against a private Xvfb
     if ! have python3; then skip "toolkit-audit x11.py" "python3"
     elif ! have Xvfb; then skip "toolkit-audit x11.py" "Xvfb"
     else run "toolkit-audit x11.py" python3 -I ../tools/toolkit-audit/x11_test.py; fi
 
     run "sound-test" build/sound-test
-    # lordos-issue's parsers of untrusted text (packaging/bin/lordos-issue): the WAYLAND_DEBUG scrubbing, the programs on the
-    # Wayland and X11 sockets, lordos-testbench --globals' summary, --app with a fake program (tests/data/lordos-issue)
-    run "lordos-issue-test (WAYLAND_DEBUG scrubbing, connected programs, --app)" sh tests/lordos_issue_test.sh
+    # murrayos-issue's parsers of untrusted text (packaging/bin/murrayos-issue): the WAYLAND_DEBUG scrubbing, the programs on the
+    # Wayland and X11 sockets, murrayos-testbench --globals' summary, --app with a fake program (tests/data/murrayos-issue)
+    run "murrayos-issue-test (WAYLAND_DEBUG scrubbing, connected programs, --app)" sh tests/murrayos_issue_test.sh
     # WebAssembly modules: built by tests/wasm/build.sh (*.wasm is not committed)
     if [ -f tests/wasm/demo.wasm ] && [ -f tests/wasm/api.wasm ] || { have clang && have wasm-ld && have wat2wasm && sh tests/wasm/build.sh >"$T/out" 2>&1; }; then
         run "wasm-test" build/wasm-test
@@ -208,8 +208,8 @@ EOF
     run "net-test wifi-status" build/net-test wifi-status
     run "net-test wifi-hidden" build/net-test wifi-hidden
     run "pkg-test" build/pkg-test
-    # (0.8.8.9) lordos + lordos-web updated together: the engine's dpkg order against a real dpkg in a throwaway root
-    if have dpkg && have dpkg-deb; then run "pkg-breaks-dpkg-test (lordos + lordos-web, dpkg --root)" sh tests/pkg_breaks_dpkg_test.sh
+    # (0.8.8.9) murrayos + murrayos-web updated together: the engine's dpkg order against a real dpkg in a throwaway root
+    if have dpkg && have dpkg-deb; then run "pkg-breaks-dpkg-test (murrayos + murrayos-web, dpkg --root)" sh tests/pkg_breaks_dpkg_test.sh
     else skip "pkg-breaks-dpkg-test" "dpkg and dpkg-deb"; fi
     run "fsops-test" build/fsops-test
     # Mail's Microsoft sign-in: lord-oauthcb's request parser (cases + fuzz) and the binary over loopback
@@ -228,18 +228,18 @@ EOF
     run "sign-test" build/sign-test
     # migration 008: a tablet's power-button defaults (packaging/migrations, issue #131)
     run "migration 008 tablet-power" sh tests/migration_tablet_power_test.sh
-    # (#187) another display manager enabled next to lordos.service: the package's postinst warns (packaging/bin)
-    run "dm-check-test (packaging/bin/lordos-dm-check)" sh tests/dm_check_test.sh
+    # (#187) another display manager enabled next to murrayos.service: the package's postinst warns (packaging/bin)
+    run "dm-check-test (packaging/bin/murrayos-dm-check)" sh tests/dm_check_test.sh
     # (0.8.8.9) the Chromium-based browsers' initial preferences (src/pkg/browserprefs.c) and migration 009
     run "browserprefs-test" build/browserprefs-test
     run "migration 009 chromium-family" sh tests/migration_chromium_family_test.sh
     # (0.8.9.6) shared memory's huge pages for Machines: shmem_enabled never -> advise, nothing else (docs/VIRTUALIZATION.md 3.7.2)
     run "migration 011 shmem-huge-pages" sh tests/migration_shmem_huge_test.sh
-    # (0.8.9.6) LordOS as a Machines guest: the agent port for the video group, lordos-guest started after the update
+    # (0.8.9.6) MurrayOS as a Machines guest: the agent port for the video group, murrayos-guest started after the update
     run "migrations 012, 013 guest-agent port" sh tests/migration_guest_port_test.sh
-    # the LordOS Guest Tools disc's installer: its choices per package manager, init system and prompt (tools/guest/install.sh)
+    # the MurrayOS Guest Tools disc's installer: its choices per package manager, init system and prompt (tools/guest/install.sh)
     run "guest-tools install.sh (--plan)" sh tests/guest_tools_install_test.sh
-    # fastfetch / neofetch fall back to lordos-fetch; the real package wins (packaging/fallback-bin)
+    # fastfetch / neofetch fall back to murrayos-fetch; the real package wins (packaging/fallback-bin)
     run "fetch-fallback (fastfetch, neofetch)" sh tests/fetch_fallback_test.sh
     run "mmdb-test" build/mmdb-test
     run "canvas-test" build/canvas-test
@@ -262,8 +262,8 @@ EOF
     if have node; then run "window-menu-model-test (sdk/windowmenumodel.js, Linux apps: one menu bar)" node tests/window_menu_model_test.mjs; fi
     if have node; then run "hands-model-test (sdk/handsmodel.js, Hands' reader)" node tests/hands_model_test.mjs; fi
     if have node; then run "hands-deny-test (sdk/handsdeny.js, the surfaces an agent never reaches)" node tests/hands_deny_test.mjs; fi
-    # Hands end to end: lordos-mcp --headless against a private desktop (Notes import, a permission prompt, the banner's Stop)
-    if have python3; then python3 -I tests/hands_e2e.py >"$T/out" 2>&1; rc=$?; if [ $rc = 0 ]; then ok "hands-e2e (lordos-mcp --headless)"; elif [ $rc = 77 ]; then skip "hands-e2e" "npm run build and make"; else bad "hands-e2e (lordos-mcp --headless)"; fi; fi
+    # Hands end to end: murrayos-mcp --headless against a private desktop (Notes import, a permission prompt, the banner's Stop)
+    if have python3; then python3 -I tests/hands_e2e.py >"$T/out" 2>&1; rc=$?; if [ $rc = 0 ]; then ok "hands-e2e (murrayos-mcp --headless)"; elif [ $rc = 77 ]; then skip "hands-e2e" "npm run build and make"; else bad "hands-e2e (murrayos-mcp --headless)"; fi; fi
     if have node; then run "protect-model-test (sdk/protectmodel.js, Machines' protected machines)" node tests/protect_model_test.mjs; fi
     run "spectrum-test" build/spectrum-test
     if have node; then run "soundwave-model-test (sdk/soundwavemodel.js, widgetgrid.js pins)" node tests/soundwave_model_test.mjs; fi
@@ -276,8 +276,8 @@ EOF
     if have node; then run "logfile-test (sdk/logfile.js)" node tests/logfile_test.mjs; fi
     if have node; then run "browserframe-notes-test (sdk/browserframe.js, #222)" node tests/browserframe_notes_test.mjs; fi
     if have node; then run "menubar-model-test (sdk/menubarmodel.js, sdk/ticker.js)" node tests/menubar_model_test.mjs; fi
-    if have node; then run "themes-sync-test (tools/themes-sync.mjs: themes/<id> is the pinned LordOS-themes commit)" node tests/themes_sync_test.mjs; fi
-    if have node; then run "codesig-pkgs-test (lordos-themes: codesig.c's package table = tools/code-manifest.mjs, no overlap)" node tests/codesig_pkgs_test.mjs; fi
+    if have node; then run "themes-sync-test (tools/themes-sync.mjs: themes/<id> is the pinned MurrayOS-themes commit)" node tests/themes_sync_test.mjs; fi
+    if have node; then run "codesig-pkgs-test (murrayos-themes: codesig.c's package table = tools/code-manifest.mjs, no overlap)" node tests/codesig_pkgs_test.mjs; fi
     sh tests/sign_code_test.sh >"$T/out" 2>&1
     case $? in
         0) ok "sign-code-test (tools/release/sign-code.sh and sign-themes.sh with a throwaway key)" ;;
@@ -308,8 +308,8 @@ EOF
     if have node; then run "themes-catalog-test (tools/themes-catalog.mjs: lordos.org/themes/catalog.json, its schema and checks)" node tests/themes_catalog_test.mjs; fi
     if have node; then run "themec-test (tools/themec/themec.js: the community theme compiler and its checks)" node tests/themec_test.mjs; fi
     if have node; then run "power-model-test (sdk/powermodel.js: a countdown a community theme started never confirms)" node tests/power_model_test.mjs; fi
-    if have node; then run "theme-keys-model-test (sdk/themekeysmodel.js: a theme never hears keys LordOS takes)" node tests/theme_keys_model_test.mjs; fi
-    if have node; then run "theme-focus-model-test (sdk/themefocusmodel.js: a theme's text focus is its own, never LordOS's)" node tests/theme_focus_model_test.mjs; fi
+    if have node; then run "theme-keys-model-test (sdk/themekeysmodel.js: a theme never hears keys MurrayOS takes)" node tests/theme_keys_model_test.mjs; fi
+    if have node; then run "theme-focus-model-test (sdk/themefocusmodel.js: a theme's text focus is its own, never MurrayOS's)" node tests/theme_focus_model_test.mjs; fi
     if have node; then run "theme-child-model-test (sdk/themechildmodel.js: a render prop reaches a community theme's own component)" node tests/theme_child_model_test.mjs; fi
     if have node; then run "gpu-report-test (sdk/gpureport.js, Settings → Graphics cards' compatibility report)" node tests/gpu_report_test.mjs; fi
     if have node; then run "toolkit-pkgs-test (the toolkit audit's bindings and Qt theme in both images and the Recommends)" node tests/toolkit_pkgs_test.mjs; fi
@@ -331,7 +331,7 @@ EOF
     if have node; then run "kbinhibit-model-test (sdk/kbinhibitmodel.js)" node tests/kbinhibit_model_test.mjs; fi
     if have node; then run "windowbuttons-test (sdk/windowbuttons.js)" node tests/windowbuttons_test.mjs; fi
     if have node; then run "moddrag-model-test (sdk/moddragmodel.js, sdk/windowbuttons.js size and tiling, #151, #219)" node tests/moddrag_model_test.mjs; fi
-    if have node; then run "themes-moved-test (sdk/themesmovedmodel.js: Celeste left LordOS in 0.8.9.6.3)" node tests/themes_moved_test.mjs; fi
+    if have node; then run "themes-moved-test (sdk/themesmovedmodel.js: Celeste left MurrayOS in 0.8.9.6.3)" node tests/themes_moved_test.mjs; fi
     if have node && [ -d ../node_modules/esbuild ]; then run "theme-wallpaper-test (theme.json wallpaper.id: each theme's own default picture, sdk/wallpapers.js)" node tests/theme_wallpaper_test.mjs; else skip "theme-wallpaper-test" "node and the repository's node_modules (npm install)"; fi
     if have node; then run "login-model-test (sdk/loginmodel.js)" node tests/login_model_test.mjs; fi
     if have node; then run "diskplaces-test (sdk/diskplaces.js, #122)" node tests/diskplaces_test.mjs; fi
@@ -424,19 +424,19 @@ EOF
         77) skip "protected-windows" "build/lord-server-test, python3 and node with esbuild (make, npm install)" ;;
         *) bad "protected-windows (tests/protected_headless.sh, headless lord-server-test)"; cat "$T/out" ;;
     esac
-    # lordos-testbench --globals: every global of LordOS's protocol table offered at its version (an ordinary client with
+    # murrayos-testbench --globals: every global of MurrayOS's protocol table offered at its version (an ordinary client with
     # the fake headset plugged in, and the Xwayland-like connection for xwayland_shell_v1)
     sh tests/testbench_globals_headless.sh >"$T/out" 2>&1
     case $? in
         0) ok "testbench-globals (tests/testbench_globals_headless.sh, headless lord-server-test: $(sed -n 's/^together: //p' "$T/out"))" ;;
-        77) skip "testbench-globals" "build/lord-server-test, build/lordos-testbench, the default theme and python3" ;;
+        77) skip "testbench-globals" "build/lord-server-test, build/murrayos-testbench, the default theme and python3" ;;
         *) bad "testbench-globals (tests/testbench_globals_headless.sh, headless lord-server-test)" ;;
     esac
     # (ws170 QA BUG-24) the test bench's clipboard and primary-selection checks while another client holds both selections
     sh tests/testbench_selection_headless.sh >"$T/out" 2>&1
     case $? in
         0) ok "testbench-selection (tests/testbench_selection_headless.sh: its own text back with another client's selection there)" ;;
-        77) skip "testbench-selection" "build/lord-server-test, build/lordos-testbench, the default theme and python3" ;;
+        77) skip "testbench-selection" "build/lord-server-test, build/murrayos-testbench, the default theme and python3" ;;
         *) bad "testbench-selection (tests/testbench_selection_headless.sh)"; cat "$T/out" ;;
     esac
     # Workspaces: a window launched from a display's bar lands on that display, in that activity and its slot, even
@@ -481,25 +481,25 @@ EOF
         77) skip "theme-switch-fails" "build/lord-server (make)" ;;
         *) bad "theme-switch-fails (tests/theme_switch_headless.sh, headless lord-server)"; cat "$T/out" ;;
     esac
-    # (0.8.9.6.3) lordos-themes installed, missing, refused, not installed, built for another lordos: Flow always starts
+    # (0.8.9.6.3) murrayos-themes installed, missing, refused, not installed, built for another murrayos: Flow always starts
     sh tests/themes_split_headless.sh >"$T/out" 2>&1
     case $? in
-        0) ok "themes-split (tests/themes_split_headless.sh, headless lord-server, the lordos-themes package)" ;;
+        0) ok "themes-split (tests/themes_split_headless.sh, headless lord-server, the murrayos-themes package)" ;;
         77) skip "themes-split" "build/lord-server (make)" ;;
         *) bad "themes-split (tests/themes_split_headless.sh, headless lord-server)"; cat "$T/out" ;;
     esac
-    # (0.8.9.6.3) lordos and lordos-themes built from this tree: no file in both, the control fields, dpkg's upgrade
+    # (0.8.9.6.3) murrayos and murrayos-themes built from this tree: no file in both, the control fields, dpkg's upgrade
     sh tests/mkdeb_themes_test.sh >"$T/out" 2>&1
     case $? in
-        0) ok "mkdeb-themes (tests/mkdeb_themes_test.sh: lordos and lordos-themes, no overlap, dpkg upgrade)" ;;
+        0) ok "mkdeb-themes (tests/mkdeb_themes_test.sh: murrayos and murrayos-themes, no overlap, dpkg upgrade)" ;;
         77) skip "mkdeb-themes" "dpkg-deb, build/lord-server and npm run build" ;;
         *) bad "mkdeb-themes (tests/mkdeb_themes_test.sh)"; cat "$T/out" ;;
     esac
-    # (0.8.9.6.3) the optional apps' packages, lordos-machines and lordos-databases, built from this tree with lordos: no file
-    # in two packages, the control fields, dpkg's upgrade from a lordos that had them, --check-code, the maintainer scripts
+    # (0.8.9.6.3) the optional apps' packages, murrayos-machines and murrayos-databases, built from this tree with murrayos: no file
+    # in two packages, the control fields, dpkg's upgrade from a murrayos that had them, --check-code, the maintainer scripts
     sh tests/mkdeb_optional_test.sh >"$T/out" 2>&1
     case $? in
-        0) ok "mkdeb-optional (tests/mkdeb_optional_test.sh: lordos, lordos-machines, lordos-databases, no overlap, dpkg upgrade)" ;;
+        0) ok "mkdeb-optional (tests/mkdeb_optional_test.sh: murrayos, murrayos-machines, murrayos-databases, no overlap, dpkg upgrade)" ;;
         77) skip "mkdeb-optional" "dpkg-deb, build/lord-server, the Machines helpers and npm run build" ;;
         *) bad "mkdeb-optional (tests/mkdeb_optional_test.sh)"; cat "$T/out" ;;
     esac
@@ -556,12 +556,12 @@ EOF
         77) skip "shellx" "build/lord-server, build/shellx-client and the default theme (make, npm run build)" ;;
         *) bad "shellx (tests/shellx_client.c, headless lord-server: globals, tag, bell, blur, session)" ;;
     esac
-    # apps mode's guest side: lord-server's window endpoint, directly and through lordos-guest (tests/guestwin_client.c)
+    # apps mode's guest side: lord-server's window endpoint, directly and through murrayos-guest (tests/guestwin_client.c)
     sh tests/guestwin_headless.sh >"$T/out" 2>&1
     case $? in
-        0) ok "guestwin (tests/guestwin_client.c, headless lord-server and lordos-guest, apps mode)" ;;
-        77) skip "guestwin" "build/lord-server, build/lordos-guest and the default theme (make, npm run build)" ;;
-        *) bad "guestwin (tests/guestwin_client.c, headless lord-server and lordos-guest, apps mode)" ;;
+        0) ok "guestwin (tests/guestwin_client.c, headless lord-server and murrayos-guest, apps mode)" ;;
+        77) skip "guestwin" "build/lord-server, build/murrayos-guest and the default theme (make, npm run build)" ;;
+        *) bad "guestwin (tests/guestwin_client.c, headless lord-server and murrayos-guest, apps mode)" ;;
     esac
     # the machines command's session channel: start, open and poweroff of a throwaway machine through a headless
     # lord-server's Machines app, and the requests the channel refuses (tests/machinescli_headless.sh)
@@ -627,43 +627,43 @@ EOF
         77) skip "vm-snap-store" "build/lord-vm, KVM, QEMU (qemu-img, qemu-io), OVMF and python3" ;;
         *) bad "vm-snap-store (tests/vm_snap_store_test.sh, snapshots' settings, compression)"; tail -20 "$T/out" ;;
     esac
-    # lordos-guest's clipboard tool (xclip, wl-clipboard, none: the hello says "noclip"), stub tools and a socket port
+    # murrayos-guest's clipboard tool (xclip, wl-clipboard, none: the hello says "noclip"), stub tools and a socket port
     sh tests/guest_clip_test.sh >"$T/out" 2>&1
     case $? in
-        0) ok "guest-clip (tests/guest_clip_test.sh, lordos-guest's clipboard tools)" ;;
-        77) skip "guest-clip" "build/lordos-guest and python3" ;;
-        *) bad "guest-clip (tests/guest_clip_test.sh, lordos-guest's clipboard tools)" ;;
+        0) ok "guest-clip (tests/guest_clip_test.sh, murrayos-guest's clipboard tools)" ;;
+        77) skip "guest-clip" "build/murrayos-guest and python3" ;;
+        *) bad "guest-clip (tests/guest_clip_test.sh, murrayos-guest's clipboard tools)" ;;
     esac
-    # lordos-guest --stopping: the guest's shutdown hook says power off or restart, waits for lord-vm's echo (QEMU issue 4918)
+    # murrayos-guest --stopping: the guest's shutdown hook says power off or restart, waits for lord-vm's echo (QEMU issue 4918)
     sh tests/guest_stop_test.sh >"$T/out" 2>&1
     case $? in
-        0) ok "guest-stop (tests/guest_stop_test.sh, lordos-guest's shutdown notice)" ;;
-        77) skip "guest-stop" "build/lordos-guest and python3" ;;
-        *) bad "guest-stop (tests/guest_stop_test.sh, lordos-guest's shutdown notice)" ;;
+        0) ok "guest-stop (tests/guest_stop_test.sh, murrayos-guest's shutdown notice)" ;;
+        77) skip "guest-stop" "build/murrayos-guest and python3" ;;
+        *) bad "guest-stop (tests/guest_stop_test.sh, murrayos-guest's shutdown notice)" ;;
     esac
-    # lordos-guest 8: the agent's shell (pty, size, exit status, flow control, the host's close) and links and
+    # murrayos-guest 8: the agent's shell (pty, size, exit status, flow control, the host's close) and links and
     # notifications for the host through its local socket (6.12, 6.18)
     sh tests/guest_shell_test.sh >"$T/out" 2>&1
     case $? in
-        0) ok "guest-shell (tests/guest_shell_test.sh, lordos-guest's agent shell, links and notifications)" ;;
-        77) skip "guest-shell" "build/lordos-guest and python3" ;;
-        *) bad "guest-shell (tests/guest_shell_test.sh, lordos-guest's agent shell, links and notifications)" ;;
+        0) ok "guest-shell (tests/guest_shell_test.sh, murrayos-guest's agent shell, links and notifications)" ;;
+        77) skip "guest-shell" "build/murrayos-guest and python3" ;;
+        *) bad "guest-shell (tests/guest_shell_test.sh, murrayos-guest's agent shell, links and notifications)" ;;
     esac
-    # lordos-guest 9: "Send to LordOS" (6.21): the offer, flow control (it stops at the window), a resume after a lost
+    # murrayos-guest 9: "Send to MurrayOS" (6.21): the offer, flow control (it stops at the window), a resume after a lost
     # connection, a prefix that differs, "not now" and "off"
     sh tests/guest_send_test.sh >"$T/out" 2>&1
     case $? in
-        0) ok "guest-send (tests/guest_send_test.sh, lordos-guest's Send to LordOS)" ;;
-        77) skip "guest-send" "build/lordos-guest and python3" ;;
-        *) bad "guest-send (tests/guest_send_test.sh, lordos-guest's Send to LordOS)" ;;
+        0) ok "guest-send (tests/guest_send_test.sh, murrayos-guest's Send to MurrayOS)" ;;
+        77) skip "guest-send" "build/murrayos-guest and python3" ;;
+        *) bad "guest-send (tests/guest_send_test.sh, murrayos-guest's Send to MurrayOS)" ;;
     esac
-    # lordos-guest's performance profile on private buses: the real dconf-service, stand-ins for power-profiles-daemon
+    # murrayos-guest's performance profile on private buses: the real dconf-service, stand-ins for power-profiles-daemon
     # and the portal (tests/guest_perf_mock.py)
     sh tests/guest_perf_test.sh >"$T/out" 2>&1
     case $? in
-        0) ok "guest-perf (tests/guest_perf_test.sh, lordos-guest's performance profile over D-Bus)" ;;
-        77) skip "guest-perf" "build/lordos-guest, python3 with gi, dbus-daemon, dconf-service and gsettings" ;;
-        *) bad "guest-perf (tests/guest_perf_test.sh, lordos-guest's performance profile over D-Bus)" ;;
+        0) ok "guest-perf (tests/guest_perf_test.sh, murrayos-guest's performance profile over D-Bus)" ;;
+        77) skip "guest-perf" "build/murrayos-guest, python3 with gi, dbus-daemon, dconf-service and gsettings" ;;
+        *) bad "guest-perf (tests/guest_perf_test.sh, murrayos-guest's performance profile over D-Bus)" ;;
     esac
     # a getter that destroys the node lord.setProp / lord.setStyle are writing (Claude Security, 0.8.9)
     sh tests/js_getter_destroy.sh >"$T/out" 2>&1
@@ -698,9 +698,9 @@ EOF
     if have python3 && [ -x build/cloud-harness ]; then run "cloud-signin-fake (src/cloud, OneDrive's drive choice, turning accounts off)" sh tests/cloud_signin_fake.sh build
     else skip "cloud-signin-fake" "python3 and build/cloud-harness"; fi
     # encrypted folders (#265) against rclone's own WebDAV server: names and contents encrypted, the kit read by a plain rclone
-    if have python3 && have fusermount3 && [ -x build/cloud-harness ] && [ -x /usr/lib/lordos/rclone/rclone ]; then
-        run "cloud-crypt-integration (src/cloud, encrypted folders and their recovery kit)" sh tests/cloud_crypt_integration.sh build /usr/lib/lordos/rclone/rclone
-    else skip "cloud-crypt-integration" "python3, fusermount3, build/cloud-harness and lordos-rclone"; fi
+    if have python3 && have fusermount3 && [ -x build/cloud-harness ] && [ -x /usr/lib/murrayos/rclone/rclone ]; then
+        run "cloud-crypt-integration (src/cloud, encrypted folders and their recovery kit)" sh tests/cloud_crypt_integration.sh build /usr/lib/murrayos/rclone/rclone
+    else skip "cloud-crypt-integration" "python3, fusermount3, build/cloud-harness and murrayos-rclone"; fi
     if have node; then run "mail-foldertree-test (apps/mail)" node tests/mail_foldertree_test.mjs; fi
     if have node; then run "mail-auth-model-test (sdk/mailauthmodel.js)" node tests/mail_auth_model_test.mjs; fi
     if have node; then run "mail-oauth-model-test (sdk/mailoauthmodel.js)" node tests/mail_oauth_model_test.mjs; fi
@@ -760,7 +760,7 @@ EOF
     if have node; then run "widget-grid-test (sdk/widgetgrid.js)" node tests/widget_grid_test.mjs; else skip "widget-grid-test" node; fi
     if have node; then run "timer-widget-test (sdk/timerwidgetmodel.js, every language)" node tests/timer_widget_test.mjs; else skip "timer-widget-test" node; fi
     if have node; then run "poll-same-test (sdk/samevalue.js)" node tests/poll_same_test.mjs; else skip "poll-same-test" node; fi
-    # LordOS Studio (docs/CAMERA-STUDIO-PLAN.md): our own inference against ONNX Runtime's stored outputs and the loader's
+    # MurrayOS Studio (docs/CAMERA-STUDIO-PLAN.md): our own inference against ONNX Runtime's stored outputs and the loader's
     # fuzz; the frame pipeline on fixed frames (CPU, and GPU when a render node opens); the popover's plain logic
     run "studio-nn-test (segmenter and BlazeFace against ONNX Runtime, the .lnn loader's fuzz)" build/studio-nn-test
     run "studio-test (matte, guided filter, blur, picture, mirror; CPU and GPU agree)" build/studio-test
@@ -770,11 +770,11 @@ EOF
     run "studio-fx-test (phase 3's effects on fixed frames)" build/studio-fx-test
     run "studio-bg-admin-test (studio-bg-get, studio-bg-remove, the catalog)" build/studio-bg-admin-test
     run "mok-admin-test (dkms-mok-enroll with fake firmware variables and a fake mokutil)" build/mok-admin-test
-    if have node; then run "studio-voice-test (the lordos-voice.conf drop-in, Mic Mode)" node tests/studio_voice_test.mjs; else skip "studio-voice-test" node; fi
+    if have node; then run "studio-voice-test (the murrayos-voice.conf drop-in, Mic Mode)" node tests/studio_voice_test.mjs; else skip "studio-voice-test" node; fi
     # phase 2's package, built and inspected (never installed; the device itself is checked on a VM)
-    if have dpkg-deb; then run "studio-package-test (lordos-studio-camera)" sh tests/studio_package_test.sh; else skip "studio-package-test" dpkg-deb; fi
+    if have dpkg-deb; then run "studio-package-test (murrayos-studio-camera)" sh tests/studio_package_test.sh; else skip "studio-package-test" dpkg-deb; fi
     if have node; then run "studio-model-test (sdk/studiomodel.js)" node tests/studio_model_test.mjs; else skip "studio-model-test" node; fi
-    # the background catalog at 4K: every entry, license, size, hash and resolution (the publish folder with LORDOS_STUDIO_STAGE)
+    # the background catalog at 4K: every entry, license, size, hash and resolution (the publish folder with MURRAYOS_STUDIO_STAGE)
     if have node; then run "studio-catalog-test (assets/studio/backgrounds.json, tools/studio/bg-sources.json)" node tests/studio_catalog_test.mjs; else skip "studio-catalog-test" node; fi
     if have node; then run "widget-feed-test (sdk/widgetfeedmodel.js)" node tests/widget_feed_test.mjs; else skip "widget-feed-test" node; fi
     if have node; then run "devices-model-test (sdk/devicesmodel.js)" node tests/devices_model_test.mjs; else skip "devices-model-test" node; fi
@@ -798,18 +798,18 @@ EOF
     if have node; then run "dock-model-test (sdk/dockmodel.js)" node tests/dock_model_test.mjs
     else skip "dock-model-test" "node"; fi
     if have node; then run "machines-meta-keys-test (apps/machines/meta.js reads back every key it writes, #267)" node tests/machines_meta_keys_test.mjs; fi
-    # (0.8.8.8) deactivated LordOS apps: the core list, the setting, launcher/search, default apps, Open With, VMs, mail pauses
+    # (0.8.8.8) deactivated MurrayOS apps: the core list, the setting, launcher/search, default apps, Open With, VMs, mail pauses
     if have node; then run "apps-off-model-test (sdk/appsoffmodel.js)" node tests/apps_off_model_test.mjs
     else skip "apps-off-model-test" "node"; fi
     # (0.8.8.8) web apps: the window's app id and its process, the Dock's profiles menu, the Store's address sheet,
-    # LordOS's catalog (assets/webapps), Settings' rows (sdk/webappsmodel.js, docs/WEBAPPS.md)
+    # MurrayOS's catalog (assets/webapps), Settings' rows (sdk/webappsmodel.js, docs/WEBAPPS.md)
     if have node; then run "webapps-model-test (sdk/webappsmodel.js)" node tests/webapps_model_test.mjs
     if have node; then run "flathub-model-test (sdk/flathubmodel.js)" node tests/flathub_model_test.mjs; fi
     else skip "webapps-model-test" "node"; fi
     # (0.8.8.8) web apps follow the desktop's light or dark mode: the matchMedia script lord-web adds (src/web/webscheme.js)
     if have node; then run "webscheme-test (src/web/webscheme.js)" node tests/webscheme_test.mjs
     else skip "webscheme-test" "node"; fi
-    # (0.8.8.8) Settings → Notifications → Sound: Default, None or one of LordOS's sounds (sdk/notifytones.js)
+    # (0.8.8.8) Settings → Notifications → Sound: Default, None or one of MurrayOS's sounds (sdk/notifytones.js)
     if have node; then run "notify-tones-test (sdk/notifytones.js)" node tests/notify_tones_test.mjs
     else skip "notify-tones-test" "node"; fi
     # glibc region names: what the installer and Settings send for every UTF-8 region (sdk/localename.js)
@@ -848,7 +848,7 @@ EOF
     # the Store's "Suggested for your computer" rules (assets/store/suggestions.json)
     if have node; then run "suggest-engine-test (sdk/suggestengine.js)" node tests/suggest_engine_test.mjs
     else skip "suggest-engine-test" "node"; fi
-    # the LordOS Imager's shared logic (apps/imager/core) and its first-run files checked by the C parser
+    # the MurrayOS Imager's shared logic (apps/imager/core) and its first-run files checked by the C parser
     if have node; then run "imager-core-test (apps/imager/core)" node tests/imager_core_test.mjs
     else skip "imager-core-test" "node"; fi
     # the overlay scroll bar's model (sdk/scrollbar.js): geometry, thumb hit-test and drag, fade timing
@@ -981,7 +981,7 @@ EOF
     # checks (tools/hwreport/lib.mjs), the catalogue and its snapshot, the Compatibility panel's community data
     if have node; then run "hwreport-test (tools/hwreport, apps/sysinfo/share.js)" node tests/hwreport_test.mjs
     else skip "hwreport-test" "node"; fi
-    # (0.8.7) Store → Updates' names for LordOS's data packages (apps/store/syspkg.js): lordos-hwdata as a dated list
+    # (0.8.7) Store → Updates' names for MurrayOS's data packages (apps/store/syspkg.js): murrayos-hwdata as a dated list
     if have node; then run "store-syspkg-test (apps/store/syspkg.js)" node tests/store_syspkg_test.mjs
     else skip "store-syspkg-test" "node"; fi
     # (0.8.8.4, #37) the Store's search (apps/store/search.js): words in any order, joined or apart, accents, keywords
@@ -990,11 +990,11 @@ EOF
     # (after 0.8.9.5) the Store's installed apps by package system (apps/store/installedmodel.js): the filters, the systems
     if have node; then run "store-installed-test (apps/store/installedmodel.js)" node tests/store_installed_test.mjs
     else skip "store-installed-test" "node"; fi
-    # (after 0.8.9.5) Store → Apps LordOS, LordOS's own store (apps/store/lordosmodel.js, assets/store/lordos-apps.json)
+    # (after 0.8.9.5) Store → Apps MurrayOS, MurrayOS's own store (apps/store/murrayosmodel.js, assets/store/murrayos-apps.json)
     if have node; then run "optional-apps-test (sdk/optionalappsmodel.js, the optional apps' manifests, cards and packages)" node tests/optional_apps_test.mjs
     else skip "optional-apps-test" "node"; fi
-    if have node; then run "store-lordos-test (apps/store/lordosmodel.js)" node tests/store_lordos_test.mjs
-    else skip "store-lordos-test" "node"; fi
+    if have node; then run "store-murrayos-test (apps/store/murrayosmodel.js)" node tests/store_murrayos_test.mjs
+    else skip "store-murrayos-test" "node"; fi
     # (0.8.7) what the live ISO opens by itself, the "Check this computer" boot entry and the menu's height
     if have node; then run "livestart-test (sdk/livestart.js, the ISO's boot menu)" node tests/livestart_test.mjs
     else skip "livestart-test" "node"; fi
@@ -1062,7 +1062,7 @@ EOF
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "clipboard-snippets-scene (sdk/clipboard.js FullPanel, sdk/snippetsmodel.js)" node tests/textfield_menu_test.mjs clipboard_snippets_scene.mjs
     else skip "clipboard-snippets-scene" "node and the repository's node_modules (npm install)"; fi
-    # every password surface LordOS draws is protected (black in captures): password fields, the keyring and polkit prompts
+    # every password surface MurrayOS draws is protected (black in captures): password fields, the keyring and polkit prompts
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "password-protect-scene (TextInput secure, KeyringPrompt, PolkitPrompt)" node tests/textfield_menu_test.mjs password_protect_scene.mjs
     else skip "password-protect-scene" "node and the repository's node_modules (npm install)"; fi
@@ -1075,8 +1075,8 @@ EOF
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "screencast-scene (sdk/screencast.jsx)" node tests/textfield_menu_test.mjs screencast_scene.mjs
     else skip "screencast-scene" "node and the repository's node_modules (npm install)"; fi
-    # LordOS Studio's ways in: the capture panel's Mic Mode entry with the microphone only (no preview), Video effects
-    # with the camera, the LordOS Studio app's window and its launcher listing (sdk/capturestatus.jsx, sdk/studio.jsx)
+    # MurrayOS Studio's ways in: the capture panel's Mic Mode entry with the microphone only (no preview), Video effects
+    # with the camera, the MurrayOS Studio app's window and its launcher listing (sdk/capturestatus.jsx, sdk/studio.jsx)
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "capture-studio-scene (sdk/capturestatus.jsx, sdk/studio.jsx, apps/studio)" node tests/textfield_menu_test.mjs capture_studio_scene.mjs
     else skip "capture-studio-scene" "node and the repository's node_modules (npm install)"; fi
@@ -1084,7 +1084,7 @@ EOF
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "webapps-sheet-scene (apps/store/addweb.js)" node tests/textfield_menu_test.mjs webapps_sheet_scene.mjs
     else skip "webapps-sheet-scene" "node and the repository's node_modules (npm install)"; fi
-    # (0.8.8.8) Get of a web app without lordos-web: the engine's plan and sizes, the package job, then the app with no click
+    # (0.8.8.8) Get of a web app without murrayos-web: the engine's plan and sizes, the package job, then the app with no click
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "webapps-get-scene (apps/store/getweb.js)" node tests/textfield_menu_test.mjs webapps_get_scene.mjs
     else skip "webapps-get-scene" "node and the repository's node_modules (npm install)"; fi
@@ -1290,11 +1290,11 @@ EOF
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "camera-skin-scene (apps/camera regions)" node tests/menubar_test.mjs camera_skin_scene.mjs
     else skip "camera-skin-scene" "node and the repository's node_modules (npm install)"; fi
-    # (0.8.9.6.2) LordOS Imager with every region a theme may draw stubbed (tests/app_skin_helpers.js)
+    # (0.8.9.6.2) MurrayOS Imager with every region a theme may draw stubbed (tests/app_skin_helpers.js)
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "imager-skin-scene (apps/imager regions)" node tests/menubar_test.mjs imager_skin_scene.mjs
     else skip "imager-skin-scene" "node and the repository's node_modules (npm install)"; fi
-    # (0.8.9.6.2) Install LordOS with every region a theme may draw stubbed (tests/app_skin_helpers.js)
+    # (0.8.9.6.2) Install MurrayOS with every region a theme may draw stubbed (tests/app_skin_helpers.js)
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "installer-skin-scene (apps/installer regions)" node tests/menubar_test.mjs installer_skin_scene.mjs
     else skip "installer-skin-scene" "node and the repository's node_modules (npm install)"; fi
@@ -1310,7 +1310,7 @@ EOF
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "cleaner-skin-scene (apps/cleaner regions)" node tests/menubar_test.mjs cleaner_skin_scene.mjs
     else skip "cleaner-skin-scene" "node and the repository's node_modules (npm install)"; fi
-    # (0.8.9.6.2) LordOS Studio with every region a theme may draw stubbed (tests/app_skin_helpers.js)
+    # (0.8.9.6.2) MurrayOS Studio with every region a theme may draw stubbed (tests/app_skin_helpers.js)
     if have node && [ -d ../node_modules/esbuild ] && [ -d ../node_modules/react-reconciler ]; then
         run "studio-skin-scene (apps/studio regions)" node tests/menubar_test.mjs studio_skin_scene.mjs
     else skip "studio-skin-scene" "node and the repository's node_modules (npm install)"; fi
@@ -1451,7 +1451,7 @@ EOF
         run "media-test wave" build/media-test wave "$T/tone.wav" 50
         run "media-test sandbox" build/media-test sandbox "$T/tone.wav"
     else skip "media-test" "build/lord-media (FFmpeg -dev packages) and python3"; fi
-    # LordOS Studio's helper without a camera: the pipeline inside its sandbox (GPU too), a non-camera fd, another job
+    # MurrayOS Studio's helper without a camera: the pipeline inside its sandbox (GPU too), a non-camera fd, another job
     # and a damaged model refused
     if [ -x build/lord-studio ] && [ -x build/studio-helper-test ]; then run "studio-helper-test (lord-studio)" build/studio-helper-test build/lord-studio
     else skip "studio-helper-test" "build/lord-studio (FFmpeg -dev packages)"; fi
@@ -1501,7 +1501,7 @@ EOF
     if [ -x build/lord-doc ] && [ -x build/doc-test ] && have python3; then run "doc_evil.sh (lord-doc)" sh tests/doc_evil.sh
     else skip "doc_evil.sh" "build/lord-doc (Poppler and libarchive -dev packages) and python3"; fi
     # text to speech (lord-tts, say): needs a voice model (docs/VOICE.md)
-    if [ -x build/lord-tts ] && [ -x build/lord-say ] && [ -x build/doc-test ] && have python3 && { [ -f "$HOME/.local/share/lordos/voice/models/es/standard.gguf" ] || [ -f /usr/share/lordos/voice/models/es/standard.gguf ]; }; then
+    if [ -x build/lord-tts ] && [ -x build/lord-say ] && [ -x build/doc-test ] && have python3 && { [ -f "$HOME/.local/share/murrayos/voice/models/es/standard.gguf" ] || [ -f /usr/share/murrayos/voice/models/es/standard.gguf ]; }; then
         run "tts_test.sh (lord-tts, say)" sh tests/tts_test.sh
     else skip "tts_test.sh" "build/lord-tts and a voice model (Settings -> AI -> Voice)"; fi
     # text recognition helper: reading, bad requests and the confinement

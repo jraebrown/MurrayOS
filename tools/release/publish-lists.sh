@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Publishes a release's signed list on lordos.org, where Machines' LordOS card reads it first
-# (assets/machines/systems.json, "list"; docs/VIRTUALIZATION.md 3.9, "The LordOS card"): GitHub's
+# Publishes a release's signed list on lordos.org, where Machines' MurrayOS card reads it first
+# (assets/machines/systems.json, "list"; docs/VIRTUALIZATION.md 3.9, "The MurrayOS card"): GitHub's
 # release downloads sometimes answer 403 on their signed redirect, so the list (SHA256SUMS) and its
 # signature (SHA256SUMS.sig) are also served from releases/<tag>/ on the site. The ISOs themselves
 # still come from GitHub.
@@ -8,8 +8,8 @@
 #   tools/release/publish-lists.sh <tag> <dir-with-SHA256SUMS-and-SHA256SUMS.sig>
 #
 # The list is uploaded as SHA256SUMS.txt (CloudFront serves extensionless paths as pretty-URL pages),
-# same bytes. The signature is checked with tools/release/lordos-release.pub.pem before anything is
-# uploaded; Machines checks it again with the key compiled into LordOS, so this site is not trusted
+# same bytes. The signature is checked with tools/release/murrayos-release.pub.pem before anything is
+# uploaded; Machines checks it again with the key compiled into MurrayOS, so this site is not trusted
 # for anything. Both are text/plain and revalidated on every visit. tools/web/deploy.sh never deletes
 # releases/. The profile, bucket and distribution come from tools/web/aws-env.sh, like deploy.sh.
 set -euo pipefail
@@ -20,7 +20,7 @@ case "$tag" in v[0-9]*) ;; *) echo "not a release tag: $tag (v<version>[-suffix]
 case "$tag" in *[!A-Za-z0-9.+-]*) echo "unexpected characters in the tag: $tag" >&2; exit 1 ;; esac
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-pub=$ROOT/tools/release/lordos-release.pub.pem
+pub=$ROOT/tools/release/murrayos-release.pub.pem
 sums=$dir/SHA256SUMS
 sig=$dir/SHA256SUMS.sig
 [ -f "$sums" ] && [ -f "$sig" ] || { echo "no SHA256SUMS and SHA256SUMS.sig in $dir" >&2; exit 1; }
@@ -33,13 +33,13 @@ openssl pkeyutl -verify -pubin -inkey "$pub" -rawin -in "$sums" -sigfile "$tmp/s
     { echo "SHA256SUMS.sig does not verify with $pub: not uploading" >&2; exit 1; }
 
 . "$ROOT/tools/web/aws-env.sh"
-lordos_aws_env LORDOS_AWS_PROFILE LORDOS_S3_BUCKET LORDOS_CF_DISTRIBUTION
-aws() { command aws --profile "$LORDOS_AWS_PROFILE" "$@"; }
+murrayos_aws_env MURRAYOS_AWS_PROFILE MURRAYOS_S3_BUCKET MURRAYOS_CF_DISTRIBUTION
+aws() { command aws --profile "$MURRAYOS_AWS_PROFILE" "$@"; }
 
-dest="s3://$LORDOS_S3_BUCKET/releases/$tag"
+dest="s3://$MURRAYOS_S3_BUCKET/releases/$tag"
 aws s3 cp "$sums" "$dest/SHA256SUMS.txt" --cache-control "no-cache" --content-type "text/plain; charset=utf-8" --only-show-errors
 aws s3 cp "$sig" "$dest/SHA256SUMS.sig" --cache-control "no-cache" --content-type "text/plain; charset=utf-8" --only-show-errors
-id=$(aws cloudfront create-invalidation --distribution-id "$LORDOS_CF_DISTRIBUTION" --paths "/releases/*" --query Invalidation.Id --output text)
+id=$(aws cloudfront create-invalidation --distribution-id "$MURRAYOS_CF_DISTRIBUTION" --paths "/releases/*" --query Invalidation.Id --output text)
 
 # what the site now serves: the same bytes, and a signature that still verifies
 if command -v curl >/dev/null; then

@@ -6,16 +6,16 @@ nothing about go-link. It's the only way third-party code gets to run a binary f
 
 ## The third root
 
-`/usr/lib/lordos-apps/<id>/`, with the layout of an unpacked `.lpk`, made by `node tools/lpk.mjs tree <folder> <output> --key key.json --companion <binary>`.
+`/usr/lib/murrayos-apps/<id>/`, with the layout of an unpacked `.lpk`, made by `node tools/lpk.mjs tree <folder> <output> --key key.json --companion <binary>`.
 
 - A folder counts only if root owns it and its root, and no one else can write them. It's never a link. Every entry under it is a regular file or a folder, root's, not writable by
   group or others, and never set-id.
 - It's looked for after `assets/sysapps` and before the home folder, so a home `.lpk` can't shadow it, and installing one with the same id is refused. It's never `system: true` and
   never in `code-manifest.json`, and it runs as `lord-server --app <id>` in the usual sandbox, under the id `lpk:<id>`.
-- **At every load,** before the sandbox goes on: `firma.json` over `contenido.json`, every file hashed, none missing or extra, and the key must be a **Verified author's** in LordOS's
+- **At every load,** before the sandbox goes on: `firma.json` over `contenido.json`, every file hashed, none missing or extra, and the key must be a **Verified author's** in MurrayOS's
   signed catalog, not revoked. A key the catalog doesn't list, no catalog, and the official key all fail. It's installed and removed by dpkg, so Remove isn't offered.
 
-A refused app doesn't open. The refusal is printed by the app's own process (`lord-server --app <id>`), so the reason is in `/var/log/lordos/users/$USER/apps/<id>.log` (the Logs app, Apps), and `lord-server --check-apps` prints it too (`packaged <id>: REFUSED <reason>`).
+A refused app doesn't open. The refusal is printed by the app's own process (`lord-server --app <id>`), so the reason is in `/var/log/murrayos/users/$USER/apps/<id>.log` (the Logs app, Apps), and `lord-server --check-apps` prints it too (`packaged <id>: REFUSED <reason>`).
 
 ## What only this root may declare
 
@@ -34,7 +34,7 @@ compositor's:
 
 1. refuses to run as root, and stops at once without lord-server's socket as fd 3;
 2. repeats the whole check, keeping the descriptor the binary was hashed through;
-3. opens `~/Downloads` with no link followed, joins `app-lordos-lpk-<id>.scope` with the app's limits (one core, 512 MB, shared), and refuses if that fails in a real session;
+3. opens `~/Downloads` with no link followed, joins `app-murrayos-lpk-<id>.scope` with the app's limits (one core, 512 MB, shared), and refuses if that fails in a real session;
 4. applies the sandbox, and runs that descriptor with `execveat(AT_EMPTY_PATH)`.
 
 Any failure stops there: nothing of the package runs, and the app hears why on fd 3. A changed byte gives `sig.fileModified`.
@@ -55,7 +55,7 @@ Everything or it doesn't start: a kernel with Landlock below ABI 3, or any rule 
 |---|---|
 | Identity | no capabilities, `no_new_privs`, not root |
 | Read | the home's visible entries, as they were at start; the app's folder; with network, `/etc/ssl`, `/etc/resolv.conf`, `/run/systemd/resolve` |
-| Write | `~/Downloads` and `~/.local/share/lordos/appdata/<id>`: files and folders, rename, delete, truncate. No links, sockets or fifos |
+| Write | `~/Downloads` and `~/.local/share/murrayos/appdata/<id>`: files and folders, rename, delete, truncate. No links, sockets or fifos |
 | Execute | only the binary |
 | Network | with `network` declared and allowed: `AF_INET`, `AF_INET6` and netlink's route family. It connects and binds; `listen` and `accept` are refused |
 | Everything else | a syscall allowlist of its own, EPERM for the rest |
@@ -94,7 +94,7 @@ media.close(id);
 - **Sound** goes to a ring whose PipeWire stream is `lord-server`'s, as a player's. It's a playback stream of the app, in Monitor and volume as any other. More than 200 ms waiting is dropped: late sound is worse than none.
 - **The microphone and the camera** ask the same permissions, with the same restrictions, as anywhere else, and light the same indicators. `lord-server` opens both. Revoking the camera kills that helper at once, and revoking the microphone stops the stream's, with an event for the app.
 - **The decoder** is `lord-media`'s software H.264 and VP8, in the helper's sandbox: no network, no files, no exec. It's what reads a stranger's data, so it's there and not in the compositor, the app or the engine. No hardware decoding on this path.
-- **Its cost isn't the app's.** The helper runs in `app-lordos-media.scope`, outside the app's one core and 512 MB.
+- **Its cost isn't the app's.** The helper runs in `app-murrayos-media.scope`, outside the app's one core and 512 MB.
 
 **Tested:** `server/tests/live_helper.py` runs the real helper in its real sandbox with no session, on VM 116 and a Raspberry Pi 5: H.264 and VP8 reach the slots, a damaged stream asks for a keyframe, bad lengths and unknown codecs, 40 damaged streams with no crash. On a real screen (VM 125 and the Pi): a session to another computer, and a two-way call on VM 125 with the system's prompts and indicators. **Not tested:** revoking either device during a call.
 
@@ -132,4 +132,4 @@ On VM 116 (amd64, kernel 6.12, 2026-11-01), with a static Go binary built with `
 **Not tested:** a real `lord-sessiond` placing the companion in its scope (those sessions were refused placement, as a development session is, and it isn't fatal there); limits of one core and 512 MB with a real engine;
 a real `.deb`; a kernel below ABI 3; seen on screen: the item by the clock and its menu, whose choice reaching the app wasn't run; the first-use prompts for `network` and `status-item`; the admin action behind forgetting grants, from a real shell.
 
-**On a real screen** (VM 125, amd64, 2026-11-02, a development `lordos` and a real `.deb` of Desk go-link, signed with throwaway keys): the app in Applications and the Dock, the `network`, `status-item`, `screen-share` and `remote-input` prompts, the item by the clock and its menu, a visitor from the public website with picture, sound, control, chat and files, Stop, the lock ending a share, and uninstalling forgetting the grants at the next session start. A viewer on 5673 was a root test client, not the real bridge, and a visitor then got `in_use`. An app installed while a session runs shows in Applications at the next session.
+**On a real screen** (VM 125, amd64, 2026-11-02, a development `murrayos` and a real `.deb` of Desk go-link, signed with throwaway keys): the app in Applications and the Dock, the `network`, `status-item`, `screen-share` and `remote-input` prompts, the item by the clock and its menu, a visitor from the public website with picture, sound, control, chat and files, Stop, the lock ending a share, and uninstalling forgetting the grants at the next session start. A viewer on 5673 was a root test client, not the real bridge, and a visitor then got `in_use`. An app installed while a session runs shows in Applications at the next session.

@@ -15,7 +15,7 @@
 //   portal keys   a Linux app asks for global shortcuts: the person gives each one a key or none
 //                 (<GlobalShortcutsPrompt />, globalshortcuts.jsx)
 //   web apps      a web app's page asks for the camera, the microphone, the screen, the location or notifications
-//                 and its registry entry says "ask" (org.lordos.WebApps1.Ask, <WebAppAskPrompt />, webapps.js); and
+//                 and its registry entry says "ask" (org.murrayos.WebApps1.Ask, <WebAppAskPrompt />, webapps.js); and
 //                 "Turn on developer tools for this window?" before Inspect (<WebAppInspectPrompt />); "Restart …?" and
 //                 "Force quit …?" from the Window menu (<WebAppRestartPrompt />); and a notification when lord-server
 //                 restarted one that stopped answering ("webapps-restarted")
@@ -26,7 +26,7 @@
 //
 // Everything arrives as __lordHw(kind, data) from lord-server (ui/js_hw.c): no polling.
 import { createElement as h, useEffect, useRef, useState } from 'react';
-import { View, Text, mainBox, addListener, screen } from '@lordos/runtime';
+import { View, Text, mainBox, addListener, screen } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { settings } from './settings.js';
 import { useTheme } from './theme.js';
@@ -537,7 +537,7 @@ function castAsker(p) {
       const app = appName(getApp('machines')) || t('machines.title');
       return m ? t('shell.capture.appDetail', { app, detail: m }) : app;
     },
-    lordos: (id) => (id === 'lordos' ? t('monitor.lordos') : componentLabel(t, id) || ''),
+    murrayos: (id) => (id === 'murrayos' ? t('monitor.murrayos') : componentLabel(t, id) || ''),
   });
 }
 // a Screenshot portal request's picture: a new file in the person's Screenshots folder, named as the Screenshots app
@@ -665,8 +665,8 @@ export function PortalOpenPrompt() {
 
 const fromLinux = new Map();            // D-Bus id → our notification id
 // A web app's notification: lord-server said from the pid that it is that app's lord-web (n.webApp; never from the
-// desktop-entry, which any process can write). Filed under lordos-web.<app> (Settings → Notifications), named and drawn
-// as the app with the profile's dot; LordOS's sound follows Settings → Web apps → Notification sound.
+// desktop-entry, which any process can write). Filed under murrayos-web.<app> (Settings → Notifications), named and drawn
+// as the app with the profile's dot; MurrayOS's sound follows Settings → Web apps → Notification sound.
 function webNotifyLook(n) {
   if (!n.webApp) return null;
   let entry = webAppEntry(n.webApp);
@@ -711,7 +711,7 @@ function linuxNotify(n) {
   if (id) fromLinux.set(n.id, id);
 }
 
-// ---- A web app asks for a device or for notifications (org.lordos.WebApps1.Ask, server/src/ui/webask.c) ----
+// ---- A web app asks for a device or for notifications (org.murrayos.WebApps1.Ask, server/src/ui/webask.c) ----
 //
 // lord-server already checked that the question comes from the lord-web it started for that app and profile. One
 // question at a time; Don't allow is the default (Enter and Escape), as in every dialog that lets something in
@@ -848,10 +848,10 @@ export function WebAppRestartPrompt() {
     h(View, { style: { flex: 1, height: 28, borderRadius: 7, ...ring('ok') } }, h(DialogButton, { label: t(quit ? 'webapps.quit.ok' : 'webapps.restart.ok'), primary: true, th, onClick: () => answerWebRestart(true) })))));
 }
 
-// ---- A right click in a web app's page (org.lordos.WebApps1.Menu, server/src/ui/webask.c) ----
+// ---- A right click in a web app's page (org.murrayos.WebApps1.Menu, server/src/ui/webask.c) ----
 //
 // lord-server checked that the menu comes from that app's lord-web and that its items are names from the closed list
-// (sdk/webappsmodel.js WEB_MENU_ITEMS): the words are LordOS's. The only page text is the selection's few words in
+// (sdk/webappsmodel.js WEB_MENU_ITEMS): the words are MurrayOS's. The only page text is the selection's few words in
 // "Search the web for “…”" and WebKit's spelling suggestions, both cleaned by lord-web and again by lord-server. The
 // menu opens at the pointer; the chosen item (or "" when it closes) goes back to lord-web. Emoji, Speech and Inspect
 // are the shell's own: Speech reads the selection lord-web made the session's primary selection (sdk/voice.js), and
@@ -935,7 +935,7 @@ globalThis.__lordHw = (kind, data) => {
     case 'portal-shot': case 'portal-shot-gone': case 'portal-shot-taken': castEvent(kind, data); break;   // Screenshot (screencast.jsx)
     // what Linux apps capture through PipeWire (server/src/sec/pwguard.c): the capture indicator (capturestatus.jsx)
     case 'capture-use': linuxCapture.set(captureUseList(data)); break;
-    case 'studio-use': studioUse.set(studioUseOf(data)); break;          // LordOS Studio's camera device (capturestatus.jsx)
+    case 'studio-use': studioUse.set(studioUseOf(data)); break;          // MurrayOS Studio's camera device (capturestatus.jsx)
     case 'camera-use': cameraUse.set(cameraUseOf(data)); break;          // a camera opened directly: a web app (capturestatus.jsx)
     case 'webapps-ask': case 'webapps-ask-gone': webAskEvent(kind, data); break;
     case 'webapps-badge': webBadgeEvent(data); break;

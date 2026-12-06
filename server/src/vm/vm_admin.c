@@ -124,12 +124,12 @@ static int in_group(const char *user, gid_t gid) {
 }
 
 /* /dev/kvm carries the "uaccess" tag: systemd-logind rewrites its access list on every session change (an SSH login is
- * enough) and keeps only the user of the active seat session, which a LordOS session isn't. Without the tag the entry
+ * enough) and keeps only the user of the active seat session, which a MurrayOS session isn't. Without the tag the entry
  * granted below stays until the next boot, and from the next login the kvm group covers it. */
-#define VM_KVM_RULES "/etc/udev/rules.d/71-lordos-kvm.rules"
+#define VM_KVM_RULES "/etc/udev/rules.d/71-murrayos-kvm.rules"
 static void keep_kvm_acl(void) {
     static const char rule[] =
-        "# LordOS Machines (vm-kvm): /dev/kvm is the kvm group's, and keeps the access list Machines gives it.\n"
+        "# MurrayOS Machines (vm-kvm): /dev/kvm is the kvm group's, and keeps the access list Machines gives it.\n"
         "SUBSYSTEM==\"misc\", KERNEL==\"kvm\", TAG-=\"uaccess\"\n";
     int fd = open(VM_KVM_RULES ".tmp", O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0644);
     if (fd < 0) return;

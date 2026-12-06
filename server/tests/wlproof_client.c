@@ -96,7 +96,7 @@ int main(int argc, char **argv) {
     struct xdg_toplevel *top = xdg_surface_get_toplevel(xs);
     xdg_toplevel_add_listener(top, &top_l, NULL);
     xdg_toplevel_set_title(top, "wlproof");
-    xdg_toplevel_set_app_id(top, "org.lordos.wlproof");
+    xdg_toplevel_set_app_id(top, "org.murrayos.wlproof");
     xdg_toplevel_set_min_size(top, 400, 300);
     xdg_toplevel_set_max_size(top, 400, 300);
     wl_surface_commit(win);

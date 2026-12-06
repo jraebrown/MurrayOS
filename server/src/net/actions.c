@@ -1,13 +1,13 @@
 /* actions.c — the "net-*" actions of the privileged helper (admin.c). Each one validates its
  * argument here; none passes user text to a shell or as free-form arguments.
  *
- *   net-restore                 at startup: applies the configs in /etc/lordos/net/if and brings up DHCP
+ *   net-restore                 at startup: applies the configs in /etc/murrayos/net/if and brings up DHCP
  *                               (and Wi-Fi) on the free interfaces. With lord-netd it runs it itself
  *                               at boot ("system"), and for each one that appears later; see admin.c
  *   net-up / net-down <if>
  *   net-config <if>\n<lines>    method=dhcp|static|off, address=ip/prefix (several),
  *                               gateway=ip, dns=ip (several)
- *   net-manage / net-unmanage <if>   hand an interface from systemd-networkd to LordOS and back
+ *   net-manage / net-unmanage <if>   hand an interface from systemd-networkd to MurrayOS and back
  *   net-wifi-scan <if>          LOG per network (JSON) and OK <count>
  *   net-wifi-connect <if>\n<ssid>\n<password>[\n<options>]   options: "hidden" and/or
  *                               "security=open|wpa2|wpa3|wpa2-wpa3" (wifi_parse_opts), for a network joined by name
@@ -433,9 +433,9 @@ void net_act_restore(const AdminReq *r, const char *arg, size_t len) {
         FILE *of = fopen(NET_RUN_DIR "/net-owner", "w");
         if (of) { fprintf(of, "%d\n", (int)getpid()); fclose(of); }
     } else unlink(NET_RUN_DIR "/net-owner");
-    /* VPN routes left over from a session that was cut off (protocol RTPROT_LORDOS) */
+    /* VPN routes left over from a session that was cut off (protocol RTPROT_MURRAYOS) */
     int rfd = nl_open(NETLINK_ROUTE, 0);
-    if (rfd >= 0) { rt_flush_proto(rfd, RTPROT_LORDOS, AF_INET, NULL); rt_flush_proto(rfd, RTPROT_LORDOS, AF_INET6, NULL); close(rfd); }
+    if (rfd >= 0) { rt_flush_proto(rfd, RTPROT_MURRAYOS, AF_INET, NULL); rt_flush_proto(rfd, RTPROT_MURRAYOS, AF_INET6, NULL); close(rfd); }
     /* no config: the free physical ones use DHCP, like NetworkManager. Under lord-netd, one that isn't
      * ready yet (or isn't there at all) is picked up by net_watch_run; a session has no such loop */
     int n = 0, sys = len == 6 && !strcmp(arg, "system");
@@ -521,11 +521,11 @@ void net_act_config(const AdminReq *r, const char *arg, size_t len) {
 void net_act_manage(const AdminReq *r, const char *arg, size_t len) {
     (void)r; (void)len;
     if (check_if(arg, 0)) return;
-    if (!managed_by_system(arg)) { admin_ok("net.alreadyLordos", "name", arg, NULL); return; }
+    if (!managed_by_system(arg)) { admin_ok("net.alreadyMurrayos", "name", arg, NULL); return; }
     char path[160];
-    snprintf(path, sizeof path, "/etc/systemd/network/00-lordos-%s.network", arg);
+    snprintf(path, sizeof path, "/etc/systemd/network/00-murrayos-%s.network", arg);
     char body[200];
-    int n = snprintf(body, sizeof body, "# LordOS manages this interface (net-manage)\n[Match]\nName=%s\n\n[Link]\nUnmanaged=yes\n", arg);
+    int n = snprintf(body, sizeof body, "# MurrayOS manages this interface (net-manage)\n[Match]\nName=%s\n\n[Link]\nUnmanaged=yes\n", arg);
     if (write_file_atomic(path, body, (size_t)n, 0644)) { admin_err("sys.writeFailed", "path", path, NULL); return; }
     char out[256];
     const char *argv[] = { NETWORKCTL, "reload", NULL };
@@ -552,7 +552,7 @@ void net_act_unmanage(const AdminReq *r, const char *arg, size_t len) {
     char path[160];
     snprintf(path, sizeof path, NET_IF_DIR "/%s.conf", arg);
     unlink(path);
-    snprintf(path, sizeof path, "/etc/systemd/network/00-lordos-%s.network", arg);
+    snprintf(path, sizeof path, "/etc/systemd/network/00-murrayos-%s.network", arg);
     if (unlink(path) == 0 && access(NETWORKCTL, X_OK) == 0) {
         char out[256];
         const char *argv[] = { NETWORKCTL, "reload", NULL };
@@ -864,7 +864,7 @@ void net_act_vpn_delete(const AdminReq *r, const char *arg, size_t len) {
         unlink(p);
     }
     /* generated configs */
-    static const char *const gen[] = { NET_DIR "/ppp/%s.options", NET_DIR "/fortinet/%s.conf", "/etc/strongswan.d/lordos/%s.conf" };
+    static const char *const gen[] = { NET_DIR "/ppp/%s.options", NET_DIR "/fortinet/%s.conf", "/etc/strongswan.d/murrayos/%s.conf" };
     for (size_t i = 0; i < sizeof gen / sizeof gen[0]; i++) {
         char p[200];
         snprintf(p, sizeof p, gen[i], arg);
@@ -903,7 +903,7 @@ void net_act_vpn_status(const AdminReq *r, const char *arg, size_t len) {
     admin_say("OK", "%d", n); /* i18n-ok: a count (data) */
 }
 
-/* net-vpn-enable openconnect|fortinet: installs the (optional) program with LordOS's package
+/* net-vpn-enable openconnect|fortinet: installs the (optional) program with MurrayOS's package
  * engine (pkg-install, see pkg/pkg.c). Runs in a separate process (A_FORK). */
 void net_act_vpn_enable(const AdminReq *r, const char *arg, size_t len) {
     (void)len;

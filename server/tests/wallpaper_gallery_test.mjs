@@ -18,7 +18,7 @@ const eq = (name, a, b) => {
 };
 const H = (c) => c.repeat(64);
 const still = (id, section, a = 'a', b = 'b') => ({
-  id, section, name: id.replace(/-/g, ' '), author: 'LordOS (AI-generated)', license: 'CC0',
+  id, section, name: id.replace(/-/g, ' '), author: 'MurrayOS (AI-generated)', license: 'CC0',
   variants: [
     { name: '2160.jpeg', codec: 'jpeg', w: 3840, h: 2160, fps: 0, seconds: 0, file: `stills/${section}/${id}/2160.jpg`, size: 1200, sha256: H(b) },
     { name: '1080.jpeg', codec: 'jpeg', w: 1920, h: 1080, fps: 0, seconds: 0, file: `stills/${section}/${id}/1080.jpg`, size: 400, sha256: H(a) },
@@ -78,7 +78,7 @@ eq('drawn: nothing here', drawnVariant(king, 'auto', FHD, storeIndex([])), null)
 eq('the plan per display', qualityPlan(king, 'auto', [UHD, FHD]).map((p) => [p.display.connector, p.quality, p.size.w]), [['DP-1', '4k', 3840], ['HDMI-A-1', 'hd', 1920]]);
 
 // ---- what a theme draws ----
-const STORE = '/var/lib/lordos/wallpapers';
+const STORE = '/var/lib/murrayos/wallpapers';
 const thumb = (it) => `asset:wallpapers/motion/${it.id}.thumb.jpg`;
 const w = stillWallpaper(king, both, { store: STORE, thumb });
 eq('a theme entry: the cat id, its collection as category', [w.id, w.category], ['cat:epic-01-king', 'epic']);

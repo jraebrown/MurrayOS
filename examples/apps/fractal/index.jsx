@@ -1,6 +1,6 @@
 // Fractal — installable sample app (.lpk): the Mandelbrot set computed by a WebAssembly
 // module (src/mandel.c → assets/mandel.wasm) and drawn with <Image pixels>.
-import { View, Text, Image, Button, useTheme, t, loadWasm, formatNumber } from '@lordos/sdk';
+import { View, Text, Image, Button, useTheme, t, loadWasm, formatNumber } from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 
 const W = 640, H = 420, MAX = 256;

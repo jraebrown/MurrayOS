@@ -2,15 +2,15 @@
 // server/tests/terminal_claude_test.mjs). Two sources, both files in the home folder:
 //  - ~/.claude/sessions/<pid>.json, which Claude Code keeps for each running session (its pid is the pane's
 //    foreground process group): the session's id and whether it is working or waiting for the user;
-//  - ~/.cache/lordos/claude/<session>.json, the status line JSON lord-claude-status keeps once the Terminal is
+//  - ~/.cache/murrayos/claude/<session>.json, the status line JSON lord-claude-status keeps once the Terminal is
 //    connected (server/src/term/claudebridge.c): the context window and the plan's 5-hour and weekly limits.
 // When Claude Code runs inside screen or tmux, or on another computer over ssh, the pane's process isn't claude: then
 // its status line as lord-claude-status prints it is read from the screen (parseScreenStatus), and inside a local
 // screen or tmux the session that matches it gives the rest (matchSession).
 
-export const BRIDGE = '/usr/lib/lordos/bin/lord-claude-status';
+export const BRIDGE = '/usr/lib/murrayos/bin/lord-claude-status';
 export const sessionFile = (home, pid) => `${home}/.claude/sessions/${pid}.json`;
-export const snapshotFile = (home, id) => `${home}/.cache/lordos/claude/${id}.json`;
+export const snapshotFile = (home, id) => `${home}/.cache/murrayos/claude/${id}.json`;
 export const settingsFile = (home) => `${home}/.claude/settings.json`;
 
 const SESSION_ID = /^[A-Za-z0-9-]{1,64}$/;
@@ -55,7 +55,7 @@ export function parseStatus(text, id, now = Date.now()) {
 
 // ---- read from the screen: screen, tmux, ssh ----
 
-// The line lord-claude-status prints: "Opus 5.5 | LordOS | main | ctx 44% | 5h – | sem 26%" (folder, branch and the
+// The line lord-claude-status prints: "Opus 5.5 | MurrayOS | main | ctx 44% | 5h – | sem 26%" (folder, branch and the
 // limits may be missing; the week's label in the user's language). The last such line among the screen's bottom rows;
 // whether Claude Code is working comes from its own "esc to interrupt" while it works. The screen's text can come from
 // a remote host, so it is read without a backtracking pattern: only the last 12 rows, each cut at 300 characters, a line

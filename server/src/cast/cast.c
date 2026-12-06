@@ -244,7 +244,7 @@ static int ring_new(Stream *s, uint32_t w, uint32_t h, int *ro) {
     CastLayout l;
     if (cast_layout(w, h, &l)) return -1;
     uint32_t *px = malloc((size_t)w * h * 4);
-    int fd = memfd_create("lordos-screencast", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-screencast", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     uint8_t *map = MAP_FAILED;
     if (px && fd >= 0 && !ftruncate(fd, (off_t)l.total) && !fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_SEAL))
         map = mmap(NULL, (size_t)l.total, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
@@ -530,7 +530,7 @@ void cast_dispatch(const struct pollfd *p, int n) {
 
 /* ---- frames ---- */
 
-/* The arrow at the pointer into slot memory (stride w): the LordOS one, as the recordings draw it. */
+/* The arrow at the pointer into slot memory (stride w): the MurrayOS one, as the recordings draw it. */
 static Rect arrow_into(Stream *s, uint32_t *slot) {
     int x = (int)floor((ptr_x - s->ox) * s->k) + s->dx, y = (int)floor((ptr_y - s->oy) * s->k) + s->dy;
     Rect r = rect_in((Rect){ x, y, x + ARROW, y + ARROW }, (int)s->w, (int)s->h);

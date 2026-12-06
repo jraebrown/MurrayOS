@@ -8,14 +8,14 @@
 // equipo, por eso no hay DNS inverso (consultarlo mandaría las IPs al servidor DNS).
 //
 // Modelo para la fase 2 (firewall): cada conexión trae `verdict` ('allow' hoy) y se agrupa por
-// app con una clave estable (`appKey`: 'lordos', 'desktop:<id>' o la ruta del ejecutable). Las
+// app con una clave estable (`appKey`: 'murrayos', 'desktop:<id>' o la ruta del ejecutable). Las
 // reglas futuras son { appKey, host | país, puerto, protocolo, dirección, verdict }: la columna
 // de regla de la lista y los contadores de permitidas/denegadas ya están en su lugar.
 import {
   View, Text, ScrollView, useTheme, useLocale, useStore, monitor, monitorConnections, useMonitor,
   formatBytes, formatNumber, tOptional, useSystemInfo, wm, direction, firewall, firewallState, useLauncherApps, Lumo, Button, useAppWindow, useSettings,
   netModel, ConfirmDialog, Disclosure, DisclosureGlyph, ToolbarButton, useNarrow,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { C, fmt, AppGlyph, useCardStyle } from './index.jsx';
 import { Glyph } from './icons.jsx';
@@ -32,14 +32,14 @@ const { COMPONENTS, isSystemId, filterFlows, groupFlows, sortTree, machinesLabel
 // (0.8.5) a socket made in an app's scope is that app's (conn.c "cgApp"), whoever holds it: the ones
 // Mail's connector made are Mail's, a program in the Terminal is the Terminal's
 export const appKeyOf = netModel.connAppKey;
-// The row's name: LordOS's own components by their label, LordOS itself, or the app's name.
+// The row's name: MurrayOS's own components by their label, MurrayOS itself, or the app's name.
 // (0.8.8.6) The Machines row also names the running machines whose guests are on the network.
 // (Machines to 100 %) Each running machine has its own row, named after the machine.
 export const labelOf = (tr, g) => (vmIdOf(g.key) ? componentLabel(tr, g.key, g.machineNames || monitor.machineNames([vmIdOf(g.key)]))
   : COMPONENTS[g.key]
-  ? ((g.key === 'lordos:machines' || g.key === 'lordos:tor-gateway') && g.machines?.size ? machinesLabel(tr(COMPONENTS[g.key].label), g.machines, g.machineNames)
+  ? ((g.key === 'murrayos:machines' || g.key === 'murrayos:tor-gateway') && g.machines?.size ? machinesLabel(tr(COMPONENTS[g.key].label), g.machines, g.machineNames)
     : tr(COMPONENTS[g.key].label))
-  : g.key === 'lordos' ? tr('monitor.lordos') : g.name);
+  : g.key === 'murrayos' ? tr('monitor.murrayos') : g.name);
 const countryName = (cc) => (cc ? tOptional(`countries.${cc}`) || cc : '');
 
 // Where an address is: its country, LAN / this computer, or, for a destination known only from the
@@ -108,7 +108,7 @@ function useGroups(conns) {
       const key = appKeyOf(c);
       let g = apps.get(key);
       if (!g) {
-        const comp = !!componentOf(key) || key === 'lordos';
+        const comp = !!componentOf(key) || key === 'murrayos';
         g = { key, item: comp ? { app: key } : c, name: comp || (c.self && !c.cgApp) ? null : c.appName || c.name || '?', exe: c.exe, pids: new Set(), conns: [], hosts: new Map(),
           sent: 0, recv: 0, rateTx: 0, rateRx: 0, listen: [], icmp: [], raw: [], packet: [], incoming: 0, verdict: 'allow', programs: new Set() };
         apps.set(key, g);
@@ -188,7 +188,7 @@ function withFirewall(groups, fw, launcher) {
   });
   const have = new Set(out.map((g) => g.key));
   for (const [key, v] of Object.entries(counts)) {
-    if (have.has(key) || key === 'lordos' || !Array.isArray(v) || !(v[0] || v[1] || (hasBytes(fw, v) && (v[2] || v[3])))) continue;
+    if (have.has(key) || key === 'murrayos' || !Array.isArray(v) || !(v[0] || v[1] || (hasBytes(fw, v) && (v[2] || v[3])))) continue;
     const la = launcher.find((a) => a.id === key || `lpk:${a.id}` === key);
     const comp = !!componentOf(key);
     const name = comp ? null : la?.name || key.replace(/^(desktop|lpk|flatpak):/, '');
@@ -531,12 +531,12 @@ function Summary({ groups, conns, last, tr, fw, names, range, sysHist, launcher,
         <Section id="topApps" title={tr('monitor.hist.topApps', { range: tr(`monitor.hist.${range}`) })}>
           {(sysHist?.h?.top || []).slice(0, 6).map(([id, rx, tx]) => {
             const la = launcher.find((a) => a.id === id || `lpk:${a.id}` === id || `desktop:${a.id}` === id);
-            const item = { app: id, appName: la?.name, name: la?.name || id, appIcon: la?.icon || '', self: id === 'lordos' };
+            const item = { app: id, appName: la?.name, name: la?.name || id, appIcon: la?.icon || '', self: id === 'murrayos' };
             return (
               <View key={id} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
                 <View style={{ paddingTop: 1 }}><AppGlyph item={item} size={14} /></View>
                 <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-                  <Text style={{ fontSize: 12, color: t.text, lineHeight: 1.3, textAlign: 'start' }} numberOfLines={2}>{id === 'lordos' ? tr('monitor.lordos') : la?.name || id.replace(/^(desktop|lpk|flatpak):/, '')}</Text>
+                  <Text style={{ fontSize: 12, color: t.text, lineHeight: 1.3, textAlign: 'start' }} numberOfLines={2}>{id === 'murrayos' ? tr('monitor.murrayos') : la?.name || id.replace(/^(desktop|lpk|flatpak):/, '')}</Text>
                   <Text style={{ fontSize: 10, color: t.textDim, whiteSpace: 'nowrap', textAlign: 'start' }}>{upDown(tr, { recv: rx, sent: tx })}</Text>
                 </View>
               </View>
@@ -626,7 +626,7 @@ function Detail({ g, tr, user, names, host, onHost, onRule, hist, range, end }) 
         </View>
       </View>
       {comp ? <Text style={{ fontSize: 11, color: t.textDim, lineHeight: 1.4, textAlign: 'start' }}>{tr(comp.hint)}</Text> : null}
-      {g.key === 'lordos:terminal' && g.programs?.size ? <KV k={tr('monitor.net.programs')} v={[...g.programs].join(', ')} /> : null}
+      {g.key === 'murrayos:terminal' && g.programs?.size ? <KV k={tr('monitor.net.programs')} v={[...g.programs].join(', ')} /> : null}
       {g.key === 'system:dns' && dns.length ? <KV k={tr('monitor.net.dnsServers')} v={dns.join(', ')} mono /> : null}
       {g.tunnels ? g.tunnels.map((v) => <KV key={v.name} k={v.name} v={`↓ ${formatBytes(v.rx)} · ↑ ${formatBytes(v.tx)}`} mono />) : null}
       {g.system ? null : <Section id="process" title={tr('monitor.net.process')}>
@@ -709,7 +709,7 @@ function PlaceDetail({ p, tr }) {
         {[...p.apps.values()].map((g) => (
           <View key={g.key} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
             <View style={{ paddingTop: 1 }}><AppGlyph item={g.item} size={14} /></View>
-            <Text style={{ flex: 1, minWidth: 0, fontSize: 12, color: t.text, lineHeight: 1.3, textAlign: 'start' }} numberOfLines={2}>{g.key === 'lordos' ? tr('monitor.lordos') : g.name}</Text>
+            <Text style={{ flex: 1, minWidth: 0, fontSize: 12, color: t.text, lineHeight: 1.3, textAlign: 'start' }} numberOfLines={2}>{g.key === 'murrayos' ? tr('monitor.murrayos') : g.name}</Text>
           </View>
         ))}
       </Section>
@@ -720,7 +720,7 @@ function PlaceDetail({ p, tr }) {
               <Text style={{ flex: 1, minWidth: 0, fontSize: 11, color: t.text, fontFamily: 'monospace', direction: 'ltr', textAlign: 'start' }} numberOfLines={2}>{h.remote}</Text>
               <Text style={{ fontSize: 11, color: t.textDim }}>{formatBytes(h.sent + h.recv)}</Text>
             </View>
-            <Text style={{ fontSize: 10, color: t.textDim, lineHeight: 1.3, textAlign: 'start' }} numberOfLines={2}>{`${[...h.ports].join(' · ')} · ${h.app.key === 'lordos' ? tr('monitor.lordos') : h.app.name}`}</Text>
+            <Text style={{ fontSize: 10, color: t.textDim, lineHeight: 1.3, textAlign: 'start' }} numberOfLines={2}>{`${[...h.ports].join(' · ')} · ${h.app.key === 'murrayos' ? tr('monitor.murrayos') : h.app.name}`}</Text>
           </View>
         ))}
       </Section>
@@ -781,7 +781,7 @@ function flowsOf(apps, names, tr) {
   return out;
 }
 
-// The VPN tunnels as one row (0.8.5): LordOS's own VPN interfaces (Settings → Network), their
+// The VPN tunnels as one row (0.8.5): MurrayOS's own VPN interfaces (Settings → Network), their
 // interface counters and rates. Shown, not blockable: the tunnel is the system's network.
 function useVpnGroup(tr) {
   const [st, setSt] = useState({ at: 0, list: [] });
@@ -791,7 +791,7 @@ function useVpnGroup(tr) {
       let ifs = [];
       try { ifs = typeof lord !== 'undefined' && lord.net ? lord.net.interfaces() || [] : []; } catch (e) { ifs = []; }
       const now = Date.now();
-      const list = ifs.filter((i) => i.managed === 'lordos' && (i.type === 'wireguard' || i.type === 'tun' || /^(wg|ovpn|ips|ppp|oc|fvpn)-/.test(i.name)) && i.up)
+      const list = ifs.filter((i) => i.managed === 'murrayos' && (i.type === 'wireguard' || i.type === 'tun' || /^(wg|ovpn|ips|ppp|oc|fvpn)-/.test(i.name)) && i.up)
         .map((i) => {
           const p = prev.get(i.name);
           const dt = p ? Math.max(0.5, (now - p.t) / 1000) : 0;
@@ -806,7 +806,7 @@ function useVpnGroup(tr) {
     return () => clearInterval(id);
   }, []);
   if (!st.list.length) return null;
-  const g = { key: 'lordos:vpn', item: { app: 'lordos:vpn' }, name: null, exe: '', pids: new Set(), conns: [], hosts: new Map(), listen: [], incoming: 0,
+  const g = { key: 'murrayos:vpn', item: { app: 'murrayos:vpn' }, name: null, exe: '', pids: new Set(), conns: [], hosts: new Map(), listen: [], incoming: 0,
     sent: 0, recv: 0, rateTx: 0, rateRx: 0, rule: null, allowed: 0, denied: 0, programs: new Set(), system: true, tunnels: st.list };
   for (const v of st.list) {
     g.recv += v.rx; g.sent += v.tx; g.rateRx += v.rateRx; g.rateTx += v.rateTx;
@@ -883,8 +883,8 @@ export function NetworkTab({ last, prefs }) {
   const filtered = chips.length > 0 || !!text.trim() || view.dir !== 'all' || view.proto !== 'all' || view.status !== 'all';
   const histRoots = !live ? (sysHist?.h?.top || []).map(([id, rx, tx]) => {
     const la = launcher.find((a) => a.id === id || `lpk:${a.id}` === id || `desktop:${a.id}` === id);
-    const g = byKey.get(id) || { key: id, item: componentOf(id) ? { app: id } : { app: id, appName: la?.name, name: la?.name || id, appIcon: la?.icon || '', self: id === 'lordos' },
-      name: componentOf(id) || id === 'lordos' ? null : la?.name || id.replace(/^(desktop|lpk|flatpak):/, ''), conns: [], listen: [], hosts: new Map(), rule: firewall.appRule(id), denied: 0, programs: new Set() };
+    const g = byKey.get(id) || { key: id, item: componentOf(id) ? { app: id } : { app: id, appName: la?.name, name: la?.name || id, appIcon: la?.icon || '', self: id === 'murrayos' },
+      name: componentOf(id) || id === 'murrayos' ? null : la?.name || id.replace(/^(desktop|lpk|flatpak):/, ''), conns: [], listen: [], hosts: new Map(), rule: firewall.appRule(id), denied: 0, programs: new Set() };
     return { ...g, recv: rx, sent: tx, rateRx: 0, rateTx: 0, histOnly: true };
   }).filter((g) => {
     const f = { app: g.key, appName: labelOf(tr, g), name: null, addr: '', port: 0, proto: 'other', dir: 'out', cc: '' };

@@ -65,7 +65,7 @@ int main(void) {
     snprintf(root, sizeof root, "/tmp/lord-profile-root-XXXXXX");
     if (!mkdtemp(home) || !mkdtemp(root)) { perror("mkdtemp"); return 1; }
     setenv("HOME", home, 1);
-    unsetenv("LORDOS_SESSIOND");
+    unsetenv("MURRAYOS_SESSIOND");
     char p[512], got[1024];
     const char *hd[] = { "%s/.config", "%s/.config/google-chrome", "%s/.local", "%s/.local/share", "%s/.local/share/applications", NULL };
     for (int i = 0; hd[i]; i++) { snprintf(p, sizeof p, hd[i], home); mkdir(p, 0700); }

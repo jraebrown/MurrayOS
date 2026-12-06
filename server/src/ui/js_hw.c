@@ -29,7 +29,7 @@
  *                                               (hw/hwscan.c: DMI, device tree, PCI/USB IDs, virtio
  *                                               ports, missing firmware when the kernel log is readable)
  *   lord.sysinfo.report()                       System Information (sysreport/: the same report as
- *                                               lordos-sysreport, no serials, addresses or names) plus
+ *                                               murrayos-sysreport, no serials, addresses or names) plus
  *                                               session: how this session composes the screen and its
  *                                               GPU context (gpu/gpu.h gpu_info, lord_composition)
  *   lord.sysinfo.facts()                        the Checks tab's facts (sysreport/facts.c): lord-server's
@@ -37,11 +37,11 @@
  *                                               whether anything listens on the remote desktop's port
  *   lord.sysinfo.probe()                        the last sandbox probe's result (sec/brokersrv.c, BOP_PROBE:
  *                                               the system package `sysprobe`, app/probe.c), or null
- *   lord.sysinfo.markdown()                     the same report as Markdown, as lordos-sysreport prints it,
+ *   lord.sysinfo.markdown()                     the same report as Markdown, as murrayos-sysreport prints it,
  *                                               with a "This session" section (System Information's Report tab)
  *   lord.sysinfo.gpuReport()                    Settings → Graphics cards → "Send a compatibility report"
  *                                               (sysreport/gpureport.h): { text, info }, text the plain report
- *                                               (the same as `lordos-sysreport gpu` plus this session's
+ *                                               (the same as `murrayos-sysreport gpu` plus this session's
  *                                               composition and GL renderer), already scrubbed of the user's
  *                                               and computer's names and the home's path; info its facts.
  *                                               Reads only; no argument
@@ -59,7 +59,7 @@
  *                                               (the compositor's frame times, alone and under load);
  *                                               poll() → {state, step, progress, result}; saved(0|1) the
  *                                               last or previous peak result, saved(2|3) the desktop ones;
- *                                               boots() the boot times per LordOS version (lord-sessiond's history);
+ *                                               boots() the boot times per MurrayOS version (lord-sessiond's history);
  *                                               bootTest() the boot time test's state or null (bench/boottest.h;
  *                                               started and stopped with the boot-test admin actions)
  *   lord.fan.status() / setProfile(p) / setCurve(pts) / force(v) / caseConfig()   (js_fan.c, lord-fand)
@@ -67,7 +67,7 @@
  *                                               one preference in the user's Chromium/Firefox profiles
  *                                               (hw/brframe.c); which = 'all' | 'chromium' | 'firefox';
  *                                               { chromium: {…}, firefox: {…} } counts
- *   lord.browserFrame.tidy()                    removes LordOS's Firefox user.js line once Firefox read it
+ *   lord.browserFrame.tidy()                    removes MurrayOS's Firefox user.js line once Firefox read it
  *   lord.browserFrame.chromiumRunning()         Chromium's profile folder is in use
  *   lord.browserFrame.state()                   { chromiumOn, chromiumOff }: profiles with each frame
  */
@@ -333,7 +333,7 @@ static JSValue f_power_set_profile(JSContext *c, JSValueConst t, int argc, JSVal
 static JSValue f_power_buttons(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t; (void)argc; (void)argv;
     char power[16] = "poweroff", hold[16] = "ignore", lid[16] = "suspend", lidac[16] = "", buf[1024];
-    const char *files[] = { "/etc/systemd/logind.conf", "/etc/systemd/logind.conf.d/lordos.conf" };
+    const char *files[] = { "/etc/systemd/logind.conf", "/etc/systemd/logind.conf.d/murrayos.conf" };
     for (int f = 0; f < 2; f++) {
         int fd = open(files[f], O_RDONLY | O_CLOEXEC);
         if (fd < 0) continue;
@@ -931,12 +931,12 @@ static const JSCFunctionListEntry hwinfo_funcs[] = { JS_CFUNC_DEF("scan", 0, f_h
 
 /* ---- lord.sysinfo (System Information, docs/BENCHMARK.md) ---- */
 
-/* The report of this machine (or of the development fixture), with LordOS's version; NULL on OOM. */
+/* The report of this machine (or of the development fixture), with MurrayOS's version; NULL on OOM. */
 static SysReport *sysinfo_collect(void) {
     SysReport *r = malloc(sizeof *r);
     if (!r) return NULL;
     sysreport_collect(r, hwscan_root(), NULL, NULL);      /* the same development fixtures as the Store's */
-    snprintf(r->sw.lordos, sizeof r->sw.lordos, "%s%s%s", LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL);
+    snprintf(r->sw.murrayos, sizeof r->sw.murrayos, "%s%s%s", LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL);
     return r;
 }
 
@@ -1111,7 +1111,7 @@ static JSValue f_bench_saved(JSContext *c, JSValueConst t, int argc, JSValueCons
 
 static JSValue f_bench_boots(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t; (void)argc; (void)argv;
-    return json_or_null(c, lbrun_boot_history("/var/lib/lordos/boot-times.jsonl"));
+    return json_or_null(c, lbrun_boot_history("/var/lib/murrayos/boot-times.jsonl"));
 }
 
 /* the boot time test's state (bench/boottest.h): {total, left, at} while one is set, else null */
@@ -1147,7 +1147,7 @@ static JSValue f_sysinfo_gpu_report(JSContext *c, JSValueConst t, int argc, JSVa
     GpuReport *g = malloc(sizeof *g);
     if (!g) return JS_NULL;
     gpureport_collect(g, root, NULL);
-    snprintf(g->lordos, sizeof g->lordos, "%s%s%s", LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL);
+    snprintf(g->murrayos, sizeof g->murrayos, "%s%s%s", LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL);
     gpureport_mark_desktop(g, root, root[0] ? NULL : "/proc/self/fd");
     GpuInfo gi;
     gpu_info(&gi);

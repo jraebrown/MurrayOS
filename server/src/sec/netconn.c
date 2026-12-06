@@ -1,4 +1,4 @@
-/* netconn.c — sockets for LordOS's own components, created in their own scopes (see netconn.h). */
+/* netconn.c — sockets for MurrayOS's own components, created in their own scopes (see netconn.h). */
 #include "netconn.h"
 #include "cgroup.h"
 #include "../fw/rules.h"
@@ -108,7 +108,7 @@ static int spawn(NcComponent c) {
     char envs[2][64];
     char *envp[3];
     int ne = 0;
-    if (getenv("LORDOS_SESSIOND")) { snprintf(envs[ne], sizeof envs[ne], "LORDOS_SESSIOND=1"); envp[ne] = envs[ne]; ne++; }
+    if (getenv("MURRAYOS_SESSIOND")) { snprintf(envs[ne], sizeof envs[ne], "MURRAYOS_SESSIOND=1"); envp[ne] = envs[ne]; ne++; }
     snprintf(envs[ne], sizeof envs[ne], "LANG=C.UTF-8");
     envp[ne] = envs[ne];
     ne++;
@@ -166,9 +166,9 @@ static int ask(NcComponent c, const NcReq *r, int *out) {
 int netconn_socket(NcComponent comp, int fam, int type, const struct sockaddr *to, socklen_t tolen) {
     NcReq r;
     if ((unsigned)comp >= NC_COUNT || netconn_req_make(&r, fam, type, to, tolen)) { errno = EINVAL; return -1; }
-    /* outside a LordOS session there are no scopes to put the sockets in (development, the
+    /* outside a MurrayOS session there are no scopes to put the sockets in (development, the
      * tests): the socket is made here, as before */
-    if (!getenv("LORDOS_SESSIOND")) {
+    if (!getenv("MURRAYOS_SESSIOND")) {
         int fd = netconn_serve_one(&r);
         if (fd < 0) { errno = -fd; return -1; }
         return fd;
@@ -210,13 +210,13 @@ int netconn_main(int argc, char **argv) {
     socklen_t tl = sizeof type;
     if (getsockopt(3, SOL_SOCKET, SO_TYPE, &type, &tl) || type != SOCK_SEQPACKET) { fprintf(stderr, "lord-server --net-connector: started by lord-server only\n"); return 2; }
     char scope[64];
-    snprintf(scope, sizeof scope, "lordos-net-%s.scope", argv[2]);
+    snprintf(scope, sizeof scope, "murrayos-net-%s.scope", argv[2]);
     CgroupLimits lim = { .mem_high_mb = 0, .mem_max_mb = netconn_scope_mem_max_mb(argv[2]), .cpu_percent = 0 };
-    if (cgroup_enter(scope, &lim) && getenv("LORDOS_SESSIOND")) {
+    if (cgroup_enter(scope, &lim) && getenv("MURRAYOS_SESSIOND")) {
         fprintf(stderr, "netconn: could not place the %s connector in %s: its connections are refused\n", argv[2], scope);
         return 3;                           /* fail closed: lord-server's requests get EPIPE */
     }
-    if (getenv("LORDOS_SESSIOND")) cgroup_settle();   /* lord-netperm sees the scope before the first connect */
+    if (getenv("MURRAYOS_SESSIOND")) cgroup_settle();   /* lord-netperm sees the scope before the first connect */
     for (;;) {
         NcReq r;
         ssize_t n = recv(3, &r, sizeof r, 0);

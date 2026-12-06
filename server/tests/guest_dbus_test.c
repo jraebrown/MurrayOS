@@ -1,4 +1,4 @@
-/* guest_dbus_test.c — lordos-guest's own D-Bus client (tools/guest/dbusmin.c) and the performance profile's record
+/* guest_dbus_test.c — murrayos-guest's own D-Bus client (tools/guest/dbusmin.c) and the performance profile's record
  * (tools/guest/perf.c): the method calls it builds, the replies it accepts, dconf's change set (byte for byte what GLib
  * makes for the same a{smv}), and the record's strict reading. The calls against real buses (dbus-daemon, dconf-service
  * and stand-ins for power-profiles-daemon and the portal) are tests/guest_perf_test.sh. */
@@ -179,7 +179,7 @@ static void test_record(void) {
     char t[128], pw[16];
     int a;
     int n = perf_record_write(t, sizeof t, "balanced", 1);
-    CHECK(n > 0 && !strcmp(t, "lordos-guest perf 1\npower balanced\nanim 1\n"));
+    CHECK(n > 0 && !strcmp(t, "murrayos-guest perf 1\npower balanced\nanim 1\n"));
     CHECK(!perf_record_parse(t, n, pw, sizeof pw, &a) && !strcmp(pw, "balanced") && a == 1);
     n = perf_record_write(t, sizeof t, "", -1);
     CHECK(n > 0 && !perf_record_parse(t, n, pw, sizeof pw, &a) && !pw[0] && a == -1);
@@ -188,15 +188,15 @@ static void test_record(void) {
     CHECK(!perf_record_write(t, sizeof t, "performance", 1) && !perf_record_write(t, sizeof t, "turbo", 1) && !perf_record_write(t, sizeof t, "", 2));
     CHECK(!perf_record_write(t, 10, "balanced", 1));
     static const char *const bad[] = {
-        "", "lordos-guest perf 1\n", "lordos-guest perf 2\npower balanced\nanim 1\n", "lordos-guest perf 1\npower performance\nanim 1\n",
-        "lordos-guest perf 1\npower turbo\nanim 1\n", "lordos-guest perf 1\npower balanced\nanim 2\n", "lordos-guest perf 1\npower balanced\nanim 1",
-        "lordos-guest perf 1\npower balanced\nanim 1\n\n", "lordos-guest perf 1\npower \nanim 1\n", "lordos-guest perf 1\npower balanced\nanim  1\n",
-        "lordos-guest perf 1\npower balanced\r\nanim 1\n", "lordos-guest perf 1\npower balanced\nanimx1\n", "Lordos-guest perf 1\npower -\nanim -\n" };
+        "", "murrayos-guest perf 1\n", "murrayos-guest perf 2\npower balanced\nanim 1\n", "murrayos-guest perf 1\npower performance\nanim 1\n",
+        "murrayos-guest perf 1\npower turbo\nanim 1\n", "murrayos-guest perf 1\npower balanced\nanim 2\n", "murrayos-guest perf 1\npower balanced\nanim 1",
+        "murrayos-guest perf 1\npower balanced\nanim 1\n\n", "murrayos-guest perf 1\npower \nanim 1\n", "murrayos-guest perf 1\npower balanced\nanim  1\n",
+        "murrayos-guest perf 1\npower balanced\r\nanim 1\n", "murrayos-guest perf 1\npower balanced\nanimx1\n", "Murrayos-guest perf 1\npower -\nanim -\n" };
     for (size_t i = 0; i < sizeof bad / sizeof *bad; i++) {
         if (perf_record_parse(bad[i], (int)strlen(bad[i]), pw, sizeof pw, &a) != -1) fprintf(stderr, "  accepted: %s\n", bad[i]);
         CHECK(perf_record_parse(bad[i], (int)strlen(bad[i]), pw, sizeof pw, &a) == -1);
     }
-    static const char nul[] = "lordos-guest perf 1\npower -\nanim -\n";
+    static const char nul[] = "murrayos-guest perf 1\npower -\nanim -\n";
     char z[sizeof nul];
     memcpy(z, nul, sizeof nul);
     z[25] = 0;

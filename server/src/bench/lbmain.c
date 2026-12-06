@@ -164,7 +164,7 @@ int main(int argc, char **argv) {
                                  SYS_futex_waitv,
 #endif
                                  -1 };
-    SandboxHelperCfg cfg = { .name = "lordos-bench", .ro_paths = ro, .extra_syscalls = extra,
+    SandboxHelperCfg cfg = { .name = "murrayos-bench", .ro_paths = ro, .extra_syscalls = extra,
                              .allow_ioctl_classes = gpu_fd >= 0 ? SANDBOX_IOCTL_DRM | SANDBOX_IOCTL_DMABUF : 0,
                              .mem_max_mb = 2048 };
     int mask = sandbox_apply_helper(&cfg);

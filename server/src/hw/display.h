@@ -6,7 +6,7 @@
  *     (100–300 % in 25 % steps), position in the global logical space, extend or mirror, and the
  *     main display (menu bar and Dock). main.c applies it between frames (display_take_resync);
  *   - live changes are kept per display (EDID identity) and saved on "Keep" in
- *     ~/.config/lordos/displays.json;
+ *     ~/.config/murrayos/displays.json;
  *   - Night Light: a color temperature on every CRTC's gamma LUT, or a software LUT applied while
  *     copying frames when a card has no gamma (virtio-gpu, some ARM boards);
  *   - idle: screen off (DPMS on every display) after N seconds without input, plus "lock" and

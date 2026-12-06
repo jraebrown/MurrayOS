@@ -3,7 +3,7 @@
 // from the SDK's own list (sdk/shortcuts.js shortcutList, the one Settings → Keyboard shows), so it can never disagree
 // with what the keys do. Then what the pointer and the touchpad do in this theme. A search field (from the first
 // character), a filter by group, Esc or Done closes; a button opens Settings → Keyboard, where they are changed.
-import { View, Text, ScrollView, SearchField, Layer, useStore, createStore, shortcutList, shortcutsRev, wm, t as tr, mainDisplay } from '@lordos/sdk';
+import { View, Text, ScrollView, SearchField, Layer, useStore, createStore, shortcutList, shortcutsRev, wm, t as tr, mainDisplay } from '@murrayos/sdk';
 import { memo, useState } from 'react';
 import { LifebuoyGlyph } from '../glyphs.jsx';
 

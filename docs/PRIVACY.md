@@ -1,6 +1,6 @@
 # Privacy: app isolation and permissions (M8)
 
-LordOS isolates third-party apps (`.lpk`) and controls what each one can use (camera,
+MurrayOS isolates third-party apps (`.lpk`) and controls what each one can use (camera,
 microphone, files, network…) with per-app permissions and system-drawn prompts: the system asks the
 first time and the user decides. See also [SIGNING.md](SIGNING.md) (signed packages) and
 [NATIVE-APPS.md](NATIVE-APPS.md).
@@ -16,7 +16,7 @@ first time and the user decides. See also [SIGNING.md](SIGNING.md) (signed packa
 | Sandbox (`build/sandbox-test`) | **13/13→14/14 app**, 14/14 with network, 17/17 helper |
 | Per-app permissions with system-drawn prompts, stored where the app can't write (`server/src/sec/perms.c`) | **done** |
 | Prompts drawn by the system (including those an isolated app requests through the broker), Settings → Privacy, the capture indicator by the clock | **done** |
-| Per-app cgroup (`app-lordos-lpk-<id>.scope`, `app-lordos-<id>.scope`) with limits, in the session's delegated subtree | **done**, tested with `lord-sessiond` and `Delegate=yes` |
+| Per-app cgroup (`app-murrayos-lpk-<id>.scope`, `app-murrayos-<id>.scope`) with limits, in the session's delegated subtree | **done**, tested with `lord-sessiond` and `Delegate=yes` |
 | **Root-owned app scopes**: an app can't move itself to another cgroup (`lord-sessiond` places each process, see [Root-owned app scopes](#root-owned-app-scopes)) | **done**, tested on VM 122 (the `systemd-run --user` escape is now closed by the `user@` union, see there and `docs/FIREWALL.md`) |
 | Package signing and trust levels | **done**, see [SIGNING.md](SIGNING.md) |
 | Theme tokens, language and direction (RTL) **live** inside the app process | **done** (light/dark, accent, language; tested with Arabic) |
@@ -31,16 +31,16 @@ first time and the user decides. See also [SIGNING.md](SIGNING.md) (signed packa
 
 ## What is isolated today
 
-Not every program on LordOS is sandboxed. This is exactly what applies to each kind:
+Not every program on MurrayOS is sandboxed. This is exactly what applies to each kind:
 
 | Kind | Process | Landlock + seccomp | cgroup scope | Broker and permissions | Firewall |
 |---|---|---|---|---|---|
-| `.lpk` apps, Passwords, Mail, Calendar, Contacts, Reminders | own process (`lord-server --app <id>`) | yes | own (`app-lordos-lpk-<id>.scope`) | yes: every call is checked in `lord-server` | per app (`lpk:<id>`): network rules and every non-network restriction (broker) |
-| Other built-in apps | inside `lord-server` | no | `lord-server`'s | no broker: camera, microphone and screen are checked in C (`js_media.c`), notifications in `sdk/notify.js` | as "LordOS" (`lordos`): network rules; camera, microphone, screen and notifications restrictions |
-| Linux apps from the launcher | own process | no by default; with "no access to your files", or restricted from the microphone, camera, USB or Bluetooth, their own user, mount, PID and IPC namespaces plus Landlock (no seccomp), from the next launch | own (`app-lordos-<id>.scope`) | no | per app (`desktop:<id>`), when the owner sets them: network rules; camera, USB and screen (`/dev/fb*`) devices and Bluetooth sockets in the kernel (`lord-netperm`); microphone and PipeWire cameras (our PipeWire guard, plus ALSA capture nodes in the kernel); files (the launcher); notifications (our notification server). Not the clipboard, and not BlueZ over D-Bus |
-| Terminal programs | children of the Terminal's shell | no | `lordos-net-terminal.scope` (0.8.5; best effort, `lord-server`'s if it can't be placed) | no | as "Terminal" (`lordos:terminal`, 0.8.5): network rules, each program listed by name |
-| LordOS's network components (0.8.5): Mail's sync, the Store's downloads, printers and scanners, the blocklist downloads, the weather widget's forecasts (0.8.8.10, off until turned on; only `api.open-meteo.com`, the time zone's coordinates), the Store's rankings from Flathub (E10: only `flathub.org`, a fixed request, app ids back, at most once a day per list; on unless turned off in the Store) | a connector (`lord-server --net-connector <name>`) or the package engine's download child | the connectors: no (fixed requests only, `no_new_privs`); `lord-fetch` and `lord-tls`: the helpers' sandbox | own, root-owned `lordos-net-<name>.scope` | no | per component (`lordos:mail`, `lordos:store`, `lordos:print`, `lordos:lists`, `lordos:weather`, `lordos:flathub`): network rules ([FIREWALL.md](FIREWALL.md), "LordOS components in their own scopes") |
-| Web apps (`lord-web`, 0.8.8.8, with the optional `lordos-web` package) | own process per app and profile, started only by `lord-server` | not LordOS's seccomp: `lord-web` has Landlock's scoping (no abstract unix socket, no signal outside its own processes) and `no_new_privs`; WebKit's web content and network processes run under WebKit's own bubblewrap + seccomp sandbox, never turned off | own, root-owned `app-lordos-lordos-web-<app>.scope`, with memory and CPU limits shared by the app's profiles | no broker: camera, microphone, screen, location and notifications are asked by `lord-server` once per app and kept in the app's registry ([WEBAPPS.md](WEBAPPS.md), "Permissions") | per app (`desktop:lordos-web-<app>`): network rules ([WEBAPPS.md](WEBAPPS.md), "Isolation") |
+| `.lpk` apps, Passwords, Mail, Calendar, Contacts, Reminders | own process (`lord-server --app <id>`) | yes | own (`app-murrayos-lpk-<id>.scope`) | yes: every call is checked in `lord-server` | per app (`lpk:<id>`): network rules and every non-network restriction (broker) |
+| Other built-in apps | inside `lord-server` | no | `lord-server`'s | no broker: camera, microphone and screen are checked in C (`js_media.c`), notifications in `sdk/notify.js` | as "MurrayOS" (`murrayos`): network rules; camera, microphone, screen and notifications restrictions |
+| Linux apps from the launcher | own process | no by default; with "no access to your files", or restricted from the microphone, camera, USB or Bluetooth, their own user, mount, PID and IPC namespaces plus Landlock (no seccomp), from the next launch | own (`app-murrayos-<id>.scope`) | no | per app (`desktop:<id>`), when the owner sets them: network rules; camera, USB and screen (`/dev/fb*`) devices and Bluetooth sockets in the kernel (`lord-netperm`); microphone and PipeWire cameras (our PipeWire guard, plus ALSA capture nodes in the kernel); files (the launcher); notifications (our notification server). Not the clipboard, and not BlueZ over D-Bus |
+| Terminal programs | children of the Terminal's shell | no | `murrayos-net-terminal.scope` (0.8.5; best effort, `lord-server`'s if it can't be placed) | no | as "Terminal" (`murrayos:terminal`, 0.8.5): network rules, each program listed by name |
+| MurrayOS's network components (0.8.5): Mail's sync, the Store's downloads, printers and scanners, the blocklist downloads, the weather widget's forecasts (0.8.8.10, off until turned on; only `api.open-meteo.com`, the time zone's coordinates), the Store's rankings from Flathub (E10: only `flathub.org`, a fixed request, app ids back, at most once a day per list; on unless turned off in the Store) | a connector (`lord-server --net-connector <name>`) or the package engine's download child | the connectors: no (fixed requests only, `no_new_privs`); `lord-fetch` and `lord-tls`: the helpers' sandbox | own, root-owned `murrayos-net-<name>.scope` | no | per component (`murrayos:mail`, `murrayos:store`, `murrayos:print`, `murrayos:lists`, `murrayos:weather`, `murrayos:flathub`): network rules ([FIREWALL.md](FIREWALL.md), "MurrayOS components in their own scopes") |
+| Web apps (`lord-web`, 0.8.8.8, with the optional `murrayos-web` package) | own process per app and profile, started only by `lord-server` | not MurrayOS's seccomp: `lord-web` has Landlock's scoping (no abstract unix socket, no signal outside its own processes) and `no_new_privs`; WebKit's web content and network processes run under WebKit's own bubblewrap + seccomp sandbox, never turned off | own, root-owned `app-murrayos-murrayos-web-<app>.scope`, with memory and CPU limits shared by the app's profiles | no broker: camera, microphone, screen, location and notifications are asked by `lord-server` once per app and kept in the app's registry ([WEBAPPS.md](WEBAPPS.md), "Permissions") | per app (`desktop:murrayos-web-<app>`): network rules ([WEBAPPS.md](WEBAPPS.md), "Isolation") |
 
 Built-in apps reach files through `lord.fs`: since 0.8.5 its reading calls (`list`, `read`, `stat`,
 `du`, `free`, `search`) reach the whole tree as the session user (`fsops_readable`; the system's own
@@ -88,7 +88,7 @@ lord-server (session, compositor)                    lord-server --app evil (iso
   the **package's name** and **icon** (`sdk/wayland.js`, `windowIcon`), in the Dock, Mission
   Control and the remote desktop.
 - **The app's SDK doesn't change** for whoever writes it: the "app host" (`runtime/app-host.js`,
-  `assets/app-host.bundle.js`) brings React, the runtime and `@lordos/sdk`; drawing `lord.*` is
+  `assets/app-host.bundle.js`) brings React, the runtime and `@murrayos/sdk`; drawing `lord.*` is
   local and the rest goes through the broker (`ui/js_broker.c`).
 
 ![The malicious app in its own process: every attempt blocked](privacy-rogue-process.png)
@@ -109,7 +109,7 @@ checked in `lord-server`:
 
 | Request | What `lord-server` does |
 |---|---|
-| `fs.home/read/write/list` | only inside `~/.local/share/lordos/appdata/<id>`; everything else is **denied** |
+| `fs.home/read/write/list` | only inside `~/.local/share/murrayos/appdata/<id>`; everything else is **denied** |
 | `clipboard.get` | with the `clipboard` permission granted, or, while it has not been decided (never once denied), once within 2 s of a paste the person asked for in that app's window: the compositor saw Ctrl+V or Shift+Insert reach it, or the clipboard panel pasted into it (0.8.8.7, `sec/brokerclip.c`; before, Mail, Calendar, Contacts, Reminders and Passwords could not paste at all, GitHub #64); `clipboard.set` always |
 | `broker.request(perm)` | allowed/denied according to what is stored; if "ask", it queues a **system prompt** and replies when the user decides (the app waits) |
 | `broker.device(kind, on)` | turns the camera/microphone indicator on/off, only if that permission is granted |
@@ -187,8 +187,8 @@ disappears and the bar and the orange dot go off.
 Our own code, without bubblewrap, flatpak or firejail. It uses kernel 6.12 features directly:
 
 - **Landlock** (ABI up to 6): read-only access to the package folder, the "app host", the fonts
-  (LordOS and `/usr/share/fonts`) and the libraries; read and write only to
-  `~/.local/share/lordos/appdata/<id>`; nothing else from `$HOME`. TCP rules and scoping of
+  (MurrayOS and `/usr/share/fonts`) and the libraries; read and write only to
+  `~/.local/share/murrayos/appdata/<id>`; nothing else from `$HOME`. TCP rules and scoping of
   abstract unix sockets and signals (`LANDLOCK_SCOPE_*`).
 - **seccomp-bpf**: an **allow list** of syscalls, applied to every thread (`TSYNC`). The dangerous
   ones are left out by definition: `ptrace`, `mount`, `kexec`, `bpf`, `perf_event_open`,
@@ -204,7 +204,7 @@ Our own code, without bubblewrap, flatpak or firejail. It uses kernel 6.12 featu
   app's firewall rules in the kernel (defense in depth, see `FIREWALL.md`), and traffic is
   attributed by the scope's name.
 - **`no_new_privs`**, all capabilities dropped (empty `capset` + `PR_CAPBSET_DROP`).
-- Its own **cgroup v2**, `app-lordos-lpk-<id>.scope`: `memory.high` 192 MB, `memory.max` 512 MB,
+- Its own **cgroup v2**, `app-murrayos-lpk-<id>.scope`: `memory.high` 192 MB, `memory.max` 512 MB,
   `cpu.max` one core.
 
 If something is missing in the kernel (old Landlock, missing controller, no delegation), it is
@@ -225,7 +225,7 @@ sandbox[evil]: cgroup=1 landlock-fs=1 landlock-net=1 seccomp=1 nopriv=1 nocaps=1
 | Attempt | Result |
 |---|---|
 | read `~/.ssh/id_rsa` | blocked (the broker only serves the app's folder; Landlock hides it anyway) |
-| read `~/.config/lordos/settings.json` | blocked |
+| read `~/.config/murrayos/settings.json` | blocked |
 | write outside its folder | blocked |
 | silently read the clipboard | blocked (no `clipboard` permission; a paste needs the person's keys, seen by the compositor, not by the app) |
 | open `/etc/shadow` | blocked |
@@ -234,7 +234,7 @@ sandbox[evil]: cgroup=1 landlock-fs=1 landlock-net=1 seccomp=1 nopriv=1 nocaps=1
 | the microphone without consent | without new unix sockets it can't reach PipeWire; through the broker, only with the `microphone` permission |
 
 By contrast, the same app opened **in process** (the M7 mode) read `settings.json` and wrote
-`~/.config/lordos/robado.txt`. That's why a package is now never evaluated in the theme's context
+`~/.config/murrayos/robado.txt`. That's why a package is now never evaluated in the theme's context
 when app mode exists.
 
 ### The Sandbox Probe, on the user's own computer (0.8.5)
@@ -262,7 +262,7 @@ sandbox-test helper: 17/17   see "Helpers" below
 
 ## Cleaner's delete
 
-Cleaner is the only place in LordOS that deletes a file outside the Trash (approved by the maintainer on 2026-10-30;
+Cleaner is the only place in MurrayOS that deletes a file outside the Trash (approved by the maintainer on 2026-10-30;
 `CLEANER-SECURITY.md`). It runs in `lord-server` as the session user, only for a file a scan found under a `regenerable`
 rule's fixed root, from a plan the user confirmed, with a confirmation that says it can't be undone. JS can't name a path,
 `lord.fs` gained nothing, and the scans stay on this machine. Its history keeps counts and sizes, never a path. Three closed
@@ -272,7 +272,7 @@ admin actions clean the operating system's own files, for administrators (`clean
 
 A Linux app that needs root usually runs `pkexec`, whatever desktop it is on, and an update of a launcher
 installed from a `.deb` is the common case. pkexec needs polkit and an **authentication agent**: the
-program that asks for the password. Without one it stops with error 127. Since 0.8.8 `lordos` depends on
+program that asks for the password. Without one it stops with error 127. Since 0.8.8 `murrayos` depends on
 `polkitd` and `pkexec`, both are on the images, and `lord-server` is the session's agent. It adds no
 admin action and nothing of it runs as root: the admin helper's closed list is not involved, `lord-server`
 stays the session user, and the only privileged program is polkit's own setuid helper.
@@ -280,7 +280,7 @@ stays the session user, and the only privileged program is polkit's own setuid h
 | Step | What happens |
 |---|---|
 | The app runs `pkexec` | `/usr/bin/pkexec` is `lord-pkexec`, no privilege and no secret (the real one, diverted, is `/usr/bin/pkexec.distrib`) |
-| | With no terminal, or with `--disable-internal-agent` among pkexec's own options (0.8.9.6.3), it asks `lord-server`, on `$XDG_RUNTIME_DIR/lordos-pkagent.sock` (mode 0600, `SO_PEERCRED`), to answer for its parent, then becomes the real pkexec with the same pid, arguments and environment. From a terminal without that option it asks nothing: pkexec's own text prompt answers |
+| | With no terminal, or with `--disable-internal-agent` among pkexec's own options (0.8.9.6.3), it asks `lord-server`, on `$XDG_RUNTIME_DIR/murrayos-pkagent.sock` (mode 0600, `SO_PEERCRED`), to answer for its parent, then becomes the real pkexec with the same pid, arguments and environment. From a terminal without that option it asks nothing: pkexec's own text prompt answers |
 | | `lord-server` accepts only the caller itself or the caller's parent, of the same user and of this desktop session (`pk_ask_ok`), and calls polkit's `RegisterAuthenticationAgent` for that process and start time. This registration ends 5 s after its request does (2 minutes if none came) |
 | An app the launcher starts | Right before the exec, the launcher's child asks the same socket for itself (`keep <pid>`, `hw/pkclient.c`): registered for that process's life, so an app that asks polkit over D-Bus gets this prompt too (0.8.9.6.3) |
 | polkit calls `BeginAuthentication` | Only from the bus name that owns `org.freedesktop.PolicyKit1`, and only for a process registered here (pid and start time, `pk_reg_find`) with an action id. The session draws the prompt in the `system` layer |
@@ -288,14 +288,14 @@ stays the session user, and the only privileged program is polkit's own setuid h
 | Enter | `lord-server` starts `/usr/lib/polkit-1/polkit-agent-helper-1`, writes the cookie and, when PAM asks, the password, once, to its stdin. The helper checks it and tells polkitd by itself |
 
 **Why per process.** polkit finds a session's agent by asking logind which session a process belongs to, and
-that answer comes from the cgroup: LordOS's apps live under `lordos.service`
+that answer comes from the cgroup: MurrayOS's apps live under `murrayos.service`
 ([Root-owned app scopes](#root-owned-app-scopes)), so for them `sd_pid_get_session` and `sd_pid_get_owner_uid` both fail.
 A logind session of the user doesn't help while the apps stay there, and moving the tree under
 `user.slice` would move the firewall's BPF attachment, the Monitor and every scope. The process-scoped registration is polkit's
 own (`pkttyagent --process` uses it). It has one effect worth knowing: such a process is not "active" for
 polkit, so `allow_active` actions still ask, as they did. Nothing changes for what didn't use an agent.
 
-**Who gets it (approved on 2026-11-29, [#293](https://github.com/lordbasex/LordOS/issues/293)).** Three kinds of process,
+**Who gets it (approved on 2026-11-29, [#293](https://github.com/jraebrown/MurrayOS/issues/293)).** Three kinds of process,
 all of this user and of this desktop session (lord-server's cgroup tree: the apps' scopes, the Terminal's, its own; or the
 user's own service manager, where some apps move themselves). A login that isn't this desktop, such as ssh or a text
 console, is refused: its commands are no business of the screen.
@@ -307,7 +307,7 @@ console, is refused: its commands are no business of the screen.
 - A Linux app the launcher starts (not a restricted one, whose view has no session sockets, nor a Flatpak app): udisks2,
   NetworkManager, PackageKit and the rest see a D-Bus caller, and polkit finds the agent for it by that caller's process.
   So the process the launcher started is covered; what it starts in turn is not, unless it goes through pkexec. polkit's
-  other kind of registration, an agent for a logind session, can't help: LordOS's processes are in no session logind knows.
+  other kind of registration, an agent for a logind session, can't help: MurrayOS's processes are in no session logind knows.
 
 Nothing else changed: the same prompt, the same keys, the same refusals. No admin action, D-Bus policy or root helper was
 added. When polkitd restarts, the apps' registrations are made again; lord-pkexec's are dropped (their pkexec already failed).
@@ -345,7 +345,7 @@ Size: `polkitd`, `pkexec` and their polkit and duktape libraries come to about 1
 
 ## Decoding helpers: `sandbox_apply_helper`
 
-A single sandbox for all of LordOS, no copies: the helpers that decode untrusted data
+A single sandbox for all of MurrayOS, no copies: the helpers that decode untrusted data
 (`lord-media`: video, photos, camera; `lord-doc`: Poppler and libarchive; and the other helpers:
 `lord-maild`, `lord-vault`, since 0.8.7 the network reader `lord-lan`, since 0.8.5 the blocklist downloader `lord-fetch` and the package
 engine's TLS relay `lord-tls`, since 0.8.6 LordBench's `lord-bench`, and since 0.8.7 Cleaner's
@@ -374,8 +374,8 @@ sandbox_apply_helper(&cfg);                 /* SANDBOX_HELPER_DIR_FDS says the f
   (glibc falls back to `clone`, which can be filtered by flags).
 - **TSYNC**: the filter also reaches threads that already existed (VA-API, drivers). If seccomp
   can't be applied, the helper exits (`_exit(70)`): it **fails closed**. If Landlock is missing
-  (Raspberry Pi's own kernel; the LordOS Pi image ships its own build with Landlock, see
-  `RASPBERRY.md`, "The LordOS kernel"), it goes on with seccomp and warns.
+  (Raspberry Pi's own kernel; the MurrayOS Pi image ships its own build with Landlock, see
+  `RASPBERRY.md`, "The MurrayOS kernel"), it goes on with seccomp and warns.
 - **Files**: nothing except `ro_paths` and the folders that arrive as fds (`rw_dir_fds`: write,
   create files, folders and links, and delete files, **without truncating**).
 - **ioctl by class** (`allow_ioctl_classes`): only types `'d'` (DRM/VA-API), `'V'` (V4L2, Pi 5)
@@ -402,39 +402,39 @@ itself works and with the parent gives EPERM; `ptrace` fails.
 `lord-server` runs without root; to create the apps' scopes it needs a **delegated cgroup
 subtree**. `lord-sessiond` prepares it (see [SESSIONS.md](SESSIONS.md)):
 
-1. `lordos.service` has `Delegate=yes`.
+1. `murrayos.service` has `Delegate=yes`.
 2. At startup, `lord-sessiond` moves itself to the `supervisor` leaf (`cgroup_service_init`): the
    service root is left without processes and can enable `cpu memory pids` for its children
    (cgroup v2's "no internal processes" rule).
-3. For each session, `cgroup_delegate_session(uid, gid)` creates `lordos-session-<uid>/server` and
+3. For each session, `cgroup_delegate_session(uid, gid)` creates `murrayos-session-<uid>/server` and
    puts the user's `lord-server` there. **Update:** the subtree is no longer chowned to the user;
    it stays root's.
-4. **Update:** the app scopes (`app-lordos-lpk-<id>.scope`, `app-lordos-<id>.scope`,
-   `app-lordos-media.scope`…) are created by `lord-sessiond` on request and are root-owned, so an
+4. **Update:** the app scopes (`app-murrayos-lpk-<id>.scope`, `app-murrayos-<id>.scope`,
+   `app-murrayos-media.scope`…) are created by `lord-sessiond` on request and are root-owned, so an
    app can't leave its scope. See [Root-owned app scopes](#root-owned-app-scopes).
 
 Measured on VM 122 (two users, `lord` on the monitor and `bob` from the browser):
 
 ```
-Unit lordos.service (/system.slice/lordos.service):
+Unit murrayos.service (/system.slice/murrayos.service):
 ├─supervisor
 │ ├─16249 lord-sessiond
 │ └─16570 lord-server --headless 1280x800 --greeter …
-├─lordos-session-1000
-│ ├─app-lordos-lpk-evil.scope
+├─murrayos-session-1000
+│ ├─app-murrayos-lpk-evil.scope
 │ │ └─16366 lord-server --app evil
 │ ├─server
 │ │ ├─16254 lord-server --headless 1280x800 --user lord …
 │ │ └─16256 lord-server --headless 1280x800 --user lord …
-│ └─app-lordos-featherpad.scope
+│ └─app-murrayos-featherpad.scope
 │   └─16401 featherpad
-└─lordos-session-1001
+└─murrayos-session-1001
   └─server
     ├─16520 lord-server --headless 1280x800 --user bob …
     └─16524 lord-server --headless 1280x800 --user bob …
 ```
 
-`app-lordos-lpk-evil.scope`: `memory.high` 201326592, `memory.max` 536870912, `cpu.max`
+`app-murrayos-lpk-evil.scope`: `memory.high` 201326592, `memory.max` 536870912, `cpu.max`
 `100000 100000`. Without delegation (for example a standalone `lord-server` run with sudo, during
 development) the apps run without a scope, with a warning.
 
@@ -444,7 +444,7 @@ development) the apps run without a scope, with a warning.
   "**"App" wants to use the microphone — Allow / Don't Allow**". For an isolated app, the request
   arrives through the broker and the session draws the prompt (`sdk/privacy.js`, `__lordBroker` →
   `PermissionPrompt` → `lord.broker.resolve`).
-- **Where they are stored:** per user, in `~/.config/lordos/permisos.json`, a file the app **can't
+- **Where they are stored:** per user, in `~/.config/murrayos/permisos.json`, a file the app **can't
   write**: it is on the `lord.fs` deny list (`js_sys.c` `resolve_target` and `fsops.c`
   `fsops_protected`), like `settings.json`, and outside what Landlock lets the app process see.
   The state is handled by `server/src/sec/perms.c`; the lookup is O(1).
@@ -475,7 +475,7 @@ Machines' VM window taking ❖, ⌥Tab and the rest while in front, asked once a
 that identity under its name; ❖Esc always gives them back ([WAYLAND.md](WAYLAND.md), "Keyboard shortcuts inhibit").
 Also not for a manifest or the broker: `idle` (0.8.9.5, approved by the maintainer 2026-11-22), an app that wants to be
 told when the person is away from the computer (`ext-idle-notify-v1`): a Linux app by the same checked identity, an
-isolated LordOS app by its id, asked once by lord-server's own prompt, never granted without it, listed under Away from
+isolated MurrayOS app by its id, asked once by lord-server's own prompt, never granted without it, listed under Away from
 the computer; a denied app is never told ([WAYLAND.md](WAYLAND.md), "Idle notifications").
 Nor `vr` (0.8.9.5, approved by the maintainer 2026-11-22): a Linux app that wants to drive a VR headset's display through
 a DRM lease (`drm-lease-v1`): only by the identity lord-server checked, never for a sandboxed or isolated app or
@@ -489,7 +489,7 @@ again. It is a default under the saved decisions, not a decision written for any
 `perm_get_builtin` in `server/src/sec/perms.c`): only for the id `screenshots` (no package may take it) and only the
 `screen` permission (its microphone is still asked), read only by the desktop's own contexts (`js_media.c`'s check and
 `lord.perms.get`), never by the broker. Settings → Privacy → Screen lists Screenshots with **Allow** and **Don't Allow**;
-a "Don't Allow" saved there wins and stays, and the "no screen capture" restriction of LordOS's built-in apps still
+a "Don't Allow" saved there wins and stays, and the "no screen capture" restriction of MurrayOS's built-in apps still
 refuses it before any permission. Settings → Privacy also lists every built-in app whose manifest declares a permission,
 before it ever asked.
 
@@ -499,14 +499,14 @@ Screenshots never captures a protected window alone (its window capture is refus
 on-screen keyboard, a window marked with "Protect the front window" and a Linux window marked so are protected; the lock
 screen is another process that a capture of the desktop never sees.
 
-**A password is never captured** (the maintainer's rule, 2026-11-22). Every password surface LordOS draws is protected:
+**A password is never captured** (the maintainer's rule, 2026-11-22). Every password surface MurrayOS draws is protected:
 every password field (`TextInput secure`, `sdk/components.jsx`: Wi-Fi, VPN, SSH and Terminal servers, Cloud, Mail,
 Users, Sharing, the remote desktop, Databases, Backup, Passwords and the login and lock screens), the keyring's unlock
 prompt (`sdk/vault.js`) and the administrator prompt a Linux app asks for through polkit (`sdk/hardware.jsx`, whose dots
-count the keys), these two whole. LordOS's own administrator actions ask for no password (`admin.c` checks the session
+count the keys), these two whole. MurrayOS's own administrator actions ask for no password (`admin.c` checks the session
 user's group). A field is the protected fill in every capture of the screen or an area, in recordings, on the remote desktop and in
 shared screens, and the window that holds it is refused captured alone while it does. While anything protected is on
-screen, a remote desktop viewer is composed on the CPU and a visitor of the screen-sharing API can't type into LordOS's
+screen, a remote desktop viewer is composed on the CPU and a visitor of the screen-sharing API can't type into MurrayOS's
 own windows (`share_key_protected`), as for any protected window. See "Protected windows" below and [MEDIA.md](MEDIA.md).
 
 | | |
@@ -519,7 +519,7 @@ own windows (`share_key_protected`), as for any protected window. See "Protected
 A page in the TangoOS-style groups, "Privacy & Security": it lists each permission
 with its apps and an Allow / Ask / Deny control (`apps/settings/Privacy.jsx`). The **Monitor** adds
 its own section (see connections per app, locate them on the map) through
-`registerPrivacySection({ id, order, Component })` from `@lordos/sdk`, without touching the page.
+`registerPrivacySection({ id, order, Component })` from `@murrayos/sdk`, without touching the page.
 
 ![Settings → Privacy](privacy-settings.png)
 
@@ -575,7 +575,7 @@ itself (docs/WEBAPPS.md, "Cameras"), and so does a Linux app using V4L2, so neit
 watches every `/dev/video*` node with inotify (`IN_OPEN`, `IN_CLOSE`: a watch is on the inode, so an open inside WebKit's
 sandbox counts too; no privileges, no device opened) and 300 ms after a change, and every 3 s while one is held, lists
 the session user's processes with an fd on a video4linux device (`camera_scan_holders`; never lord-server itself or its
-own helpers, already shown under their app), named by their cgroup as above. The row has no Turn off: nothing in LordOS
+own helpers, already shown under their app), named by their cgroup as above. The row has no Turn off: nothing in MurrayOS
 stands between such a program and the device, apart from the firewall's device rules.
 
 When there is no verified app, the indicator (and only the indicator: never the restrictions, the portals' gates or the
@@ -585,8 +585,8 @@ restore token) still names it from what the kernel says (`sec/appid.h`, "only to
   service manager, and the audio service it starts afterwards is created there too. A process is created in its
   parent's cgroup and only root puts one into the session's scopes, so a process under `user@` with a child in an app's
   scope, or whose parent is in one, is that app's: "Google Chrome", its share and its microphone on one row. A unit's
-  name under `user@` is never trusted; a process whose parent is lord-server is never called LordOS.
-- **A pulse client in a sandbox of its own** (WebKit's in LordOS's web apps): the one app whose scope holds a process
+  name under `user@` is never trusted; a process whose parent is lord-server is never called MurrayOS.
+- **A pulse client in a sandbox of its own** (WebKit's in MurrayOS's web apps): the one app whose scope holds a process
   with the pid it claims, in another PID namespace, holding enough connections to pipewire-pulse; two candidates name
   neither.
 - **The sound system's own processes** (pipewire, pipewire-pulse's modules, filter-chain, WirePlumber, by their exact
@@ -623,7 +623,7 @@ Up to 0.8.9.5 the fill was plain black and the theme's title bar stayed visible;
 | A native app, later | `wm.setProtected(id, true)` (System Information while serial numbers show; Screenshots' "Protect the front window") | Yes, `wm.setProtected(id, false)`, unless locked (`{ lock: true }` locks it) |
 | Machines | a machine with the anonymity profile (`isProtectedMachine` in `apps/machines/meta.js`, the one question every call site asks: machine.json `profile_lock: "anonymity"` from `lord.vm.list()`, app.json `profile`, a Whonix group, or its own window already protected): its window and its apps-mode windows open protected and locked, and `lord.vm.protect(session)` | No |
 | A built-in isolated app | its manifest's `"protected"` (`sdk/wayland.js`) | No |
-| A Linux app (Wayland or X11) | never by itself: no Wayland or X11 protocol asks for capture exclusion, and LordOS adds no trust in a client's word | — |
+| A Linux app (Wayland or X11) | never by itself: no Wayland or X11 protocol asks for capture exclusion, and MurrayOS adds no trust in a client's word | — |
 
 The SDK puts the flag on the window's frame node (`WindowShell`'s visible box, `wm.frameNode`) and on its content node
 (`AppHost`, which also covers full screen and picture-in-picture); the engine keeps it in `Node.protect`
@@ -654,7 +654,7 @@ overview reused it).
 | A protected source's picture in any window (defense in depth) | `ui/paint.c` | in capture mode a NODE_MEDIA whose source is marked protected (`media_id_protected`: `lord.vm.protect`, or found in a protected window) is the fill whatever window holds it; it counts as protected for the remote desktop's CPU path (`media_protected_count`) and its window is refused alone |
 
 Not a capture path of the compositor: `lord-rdesk` shows *another* computer's screen; X11 apps under Xwayland can read
-each other's windows (never a Wayland or LordOS window); the DRM device is the session's alone and a restricted app is
+each other's windows (never a Wayland or MurrayOS window); the DRM device is the session's alone and a restricted app is
 denied the framebuffer device.
 
 ### Tests
@@ -713,7 +713,7 @@ denied the framebuffer device.
 | `server/src/ui/js_sec.c` | `lord.perms`, `lord.sign` and `lord.broker.resolve` |
 | `sdk/privacy.js` | prompts, what camera and microphone are in use, `registerPrivacySection`, `requestPermission` |
 | `sdk/capturestatus.jsx`, `sdk/capturemodel.js` | the capture indicator by the clock (screen, camera, microphone) |
-| `server/src/remote/cgsup.c` | the root placement service on `/run/lordos/cgroup.sock` (child of `lord-sessiond`) |
+| `server/src/remote/cgsup.c` | the root placement service on `/run/murrayos/cgroup.sock` (child of `lord-sessiond`) |
 | `server/src/sec/brokercam.c`, `broker_int.h` | the camera of isolated apps, server side (ring, ACK validation, powerbox saves, revoke) |
 | `server/src/ui/js_brokercam.c` | `lord.media` (camera) inside the app process |
 | `tests/lpk-legit` | also: camera, photo/video through the powerbox, «New window» |
@@ -728,9 +728,9 @@ denied the framebuffer device.
 
 ## System prompts take the keyboard (0.8.2)
 
-Until 0.8.1, keys typed into LordOS's search, the app launcher, a sheet or a system prompt (the
+Until 0.8.1, keys typed into MurrayOS's search, the app launcher, a sheet or a system prompt (the
 keyring/password prompt, a permission prompt, the file chooser) were also delivered to the Linux
-(Wayland) app in front: the compositor's keyboard focus followed the top window, not what LordOS
+(Wayland) app in front: the compositor's keyboard focus followed the top window, not what MurrayOS
 drew above it, so a Linux app could read a password typed into the keyring prompt. Now, while
 anything shows in the `overlay`, `modal` or `system` layers ([LAYERS.md](LAYERS.md)),
 `runtime/index.js` reports it after each React commit and `sdk/wayland.js` sets the compositor's
@@ -755,15 +755,15 @@ already done in `lord-maild` ([MAIL.md](MAIL.md)) and still is.
 
 | | Mail | Calendar | Contacts | Reminders |
 |---|---|---|---|---|
-| Process, scope | `lord-server --app mail`, `app-lordos-lpk-mail.scope` | `… --app calendar`, `app-lordos-lpk-calendar.scope` | `… --app contacts`, `app-lordos-lpk-contacts.scope` | `… --app reminders`, `app-lordos-lpk-reminders.scope` |
-| Files it can open itself | its data folder `~/.local/share/lordos/appdata/mail` and read-only system data (its package, the app host, fonts, language packs) | the same, for `calendar` | the same, for `contacts` | the same, for `reminders` |
+| Process, scope | `lord-server --app mail`, `app-murrayos-lpk-mail.scope` | `… --app calendar`, `app-murrayos-lpk-calendar.scope` | `… --app contacts`, `app-murrayos-lpk-contacts.scope` | `… --app reminders`, `app-murrayos-lpk-reminders.scope` |
+| Files it can open itself | its data folder `~/.local/share/murrayos/appdata/mail` and read-only system data (its package, the app host, fonts, language packs) | the same, for `calendar` | the same, for `contacts` | the same, for `reminders` |
 | Your files | only what you pick in the system's open/save dialog (attachments to send, saving an attachment) | — (no file use) | only the `.vcf` to import and a contact's photo, picked in the system dialog | — |
 | Network | **none** (no sockets: Landlock + seccomp, `net=no`). lord-maild's connections are made by `lord-server` exactly as before, only to the configured servers | none | none | none |
 | lord-maild requests (`BOP_MAIL`) | all of them | `cal-*`, `ev-*`, `todo-*`, `alarms`, `status` | `book-*`, `contact-*`, `autocomplete`, `status` | `cal-*`, `todo-*`, `alarms`, `status` |
 | lord-maild events | all (new mail, status, certificates, PIM changes) | only "PIM data changed" | only "PIM data changed" | only "PIM data changed" |
 | Accounts file, remote images | through `lord-server` (`mail_save_config`, same validation; no passwords) | no | no | no |
 | Keyring (`BOP_KEYRING`) | its own items, owner `mail` (the owner Mail always had: the session's need-auth handler reads the same items); another app's only after the system prompt | own items (unused) | own items (unused) | own items (unused) |
-| Mail's cache (`~/.local/share/lordos/mail`) | not readable; one cached attachment as a read-only fd (to save it), or the session opens it with your apps | no | no | no |
+| Mail's cache (`~/.local/share/murrayos/mail`) | not readable; one cached attachment as a read-only fd (to save it), or the session opens it with your apps | no | no | no |
 | Opening another app | Calendar (an invitation), through the session (`BOP_SYS_OPEN`) | Mail, Contacts, Reminders likewise | Mail (a new message to a contact) | likewise |
 
 What did not change: new-mail notifications, calendar and reminder alarms, passwords on demand
@@ -821,8 +821,8 @@ sandboxed Mail process (root attaches with `ptrace`; the calls run as the app):
 
 ```
 open ~/.ssh/authorized_keys = -1                  errno = 13 (EACCES)
-open ~/.config/lordos/mail/accounts.json = -1     errno = 13
-open ~/.local/share/lordos/mail (cache) = -1      errno = 13
+open ~/.config/murrayos/mail/accounts.json = -1     errno = 13
+open ~/.local/share/murrayos/mail (cache) = -1      errno = 13
 open appdata/passwords (another app) = -1         errno = 13
 open ~/Documents/inmut2-budget.txt = -1           errno = 13
 open appdata/mail (its own) = 6                   allowed
@@ -858,7 +858,7 @@ package keeps its plain owner while a user `.lpk` with the same id does not reac
   This took Mail from ~225 ms to ~145 ms.
 - Painting the window early (before the JavaScript) was tried and dropped: on this VM the session's
   frame drawing then competed with the app's start-up and the content arrived ~55 ms later.
-- With `"debugTiming": true` in `~/.config/lordos/settings.json` (no UI), opening an app logs
+- With `"debugTiming": true` in `~/.config/murrayos/settings.json` (no UI), opening an app logs
   `timing:` lines to the session log; each isolated app always logs its first frame.
 
 ### What stays in-process and why
@@ -866,7 +866,7 @@ package keeps its plain owner while a user `.lpk` with the same id does not reac
 - **Store** stays in the session's process for now. It drives the package engine (`lord.pkg`:
   plans, installs and removals through the root helper), signature checks and trust
   (`lord.sign`), reads `.lpk`/`.deb` files you pick, lists every installed app and drives updates
-  of LordOS itself. Isolating it means a broker op for each of those powers with its own checks —
+  of MurrayOS itself. Isolating it means a broker op for each of those powers with its own checks —
   a set of new privileged operations, not a move — and the Store is being changed by another
   0.8.2 item ("Suggested for your computer"). It is not shipped half-isolated.
 - **Photos** stays in-process: it is a library over your picture folders (it lists them and
@@ -878,14 +878,14 @@ package keeps its plain owner while a user `.lpk` with the same id does not reac
   (none of them accepts drops today). Links in mail are shown and copied (Mail doesn't render web content),
   as before.
 - **Limits.** A firewall *network* rule for `lpk:mail` does not stop mail syncing: the connections
-  are opened by `lord-server` for `lord-maild` (firewall id `lordos`), as in 0.8.1; the Mail window
+  are opened by `lord-server` for `lord-maild` (firewall id `murrayos`), as in 0.8.1; the Mail window
   process itself has no network at all. Certificate warnings that happened while Mail was closed are
   shown again on the next connection attempt (the account shows its error meanwhile).
 
 ## X11 apps (0.8.3)
 
 X11 apps run through Xwayland (`WAYLAND.md`, "X11 apps (Xwayland)"). X11 was designed for programs
-that trust each other, and LordOS doesn't pretend otherwise:
+that trust each other, and MurrayOS doesn't pretend otherwise:
 
 **What X11 apps can do to each other (inherent, not fixed).** All X11 apps of a session share one X
 display. Any of them can read the others' windows (`XGetImage` on another app's window), their
@@ -899,27 +899,27 @@ second X connection just for the clipboard). That is only a hint: X11 doesn't au
 a request, so it is not a boundary between X apps. **If two programs must not see each other, at least one of them should be
 a Wayland app.**
 
-**What LordOS controls: the border between X11 and the rest.**
+**What MurrayOS controls: the border between X11 and the rest.**
 
 - **Screen and windows.** Xwayland is a Wayland client like any other: it only ever gets the
-  buffers of its own windows, never another app's surface or LordOS's screen (there is no
+  buffers of its own windows, never another app's surface or MurrayOS's screen (there is no
   screen-copy protocol; an X app may ask through the ScreenCast portal, which shares only what the person
   picks, see [Sharing a screen with a Linux app](#sharing-a-screen-with-a-linux-app-0888)). `xwd -root` fails (`BadMatch`: rootless Xwayland has no root picture) and
   the X window tree only holds X windows, so **Passwords, the keyring prompt and every other
-  Wayland or LordOS window are invisible to X11 apps** (`xwayland-protected.png`).
+  Wayland or MurrayOS window are invisible to X11 apps** (`xwayland-protected.png`).
 - **Keyboard.** Xwayland receives keys only while one of its windows has the keyboard. Global X
-  grabs and keyloggers inside X see nothing typed into a LordOS or Wayland window: with Passwords
+  grabs and keyloggers inside X see nothing typed into a MurrayOS or Wayland window: with Passwords
   focused, `tests/xwayland/keysnoop.sh` sampled the X keyboard 958 times while a passphrase was typed
   and saw no key down (the same run with xterm focused saw them). Search, the app launcher, shell
   sheets and system prompts (keyring, permissions, the file chooser) also take the keyboard from
   any Linux app while they are open (they are in the overlay, modal and system layers;
   `runtime/index.js`, `sdk/wayland.js`) — this also fixed keys reaching a Wayland app behind the
   search panel. The compositor doesn't offer Xwayland's keyboard-grab protocol.
-- **Clipboard.** What is copied in LordOS or a Wayland app enters X only while an X window has the
+- **Clipboard.** What is copied in MurrayOS or a Wayland app enters X only while an X window has the
   keyboard, and leaves when the keyboard goes back (the window manager gives the selection up), so
   an X app in the background never reads it. What Passwords copies (marked sensitive) **never**
   enters X. In the other direction, an X app's copy is read once, when it is made, and becomes
-  LordOS's.
+  MurrayOS's.
 - **Drag and drop** (XDND, 0.8.8.8). A drag from Files or a Wayland app is offered to the X
   window under the pointer only while it is there, and its data is given only to a window of that
   window's client. An X app's drag of files reaches Files only if the X server ties its selection's
@@ -931,23 +931,23 @@ a Wayland app.**
   drag, checked again right before every read.
 - **Synthetic input.** Xwayland starts with XTEST disabled, so an X app can't type or click into
   another X app (e.g. a terminal) with synthetic events.
-- **Xwayland itself** runs in `lordos-xwayland.scope` (not lord-server's), without network (its own
+- **Xwayland itself** runs in `murrayos-xwayland.scope` (not lord-server's), without network (its own
   empty network namespace) and with `no_new_privs`; it is started only by a connection to the
   session's X socket (mode 0600, no abstract socket, no TCP) and stopped 10 s after the last X app.
 - **The X cookie (0.8.8.8).** Xwayland requires the session's random `MIT-MAGIC-COOKIE-1`
   (`-auth $XDG_RUNTIME_DIR/lord-xauth.<n>`, 0600), so a program run as root through pkexec or sudo can
-  open its window (GitHub #107) while a client without the cookie is refused. The apps LordOS starts
+  open its window (GitHub #107) while a client without the cookie is refused. The apps MurrayOS starts
   get it through `XAUTHORITY`; restricted Linux apps and isolated apps don't (both `DISPLAY` and
   `XAUTHORITY` are removed and a restricted app's runtime folder is an empty one), and `lord.fs`
   can't read or write the file.
 
-**Per-app identity.** An X11 app launched from LordOS is placed in its app scope
-(`app-lordos-<desktop id>.scope`) before it runs, exactly like a Wayland app, so the per-app
+**Per-app identity.** An X11 app launched from MurrayOS is placed in its app scope
+(`app-murrayos-<desktop id>.scope`) before it runs, exactly like a Wayland app, so the per-app
 firewall and the Monitor apply to it (tested: XTerm with "no internet" can't connect;
 `xwayland-firewall.png`). Its window is grouped in the Dock by `WM_CLASS`.
 
 **Restricted apps get no X display.** A Linux app with a device or "no files" restriction runs in
-its own view (private `/tmp`, see `FIREWALL.md`), and LordOS doesn't put the X socket there and
+its own view (private `/tmp`, see `FIREWALL.md`), and MurrayOS doesn't put the X socket there and
 removes `DISPLAY`: given the shared display above, a restricted X11 app could watch or drive the
 other X apps. Such an app must speak Wayland (most GTK/Qt apps do); an X11-only app with one of
 those restrictions doesn't open. Isolated `.lpk` apps never get X either (their seccomp filter
@@ -966,10 +966,10 @@ No Linux app can copy the screen on its own: the compositor offers no capture pr
 *ask* through `org.freedesktop.portal.ScreenCast`, which lord-server serves itself (`server/src/ui/portal.c`, no
 `xdg-desktop-portal`). The consent rules:
 
-- **A chooser every time.** `Start` shows LordOS's own chooser (the displays and the open windows, each with a live
+- **A chooser every time.** `Start` shows MurrayOS's own chooser (the displays and the open windows, each with a live
   picture); nothing is shared until the person presses Share, and Cancel answers 1. No `restore_token` is ever given,
   so a choice is never remembered.
-- **Only a checked name.** The chooser names the app asking only by an identity LordOS checked (the app id of its
+- **Only a checked name.** The chooser names the app asking only by an identity MurrayOS checked (the app id of its
   launcher's scope), never `/proc/<pid>/comm`; a process it can't identify is "An unknown program", with a warning.
 - **The indicator first.** The screen-sharing indicator shows a pill with Stop for each session, and no frame is sent
   until that pill is on screen. Stop, a lock, a user switch, the shared window closing or the app leaving ends it.
@@ -993,7 +993,7 @@ accounting behind. `.lpk` apps never could (Landlock hides `/sys`).
 
 Now the subtree stays **root-owned** and the scopes are created by root:
 
-- `cgroup_delegate_session()` (`server/src/sec/cgroup.c`) creates `lordos-session-<uid>/server`
+- `cgroup_delegate_session()` (`server/src/sec/cgroup.c`) creates `murrayos-session-<uid>/server`
   and moves the session's `lord-server` there, but no longer chowns anything to the user
   (`cgroup_harden_session`). Since 0.8.6 it also gives `server` `cpu.weight` 1000
   against 100 for every scope, so a busy app can't take half of the compositor's CPU (nice values
@@ -1004,7 +1004,7 @@ Now the subtree stays **root-owned** and the scopes are created by root:
   forked earlier, lowers its own to 0 too). At startup, `cgroup_service_init()` hardens the subtrees left by an
   older `lord-sessiond` (sessions survive a restart).
 - `lord-sessiond` forks a small root child (`server/src/remote/cgsup.c`) that listens on
-  `/run/lordos/cgroup.sock` (`SOCK_SEQPACKET`, mode 0666; `SO_PEERCRED` decides). It serves one
+  `/run/murrayos/cgroup.sock` (`SOCK_SEQPACKET`, mode 0666; `SO_PEERCRED` decides). It serves one
   request: `enter <scope> <memory.high MB> <memory.max MB> <cpu %>`. It dies with its parent
   (`PR_SET_PDEATHSIG`) and is restarted if it ends.
 - `cgroup_enter()` (used by the Linux app launcher, `sandbox_apply` and `sandbox_apply_helper`)
@@ -1016,8 +1016,8 @@ Now the subtree stays **root-owned** and the scopes are created by root:
   - runs a binary from `lord-server`'s directory (root-owned, not writable by others;
     `insecure_dev` relaxes it on development VMs). A binary replaced while running
     (`(deleted)`) is still accepted;
-  - asks for a valid name: `app-lordos-<id>.scope` or `lordos-<helper>.scope`, never
-    `lordos-session-…`.
+  - asks for a valid name: `app-murrayos-<id>.scope` or `murrayos-<helper>.scope`, never
+    `murrayos-session-…`.
 
   It creates the scope (root-owned, its control files too), writes the limits, and writes the
   peer's pid into `cgroup.procs`. The peer is blocked waiting for the reply, so its pid can't be
@@ -1028,22 +1028,22 @@ and every directory is root's. Moving a process between two cgroups needs write 
 `cgroup.procs` of their common ancestor, so a user process can't leave its scope, enter another
 one or create a cgroup.
 
-Tested on VM 122, from inside a Linux app (`foot` in `app-lordos-aisla.scope`, with the firewall
+Tested on VM 122, from inside a Linux app (`foot` in `app-murrayos-aisla.scope`, with the firewall
 restriction «no internet»):
 
 ```
 $ echo $$ > server/cgroup.procs                 Permission denied
 $ echo $$ > ./cgroup.procs        (session)     Permission denied
-$ mkdir lordos-session-1000/escape              Permission denied
+$ mkdir murrayos-session-1000/escape              Permission denied
 $ mkdir <own scope>/sub                         Permission denied
-== my cgroup now: lordos-session-1000/app-lordos-aisla.scope
+== my cgroup now: murrayos-session-1000/app-murrayos-aisla.scope
 == net after: curl: (7) Failed to connect to example.com port 443   (the rule still applies)
 ```
 
 ![The scope escape attempts fail](isolation-scope.png)
 
-Also tested: the `.lpk` app, `lord-media` (`app-lordos-media.scope`) and Linux apps are placed
-by `lord-sessiond`; `systemctl restart lordos` twice with the session alive (the new
+Also tested: the `.lpk` app, `lord-media` (`app-murrayos-media.scope`) and Linux apps are placed
+by `lord-sessiond`; `systemctl restart murrayos` twice with the session alive (the new
 `lord-sessiond` hardens the old subtree, starts a new placement service, and an app launched
 afterwards still lands in its scope); `DelegateSubgroup=supervisor` in the unit.
 
@@ -1051,8 +1051,8 @@ afterwards still lands in its scope); `DelegateSubgroup=supervisor` in the unit.
 user's systemd manager for a new scope or service. The manager has PID 1 do the move
 (`AttachProcessesToUnit`), which runs as root and only checks that the process and the target unit
 belong to the same UID; it does not look at the source cgroup. The process then runs in
-`user@<uid>.service/app.slice/…`, outside `lordos.service`. This is closed by `lord-netperm`:
-it attaches its cgroup programs to each LordOS session user's `user@<uid>.service` too, and holds a
+`user@<uid>.service/app.slice/…`, outside `murrayos.service`. This is closed by `lord-netperm`:
+it attaches its cgroup programs to each MurrayOS session user's `user@<uid>.service` too, and holds a
 process that escapes there to the strictest **union** of that user's running restricted apps'
 restrictions (restriction-only, so never less restrictive than the app's own policy). Tested on
 VM 122 with `systemd-run --user --scope`, `systemd-run --user` (service) and `setsid` — all denied,
@@ -1063,30 +1063,30 @@ do it anyway (no D-Bus, no new sockets).
 Not tested this round: a second user over fast user switching and the remote desktop (no test
 password at hand). Their code path is the same `cgroup_delegate_session()` per uid.
 
-## LordOS Studio's camera (since 0.8.9.5)
+## MurrayOS Studio's camera (since 0.8.9.5)
 
-"LordOS Studio" (docs/CAMERA-STUDIO-PLAN.md, section 8) is one more camera in the list apps see. It is a camera like
+"MurrayOS Studio" (docs/CAMERA-STUDIO-PLAN.md, section 8) is one more camera in the list apps see. It is a camera like
 any other for permissions: opening it needs the app's `camera` permission and is refused by the "no camera"
 restriction, both checked by lord-server before anything starts (`js_media.c`, `sec/brokercam.c`), and revoking or
 restricting ends it at once. The real camera's fd goes only to the sandboxed `lord-studio` helper (no network, no
 PipeWire, no paths); an isolated app gets the same read-only ring as with a device. Apps never control the effects:
 `lord.studio` exists only in the desktop's own context. The popover's own preview is shown by the capture indicator
-like any camera ("LordOS Studio"), and it closes with the popover. Nothing leaves the computer: the models ship in the
+like any camera ("MurrayOS Studio"), and it closes with the popover. Nothing leaves the computer: the models ship in the
 package and the effects run locally.
 
-**For every app (phase 2, with the optional `lordos-studio-camera` package).** The "LordOS Studio" V4L2 device
+**For every app (phase 2, with the optional `murrayos-studio-camera` package).** The "MurrayOS Studio" V4L2 device
 (`/dev/video50`, v4l2loopback) is what Linux apps read. Its only writer is the session's `lord-studio`, which gets the
 device's fd from lord-server and, while nobody reads, shows a still card with the **real camera closed**; lord-server
 hands it the real camera only while an app streams from the device (v4l2loopback's client-usage event) or the popover's
 preview is open, so the camera's light means somebody is watching. The capture indicator names the app reading it
-(lord-server looks at its own user's processes' open files, `appid_of_pid`), for example "Chromium · Camera via LordOS
+(lord-server looks at its own user's processes' open files, `appid_of_pid`), for example "Chromium · Camera via MurrayOS
 Studio (the real camera) · effects on", and its Turn off sets that app's "no camera" restriction, which blocks the
 device like any camera (major 81, `lord-netperm`'s `cgroup/dev`). Turned off while an app reads it, the device shows a
 "camera off" card, never the raw camera. Known limit (plan 8.4): an unsandboxed program of the same user could open the
 device as a writer before lord-studio does; lord-studio then stays off, as any program of the user can already open
 the real camera. The package's second device, `/dev/video49` "OBS Virtual Camera", is there for OBS Studio's own virtual
-camera (OBS takes the first idle loopback, so it sits before ours); LordOS never writes it (lord-studio refuses any
-loopback whose card isn't "LordOS Studio"), and the "no camera" restriction blocks it like any V4L2 device.
+camera (OBS takes the first idle loopback, so it sits before ours); MurrayOS never writes it (lord-studio refuses any
+loopback whose card isn't "MurrayOS Studio"), and the "no camera" restriction blocks it like any V4L2 device.
 
 ## Camera for isolated apps
 
@@ -1134,7 +1134,7 @@ lord-server --app (ui/js_brokercam.c) — maps it PROT_READ, draws it with <Medi
   is the camera subset above (`js_brokercam.c`).
 
 Tested on VM 122 with `v4l2loopback` (`/dev/video10`) fed by `ffmpeg` (`testsrc2` 1280×720 YUYV,
-service `lordos-test-camfeed`) and `tests/lpk-legit`: live preview, `foto.jpg` (1280×720 JPEG)
+service `murrayos-test-camfeed`) and `tests/lpk-legit`: live preview, `foto.jpg` (1280×720 JPEG)
 and `video.mp4` (H.264, 4.5 s) saved through the powerbox, and revocation (the `lord-media`
 process is gone within 0.5 s). While previewing, the app process uses ~1–2 % CPU and
 `lord-media` ~9 %.
@@ -1185,7 +1185,7 @@ synchronous RPC (`js_broker_pending`), events are NUL-terminated before `JS_Pars
   close guards still apply, and the process ends when the last window is gone. Other apps quit the
   same way, by closing every window of their Dock entry (`quitApp` in `sdk/dock.js`).
 - **❖ shortcuts:** `appspawn.c` records the app process's real pid (the intermediate child reports
-  it through a pipe), so the compositor knows which Wayland client is an isolated LordOS app
+  it through a pipe), so the compositor knows which Wayland client is an isolated MurrayOS app
   (`brokersrv_app_of_pid`). That client also receives ❖ combinations (❖N, ❖C, ❖A, ❖W…) together
   with the ❖ key itself, as an app inside the theme would. The system keeps ❖L, ❖⌃Q, ❖Q,
   ❖Space, ❖⌥Space, ❖V, ❖., ❖Tab, ❖`, ❖Esc, ❖⇧3/4/5 and ❖F1–F12 (`system_meta_key` in

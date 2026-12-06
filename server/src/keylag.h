@@ -2,15 +2,15 @@
  *
  * Off by default and free when off (one branch per key). It only turns on when lord-server starts
  * with LORD_INPUT_DEBUG=1, which lord-sessiond passes to user sessions (never the login screen)
- * only when the kernel command line has lordos.inputdebug=1 or its own service sets
+ * only when the kernel command line has murrayos.inputdebug=1 or its own service sets
  * LORD_INPUT_DEBUG=1: root decides, for one boot. There is no run-time switch.
  *
  * Privacy: it is a timing trace, not a key log. No key code, character or modifier is ever written:
  * only an opaque sequence number and press/release. Only keys handed to a Linux (Wayland) app are
- * traced, never keys that go to LordOS itself (the theme, its text fields, the Terminal, the
- * Passwords app, keyring and admin prompts), to an isolated LordOS app, or to a protected window;
+ * traced, never keys that go to MurrayOS itself (the theme, its text fields, the Terminal, the
+ * Passwords app, keyring and admin prompts), to an isolated MurrayOS app, or to a protected window;
  * those are skipped without being counted. The trace goes to its own file,
- * $XDG_RUNTIME_DIR/lordos-keylag.log (0600, tmpfs, gone at logout), never to the session log, and
+ * $XDG_RUNTIME_DIR/murrayos-keylag.log (0600, tmpfs, gone at logout), never to the session log, and
  * stops by itself 120 s after the first traced key or after 4000 lines.
  *
  * One line per traced key, times in ms after the kernel's evdev timestamp (ev, CLOCK_MONOTONIC ms):

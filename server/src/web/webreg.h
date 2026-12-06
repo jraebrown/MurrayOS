@@ -1,5 +1,5 @@
 /* webreg.h — the web app registry (docs/WEBAPPS.md, "The registry"): one file per installed web app,
- * ~/.config/lordos/web/apps/<app>.json, written only by lord-server's lord.webapps calls (in fsops_protected)
+ * ~/.config/murrayos/web/apps/<app>.json, written only by lord-server's lord.webapps calls (in fsops_protected)
  * and read, read-only, by lord-web, which refuses to start on anything it doesn't expect. One module for both
  * sides, so what lord-server writes is exactly what lord-web accepts.
  *
@@ -20,7 +20,7 @@
  *     (auto: the desktop's mode; lord-server sends it, webscheme.h; light and dark are kept but read as auto until
  *     WPEPlatform, WEBSCHEME_PER_APP);
  *     a profile is { id, name } plus, optionally, color (red, orange, yellow, green, blue, purple, gray or none) and
- *     userAgent (chrome, edge, firefox or lordos; "chrome" when missing and never written; an old "experimental" is read as "chrome"): the browser the profile's pages
+ *     userAgent (chrome, edge, firefox or murrayos; "chrome" when missing and never written; an old "experimental" is read as "chrome"): the browser the profile's pages
  *     are told it is ("Browser identity"; webpage_user_agent maps the word to the string, in C)
  *   - schema, id, name, startUrl, scope, origin, source and profiles (1..16, ids unique) are required;
  *     unknown keys (also in a profile or in permissions) and repeated keys are refused; at most 64 KB */
@@ -43,22 +43,22 @@
 enum { WEBREG_PERM_NOTIFICATIONS, WEBREG_PERM_CAMERA, WEBREG_PERM_MICROPHONE, WEBREG_PERM_SCREEN, WEBREG_PERM_LOCATION, WEBREG_PERM_N };
 /* a permission's value */
 enum { WEBREG_ALLOW, WEBREG_ASK, WEBREG_DENY };
-/* "notifySound": auto (LordOS's sound only when the page plays none of its own), app (the page's only), system
- * (LordOS's only), none */
+/* "notifySound": auto (MurrayOS's sound only when the page plays none of its own), app (the page's only), system
+ * (MurrayOS's only), none */
 enum { WEBREG_SOUND_AUTO, WEBREG_SOUND_APP, WEBREG_SOUND_SYSTEM, WEBREG_SOUND_NONE, WEBREG_SOUND_N };
 /* "colorScheme": auto (the desktop's light or dark mode), light, dark: what the page's prefers-color-scheme says */
 enum { WEBREG_SCHEME_AUTO, WEBREG_SCHEME_LIGHT, WEBREG_SCHEME_DARK, WEBREG_SCHEME_N };
 /* a profile's "userAgent": which browser its pages are told it is (webpage_user_agent). chrome (the default: Chrome on
- * Linux with LordOS's token), edge (Edge on Linux, for its maker's own office and chat sites), firefox (Firefox on
- * Linux), lordos (LordOS's own WebKit string, for a site that misbehaves with the others). Linux identities only.
- * "experimental" (LordOS alone, no other browser's tokens) was removed after a messaging site refused it: the parser
+ * Linux with MurrayOS's token), edge (Edge on Linux, for its maker's own office and chat sites), firefox (Firefox on
+ * Linux), murrayos (MurrayOS's own WebKit string, for a site that misbehaves with the others). Linux identities only.
+ * "experimental" (MurrayOS alone, no other browser's tokens) was removed after a messaging site refused it: the parser
  * still accepts the word in an old file and reads it as chrome (the file isn't rewritten), so an old entry still
  * loads; nothing else takes it (SetUserAgent, lord.webapps.setUserAgent). */
-enum { WEBREG_UA_CHROME, WEBREG_UA_EDGE, WEBREG_UA_FIREFOX, WEBREG_UA_LORDOS, WEBREG_UA_N };
+enum { WEBREG_UA_CHROME, WEBREG_UA_EDGE, WEBREG_UA_FIREFOX, WEBREG_UA_MURRAYOS, WEBREG_UA_N };
 /* "source" */
 enum { WEBREG_SRC_CATALOG, WEBREG_SRC_URL };
 
-/* a profile's "color" (optional): one of LordOS's tag colors (Files' tags, Databases' favorites), or "none" */
+/* a profile's "color" (optional): one of MurrayOS's tag colors (Files' tags, Databases' favorites), or "none" */
 #define WEBREG_COLOR_MAX 7
 typedef struct {
     char id[WEBREG_ID_MAX + 1];
@@ -71,7 +71,7 @@ typedef struct {
     char id[WEBREG_ID_MAX + 1];
     char name[WEBREG_NAME_MAX + 1];
     char start_url[WEBREG_URL_MAX + 1], scope[WEBREG_URL_MAX + 1], origin[WEBREG_URL_MAX + 1];
-    char icon[WEBREG_ICON_PATH_MAX + 1];  /* relative to ~/.config/lordos/web, or "" */
+    char icon[WEBREG_ICON_PATH_MAX + 1];  /* relative to ~/.config/murrayos/web, or "" */
     char theme_color[8];                  /* "#rrggbb", or "" */
     int  source;                          /* WEBREG_SRC_* */
     int  background;
@@ -106,7 +106,7 @@ const char *webreg_sound_name(int v);          /* "auto" / "app" / "system" / "n
 int  webreg_sound_value(const char *name);     /* -1 if unknown */
 const char *webreg_scheme_name(int v);         /* "auto" / "light" / "dark"; NULL out of range */
 int  webreg_scheme_value(const char *name);    /* -1 if unknown */
-const char *webreg_ua_name(int v);             /* "chrome" / "edge" / "firefox" / "lordos"; NULL */
+const char *webreg_ua_name(int v);             /* "chrome" / "edge" / "firefox" / "murrayos"; NULL */
 int  webreg_ua_value(const char *name);        /* -1 if unknown */
 
 /* ---- the file ---- */
@@ -132,15 +132,15 @@ int  webreg_slug(const char *name, char *id, size_t n, int (*taken)(const char *
 /* Everything lord-web checks before it starts for (app, profile): both ids valid, the file's id is app, profile one of
  * its profiles. 0, or -1 with the reason in why. */
 int  webreg_check_launch(const WebApp *a, const char *app, const char *profile, char *why, size_t wn);
-/* Reads <home>/.config/lordos/web/apps/<app>.json (a regular file, opened without following a link, at most
+/* Reads <home>/.config/murrayos/web/apps/<app>.json (a regular file, opened without following a link, at most
  * WEBREG_FILE_MAX bytes) and parses it. 0, or -1 with the reason in why. */
 int  webreg_load(const char *home, const char *app, WebApp *a, char *why, size_t wn);
 
-/* The bus name a running lord-web serves org.lordos.WebApp1.Show at (/org/lordos/WebApp1):
- * "org.lordos.WebApp.app_<app>.profile_<profile>", '-' as '_' (ids never hold a '_'). lord-server calls it to bring a
+/* The bus name a running lord-web serves org.murrayos.WebApp1.Show at (/org/murrayos/WebApp1):
+ * "org.murrayos.WebApp.app_<app>.profile_<profile>", '-' as '_' (ids never hold a '_'). lord-server calls it to bring a
  * running app forward; a second lord-web for the same profile would too. 0, or -1 for a bad id or a short buffer. */
-#define WEBREG_SHOW_PATH  "/org/lordos/WebApp1"
-#define WEBREG_SHOW_IFACE "org.lordos.WebApp1"
+#define WEBREG_SHOW_PATH  "/org/murrayos/WebApp1"
+#define WEBREG_SHOW_IFACE "org.murrayos.WebApp1"
 int  webreg_bus_name(const char *app, const char *profile, char *out, size_t n);
 
 /* ---- lord-web --probe's answers (docs/WEBAPPS.md, "Adding an app from an address") ---- */

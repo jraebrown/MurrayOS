@@ -1,6 +1,6 @@
 /* llmjail.h — the sandbox lord-llm puts the local model engine in before it runs it (docs/SENTINELA.md, "Sandbox").
  *
- * The engine (llama.cpp's llama-server, built by LordOS and installed from the Store) is an upstream program: it can't
+ * The engine (llama.cpp's llama-server, built by MurrayOS and installed from the Store) is an upstream program: it can't
  * call sandbox_apply_helper itself, so lord-llm applies everything right before execveat and it stays on across the
  * exec (no_new_privs). Applied in this order, in a process with one thread:
  *   1. its own user and network namespace (unshare, the user's uid and gid mapped to themselves): no network interface
@@ -25,7 +25,7 @@
 #include <unistd.h>
 
 #define LLMJAIL_MODEL_FD 3      /* the model, opened read-only by lord-server */
-#define LLMJAIL_DIR_FD 4        /* $XDG_RUNTIME_DIR/lordos/llm, the user's, 0700 */
+#define LLMJAIL_DIR_FD 4        /* $XDG_RUNTIME_DIR/murrayos/llm, the user's, 0700 */
 #define LLMJAIL_ENGINE_FD 5     /* the engine's executable (O_PATH) */
 #define LLMJAIL_LANDLOCK_ABI 6  /* required: files, TCP (4) and signal/abstract-socket scoping (6); Linux 6.12 */
 

@@ -3,7 +3,7 @@
 # QEMU 10.0.13 aborts at a 3D guest's shutdown or restart (QEMU issue 4918; without a display client stop3d.py saw it
 # end cleanly). The harness's Debian 13 guest (Debian's 6.12.118 kernel), 3D on the render node lord-server uses.
 #   1. no guest tools, a power-off after 30 s       → stopped, qemu-3d-stop (or guest-shutdown when QEMU didn't abort)
-#   2. this build's lordos-guest and its hook: a restart after 30 s → stopped, reset, and the window starts it again;
+#   2. this build's murrayos-guest and its hook: a restart after 30 s → stopped, reset, and the window starts it again;
 #      then a power-off after 30 s → stopped, guest-shutdown; the next start checks the disks
 # Test only.   python3 -I tools/vm/e2e/machines/stop3d_session.py
 import base64, hashlib, json, os, re, sys, time
@@ -12,7 +12,7 @@ import mh  # noqa: E402
 import images  # noqa: E402
 import flows  # noqa: E402
 
-AGENT = os.path.join(mh.BUILD, "lordos-guest")
+AGENT = os.path.join(mh.BUILD, "murrayos-guest")
 NAME = "Three D"
 
 
@@ -74,11 +74,11 @@ def main():
         con.run("rm -f /tmp/lg.b64", 10)
         for i in range(0, len(b64), 3000):
             con.run("printf %%s '%s' >> /tmp/lg.b64" % b64[i:i + 3000], 20)
-        o, _ = con.run("base64 -d /tmp/lg.b64 > /usr/local/bin/lordos-guest && chmod 755 /usr/local/bin/lordos-guest && "
+        o, _ = con.run("base64 -d /tmp/lg.b64 > /usr/local/bin/murrayos-guest && chmod 755 /usr/local/bin/murrayos-guest && "
                        "install -d -m 755 /usr/lib/systemd/system-shutdown && printf '%s\\n' '#!/bin/sh' "
-                       "'exec /usr/local/bin/lordos-guest --stopping \"$1\"' > /usr/lib/systemd/system-shutdown/lordos-guest-local && "
-                       "chmod 755 /usr/lib/systemd/system-shutdown/lordos-guest-local && sha256sum /usr/local/bin/lordos-guest", 60)
-        r.t("lordos-guest and its hook are in the guest", hashlib.sha256(open(AGENT, "rb").read()).hexdigest() in o)
+                       "'exec /usr/local/bin/murrayos-guest --stopping \"$1\"' > /usr/lib/systemd/system-shutdown/murrayos-guest-local && "
+                       "chmod 755 /usr/lib/systemd/system-shutdown/murrayos-guest-local && sha256sum /usr/local/bin/murrayos-guest", 60)
+        r.t("murrayos-guest and its hook are in the guest", hashlib.sha256(open(AGENT, "rb").read()).hexdigest() in o)
         time.sleep(35)
         con.run("systemctl reboot", 5)
         con.close()

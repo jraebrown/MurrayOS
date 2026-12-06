@@ -90,7 +90,7 @@ size_t say_next(const char *s, size_t len, size_t max, size_t *skip) {
 }
 
 /* ---- which language ----
- * The most common short words of each language LordOS has voices for, and the letters only one or two of them use. */
+ * The most common short words of each language MurrayOS has voices for, and the letters only one or two of them use. */
 static const char *const WORDS_ES[] = { "el", "la", "los", "las", "de", "del", "que", "y", "en", "un", "una", "es", "por", "con",
     "para", "no", "se", "al", "lo", "como", "más", "pero", "su", "sus", "le", "ya", "muy", "también", "fue", "ha", "este",
     "esta", "hay", "está", "son", "yo", "me", "mi", "tu", "qué", "cuando", "donde", "porque", "sin", "sobre", "entre",
@@ -1138,7 +1138,7 @@ static size_t url_at(const unsigned char *p, size_t i, size_t len) {
     return 0;
 }
 
-/* letters as they are, digits one by one, the punctuation named: "info@lordos.org" info arroba lordos punto org */
+/* letters as they are, digits one by one, the punctuation named: "info@lordos.org" info arroba murrayos punto org */
 static void url(Out *o, const Lex *x, const unsigned char *p, size_t i, size_t e) {
     for (size_t k = i; k + 3 <= e; k++) if (p[k] == ':' && p[k + 1] == '/' && p[k + 2] == '/') { i = k + 3; break; }
     while (e > i && p[e - 1] == '/') e--;
@@ -1265,7 +1265,7 @@ char *say_normalize(const char *s, size_t len, const char *lang, const char *reg
         if (c == '#') {
             if (!bnd) put(&o, "#", 1);                            /* C# */
             else if (isd(p, i + 1, len)) word(&o, x->number);     /* #5 número cinco */
-            else put(&o, " ", 1);                                 /* #LordOS LordOS, a heading's # */
+            else put(&o, " ", 1);                                 /* #MurrayOS MurrayOS, a heading's # */
             i++;
             continue;
         }

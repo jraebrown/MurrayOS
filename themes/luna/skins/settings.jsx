@@ -2,7 +2,7 @@
 // side and, before a section is open, a page of four categories, each a big icon and its sections as links
 // (docs/THEMES-GUIDE.md, "App skins → Settings"). Each section's page is Settings' own; the skin only asks Settings to
 // open one (model.actions.open), to come back to the categories (home) or to search.
-import { View, Text, ScrollView, TextInput, useTheme, useThemeFont, t as tr } from '@lordos/sdk';
+import { View, Text, ScrollView, TextInput, useTheme, useThemeFont, t as tr } from '@murrayos/sdk';
 import { useState } from 'react';
 
 const fontOf = (font) => (font ? { fontFamily: font } : null);

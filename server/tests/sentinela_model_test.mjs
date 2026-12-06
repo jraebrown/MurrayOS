@@ -13,7 +13,7 @@ import { LLM_MODELS, packagesForModel, llmPackageOk, ENGINE_PACKAGE } from '../.
 const HOME = '/home/ana';
 const me = 1000;
 const proc = (o) => ({ pid: 4242, st: 777, ppid: 1, uid: me, name: 'kworkerd', exe: `${HOME}/.cache/x/kworkerd`, cpu: 1.97, rss: 300 << 20, threads: 4, ...o });
-const lordServer = { pid: 100, st: 5, uid: me, self: true, name: 'lord-server', exe: '/usr/lib/lordos/bin/lord-server', cpu: 0.1, rss: 1 << 28 };
+const lordServer = { pid: 100, st: 5, uid: me, self: true, name: 'lord-server', exe: '/usr/lib/murrayos/bin/lord-server', cpu: 0.1, rss: 1 << 28 };
 
 // ---- CPU: fires only once 5 minutes of samples are all above the limit ----
 {
@@ -198,9 +198,9 @@ assert.deepEqual(TRIGGERS.filter((x) => !x.ready).map((x) => x.id), ['network'],
 }
 
 // ---- the catalog ----
-assert.ok(LLM_MODELS.every((m) => /^[a-z0-9][a-z0-9.-]{0,47}$/.test(m.id) && /^[0-9a-f]{64}$/.test(m.sha256) && m.bytes > 1e8 && m.package === `lordos-llm-${m.id}`));
-assert.deepEqual(packagesForModel('qwen3-1.7b', false), [ENGINE_PACKAGE, 'lordos-llm-qwen3-1.7b']);
-assert.deepEqual(packagesForModel('qwen3-4b', true), ['lordos-llm-qwen3-4b']);
-assert.ok(llmPackageOk('llama.cpp') && llmPackageOk('lordos-llm-qwen3-4b') && !llmPackageOk('openssh-server') && !llmPackageOk('lordos-llm-x;rm'));
+assert.ok(LLM_MODELS.every((m) => /^[a-z0-9][a-z0-9.-]{0,47}$/.test(m.id) && /^[0-9a-f]{64}$/.test(m.sha256) && m.bytes > 1e8 && m.package === `murrayos-llm-${m.id}`));
+assert.deepEqual(packagesForModel('qwen3-1.7b', false), [ENGINE_PACKAGE, 'murrayos-llm-qwen3-1.7b']);
+assert.deepEqual(packagesForModel('qwen3-4b', true), ['murrayos-llm-qwen3-4b']);
+assert.ok(llmPackageOk('llama.cpp') && llmPackageOk('murrayos-llm-qwen3-4b') && !llmPackageOk('openssh-server') && !llmPackageOk('murrayos-llm-x;rm'));
 
 console.log('sentinela-model-test: all ok');

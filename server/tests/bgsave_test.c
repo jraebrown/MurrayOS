@@ -143,7 +143,7 @@ int main(void) {
     snprintf(sub, sizeof sub, "%s/clip", D);
     mkdir(sub, 0700);
     snprintf(dst, sizeof dst, "%s/history.json", sub);
-    snprintf(tmp, sizeof tmp, "%s/.history.json.lordos-XXXXXX", sub);
+    snprintf(tmp, sizeof tmp, "%s/.history.json.murrayos-XXXXXX", sub);
     CHECK(bgsave_put(dst, tmp, "{\"items\":[]}", 12, BGS_FSYNC | BGS_PRIVATE | BGS_UNIQUE) == 0);
     bgsave_flush(dst);
     struct stat st;

@@ -1,5 +1,5 @@
 /* dnd_client.c — Wayland drag and drop (docs/WAYLAND.md, "Drag and drop"; wl.c dev_drag and the dnd_* code):
- * run inside a LordOS session. Without input it checks what a client can get wrong; with two presses in its
+ * run inside a MurrayOS session. Without input it checks what a client can get wrong; with two presses in its
  * window (a person, or the VM's end-to-end driver) it drags inside its own window, as an app that is source and
  * target at once.
  *
@@ -14,7 +14,7 @@
  *   Press 2: a drag started as GTK 3 starts one, with the newest serial the client has seen (a configure, an enter
  *   or the press itself; seatbtn.h sb_serial_ok, issue #177), whose source is destroyed mid-drag: the window gets
  *   leave and the compositor stays up.
- *   Press 3 (drag out of the window onto the desktop, not onto a Files folder, and release there): over LordOS
+ *   Press 3 (drag out of the window onto the desktop, not onto a Files folder, and release there): over MurrayOS
  *   the source is told text/uri-list; nobody claims the drop at its release, so it is cancelled at once and the
  *   list is never asked for.
  *   Press 4 (drag onto a folder of a Files window and release there): Files claims it and the list is asked
@@ -360,7 +360,7 @@ int main(int argc, char **argv) {
     check("and the compositor is still up", wl_display_get_error(dpy), 0);
     if (cur_offer) { wl_data_offer_destroy(cur_offer); cur_offer = NULL; }
 
-    /* press 3: dropped on LordOS where nothing takes files: nobody claims it at the release */
+    /* press 3: dropped on MurrayOS where nothing takes files: nobody claims it at the release */
     printf("press in the red window again, drag out of it onto the desktop (not a Files folder), release there\n");
     if (!wait_until(&presses, 3, 60)) { printf("FAIL no third press in 60 s\n"); return 1; }
     Src st4;
@@ -369,9 +369,9 @@ int main(int argc, char **argv) {
     wl_display_roundtrip(dpy);
     check("the third drag starts", st4.cancelled, 0);
     wait_until(&st4.uri_targets, 1, 60);
-    check("over LordOS the source is told text/uri-list", st4.uri_targets >= 1, 1);
+    check("over MurrayOS the source is told text/uri-list", st4.uri_targets >= 1, 1);
     wait_until(&st4.cancelled, 1, 60);
-    check("an unclaimed drop on LordOS is cancelled", st4.cancelled, 1);
+    check("an unclaimed drop on MurrayOS is cancelled", st4.cancelled, 1);
     wl_display_roundtrip(dpy);
     check("and its list is never asked for", st4.sends, 0);
     check("nor is it told dnd_drop_performed", st4.performed, 0);

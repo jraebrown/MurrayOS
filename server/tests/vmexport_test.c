@@ -1,7 +1,7 @@
 /* vmexport_test.c — Export's manifest (build, JSON, strict parse, verify against hostile folders, a mutation fuzz
  * pass), the OVF descriptor and .mf, and the tar writer read back by the system's tar and by a parser of its own
  * (a pax 'x' header for a long name and for a 9 GiB sparse member). Under ASan and UBSan; scratch data in
- * /var/tmp/lordos-vmexport-test/, removed at the end. */
+ * /var/tmp/murrayos-vmexport-test/, removed at the end. */
 #include "../src/vm/vmexport.h"
 
 #include <errno.h>
@@ -589,8 +589,8 @@ static void test_read(const char *json) {
 }
 
 int main(void) {
-    snprintf(root, sizeof root, "/var/tmp/lordos-vmexport-test/%d", (int)getpid());
-    mkdir("/var/tmp/lordos-vmexport-test", 0755);
+    snprintf(root, sizeof root, "/var/tmp/murrayos-vmexport-test/%d", (int)getpid());
+    mkdir("/var/tmp/murrayos-vmexport-test", 0755);
     if (mkdir(root, 0755)) { perror(root); return 2; }
     test_paths();
     VmxManifest m;
@@ -601,7 +601,7 @@ int main(void) {
     test_ovf();
     test_tar_small();
     test_tar_big();
-    sh("rm -rf '%s'; rmdir /var/tmp/lordos-vmexport-test 2>/dev/null", root);
+    sh("rm -rf '%s'; rmdir /var/tmp/murrayos-vmexport-test 2>/dev/null", root);
     printf("vmexport: %d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

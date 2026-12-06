@@ -2,7 +2,7 @@
 // server/tests/wifi_model_test.mjs.
 //
 //   wifiRows(found)            the scan's networks (net-wifi-scan: { ssid, bssid, signal, security, known, current }):
-//                              the one LordOS is connected to first, whatever its signal, then by signal, strongest first
+//                              the one MurrayOS is connected to first, whatever its signal, then by signal, strongest first
 //   markCurrent(found, ssid)   after a "net wifi <if> connected <ssid>" or "disconnected" (ssid null) event: which one is
 //                              connected, without scanning again
 //   currentOf(found)           the connected network, or null

@@ -10,13 +10,13 @@
  *   user-avatar    name \n color (#rrggbb or empty) \n image ("" unchanged, "-" remove, or a path
  *                  in the requester's home folder; PNG or JPEG up to 4 MB)
  *                  (your own: anyone; someone else's: only an administrator)
- *   user-autologin name or empty                       (/etc/lordos/session.conf)
+ *   user-autologin name or empty                       (/etc/murrayos/session.conf)
  *   admin-rescue-status                                (anyone, read-only: LOG users.rescueState state=<word>)
  *   admin-rescue   root password                       (anyone, only while nobody is an administrator)
  *
  * Root-side validation: names [a-z_][a-z0-9_-]*, only people's accounts (uid 1000 to
  * 59999), never your own account when deleting nor the last administrator. Passwords go through
- * chpasswd's standard input, never in argv. Avatars live in /var/lib/lordos/users
+ * chpasswd's standard input, never in argv. Avatars live in /var/lib/murrayos/users
  * (read by the login screen, which can't get into home folders). */
 #include "users_admin.h"
 #include "admin_rescue.h"
@@ -39,17 +39,17 @@
 #include <syslog.h>
 #include <unistd.h>
 
-#define USERS_DIR "/var/lib/lordos/users"
-#define SESSION_CONF "/etc/lordos/session.conf"
+#define USERS_DIR "/var/lib/murrayos/users"
+#define SESSION_CONF "/etc/murrayos/session.conf"
 /* Who is an administrator, and which group a new one joins: admingroups.h (sudo, admin or wheel; a
  * new administrator joins sudo, or wheel where there is no sudo group). */
 static int group_exists(const char *g) { return getgrnam(g) != NULL; }
 static const char *admin_group_new(void) { return admin_group_for_new(group_exists); }
 #define SUDO_BIN "/usr/bin/sudo"
-#define RUN_DIR "/run/lordos"
+#define RUN_DIR "/run/murrayos"
 #define RESCUE_LOCK RUN_DIR "/admin-rescue.lock"
 #define RESCUE_FAIL_DELAY 2             /* seconds, with the lock held: one try at a time, machine-wide */
-/* Printers (M9, docs/PRINTING.md): CUPS lets the lpadmin group administer printers. LordOS
+/* Printers (M9, docs/PRINTING.md): CUPS lets the lpadmin group administer printers. MurrayOS
  * administrators get it too; if CUPS isn't installed the group doesn't exist and it's
  * skipped without error. */
 #define PRINT_GROUP "lpadmin"
@@ -181,7 +181,7 @@ int users_check_password(const char *user, const char *pass) {
 
 static int write_file(const char *path, const void *data, size_t n, mode_t mode) {
     char tmp[PATH_MAX];
-    snprintf(tmp, sizeof tmp, "%s.lordos", path);
+    snprintf(tmp, sizeof tmp, "%s.murrayos", path);
     int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, mode);
     if (fd < 0) return -1;
     int ok = write(fd, data, n) == (ssize_t)n;
@@ -203,9 +203,9 @@ static void autologin_get(char *out, size_t n) {
 }
 
 static int autologin_set(const char *user) {
-    mkdir("/etc/lordos", 0755);
+    mkdir("/etc/murrayos", 0755);
     char text[256];
-    snprintf(text, sizeof text, "# Written by LordOS (Settings → Users). See docs/SESSIONS.md\n"
+    snprintf(text, sizeof text, "# Written by MurrayOS (Settings → Users). See docs/SESSIONS.md\n"
              "# AUTOLOGIN=user logs in automatically at boot; empty: login screen\nAUTOLOGIN=%s\n", user);
     return write_file(SESSION_CONF, text, strlen(text), 0644);
 }
@@ -224,18 +224,18 @@ static void prepare_home(const struct passwd *pw) {
     if (homedirs_create(pw->pw_dir, pw->pw_uid, pw->pw_gid, lang)) admin_log("users.homedirsWarning", NULL);
     snprintf(path, sizeof path, "%s/.config", pw->pw_dir);
     if (!mkdir(path, 0755) && chown(path, pw->pw_uid, pw->pw_gid)) { /* carry on */ }
-    snprintf(path, sizeof path, "%s/.config/lordos", pw->pw_dir);
+    snprintf(path, sizeof path, "%s/.config/murrayos", pw->pw_dir);
     if (!mkdir(path, 0755) && chown(path, pw->pw_uid, pw->pw_gid)) { /* carry on */ }
     char text[96];
     snprintf(path, sizeof path, "%s/.config/locale.conf", pw->pw_dir);
     snprintf(text, sizeof text, "LANG=%s\n", lang);
     if (!write_file(path, text, strlen(text), 0644) && chown(path, pw->pw_uid, pw->pw_gid)) { /* carry on */ }
-    snprintf(path, sizeof path, "%s/.config/lordos/settings.json", pw->pw_dir);
+    snprintf(path, sizeof path, "%s/.config/murrayos/settings.json", pw->pw_dir);
     /* UI language: the system's if there's a catalog (es, en, pt); otherwise English */
     const char *ui = homedirs_ui_lang(lang);
     snprintf(text, sizeof text, "{\n  \"language\": \"%s\"\n}\n", ui);
     if (!write_file(path, text, strlen(text), 0644) && chown(path, pw->pw_uid, pw->pw_gid)) { /* carry on */ }
-    snprintf(path, sizeof path, "%s/.config/lordos/.dirs", pw->pw_dir);
+    snprintf(path, sizeof path, "%s/.config/murrayos/.dirs", pw->pw_dir);
     if (!write_file(path, "", 0, 0644) && chown(path, pw->pw_uid, pw->pw_gid)) { /* carry on */ }
 }
 
@@ -370,7 +370,7 @@ void users_act_avatar(const AdminReq *r, const char *arg, size_t len) {
     if (!person(name) || !ok_color) admin_err("admin.invalidArgument", NULL);
     else if (strcmp(name, r->user) && !r->admin) admin_err("users.avatarNotAllowed", NULL);
     else {
-        mkdir("/var/lib/lordos", 0755);
+        mkdir("/var/lib/murrayos", 0755);
         mkdir(USERS_DIR, 0755);
         char p[128], json[64];
         snprintf(p, sizeof p, USERS_DIR "/%s.json", name);

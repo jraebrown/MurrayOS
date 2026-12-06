@@ -1,4 +1,4 @@
-/* wl.h — lord-server's Wayland compositor: GTK and Qt apps as LordOS windows (see wl.c). */
+/* wl.h — lord-server's Wayland compositor: GTK and Qt apps as MurrayOS windows (see wl.c). */
 #ifndef LORD_WL_H
 #define LORD_WL_H
 
@@ -68,7 +68,7 @@ const char *wl_focus_app(void);         /* the isolated app with the keyboard, o
 int  wl_focus_pid(void);                 /* the process of the app with the keyboard, 0 if none (ui/portal.c) */
 int  wl_surface_pid(int id);             /* the process of window id (its client), 0 if none (lord.webapps.owner) */
 const char *wl_focus_primary(size_t *n);    /* the text the app with the keyboard selected (primary selection), or NULL */
-/* The primary selection (select to copy, middle click to paste), for LordOS's own text fields and the Terminal:
+/* The primary selection (select to copy, middle click to paste), for MurrayOS's own text fields and the Terminal:
  * wl_set_primary makes `t` the selection the apps are offered (-1 if empty or over 16 MB); wl_primary is the
  * current one, whoever made it ("" if none); wl_primary_paste(0) offers it to no app (Settings → Mouse &
  * Trackpad, "Middle click pastes"). */
@@ -161,7 +161,7 @@ void wl_pointer_confine(int *x, int *y);
  * a client has the pointer locked or confined, the window with the keyboard holds the shortcuts, over a fullscreen
  * window, an app's popup, or during a drag and drop. */
 int  wl_moddrag_allowed(float x, float y, struct Node *hit);
-/* Cursor requested by the app under the pointer: 0 = LordOS's, 1 = image (ARGB px), 2 = hidden.
+/* Cursor requested by the app under the pointer: 0 = MurrayOS's, 1 = image (ARGB px), 2 = hidden.
  * gen changes when it must be redrawn. */
 int  wl_cursor(const uint32_t **px, int *w, int *h, int *hx, int *hy, unsigned *gen);
 
@@ -189,7 +189,7 @@ int         wl_clip_is_image(void);
 const unsigned char *wl_clip_png(size_t *len);   /* the copied PNG, or NULL */
 const char *wl_clip_image_origin(void);
 int         wl_clip_image_sensitive(void);
-int         wl_clip_use_image(const char *path);   /* only $XDG_RUNTIME_DIR/lordos/clip-N.png */
+int         wl_clip_use_image(const char *path);   /* only $XDG_RUNTIME_DIR/murrayos/clip-N.png */
 /* rich text: the HTML that goes with the clipboard's current text (NULL if none); set it right after the text */
 const char *wl_clip_html(size_t *len);
 void        wl_clip_set_html(const char *html, size_t n);
@@ -200,7 +200,7 @@ char       *wl_clip_files_as(int fmt, size_t *len);      /* malloc'd, in a urili
 const char *wl_clip_files_from(void);                   /* the app that copied them ("" if Files, unknown or none) */
 int         wl_clip_set_files(const char *list, size_t len, int count, int cut);
 
-/* Drag and drop from LordOS's Files (lord.wayland.dragFiles): while its drag is over a Linux window the
+/* Drag and drop from MurrayOS's Files (lord.wayland.dragFiles): while its drag is over a Linux window the
  * compositor offers these paths (each one already checked: absolute, existing, UTF-8, no NUL or line break;
  * at most URIL_MAX_PATHS) as text/uri-list and text/plain, encoded by urilist.c as Files' copy is. Only while a button is down and no app's drag runs; 1 if it started.
  * The last release drops (or cancels); wl_drag_files_end cancels one still running. wl_drag_files_taken:
@@ -208,7 +208,7 @@ int         wl_clip_set_files(const char *list, size_t len, int count, int cut);
 int  wl_drag_files(const char *const *paths, int n);
 void wl_drag_files_end(void);
 int  wl_drag_files_taken(void);
-/* And the other way: a Linux app's drag of files released over LordOS itself (never an isolated LordOS app's
+/* And the other way: a Linux app's drag of files released over MurrayOS itself (never an isolated MurrayOS app's
  * or a sandboxed app's). Files claims it while the UI handles that release (wl_drop_claim: 1 for the first
  * caller, and only then); wl_drop_release_done, right after the release went to JS, cancels a drop nobody
  * claimed. Once its list is read (within DNDG_READ_MS), the "filesdrop" event (window 0) says the local paths

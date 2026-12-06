@@ -1,6 +1,6 @@
-/* lm.h — lord-media: the LordOS media helper (see docs/MEDIA.md).
+/* lm.h — lord-media: the MurrayOS media helper (see docs/MEDIA.md).
  *
- * It's the only LordOS program that links FFmpeg (libavcodec, libavformat, libswscale,
+ * It's the only MurrayOS program that links FFmpeg (libavcodec, libavformat, libswscale,
  * libswresample) and libva, and only to decode and encode: the player, the
  * synchronization and the UI are our own. lord-server launches it on demand, with a fixed path and no
  * arguments; it runs as the user, in the helpers' shared sandbox
@@ -136,14 +136,14 @@ AVCodecContext *lm_stream_sw_encoder(int vp8, int w, int h, int fps, unsigned kb
 void lm_live(const char *params, int link, int ring);                   /* lm_live.c */
 void lm_vbench(const char *params);                                     /* lm_vbench.c */
 #ifdef LM_STUDIO
-/* lord-studio (../studio/stcam.c): LordOS Studio's pipeline on the camera's pictures */
+/* lord-studio (../studio/stcam.c): MurrayOS Studio's pipeline on the camera's pictures */
 int  stcam_init(int model_fd, int face_fd, int render);   /* reads and checks the models (BlazeFace: -1 none); the render node stays the caller's */
 void stcam_config(const MediaMsg *m);           /* MM_STUDIO */
 void stcam_background(int fd);                  /* MM_STUDIO_BG: takes the fd */
 AVFrame *stcam_frame(AVFrame *f);               /* the picture with the effects (BGRA), or f itself */
 void stcam_tick(void);                          /* MM_STUDIO_STATS once a second */
 void stcam_probe(int bg);                        /* probe=1: a self-test without a camera; bg: a background file to play, or -1 */
-/* loopback=1: LordOS Studio's camera for every app (docs/CAMERA-STUDIO-PLAN.md 2.2): the loopback's output, the idle
+/* loopback=1: MurrayOS Studio's camera for every app (docs/CAMERA-STUDIO-PLAN.md 2.2): the loopback's output, the idle
  * card, the readers (MM_STUDIO_READERS) and the real camera only when lord-server sends it (MM_STUDIO_CAM) */
 void stcam_hub(const char *params, int loop, int render);
 void stcam_free(void);

@@ -3,7 +3,7 @@
  * lord-server (doc.c) launches it from a fixed path (next to its own binary), with no arguments and
  * with the channel on fd 3. It runs as the user, and before reading a single byte of a document:
  *   - it dies if lord-server dies (PR_SET_PDEATHSIG) and leaves no core;
- *   - memory limit (RLIMIT_AS) and its own cgroup (lordos-doc.scope) if possible;
+ *   - memory limit (RLIMIT_AS) and its own cgroup (murrayos-doc.scope) if possible;
  *   - it receives the fds it will use (DQ_INIT_FD) and locks itself down (DQ_INIT_GO) with the common module
  *     sandbox_apply_helper (server/src/sec/sandbox.c):
  *       Landlock: read-only access to /usr and the fonts; write access only below the destination
@@ -228,18 +228,18 @@ static void lockdown(void) {
     }
     rofd[nro] = rwfd[nrw] = -1;
 #ifdef LORD_HELPER_OCR
-    SandboxHelperCfg cfg = { .name = "lordos-ocr", .ro_paths = ro, .extra_syscalls = sys, .mem_max_mb = 1024,
+    SandboxHelperCfg cfg = { .name = "murrayos-ocr", .ro_paths = ro, .extra_syscalls = sys, .mem_max_mb = 1024,
 #elif defined(LORD_HELPER_UPSCALE)
     /* the 4× picture (at most 133 MB), ncnn's blobs of a tile and, on the GPU, the driver's own memory */
-    SandboxHelperCfg cfg = { .name = "lordos-upscale", .ro_paths = ro, .extra_syscalls = sys, .mem_max_mb = 3072,
+    SandboxHelperCfg cfg = { .name = "murrayos-upscale", .ro_paths = ro, .extra_syscalls = sys, .mem_max_mb = 3072,
                              .allow_ioctl_classes = upscale_gpu_allowed ? SANDBOX_IOCTL_DRM : 0, .dev_files = devs,
                              .list_dirs = upscale_gpu_allowed ? (const char *const[]){ "/dev/dri", NULL } : NULL,
 #elif defined(LORD_HELPER_TTS)
-    SandboxHelperCfg cfg = { .name = "lordos-tts", .ro_paths = ro, .extra_syscalls = sys, .mem_max_mb = 4096,
+    SandboxHelperCfg cfg = { .name = "murrayos-tts", .ro_paths = ro, .extra_syscalls = sys, .mem_max_mb = 4096,
                              .allow_ioctl_classes = tts_gpu ? SANDBOX_IOCTL_DRM : 0, .dev_files = devs,
                              .list_dirs = tts_gpu ? (const char *const[]){ "/dev/dri", NULL } : NULL,
 #else
-    SandboxHelperCfg cfg = { .name = "lordos-doc", .ro_paths = ro, .extra_syscalls = sys, .mem_max_mb = 1024,
+    SandboxHelperCfg cfg = { .name = "murrayos-doc", .ro_paths = ro, .extra_syscalls = sys, .mem_max_mb = 1024,
 #endif
                              .ro_dir_fds = rofd, .rw_dir_fds = rwfd };
     int mask = sandbox_apply_helper(&cfg);

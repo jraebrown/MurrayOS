@@ -10,7 +10,7 @@
 # microphone's level every 3 s (arecord, into /var/tmp/micrms.log with the boot's id). Then a headless lord-server, in its
 # own user and mount namespaces with a scratch home and runtime folder (only the pulse socket of this account's PipeWire is
 # mounted into it), runs tests/vm_sound_e2e.js as its theme: picture up, the guest plays and records, the microphone closed
-# without LordOS's permission and open with it, a screenshot and an 8 s recording. Checked here: the speakers' stream is a
+# without MurrayOS's permission and open with it, a screenshot and an 8 s recording. Checked here: the speakers' stream is a
 # PipeWire node named after the machine (pw-dump), the screenshot is a PNG of the guest's size, the recording has an H.264
 # picture and an audio track with the tone in it (ffmpeg's volumedetect), and, read back from the guest at a second boot,
 # its microphone heard silence without the permission and this computer's microphone with it.
@@ -20,7 +20,7 @@ for f in lord-vm lordvm-dev lord-vmdisplay lord-server lord-media; do [ -x "$B/$
 [ -f "${VM_SOUND_IMAGE:-}" ] || { echo "skipped: needs VM_SOUND_IMAGE"; exit 77; }
 U=$(id -u); G=$(id -g); REALHOME=$(getent passwd "$U" | cut -d: -f6)
 [ -r /dev/kvm ] && [ -S "/run/user/$U/pulse/native" ] && command -v pw-dump >/dev/null && command -v ffprobe >/dev/null && command -v unshare >/dev/null || { echo "skipped: needs KVM, this account's pulse socket, pw-dump, ffprobe and unshare"; exit 77; }
-D=$(mktemp -d /var/tmp/lordos-sounde2e.XXXXXX) || exit 1
+D=$(mktemp -d /var/tmp/murrayos-sounde2e.XXXXXX) || exit 1
 mkdir -p "$D/home/Machines" "$D/run" "$D/pulse" "$D/fake"
 chmod 700 "$D/run" "$D/home"
 M="$D/home/Machines/SndE2E.lordvm"
@@ -93,7 +93,7 @@ cat tests/vm_sound_e2e.js >> "$D/theme.js"
 NS="unshare -Urm sh -c 'mount --bind /run/user/$U/pulse $D/pulse && mount -t tmpfs -o mode=700 tmpfs /run/user/$U && mkdir /run/user/$U/pulse && mount --bind $D/pulse /run/user/$U/pulse && mount --bind $D/home $REALHOME && exec unshare --user --map-user=$U --map-group=$G \"\$0\" \"\$@\"'"
 eval "$NS" env -i PATH=/usr/bin:/bin HOME="$REALHOME" XDG_RUNTIME_DIR="/run/user/$U" LANG=C.UTF-8 LORD_GPU=0 "$B/lord-server" --headless 1024x768 --theme "$D/theme.js" --timeout 300 >"$D/server.log" 2>&1 &
 SP=$!
-L="$D/home/.cache/lordos/shell.log"
+L="$D/home/.cache/murrayos/shell.log"
 seen=0
 for i in $(seq 1 300); do
     if [ $seen = 0 ] && grep -qs 'SNDE2E MARK speakers' "$L"; then

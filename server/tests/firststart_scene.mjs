@@ -11,8 +11,8 @@ globalThis.setInterval = (fn, ms, ...a) => { const id = realSet(fn, ms, ...a); l
 globalThis.clearInterval = (id) => { live.delete(id); realClear(id); };
 
 const React = (await import('react')).default;
-const rt = await import('@lordos/runtime');
-const sdk = await import('@lordos/sdk');
+const rt = await import('@murrayos/runtime');
+const sdk = await import('@murrayos/sdk');
 const theme = globalThis.__themeUnderTest;
 if (theme === 'default') await import('../../themes/default/index.jsx');
 else if (theme === 'classic') await import('../../themes/classic/index.jsx');
@@ -29,7 +29,7 @@ const shown = (v) => [...texts].filter(([id, x]) => x === v && attached(id)).map
 const click = async (id) => { const p = parents.get(id) ?? id; globalThis.__lordEvent('down', p, 0, 0, 0); globalThis.__lordEvent('up', p, 0, 0, 0); await flush(); };
 const key = async (name) => { globalThis.__lordKey(0, 1, name, '', name.toLowerCase(), 0); globalThis.__lordKey(0, 0, name, '', '', 0); await flush(); };
 
-const D = { id: 1, name: 'LordOS', connector: 'DP-1', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
+const D = { id: 1, name: 'MurrayOS', connector: 'DP-1', x: 0, y: 0, w: 1920, h: 1080, scale: 100, main: true };
 lord.screen.displays = [D]; lord.screen.width = 1920; lord.screen.height = 1080; globalThis.__lordScreen();
 
 // the three desktops; use() records the switch (lord-server would discard this context and load the new theme)
@@ -54,7 +54,7 @@ check('a new account sees it', sdk.startFirstStart(ctx), true);
 await flush();
 check('step 1: the title', shown('shell.firstStart.title').length, 1);
 check('step 1: three cards with their names and descriptions', ['Flow', 'Classic', 'Workspaces', 'default description', 'classic description', 'workspaces description'].map((v) => shown(v).length), [1, 1, 1, 1, 1, 1]);
-check('step 1: the crown and the three pictures', ['asset:icons/lordos-crown-512.png', 'asset:desktops/default.jpg', 'asset:desktops/classic.jpg', 'asset:desktops/workspaces.jpg']
+check('step 1: the crown and the three pictures', ['asset:icons/murrayos-crown-512.png', 'asset:desktops/default.jpg', 'asset:desktops/classic.jpg', 'asset:desktops/workspaces.jpg']
   .map((src) => [...globalThis.__lordTest.props].some(([id, p]) => p.src === src && attached(id))), [true, true, true, true]);
 const order = sdk.firstStartState().order;
 check('step 1: nothing chosen', sdk.firstStartState().pick, null);

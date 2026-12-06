@@ -1,5 +1,5 @@
 // pre.js — goes before the theme bundle in tests/monitor_headless.sh (a test tool, never shipped): Monitor → Processes
-// shows a made-up process list (a browser with its helpers, a web app, a Flatpak app, a LordOS app, the Terminal's
+// shows a made-up process list (a browser with its helpers, a web app, a Flatpak app, a MurrayOS app, the Terminal's
 // programs, a program from the home folder, one updated on disk, a machine) instead of the machine's own, with the
 // owners and repositories fixed, so the screenshots are the same everywhere. lord.monitor.signal is a no-op: the scene
 // never signals a real process. Everything else is the real code. It also keeps which text each node shows and where
@@ -12,10 +12,10 @@
   const CHROME = { app: 'desktop:google-chrome', appName: 'Google Chrome', exe: '/opt/google/chrome/chrome' };
   const fake = (me) => [
     P(1, 0, 'systemd', 0, { user: 'root', prot: 'init', exe: '/usr/lib/systemd/systemd' }),
-    P(410, 1, 'lord-sessiond', 0, { user: 'root', prot: 'system', exe: '/usr/lib/lordos/lord-sessiond', rss: 9 * MB }),
-    P(520, 410, 'lord-server', me, { app: 'lordos', self: true, prot: 'session', exe: '/usr/lib/lordos/lord-server', rss: 412 * MB, cpu: 0.031, threads: 23 }),
-    P(531, 520, 'lord-media', me, { app: 'lordos', prot: 'system', exe: '/usr/lib/lordos/lord-media', rss: 38 * MB }),
-    P(540, 520, 'lord-server', me, { app: 'lpk:mail', exe: '/usr/lib/lordos/lord-server', rss: 96 * MB, cpu: 0.004, threads: 6 }),
+    P(410, 1, 'lord-sessiond', 0, { user: 'root', prot: 'system', exe: '/usr/lib/murrayos/lord-sessiond', rss: 9 * MB }),
+    P(520, 410, 'lord-server', me, { app: 'murrayos', self: true, prot: 'session', exe: '/usr/lib/murrayos/lord-server', rss: 412 * MB, cpu: 0.031, threads: 23 }),
+    P(531, 520, 'lord-media', me, { app: 'murrayos', prot: 'system', exe: '/usr/lib/murrayos/lord-media', rss: 38 * MB }),
+    P(540, 520, 'lord-server', me, { app: 'lpk:mail', exe: '/usr/lib/murrayos/lord-server', rss: 96 * MB, cpu: 0.004, threads: 6 }),
     P(2100, 410, 'chrome', me, { ...CHROME, rss: 512 * MB, pss: 380 * MB, cpu: 0.064, threads: 41 }),
     P(2106, 2100, 'chrome', me, { ...CHROME, cmd: 'chrome --type=zygote', rss: 61 * MB, threads: 3 }),
     P(2107, 2106, 'chrome', me, { ...CHROME, cmd: 'chrome --type=zygote', rss: 22 * MB, threads: 2 }),
@@ -27,18 +27,18 @@
     P(2400, 410, 'chrome', me, { app: 'desktop:chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default', appName: 'WhatsApp Web', exe: '/opt/google/chrome/chrome', rss: 220 * MB, cpu: 0.012, threads: 22 }),
     P(2600, 410, 'bwrap', me, { app: 'flatpak:org.gimp.GIMP', appName: 'GNU Image Manipulation Program', exe: '/usr/bin/bwrap', rss: 2 * MB }),
     P(2601, 2600, 'gimp-2.10', me, { app: 'flatpak:org.gimp.GIMP', appName: 'GNU Image Manipulation Program', exe: '/app/bin/gimp-2.10', rss: 182 * MB, cpu: 0.009, threads: 12 }),
-    P(2700, 520, 'lord-web', me, { app: 'desktop:lordos-web-calendar', exe: '/usr/lib/lordos/lord-web', rss: 58 * MB, threads: 9 }),
-    P(2701, 2700, 'WebKitWebProces', me, { app: 'desktop:lordos-web-calendar', exe: '/usr/lib/x86_64-linux-gnu/webkitgtk-6.0/WebKitWebProcess', rss: 151 * MB, cpu: 0.015, threads: 16 }),
-    P(3000, 520, 'bash', me, { app: 'lordos:terminal', exe: '/usr/bin/bash', rss: 5 * MB }),
-    P(3011, 3000, 'claude', me, { app: 'lordos:terminal', exe: '/home/alex/.local/share/claude/versions/2.1/claude', rss: 268 * MB, cpu: 0.042, threads: 18 }),
-    P(3020, 3011, 'sh', me, { app: 'lordos:terminal', exe: '/usr/bin/dash', rss: 1 * MB }),
-    P(3021, 3020, 'sleep', me, { app: 'lordos:terminal', exe: '/usr/bin/sleep', rss: 1 * MB }),
-    P(3100, 520, 'bash', me, { app: 'lordos:terminal', exe: '/usr/bin/bash', rss: 5 * MB }),
-    P(3101, 3100, 'make', me, { app: 'lordos:terminal', exe: '/usr/bin/make', rss: 9 * MB, cpu: 0.02 }),
-    P(3102, 3101, 'cc1', me, { app: 'lordos:terminal', exe: '/usr/libexec/gcc/x86_64-linux-gnu/14/cc1', rss: 120 * MB, cpu: 0.93 }),
+    P(2700, 520, 'lord-web', me, { app: 'desktop:murrayos-web-calendar', exe: '/usr/lib/murrayos/lord-web', rss: 58 * MB, threads: 9 }),
+    P(2701, 2700, 'WebKitWebProces', me, { app: 'desktop:murrayos-web-calendar', exe: '/usr/lib/x86_64-linux-gnu/webkitgtk-6.0/WebKitWebProcess', rss: 151 * MB, cpu: 0.015, threads: 16 }),
+    P(3000, 520, 'bash', me, { app: 'murrayos:terminal', exe: '/usr/bin/bash', rss: 5 * MB }),
+    P(3011, 3000, 'claude', me, { app: 'murrayos:terminal', exe: '/home/alex/.local/share/claude/versions/2.1/claude', rss: 268 * MB, cpu: 0.042, threads: 18 }),
+    P(3020, 3011, 'sh', me, { app: 'murrayos:terminal', exe: '/usr/bin/dash', rss: 1 * MB }),
+    P(3021, 3020, 'sleep', me, { app: 'murrayos:terminal', exe: '/usr/bin/sleep', rss: 1 * MB }),
+    P(3100, 520, 'bash', me, { app: 'murrayos:terminal', exe: '/usr/bin/bash', rss: 5 * MB }),
+    P(3101, 3100, 'make', me, { app: 'murrayos:terminal', exe: '/usr/bin/make', rss: 9 * MB, cpu: 0.02 }),
+    P(3102, 3101, 'cc1', me, { app: 'murrayos:terminal', exe: '/usr/libexec/gcc/x86_64-linux-gnu/14/cc1', rss: 120 * MB, cpu: 0.93 }),
     P(3300, 1, 'syncd', me, { exe: '/home/alex/bin/syncd', rss: 14 * MB, cpu: 0.006, threads: 4 }),
     P(3400, 1, 'pipewire', me, { prot: 'system', exe: '/usr/bin/pipewire (deleted)', rss: 18 * MB, cpu: 0.008, threads: 3 }),
-    P(3500, 410, 'qemu-system-x86', me, { app: 'desktop:lordos-vm-7f3a', exe: '/usr/bin/qemu-system-x86_64', rss: 2140 * MB, cpu: 0.12, threads: 9 }),
+    P(3500, 410, 'qemu-system-x86', me, { app: 'desktop:murrayos-vm-7f3a', exe: '/usr/bin/qemu-system-x86_64', rss: 2140 * MB, cpu: 0.12, threads: 9 }),
     ...big(me),
   ];
   // MONITOR_BIG (tests/monitor_freeze_headless.sh): a Terminal with 240 programs (shells, node, a build), the size of
@@ -49,16 +49,16 @@
     const names = ['bash', 'node', 'claude', 'sh', 'make', 'cc1', 'python3', 'git', 'ssh', 'rg'];
     for (let i = 0; i < 24; i++) {
       const sh = 5000 + i * 20;
-      out.push(P(sh, 520, 'bash', me, { app: 'lordos:terminal', exe: '/usr/bin/bash', rss: 5 * MB }));
+      out.push(P(sh, 520, 'bash', me, { app: 'murrayos:terminal', exe: '/usr/bin/bash', rss: 5 * MB }));
       for (let k = 1; k < 10; k++) {
         const n = names[k];
-        out.push(P(sh + k, k < 4 ? sh + k - 1 : sh + 3, n, me, { app: 'lordos:terminal', exe: `/usr/bin/${n}`, rss: k * 7 * MB, cpu: ((i * k) % 7) / 300, threads: 1 + (k % 4) }));
+        out.push(P(sh + k, k < 4 ? sh + k - 1 : sh + 3, n, me, { app: 'murrayos:terminal', exe: `/usr/bin/${n}`, rss: k * 7 * MB, cpu: ((i * k) % 7) / 300, threads: 1 + (k % 4) }));
       }
     }
     return out;
   }
   const OWN = {
-    '/usr/lib/lordos/lord-sessiond': 'lordos', '/usr/lib/lordos/lord-server': 'lordos', '/usr/lib/lordos/lord-media': 'lordos', '/usr/lib/lordos/lord-web': 'lordos-web',
+    '/usr/lib/murrayos/lord-sessiond': 'murrayos', '/usr/lib/murrayos/lord-server': 'murrayos', '/usr/lib/murrayos/lord-media': 'murrayos', '/usr/lib/murrayos/lord-web': 'murrayos-web',
     '/opt/google/chrome/chrome': 'google-chrome-stable', '/opt/google/chrome/chrome_crashpad_handler': 'google-chrome-stable', '/usr/bin/bwrap': 'bubblewrap',
     '/usr/lib/x86_64-linux-gnu/webkitgtk-6.0/WebKitWebProcess': 'libwebkitgtk-6.0-4', '/usr/bin/bash': 'bash', '/usr/bin/dash': 'dash', '/usr/bin/sleep': 'coreutils',
     '/usr/bin/make': 'make', '/usr/libexec/gcc/x86_64-linux-gnu/14/cc1': 'cpp-14-x86-64-linux-gnu', '/usr/bin/pipewire': 'pipewire-bin',
@@ -81,7 +81,7 @@
   lord.monitor.detailInfo = () => {
     const p = watch && made && made.find((x) => x.pid === watch.pid);
     if (!p) return null;
-    const scope = p.app === 'lordos:terminal' ? 'lordos-net-terminal.scope' : /^desktop:(.+)$/.test(p.app || '') ? `app-lordos-${p.app.slice(8)}.scope` : 'session.scope';
+    const scope = p.app === 'murrayos:terminal' ? 'murrayos-net-terminal.scope' : /^desktop:(.+)$/.test(p.app || '') ? `app-murrayos-${p.app.slice(8)}.scope` : 'session.scope';
     return { pid: p.pid, gone: false, ppid: p.ppid, pgid: p.pid, sid: 520, uid: p.uid, euid: p.uid, cmdline: [p.exe, ...(p.cmd.split(' ').slice(1))], exe: p.exe,
       rss: p.rss, vsize: p.rss * 4, shared: p.rss / 4, private: (p.rss * 3) / 4, pss: p.rss * 0.8, swap: 0, rssAnon: p.rss * 0.7, rssFile: p.rss * 0.25, rssShmem: p.rss * 0.05,
       utime: 1240, stime: 310, hz: 100, threads: p.threads, vctx: 18200, nvctx: 940, minflt: 51200, majflt: 12, startMs: Date.now() - 3 * 3600000, nice: 0, prio: 20,

@@ -97,7 +97,7 @@ static void sub_gone(struct wl_resource *r) {
 }
 /* set_feedback (tablet-v2): what the app does with a button, ring, strip or dial in the current mode, for an on-screen
  * help. Taken only with the serial of the pad's last mode_switch (the protocol says to ignore a stale one), cut to
- * 127 bytes and kept with the object; LordOS draws no pad help yet, so it is only kept (and logged with
+ * 127 bytes and kept with the object; MurrayOS draws no pad help yet, so it is only kept (and logged with
  * LORD_WL_DEBUG). */
 static uint32_t pad_mode_serial(struct wl_resource *pad) {
     PadSub *s;
@@ -501,7 +501,7 @@ int wl_tablet_tool(TabDev *dev, const TabFrame *f, float x, float y) {
     } else {
         target = wl__surface_at(x, y, &lx, &ly);
         if (target && (!client_takes(d, t, wl_resource_get_client(target)) || wl__surface_held(target))) target = NULL;
-        /* the tip came down elsewhere (LordOS's UI took it): no app gets a stroke that began outside it */
+        /* the tip came down elsewhere (MurrayOS's UI took it): no app gets a stroke that began outside it */
         if (target && was_down && f->down && !(f->flags & TF_DOWN) && target != t->surface) target = NULL;
     }
     if (target != t->surface) {

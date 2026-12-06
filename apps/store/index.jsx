@@ -1,4 +1,4 @@
-// Store: LordOS apps (LordOS's own store: its installable apps and components, lordospages.js, and .lpk packages, no
+// Store: MurrayOS apps (MurrayOS's own store: its installable apps and components, murrayospages.js, and .lpk packages, no
 // root) and Debian apps (our own package engine, server/src/pkg; install and remove go through the administration
 // helper).
 import {
@@ -6,7 +6,7 @@ import {
   packages, packageList, refreshPackages, useLauncherApps, launchApp, fs, formatBytes, wm, direction, typeScale, spacing, isSystemApp,
   admin, canDeactivate, deactivateApp, activateApp, webAppEntry, settings, addListener,
   useWebApps, suggestions, unseenSuggestions, refreshSuggestions, useSidebar, SidebarToggle, SidebarOverlay, SkinRegion, useSkinned,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { storeViewModel } from './skinmodel.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AiDetail, AiDiscover, AiPage, CatalogCategory, CatalogResults, catalogApp, catalogApps, catalogCategoryCounts, searchCatalog } from './ai.js';
@@ -15,15 +15,15 @@ import { CATS, debian, useDebian } from './debian.js';
 import { GLYPH } from './ui.js';
 import { ConfirmRemove } from './confirmremove.js';
 import { isMine, isSettings, installedFilters, filterInstalled, filterOk, systemOf } from './installedmodel.js';
-import { DebianSettings, LordOSSettings, refreshLists } from './sectionsettings.js';
+import { DebianSettings, MurrayOSSettings, refreshLists } from './sectionsettings.js';
 import { FilterChips, OriginChips, OriginColumn } from './origincol.js';
-import { NativeDetail, NativeResults, NativeShop, nativeHits, nativeItem, nativeRows, openNative, useNative } from './lordospages.js';
-import { nameKey, nativeCats } from './lordosmodel.js';
+import { NativeDetail, NativeResults, NativeShop, nativeHits, nativeItem, nativeRows, openNative, useNative } from './murrayospages.js';
+import { nameKey, nativeCats } from './murrayosmodel.js';
 import { EndsContext, MoreButton, makeEnds, usePaged } from './endless.js';
 import { WebAppsPage, WebCategory, WebDiscover, WebInstalled, WebResults, WebSettings, webCatalog, webHits, webCategoryCounts } from './webapps.js';
 import { WebAppDetail } from './webdetail.js';
 import { FlathubDetail, FlathubInstalled, FlathubPage, FlathubSettings, FlathubResults, FlathubUpdates, removeInstalled, useFlathub, useFlathubCounts, useFlathubTotal } from './flathubpages.js';
-import { flathub } from '@lordos/sdk';
+import { flathub } from '@murrayos/sdk';
 
 // The user's Downloads folder relative to home ("Downloads/"), from xdg-user-dirs; without it, the
 // first of the usual names that exists, or the home folder itself.
@@ -40,7 +40,7 @@ function downloadsDir() {
 
 // Trust level of a package from its signature (see docs/SIGNING.md).
 const TRUST = {
-  lordos: { color: '#30d158', glyph: '◆' },
+  murrayos: { color: '#30d158', glyph: '◆' },
   verified: { color: '#0a84ff', glyph: '✓' },
   signed: { color: '#8e8e93', glyph: '✎' },
   unsigned: { color: '#ff9f0a', glyph: '⚠' },
@@ -49,7 +49,7 @@ function TrustBadge({ sig }) {
   const { t: tr } = useLocale();
   const level = sig?.trust || 'unsigned';
   const c = TRUST[level] || TRUST.unsigned;
-  const label = level === 'lordos' ? tr('store.trust.lordos')
+  const label = level === 'murrayos' ? tr('store.trust.murrayos')
     : level === 'verified' ? tr('store.trust.verified', { name: sig.signer })
     : level === 'signed' ? tr('store.trust.signed', { name: sig.signer })
     : tr('store.trust.unsigned');
@@ -138,7 +138,7 @@ export function Message({ msg }) {
   return <Text style={{ fontSize: typeScale.callout, color: msg.ok ? '#30d158' : '#ff453a', marginBottom: spacing.m, lineHeight: 1.4, textAlign: 'start' }}>{msg.text}</Text>;
 }
 
-// ---- LordOS apps (.lpk) ----
+// ---- MurrayOS apps (.lpk) ----
 
 // Packages found in the home folder (Downloads, Desktop and the top level).
 function findPackageFiles() {
@@ -162,7 +162,7 @@ function InstallFile({ path, onDone }) {
   useEffect(() => {
     setMsg(null);
     if (isDeb) { setInfo(null); return; }
-    try { setInfo(packages.inspect(path)); } catch (e) { setInfo(null); setMsg({ ok: false, text: tr('store.lordos.invalid', { error: e.message }) }); }
+    try { setInfo(packages.inspect(path)); } catch (e) { setInfo(null); setMsg({ ok: false, text: tr('store.murrayos.invalid', { error: e.message }) }); }
   }, [path]);
   const m = info?.manifest;
   const lang = useLocale().lang;
@@ -177,7 +177,7 @@ function InstallFile({ path, onDone }) {
     }
     try {
       packages.install(path);
-      setMsg({ ok: true, text: tr('store.lordos.installed', { name: loc(m.name) }) });
+      setMsg({ ok: true, text: tr('store.murrayos.installed', { name: loc(m.name) }) });
       onDone?.();
     } catch (e) { setMsg({ ok: false, text: e.message }); }
   };
@@ -213,7 +213,7 @@ function InstallFile({ path, onDone }) {
   );
 }
 
-// Apps LordOS's .lpk part, under the shop's cards: what .lpk packages are, the one being installed and the packages found
+// Apps MurrayOS's .lpk part, under the shop's cards: what .lpk packages are, the one being installed and the packages found
 // in the home folder (Downloads, Desktop and the top level).
 function LpkFiles() {
   const t = useTheme();
@@ -222,10 +222,10 @@ function LpkFiles() {
   const [pick, setPick] = useState(null);
   return (
     <View style={{ marginTop: spacing.xl }}>
-      <Text style={{ fontSize: 17, fontWeight: 700, color: t.text, marginBottom: spacing.xs, textAlign: 'start' }}>{tr('store.lordos.lpkTitle')}</Text>
-      <Text style={{ fontSize: typeScale.callout, color: t.textDim, lineHeight: 1.45, maxWidth: 680, marginBottom: spacing.l, textAlign: 'start' }}>{tr('store.lordos.subtitle')}</Text>
+      <Text style={{ fontSize: 17, fontWeight: 700, color: t.text, marginBottom: spacing.xs, textAlign: 'start' }}>{tr('store.murrayos.lpkTitle')}</Text>
+      <Text style={{ fontSize: typeScale.callout, color: t.textDim, lineHeight: 1.45, maxWidth: 680, marginBottom: spacing.l, textAlign: 'start' }}>{tr('store.murrayos.subtitle')}</Text>
       {pick && <InstallFile path={pick} onDone={(cancel) => { if (cancel) setPick(null); setFiles(findPackageFiles().filter((f) => /\.lpk$/i.test(f.name))); }} />}
-      <List title={tr('store.lordos.filesTitle')} count={files.length || null} empty={tr('store.lordos.noFiles')}>
+      <List title={tr('store.murrayos.filesTitle')} count={files.length || null} empty={tr('store.murrayos.noFiles')}>
         {files.map((f) => (
           <AppRow key={f.path} icon={<Icon size={32} />} name={f.name} detail={`${f.path.replace(fs.home(), '~')} · ${formatBytes(f.size)}`}>
             <Button small label={tr('store.install')} onClick={() => setPick(f.path)} />
@@ -236,9 +236,9 @@ function LpkFiles() {
   );
 }
 
-// Apps LordOS → Installed (the top of its second column): LordOS's own items once installed (View opens their page,
+// Apps MurrayOS → Installed (the top of its second column): MurrayOS's own items once installed (View opens their page,
 // where Remove is; Open what they open) and the installed .lpk apps, with their trust, Remove and Open.
-function LordOSInstalled({ query, onOpen, go }) {
+function MurrayOSInstalled({ query, onOpen, go }) {
   const { t: tr } = useLocale();
   const list = useStore(packageList);
   const { items, installed } = useNative();
@@ -250,7 +250,7 @@ function LordOSInstalled({ query, onOpen, go }) {
     <View>
       <debian.Progress />
       <Message msg={msg} />
-      <List title={tr('store.lordos.catalogTitle')} count={rows.length || null} empty={tr('store.lordos.noneNative')}>
+      <List title={tr('store.murrayos.catalogTitle')} count={rows.length || null} empty={tr('store.murrayos.noneNative')}>
         {rows.map((a) => (
           <AppRow key={a.id} icon={<a.Icon size={40} />} name={a.name} detail={a.comment} extra={tr('store.kind.native')}>
             <Button small label={tr('store.ai.view')} onClick={() => onOpen(a.native.id)} />
@@ -258,11 +258,11 @@ function LordOSInstalled({ query, onOpen, go }) {
           </AppRow>
         ))}
       </List>
-      <List title={tr('store.lordos.lpkTitle')} count={shown.length || null} empty={tr('store.lordos.noneLpk')}>
+      <List title={tr('store.murrayos.lpkTitle')} count={shown.length || null} empty={tr('store.murrayos.noneLpk')}>
         {shown.map((p) => (
           <AppRow key={p.id} icon={<p.Icon size={40} />} name={p.name} detail={p.description} extra={tr('store.version', { version: p.version })}
             below={asking === p.id
-              ? <ConfirmRemove name={p.name} onNo={() => setAsking(null)} onYes={() => { setAsking(null); packages.remove(p.id); setMsg({ ok: true, text: tr('store.lordos.removed', { name: p.name }) }); }} />
+              ? <ConfirmRemove name={p.name} onNo={() => setAsking(null)} onYes={() => { setAsking(null); packages.remove(p.id); setMsg({ ok: true, text: tr('store.murrayos.removed', { name: p.name }) }); }} />
               : <PkgManage pkg={p} onMsg={setMsg} />}>
             {!p.packaged && <Button small label={tr('store.remove')} onClick={() => setAsking(asking === p.id ? null : p.id)} />}
             <Button small label={tr('store.open')} onClick={() => launchApp(p.id)} />
@@ -316,14 +316,14 @@ function PkgManage({ pkg, onMsg }) {
 }
 const pkgManifest = (pkg) => ({ name: pkg.name, description: pkg.description, icon: 'icon.png', size: pkg.size, minSize: pkg.minSize, permissions: pkg.permissions });
 
-// ---- installed apps (all of them: LordOS, packages, Linux, Flatpak and web apps) ----
+// ---- installed apps (all of them: MurrayOS, packages, Linux, Flatpak and web apps) ----
 
 // Every installed app, whatever its package system, each marked with it (its kind line), with a filter per system
-// that has apps (installedmodel.js): All, LordOS apps, Linux apps (Debian), Flathub, Web apps, Deactivated. A LordOS
-// app LordOS can do without is deactivated here, and activated again (sdk/appsoffactions.js; the core keeps "System
-// app — part of LordOS"); a Linux app a Debian package brought is removed after its plan (debian.RemoveSheet).
+// that has apps (installedmodel.js): All, MurrayOS apps, Linux apps (Debian), Flathub, Web apps, Deactivated. A MurrayOS
+// app MurrayOS can do without is deactivated here, and activated again (sdk/appsoffactions.js; the core keeps "System
+// app — part of MurrayOS"); a Linux app a Debian package brought is removed after its plan (debian.RemoveSheet).
 // `only`: one system's apps and no filters (Linux apps (Debian) → Installed, in its second column).
-// LordOS's own items once installed are rows too (kind "native", lordospages.js): View opens their page (onNative).
+// MurrayOS's own items once installed are rows too (kind "native", murrayospages.js): View opens their page (onNative).
 function InstalledPage({ query, filter: initial, only = null, empty = null, onNative = null, go = null }) {
   const t = useTheme();
   const { t: tr } = useLocale();
@@ -341,9 +341,9 @@ function InstalledPage({ query, filter: initial, only = null, empty = null, onNa
   const shown = filterInstalled(mine, only ? 'all' : filter).filter((a) => matches(query, [a.name, a.id, a.genericName], [a.comment]));
   // hundreds of apps with Debian's and Flathub's: a page of rows at a time as the list is scrolled (endless.js)
   const { limit, more } = usePaged(shown.length, `${only}|${filter}|${query}`);
-  // the kind, and a LordOS app's or package's own version (manifest "version")
+  // the kind, and a MurrayOS app's or package's own version (manifest "version")
   const kind = (a) => (a.version && a.kind !== 'linux' ? tr('store.kindVersion', { kind: tr(`store.kind.${a.kind}`), v: a.version }) : tr(`store.kind.${a.kind}`));
-  const builtin = (a) => a.kind === 'lordos' && isSystemApp(a.id);
+  const builtin = (a) => a.kind === 'murrayos' && isSystemApp(a.id);
   const deactivate = (a) => {
     const r = deactivateApp(a.id);
     setMsg(r.ok ? { ok: true, text: tr('store.off.done', { name: a.name }) } : { ok: false, text: tr(`store.off.refused.${r.reason}`, { name: a.name }) });
@@ -361,8 +361,8 @@ function InstalledPage({ query, filter: initial, only = null, empty = null, onNa
             below={removing === a.id ? (a.kind === 'flatpak'
               ? <ConfirmRemove name={a.name} onNo={() => setRemoving(null)} onYes={() => { setRemoving(null); if (!fhJob) removeInstalled(a).then((ok) => setMsg(ok ? { ok: true, text: tr('flathub.msg.uninstallDone', { name: a.name }) } : flathub.state.get().msg)); }} />
               : <debian.RemoveSheet app={a} onClose={() => setRemoving(null)} />) : null}>
-            {/* a system app is part of LordOS: never removable here (docs/SIGNING.md, "Verified system code"); the ones
-                LordOS can do without are deactivated instead (sdk/appsoffmodel.js) */}
+            {/* a system app is part of MurrayOS: never removable here (docs/SIGNING.md, "Verified system code"); the ones
+                MurrayOS can do without are deactivated instead (sdk/appsoffmodel.js) */}
             {builtin(a) && !canDeactivate(a.id) && <Text style={{ fontSize: typeScale.caption, color: t.textDim, whiteSpace: 'nowrap' }}>{tr('store.systemApp')}</Text>}
             {builtin(a) && canDeactivate(a.id) && (a.off
               ? <Button small primary label={tr('store.off.activate')} onClick={() => activate(a)} />
@@ -384,15 +384,15 @@ function InstalledPage({ query, filter: initial, only = null, empty = null, onNa
 
 // ---- window ----
 
-// Where the window is: a page ('discover', 'installed', 'updates', 'ai', …) or an origin ('src:lordos', 'src:debian',
+// Where the window is: a page ('discover', 'installed', 'updates', 'ai', …) or an origin ('src:murrayos', 'src:debian',
 // 'src:flathub', 'src:web') with `sub`, its category in the second column (null: all of it; MINE: its Installed)
 // and, over it, an app page (`app`: a Debian package; `ai`: true for a catalog app; `web`: true for a web app, its id;
-// `native`: true for one of Apps LordOS's own items, its id).
+// `native`: true for one of Apps MurrayOS's own items, its id).
 // Back returns to the page.
 // a small window (a Workspaces tile): below SIDE_AT the pages and categories hide behind a toolbar button
 const SIDE_AT = 720;
 const SIDE_W = 250, SIDE_MIN = 190, SIDE_MAX = 380;      // 250 (2026-11-23): "Apps de GNU/Linux (Debian)" whole at the default width
-const PAGE_GLYPH = { flathub: GLYPH.flathub, suites: GLYPH.suites, remote: GLYPH.remote, commercial: GLYPH.commercial, suggested: GLYPH.suggested, discover: GLYPH.discover, installed: GLYPH.installed, updates: GLYPH.updates, ai: GLYPH.ai, webapps: GLYPH.webapps, lordos: GLYPH.lordos };
+const PAGE_GLYPH = { flathub: GLYPH.flathub, suites: GLYPH.suites, remote: GLYPH.remote, commercial: GLYPH.commercial, suggested: GLYPH.suggested, discover: GLYPH.discover, installed: GLYPH.installed, updates: GLYPH.updates, ai: GLYPH.ai, webapps: GLYPH.webapps, murrayos: GLYPH.murrayos };
 
 export default function Store() {
   const t = useTheme();
@@ -421,7 +421,7 @@ export default function Store() {
     setApp(null);
     if (p === 'flathub') p = 'src:flathub';
     else if (p === 'webapps') p = 'src:web';
-    else if (p === 'lordos') p = 'src:lordos';
+    else if (p === 'murrayos') p = 'src:murrayos';
     else if (p.startsWith('cat:')) { c = p.slice(4); p = 'src:debian'; }
     setPage(p); setSub(c); setFhSub(null); setFhColl(null);
   };
@@ -477,27 +477,27 @@ export default function Store() {
   // an origin's second column: All, then its categories with how many apps each has
   const nat = useNative();
   const natCats = useMemo(() => nativeCats(nat.items), [nat.items]);
-  const subCounts = src === 'debian' ? counts : src === 'flathub' ? fhCounts : src === 'web' ? webCounts : src === 'lordos' ? natCats.counts : null;
-  const subCats = src === 'lordos' ? natCats.cats : CATS;
-  const subCatKey = src === 'lordos' ? 'store.native.cat.' : 'store.cat.';   // Apps LordOS's own categories (lordosmodel.js)
+  const subCounts = src === 'debian' ? counts : src === 'flathub' ? fhCounts : src === 'web' ? webCounts : src === 'murrayos' ? natCats.counts : null;
+  const subCats = src === 'murrayos' ? natCats.cats : CATS;
+  const subCatKey = src === 'murrayos' ? 'store.native.cat.' : 'store.cat.';   // Apps MurrayOS's own categories (murrayosmodel.js)
   // All: how many apps the origin shows (a Flathub app may be in several categories, so not the categories' sum)
   const fhTotal = useFlathubTotal();
-  const subTotal = src === 'flathub' ? fhTotal : src === 'lordos' ? nat.items.length : subCounts ? CATS.reduce((a, c) => a + (subCounts[c] || 0), 0) : 0;
+  const subTotal = src === 'flathub' ? fhTotal : src === 'murrayos' ? nat.items.length : subCounts ? CATS.reduce((a, c) => a + (subCounts[c] || 0), 0) : 0;
   // how many of the origin's apps are installed (its second column's Installed)
   const fhInstalled = useStore(flathub.state, (st) => st.installed.length);
   const webInstalled = useWebApps().length;
   const allApps = useLauncherApps({ all: true });
   const debInstalled = useMemo(() => allApps.filter((a) => systemOf(a) === 'debian').length, [allApps]);
   const lpkInstalled = useStore(packageList).length;
-  const mineCount = src === 'flathub' ? fhInstalled : src === 'web' ? webInstalled : src === 'debian' ? debInstalled : src === 'lordos' ? nat.installed.size + lpkInstalled : 0;
+  const mineCount = src === 'flathub' ? fhInstalled : src === 'web' ? webInstalled : src === 'debian' ? debInstalled : src === 'murrayos' ? nat.installed.size + lpkInstalled : 0;
   const remember = () => { if (!app) listAt.current = { key: listKey, y: scroll.current?.offset() || 0 }; };
   const openDeb = (name) => { remember(); setApp({ name, ai: false }); };
   const openAi = (name) => { remember(); setApp({ name, ai: true }); };
   const openWeb = (id) => { remember(); setApp({ name: id, web: true }); };
   const openFlathub = (id) => { remember(); setApp({ name: id, flathub: true }); };
   function openNativeItem(id) { if (!nativeItem(id)) return; remember(); setApp({ name: id, native: true }); }
-  const srcTitle = { lordos: tr('store.page.lordos'), debian: tr('store.src.debian'), flathub: tr('store.page.flathub'), web: tr('store.page.webapps') };
-  const pageTitle = src ? [srcTitle[src], isMine(sub) ? tr('store.page.installed') : isSettings(sub) ? tr('store.sub.settings') : sub ? tr(src === 'lordos' ? `store.native.cat.${sub}` : `store.cat.${sub}`) : null, src === 'flathub' && sub && fhSub ? tr(`flathub.sub.${fhSub}`) : null,
+  const srcTitle = { murrayos: tr('store.page.murrayos'), debian: tr('store.src.debian'), flathub: tr('store.page.flathub'), web: tr('store.page.webapps') };
+  const pageTitle = src ? [srcTitle[src], isMine(sub) ? tr('store.page.installed') : isSettings(sub) ? tr('store.sub.settings') : sub ? tr(src === 'murrayos' ? `store.native.cat.${sub}` : `store.cat.${sub}`) : null, src === 'flathub' && sub && fhSub ? tr(`flathub.sub.${fhSub}`) : null,
     src === 'flathub' && !sub && fhColl ? tr(`flathub.coll.${fhColl}`) : null].filter(Boolean).join(' · ') : tr(`store.page.${page}`);
   const appTitle = app && (app.native ? tr(nameKey(nativeItem(app.name))) : app.flathub ? flathub.catalogApp(app.name)?.name : app.web ? webCatalog().find((a) => a.id === app.name)?.name || webAppEntry(app.name)?.name
     : app.ai ? catalogApp(app.name)?.name : (lord.pkg?.info?.(app.name, {})?.app?.name)) || app?.name;
@@ -513,27 +513,27 @@ export default function Store() {
   };
   const fhWorking = useStore(flathub.state, (x) => !!x.busy || !!x.job);
   const debJob = useStore(debian.state, (x) => !!x.job);
-  // the section's update icon, next to its search: Flathub's catalog; the package lists (Debian's and LordOS's own items
+  // the section's update icon, next to its search: Flathub's catalog; the package lists (Debian's and MurrayOS's own items
   // come from them); web apps have nothing to fetch
   const refresh = !src || app ? null
     : src === 'flathub' ? (fh.on ? { title: tr('store.refresh.flathub'), busy: fhWorking, run: () => flathub.loadCatalog({ fetch: true }) } : null)
-    : src === 'debian' || src === 'lordos' ? (debian.available() ? { title: tr('store.refresh.lists'), busy: debJob || !admin.available(), run: refreshLists } : null)
+    : src === 'debian' || src === 'murrayos' ? (debian.available() ? { title: tr('store.refresh.lists'), busy: debJob || !admin.available(), run: refreshLists } : null)
     : null;
   let body;
   if (app) body = app.native ? <NativeDetail id={app.name} go={go} /> : app.flathub ? <FlathubDetail id={app.name} /> : app.web ? <WebAppDetail id={app.name} /> : app.ai ? <AiDetail pkg={app.name} /> : <debian.Details name={app.name} />;
   else if (src && isSettings(sub)) {
     // the section's Settings (under Installed in its second column): what sat above its shop until 2026-11-23
-    body = src === 'flathub' ? <FlathubSettings /> : src === 'web' ? <WebSettings /> : src === 'lordos' ? <LordOSSettings /> : <DebianSettings />;
+    body = src === 'flathub' ? <FlathubSettings /> : src === 'web' ? <WebSettings /> : src === 'murrayos' ? <MurrayOSSettings /> : <DebianSettings />;
   }
   else if (src && isMine(sub)) {
     // the origin's own installed apps, with their usual actions (Installed, at the top of its second column)
-    body = src === 'lordos' ? <LordOSInstalled query={query} onOpen={openNativeItem} go={go} />
+    body = src === 'murrayos' ? <MurrayOSInstalled query={query} onOpen={openNativeItem} go={go} />
       : src === 'flathub' ? <FlathubInstalled query={query} onOpen={openFlathub} />
       : src === 'web' ? <WebInstalled query={query} onOpen={openWeb} />
       : <InstalledPage query={query} only="debian" empty={tr('store.installed.noneDebian')} />;
   }
-  else if (src === 'lordos') {
-    // LordOS's own store: its items' cards, then the .lpk packages found in the home folder
+  else if (src === 'murrayos') {
+    // MurrayOS's own store: its items' cards, then the .lpk packages found in the home folder
     body = (
       <View>
         <NativeShop query={query} cat={sub} onOpen={openNativeItem} go={go} />
@@ -602,7 +602,7 @@ export default function Store() {
           {item('src:debian', tr('store.src.debian'), null, GLYPH.debian)}
           {fh.supported ? item('src:flathub', tr('store.page.flathub'), null, PAGE_GLYPH.flathub) : null}
           {item('src:web', tr('store.page.webapps'), webCatalog().length, PAGE_GLYPH.webapps)}
-          {item('src:lordos', tr('store.page.lordos'), null, PAGE_GLYPH.lordos)}
+          {item('src:murrayos', tr('store.page.murrayos'), null, PAGE_GLYPH.murrayos)}
           {/* what comes later, said as such and not clickable */}
           <View style={{ opacity: 0.45 }}><SidebarItem icon={GLYPH.wine} label={tr('store.src.wine')} detail={tr('store.soon')} /></View>
           <View style={{ opacity: 0.45 }}><SidebarItem icon={GLYPH.android} label={tr('store.src.android')} detail={tr('store.soon')} /></View>
@@ -628,7 +628,7 @@ export default function Store() {
       { id: 'src:debian', label: tr('store.src.debian'), group: 'origin' },
       ...(fh.supported ? [{ id: 'src:flathub', label: tr('store.page.flathub'), group: 'origin' }] : []),
       { id: 'src:web', label: tr('store.page.webapps'), count: webCatalog().length, group: 'origin' },
-      { id: 'src:lordos', label: tr('store.page.lordos'), group: 'origin' },
+      { id: 'src:murrayos', label: tr('store.page.murrayos'), group: 'origin' },
       { id: 'wine', label: tr('store.src.wine'), group: 'origin', soon: true },
       { id: 'android', label: tr('store.src.android'), group: 'origin', soon: true },
       { id: 'ai', label: tr('store.page.ai'), count: catalogApps('ai').length, group: 'picks' },

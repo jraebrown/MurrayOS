@@ -107,7 +107,7 @@ static void store(void) {
     CHECK(b && b->ntop == 2 && xs_top(b, "prefs") && xs_top(b, "prefs")->max == 1 && xs_top(b, "prefs")->r[0] == -50);
     free(text);
     /* a file edited by hand: every bad line skipped, a bad session with its windows */
-    const char *edited = "lordos-wl-sessions 1\n"
+    const char *edited = "murrayos-wl-sessions 1\n"
                          "S 0123456789abcdef0123456789abcdef 5 program:/usr/bin/a\n"
                          "T 1 2 3 4 0 ok\n"
                          "T 1 2 -3 4 0 negative size\n"
@@ -122,7 +122,7 @@ static void store(void) {
     b = xs_find(&back, "0123456789abcdef0123456789abcdef", "program:/usr/bin/a");
     CHECK(b && b->ntop == 1 && !strcmp(b->top[0].name, "ok"));
     CHECK(xs_load(&back, "something else\n", 15) == 0);
-    CHECK(xs_load(&back, "lordos-wl-sessions 1\nS 0123456789abcdef0123456789abcdef 5 program:/a\0x", 76) == 0);   /* a NUL */
+    CHECK(xs_load(&back, "murrayos-wl-sessions 1\nS 0123456789abcdef0123456789abcdef 5 program:/a\0x", 76) == 0);   /* a NUL */
     /* per owner at most XS_PER_OWNER: the least recently used goes, not one in use */
     xs_clear(&st);
     XsSess *first = NULL;

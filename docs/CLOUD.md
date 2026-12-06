@@ -1,8 +1,8 @@
 # Cloud
 
-The design of **Cloud**, LordOS's layer over the person's cloud storage accounts: every account in one place, browsed and shared
+The design of **Cloud**, MurrayOS's layer over the person's cloud storage accounts: every account in one place, browsed and shared
 from Files, set up and watched from Settings, backed up to by Backups, with files that live in the cloud and come down when they
-are opened. The engine is [rclone](https://rclone.org) (MIT, the same license as LordOS); everything the person sees is ours.
+are opened. The engine is [rclone](https://rclone.org) (MIT, the same license as MurrayOS); everything the person sees is ours.
 
 Status: **shipped in 0.8.8.5**, all of it in one release (decided 2026-11-06), and changed since in 0.8.8.6, 0.8.8.7 and
 0.8.8.8 (an account's Details and its on/off switch, 6.4, in 0.8.8.8). The packaged rclone is **1.75.2**
@@ -15,7 +15,7 @@ How to read it:
   haven't reproduced it. **To test** means nobody here has run it.
 - Providers appear by the names rclone gives them, as plain text, only where the person has to pick one or sees which one an
   account is (Add Account, an account's provider line, "Open website"): the one exception to [the brand rule](../tools/brand-check.mjs)
-  (17.2 item 2). No provider logos or trade dress; LordOS draws its own glyphs. Other operating systems' cloud features are
+  (17.2 item 2). No provider logos or trade dress; MurrayOS draws its own glyphs. Other operating systems' cloud features are
   never named anywhere else.
 
 Mocks of every screen: https://claude.ai/artifact/FosCD4rEoU5Jr8ZM5K8oyq (private to the maintainer).
@@ -33,7 +33,7 @@ Mocks of every screen: https://claude.ai/artifact/FosCD4rEoU5Jr8ZM5K8oyq (privat
 5. **Sharing from Files.** A link to a file or folder, copied in one click, with an expiry where the provider has one, and
    **Stop Sharing**.
 6. **Backups to the cloud.** The Backups app can put scheduled, encrypted backups in a folder of an account.
-7. **Same security model as the rest of LordOS** (section 4): no open port, the interface can't run commands, each account's
+7. **Same security model as the rest of MurrayOS** (section 4): no open port, the interface can't run commands, each account's
    tokens stay in the keyring.
 
 Non-goals for 0.8.8.5: two-way sync of a local folder such as Desktop or Documents (section 13), serving a folder to the local
@@ -41,10 +41,10 @@ network (section 4.4), and per-person sharing invitations (rclone has no API for
 
 ## 2. What we already have
 
-- `rclone` and `fuse3` are dependencies of `lordos` since 0.8.7: Files' Connect to Server mounts sftp, ftp, ftps and WebDAV with
+- `rclone` and `fuse3` are dependencies of `murrayos` since 0.8.7: Files' Connect to Server mounts sftp, ftp, ftps and WebDAV with
   `rclone mount` (`server/src/lan/rconnect.c`, docs/FILES.md, "Connect to Server"). The configuration is a memfd, the password
-  obscured, nothing on a command line or in the environment; rclone runs in scope `app-lordos-lordos-rclone.scope`, firewall app
-  `desktop:lordos-rclone`.
+  obscured, nothing on a command line or in the environment; rclone runs in scope `app-murrayos-murrayos-rclone.scope`, firewall app
+  `desktop:murrayos-rclone`.
 - Files already treats `fuse.rclone` mounts as network volumes (`apps/files/network.jsx`, `sdk/filepickermodel.js`,
   `fsops_share_fs`), with an eject button, pins in Locations and reconnect on click.
 - rclone is credited in `THIRD_PARTY.md` (MIT). Cloud adds it to Settings → General → About → Open source, with its copyright and
@@ -59,9 +59,9 @@ network (section 4.4), and per-person sharing invitations (rclone has no API for
 Debian 13 has rclone **1.60.1** (Reported: packages.debian.org, trixie 1.60.1+dfsg-4), from 2022. Too old for this design: the VFS
 upload queue in rc, bisync over rc and several providers' current APIs are newer. rclone has no apt repository of its own.
 
-**Decided:** a package of our own, `lordos-rclone`, built from the upstream release tag's source with Go (reproducible, `-trimpath`,
-both architectures), signed and published in LordOS's apt repository like `lordos-hwdata`. It installs to
-`/usr/lib/lordos/rclone/rclone`, so it never fights Debian's `/usr/bin/rclone`. `lordos` depends on it, so it is preinstalled and
+**Decided:** a package of our own, `murrayos-rclone`, built from the upstream release tag's source with Go (reproducible, `-trimpath`,
+both architectures), signed and published in MurrayOS's apt repository like `murrayos-hwdata`. It installs to
+`/usr/lib/murrayos/rclone/rclone`, so it never fights Debian's `/usr/bin/rclone`. `murrayos` depends on it, so it is preinstalled and
 comes with updates. Connect to Server moves to the same binary (`RCLONE` in `rconnect.c`). Which upstream version: the newest stable
 release when 0.8.8.5 is built, at least the one that has every rc call in section 5 (To test, Phase 0).
 
@@ -72,7 +72,7 @@ other `.deb` of the release.
 ### 3.2 One daemon per session, no port
 
 `lord-cloudd` is not a new program: it is `rclone rcd` started by `lord-server` for the session user, in its own scope
-`app-lordos-lordos-cloud.scope`, firewall app `desktop:lordos-cloud` (reserved like `desktop:lordos-rclone`, `app_scope_reserved`).
+`app-murrayos-murrayos-cloud.scope`, firewall app `desktop:murrayos-cloud` (reserved like `desktop:murrayos-rclone`, `app_scope_reserved`).
 It starts when the session has at least one account (or the provider list or a sign-in needs it), stops 2 minutes after the
 last account goes, and ends with the session.
 
@@ -80,14 +80,14 @@ last account goes, and ends with the session.
 `rclone mount` (`server/src/cloud/cloud.c`, `daemon_start`): fixed argv and a fixed environment (HOME, PATH, LANG,
 XDG_RUNTIME_DIR, USER), umask 077, `nice 10`, idle I/O, `PR_SET_PDEATHSIG` (rclone unmounts and ends if `lord-server` dies),
 scope through lord-sessiond with `memory.high` 512 MB. Its log is `cloud.log` in the user's log folder
-(`/var/log/lordos/users/<user>`, docs/SYSTEM.md "Log files"; NOTICE level; over 4 MB its newest part becomes `cloud.log.old` at
+(`/var/log/murrayos/users/<user>`, docs/SYSTEM.md "Log files"; NOTICE level; over 4 MB its newest part becomes `cloud.log.old` at
 the next start), which the Logs app shows. One rclone serves every account and its lines name none, so `lord-server`
 adds a line of its own after each rc call about an account that failed (0.8.8.10, #183: `ERROR c1a2b3c4d:
 operations/list: …`, the id only, `note_failure`), and the Logs app shows that account's provider and name on it and on
 rclone's lines of the same error (`cloudAccounts` in `sdk/logfile.js`). A unit's `ProtectSystem=`/`BindPaths=` sandbox (4.5) is not
 there: the scope and the socket are the boundary.
 
-- **Listens on a Unix socket only**: `$XDG_RUNTIME_DIR/lordos/cloud/rc.sock`, folder 0700, socket 0600. No TCP, not even
+- **Listens on a Unix socket only**: `$XDG_RUNTIME_DIR/murrayos/cloud/rc.sock`, folder 0700, socket 0600. No TCP, not even
   loopback: any local program of any user can open a loopback port, and rclone's rc is all or nothing (4.1). Whether `rcd`
   listens on a Unix socket in the version we ship is the first thing Phase 0 checks (rclone's documentation shows the client's
   `--unix-socket`; the server side is To test). If it can't, the fallback is a loopback port chosen at random, with a 32-byte
@@ -95,7 +95,7 @@ there: the scope and the socket are the boundary.
 - **Authentication even on the socket**: a random user and password per start, so `--rc-no-auth` is never used. As built:
   not `--rc-user`/`--rc-pass` (the command line is readable by every user) but `--rc-htpasswd /proc/self/fd/3`, a memfd with
   one bcrypt line (cost 4: the password is 32 random bytes); `lord-server` keeps the password in memory for Basic auth.
-- **Configuration**: rclone's is in memory only (`--config ""`). `~/.config/lordos/cloud/rclone.conf` (0600) is LordOS's own
+- **Configuration**: rclone's is in memory only (`--config ""`). `~/.config/murrayos/cloud/rclone.conf` (0600) is MurrayOS's own
   record of each account's type and non-secret options, with **no secrets in it**: tokens and passwords are in the keyring
   (section 6) and given to rclone per account through `config/create` at each start, kept in its memory.
 - **Restart**: Settings → Cloud → Service → **Restart** (and automatically after a crash, at most 5 times a minute, as Machines'
@@ -107,7 +107,7 @@ there: the scope and the socket are the boundary.
 ### 3.3 Mounts
 
 Each account is mounted with `mount/mount` at `~/Cloud/<Account name>` (a folder of the home, so every app and the file pickers
-see it), `--vfs-cache-mode full`, the cache in `~/.cache/lordos/cloud/` (rclone's layout: `vfs/<id>/` for the data,
+see it), `--vfs-cache-mode full`, the cache in `~/.cache/murrayos/cloud/` (rclone's layout: `vfs/<id>/` for the data,
 `vfsMeta/<id>/` for what is present), a listing kept an hour (`--dir-cache-time 1h`) and the provider's changes polled every
 minute where rclone has them (`--poll-interval 1m`); the options are `cloud_mount_opts` in `cloud_pure.c`. Section 7 covers
 how files on demand are built on it, 7.3 how browsing stays fast. The account's id is `c` and 8 hex
@@ -169,7 +169,7 @@ firewall row. Not in 0.8.8.5.
 ### 4.5 Sandbox
 
 rclone needs the network and the user's files under `~/Cloud` and its cache, nothing else. The unit runs with
-`ProtectSystem=strict`, `ProtectHome=tmpfs` plus `BindPaths=` for `~/Cloud`, `~/.cache/lordos/cloud`, `~/.config/lordos/cloud` and
+`ProtectSystem=strict`, `ProtectHome=tmpfs` plus `BindPaths=` for `~/Cloud`, `~/.cache/murrayos/cloud`, `~/.config/murrayos/cloud` and
 the runtime folder, `PrivateTmp`, `NoNewPrivileges`, `RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK`, and
 `SystemCallFilter=@system-service`. FUSE needs `/dev/fuse` and `fusermount3` (setuid); To test which of these a user unit can
 keep while mounting.
@@ -218,7 +218,7 @@ After the token, `config/create` runs the backend's own questions, answered non-
 default, or `cloud_default_answer`'s). OneDrive asks which drive (`config_driveid`, every drive `/me/drives` gives plus
 `/me/drive`, rclone's default the first) and then opens its root (`driveid_final`). The first drive listed is not always
 one that opens: when the root query fails, rclone answers with an error that sends it back to `choose_type` (its
-`ConfigError`). Until 0.8.8.7 LordOS gave up there and the sign-in card said "The sign-in to … didn't finish", although
+`ConfigError`). Until 0.8.8.7 MurrayOS gave up there and the sign-in card said "The sign-in to … didn't finish", although
 the browser had shown rclone's "Success!" page (#87, a second account). Now that state is run again, as rclone's own
 `config` does after showing the error, and the drive question gets the next drive not tried yet (`cloud_choose`,
 `cloud_choice_retry` in `cloud_pure.c`; only `config_driveid`, at most 4 times). With no drive that opens, the sign-in
@@ -228,13 +228,13 @@ drive), the card shows rclone's own words (`signin.message`), and the half-made 
 stand-in that answers OneDrive's state machine as rclone v1.75.2 runs it (one drive, a stale drive first, none, and a
 second account of the same kind); it is in `make test`. Not verified against a real Microsoft account.
 
-Client IDs (decided 2026-11-06): **0.8.8.5 uses rclone's own built-in OAuth client IDs.** `lordos-rclone` is upstream rclone,
+Client IDs (decided 2026-11-06): **0.8.8.5 uses rclone's own built-in OAuth client IDs.** `murrayos-rclone` is upstream rclone,
 unpatched, so the person is signing in to rclone, exactly as with Debian's or any distribution's rclone package. Nothing hides it:
-the provider's consent page names rclone, and the sign-in sheet says so ("Signing in uses rclone, the open source engine LordOS
+the provider's consent page names rclone, and the sign-in sheet says so ("Signing in uses rclone, the open source engine MurrayOS
 uses for Cloud. The provider's page will ask you to allow rclone."). rclone's IDs are shared by every rclone user, and some
 providers rate-limit them (Reported: rclone's docs recommend your own ID for the largest drive). So each account has, under
-Advanced, **Use my own client ID** (client ID and secret, to the keyring), and later LordOS can register its own apps (owner
-account iPERFEX, identity lordos.org: name LordOS, home page and privacy policy on lordos.org) and ship them in
+Advanced, **Use my own client ID** (client ID and secret, to the keyring), and later MurrayOS can register its own apps (owner
+account iPERFEX, identity lordos.org: name MurrayOS, home page and privacy policy on lordos.org) and ship them in
 `assets/cloud/oauth.json`, read by `lord-server`, without changing anything else.
 
 Redirect address (decided 2026-11-06): the sign-in returns to rclone on `127.0.0.1:53682` on the person's own computer, the
@@ -327,7 +327,7 @@ Context menu on files and folders of an account: **Keep on This Computer** / **F
 
 - rclone's VFS with `--vfs-cache-mode full` already fetches on open and keeps what was read; uploads changed files after
   `--vfs-write-back 5s`.
-- **LordOS decides what stays**, not rclone: the mount runs with `--vfs-cache-max-age 100y` and no `--vfs-cache-max-size`, so
+- **MurrayOS decides what stays**, not rclone: the mount runs with `--vfs-cache-max-age 100y` and no `--vfs-cache-max-size`, so
   rclone never evicts on its own. `lord-server`'s cloud manager evicts instead:
   - **Free Up Space** on a file or folder: for each clean file (not open, not in `vfs/queue`, not kept), the cached copy is
     dropped. How: rclone has no evict call (Reported); Phase 0 tests dropping the cache file and its metadata in
@@ -335,7 +335,7 @@ Context menu on files and folders of an account: **Keep on This Computer** / **F
     that account's mount with a size limit for one pass.
   - **Automatic**: when the disk holding the home has less than the threshold free (Settings → Cloud → "Free up space when this
     computer has less than 10 GB free", 5 to 100 GB, on by default), the least recently used clean, not kept files go first.
-  - **Keep on This Computer**: the path goes in `~/.config/lordos/cloud/keep.json`; the manager reads the files once to bring them
+  - **Keep on This Computer**: the path goes in `~/.config/murrayos/cloud/keep.json`; the manager reads the files once to bring them
     down (low priority, paused on battery like Backups), watches the folder for new ones (`vfs/refresh` + polling the remote
     every 5 minutes, or the provider's change notifications where rclone has them), and never evicts them.
 - **Status per file**: `lord-server` reads the VFS cache metadata (which ranges of a file are present) and `vfs/queue` (what waits
@@ -352,7 +352,7 @@ folder from the provider the first time the folder is read and again on the firs
 (`--dir-cache-time`, 5 minutes by default), and whoever reads waits for that round trip; while it lists one folder again
 (`vfs/refresh` of that folder) a reader of that folder waits too. A listing of the whole tree (`recursive`) holds nothing
 while it walks. Measured with `tests/cloud_harness.c` against `rclone serve webdav` 250 ms away (2040 files and 40 folders),
-listing as `lord.fs.list` does, lordos-rclone 1.75.2 (2026-11-08, amd64; one round trip is 250 ms there, a real provider's
+listing as `lord.fs.list` does, murrayos-rclone 1.75.2 (2026-11-08, amd64; one round trip is 250 ms there, a real provider's
 listing of a large folder takes seconds):
 
 | | Before | After |
@@ -407,8 +407,8 @@ the list in 4.2: it would read the whole account; To decide whether to offer it 
 
 **Share Link…** opens a sheet: the link (`operations/publiclink`), **Copy**, an expiry where the provider supports one (`expire`:
 1 day, 7 days, 30 days, never), and **Stop Sharing** (`unlink`) where the provider supports it. Providers without public links
-show **Open on Website** instead. The links made from LordOS are listed in Settings → Cloud → the account → **Shared Links**, from
-`~/.config/lordos/cloud/links.json` (rclone can't list links), each with Copy and Stop Sharing.
+show **Open on Website** instead. The links made from MurrayOS are listed in Settings → Cloud → the account → **Shared Links**, from
+`~/.config/murrayos/cloud/links.json` (rclone can't list links), each with Copy and Stop Sharing.
 
 ## 10. Backups to Cloud
 
@@ -429,7 +429,7 @@ them with it. Network shares (SMB, NFS) are not affected.
 - Clouds have no hard links, so the snapshot layout of docs/SYSTEM.md can't be used. The cloud layout:
 
 ```
-<account>:<folder>/LordOS-Backups/<host>-<user>/
+<account>:<folder>/MurrayOS-Backups/<host>-<user>/
 ├── current/                  the home folder as of the last backup
 ├── versions/2026-11-06-020000/   what that run replaced or deleted, as it was before (rclone --backup-dir)
 ├── manifests/2026-11-06-020000.json.zst   every path of that snapshot: size, mtime, mode, hash
@@ -496,7 +496,7 @@ In Settings' second group, next to Sharing, glyph `☁`, color `#0a84ff`:
    color chosen per account or per provider (the color is the order the account was added in, 12).
 3. **Bandwidth**: upload and download limits, "Pause on battery", "Pause on metered networks".
 4. **Service**: state (running, its version, uptime, memory), **Restart**, **Show Log** (opens the Logs app on the unit),
-   and a line "Only LordOS can reach it: it listens on no network address."
+   and a line "Only MurrayOS can reach it: it listens on no network address."
 5. **About rclone**: version, MIT license, link to rclone.org.
 
 ## 13. Later
@@ -508,7 +508,7 @@ Camera and Photos; a cloud's shared-with-me folder where the provider exposes it
 
 | Phase | Ships | Done when |
 |---|---|---|
-| **0, Proof** | `lordos-rclone` built on both architectures; `rcd` on a Unix socket; every rc call in section 5 answered; eviction while mounted (7.2); OAuth through `config/create` states; token refresh and the keyring | Each To test above is Measured, in section 15 |
+| **0, Proof** | `murrayos-rclone` built on both architectures; `rcd` on a Unix socket; every rc call in section 5 answered; eviction while mounted (7.2); OAuth through `config/create` states; token refresh and the keyring | Each To test above is Measured, in section 15 |
 | **1, Core** | `server/src/cloud/` with `lord.cloud`, the unit, Settings → Cloud, accounts with sign-in, space, mounts, Files' Cloud section with status glyphs, Keep / Free Up Space, links, menu bar item | An account of each kind (OAuth drive, WebDAV, S3, SFTP) added, browsed, files opened offline, links made, on amd64 and the Pi. **Core built** (branch `cloud-core`): WebDAV end to end on both architectures (section 15). Since then S3 and SFTP passed `cloud_providers_check.sh` and real OAuth accounts were checked (section 19); the interface shipped with it |
 | **2, Backups** | Cloud destination, manifests, versions, crypt, restore | Backup, restore of a file and of everything, a kill in the middle recovered, encrypted names seen on the provider |
 | **3, Release** | Docs, screenshots, translations, tests (section 16), THIRD_PARTY and About | `make test` and the release gates pass on both architectures |
@@ -517,7 +517,7 @@ Camera and Photos; a cloud's shared-with-me folder where the provider exposes it
 
 Run on 2026-11-06 with rclone **v1.75.2** built from its tag's source with Go 1.26.10 (`CGO_ENABLED=0 go build -trimpath`; since
 17.2 item 7 the package carries rclone's official release binary instead, the same version), on
-VM 116 (Debian 13.7, amd64) and the Raspberry Pi 5 (arm64, LordOS 0.8.8.4). v1.76.0 came out the same day; 0.8.8.5 shipped
+VM 116 (Debian 13.7, amd64) and the Raspberry Pi 5 (arm64, MurrayOS 0.8.8.4). v1.76.0 came out the same day; 0.8.8.5 shipped
 v1.75.2, and it is still the packaged version. Probe: `tools/cloud/phase0.sh` (a local `rclone serve webdav` stands in for the cloud). Same
 results on both architectures unless a number says otherwise.
 
@@ -542,13 +542,13 @@ results on both architectures unless a number says otherwise.
 
 Built on branch `cloud-core`: `server/src/cloud/` (`cloud_pure.c` the closed method table and every check, `cloud_rc.c` the
 client, `cloud.c` the thread, daemon and accounts, `cloud_files.c` status, eviction and Keep, `cloud_kr.c` the keyring),
-`server/src/ui/js_cloud.c` (`lord.cloud`), `sdk/cloud.js`, `tools/iso/mkdeb-rclone.sh` (`lordos-rclone_1.75.2-1_amd64.deb`
+`server/src/ui/js_cloud.c` (`lord.cloud`), `sdk/cloud.js`, `tools/iso/mkdeb-rclone.sh` (`murrayos-rclone_1.75.2-1_amd64.deb`
 and `_arm64.deb`, 21 MB and 18 MB, built on VM 116 in 4 min 17 s for both). Measured on VM 116 (amd64) and the Pi 5 (arm64):
 
 | What | Result |
 |---|---|
 | `cloud_test` (unit, ASan and UBSan) | 1526 checks pass on both: the 21-method table and that 30 dangerous names (`core/command`, `config/dump`, `options/set`, `operations/delete`, `sync/sync`…) are not in it, header injection refused, HTTP answers (length, chunked, cut short), names and paths under `~/Cloud` (`..`, `//`, C1 controls, bad UTF-8, a sibling `~/Cloudy`), the provider and website tables (no other operating system's names; `https` only for an account's own address), `authorize`'s address and token, the status merge, eviction (LRU, never kept, changed, waiting or open), and on a real cache tree in a throwaway home: Free Up Space, a file open by a process refused, links and keep files read back without bad entries, files 0600 in a 0700 folder |
-| `tests/cloud_integration.sh` against `rclone serve webdav` | 70 checks pass on amd64 and on the Pi: no TCP listener of `rcd`, the rc folder 0700 and socket for the user only, no password or `RCLONE_RC_*` on the command line or in the environment, 401 for `config/dump`, `core/command` and `operations/list` without credentials, another local user can't connect, `rclone.conf` and every file in `~/.config/lordos/cloud` without the password; add, mount, a 5 MB file read whole, Free Up Space while closed and refused while open, a write going up and refused as pending, Pause holding an upload 11 s and Resume sending it, Keep bringing a freed file down, WebDAV links answered `unsupported`, Restart and a `kill -9` restarted by itself (files read after both), add with the same name updating the account, rename, remove (unmounted, cache and keyring item gone, nothing deleted on the server), `rclone` gone with the session |
+| `tests/cloud_integration.sh` against `rclone serve webdav` | 70 checks pass on amd64 and on the Pi: no TCP listener of `rcd`, the rc folder 0700 and socket for the user only, no password or `RCLONE_RC_*` on the command line or in the environment, 401 for `config/dump`, `core/command` and `operations/list` without credentials, another local user can't connect, `rclone.conf` and every file in `~/.config/murrayos/cloud` without the password; add, mount, a 5 MB file read whole, Free Up Space while closed and refused while open, a write going up and refused as pending, Pause holding an upload 11 s and Resume sending it, Keep bringing a freed file down, WebDAV links answered `unsupported`, Restart and a `kill -9` restarted by itself (files read after both), add with the same name updating the account, rename, remove (unmounted, cache and keyring item gone, nothing deleted on the server), `rclone` gone with the session |
 | Eviction while a file is open | Refused (`reason: open`): `lord-server` looks for the file among this user's open descriptors (`/proc/*/fd`), and, while the account is mounted, also treats a file used in the last 10 s as open, because rclone keeps a closed file's handle 5 s (`HandleCaching`). rclone's `vfs/stats` `inUse` is not used: it is the VFS's reference count, 1 while mounted, not a count of open files (#146) |
 | Pause per account | rclone has no per-remote pause: what waits in `vfs/queue` gets its expiry pushed to 10⁹ s (`vfs/queue-set-expiry`) every second while paused, and back to 0 on Resume. Downloads of files being opened are never paused; Keep's downloads are. Since 0.8.9.1 (#194: a paused Google Drive account kept getting 403 quota errors) a paused account sends nothing to its provider by itself: no check listing, no `operations/about`, no background listing of the folders Files shows, no keeper, the mount's change polling off (`vfs/poll-interval` 0, back to 60 s on Resume), and no mount: an account paused by the person (Pause, Pause All) is not mounted at the start of the session nor tried again after a failed mount until Resume; one paused only by the battery keeps its first mount but a failed one isn't tried again (`cloud_bring_up_ok`). Only what the person does still reaches it (opening a file not on this computer, Measure, Empty Trash). Since 0.8.9.6.2 (BUG-C of the ws171 QA: Pause let an upload already running finish) Pause also stops an upload in progress: rclone has no rc call for that and `vfs/queue-set-expiry` leaves a started one alone, so lord-server rewrites the file's first byte, unchanged, through the mount (in a thread of its own); the VFS cancels the upload (`WriteBack.Remove`), its backend cleans up as for any cancelled transfer (the `.partial` file removed, a multipart upload aborted), the closed file is queued again and held at once (expiry 10⁹), and on Resume it is checked again (the conflict rule) and goes. The file's content stays the same; its modification time becomes the moment of the pause. Each queued upload is stopped at most once every 30 s (`cloud_cancel_due`). Measured with rclone 1.75.2 (local backend, 2 MB/s): "upload canceled", the `.partial` removed, the item back in `vfs/queue` with the same id, and after Resume the file in the remote with the same SHA-256 |
 | A sign-in's address | `rclone authorize` prints it on stderr within milliseconds; `beginSignIn` waits for it up to 2 s, so `url` is there at once in practice |
@@ -569,7 +569,7 @@ and `_arm64.deb`, 21 MB and 18 MB, built on VM 116 in 4 min 17 s for both). Meas
 
 Built so far (section 15, "Phase 1: the core"): `server/tests/cloud_test.c` (in `make test`, `mk/cloud.mk`) and
 `server/tests/cloud_integration.sh <build dir> <rclone binary>`, which drives `build/cloud-harness` (the same `src/cloud`
-code with the keyring replaced by files and the browser by a line on stdout; `LORDOS_CLOUD_RCLONE` names the binary in that
+code with the keyring replaced by files and the browser by a line on stdout; `MURRAYOS_CLOUD_RCLONE` names the binary in that
 test build only, `-DCLOUD_TEST`) against a local `rclone serve webdav`. MinIO, conflicts, Backups and the load tests are not
 written yet.
 
@@ -581,7 +581,7 @@ and return at once (long work runs in `lord-server`'s cloud thread); every chang
 `useCloud()` and `cloud.*`.
 
 ```
-cloud.available()            → bool (lordos-rclone installed)
+cloud.available()            → bool (murrayos-rclone installed)
 cloud.state()                → State (the last one pushed)
 cloud.providers()            → [{ kind, label, group: 'oauth'|'server'|'object'|'crypt', hint,
                                   fields: [{ name, label, secret, required, default, examples: [..] }] }]
@@ -658,7 +658,7 @@ contract above leaves open, and the few places the core differs from it:
   `cloud.authFailed`, `cloud.mountFailed`, `cloud.folderNotEmpty`, `cloud.addFailed`…; `message` is rclone's own text).
   `about` has `used` always and the others only when the provider gives them.
 - `pause(null)` / `resume(null)`: Pause All (`options.pauseAll`); `resume(null)` also resumes each account.
-- `pauseOnMetered` is kept but does nothing yet: LordOS's network service doesn't say whether a network is metered.
+- `pauseOnMetered` is kept but does nothing yet: MurrayOS's network service doesn't say whether a network is metered.
 - `showLog()` opens Logs on `cloud.log` (`wm.open('logs', { args: { file: 'cloud.log' } })`; Logs reads
   `args.file` since this branch).
 - Not in the core: per-account options (`setAccountOptions`, `account.options`: rclone's bandwidth limit is one for the
@@ -688,7 +688,7 @@ Decisions taken while building it:
   the service) and adds below them section 12's **Bandwidth** (upload and download limits, pause on battery, pause on
   metered networks) and **About rclone** (version, MIT license, rclone.org). **Show Log** sits next to Restart.
   **Add Account…** is in Settings' title bar, beside "Cloud", as in the mock.
-- Sizes use LordOS's own `formatBytes` (1024-based, like the rest of the system), so the mocks' "612 GB" reads 570 GB.
+- Sizes use MurrayOS's own `formatBytes` (1024-based, like the rest of the system), so the mocks' "612 GB" reads 570 GB.
 - **Providers**: groups as in the mock (the encrypted folder with object storage, last). Each group shows the first
   five (browser), three (server) or two (object storage) in the order `providers()` gives, and a **More…** tile with
   the rest; a group with only one more shows it instead of a "1 more" tile. Search looks at the label, the hint and
@@ -707,7 +707,7 @@ Decisions taken while building it:
 - **Copy Link** copies the existing link, or makes one for 7 days. The account's Shared links are `links(id)`.
 - Notifications go out as Settings' (sign-in, full) and Files' (conflict), so Settings → Notifications governs them.
 - Right to left: every row uses logical edges (`insetInlineEnd`, `textAlign: 'start'`), the chevrons and the back
-  button turn; the bars and rings fill left to right in every language, as LordOS's other gauges.
+  button turn; the bars and rings fill left to right in every language, as MurrayOS's other gauges.
 
 What the interface needs beyond section 17 (both optional: without them the interface works and says less):
 
@@ -723,13 +723,13 @@ What the interface needs beyond section 17 (both optional: without them the inte
 
 ## 19. Verified providers
 
-rclone offers far more providers than anyone has tried on LordOS. The Add Account sheet says which were checked here and
+rclone offers far more providers than anyone has tried on MurrayOS. The Add Account sheet says which were checked here and
 asks people to check the rest. Decided 2026-11-06 with the maintainer.
 
 ### 19.1 The list
 
-`assets/cloud/providers.json` names the kinds verified on LordOS, each with `since` (the release), `date` and `evidence`
-(installed in `/usr/lib/lordos/assets/cloud/` since 0.8.9.1; 0.8.9's package left it out, so lord-server said every
+`assets/cloud/providers.json` names the kinds verified on MurrayOS, each with `since` (the release), `date` and `evidence`
+(installed in `/usr/lib/murrayos/assets/cloud/` since 0.8.9.1; 0.8.9's package left it out, so lord-server said every
 provider was not verified, overriding the Settings bundle's copy, #195; without the file lord-server now says nothing and
 Settings uses its own copy):
 `"maintainer test: <what>"` or `"issue #N"` (a person's Check This Account report on GitHub). A kind goes in only when it
@@ -756,7 +756,7 @@ ownCloud server was tried.
 
 The verified providers come first, grouped by kind as before. Below them, **Not verified yet** (closed, with how many)
 holds every other provider rclone offers, still addable, with the line "These work through rclone, but nobody has
-confirmed them on LordOS yet. Using one? Check it and tell us, and we'll mark it verified." and **Tell Us on GitHub**.
+confirmed them on MurrayOS yet. Using one? Check it and tell us, and we'll mark it verified." and **Tell Us on GitHub**.
 Search looks in both parts and opens the second when it has matches.
 
 For a browser sign-in provider not verified yet, the sheet asks before Continue: **Sign in with rclone's app** (the
@@ -775,8 +775,8 @@ a problem). `sdk/cloudcheck.js` runs it with `lord.fs` and `cloud.*` only, each 
 
 1. **Space information**: `refreshAbout`, then the state's `about` (skipped when the provider tells none).
 2. **List the account** (its root).
-3. **Make a check folder** `.lordos-check-<random>` (in object storage the root lists buckets: inside the first one, or a
-   new bucket `lordos-check-<random>` when there is none).
+3. **Make a check folder** `.murrayos-check-<random>` (in object storage the root lists buckets: inside the first one, or a
+   new bucket `murrayos-check-<random>` when there is none).
 4. **Write 1 MiB** of random bytes.
 5. **Send it up**: its status goes to on this computer (going up seen on the way), 2 minutes at most.
 6. **Free Up Space** on it (tried again while rclone still holds it open).
@@ -791,12 +791,12 @@ a problem). `sdk/cloudcheck.js` runs it with `lord.fs` and `cloud.*` only, each 
    When the move still fails that way, the check itself tries again (`sdk/cloudcheck.js` `removeFolder`): for up to
    10 s, waiting 0.5, 1, 2, 4 s, it moves the folder out once more, but only after it lists as empty (a file it still
    shows is never copied twice); every scratch copy in the home goes to the Trash and out of it either way. A folder an
-   earlier check left behind goes at the start of the next one: only one named exactly `.lordos-check-<10 hex digits>`
-   (in object storage also the bucket `lordos-check-<10 hex digits>`) holding nothing or only a `check.bin` no larger
+   earlier check left behind goes at the start of the next one: only one named exactly `.murrayos-check-<10 hex digits>`
+   (in object storage also the bucket `murrayos-check-<10 hex digits>`) holding nothing or only a `check.bin` no larger
    than the check writes, at most 5 per check; anything else is never touched (`server/tests/cloud_model_test.mjs`).
 10. **Delete it in the cloud**: gone from a fresh listing and nothing of it waiting to go up, 1 minute at most.
 
-Then a **report** with nothing personal: LordOS version and architecture, rclone's version, the provider's kind and
+Then a **report** with nothing personal: MurrayOS version and architecture, rclone's version, the provider's kind and
 label, whether it is verified, **own app: yes/no** (no IDs), which `about` fields the provider gives (not their values),
 whether it has links, each step's result, time and a fixed note word (never an error's text, which can hold a path), and
 the totals. No account name, email, file names but the check's, links or tokens. **Copy Report** and **Tell Us on GitHub**.
@@ -810,8 +810,8 @@ same in English after the note word, e.g. `link skipped 0 ms noLinks (the provid
 ### 19.4 GitHub
 
 `.github/ISSUE_TEMPLATE/cloud-provider.yml` is an issue form (label `cloud-provider`): provider, does it work (yes, partly,
-no), the report, LordOS version, anything else. **Tell Us on GitHub** opens
-`https://github.com/lordbasex/LordOS/issues/new?template=cloud-provider.yml&title=Cloud provider: <label>&provider=<label>&version=…&report=…`
+no), the report, MurrayOS version, anything else. **Tell Us on GitHub** opens
+`https://github.com/jraebrown/MurrayOS/issues/new?template=cloud-provider.yml&title=Cloud provider: <label>&provider=<label>&version=…&report=…`
 (every value URL-encoded, `! ' ( ) *` too) in the default browser through `lord.apps.launchUri`, which takes a web address
 of at most 3000 characters (`APPS_URI_WEB_MAX`, `server/src/apps.h`; other schemes keep 300) and no quotes, spaces or
 parentheses. A full report makes an address of about 1.5 KB; a longer one is cut at a line, with "[truncated]", so the
@@ -844,10 +844,10 @@ confirms a report adds the kind to `providers.json` with `"evidence": "issue #N"
 6. **Delete in the cloud.** Move to Trash on a path under `~/Cloud/<account>` must not create `.Trash-1000` in the cloud:
    `cloud.delete(paths)` → Promise removes them through the mount (the provider keeps its own trash where it has one); Files
    asks first ("Delete from <provider>? It goes to <provider>'s trash" / "It can't be undone" when the provider has none).
-7. **`lordos-rclone` repackages rclone's official release binary**: `tools/iso/mkdeb-rclone.sh` downloads the release's
+7. **`murrayos-rclone` repackages rclone's official release binary**: `tools/iso/mkdeb-rclone.sh` downloads the release's
    `.zip` and `SHA256SUMS`, verifies the PGP signature with Nick Craig-Wood's key (fingerprint
    `FBF737ECE9F8AB18604BD2AC93935E02FF3B54FA`, pinned in the script, key file in `packaging/keys/`), checks the hash, and puts
-   the unmodified binary in `/usr/lib/lordos/rclone/rclone`. It is published in LordOS's own apt repository with each release
+   the unmodified binary in `/usr/lib/murrayos/rclone/rclone`. It is published in MurrayOS's own apt repository with each release
    (rclone has no apt repository of its own), so Store → Updates and `apt` keep it current. No Go on the build host.
 
 ### 18.1 The interface of 17.2 (items 1 to 6)
@@ -919,7 +919,7 @@ the sign-in page opened more than once. Now:
 3. **Questions.** `add` always answers through `{ req }` (a Promise in the SDK) when its arguments pass: `{ id }`, `{ question:
    { state, name, help, type, examples: [{ value, help }], isPassword, required, exclusive, default } }` or `{ error, message
    }`. `state` is `"<account id>:<rclone's state>"`; `answer(state, value)` runs `config/update` with `opt.continue`,
-   `state`, `result` (and `obscure`) and answers the same three ways. LordOS answers only `config_refresh_token` and
+   `state`, `result` (and `obscure`) and answers the same three ways. MurrayOS answers only `config_refresh_token` and
    `config_is_local` itself; every other question goes to the person. While a new account waits for an answer it is in the
    state with `configuring: true`; if its setup ends in an error it is removed (`config/delete`), and an existing one being
    updated stays as it was with the error. Secret answers that rclone keeps as options go to the keyring with the rest
@@ -940,7 +940,7 @@ the sign-in page opened more than once. Now:
    removes through the mount: a file or link with `unlink`, a folder with everything in it (`nftw` with `FTW_PHYS` and
    `FTW_MOUNT`: links are not followed, and it never leaves the mount). **Measured:** a file and a folder with a subfolder
    gone on the WebDAV server, no `.Trash` folder made, a path outside `~/Cloud`, the account's folder and a `..` path refused.
-7. **`lordos-rclone`** repackages `rclone-v1.75.2-linux-<arch>.zip` from downloads.rclone.org: `SHA256SUMS` must carry a good
+7. **`murrayos-rclone`** repackages `rclone-v1.75.2-linux-<arch>.zip` from downloads.rclone.org: `SHA256SUMS` must carry a good
    signature by exactly `FBF737ECE9F8AB18604BD2AC93935E02FF3B54FA` (`packaging/keys/rclone-release-<fingerprint>.asc`, from
    keys.openpgp.org, the same key as rclone.org/KEYS), the zip must have the hash it lists, the binary goes in unmodified
    (`cmp` equal to the zip's), and on the build's own architecture it must say `rclone v1.75.2`. The copyright file is
@@ -1026,7 +1026,7 @@ The closed rc method table has 25 methods now: `operations/cleanup`, `operations
 12. **Options JS may set (B5, 4.2).** Only an allow-list per kind: rclone's non-advanced, non-hidden options of that
     backend, minus every option `cloud_option_refused` catches, which is applied again to whatever goes to `config/create`:
     names ending `_command`, `_file`, `_path`, `_socket`, `_dir`, `_cmd`, `_exec` or `_agent`; `ssh` (sftp's external ssh
-    command), `server_command`, `key_use_agent`, `ssh_agent`, `unix_socket`, `known_hosts_file` (LordOS sets it, item 14),
+    command), `server_command`, `key_use_agent`, `ssh_agent`, `unix_socket`, `known_hosts_file` (MurrayOS sets it, item 14),
     `env_auth`, `use_msi`, `use_az`, `use_cli`, the proxies, `auth_url`, `token_url`, `client_credentials`, every `config_*`;
     and every option whose type isn't plain data (string, int, bool, size, duration, tristate, float, comma list, encoding,
     bits, time): sftp's `ssh` is a `SpaceSepList`. Keys go as content (`key_pem`). `cloud.add('sftp', …, { ssh: 'sh -c …' })`
@@ -1041,10 +1041,10 @@ The closed rc method table has 25 methods now: `operations/cleanup`, `operations
     (B6: a password changed on the server shows `cloud.authFailed` without a restart).
 14. **Who the server is (B9, B6; `cloud_trust.c`).** As Connect to Server: SFTP keys read with `ssh-keyscan`, a new one
     answered as `{ question: { state, kind: 'hostKey', host, port, fingerprint } }`; `answer(state, 'trust')` keeps it in
-    `~/.config/lordos/cloud/known_hosts/<id>` (0600) and rclone always gets `known_hosts_file` pointing there (no more "No host
+    `~/.config/murrayos/cloud/known_hosts/<id>` (0600) and rclone always gets `known_hosts_file` pointing there (no more "No host
     key validation"); a changed key answers `{ error: 'cloud.hostKeyChanged', old, new }`. An https address (WebDAV, S3's
     endpoint…) whose certificate the system doesn't trust answers `{ question: { state, kind: 'certificate', host, port,
-    fingerprint, subject, issuer } }`; trusted, it is kept in `~/.config/lordos/cloud/certs/<id>.pem` (0600) and given to that
+    fingerprint, subject, issuer } }`; trusted, it is kept in `~/.config/murrayos/cloud/certs/<id>.pem` (0600) and given to that
     account alone as rclone's `override.ca_cert` (measured: another account on the same server is asked again;
     `no_check_certificate` is never used); a changed one answers `{ error: 'cloud.certChanged', old, new }`; one that doesn't
     name the host is `cloud.certUntrusted`. Any other answer than `trust` is `cloud.notTrusted`. `ssh-keyscan`, `ssh-keygen`
@@ -1093,7 +1093,7 @@ The closed rc method table has 25 methods now: `operations/cleanup`, `operations
 
 ### 18.6 The e2e re-run (U9, U10)
 
-- **U9**: the SFTP form's note is about the server's key ("The first time, LordOS shows the server's key fingerprint…"),
+- **U9**: the SFTP form's note is about the server's key ("The first time, MurrayOS shows the server's key fingerprint…"),
   not a certificate.
 - **U10**: `cloud.hostKeyChanged` and `cloud.certChanged` no longer carry `{old}`/`{new}` in their text; the fingerprints
   show apart, in monospace, as **Before** and **Now** (`changedPrints`: the answer's `old`/`new`, else the new one from the
@@ -1212,7 +1212,7 @@ its own `old` and `new` in its status box.
 
 `M.knownIssue(kind)` names a provider whose rclone backend has a known problem, with rclone's issue: today
 `iclouddrive` (rclone issue 9966, with 9658). Apple refuses the saved session each time rclone starts again, so a new
-code is needed after a logout or a restart. LordOS checked its side: the trust token and cookies are kept in the keyring
+code is needed after a logout or a restart. MurrayOS checked its side: the trust token and cookies are kept in the keyring
 and given back to rclone. The proposed escrow fix (rclone PR 10048) was built and tried with the maintainer's account,
 and it did not help.
 
@@ -1222,7 +1222,7 @@ Again, on Retry, or the next time rclone starts. While it waits:
 
 - **Settings:** the account's page shows a box with what happens and why, and three buttons: **Sign In Again**,
   **See the Problem in rclone**, and **Copy Log for rclone**. The last one runs `M.rcloneLogExcerpt` over the end of
-  `cloud.log`. It keeps the last 40 lines about the backend, under a header with the LordOS version, the rclone version
+  `cloud.log`. It keeps the last 40 lines about the backend, under a header with the MurrayOS version, the rclone version
   and the backend. It replaces the account's name, e-mail addresses, the home folder, query strings and long tokens.
 - **Files:** the account's folder shows that it needs a new sign-in instead of "Folder is empty", with **Sign In…**
   (which opens Settings → Cloud → the account) and the issue's button.
@@ -1232,9 +1232,9 @@ Again, on Retry, or the next time rclone starts. While it waits:
 A provider whose report shows it works only in part stays **Not verified yet**; its limits are written here so the
 answer on GitHub and in Settings is the same.
 
-- **Google Photos (`gphotos`)**, issue #217 (LordOS 0.8.9.4, x86_64, rclone v1.75.2): the account lists, but Check This
+- **Google Photos (`gphotos`)**, issue #217 (MurrayOS 0.8.9.4, x86_64, rclone v1.75.2): the account lists, but Check This
   Account stops at **Make a check folder** (`sys.errno`), so nothing after it runs. These are limits of rclone's backend
-  and of Google's API, not of LordOS: rclone can't make an ordinary folder in Google Photos, only an album (a folder
+  and of Google's API, not of MurrayOS: rclone can't make an ordinary folder in Google Photos, only an album (a folder
   under `album/`), and files go up only into an album or the upload area; there is no space information. Since
   Google's change to the Photos Library API in 2025, an app such as rclone sees only the photos and albums it uploaded
   itself, so the person's existing library doesn't show. Not marked verified. Google Takeout or the provider's own site
@@ -1280,16 +1280,16 @@ The design, approved by the maintainer on 2026-11-28 with every recommended answ
   `cloud.personOnly` while Hands is injecting (`cloud_person_gate`), besides `hands_native_guard` and the handsDeny box.
 - **Tests.** `cloud_test` `t_crypt` (key text, name lengths against the measured table, passphrase rule, probe rules, the
   kit's text), `cloud_model_test.mjs` (the model's encrypted-folder helpers), and `tests/cloud_crypt_integration.sh` (in
-  `make test` when lordos-rclone and fuse3 are there): 50 checks against `rclone serve webdav`, among them that the server
-  only ever has encrypted names and contents, that no key is in rclone.conf, any file of `~/.config/lordos/cloud`, rclone's
+  `make test` when murrayos-rclone and fuse3 are there): 50 checks against `rclone serve webdav`, among them that the server
+  only ever has encrypted names and contents, that no key is in rclone.conf, any file of `~/.config/murrayos/cloud`, rclone's
   command line or environment, and that a plain rclone opens the folder with nothing but the kit (both forms).
 - **Phase 2: Import Encrypted Folder…** (approved 2026-11-29). `lord.cloud.kitRead(path)` reads the kit the person chose
   (`fsops_resolve_readable`, `O_NOFOLLOW`, a regular file of at most `CLOUD_KIT_MAX` bytes) and `cloud_kit_parse`
-  (`cloud_pure.c`) reads it strictly, never running it: the first line "LordOS Cloud — …", LF or CRLF (a lone CR
-  refused), no NUL or control character; the one `  rclone config create lordos-crypt crypt` line, made of single-quoted
+  (`cloud_pure.c`) reads it strictly, never running it: the first line "MurrayOS Cloud — …", LF or CRLF (a lone CR
+  refused), no NUL or control character; the one `  rclone config create murrayos-crypt crypt` line, made of single-quoted
   words, `\'` and bare words of `[A-Za-z0-9_=:./-]`, ending in `--obscure`, with only `remote=provider:<folder>`, the three
-  name options, `password` and `password2`, each once; the one `[lordos-crypt]` section with only `type = crypt`, those
-  options and base64url obscured passwords; the `LordOS-Kit: 1; provider: <kind>` line (written since phase 2); the
+  name options, `password` and `password2`, each once; the one `[murrayos-crypt]` section with only `type = crypt`, those
+  options and base64url obscured passwords; the `MurrayOS-Kit: 1; provider: <kind>` line (written since phase 2); the
   two forms must agree, every other line is prose and ignored, and any other `[section]` or `  rclone` line refuses the
   kit (`cloud.kitBad`, `cloud.kitTooBig`). Its answer names the folder, the options, the kind, the name in Files and
   the accounts of that kind (`cloud.kitNoAccount` without one: nothing kept); the key waits in the draft.

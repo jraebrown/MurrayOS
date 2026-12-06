@@ -3,19 +3,19 @@
  * (not in the broker).
  *
  *   - Writes: only here, each one a whole registry file checked by webreg_check and written atomically
- *     (~/.config/lordos/web/apps/<app>.json, 0600). The folder is in fsops_protected.
- *   - Installing never takes a URL from JS: a catalog app comes from LordOS's own catalog
- *     (<assets>/webapps/catalog.json, installed root-owned with LordOS), an app from an address from a
+ *     (~/.config/murrayos/web/apps/<app>.json, 0600). The folder is in fsops_protected.
+ *   - Installing never takes a URL from JS: a catalog app comes from MurrayOS's own catalog
+ *     (<assets>/webapps/catalog.json, installed root-owned with MurrayOS), an app from an address from a
  *     finished probe (what lord-web --probe read from the page the person typed).
  *   - Starting lord-web: a fixed path next to the lord-server binary (owned by root or the user, not writable by
  *     others), argv exactly "lord-web --app <app> --profile <profile>" (both looked up in the registry first),
  *     and only the session's WAYLAND_DISPLAY, XDG_RUNTIME_DIR, DBUS_SESSION_BUS_ADDRESS, HOME and LANG plus
- *     LORDOS_WEB=1 (and LORDOS_SESSIOND=1 under lord-sessiond, so lord-web refuses to run without its scope), and
- *     LORDOS_WEB_SCHEME=light|dark once the theme has told the desktop's mode (webscheme.h).
+ *     MURRAYOS_WEB=1 (and MURRAYOS_SESSIOND=1 under lord-sessiond, so lord-web refuses to run without its scope), and
+ *     MURRAYOS_WEB_SCHEME=light|dark once the theme has told the desktop's mode (webscheme.h).
  *     One process per app and profile; a second launch only says it is running (the shell
  *     raises its window, and ui/webalive.c checks it still answers).
  *   - Developer tools (docs/WEBAPPS.md, "Developer tools"; webinspect.h): developer mode is one switch,
- *     ~/.config/lordos/web/developer.json, written only here. webmgr_inspect ends that app and profile's lord-web and
+ *     ~/.config/murrayos/web/developer.json, written only here. webmgr_inspect ends that app and profile's lord-web and
  *     starts it again as "lord-web --app <app> --profile <profile> --inspect", only while the switch is on (lord-web
  *     checks the file too); turning the switch off ends every lord-web started that way.
  *   - The probe, the runtime's two steps (docs/WEBAPPS.md): "lord-web --probe", the address as one line on fd 3
@@ -39,7 +39,7 @@
 #define WEB_PROBE_RESERVED 2        /* slots a background probe (the Store's icons) never takes: the person's own probes */
 #define WEB_PROBE_BG_KEEP_MS 60000  /* a finished background probe nobody read in this long is abandoned: its slot is free */
 
-/* The folder LordOS's assets are in (the catalog and its icons). Called once, before anything else. */
+/* The folder MurrayOS's assets are in (the catalog and its icons). Called once, before anything else. */
 void webmgr_init(const char *assets_dir);
 void webmgr_reap(void);                         /* wait for the lord-web processes that ended (main loop) */
 int  webmgr_available(void);                    /* 1 when lord-web is installed next to lord-server and safe to run */
@@ -91,7 +91,7 @@ int  webmgr_restart_all(void);
  * lord-web started with --inspect. */
 int  webmgr_developer(void);
 /* Settings → Web apps → Search the web with: the engine (websearch.h's WEBSEARCH_*; Google without a valid file), and
- * a new one by name (google, duckduckgo, bing, startpage) into ~/.config/lordos/web/search.json */
+ * a new one by name (google, duckduckgo, bing, startpage) into ~/.config/murrayos/web/search.json */
 int  webmgr_search_engine(void);
 const char *webmgr_set_search_engine(const char *name);
 const char *webmgr_set_developer(int on);

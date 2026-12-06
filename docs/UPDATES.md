@@ -1,7 +1,7 @@
-# Updating LordOS in place
+# Updating MurrayOS in place
 
-From 0.8.1, a LordOS system moves to a new version without reinstalling: the Store shows
-"LordOS <version> is available" with the release notes, installs it with the same package engine
+From 0.8.1, a MurrayOS system moves to a new version without reinstalling: the Store shows
+"MurrayOS <version> is available" with the release notes, installs it with the same package engine
 it uses for Debian packages, applies whatever the new version changes in the system (the
 migrations below) and asks for a restart. Files, settings and accounts are kept. It works the same
 on a PC installed from the ISO, on the Raspberry Pi 5 image, on Debian 13 with `install.sh` and on
@@ -10,14 +10,14 @@ a server or VPS, and `apt` sees the same repository.
 | Piece | Where |
 |---|---|
 | The signed repository | `https://lordos.org/apt`, suite `stable`, component `main`, amd64 and arm64 |
-| Its source on every system | `/etc/apt/sources.list.d/lordos.sources` (deb822, `Signed-By:`) |
-| Its key on every system | `/usr/share/keyrings/lordos-archive-keyring.gpg` (in the `lordos` package) |
-| Building, signing and uploading it | `tools/release/apt-repo.sh` (on the maintainer's LordOS machine) |
+| Its source on every system | `/etc/apt/sources.list.d/murrayos.sources` (deb822, `Signed-By:`) |
+| Its key on every system | `/usr/share/keyrings/murrayos-archive-keyring.gpg` (in the `murrayos` package) |
+| Building, signing and uploading it | `tools/release/apt-repo.sh` (on the maintainer's MurrayOS machine) |
 | The Store's side | `apps/store/debian.js` (`Updates`), `sdk/updates.js`, `lord.pkg.releaseNotes` and `lord.pkg.rebootRequired` (`server/src/ui/js_pkg.c`) |
 | Version-to-version changes | `packaging/migrations/` (system, as root) and `MIGRATIONS` in `sdk/settings.js` (each user's settings) |
-| The tested-hardware snapshot (0.8.7) | the `lordos-hwdata` package (`tools/iso/mkdeb-hwdata.sh`), which `lordos` depends on; published with a release or alone between releases (below) |
-| Classic, Workspaces and Luna (0.8.9.6.3) | the `lordos-themes` package (`tools/iso/mkdeb-themes.sh`, its own signed code manifest, [SIGNING.md](SIGNING.md) "Package manifests"), which `lordos` recommends; published with a release or alone between releases as `<version>+t<N>` ([RELEASING.md](RELEASING.md), "lordos-themes") |
-| The Store's Disk Formats item (0.8.7) | the `lordos-disk-formats` package (`tools/iso/mkdeb-diskformats.sh`, `FILES.md`, "Disks' file systems") |
+| The tested-hardware snapshot (0.8.7) | the `murrayos-hwdata` package (`tools/iso/mkdeb-hwdata.sh`), which `murrayos` depends on; published with a release or alone between releases (below) |
+| Classic, Workspaces and Luna (0.8.9.6.3) | the `murrayos-themes` package (`tools/iso/mkdeb-themes.sh`, its own signed code manifest, [SIGNING.md](SIGNING.md) "Package manifests"), which `murrayos` recommends; published with a release or alone between releases as `<version>+t<N>` ([RELEASING.md](RELEASING.md), "murrayos-themes") |
+| The Store's Disk Formats item (0.8.7) | the `murrayos-disk-formats` package (`tools/iso/mkdeb-diskformats.sh`, `FILES.md`, "Disks' file systems") |
 
 ## The repository
 
@@ -27,32 +27,32 @@ https://lordos.org/apt/
   dists/stable/Release, Release.gpg    the same, with a detached signature
   dists/stable/main/binary-amd64/Packages(.xz, .gz)
   dists/stable/main/binary-arm64/Packages(.xz, .gz)
-  dists/stable/main/notes/ReleaseNotes(.xz)   release notes of each lordos version (below)
-  pool/main/l/lordos/lordos_<version>_<arch>.deb
-  pool/main/l/lordos-hwdata/lordos-hwdata_<YYYY.MM.DD[.N]>_all.deb   (0.8.7) the signed tested-hardware snapshot
-  pool/main/l/lordos-disk-formats/lordos-disk-formats_<version>_<arch>.deb   (0.8.7) the Store's Disk Formats item
-  pool/main/l/lordos-themes/lordos-themes_<version>[+t<N>]_all.deb   (0.8.9.6.3) Classic, Workspaces and Luna
-  lordos.sources                       the same file the package installs
+  dists/stable/main/notes/ReleaseNotes(.xz)   release notes of each murrayos version (below)
+  pool/main/l/murrayos/murrayos_<version>_<arch>.deb
+  pool/main/l/murrayos-hwdata/murrayos-hwdata_<YYYY.MM.DD[.N]>_all.deb   (0.8.7) the signed tested-hardware snapshot
+  pool/main/l/murrayos-disk-formats/murrayos-disk-formats_<version>_<arch>.deb   (0.8.7) the Store's Disk Formats item
+  pool/main/l/murrayos-themes/murrayos-themes_<version>[+t<N>]_all.deb   (0.8.9.6.3) Classic, Workspaces and Luna
+  murrayos.sources                       the same file the package installs
 https://lordos.org/keys/lordos-archive-keyring.gpg (.asc)   the public key
 https://lordos.org/apt-staging/        the same layout, for tests before anything goes live
 ```
 
 - **One suite, `stable`,** with every published release (until 1.0 every release is a beta, and the
-  betas are what users run). Origin and Label are `LordOS`. Test builds go to `apt-staging`, never to
+  betas are what users run). Origin and Label are `MurrayOS`. Test builds go to `apt-staging`, never to
   `apt`. A `beta` suite can be added later for opt-in previews.
 - **The pool only grows.** A published `.deb` is never replaced (`apt-repo.sh` refuses a version that
-  already exists with other contents); the previous versions stay, so `apt install lordos=<version>`
+  already exists with other contents); the previous versions stay, so `apt install murrayos=<version>`
   can go back. Versions follow dpkg's order, so a test build named `0.8.1~staging1` sorts after
   `0.8.0` and before `0.8.1` (checked by `build/pkg-test`).
 - **Built with Debian's tools.** `apt-ftparchive` writes `Packages` and `Release` (in a
-  `debian:trixie` container on a machine without them, or natively on a Debian host such as the maintainer's LordOS
+  `debian:trixie` container on a machine without them, or natively on a Debian host such as the maintainer's MurrayOS
   machine); `gpg` signs on that machine.
 - **Release notes.** `main/notes/ReleaseNotes` is a deb822 file covered by the signed `Release`:
-  one stanza per lordos version with `Package`, `Version` and `Notes` (the version's section of
+  one stanza per murrayos version with `Package`, `Version` and `Notes` (the version's section of
   [CHANGELOG.md](../CHANGELOG.md) as Markdown, through `tools/release/release-notes.sh` without its
   footer; continuation lines start with a space, ` .` is an empty line). Our package engine downloads
   it in `pkg-update`, checks its SHA-256 against `InRelease` like any index and keeps it in
-  `/var/lib/lordos/pkg/notes`; `lord.pkg.releaseNotes(name, version)` returns the Markdown. `apt`
+  `/var/lib/murrayos/pkg/notes`; `lord.pkg.releaseNotes(name, version)` returns the Markdown. `apt`
   ignores the file.
 
 ### Serving it (CDN)
@@ -67,7 +67,7 @@ repository paths need their own CloudFront cache behaviors, `apt/*` and `apt-sta
    stay HTTPS, but systems updating from 0.8.4.1 or older still read the repository over `http://`
    until they have 0.8.5, and `apt` itself uses HTTPS. Viewer protocol policy: **HTTP and HTTPS**
    (`allow-all`).
-2. **No URL rewriting.** The site's `lordos-router` function (viewer request) turns a path without
+2. **No URL rewriting.** The site's `murrayos-router` function (viewer request) turns a path without
    an extension into `<path>/index.html`, and APT's files `InRelease`, `Release` and `Packages` have
    none. The two behaviors have **no function association**.
 
@@ -82,29 +82,29 @@ script (`tools/web/deploy.sh`) never touches `apt/`, `apt-staging/` or `keys/`.
 
 | Key | Private part | Public part |
 |---|---|---|
-| **APT archive key** (signs `InRelease`/`Release.gpg`): OpenPGP v4, Ed25519, sign only, `LordOS Archive Signing Key`, fingerprint `1DDA F390 107D F264 FA8A  0918 3972 CC6D E4DA 2336`, expires 2031-10-18 | the maintainer's Mac only: GnuPG home `~/.config/lordos-release/apt-gnupg` (0700) and an armored export `~/.config/lordos-release/apt-archive-signing.secret.asc` (0600); backup copies of both in `~/.ssh/ssh/lordos-release/`, the same place as the release key's | `packaging/keys/lordos-archive-keyring.gpg` (and `.asc`), installed as `/usr/share/keyrings/lordos-archive-keyring.gpg`, published at `https://lordos.org/keys/` |
-| **Release key** (signs `SHA256SUMS` of a GitHub release; raw Ed25519) | `~/.config/lordos-release/release-ed25519.key.pem` | see [SIGNING.md](SIGNING.md) |
+| **APT archive key** (signs `InRelease`/`Release.gpg`): OpenPGP v4, Ed25519, sign only, `MurrayOS Archive Signing Key`, fingerprint `1DDA F390 107D F264 FA8A  0918 3972 CC6D E4DA 2336`, expires 2031-10-18 | the maintainer's Mac only: GnuPG home `~/.config/murrayos-release/apt-gnupg` (0700) and an armored export `~/.config/murrayos-release/apt-archive-signing.secret.asc` (0600); backup copies of both in `~/.ssh/ssh/murrayos-release/`, the same place as the release key's | `packaging/keys/murrayos-archive-keyring.gpg` (and `.asc`), installed as `/usr/share/keyrings/murrayos-archive-keyring.gpg`, published at `https://lordos.org/keys/` |
+| **Release key** (signs `SHA256SUMS` of a GitHub release; raw Ed25519) | `~/.config/murrayos-release/release-ed25519.key.pem` | see [SIGNING.md](SIGNING.md) |
 
 APT needs OpenPGP, so the repository has its own key instead of reusing the raw Ed25519 release key.
 Neither private key is ever copied to a VM, a build machine, a server or the repository. Keep an
-offline copy of `~/.config/lordos-release/` (the whole folder) as well.
+offline copy of `~/.config/murrayos-release/` (the whole folder) as well.
 
-**Before 2031-10-18**, extend the key's expiry on the maintainer's LordOS machine (`gpg --quick-set-expire <fingerprint> 5y`
-with `GNUPGHOME=~/.config/lordos-release/apt-gnupg`), export it again into `packaging/keys/` and ship
+**Before 2031-10-18**, extend the key's expiry on the maintainer's MurrayOS machine (`gpg --quick-set-expire <fingerprint> 5y`
+with `GNUPGHOME=~/.config/murrayos-release/apt-gnupg`), export it again into `packaging/keys/` and ship
 it in a release some months before the old date: a system that has not updated by then needs
 `install.sh` again. To replace the key, ship the new one in the keyring file next to the old one for
 at least one release before signing with it.
 
 ## How a system gets the repository
 
-- **The `lordos` package** carries the source as `/usr/lib/lordos/apt/lordos.sources`. Its
-  `postinst` copies it to `/etc/apt/sources.list.d/lordos.sources` when that file is missing, and
+- **The `murrayos` package** carries the source as `/usr/lib/murrayos/apt/murrayos.sources`. Its
+  `postinst` copies it to `/etc/apt/sources.list.d/murrayos.sources` when that file is missing, and
   its `postrm` removes it with the package (otherwise `apt update` would fail on a repository whose
   key is gone). It is not a conffile: an administrator's change, such as `Enabled: no` to stop
-  LordOS updates, is kept on every upgrade.
+  MurrayOS updates, is kept on every upgrade.
 - **New installs** from the 0.8.1 ISO, the Raspberry Pi image and `install.sh` get it with the
   package; none of them needs a step of its own.
-- **LordOS 0.8.0** (one time): its package has no repository yet. Either run the installer again,
+- **MurrayOS 0.8.0** (one time): its package has no repository yet. Either run the installer again,
   which upgrades in place (it keeps the login setup, the users and their settings). A system
   installed from the 0.8.0 ISO has no `curl`, so install it first:
 
@@ -116,31 +116,31 @@ at least one release before signing with it.
   or add the repository by hand and upgrade with apt (or with Store → Updates afterwards):
 
   ```sh
-  sudo curl -fsSLo /usr/share/keyrings/lordos-archive-keyring.gpg https://lordos.org/keys/lordos-archive-keyring.gpg
-  gpg --show-keys /usr/share/keyrings/lordos-archive-keyring.gpg    # 1DDA F390 107D F264 FA8A  0918 3972 CC6D E4DA 2336
-  sudo curl -fsSLo /etc/apt/sources.list.d/lordos.sources https://lordos.org/apt/lordos.sources
-  sudo apt update && sudo apt install lordos
+  sudo curl -fsSLo /usr/share/keyrings/murrayos-archive-keyring.gpg https://lordos.org/keys/lordos-archive-keyring.gpg
+  gpg --show-keys /usr/share/keyrings/murrayos-archive-keyring.gpg    # 1DDA F390 107D F264 FA8A  0918 3972 CC6D E4DA 2336
+  sudo curl -fsSLo /etc/apt/sources.list.d/murrayos.sources https://lordos.org/apt/lordos.sources
+  sudo apt update && sudo apt install murrayos
   ```
 
   That file is byte for byte the one the package would write, so the package keeps it as it is.
 
 ```
-# /etc/apt/sources.list.d/lordos.sources
+# /etc/apt/sources.list.d/murrayos.sources
 Types: deb
 URIs: https://lordos.org/apt
 Suites: stable
 Components: main
-Signed-By: /usr/share/keyrings/lordos-archive-keyring.gpg
+Signed-By: /usr/share/keyrings/murrayos-archive-keyring.gpg
 ```
 
 ## Store → Updates
 
 | | |
 |---|---|
-| ![LordOS update available](store-update-available-light.png) | ![LordOS update available, dark](store-update-available-dark.png) |
-| "LordOS <version> is available", with the release notes | The same in dark mode |
+| ![MurrayOS update available](store-update-available-light.png) | ![MurrayOS update available, dark](store-update-available-dark.png) |
+| "MurrayOS <version> is available", with the release notes | The same in dark mode |
 | ![Updating](store-update-progress-light.png) | ![Restart required](store-update-restart-dark.png) |
-| Updating (the plan, then the progress of `pkg-install lordos`) | Installed: "Restart required" |
+| Updating (the plan, then the progress of `pkg-install murrayos`) | Installed: "Restart required" |
 | ![The daily check's notification](store-update-notification-dark.png) | |
 | The daily check found an update and says so once (here a Debian update; after the restart, About shows the new version) | |
 
@@ -148,19 +148,19 @@ Signed-By: /usr/share/keyrings/lordos-archive-keyring.gpg
 `~staging6`, and their notes are 0.8.1's unreleased changelog.)
 
 - **"Check for updates"** runs `pkg-update`: every source's signed `InRelease`, Debian's and
-  LordOS's, then the indexes and the release notes.
-- **"LordOS <version> is available"** appears when the candidate of the `lordos` package is newer
+  MurrayOS's, then the indexes and the release notes.
+- **"MurrayOS <version> is available"** appears when the candidate of the `murrayos` package is newer
   than the installed one: the installed version, the download size, **What's new** (the release
   notes, the first lines with "Show all") and **Update**. Update shows the plan first
-  (`lord.pkg.plan({ install: ['lordos'] })`: lordos and any new dependency), then runs
-  `pkg-install lordos` through the administration helper, with the same progress bar as any
+  (`lord.pkg.plan({ install: ['murrayos'] })`: murrayos and any new dependency), then runs
+  `pkg-install murrayos` through the administration helper, with the same progress bar as any
   install. Only administrators (members of `sudo`, `admin` or `wheel`; `SESSIONS.md`, "Who is an administrator") can update.
-- **Debian updates** are listed below with "Update all" (`pkg-upgrade`, which also takes lordos if
+- **Debian updates** are listed below with "Update all" (`pkg-upgrade`, which also takes murrayos if
   it is pending).
 - **"Restart required"** appears when an installed update needs it: the running `lord-server` is
-  not the installed `lordos` version, or `/run/reboot-required` exists (the Debian convention: the
-  lordos `postinst` writes it on an upgrade, and its kernel hook
-  `/etc/kernel/postinst.d/zz-lordos-reboot-required` on every new kernel). "Restart Now…" opens the
+  not the installed `murrayos` version, or `/run/reboot-required` exists (the Debian convention: the
+  murrayos `postinst` writes it on an upgrade, and its kernel hook
+  `/etc/kernel/postinst.d/zz-murrayos-reboot-required` on every new kernel). "Restart Now…" opens the
   session's Restart dialog (with its countdown and the open apps; [SESSIONS.md](SESSIONS.md)) when
   the session can restart; otherwise it says to log out and choose Restart on the login screen.
   "Later" hides it. Nothing restarts on its own: the update replaces the files under the running
@@ -168,25 +168,25 @@ Signed-By: /usr/share/keyrings/lordos-archive-keyring.gpg
 - **Check for updates automatically** (on by default, per user, `settings.json` → `updates.autoCheck`):
   five minutes after login and then every hour, if the lists are more than a day old and the user is
   an administrator, the session runs `pkg-update` quietly and, when the set of available updates is
-  new, shows one notification ("LordOS 0.8.2 is available", or "3 updates are available") that
+  new, shows one notification ("MurrayOS 0.8.2 is available", or "3 updates are available") that
   opens Updates. It never installs anything. When nothing changed it costs a few small requests
-  (`If-Modified-Since`, 304). LordOS has no metered-connection setting yet; turning the check off
+  (`If-Modified-Since`, 304). MurrayOS has no metered-connection setting yet; turning the check off
   is the way to avoid it on a metered link.
-- **The tested-hardware snapshot** (0.8.7, `lordos-hwdata`): a newer one published between releases is an
+- **The tested-hardware snapshot** (0.8.7, `murrayos-hwdata`): a newer one published between releases is an
   ordinary update of that package, listed with the other packages ("Debian updates") as "Tested hardware list" with
   its date in the user's region (`apps/store/syspkg.js`; the package name is not shown) and
   announced by the daily check as "1 update is available"; *Update all* installs it. It needs no restart and no
   migration: `lord.sysinfo.community()` reads the files again whenever System Information's Compatibility panel
-  asks, and verifies the snapshot's Ed25519 signature before using it. Updating `lordos` from 0.8.5 or 0.8.6
-  brings `lordos-hwdata` in as a new dependency (the plan shows it). See "The tested-hardware snapshot" below.
-- **Classic, Workspaces and Luna** (0.8.9.6.3, `lordos-themes`): updating `lordos` from 0.8.9.6.2 or older brings
-  `lordos-themes` in as a new recommendation (below), and dpkg moves the three themes' files to it (`Replaces`/`Breaks`);
-  a later `lordos` takes its `lordos-themes` along (`Breaks: lordos-themes (<< <version>)`). A newer one between
+  asks, and verifies the snapshot's Ed25519 signature before using it. Updating `murrayos` from 0.8.5 or 0.8.6
+  brings `murrayos-hwdata` in as a new dependency (the plan shows it). See "The tested-hardware snapshot" below.
+- **Classic, Workspaces and Luna** (0.8.9.6.3, `murrayos-themes`): updating `murrayos` from 0.8.9.6.2 or older brings
+  `murrayos-themes` in as a new recommendation (below), and dpkg moves the three themes' files to it (`Replaces`/`Breaks`);
+  a later `murrayos` takes its `murrayos-themes` along (`Breaks: murrayos-themes (<< <version>)`). A newer one between
   releases is an ordinary update of that package; a session reads its new signed manifest under the running session
   (`codesig_reload`). A session that is still the old `lord-server` (the one running during the update to
   0.8.9.6.3) doesn't know that manifest: switching to Classic, Workspaces or Luna in it needs a new log in, while
   the style already running keeps running.
-- **New recommendations come with the update.** Updating `lordos` also installs the Recommends the new version adds
+- **New recommendations come with the update.** Updating `murrayos` also installs the Recommends the new version adds
   (never one the installed version already recommended: a recommended package the user removed stays removed), and
   one the system's sources don't carry is left out without stopping the update (`server/src/pkg/resolve.c`
   `enqueue_new_recommends`, `pkg-test`). That is how firmware reaches systems installed from an older ISO: since
@@ -201,40 +201,40 @@ by `server/src/pkg/pgp.c` (Ed25519 v4, SHA-512) against the keyring named in `Si
 file by its SHA-256, and dpkg installs. `apt` and the Store share dpkg's lock and see the same
 state, so either can be used.
 
-## The tested-hardware snapshot (lordos-hwdata)
+## The tested-hardware snapshot (murrayos-hwdata)
 
 (0.8.7; design and reasons in [BENCHMARK.md](BENCHMARK.md), "Newer snapshots between releases".) System
 Information's Compatibility panel shows what the community confirmed about this machine's devices, from a signed
-snapshot of the accepted hardware reports. The snapshot is not in the `lordos` package but in its own:
+snapshot of the accepted hardware reports. The snapshot is not in the `murrayos` package but in its own:
 
 | | |
 |---|---|
-| Package | `lordos-hwdata`, `Architecture: all`, `Multi-Arch: foreign`, built by `tools/iso/mkdeb-hwdata.sh` |
-| Contents | `/usr/lib/lordos/assets/hwreport/snapshot.json` and `snapshot.json.sig` (Ed25519, release key), its copyright and changelog |
+| Package | `murrayos-hwdata`, `Architecture: all`, `Multi-Arch: foreign`, built by `tools/iso/mkdeb-hwdata.sh` |
+| Contents | `/usr/lib/murrayos/assets/hwreport/snapshot.json` and `snapshot.json.sig` (Ed25519, release key), its copyright and changelog |
 | Version | the snapshot's date (its newest report), `YYYY.MM.DD`, plus `.N` (`HWDATA_SERIAL`) for a second, different snapshot on the same date |
-| Dependency | `lordos` `Depends: lordos-hwdata (>= 2026.10.27)` (any snapshot of format 1) |
+| Dependency | `murrayos` `Depends: murrayos-hwdata (>= 2026.10.27)` (any snapshot of format 1) |
 | Reproducible | file times, the changelog date and the archive times come from the snapshot's date: the same snapshot and signature give the same bytes, so `apt-repo.sh` takes it again unchanged and refuses another one under the same version |
 
-How it gets to a system: the ISO and the Raspberry Pi image install it with `lordos`; `install.sh` takes it from
-the same GitHub release as the `lordos` package (checked against the signed `SHA256SUMS`, as the main package),
+How it gets to a system: the ISO and the Raspberry Pi image install it with `murrayos`; `install.sh` takes it from
+the same GitHub release as the `murrayos` package (checked against the signed `SHA256SUMS`, as the main package),
 or from the folder of a `--deb` file; afterwards it comes from this repository like any update. Publishing a newer
 one alone is in [RELEASING.md](RELEASING.md), "A newer hardware snapshot between releases".
 
-What is checked: `apt-repo.sh` adds a `lordos-hwdata` only if its snapshot verifies with
-`tools/release/lordos-release.pub.pem`, and refuses a `lordos` that depends on it while the pool has none; the
+What is checked: `apt-repo.sh` adds a `murrayos-hwdata` only if its snapshot verifies with
+`tools/release/murrayos-release.pub.pem`, and refuses a `murrayos` that depends on it while the pool has none; the
 package engine checks `InRelease` and the file's SHA-256; `lord-server` verifies the snapshot's signature with the
 key compiled into it before parsing anything (`sysreport/hwsnap.c`). Without the package (removed by hand with
 `dpkg --force-depends`, or a development install) the panel says there is no community data (`state: "missing"`;
 `build/hwsnap-test` checks a missing folder) and everything else works.
 
-Tests (2026-10-29): `build/pkg-test` plans the update of a 0.8.5 system to a `lordos` that depends on
-`lordos-hwdata` (the dependency comes in, at its newest version, both with *Update* and with *Update all*) and a
+Tests (2026-10-29): `build/pkg-test` plans the update of a 0.8.5 system to a `murrayos` that depends on
+`murrayos-hwdata` (the dependency comes in, at its newest version, both with *Update* and with *Update all*) and a
 newer snapshot alone on a 0.8.7 system (one upgrade, nothing else), and checks the date versions' order. Both
 packages were built on VM 116 and checked with `dpkg-deb --info`/`--contents` (no `hwreport` file left in
-`lordos`; the `Depends` line); in a `debian:trixie` container, apt refuses `lordos` alone, installs both, upgrades
-`2026.10.27` to `2026.10.27.2`; `install.sh`'s download and `--deb` paths take the newest `lordos-hwdata` the signed
+`murrayos`; the `Depends` line); in a `debian:trixie` container, apt refuses `murrayos` alone, installs both, upgrades
+`2026.10.27` to `2026.10.27.2`; `install.sh`'s download and `--deb` paths take the newest `murrayos-hwdata` the signed
 `SHA256SUMS` lists, refuse a changed one and refuse to start apt when there is none; `apt-repo.sh build staging`
-(offline, with a throwaway archive key and a throwaway snapshot key) refused `lordos` without `lordos-hwdata`, a
+(offline, with a throwaway archive key and a throwaway snapshot key) refused `murrayos` without `murrayos-hwdata`, a
 snapshot signed with another key, a test key on `live` and the same version with other bytes, accepted the same
 bytes again, indexed the package for amd64 and arm64, and apt on a system with `2026.10.27` saw `2026.10.27.2` as an
 upgrade from the `file:` copy. Not yet run: the end-to-end staging test on a VM (publish to `apt-staging`, see the
@@ -246,37 +246,37 @@ What changes between versions in the installed system (not in the files the pack
 migration. Two kinds:
 
 **System migrations** (root), `packaging/migrations/NNN-<version>-<name>.sh`, installed in
-`/usr/lib/lordos/migrations/` and run by `/usr/lib/lordos/migrate` from the package's `postinst`:
+`/usr/lib/murrayos/migrations/` and run by `/usr/lib/murrayos/migrate` from the package's `postinst`:
 
-- each one runs **once**, in `NNN` order; `/var/lib/lordos/migrations/<name>` records it (the time
+- each one runs **once**, in `NNN` order; `/var/lib/murrayos/migrations/<name>` records it (the time
   it ran). So 0.8.1 → 0.8.2 → 0.8.3 and 0.8.0 → 0.8.3 in one step run the same migrations and end
   in the same state;
-- it gets the version it upgrades from in `LORDOS_OLD_VERSION` (empty on a new install, where
+- it gets the version it upgrades from in `MURRAYOS_OLD_VERSION` (empty on a new install, where
   most migrations have nothing to do) and runs under `sh -eu`;
 - it must be **idempotent** and safe without systemd (a chroot building an image), must not touch
   the users' home folders, and must keep what an administrator changed;
-- if one fails, the ones after it don't run, `dpkg` leaves lordos unconfigured and says so, and the
+- if one fails, the ones after it don't run, `dpkg` leaves murrayos unconfigured and says so, and the
   next `dpkg --configure -a` or Store update runs it again.
 
 Today's migrations:
 
 | Migration | What it does |
 |---|---|
-| `001-0.8.1-network-permissions` | Enables `lord-netperm.service` (per-app network permissions) where `lordos.service` is enabled. The ISO, the Pi image and `install.sh` already did; a system set up with `apt` alone had it off. Runs once: disabling it later sticks. |
-| `002-0.8.1-root-ssh-keys` | 0.8.1 adds `PermitRootLogin no` (`/etc/ssh/sshd_config.d/10-lordos.conf`). On an **upgrade** from 0.8.0 with SSH installed and keys in `/root/.ssh/authorized_keys` (a VPS run as root), it writes `09-lordos-root-keys.conf` with `PermitRootLogin prohibit-password`, so root keeps logging in with keys (never passwords) instead of being locked out at the next restart. New installs never get it; delete the file to apply LordOS's default. |
-| `003-0.8.2-drivetemp` | 0.8.2 ships `/usr/lib/modules-load.d/lordos-drivetemp.conf` (SATA disk temperatures in Monitor → Disks, read at boot). On a running system it loads `drivetemp` once, so the temperatures show without a restart. Does nothing without systemd (an image being built) or where the kernel has no `drivetemp`. |
-| `004-0.8.3-smartd-off` | 0.8.3 ships a drop-in that keeps Debian's smartd (`smartmontools.service`) off unless `/etc/lordos/smartd-enabled` exists ([SYSTEM.md](SYSTEM.md), "smartd"). A condition is only checked at start, so a smartd already running from an earlier smartmontools install is stopped once. Does nothing without systemd, without smartmontools or where an administrator opted in. |
-| `005-0.8.4-browser-frames` | 0.8.4 makes the preinstalled browsers draw their own bar with LordOS's window buttons (`WAYLAND.md`, "The browsers by default"). Where `/etc/chromium/master_preferences` still has the 0.8.3 ISO's `"custom_chrome_frame": false` it becomes `true` and the GTK theme is added (new Chromium profiles only); where `/etc/firefox-esr/lordos.js` is still exactly the 0.8.3 file it becomes `inTitlebar` 1 (every Firefox profile whose user didn't change «Title Bar»). Anything an administrator changed is kept; home folders are not touched. |
-| `006-0.8.7-greeter-gpu` | 0.8.7 composes the login screen on the GPU: `lordos-greeter` joins `render` and `video`. On a Raspberry Pi it adds FFmpeg to `/etc/apt/preferences.d/raspberrypi`, and the next update brings Raspberry Pi's build ([WALLPAPERS.md](WALLPAPERS.md)) |
-| `007-0.8.8.8-logs` | 0.8.8.8 moves LordOS's logs to `/var/log/lordos` ([SYSTEM.md](SYSTEM.md), "Log files"). It creates `/var/log/lordos` (0755) and `users/` (0711), owned by root, and moves aside (to `<name>.not-a-folder`) anything at those paths that isn't a folder, without following links. The old `~/.cache/lordos/*.log` stay where they are (a migration never touches home folders); the Logs app shows them under "Older logs". |
-| `008-0.8.8.9-tablet-power` | On a tablet (SMBIOS chassis type 30 or 32) a tap on the power button sleeps and a 5 s hold shuts down (issue #131, [SETTINGS.md](SETTINGS.md), "Power button and lid"). Writes `/etc/systemd/logind.conf.d/lordos.conf` with those values and reloads logind, only where nobody chose: no `lordos.conf`, or an older Settings' file with the short press on shut down and no hold line (its lid values are kept). Leaves alone a file with a hold line or another choice, a link, an administrator's `HandlePowerKey`/`HandlePowerKeyLongPress` in `logind.conf` or another `/etc` drop-in, and lid values Settings can't show. Does nothing without systemd (an image being built: the disk installer writes the file for new installs) or on any other machine. Tested by `server/tests/migration_tablet_power_test.sh`. |
-| `009-0.8.8.9-chromium-family` | Google Chrome, Brave or Microsoft Edge already installed (the closed list of `server/src/pkg/browserprefs.c`) get Chromium's first-run defaults, their own bar and the GTK theme, in `initial_preferences` next to their binary ([PACKAGES.md](PACKAGES.md), "Browser defaults"); from 0.8.8.9 the package engine writes them after installing or upgrading one. Runs `/usr/lib/lordos/bin/lord-browser-prefs` (the same C code, a separate root tool built from `browserprefs.c` and the JSON reader only, no arguments): a vendor file is merged (its keys and values stay, LordOS's are added only where absent), one that isn't a JSON object or is a symlink is left alone, a browser that isn't installed gets nothing; always exits 0. Only new profiles get them; home folders are never touched. Tested by `server/tests/migration_chromium_family_test.sh`. |
-| `010-0.8.9.6-machines-shutdown-delay` | 0.8.9.6 raises `InhibitDelayMaxSec` in `/usr/lib/systemd/logind.conf.d/lordos-machines.conf` from 30 to 45 s, so a running machine that can't be saved to disk (a graphics card, 3D graphics) has time for the guest's own ACPI shutdown when the computer shuts down or restarts ([VIRTUALIZATION.md](VIRTUALIZATION.md) 6.1). dpkg replaces the drop-in; this reloads logind (`systemctl reload systemd-logind`), so the restart right after the upgrade already gives 45 s. Sessions are kept; an administrator's own value in `/etc` still wins. Does nothing without systemd (an image being built). |
-| `011-0.8.9.6-shmem-huge-pages` | 0.8.9.6 gives shared memory transparent huge pages where it asks for them: `/sys/kernel/mm/transparent_hugepage/shmem_enabled` goes from `never` (the kernel's default) to `advise`, so a machine with a shared folder or the transfer folder gets 2 MB pages like one without ([VIRTUALIZATION.md](VIRTUALIZATION.md) 3.7.2). The package's `/usr/lib/tmpfiles.d/lordos-thp.conf` sets it at every boot; this applies it at once. Only from `never`: `always`, `within_size`, `deny`, `force` or `advise` already stay. Only that file. Does nothing without systemd (an image being built) or on a kernel without transparent huge pages. Tested by `server/tests/migration_shmem_huge_test.sh`. |
+| `001-0.8.1-network-permissions` | Enables `lord-netperm.service` (per-app network permissions) where `murrayos.service` is enabled. The ISO, the Pi image and `install.sh` already did; a system set up with `apt` alone had it off. Runs once: disabling it later sticks. |
+| `002-0.8.1-root-ssh-keys` | 0.8.1 adds `PermitRootLogin no` (`/etc/ssh/sshd_config.d/10-murrayos.conf`). On an **upgrade** from 0.8.0 with SSH installed and keys in `/root/.ssh/authorized_keys` (a VPS run as root), it writes `09-murrayos-root-keys.conf` with `PermitRootLogin prohibit-password`, so root keeps logging in with keys (never passwords) instead of being locked out at the next restart. New installs never get it; delete the file to apply MurrayOS's default. |
+| `003-0.8.2-drivetemp` | 0.8.2 ships `/usr/lib/modules-load.d/murrayos-drivetemp.conf` (SATA disk temperatures in Monitor → Disks, read at boot). On a running system it loads `drivetemp` once, so the temperatures show without a restart. Does nothing without systemd (an image being built) or where the kernel has no `drivetemp`. |
+| `004-0.8.3-smartd-off` | 0.8.3 ships a drop-in that keeps Debian's smartd (`smartmontools.service`) off unless `/etc/murrayos/smartd-enabled` exists ([SYSTEM.md](SYSTEM.md), "smartd"). A condition is only checked at start, so a smartd already running from an earlier smartmontools install is stopped once. Does nothing without systemd, without smartmontools or where an administrator opted in. |
+| `005-0.8.4-browser-frames` | 0.8.4 makes the preinstalled browsers draw their own bar with MurrayOS's window buttons (`WAYLAND.md`, "The browsers by default"). Where `/etc/chromium/master_preferences` still has the 0.8.3 ISO's `"custom_chrome_frame": false` it becomes `true` and the GTK theme is added (new Chromium profiles only); where `/etc/firefox-esr/murrayos.js` is still exactly the 0.8.3 file it becomes `inTitlebar` 1 (every Firefox profile whose user didn't change «Title Bar»). Anything an administrator changed is kept; home folders are not touched. |
+| `006-0.8.7-greeter-gpu` | 0.8.7 composes the login screen on the GPU: `murrayos-greeter` joins `render` and `video`. On a Raspberry Pi it adds FFmpeg to `/etc/apt/preferences.d/raspberrypi`, and the next update brings Raspberry Pi's build ([WALLPAPERS.md](WALLPAPERS.md)) |
+| `007-0.8.8.8-logs` | 0.8.8.8 moves MurrayOS's logs to `/var/log/murrayos` ([SYSTEM.md](SYSTEM.md), "Log files"). It creates `/var/log/murrayos` (0755) and `users/` (0711), owned by root, and moves aside (to `<name>.not-a-folder`) anything at those paths that isn't a folder, without following links. The old `~/.cache/murrayos/*.log` stay where they are (a migration never touches home folders); the Logs app shows them under "Older logs". |
+| `008-0.8.8.9-tablet-power` | On a tablet (SMBIOS chassis type 30 or 32) a tap on the power button sleeps and a 5 s hold shuts down (issue #131, [SETTINGS.md](SETTINGS.md), "Power button and lid"). Writes `/etc/systemd/logind.conf.d/murrayos.conf` with those values and reloads logind, only where nobody chose: no `murrayos.conf`, or an older Settings' file with the short press on shut down and no hold line (its lid values are kept). Leaves alone a file with a hold line or another choice, a link, an administrator's `HandlePowerKey`/`HandlePowerKeyLongPress` in `logind.conf` or another `/etc` drop-in, and lid values Settings can't show. Does nothing without systemd (an image being built: the disk installer writes the file for new installs) or on any other machine. Tested by `server/tests/migration_tablet_power_test.sh`. |
+| `009-0.8.8.9-chromium-family` | Google Chrome, Brave or Microsoft Edge already installed (the closed list of `server/src/pkg/browserprefs.c`) get Chromium's first-run defaults, their own bar and the GTK theme, in `initial_preferences` next to their binary ([PACKAGES.md](PACKAGES.md), "Browser defaults"); from 0.8.8.9 the package engine writes them after installing or upgrading one. Runs `/usr/lib/murrayos/bin/lord-browser-prefs` (the same C code, a separate root tool built from `browserprefs.c` and the JSON reader only, no arguments): a vendor file is merged (its keys and values stay, MurrayOS's are added only where absent), one that isn't a JSON object or is a symlink is left alone, a browser that isn't installed gets nothing; always exits 0. Only new profiles get them; home folders are never touched. Tested by `server/tests/migration_chromium_family_test.sh`. |
+| `010-0.8.9.6-machines-shutdown-delay` | 0.8.9.6 raises `InhibitDelayMaxSec` in `/usr/lib/systemd/logind.conf.d/murrayos-machines.conf` from 30 to 45 s, so a running machine that can't be saved to disk (a graphics card, 3D graphics) has time for the guest's own ACPI shutdown when the computer shuts down or restarts ([VIRTUALIZATION.md](VIRTUALIZATION.md) 6.1). dpkg replaces the drop-in; this reloads logind (`systemctl reload systemd-logind`), so the restart right after the upgrade already gives 45 s. Sessions are kept; an administrator's own value in `/etc` still wins. Does nothing without systemd (an image being built). |
+| `011-0.8.9.6-shmem-huge-pages` | 0.8.9.6 gives shared memory transparent huge pages where it asks for them: `/sys/kernel/mm/transparent_hugepage/shmem_enabled` goes from `never` (the kernel's default) to `advise`, so a machine with a shared folder or the transfer folder gets 2 MB pages like one without ([VIRTUALIZATION.md](VIRTUALIZATION.md) 3.7.2). The package's `/usr/lib/tmpfiles.d/murrayos-thp.conf` sets it at every boot; this applies it at once. Only from `never`: `always`, `within_size`, `deny`, `force` or `advise` already stay. Only that file. Does nothing without systemd (an image being built) or on a kernel without transparent huge pages. Tested by `server/tests/migration_shmem_huge_test.sh`. |
 
 **Settings migrations** (each user), in `sdk/settings.js`: `MIGRATIONS` is a list of
 `[schema, (settings) => newSettings]` applied in order when the session loads
-`~/.config/lordos/settings.json`; the file records the last one in `schema`. 0.8.1 starts recording
+`~/.config/murrayos/settings.json`; the file records the last one in `schema`. 0.8.1 starts recording
 it (schema 1, nothing changes). A setting renamed or reshaped in a release gets an entry here, so a
 user who skips versions still converges.
 
@@ -298,7 +298,7 @@ Pi's archive (`archive.raspberrypi.com/debian`, trixie, main):
 
 Their recommendations (`flashrom`, `rpieepromab`) are not mirrored: without them a Pi 5 stages the
 update for the bootloader to apply at the next boot. Raspberry Pi's whole archive is never added to a
-system by LordOS's packages.
+system by MurrayOS's packages.
 
 - **Pinned and verified.** `tools/release/rpi-mirror.list` names each package, version, architecture
   and SHA-256 (with its licence). `apt-repo.sh build <target> --rpi …` fetches Raspberry Pi's
@@ -306,7 +306,7 @@ system by LordOS's packages.
   key from Raspberry Pi's `raspberrypi-archive-keyring` package; the script checks its fingerprint,
   `CF8A 1AF5 02A2 AA2D 763B  AE7E 82B1 2992 7FA3 303E`), checks `main/binary-arm64/Packages.gz`
   against it, and takes a file only when its SHA-256 matches both the index and the pinned line.
-  Verified files are kept in `~/.local/share/lordos-apt/rpi-cache`, so a pinned version can still be
+  Verified files are kept in `~/.local/share/murrayos-apt/rpi-cache`, so a pinned version can still be
   published after Raspberry Pi's archive keeps only a newer one (it keeps one version per package).
   (Since 0.8.8.9.) A pinned file missing from the cache is also taken from the published pool
   that `build` syncs first, when its SHA-256 is the pinned one, so the build works on any machine with the key;
@@ -323,12 +323,12 @@ system by LordOS's packages.
   `.dsc`, `.orig.tar.xz` and `.debian.tar.xz`, pinned in `rpi-mirror.list` with architecture `source`
   and checked against Raspberry Pi's signed `Sources` index; not indexed for `apt source`)
   ([COMPLIANCE.md](COMPLIANCE.md)). The same folder, `pool/rpi/source/`, keeps the sources of the
-  copyleft Raspberry Pi packages in the Pi image and of the LordOS Raspberry Pi kernel, with two more
+  copyleft Raspberry Pi packages in the Pi image and of the MurrayOS Raspberry Pi kernel, with two more
   kinds of line ([SOURCE-OFFER.md](SOURCE-OFFER.md)): `source-pool`, a source version Raspberry Pi's
   signed index has dropped but its pool keeps (the `.dsc` by the SHA-256 recorded in the list, the rest by
   the `.dsc`'s checksums), and `tarball`, an upstream tree by https URL and SHA-256, published with
   `tools/rpi/kernel/<name>_<version>/`. The storage reads `+` in a path as a space: links write it `%2B`.
-- **Which source wins.** On the LordOS Pi image, which also lists Raspberry Pi's archive with
+- **Which source wins.** On the MurrayOS Pi image, which also lists Raspberry Pi's archive with
   priority 990 for these packages (`/etc/apt/preferences.d/raspberrypi`), apt takes the newest
   version among the 990 sources; ours mirrors the same files, so it only matters when a newer version
   is in one of them. No pin is needed for our copy: on a board without Raspberry Pi's archive it is
@@ -338,20 +338,20 @@ system by LordOS's packages.
 
 ## Mirrored apps (catalog)
 
-LordOS offers a curated list of third-party apps (today nine AI apps; three free-of-charge
+MurrayOS offers a curated list of third-party apps (today nine AI apps; three free-of-charge
 proprietary apps in a "commercial" section: Google Chrome, Microsoft Edge and Spotify; three open
 source apps from other projects in Store → Third-party apps: ArtCraft, VSCodium and Brave Browser;
 and, since 0.8.8.6, Tailscale in Store → Remote access)
 through the Store with its normal package engine. The list is `apt/catalog.json` in the repository (schema,
 update steps and trust rules: `apt/README.md`); the vendors' signing keys are in `apt/keys/`,
-LordOS's build recipes in `apt/recipes/`. An app reaches a system in one of two ways:
+MurrayOS's build recipes in `apt/recipes/`. An app reaches a system in one of two ways:
 
 | Delivery | Apps | How |
 |---|---|---|
 | **direct** | Claude Code (`claude-code`), Claude Desktop (`claude-desktop`), Visual Studio Code (`code`), Cursor (`cursor`); commercial: Google Chrome (`google-chrome-stable`, amd64 and arm64), Microsoft Edge (`microsoft-edge-stable`, amd64), Spotify (`spotify-client`, amd64); third-party apps (0.8.8.4): VSCodium (`codium`, amd64 and arm64), Brave Browser (`brave-browser`, amd64 and arm64); remote access (0.8.8.6): Tailscale (`tailscale`, amd64 and arm64, suite `trixie`) | the vendor has a signed APT repository: the user's system adds it (a deb822 `.sources` with the key pinned in the catalog) and installs and updates from the vendor. Nothing is copied to lordos.org. |
-| **mirror** | `llama.cpp`, `whisper.cpp`, `codex-cli` (built by LordOS); `goose`, `opencode`, `artcraft-launcher` (the vendor's .deb) | no vendor repository: verified on the maintainer's LordOS machine and published in `pool/catalog/` of lordos.org/apt, signed with the LordOS archive key with everything else. |
+| **mirror** | `llama.cpp`, `whisper.cpp`, `codex-cli` (built by MurrayOS); `goose`, `opencode`, `artcraft-launcher` (the vendor's .deb) | no vendor repository: verified on the maintainer's MurrayOS machine and published in `pool/catalog/` of lordos.org/apt, signed with the MurrayOS archive key with everything else. |
 
-The flow, on the maintainer's LordOS machine only (like the rest of the repository):
+The flow, on the maintainer's MurrayOS machine only (like the rest of the repository):
 
 1. `apt/build.sh check` validates the catalog and, for every vendor repository, that its key file
    holds exactly the pinned fingerprint, that `InRelease` verifies with it (`gpgv`, `VALIDSIG` by that
@@ -363,11 +363,11 @@ The flow, on the maintainer's LordOS machine only (like the rest of the reposito
    recipes run in `debian:trixie` containers of each architecture (amd64 natively, arm64 under qemu)
    with no network. The results go to `pool/catalog/<letter>/<name>/` and into the `binary-amd64` and
    `binary-arm64` indexes like `pool/main`, then the whole repository is signed as before.
-3. Everything verified or built is kept in `~/.local/share/lordos-apt/catalog-cache`: a version that
+3. Everything verified or built is kept in `~/.local/share/murrayos-apt/catalog-cache`: a version that
    disappears upstream can still be published, and a built package is never rebuilt for the same
    version (the pool is append-only; `apt-repo.sh` refuses a different file with a published name).
 
-What LordOS builds, and how:
+What MurrayOS builds, and how:
 
 - **llama.cpp** (the local model runner; `llama-cli -hf <user>/<model>-GGUF` and `llama-server -hf …`
   download models from Hugging Face themselves, over HTTPS with OpenSSL) and **whisper.cpp**: built
@@ -387,7 +387,7 @@ What LordOS builds, and how:
 - **codex-cli**: OpenAI's static musl binary as `/usr/bin/codex`, with the Apache-2.0 `LICENSE` and
   `NOTICE`; it recommends `bubblewrap` (Codex's Linux sandbox) and `ripgrep`.
 
-**Vendor maintainer scripts.** LordOS never modifies a vendor package. The package engine runs `dpkg`
+**Vendor maintainer scripts.** MurrayOS never modifies a vendor package. The package engine runs `dpkg`
 with `DEBIAN_FRONTEND=noninteractive` and no terminal, without preseeding debconf, so this is what each
 does on installation (read from the packages of 2026-10-26: code 1.143.1, claude-desktop 3.6556.2,
 cursor 3.27.14, claude-code 2.1.308, goose 1.56.0, opencode 1.19.4; of 2026-10-27: google-chrome-stable
@@ -407,10 +407,10 @@ cursor 3.27.14, claude-code 2.1.308, goose 1.56.0, opencode 1.19.4; of 2026-10-2
 | `brave-browser` (1.99.55, read on 2026-11-05) | depends on `brave-keyring`. Its postinst installs icons, `defaults.list` entries, the `x-www-browser`/`gnome-www-browser`/`brave-browser` alternatives (priority 201), an AppArmor profile when `/etc/apparmor.d/abi/4.0` exists, and the `chromemgmt` group only when `/etc/default/brave-browser` asks for it; its Chrome-style source and key writer is cut off by an `exit 0` before it runs (Brave's own comment: "Don't add the Chrome repo"), so it writes no source. |
 | `brave-keyring` (1.20) | ships `/usr/share/keyrings/brave-browser-archive-keyring.gpg` (Brave's three release keys: DBF1 A116 … 2003 8257, 47D3 2A74 … 6A73 CD96, B2A3 DCA3 … E4B0 DCA0) and `/etc/sysctl.d/30-brave.conf` (comments only). Its postinst links that keyring into `/etc/apt/trusted.gpg.d/` (trusted for every source) **unless** `/etc/apt/sources.list.d/brave-browser-release.sources` (or `.list`) already uses it as Signed-By, in which case it removes the link; postrm removes the link. |
 | `tailscale` (1.104.5, read on 2026-11-08) | depends on `iptables`; recommends `tailscale-archive-keyring` and `iproute2`. Ships `tailscaled.service`, `tailscale-wait-online.service`, `tailscale-online.target` and the conffile `/etc/default/tailscaled` (`PORT="41641"`, `FLAGS=""`). Its postinst is debhelper's standard one: `deb-systemd-helper` enables `tailscaled.service` on a new install (`was-enabled` is true when there is no earlier state) and `deb-systemd-invoke restart` starts it. It writes no source and no key. prerm stops the daemon; postrm masks the unit on remove and, on purge, deletes `/var/lib/tailscale` (the machine's node key and login). |
-| `tailscale-archive-keyring` (1.35.181) | ships `/usr/share/keyrings/tailscale-archive-keyring.gpg`, byte for byte the key LordOS pins (2596 A99E … 957F 5868); no maintainer scripts, so nothing is linked into `trusted.gpg.d`. Installed only when recommends are, and unused by LordOS's `lordos-tailscale.sources`. |
+| `tailscale-archive-keyring` (1.35.181) | ships `/usr/share/keyrings/tailscale-archive-keyring.gpg`, byte for byte the key MurrayOS pins (2596 A99E … 957F 5868); no maintainer scripts, so nothing is linked into `trusted.gpg.d`. Installed only when recommends are, and unused by MurrayOS's `murrayos-tailscale.sources`. |
 | `opencode` | `/usr/bin/ai.opencode.desktop` through update-alternatives; `chrome-sandbox` made setuid only when unprivileged user namespaces don't work; an AppArmor profile copied to `/etc/apparmor.d/ai.opencode.desktop` when AppArmor is enabled. It ships electron-updater's `app-update.yml` (GitHub releases). |
 
-So that the vendor scripts and LordOS's own source agree, a direct app's source should be written
+So that the vendor scripts and MurrayOS's own source agree, a direct app's source should be written
 **before** its package is installed, with `Types: deb` and the `URIs` exactly as in the catalog (VS
 Code and Claude Desktop then skip their own entry), and for Cursor, which always writes its own, the
 system's file should be exactly Cursor's: `/etc/apt/sources.list.d/cursor.sources` with
@@ -422,8 +422,8 @@ container on 2026-10-26).
 That is what `pkg-source-add` does (`server/src/pkg/sources_admin.c`): the Store adds the source before
 installing, and an entry with `"files": {"sources": "cursor", "keyring": "anysphere.gpg"}` is written
 under the vendor's own names (the key dearmored because the name ends in `.gpg`) instead of
-`lordos-<id>.sources` and `lordos-<id>.asc`; `pkg-source-remove` removes the same files. Both names
-come only from the root-owned catalog and pass a strict character set (`lordos*` source names are
+`murrayos-<id>.sources` and `murrayos-<id>.asc`; `pkg-source-remove` removes the same files. Both names
+come only from the root-owned catalog and pass a strict character set (`murrayos*` source names are
 refused).
 
 The commercial entries, checked in `debian:trixie` containers on 2026-10-27 with Debian 13's apt (source
@@ -433,80 +433,80 @@ their cron job):
 - **Google Chrome** uses `"files": {"sources": "google-chrome", "keyring": "google-chrome.gpg"}` and the
   URL the package itself writes (`dl.google.com/linux/chrome-stable/deb`): the package replaces the
   file with its own text for the same repository and key, and `apt-get update` is clean. With
-  `lordos-<id>` names and the documented `linux/chrome/deb` URL the system would keep two sources for
+  `murrayos-<id>` names and the documented `linux/chrome/deb` URL the system would keep two sources for
   the same packages (different URLs, so apt doesn't refuse them; both appear in `apt-cache policy`).
 - **Microsoft Edge** is the same with `microsoft-edge` / `microsoft-edge.gpg` and `repos/edge-stable`.
 - **Brave Browser** (0.8.8.4) uses `"files": {"sources": "brave-browser-release", "keyring":
   "brave-browser-archive-keyring.gpg"}`, the names of Brave's own instructions: the source is the one
   `brave-keyring` looks for, so it doesn't link its keyring into `trusted.gpg.d`, and the keyring is the
-  path that package then installs (dpkg replaces the file LordOS wrote, which no package owns, with
-  Brave's three keys; the one LordOS pins, DBF1 A116 … 2003 8257, signs the repository today). Checked
+  path that package then installs (dpkg replaces the file MurrayOS wrote, which no package owns, with
+  Brave's three keys; the one MurrayOS pins, DBF1 A116 … 2003 8257, signs the repository today). Checked
   on VM 116 on 2026-11-05 with the engine (`pkg-test run pkg-source-add`, `pkg-update`, `pkg-install
   "codium brave-browser"`): both sources verified, `brave-browser` 1.99.55, `brave-keyring` 1.20 and
   `codium` 1.143.17232 installed, no `trusted.gpg.d` link, nothing else in `sources.list.d`, and the
   next engine update and `apt-get update` clean. **VSCodium** needs no `files`: its package writes no
   source. If Brave starts signing with one of its other two keys, the catalog's key and fingerprint
   change in a reviewed pull request, as for any key rotation.
-- **Spotify** has no `files`: its package writes a `.list` whatever `.sources` exist. With LordOS's
-  `lordos-spotify.sources` and the package's `spotify.list` apt only warns ("Target Packages … is
+- **Spotify** has no `files`: its package writes a `.list` whatever `.sources` exist. With MurrayOS's
+  `murrayos-spotify.sources` and the package's `spotify.list` apt only warns ("Target Packages … is
   configured multiple times") and `apt-get update` succeeds; with an empty `spotify.list` created
   before the install (Spotify's documented opt-out) there is no warning, but `pkg-source-add` doesn't
   write that file yet. Spotify's key goes into `trusted.gpg.d` in both cases.
 - **Steam** (0.8.8.9) can't use `files` the same way: `steam-launcher` owns its source as package
-  files (the conffile `steam-stable.list` and `/usr/share/keyrings/steam.gpg`), so dpkg would find LordOS's copies in
+  files (the conffile `steam-stable.list` and `/usr/share/keyrings/steam.gpg`), so dpkg would find MurrayOS's copies in
   its way. Its entry uses `"files": {"list": "steam-stable.list", "keyring": "steam.gpg", "ownedBy":
-  "steam-launcher"}`: `pkg-source-add` writes the `lordos-steam` bootstrap source and key, and the engine removes them
+  "steam-launcher"}`: `pkg-source-add` writes the `murrayos-steam` bootstrap source and key, and the engine removes them
   as soon as `steam-launcher` is installed with its own list (naming the same URL and suite) and its own keyring
   (holding the pinned key), so only Valve's entry remains (`docs/PACKAGES.md`, "A vendor package that owns its own
   source"). Its source also says `"multiarch": ["i386"]`: the client is 32-bit, and Valve's repository serves
   `steam-libs-i386` for i386 (`docs/PACKAGES.md`, "Multiarch"). Its `"with"` also names Debian's
   `mesa-vulkan-drivers:i386`, `libasound2-plugins:i386` and `mesa-vulkan-drivers`, which Valve's library packages only
   recommend (32-bit Vulkan games otherwise run on Lavapipe), and `"keep"` leaves the amd64 driver installed when Steam
-  is removed; `apt/build.sh check` finds those three in Debian trixie's signed index. The key LordOS pins is Valve's 2025 repository key
+  is removed; `apt/build.sh check` finds those three in Debian trixie's signed index. The key MurrayOS pins is Valve's 2025 repository key
   (`DB23 C56B F0F3 77FD 0297 0A2A 8470 6F31 879D 59CB`, RSA 4096); Valve's `InRelease` is signed with it and with the
   2012 key (`BA18 16EF …`), and the engine needs one valid signature from a pinned key (checked with the real
-  `InRelease` of 2026-07-15). Installed on one LordOS system so far, the maintainer's PC (Intel Core i9-10900, AMD Radeon RX 580, Vulkan through RADV, Mesa 25.0.7), with
+  `InRelease` of 2026-07-15). Installed on one MurrayOS system so far, the maintainer's PC (Intel Core i9-10900, AMD Radeon RX 580, Vulkan through RADV, Mesa 25.0.7), with
   0.8.8.9 test builds, where Lost Ark, a Windows game, runs through Proton.
 
 ### Remote access: Tailscale (0.8.8.6, #68)
 
 Tailscale is in Store → Remote access (`"section": "remote"`), from its maker's official distribution
 only. What was checked on 2026-11-08 (`apt/build.sh check`, on the development machine): Tailscale's
-index for both architectures. It hasn't been installed on a LordOS system yet.
+index for both architectures. It hasn't been installed on a MurrayOS system yet.
 
 RustDesk (#66) was offered in the same section from 0.8.8.6, as its maker's `.deb` mirrored in
-LordOS's repository, and is removed from the catalog in 0.8.8.9 (maintainer's
-decision, 2026-11-12). LordOS doesn't redistribute it; people who want it can get it from its maker.
-It was never published in lordos.org/apt's pool, so no installed system has it from LordOS and no
+MurrayOS's repository, and is removed from the catalog in 0.8.8.9 (maintainer's
+decision, 2026-11-12). MurrayOS doesn't redistribute it; people who want it can get it from its maker.
+It was never published in lordos.org/apt's pool, so no installed system has it from MurrayOS and no
 migration is needed. How it could come back (a direct `.deb` delivery): `ROADMAP.md`, 0.8.8.9.
 
 **Tailscale** (`"delivery": "direct"`, `https://pkgs.tailscale.com/stable/debian`, key
 `apt/keys/tailscale.asc`, 2596 A99E AAB3 3821 893C 0A79 458C A832 957F 5868, Tailscale's own
 `trixie.gpg`). Its `Release` has a `Codename` (`trixie`) and no `Suite`, like Cursor's, so the
-catalog's suite is `trixie` and must change with LordOS's Debian release, in a reviewed pull request.
-The package writes no source, so the system keeps `lordos-tailscale.sources` and no `files` entry is
+catalog's suite is `trixie` and must change with MurrayOS's Debian release, in a reviewed pull request.
+The package writes no source, so the system keeps `murrayos-tailscale.sources` and no `files` entry is
 needed. After installing:
 
-- `tailscaled` is running: its postinst enables and starts it (table above). Nothing in LordOS
+- `tailscaled` is running: its postinst enables and starts it (table above). Nothing in MurrayOS
   starts or stops it.
-- There is no LordOS page for Tailscale. Signing in is in Terminal, by an administrator:
+- There is no MurrayOS page for Tailscale. Signing in is in Terminal, by an administrator:
   `sudo tailscale up` prints the sign-in address; `sudo tailscale set --operator=$USER` lets that
   user run `tailscale` without `sudo` afterwards.
 - **Firewall.** `tailscaled` is a root system service in `system.slice`, not an app: the per-app
   firewall doesn't see its own traffic (WireGuard on UDP 41641, Tailscale's relays over HTTPS), and
   it isn't one of the essential services the Monitor counts (`np_sysc`). The apps' traffic over the
   tailnet is theirs and follows their rules: Tailscale's addresses (100.64.0.0/10 and
-  fd7a:115c:a1e0::/48) are local network for LordOS (`np_is_lan4`, `np_is_lan6`), so an app with
+  fd7a:115c:a1e0::/48) are local network for MurrayOS (`np_is_lan4`, `np_is_lan6`), so an app with
   "no local network" can't reach tailnet peers and one with "no internet" can, and incoming
   connections from the tailnet to an app's port are decided like LAN ones. Nothing needs to be added
-  to lord-netperm. Not tested yet on a LordOS system.
-- **Name resolution.** LordOS uses systemd-resolved; `tailscaled` sets MagicDNS through it on its
+  to lord-netperm. Not tested yet on a MurrayOS system.
+- **Name resolution.** MurrayOS uses systemd-resolved; `tailscaled` sets MagicDNS through it on its
   own interface (`tailscale0`), which lord-netd doesn't manage (its VPNs set DNS with `resolvectl`
   on their own interfaces). The network state lists `tailscale0` as a `tun` interface. Not tested yet.
 
 ## The Store's banner
 
-Store → Discover opens with a banner LordOS can change between releases. Its source is in the
+Store → Discover opens with a banner MurrayOS can change between releases. Its source is in the
 repository: `apt/featured/featured.json` and `apt/featured/banner.png` (1400 × 340 works; the picture
 is drawn with `objectFit: cover` under a shade on the text side). The JSON:
 
@@ -524,25 +524,25 @@ is drawn with `objectFit: cover` under a shade on the text side). The JSON:
 `tools/release/apt-repo.sh build` checks both (a schema 1 object of at most 64 KB; a PNG of at most
 2 MB) and publishes them as `dists/stable/main/featured/Featured` and `…/Banner`, listed in the
 signed Release. The package engine (`server/src/pkg/pkg.c`, `featured_valid`/`banner_valid`) fetches
-them on each list update only from a source whose signed Release says `Origin: LordOS`, checks their
+them on each list update only from a source whose signed Release says `Origin: MurrayOS`, checks their
 hashes like every index, parses the JSON and the PNG signature, and writes
-`/var/lib/lordos/pkg/featured.json` and `featured.png`; `lord.pkg.featured()` reads them, with no
+`/var/lib/murrayos/pkg/featured.json` and `featured.png`; `lord.pkg.featured()` reads them, with no
 arguments. Without them the Store shows a skeleton until the first list update, and a catalog app
 when the repository publishes no banner. To change it: edit the two files, rebuild and publish the
 repository; machines see it at their next list update.
 
 ## The Raspberry Pi kernel
 
-The LordOS kernel for the Pi 5 (`linux-image-<version>-lordos-rpi-2712`, from
+The MurrayOS kernel for the Pi 5 (`linux-image-<version>-murrayos-rpi-2712`, from
 `tools/rpi/build-kernel.sh`) is **not** in the repository yet: kernel updates on the Pi come with a
 new image for now. Its package installs exactly like Raspberry Pi's own (`raspi-firmware`'s hook
 copies the newest kernel to `kernel_2712.img`), with no `tryboot` fallback, so a broken kernel would
 leave the board unbootable with no way back from the Store. It goes into the repository when the
 image boots new kernels through the firmware's `tryboot` first and keeps the previous one as the
-fallback. The `lordos` package itself updates on the Pi like anywhere else (arm64).
+fallback. The `murrayos` package itself updates on the Pi like anywhere else (arm64).
 
-Since `6.18.57-3+lordos` (0.8.4) each kernel revision is its own release and package
-(`linux-image-6.18.57-lordos.3-rpi-2712`), so a new one installs next to the previous one instead of
+Since `6.18.57-3+murrayos` (0.8.4) each kernel revision is its own release and package
+(`linux-image-6.18.57-murrayos.3-rpi-2712`), so a new one installs next to the previous one instead of
 over it, and the previous one stays bootable from its own folder on `bootfs` (`RASPBERRY.md`,
 "Switching kernels on a board"). That is the package side of the repository path; the automatic
 `tryboot` first boot is still missing, so the kernel stays out of the repository (staging and live)
@@ -557,52 +557,52 @@ for now.
   Store → Updates screen were not exercised, and a second reinstall was not run.
 - **0.8.5 (2026-10-27):** 0.8.4.1 → 0.8.5 with `apt` on a VMware machine and 0.8.4 → 0.8.5 with `apt`
   on the Raspberry Pi 5, both tested before the release with the same package built as `0.8.5~rc2`,
-  then a restart; no migration runs (`/var/lib/lordos/migrations` unchanged from 0.8.4) and the
+  then a restart; no migration runs (`/var/lib/murrayos/migrations` unchanged from 0.8.4) and the
   settings are kept. The VMware machine was also updated from 0.8.4.1 to the 0.8.5 package with
-  LordOS's package engine against `lordos.org/apt-staging` and measured afterwards
+  MurrayOS's package engine against `lordos.org/apt-staging` and measured afterwards
   (`results/0.8.5-beta/vmware-fusion/`, [RESULTS.md](RESULTS.md)).
 - **0.8.4.1 (2026-10-25):** 0.8.4 → 0.8.4.1 from the Store and with `apt` on VM 120 (no migration,
   nothing kept back) and with `apt` on the Raspberry Pi 5; the Raspberry Pi packages of the new
-  `pool/rpi/` resolve on a Pi with only Debian and LordOS sources ([ISO.md](ISO.md), "Release test
+  `pool/rpi/` resolve on a Pi with only Debian and MurrayOS sources ([ISO.md](ISO.md), "Release test
   (0.8.4.1 Beta)").
 - **0.8.4 (2026-10-25):** 0.8.3 → 0.8.4 from the Store and with `apt` on VM 120, and with `apt` on the
   Raspberry Pi 5: migration 005 only, the two new libraries (`libsrtp2-1`, `libusrsctp2`) installed
-  as dependencies, settings byte-identical; `apt-get upgrade` keeps `lordos` back (new
+  as dependencies, settings byte-identical; `apt-get upgrade` keeps `murrayos` back (new
   dependencies). A staging package re-published under the same version was refused by the Store's
   size check while the CDN still served the old file: staging is append-only too, and a re-upload
   needs a CloudFront invalidation of its path ([ISO.md](ISO.md), "Release test (0.8.4 Beta)").
 
 ## Tests (2026-10-18)
 
-- **Staging** (`https://lordos.org/apt-staging`, built and signed on the maintainer's LordOS machine with `apt-repo.sh`):
-  lordos 0.8.0 (amd64, arm64, from the 0.8.0 release, checked against its signed `SHA256SUMS`) and
+- **Staging** (`https://lordos.org/apt-staging`, built and signed on the maintainer's MurrayOS machine with `apt-repo.sh`):
+  murrayos 0.8.0 (amd64, arm64, from the 0.8.0 release, checked against its signed `SHA256SUMS`) and
   test builds `0.8.1~staging*`.
-- **Signatures:** `InRelease` verifies with LordOS's own code (`build/pkg-test pgp
-  packaging/keys/lordos-archive-keyring.gpg InRelease`: 1 key, 1 valid signature) and with Debian
+- **Signatures:** `InRelease` verifies with MurrayOS's own code (`build/pkg-test pgp
+  packaging/keys/murrayos-archive-keyring.gpg InRelease`: 1 key, 1 valid signature) and with Debian
   13's `apt` (`sqv`); one changed byte is rejected (`pkg.pgp.badSignature`).
 - **apt, VM 120 (0.8.0 installed from the ISO, user logged in):** the 0.8.0 one-time step, then
-  `apt install lordos`: 0.8.0 → 0.8.1~staging in 29 s with the session open; migration 001
-  applied; `lordos`, `lord-netperm`, `lord-fand` active; `settings.json` byte for byte the same;
-  `/run/reboot-required.pkgs` = `lordos`; after the restart the login screen came back with the new
+  `apt install murrayos`: 0.8.0 → 0.8.1~staging in 29 s with the session open; migration 001
+  applied; `murrayos`, `lord-netperm`, `lord-fand` active; `settings.json` byte for byte the same;
+  `/run/reboot-required.pkgs` = `murrayos`; after the restart the login screen came back with the new
   version. That run found the `PermitRootLogin no` lock-out (the VM is administered as root with a
   key), which migration 002 now prevents.
-- **`install.sh` on an installed LordOS** (VM 120 back at 0.8.0, session running): with the
+- **`install.sh` on an installed MurrayOS** (VM 120 back at 0.8.0, session running): with the
   staging package (`--deb`) it upgraded in place to 0.8.1~staging5, kept `session.conf`, the users,
-  groups and settings, ran migrations 001 and 002, and reported "LordOS is running and was upgraded
+  groups and settings, ran migrations 001 and 002, and reported "MurrayOS is running and was upgraded
   in place"; running it again reinstalls the same version and changes nothing else.
 - **Store → Updates, VM 120 at 0.8.1~staging5,** the repository as a `file:` source (the same
-  signed tree as staging): Check for updates verified LordOS's `InRelease` with our own code
-  (73,103 packages from 4 sources), showed "LordOS 0.8.1~staging6 is available" with its notes and
+  signed tree as staging): Check for updates verified MurrayOS's `InRelease` with our own code
+  (73,103 packages from 4 sources), showed "MurrayOS 0.8.1~staging6 is available" with its notes and
   liblzma5 under Debian updates; Update showed the plan (1 to update, 6.0 MB) and installed it with
   progress; "Restart required" appeared; after the restart the session came back on staging6 with
   the user's settings (and `schema: 1` recorded). **Daily check:** with the lists aged two days,
   five minutes after login the session ran `pkg-update` on its own and showed "1 update is
   available" once (`updates.notified` recorded in `settings.json`). **Second upgrade:** a build with a third
-  migration ran only that one (`old version: 0.8.1~staging3`); `apt install --reinstall lordos` and
-  running `/usr/lib/lordos/migrate` again applied nothing.
-- **Raspberry Pi 5 (arm64, lordos 0.8.0):** `apt-get update` against a copy of staging in a
+  migration ran only that one (`old version: 0.8.1~staging3`); `apt install --reinstall murrayos` and
+  running `/usr/lib/murrayos/migrate` again applied nothing.
+- **Raspberry Pi 5 (arm64, murrayos 0.8.0):** `apt-get update` against a copy of staging in a
   temporary `Dir::State::Lists` (nothing on the board changed; removed afterwards): signature good,
-  `binary-arm64/Packages` read, `lordos 0.8.0 arm64` listed with the right `Filename` and SHA-256.
+  `binary-arm64/Packages` read, `murrayos 0.8.0 arm64` listed with the right `Filename` and SHA-256.
 - `make -C server test` (21 suites passed, 5 skipped for missing tools; `pkg-test` 83/83 with the
   release-notes reader and pre-release version order), `node tools/i18n-check.mjs`, the brand
   check and `shellcheck` on every new script.

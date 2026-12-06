@@ -4,7 +4,7 @@
 // column down the chain is drawn, none dropped to make room (GitHub #133).
 // Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { ColumnView } from '../../apps/files/views.jsx';
 import { tagStore } from '../../apps/files/ops.js';
 import { TAG_COLORS } from '../../sdk/fileglyphs.jsx';

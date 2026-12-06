@@ -1,14 +1,14 @@
 // The Context Spine: the rail at the start of the main display (or of every display, Settings → Desktop & Dock). From
-// the top: the LordOS crown (the system menu: About, Settings, Lock, Log Out, Restart, Shut Down), Activities (the
+// the top: the MurrayOS crown (the system menu: About, Settings, Lock, Log Out, Restart, Shut Down), Activities (the
 // Overview; the activities themselves are the strip's pills), Apps (the search panel with every app), Files, the Store,
 // Monitor, and at the
 // bottom the shortcuts' help (a lifebuoy, ShortcutsHelp.jsx), Settings, the Control Center (the notifications are the
 // status cluster's bell) and the button that collapses the spine to icons (it
 // collapses by itself on narrow displays while its setting is Automatic). It reserves its width in the work area
 // (model/geometry.js).
-// The crown is the brand's full-colour render (assets/icons/lordos-crown.png): never recoloured, no glow or shadow.
+// The crown is the brand's full-colour render (assets/icons/murrayos-crown.png): never recoloured, no glow or shadow.
 // Items answer the pointer with a small spring (motion.js: scale on the icon's cached raster, no React render per frame).
-import { View, Text, Image, t as tr } from '@lordos/sdk';
+import { View, Text, Image, t as tr } from '@murrayos/sdk';
 import { memo, useRef, useState } from 'react';
 import { Surface } from './Surface.jsx';
 import { FocusRing } from './BarButton.jsx';
@@ -42,7 +42,7 @@ export const Spine = memo(function Spine({ t, rect, mode, rtl, active, onCrown, 
     <Surface t={t} radius={18} style={{ boxShadow: t.spineShadow, position: 'absolute', left: rect.x, top: rect.y, width: rect.w, height: rect.h, paddingVertical: 12, alignItems: 'center', gap: 4 }}>
       <View onClick={onCrown} title={tr('shell.ws.spine.system')} accessibilityLabel={tr('shell.ws.spine.system')} style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 6,
         backgroundColor: active.menu ? t.hover : 'transparent' }}>
-        <Image src="asset:icons/lordos-crown.png" style={{ width: 28, height: 28 }} />
+        <Image src="asset:icons/murrayos-crown.png" style={{ width: 28, height: 28 }} />
         <FocusRing t={t} fid="crown" />
       </View>
       <Item t={t} expanded={expanded} fid="activities" label={tr('shell.ws.spine.activities')} active={active.overview} onClick={onActivities}

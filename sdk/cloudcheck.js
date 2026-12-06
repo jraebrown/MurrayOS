@@ -15,8 +15,8 @@ export const CHECK_STEPS = ['about', 'list', 'folder', 'write', 'up', 'free', 'r
 export const CHECK_SIZE = 1024 * 1024;
 const UP_TIMEOUT = 120e3, FREE_TIMEOUT = 40e3, DELETE_TIMEOUT = 60e3, ABOUT_TIMEOUT = 6e3, JOB_TIMEOUT = 60e3;
 const DELETE_PATIENCE = 10e3, DELETE_WAIT = 500, LEFTOVERS_MAX = 5;
-// the check's own folder names: .lordos-check-<tag> (a bucket in object storage: lordos-check-<tag>), tag 10 hex digits
-export const LEFTOVER_RE = /^\.lordos-check-[0-9a-f]{10}$/, LEFTOVER_BUCKET_RE = /^lordos-check-[0-9a-f]{10}$/;
+// the check's own folder names: .murrayos-check-<tag> (a bucket in object storage: murrayos-check-<tag>), tag 10 hex digits
+export const LEFTOVER_RE = /^\.murrayos-check-[0-9a-f]{10}$/, LEFTOVER_BUCKET_RE = /^murrayos-check-[0-9a-f]{10}$/;
 
 // "random" bytes: xorshift from a seed (the check needs bytes the cloud can't have seen, not secrecy)
 export function randomBytes(n, seed) {
@@ -37,8 +37,8 @@ export function hashBytes(bytes) {
 // one (a new bucket only when there is none: a valid bucket name, no dot first).
 export function checkFolder(acc, rootEntries, tag) {
   const dirs = (rootEntries || []).filter((e) => e.dir && !String(e.name).startsWith('.')).map((e) => e.name).sort();
-  if (acc.group === 'object') return dirs.length ? { path: `${acc.mount}/${dirs[0]}/.lordos-check-${tag}`, bucket: false } : { path: `${acc.mount}/lordos-check-${tag}`, bucket: true };
-  return { path: `${acc.mount}/.lordos-check-${tag}`, bucket: false };
+  if (acc.group === 'object') return dirs.length ? { path: `${acc.mount}/${dirs[0]}/.murrayos-check-${tag}`, bucket: false } : { path: `${acc.mount}/murrayos-check-${tag}`, bucket: true };
+  return { path: `${acc.mount}/.murrayos-check-${tag}`, bucket: false };
 }
 
 const code = (e) => { const c = e && (e.code || (typeof e === 'string' ? e : '')); return /^[a-z][A-Za-z]*\.[A-Za-z.]+$/.test(String(c || '')) ? c : 'error'; };
@@ -87,7 +87,7 @@ export async function runCheck(acc, env, onStep = () => {}) {
     for (const w of where.slice(0, LEFTOVERS_MAX)) {
       try {
         if (!await onlyOurs(w.path)) continue;
-        if (await removeFolder(w.path, `${fs.home()}/.cache/lordos-cloud-check-${tag}-old${++n}`) && w.top) removed.add(w.top);
+        if (await removeFolder(w.path, `${fs.home()}/.cache/murrayos-cloud-check-${tag}-old${++n}`) && w.top) removed.add(w.top);
       } catch (e) { /* stays; the next check tries again */ }
     }
     return (entries || []).filter((e) => !removed.has(e.name));
@@ -196,7 +196,7 @@ export async function runCheck(acc, env, onStep = () => {}) {
   // folder of the home, then to the Trash and out of it)
   if (made) {
     const okDel = await run('delete', async () => {
-      if (await removeFolder(folder, `${fs.home()}/.cache/lordos-cloud-check-${tag}`)) return true;
+      if (await removeFolder(folder, `${fs.home()}/.cache/murrayos-cloud-check-${tag}`)) return true;
       throw Object.assign(new Error(''), { code: 'cloud.checkDeleteFailed' });
     });
     // gone from a fresh listing of its parent, and nothing of it waiting to go up (another file of a busy account may)
@@ -230,11 +230,11 @@ export function buildReport(facts) {
   const n = (r) => steps.filter((s) => s.result === r).length;
   const word = (w) => (/^[a-z][A-Za-z.]*$/.test(String(w || '')) ? String(w) : '');
   return [
-    'LordOS Cloud provider check',
-    `LordOS: ${word(f.version) || String(f.version || '').replace(/[^\w. ·()+-]/g, '').slice(0, 40)} (${String(f.arch || '').replace(/[^\w-]/g, '').slice(0, 16)})`,
+    'MurrayOS Cloud provider check',
+    `MurrayOS: ${word(f.version) || String(f.version || '').replace(/[^\w. ·()+-]/g, '').slice(0, 40)} (${String(f.arch || '').replace(/[^\w-]/g, '').slice(0, 16)})`,
     `rclone: ${String(f.rclone || '').replace(/[^\w.-]/g, '').slice(0, 24)}`,
     `Provider: ${String(f.label || '').replace(/[\r\n]/g, ' ').slice(0, 60)} (${String(f.kind || '').replace(/[^\w-]/g, '').slice(0, 24)})`,
-    `Verified on LordOS: ${yn(f.verified)}`,
+    `Verified on MurrayOS: ${yn(f.verified)}`,
     `Own app: ${yn(f.ownApp)}`,
     `Space info: ${(f.aboutFields || []).filter((k) => ABOUT_FIELDS.includes(k)).join(', ') || 'none'}`,
     `Links supported: ${yn(f.linksSupported)}`,
@@ -250,7 +250,7 @@ export const checkWorks = (steps) => {
 
 // ---- GitHub ----
 
-export const ISSUE_BASE = 'https://github.com/lordbasex/LordOS/issues/new';
+export const ISSUE_BASE = 'https://github.com/jraebrown/MurrayOS/issues/new';
 // The browser gets the address through lord.apps.launchUri, which takes at most 3000 characters for a web address
 // (APPS_URI_WEB_MAX in server/src/apps.h) and none of ! ' ( ) * (encodeURIComponent leaves those as they are, and the
 // report has "(x86_64)"): until #79 the button did nothing, the address was refused.

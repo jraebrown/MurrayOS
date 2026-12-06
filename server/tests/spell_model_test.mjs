@@ -35,7 +35,7 @@ eq('no dictionary for a script: not checked (right to left stays clean)', words(
 eq('Arabic checked when an Arabic dictionary is in use', words('مرحبا hola', new Set(['arabic'])), ['مرحبا']);
 
 // ---- ranges ----
-const known = { wrold: false, tset: false, Hello: true, this: true, is: true, lumo: false, Lumo: false, LordOS: false };
+const known = { wrold: false, tset: false, Hello: true, this: true, is: true, lumo: false, Lumo: false, MurrayOS: false };
 const verdict = (w) => known[w];
 const text = 'Hello wrold, this is a tset';
 const tk = spellWords(text);

@@ -1,4 +1,4 @@
-// archsvg.mjs — the LordOS Web Runtime's layer figure (web/content/figures/web-runtime.json) as inline SVG.
+// archsvg.mjs — the MurrayOS Web Runtime's layer figure (web/content/figures/web-runtime.json) as inline SVG.
 // Real text in the site's font and colour tokens (var(--t-*) from site.css), so it follows light and dark
 // like the HTML diagrams. Two layouts: wide (the apps side by side) and narrow (stacked, for phones); the
 // page shows one of them with CSS (.arch-wide / .arch-narrow in doc.css).

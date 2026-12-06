@@ -1,7 +1,7 @@
 // Settings → Graphics cards (docs/MACHINES-GPU.md, "Settings → Graphics cards"; AGENTS.md "Machines' graphics cards"):
 // shown on any computer with a GPU (before the compatibility report, only with more than one). Every GPU is listed
 // with what uses it; the one drawing this desktop is fixed. A spare Intel iGPU that GVT-g supports can be Unused or
-// shared with Machines (Mode A): the closed admin action gpu-role writes LordOS's fixed module files and the initramfs,
+// shared with Machines (Mode A): the closed admin action gpu-role writes MurrayOS's fixed module files and the initramfs,
 // and the change takes effect after a restart. Other
 // spare cards get no option yet (Machines: dedicated comes later). lord.vm.gpus() is read here; root checks everything
 // again (vmgpu_admin.c).
@@ -10,7 +10,7 @@
 // Desktop is experimental, and on the card that draws this session it shows the session's real composition (on the
 // card's GPU, or by the processor). The free driver stays the default; NVIDIA's own is an opt-in from the Store. "Send a compatibility report" (any card) shows the whole report first
 // (lord.sysinfo.gpuReport(), made and scrubbed in C), then opens the GitHub form filled in (sdk/gpureport.js).
-import { View, Text, ScrollView, useTheme, useLocale, Segmented, Button, Stepper, admin, session, useSystemInfo, spacing, typeScale, openUrl, clipboard, toast, help, lordosVersion, appInstalled } from '@lordos/sdk';
+import { View, Text, ScrollView, useTheme, useLocale, Segmented, Button, Stepper, admin, session, useSystemInfo, spacing, typeScale, openUrl, clipboard, toast, help, murrayosVersion, appInstalled } from '@murrayos/sdk';
 import { useState } from 'react';
 import { GroupBox, SettingRow, ValueRow, Note, Stack, StatusDot, Actions, tint } from './ui.jsx';
 import { readGpuReport, scrubReport, gpuIssueUrl, cardSummary, driverSummary, isNvidia, reportCard, NVIDIA_ROLES, nvidiaRoleState } from '../../sdk/gpureport.js';
@@ -117,7 +117,7 @@ function ReportBox({ rep, setRep }) {
   const desktopCard = () => (rep?.info?.cards || []).find((c) => c.desktop === 1) || (rep?.info?.cards || []).find((c) => isNvidia(c)) || (rep?.info?.cards || [])[0];
   const send = () => {
     const c = desktopCard();
-    const url = gpuIssueUrl({ report: rep.text, version: lordosVersion().version, gpu: cardSummary(c), driver: driverSummary(c, rep.info) });
+    const url = gpuIssueUrl({ report: rep.text, version: murrayosVersion().version, gpu: cardSummary(c), driver: driverSummary(c, rep.info) });
     clipboard.set(rep.text);                  // the form may get only part of a long report: the rest is in the clipboard
     if (!openUrl(url)) setMsg({ ok: false, text: tr('settings.gpus.reportNoBrowser') });
     else toast.set(tr('settings.gpus.reportCopied'));
@@ -179,7 +179,7 @@ export function GpusSettings() {
   const name = (g) => (g.vendorName ? tr('settings.gpus.name', { vendor: g.vendorName, id: `${hex4(g.vendor)}:${hex4(g.device)}` })
     : tr('settings.gpus.nameUnknown', { id: `${hex4(g.vendor)}:${hex4(g.device)}` }));
   // a spare iGPU nobody uses: suggested at the top, while Machines is installed (an optional app since 0.8.9.6.3: without
-  // lordos-machines nothing would use it; a card already given to Machines can still be set back to Not used below)
+  // murrayos-machines nothing would use it; a card already given to Machines can still be set back to Not used below)
   const spare = appInstalled('machines') ? gpus.find((g) => gpuKind(g) === 'shared' && configured === 'unused') : null;
   const restart = changed || !!r.restart;
 

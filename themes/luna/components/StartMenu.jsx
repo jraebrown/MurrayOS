@@ -1,8 +1,8 @@
 // Luna's start menu, in the two-column manner of 2001: a blue header with the person's picture and name, a white
 // column of pinned and frequent apps with "All apps ▸" at its foot, a light-blue column of places (Documents, Pictures,
 // Music, the computer, the network, Settings, Help, Search) and a blue footer with Log Out and Shut Down, which are
-// LordOS's own session actions (session.quit and session.shutdown, the latter asking first). All drawn by us.
-import { View, Text, ScrollView, useSettings, useLauncherApps, launchApp, appName, session, spotlight, wm, useSystemInfo, direction, t as tr } from '@lordos/sdk';
+// MurrayOS's own session actions (session.quit and session.shutdown, the latter asking first). All drawn by us.
+import { View, Text, ScrollView, useSettings, useLauncherApps, launchApp, appName, session, spotlight, wm, useSystemInfo, direction, t as tr } from '@murrayos/sdk';
 import { useState } from 'react';
 import { startPins } from '../../classic/components/StartMenu.jsx';
 import { Folder } from '../glyphs.jsx';
@@ -126,7 +126,7 @@ export function StartMenu({ t, font, display, barH, onClose }) {
               : <Row key={p[0]} t={t} font={font} light bold={i < 3} icon={p[1]} label={p[2]} onClick={go(p[3])} />))}
           </View>
         </View>
-        {/* the footer: LordOS's own session actions */}
+        {/* the footer: MurrayOS's own session actions */}
         <View style={{ height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 6, paddingHorizontal: 10, background: t.titleBg }}>
           <FootButton t={t} font={font} label={tr('shell.menu.logout')} color="linear-gradient(180deg, #ffcf63, #e39a12)" onClick={go(() => session.quit())} />
           <FootButton t={t} font={font} label={tr('shell.menu.shutdown')} color={t.closeBg} onClick={go(() => session.shutdown())} />

@@ -1,4 +1,4 @@
-/* bkcli_test.c — the lordos-backup command's session channel (src/backup/bkcli.c): every verb and its fields, the
+/* bkcli_test.c — the murrayos-backup command's session channel (src/backup/bkcli.c): every verb and its fields, the
  * formatter against the parser, answers, the field rules against the engine's own (engine.c), the snapshots folder's
  * name parts, the home folder's paths, and a fuzz pass over random and mutated lines. Under ASan and UBSan. */
 #include "../src/backup/bkcli.h"

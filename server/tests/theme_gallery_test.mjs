@@ -1,7 +1,7 @@
 // theme_gallery_test.mjs — Settings → Appearance's gallery (sdk/themegallery.js) and the theme.json fields it shows
-// (sdk/thememeta.js: community, author, license, version, and (0.8.9.6.2) minLordOS and a community theme's own
+// (sdk/thememeta.js: community, author, license, version, and (0.8.9.6.2) minMurrayOS and a community theme's own
 // translated labels, namespace theme-<id>). Run: node tests/theme_gallery_test.mjs
-import { cleanThemeMeta, themeAuthor, lordosAtLeast, themeNeedsNewer, themeNamespace, themeText, themeLabel, THEME_TEXT_MAX } from '../../sdk/thememeta.js';
+import { cleanThemeMeta, themeAuthor, murrayosAtLeast, themeNeedsNewer, themeNamespace, themeText, themeLabel, THEME_TEXT_MAX } from '../../sdk/thememeta.js';
 import { galleryEntry, foldText, matchesQuery, filterGallery, filterCounts, sortGallery, gridStep, gridColumns, themeIssueUrl, GALLERY_FILTERS } from '../../sdk/themegallery.js';
 import { ISSUE_URL_MAX } from '../../sdk/cloudcheck.js';
 
@@ -25,20 +25,20 @@ eq('bad organizations', ['x'.repeat(61), 'a\nb', 'a\u202eb', 7].map((v) => clean
 eq('junk license and version', [cleanThemeMeta({ license: 'MIT; rm -rf' }).license, cleanThemeMeta({ version: 'v1' }).version, cleanThemeMeta({ version: '1.2.3.4.5' }).version], ['', '', '']);
 eq('community must be true', [cleanThemeMeta({ community: 'yes' }).community, cleanThemeMeta({}).community], [false, false]);
 
-// ---- minLordOS (0.8.9.6.2): the oldest LordOS release a theme runs on ----
-eq('minLordOS kept', [cleanThemeMeta({ minLordOS: '0.8.9.6.2' }).minLordOS, cleanThemeMeta({ minLordOS: '1.0' }).minLordOS, cleanThemeMeta({}).minLordOS], ['0.8.9.6.2', '1.0', '']);
-eq('minLordOS junk dropped', ['latest', '0.8.9.6.2-beta', '1', 'v1.0', '0.8.9.6.2 ', ' 0.9', '1.2.3.4.5.6.7', '123456.1', '1..2', 5, null, ['0.9']]
-  .map((v) => cleanThemeMeta({ minLordOS: v }).minLordOS), ['', '', '', '', '', '', '', '', '', '', '', '']);
-eq('lordosAtLeast', [lordosAtLeast('0.8.9.6.2', '0.8.9.6.2'), lordosAtLeast('0.8.9.6.1+ws155', '0.8.9.6.2'), lordosAtLeast('0.8.10', '0.8.9.6.2'),
-  lordosAtLeast('0.8.9', '0.8.9.0'), lordosAtLeast('0.8.9', '0.8.9.1'), lordosAtLeast('0.9.0-beta', '0.9'), lordosAtLeast('1.0', '0.99.99')],
+// ---- minMurrayOS (0.8.9.6.2): the oldest MurrayOS release a theme runs on ----
+eq('minMurrayOS kept', [cleanThemeMeta({ minMurrayOS: '0.8.9.6.2' }).minMurrayOS, cleanThemeMeta({ minMurrayOS: '1.0' }).minMurrayOS, cleanThemeMeta({}).minMurrayOS], ['0.8.9.6.2', '1.0', '']);
+eq('minMurrayOS junk dropped', ['latest', '0.8.9.6.2-beta', '1', 'v1.0', '0.8.9.6.2 ', ' 0.9', '1.2.3.4.5.6.7', '123456.1', '1..2', 5, null, ['0.9']]
+  .map((v) => cleanThemeMeta({ minMurrayOS: v }).minMurrayOS), ['', '', '', '', '', '', '', '', '', '', '', '']);
+eq('murrayosAtLeast', [murrayosAtLeast('0.8.9.6.2', '0.8.9.6.2'), murrayosAtLeast('0.8.9.6.1+ws155', '0.8.9.6.2'), murrayosAtLeast('0.8.10', '0.8.9.6.2'),
+  murrayosAtLeast('0.8.9', '0.8.9.0'), murrayosAtLeast('0.8.9', '0.8.9.1'), murrayosAtLeast('0.9.0-beta', '0.9'), murrayosAtLeast('1.0', '0.99.99')],
   [true, false, true, true, false, true, true]);
-eq('lordosAtLeast: no or invalid minimum, unknown release', [lordosAtLeast('0.8.9', ''), lordosAtLeast('0.8.9', 'latest'), lordosAtLeast('', '9.9'),
-  lordosAtLeast('dev', '9.9'), lordosAtLeast(undefined, '9.9')], [true, true, true, true, true]);
-eq('themeNeedsNewer', [themeNeedsNewer({ minLordOS: '0.8.9.6.2' }, '0.8.9.6.1'), themeNeedsNewer({ minLordOS: '0.8.9.6.2' }, '0.8.9.6.2'),
+eq('murrayosAtLeast: no or invalid minimum, unknown release', [murrayosAtLeast('0.8.9', ''), murrayosAtLeast('0.8.9', 'latest'), murrayosAtLeast('', '9.9'),
+  murrayosAtLeast('dev', '9.9'), murrayosAtLeast(undefined, '9.9')], [true, true, true, true, true]);
+eq('themeNeedsNewer', [themeNeedsNewer({ minMurrayOS: '0.8.9.6.2' }, '0.8.9.6.1'), themeNeedsNewer({ minMurrayOS: '0.8.9.6.2' }, '0.8.9.6.2'),
   themeNeedsNewer({}, '0.1'), themeNeedsNewer(null, '0.1')], ['0.8.9.6.2', '', '', '']);
-const needs = galleryEntry({ id: 'aurora', community: true, minLordOS: '0.9.1' }, { lordosVersion: '0.9.0' });
-eq('gallery entry needs a newer LordOS', [needs.minLordOS, needs.needsLordOS], ['0.9.1', '0.9.1']);
-eq('gallery entry runs here', galleryEntry({ id: 'aurora', minLordOS: '0.9.0' }, { lordosVersion: '0.9.0' }).needsLordOS, '');
+const needs = galleryEntry({ id: 'aurora', community: true, minMurrayOS: '0.9.1' }, { murrayosVersion: '0.9.0' });
+eq('gallery entry needs a newer MurrayOS', [needs.minMurrayOS, needs.needsMurrayOS], ['0.9.1', '0.9.1']);
+eq('gallery entry runs here', galleryEntry({ id: 'aurora', minMurrayOS: '0.9.0' }, { murrayosVersion: '0.9.0' }).needsMurrayOS, '');
 
 // ---- a community theme's own texts (0.8.9.6.2): namespace theme-<id>, never another theme's ----
 eq('namespace', [themeNamespace('aurora'), themeNamespace('a'.repeat(26)), themeNamespace('a'.repeat(27)), themeNamespace('x.y'), themeNamespace('../x'), themeNamespace('')],
@@ -61,7 +61,7 @@ eq('shell labels still work', cleanThemeMeta({ options: [{ key: 'a', label: 'she
 eq('themeText', [themeText('  Glass\n  bar ', 20), themeText('a‮b', 20), themeText('x'.repeat(30), 10), themeText(5, 10), themeText('😀'.repeat(5), 3)],
   ['Glass bar', 'a b', `${'x'.repeat(9)}…`, '', '😀😀…']);
 const fake = (k) => ({ 'theme-aurora.opt.glass': `Glass${'!'.repeat(100)}`, 'shell.long': 'L'.repeat(100), 'theme-aurora.h': 'a\nb' })[k] ?? k;
-eq('themeLabel cuts a theme\'s own text, never LordOS\'s', [[...themeLabel(fake, 'theme-aurora.opt.glass')].length, themeLabel(fake, 'shell.long').length, themeLabel(fake, 'theme-aurora.h', 'hint')],
+eq('themeLabel cuts a theme\'s own text, never MurrayOS\'s', [[...themeLabel(fake, 'theme-aurora.opt.glass')].length, themeLabel(fake, 'shell.long').length, themeLabel(fake, 'theme-aurora.h', 'hint')],
   [THEME_TEXT_MAX.label, 100, 'a b']);
 
 // ---- entries ----
@@ -72,9 +72,9 @@ const raw = [
   { id: 'caelestia', name: 'Caelestia', description: 'A shell inspired by Caelestia.', community: true, author: '', version: '0.1.0', failed: true, failedWhy: 'TypeError: x is undefined\n    at /home/ana/x.js' },
   { id: 'aurora', name: 'Aurora', description: 'Soft colors.', community: true, author: 'Ana Pérez', license: 'GPL-3.0-or-later' },
 ];
-const list = raw.map((t) => galleryEntry(t, { lordosVersion: '0.9.0' }));
+const list = raw.map((t) => galleryEntry(t, { murrayosVersion: '0.9.0' }));
 const by = (id) => list.find((e) => e.id === id);
-eq('official entry', [by('default').official, by('default').author, by('default').license, by('default').version], [true, 'LordOS', 'MIT', '0.9.0']);
+eq('official entry', [by('default').official, by('default').author, by('default').license, by('default').version], [true, 'MurrayOS', 'MIT', '0.9.0']);
 eq('no email or organization unless given', [by('default').email, by('default').organization], ['', '']);
 eq('community entry', [by('caelestia').community, by('caelestia').author, by('caelestia').license, by('caelestia').version], [true, '', '', '0.1.0']);
 eq('failed entry', [by('caelestia').failed, by('aurora').failed], [true, false]);
@@ -89,7 +89,7 @@ eq('installed filter', filterGallery(list, { filter: 'installed' }).length, 5);
 eq('search by name, folded', filterGallery(list, { query: 'CLASSIC' }).map((e) => e.id), ['classic']);
 eq('search without accents', filterGallery(list, { query: 'perez' }).map((e) => e.id), ['aurora']);
 eq('search every word', filterGallery(list, { query: 'lord dock' }).map((e) => e.id), ['default']);
-eq('search by author LordOS', filterGallery(list, { query: 'lordos', filter: 'community' }).length, 0);
+eq('search by author MurrayOS', filterGallery(list, { query: 'murrayos', filter: 'community' }).length, 0);
 eq('search and filter', filterGallery(list, { query: 'a', filter: 'community' }).map((e) => e.id), ['aurora', 'caelestia']);
 eq('empty query', matchesQuery(by('aurora'), '   '), true);
 eq('no match', filterGallery(list, { query: 'zzz' }), []);

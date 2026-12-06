@@ -1,19 +1,19 @@
 #!/bin/sh
-# guest_clip_test.sh — which clipboard tool lordos-guest (tools/guest/lordos-guest.c) uses, and its hello without one.
+# guest_clip_test.sh — which clipboard tool murrayos-guest (tools/guest/murrayos-guest.c) uses, and its hello without one.
 # Stub xclip / wl-paste / wl-copy scripts in a private PATH, a Python listener as the agent's port (a Unix socket:
-# lordos-guest --port SOCK --once says hello, looks at the clipboard once and ends). Run from server/
-# (tests/run_suites.sh does). Exit 77 when build/lordos-guest or python3 is missing, 1 on a failure.
-# Then, with Xvfb and xclip (skipped without them), the host's clipboard on demand: lordos-guest owns the X CLIPBOARD
+# murrayos-guest --port SOCK --once says hello, looks at the clipboard once and ends). Run from server/
+# (tests/run_suites.sh does). Exit 77 when build/murrayos-guest or python3 is missing, 1 on a failure.
+# Then, with Xvfb and xclip (skipped without them), the host's clipboard on demand: murrayos-guest owns the X CLIPBOARD
 # for an offer, asks the "host" (a Python script) only when xclip pastes, answers TARGETS itself, sends a large picture
 # as INCR, renders nothing for a refused form, asks once per form, and goes back to reading the guest's clipboard when
 # another program copies.
 # Not tested here: a real desktop's clipboard (GNOME's Xwayland bridge), the 30 s look again.
 cd "$(dirname "$0")/.." || exit 1
-[ -x build/lordos-guest ] && command -v python3 >/dev/null 2>&1 || { echo "needs build/lordos-guest and python3"; exit 77; }
+[ -x build/murrayos-guest ] && command -v python3 >/dev/null 2>&1 || { echo "needs build/murrayos-guest and python3"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lgc.XXXXXX") || exit 1
 L=''
 trap 'kill $L 2>/dev/null; rm -rf "$D"' EXIT
-G=$(pwd)/build/lordos-guest
+G=$(pwd)/build/murrayos-guest
 mkdir -p "$D/none" "$D/x" "$D/wl" "$D/both" "$D/py"
 # the listener: one connection, every frame as a line (HELLO <text> / CLIP <text> / KIND <n>), until the helper ends
 cat >"$D/py/listen.py" <<'EOF'
@@ -68,13 +68,13 @@ check() { if grep -q -- "$2" "$3"; then echo "ok: $1"; else echo "FAIL: $1 (no \
 nocheck() { if grep -q -- "$2" "$3"; then echo "FAIL: $1 (\"$2\" in $3)"; R=1; else echo "ok: $1"; fi; }
 
 case_run "no tool" none DISPLAY=:9 WAYLAND_DISPLAY=wayland-9
-check "no tool: the hello says noclip" '^HELLO lordos-guest [0-9]* noclip\( stopping\)\{0,1\}\( perf\)\{0,1\}\( shell\)\{0,1\}\( links notify\)\{0,1\}$' "$D/out"
+check "no tool: the hello says noclip" '^HELLO murrayos-guest [0-9]* noclip\( stopping\)\{0,1\}\( perf\)\{0,1\}\( shell\)\{0,1\}\( links notify\)\{0,1\}$' "$D/out"
 nocheck "no tool: no clipboard capability" 'clipboard' "$D/out"
 nocheck "no tool: nothing sent" '^CLIP' "$D/out"
 check "no tool: the journal says what to install" 'no clipboard tool: install xclip or wl-clipboard' "$D/err"
 
 case_run "xclip only (X11)" x DISPLAY=:9
-check "xclip: the hello says clipboard" '^HELLO lordos-guest [0-9]* clipboard clipx\( stopping\)\{0,1\}\( perf\)\{0,1\}\( shell\)\{0,1\}\( links notify\)\{0,1\}$' "$D/out"
+check "xclip: the hello says clipboard" '^HELLO murrayos-guest [0-9]* clipboard clipx\( stopping\)\{0,1\}\( perf\)\{0,1\}\( shell\)\{0,1\}\( links notify\)\{0,1\}$' "$D/out"
 check "xclip: the text is sent" '^CLIP from xclip$' "$D/out"
 check "xclip: the journal names it" 'clipboard through xclip (X11)' "$D/err"
 
@@ -160,7 +160,7 @@ H=$!
 xc() { env -i PATH=/usr/bin:/bin DISPLAY=:$N HOME="$D" timeout 10 xclip -o -selection clipboard "$@"; }
 i=0; while ! xc -t TARGETS 2>/dev/null | grep -q UTF8_STRING && [ $i -lt 50 ]; do i=$((i + 1)); sleep 0.1; done
 echo "== on demand (X11)"
-check "on demand: the hello says clipreq" '^HELLO lordos-guest [0-9]* clipboard clipx clipreq\( stopping\)\{0,1\}\( perf\)\{0,1\}\( shell\)\{0,1\}\( links notify\)\{0,1\}$' "$D/out"
+check "on demand: the hello says clipreq" '^HELLO murrayos-guest [0-9]* clipboard clipx clipreq\( stopping\)\{0,1\}\( perf\)\{0,1\}\( shell\)\{0,1\}\( links notify\)\{0,1\}$' "$D/out"
 nocheck "on demand: TARGETS asks the host nothing" '^REQ' "$D/out"
 xc -t TARGETS >"$D/targets" 2>/dev/null
 check "on demand: TARGETS lists the text" '^UTF8_STRING$' "$D/targets"

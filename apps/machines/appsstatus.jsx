@@ -4,7 +4,7 @@
 // name, Show the Machine's Window and Leave Apps Mode. One item per machine, through the SDK's status items, so every
 // theme that draws <StatusItems /> shows it on each of its bars (Flow's menu bar, the Classic taskbar, Workspaces'
 // top bar); it goes when apps mode ends (the machine leaves `guests`).
-import { View, Text, ScrollView, Overlay, addListener, useStore, wm, registerStatusItem, statusPanelAt, statusPanelRoom, t as tr } from '@lordos/sdk';
+import { View, Text, ScrollView, Overlay, addListener, useStore, wm, registerStatusItem, statusPanelAt, statusPanelRoom, t as tr } from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { guests } from './appsmode.jsx';
 import { ListHead, AppsSearch, RunningList, LaunchList, launchFirst } from './appslist.jsx';

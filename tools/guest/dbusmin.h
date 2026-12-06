@@ -1,11 +1,11 @@
-/* dbusmin.h — the few D-Bus calls lordos-guest's performance profile makes (docs/VIRTUALIZATION.md 7.1.4), spoken by
+/* dbusmin.h — the few D-Bus calls murrayos-guest's performance profile makes (docs/VIRTUALIZATION.md 7.1.4), spoken by
  * the helper itself: no libdbus, no sd-bus, no program started. A connection is a Unix socket path only (the system
  * bus's fixed socket, the session's $XDG_RUNTIME_DIR/bus), authenticated with EXTERNAL (the socket's credentials). It
  * sends method calls built from the caller's constant strings and reads only their replies, each checked (lengths,
  * padding, header fields, signatures) before a value is taken; signals and anything else are skipped. Pure functions
  * (building, parsing, dconf's change set) are tested in tests/guest_dbus_test.c. */
-#ifndef LORDOS_GUEST_DBUSMIN_H
-#define LORDOS_GUEST_DBUSMIN_H
+#ifndef MURRAYOS_GUEST_DBUSMIN_H
+#define MURRAYOS_GUEST_DBUSMIN_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -48,7 +48,7 @@ long db_msg_total(const uint8_t *p, size_t n);
 /* a monitored org.freedesktop.Notifications.Notify call (body "susssasa{sv}i"): its app name, summary and body, each cut to
  * its cap - 1 bytes (on a character boundary). 0, -1 not one */
 int db_notify_body(const DbMsg *m, char *app, size_t an, char *summary, size_t sn, char *body, size_t bn);
-/* a notification's text as plain text for the host (lordos-guest 10, docs/VIRTUALIZATION.md 6.12): markup tags dropped,
+/* a notification's text as plain text for the host (murrayos-guest 10, docs/VIRTUALIZATION.md 6.12): markup tags dropped,
  * &amp; &lt; &gt; &quot; &apos; decoded, control and bidi characters as spaces, runs of spaces as one, trimmed, at most
  * max bytes cut on a character boundary; what isn't UTF-8 becomes '?'. Its length (out holds max + 1) */
 size_t db_note_plain(const char *in, char *out, size_t max);

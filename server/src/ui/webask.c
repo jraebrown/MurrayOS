@@ -444,7 +444,7 @@ void webask_app_scheme(const char *app) {
 }
 
 void webask_appeared(const char *name) {
-    if (!bus || !name || strncmp(name, "org.lordos.WebApp.", 18)) return;
+    if (!bus || !name || strncmp(name, "org.murrayos.WebApp.", 18)) return;
     WebRunning r[WEB_MAX_RUNNING];
     int n = webmgr_running(r, WEB_MAX_RUNNING);
     for (int i = 0; i < n; i++) {

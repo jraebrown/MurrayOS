@@ -39,7 +39,7 @@ static char *last_text;                 /* for speak_replay */
 static size_t last_n;
 static char last_lang[3], last_voice[64];
 
-/* the languages LordOS has voices for (say.c's LANGS): a closed list, as each one goes into lord-say's environment
+/* the languages MurrayOS has voices for (say.c's LANGS): a closed list, as each one goes into lord-say's environment
  * or arguments */
 int speak_lang_ok(const char *l) {
     static const char *const langs[] = { "es", "en", "pt", "fr", "de", "it", "nl" };
@@ -192,7 +192,7 @@ int speak_levels(uint8_t out[SAY_BANDS]) {
 
 /* the text in a sealed memfd at offset 0: lord-say reads it as stdin */
 static int text_fd(const char *text, size_t n) {
-    int fd = memfd_create("lordos-say", MFD_CLOEXEC | MFD_ALLOW_SEALING);
+    int fd = memfd_create("murrayos-say", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (fd < 0) return -1;
     size_t done = 0;
     while (done < n) {
@@ -347,7 +347,7 @@ int speak_save(const char *text, size_t n, const char *lang, const char *target)
     for (int tries = 0; out < 0 && tries < 16; tries++) {
         unsigned v;
         if (getentropy(&v, sizeof v)) break;
-        snprintf(save_tmp, sizeof save_tmp, ".lordos-say-%08x", v);
+        snprintf(save_tmp, sizeof save_tmp, ".murrayos-say-%08x", v);
         out = openat(dfd, save_tmp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0644);
         if (out < 0 && errno != EEXIST) break;
     }

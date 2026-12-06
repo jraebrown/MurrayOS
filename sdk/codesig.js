@@ -2,8 +2,8 @@
 //
 //   codeStatus() → { state: 'verified' | 'development' | 'invalid' | 'unchecked', signed, release,
 //                    version, files, ms, reason, refused: [{ path, reason }],
-//                    packages: [{ name, version, signed, files, refused, reason }] }   (0.8.9.6.3, lordos-themes)
-//   reportRefusedCode()   one notification for each LordOS component that lord-server refused to load
+//                    packages: [{ name, version, signed, files, refused, reason }] }   (0.8.9.6.3, murrayos-themes)
+//   reportRefusedCode()   one notification for each MurrayOS component that lord-server refused to load
 //                         because it no longer matches the signed manifest (called by startShell)
 //
 // lord-server does the checking (server/src/sec/codesig.c); this only shows the result.

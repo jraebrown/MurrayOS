@@ -10,7 +10,7 @@ import {
   wayland, linuxAppFor, shortAppName, unmountedDisks, diskRelease, statusText, useSidebar, SidebarToggle, SidebarOverlay,
   ConfirmDialog, Checkbox, setDefaultProvider, openExtOf, openHintsFor, slowClick, DOUBLE_CLICK_MS, SkinRegion, useSkinned,
   FlatpakFolderSheets, grantFolder, flatpakFoldersModel, compareNames,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FolderGlyph, TAG_COLORS, TrashGlyph, DriveGlyph, EntryIcon } from './glyphs.jsx';
 import { filesViewModel, addressPath, SKIN_PLACES } from './skinmodel.js';
@@ -363,7 +363,7 @@ export default function Files() {
     const put = (p) => { if (live) setRemoteInfo((x) => ({ ...(x && x.path === dir ? x : { path: dir }), ...p })); };
     fs.statAsync(dir).then((s) => put({ writable: !!(s && s.writable) }), () => put({ writable: false }));
     // not in a cloud account: its status bar tells its own space, and statfs there waits for the provider
-    if (!curAcc && !dir.includes('/.local/share/lordos/remote/')) fs.freeAsync(dir).then((f) => put({ free: f }), () => {});
+    if (!curAcc && !dir.includes('/.local/share/murrayos/remote/')) fs.freeAsync(dir).then((f) => put({ free: f }), () => {});
     return () => { live = false; };
   }, [curRemote ? curDir : null, version, !!curAcc]);
   const readOnly = useMemo(() => {
@@ -839,7 +839,7 @@ export default function Files() {
           archive.extract(e.arc.file, `${dir}/${name}`, { only: list.map((x) => x.arc.inner) }).then((r) => { bump(); setMsg(tr('docs.extracted', { name, count: r.files })); }).catch((err) => setMsg(tr('docs.extractError', { name, error: err.message }))); } }];
     }
     const openers = openersFor(e, launcherApps, tr);
-    // no provider opens it yet but one says why (a Windows program, a Windows machine with older LordOS tools): a note
+    // no provider opens it yet but one says why (a Windows program, a Windows machine with older MurrayOS tools): a note
     // at the end of Open with, so the menu doesn't just leave it out
     const hints = e.dir ? [] : openHintsFor(e);
     // the apps, then the providers (a machine…); the person's "Always open .ext files with …" one can be forgotten here
@@ -1106,7 +1106,7 @@ export default function Files() {
   // not in a cloud account: its status bar tells its own space, and statfs there waits for the provider (rclone asks it)
   const freeSpace = useMemo(() => {
     if (curRemote) return remoteInfo && remoteInfo.path === curDir ? remoteInfo.free || null : null;
-    try { return curDir && !curAcc && !curDir.includes('/.local/share/lordos/remote/') ? fs.free(curDir) : null; } catch (e) { return null; }
+    try { return curDir && !curAcc && !curDir.includes('/.local/share/murrayos/remote/') ? fs.free(curDir) : null; } catch (e) { return null; }
   }, [curDir, version, !!curAcc, curRemote, remoteInfo]);
   const quickEntry = quick ? (first || flat[0]) : null;
   const infoEntry = info ? (first || (curDir ? { name: fs.basename(curDir), path: curDir, dir: true, size: 0 } : null)) : null;

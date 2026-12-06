@@ -1,4 +1,4 @@
-/* handsbus.c — org.lordos.Hands1 for lordos-mcp (see handsbus.h, docs/HANDS.md) */
+/* handsbus.c — org.murrayos.Hands1 for murrayos-mcp (see handsbus.h, docs/HANDS.md) */
 #include "handsbus.h"
 
 #include <fcntl.h>
@@ -381,7 +381,7 @@ static void caller_drop(Caller *k) {
 }
 
 void handsbus_call(DConn *c, const DMsg *m) {
-    /* only a call addressed to org.lordos.Hands1 itself: never one routed through another name this connection owns */
+    /* only a call addressed to org.murrayos.Hands1 itself: never one routed through another name this connection owns */
     if (!m->dest || strcmp(m->dest, HANDS_BUS_NAME)) { dbus_error(c, m, "org.freedesktop.DBus.Error.UnknownObject", "no such object"); return; }
     if (m->member && !strcmp(m->member, "Introspect") && m->iface && !strcmp(m->iface, "org.freedesktop.DBus.Introspectable")) {
         DBuf b;

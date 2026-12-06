@@ -1,12 +1,12 @@
-// Writes code-manifest.json: the size and SHA-256 of every file LordOS runs as its own code (see
-// docs/SIGNING.md, "Verified system code"), and (0.8.9.6.3) one manifest per package LordOS ships apart from
-// lordos, code-manifest.d/<package>.json (docs/SIGNING.md, "Package manifests"). lord-server checks each file
+// Writes code-manifest.json: the size and SHA-256 of every file MurrayOS runs as its own code (see
+// docs/SIGNING.md, "Verified system code"), and (0.8.9.6.3) one manifest per package MurrayOS ships apart from
+// murrayos, code-manifest.d/<package>.json (docs/SIGNING.md, "Package manifests"). lord-server checks each file
 // against the manifest that owns it before loading it (server/src/sec/codesig.c); tools/release/sign-code.sh signs
-// them all with the LordOS release key.
+// them all with the MurrayOS release key.
 //
 //   node tools/code-manifest.mjs [--root <dir>] [--check]
 //
-// <dir> (default: the repository) holds themes/ and assets/ as installed (/usr/lib/lordos has the
+// <dir> (default: the repository) holds themes/ and assets/ as installed (/usr/lib/murrayos has the
 // same layout). The output is deterministic: the same files give the same bytes, so a signature
 // made on the maintainer's machine stays valid for the .debs, the ISO and the Raspberry Pi image.
 // If a manifest changes, its .sig next to it no longer matches and is removed.
@@ -15,9 +15,9 @@
 // code-manifest.json lists: themes/*/theme.bundle.js outside the packages' territory (Flow and the login screen:
 // the shell, the SDK, the runtime and every native app), assets/app-host.bundle.js (React + SDK of isolated apps),
 // assets/theme-host.bundle.js and assets/sysapps/*/app.js (system apps that run as their own process).
-// code-manifest.d/lordos-themes.json lists themes/<id>/theme.bundle.js for the ids in PACKAGES below, with
-// "package", its own "version" (lordos's, or <lordos>+t<N> for a rebuild between releases: THEMES_SERIAL=N, kept
-// from the existing manifest while lordos's version doesn't change) and "lordos" (the version it was built with:
+// code-manifest.d/murrayos-themes.json lists themes/<id>/theme.bundle.js for the ids in PACKAGES below, with
+// "package", its own "version" (murrayos's, or <murrayos>+t<N> for a rebuild between releases: THEMES_SERIAL=N, kept
+// from the existing manifest while murrayos's version doesn't change) and "murrayos" (the version it was built with:
 // each bundle embeds that release's SDK and apps, so lord-server uses it only next to that code-manifest.json).
 // Not listed (data, not code): fonts, locales, icons, images, help articles, theme.json and the sysapps'
 // manifest.json (window size only).
@@ -34,11 +34,11 @@ const check = args.includes('--check');
 
 // The packages and the theme ids each one owns: the same table as `pkgs` in server/src/sec/codesig.c, which is the
 // one that decides (server/tests/codesig_pkgs_test.mjs checks they agree). Flow (default) and the login screen
-// (greeter) stay in lordos, so a desktop always starts with lordos alone.
-export const PACKAGES = { 'lordos-themes': ['classic', 'luna', 'workspaces'] };
+// (greeter) stay in murrayos, so a desktop always starts with murrayos alone.
+export const PACKAGES = { 'murrayos-themes': ['classic', 'luna', 'workspaces'] };
 export const PKG_DIR = 'code-manifest.d';
 
-// the package whose territory holds rel, or null (LordOS's core code)
+// the package whose territory holds rel, or null (MurrayOS's core code)
 export function ownerOf(rel) {
   const m = /^themes\/([^/]+)\/./.exec(rel);
   if (!m) return null;
@@ -75,27 +75,27 @@ function entries(dir, files) {
 }
 
 export function manifestText(dir, version) {
-  return `{\n  "format": 1,\n  "kind": "lordos-system-code",\n  "version": ${JSON.stringify(version)},\n  "files": [\n${entries(dir, codeFiles(dir)).join(',\n')}\n  ]\n}\n`;
+  return `{\n  "format": 1,\n  "kind": "murrayos-system-code",\n  "version": ${JSON.stringify(version)},\n  "files": [\n${entries(dir, codeFiles(dir)).join(',\n')}\n  ]\n}\n`;
 }
 
-export function packageManifestText(dir, pkg, version, lordos) {
-  return `{\n  "format": 1,\n  "kind": "lordos-system-code",\n  "package": ${JSON.stringify(pkg)},\n  "version": ${JSON.stringify(version)},\n` +
-    `  "lordos": ${JSON.stringify(lordos)},\n  "files": [\n${entries(dir, packageFiles(dir, pkg)).join(',\n')}\n  ]\n}\n`;
+export function packageManifestText(dir, pkg, version, murrayos) {
+  return `{\n  "format": 1,\n  "kind": "murrayos-system-code",\n  "package": ${JSON.stringify(pkg)},\n  "version": ${JSON.stringify(version)},\n` +
+    `  "murrayos": ${JSON.stringify(murrayos)},\n  "files": [\n${entries(dir, packageFiles(dir, pkg)).join(',\n')}\n  ]\n}\n`;
 }
 
-// The package's version: lordos's, or <lordos>+t<N>. THEMES_SERIAL (1..99, or 0 for none) decides; without it the
-// serial of an existing manifest built with the same lordos is kept, so `npm run build` never drops a signed +tN.
-export function packageVersion(lordos, existing, serial = process.env.THEMES_SERIAL) {
+// The package's version: murrayos's, or <murrayos>+t<N>. THEMES_SERIAL (1..99, or 0 for none) decides; without it the
+// serial of an existing manifest built with the same murrayos is kept, so `npm run build` never drops a signed +tN.
+export function packageVersion(murrayos, existing, serial = process.env.THEMES_SERIAL) {
   if (serial !== undefined && serial !== '') {
     if (!/^(0|[1-9][0-9]?)$/.test(serial)) throw new Error('THEMES_SERIAL must be a number from 0 to 99');
-    return serial === '0' ? lordos : `${lordos}+t${serial}`;
+    return serial === '0' ? murrayos : `${murrayos}+t${serial}`;
   }
   try {
     const old = JSON.parse(existing);
-    if (old.lordos === lordos && typeof old.version === 'string' && /^\+t[1-9][0-9]?$/.test(old.version.slice(lordos.length)) &&
-        old.version.startsWith(lordos)) return old.version;
+    if (old.murrayos === murrayos && typeof old.version === 'string' && /^\+t[1-9][0-9]?$/.test(old.version.slice(murrayos.length)) &&
+        old.version.startsWith(murrayos)) return old.version;
   } catch { /* none, or not JSON */ }
-  return lordos;
+  return murrayos;
 }
 
 function writeOne(file, sig, text) {

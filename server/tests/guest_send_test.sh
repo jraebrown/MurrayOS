@@ -1,5 +1,5 @@
 #!/bin/sh
-# guest_send_test.sh — lordos-guest 11's "Send to LordOS" (tools/guest/gsend.c; docs/VIRTUALIZATION.md 6.21). A Python
+# guest_send_test.sh — murrayos-guest 11's "Send to MurrayOS" (tools/guest/gsend.c; docs/VIRTUALIZATION.md 6.21). A Python
 # listener plays lord-vm on a Unix socket (--port takes one for tests):
 #   - the hello says "send"; `--send-to-host` is refused (exit 3, nothing offered) while the host's hello doesn't;
 #   - a 6 MB file is offered with its size and name, sent from 0 when the host has nothing, never more than
@@ -10,9 +10,9 @@
 #   - a host whose first bytes differ (a wrong prefix hash) gets the file again from 0;
 #   - "not now" (AGSA_BUSY) keeps the file and offers it again; AGSA_OFF drops it;
 #   - folders are refused (exit 2) and nothing is offered.
-# Run from server/ (tests/run_suites.sh does). Exit 77 when build/lordos-guest or python3 is missing, 1 on a failure.
+# Run from server/ (tests/run_suites.sh does). Exit 77 when build/murrayos-guest or python3 is missing, 1 on a failure.
 cd "$(dirname "$0")/.." || exit 1
-[ -x build/lordos-guest ] && command -v python3 >/dev/null 2>&1 || { echo "needs build/lordos-guest and python3"; exit 77; }
+[ -x build/murrayos-guest ] && command -v python3 >/dev/null 2>&1 || { echo "needs build/murrayos-guest and python3"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lgsend.XXXXXX") || exit 1
 L='' G=''
 trap 'kill $L $G 2>/dev/null; rm -rf "$D"' EXIT
@@ -71,7 +71,7 @@ def wait_offer(c, t=10):
 
 c = Conn()
 h = c.hello(b'')
-check(h is not None and h.startswith('lordos-guest 11') and ' send' in h, 'hello: ' + str(h))
+check(h is not None and h.startswith('murrayos-guest 11') and ' send' in h, 'hello: ' + str(h))
 r = cli(files + '/small.txt')
 check(r == 3 and wait_offer(c, 1.5) is None, 'refused while the host says no "send" (%d)' % r)
 c.send(1, b'lord-vm 2 clipboard send'); time.sleep(0.3)
@@ -159,11 +159,11 @@ check(wait_offer(c, 7) is None, 'a machine that takes no files: the file is drop
 sys.exit(1 if fails else 0)
 EOF
 SOCK="$D/port"
-python3 "$D/py/host.py" "$SOCK" "$(pwd)/build/lordos-guest" "$D/run" "$D/home" "$D/files" & L=$!
+python3 "$D/py/host.py" "$SOCK" "$(pwd)/build/murrayos-guest" "$D/run" "$D/home" "$D/files" & L=$!
 i=0; while [ ! -e "$SOCK.ready" ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i+1)); done
-env -u DISPLAY -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR="$D/run" HOME="$D/home" build/lordos-guest --port "$SOCK" --windows "$D/none.sock" 2>"$D/guest.log" & G=$!
+env -u DISPLAY -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR="$D/run" HOME="$D/home" build/murrayos-guest --port "$SOCK" --windows "$D/none.sock" 2>"$D/guest.log" & G=$!
 wait $L; rc=$?
 L=''
 kill $G 2>/dev/null
-[ $rc -eq 0 ] || { echo "--- lordos-guest's log"; cat "$D/guest.log"; exit 1; }
+[ $rc -eq 0 ] || { echo "--- murrayos-guest's log"; cat "$D/guest.log"; exit 1; }
 echo "guest-send: ok"

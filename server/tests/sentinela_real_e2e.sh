@@ -1,7 +1,7 @@
 #!/bin/sh
 # sentinela_real_e2e.sh — one real Sentinela analysis without a session (docs/SENTINELA.md, "Tests"): a fake miner (a
 # two-thread busy loop named kworkerd, run from a home-like folder) is started, its facts are read from /proc, the
-# summary and the instructions are made by sdk/sentinelamodel.js, LordOS's llama-server analyzes it in lord-llm's
+# summary and the instructions are made by sdk/sentinelamodel.js, MurrayOS's llama-server analyzes it in lord-llm's
 # sandbox (build/llm-engine-test --real, cold then warm), and the answer is checked by parseVerdict. Not part of
 # `make test`: it needs /usr/bin/llama-server and a model.
 #   tests/sentinela_real_e2e.sh <models folder> <id> [language name]    (the model: <folder>/<id>.gguf)

@@ -426,8 +426,8 @@ static void list_text(HBuf *b, const char *label, const char *list, int n, size_
 char *gpureport_text(const GpuReport *r) {
     HBuf b = { 0 };
     int any_nv = 0;
-    hb_printf(&b, "LordOS graphics report (format 1)\n");
-    hb_printf(&b, "LordOS: %s\n", r->lordos[0] ? r->lordos : "unknown");
+    hb_printf(&b, "MurrayOS graphics report (format 1)\n");
+    hb_printf(&b, "MurrayOS: %s\n", r->murrayos[0] ? r->murrayos : "unknown");
     hb_printf(&b, "Kernel: %s%s%s%s\n", r->kernel[0] ? r->kernel : "unknown", r->arch[0] ? " (" : "", r->arch, r->arch[0] ? ")" : "");
     hb_printf(&b, "Firmware: %s; Secure Boot: %s; lockdown: %s\n", r->firmware[0] ? (strcmp(r->firmware, "uefi") ? "BIOS" : "UEFI") : "unknown",
               tri(r->secure_boot, "on", "off"), r->lockdown[0] ? r->lockdown : "unknown");

@@ -2,7 +2,7 @@
 // 8; the steps are storagemodel.js keyStep). A key never comes to JS: only its state. When the session keyring is locked
 // the system's own unlock prompt opens; when the keyring has no key for the machine (one brought from another computer)
 // the recovery key's window opens (vmkey.jsx RecoveryKeyWindow, a protected window).
-import { wm, askKeyringUnlock, t as tr } from '@lordos/sdk';
+import { wm, askKeyringUnlock, t as tr } from '@murrayos/sdk';
 import { keyStep } from './storagemodel.js';
 
 const has = () => typeof lord !== 'undefined' && lord.vm && typeof lord.vm.keyState === 'function';

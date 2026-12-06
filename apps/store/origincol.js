@@ -1,17 +1,17 @@
-// origincol.js — an origin's second column (LordOS apps, GNU/Linux apps (Debian), Flathub apps, Web apps (PWA)):
+// origincol.js — an origin's second column (MurrayOS apps, GNU/Linux apps (Debian), Flathub apps, Web apps (PWA)):
 // "Installed" at the top, "Settings" under it (the system's own settings, 2026-11-23), then its
 // categories (All, the shop's home, and each category with apps), the way the Store's own sidebar puts Installed
 // among its pages (2026-11-23). In a narrow window the same choices are chips over the page. The values are the
 // Store's `sub`: null (All), a category, or MINE (installedmodel.js). Scene test: server/tests/store_origin_scene.mjs.
 import { createElement as h } from 'react';
-import { View, Text, ScrollView, SidebarItem, SectionTitle, Hairline, useTheme, t } from '@lordos/sdk';
+import { View, Text, ScrollView, SidebarItem, SectionTitle, Hairline, useTheme, t } from '@murrayos/sdk';
 import { GLYPH } from './ui.js';
 import { MINE, SETTINGS } from './installedmodel.js';
 
 // cats: the categories in order, counts: how many apps each (only those with apps are shown), total: All's count,
-// mine: how many apps of this system are installed (shown when > 0). With no category that has apps (Apps LordOS
-// while its list is short, lordosmodel.js) there is no "Categories" heading: Installed, then All (the shop).
-// catKey: the categories' texts, `${catKey}<category>` (Apps LordOS: store.native.cat., its own categories).
+// mine: how many apps of this system are installed (shown when > 0). With no category that has apps (Apps MurrayOS
+// while its list is short, murrayosmodel.js) there is no "Categories" heading: Installed, then All (the shop).
+// catKey: the categories' texts, `${catKey}<category>` (Apps MurrayOS: store.native.cat., its own categories).
 export function OriginColumn({ sub, cats, counts, total, mine, onPick, catKey = 'store.cat.' }) {
   const th = useTheme();
   return h(View, { style: { width: 190, backgroundColor: th.sidebarBg } },
@@ -58,6 +58,6 @@ export function FilterChips({ value, filters, onChange }) {
     }));
 }
 const FILTER_LABEL = {
-  all: 'store.off.filterAll', lordos: 'store.page.lordos', debian: 'store.src.debian', flathub: 'store.page.flathub', web: 'store.page.webapps',
+  all: 'store.off.filterAll', murrayos: 'store.page.murrayos', debian: 'store.src.debian', flathub: 'store.page.flathub', web: 'store.page.webapps',
   off: 'store.off.filterOff',
 };

@@ -1,6 +1,6 @@
 // vm_sound_e2e.js — the theme tests/vm_sound_e2e.sh loads into a headless lord-server (docs/VIRTUALIZATION.md 6.9, 6.20):
 // a machine whose guest plays a 440 Hz tone and records its microphone all the time, through lord-server's own window-less
-// path: the picture (lord-vmdisplay), the speakers' stream, the microphone with LordOS's permission refused and then
+// path: the picture (lord-vmdisplay), the speakers' stream, the microphone with MurrayOS's permission refused and then
 // given, a screenshot and a recording with sound. Prints "SNDE2E ok|FAIL <check>", marks for the script, "SNDE2E DONE".
 const out = (s) => console.log(`SNDE2E ${s}`);
 const check = (name, ok, detail = '') => out(ok ? `ok ${name}` : `FAIL ${name} ${detail}`);
@@ -21,7 +21,7 @@ async function main() {
   const rec = await until(() => lord.vm.poll(sid).sound?.recording, 30000, 500);
   check('the guest records (its microphone service)', !!rec, JSON.stringify(lord.vm.poll(sid).sound));
   const waits = await until(() => lord.vm.poll(sid).sound?.mic === 'wait', 10000, 250);
-  check('without LordOS\'s permission the microphone stays closed (wait)', !!waits, JSON.stringify(lord.vm.poll(sid).sound));
+  check('without MurrayOS\'s permission the microphone stays closed (wait)', !!waits, JSON.stringify(lord.vm.poll(sid).sound));
   out('MARK speakers');
   await wait(8000);                                              // the script looks at PipeWire's nodes meanwhile
   lord.perms.set('machines', 'microphone', 'allow');

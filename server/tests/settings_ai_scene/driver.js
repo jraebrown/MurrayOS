@@ -5,7 +5,7 @@
 // Image's sheet (Real-ESRGAN: install, Enhance a picture…, the before and after), a search. Screenshots of each; run it in Arabic too for right to
 // left. Lines start with "APP-SCENE".
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -167,14 +167,14 @@
     sdk.wm.open('settings', { args: { section: 'ai', page: 'hands', nonce: Date.now() } });
     await sleep(2000);
     {
-      const CMD = 'claude mcp add -s user lordos-mcp -- lordos-mcp';
+      const CMD = 'claude mcp add -s user murrayos-mcp -- murrayos-mcp';
       // to the bottom of the page, where the commands are
       const title = textId(sdk.t('hands.settings.howTitle'));
       if (title) { const b = box(title); for (let i = 0; i < 40; i++) { ev('wheel', title, b[0] + 5, b[1] + 5, -3); await sleep(30); } }
       await sleep(600);
       const cmd = textId(CMD);
       step('Hands: the command with -s user is shown', !!cmd);
-      step('Hands: the QA command is shown too', !!textId('lordos-mcp --headless notes'));
+      step('Hands: the QA command is shown too', !!textId('murrayos-mcp --headless notes'));
       const under = (id, top) => { for (let n = id; n; n = P.parent.get(n)) if (n === top) return true; return false; };
       const row = cmd ? P.parent.get(P.parent.get(cmd)) : null;   // the text, its column, the block's row
       const copy = row ? textIds(sdk.t('shell.code.copy')).find((id) => under(id, row)) : null;

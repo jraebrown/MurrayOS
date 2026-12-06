@@ -5,7 +5,7 @@
 // opens on hover only after a pause, and F10 or ⌥ alone opens a registered menu bar (sdk/shortcuts.js). Prints one
 // line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { ThemeProvider, addMenuBarKeys, SUB_DELAY } from '../../sdk/index.js';
 import { resetShortcuts } from '../../sdk/shortcuts.js';

@@ -22,7 +22,7 @@
  * page's listeners on the element or the document) to lord-web, with what is under the pointer: an editable field, a
  * selection, a link's address, an image's, and prevents the event's default. WebKit 2.48's WPE port never asks its
  * embedder for a menu (the view's "context-menu" signal doesn't come) and, once its default action asked for one,
- * the view takes no more mouse input (seen on VM 127): so WebKit is never left to ask, and lord-web shows LordOS's
+ * the view takes no more mouse input (seen on VM 127): so WebKit is never left to ask, and lord-web shows MurrayOS's
  * own menu from here (webengine.c, web_context_menu). The message handler exists only in this isolated world: the page's scripts can't post to it,
  * and lord-web takes a message only right after the person's own click or key in the window.
  *
@@ -30,7 +30,7 @@
  * in the top frame, the video or audio element under the pointer with its state; the script keeps a weak reference
  * to that element for the menu's Play, Pause, Mute, Loop and Show Controls (webselect_media). Once the person's
  * selection settles (300 ms after its last change) the script reports it too, never a password field's, and lord-web
- * makes it the session's primary selection (webwin_set_primary): LordOS's Speech reads that one aloud.
+ * makes it the session's primary selection (webwin_set_primary): MurrayOS's Speech reads that one aloud.
  *
  * And Ctrl+C (Ctrl+Insert) and Ctrl+A outside an editable field: WPE's WebEditorClient runs its key bindings only
  * where the page can be edited (handleKeyboardEvent returns when !canEdit()), so text the page shows could be
@@ -52,13 +52,13 @@
 
 #include <string.h>
 
-#define SELECT_WORLD "lordos-web-select"
+#define SELECT_WORLD "murrayos-web-select"
 #define WEBSELECT_PRIMARY_MAX (256 * 1024)   /* bytes of the page's selection offered as the primary selection */
 
 static const char SELECT_JS[] =
     "(() => {\n"
-    "  if (globalThis.__lordosSelect) return;\n"
-    "  globalThis.__lordosSelect = true;\n"
+    "  if (globalThis.__murrayosSelect) return;\n"
+    "  globalThis.__murrayosSelect = true;\n"
     "  const TEXT_TYPES = ['', 'text', 'search', 'url', 'tel', 'email', 'password'];\n"
     "  const TEXT_MAX = 16384, PRIMARY_MAX = 65536;   // the menu's selection (websearch.h); the primary selection\n"
     "  const fieldOf = (t) => (t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && TEXT_TYPES.includes(t.type))) ? t : null;\n"
@@ -150,7 +150,7 @@ static const char SELECT_JS[] =
     "    try { getSelection().setBaseAndExtent(st.anchor.node, st.anchor.off, r.startContainer, r.startOffset); } catch (err) { st = null; }\n"
     "  }, true);\n"
     "  addEventListener('mouseup', () => { st = null; }, true);\n"
-    "  const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lordosMenu;\n"
+    "  const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.murrayosMenu;\n"
     "  // after the page's own listeners on the element and the document (registered first, this one runs before any\n"
     "  // the page adds to the window later); its default is always prevented: WPE 2.48's own menu never shows and, once\n"
     "  // asked for, leaves the view taking no more mouse input\n"
@@ -174,7 +174,7 @@ static const char SELECT_JS[] =
     "  });\n"
     "  // the context menu's Play, Pause, Mute, Unmute, Loop and Show Controls, on the element it was opened on\n"
     "  let menuMedia = null;\n"
-    "  if (h && window === window.top) globalThis.__lordosMediaDo = (what) => {\n"
+    "  if (h && window === window.top) globalThis.__murrayosMediaDo = (what) => {\n"
     "    const m = menuMedia && menuMedia.deref();\n"
     "    if (!m || !m.isConnected) return;\n"
     "    if (what === 'play') { const p = m.play(); if (p && p.catch) p.catch(() => {}); }\n"
@@ -183,7 +183,7 @@ static const char SELECT_JS[] =
     "    else if (what === 'loop') m.loop = !m.loop;\n"
     "    else if (what === 'controls') m.controls = !m.controls;\n"
     "  };\n"
-    "  // the person's selection, once it settles, as the session's primary selection (what LordOS's Speech reads and a\n"
+    "  // the person's selection, once it settles, as the session's primary selection (what MurrayOS's Speech reads and a\n"
     "  // middle click pastes); never a password field's\n"
     "  const selected = () => {\n"
     "    const e = document.activeElement, f = e && fieldOf(e);\n"
@@ -215,7 +215,7 @@ static const char SELECT_JS[] =
     "  // it is read at each node of the event's path, in both phases, after the page's listeners there (added now, they\n"
     "  // come last; the last read wins, also when a listener stopped the propagation) and, once the event is over,\n"
     "  // given to lord-web\n"
-    "  const ch = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lordosCopy;\n"
+    "  const ch = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.murrayosCopy;\n"
     "  const onCopy = (e) => {\n"
     "    if (!e.isTrusted || !e.clipboardData) return;\n"
     "    let text = '', html = '';\n"
@@ -314,7 +314,7 @@ void webselect_media(Web *w, const char *what) {
     if (!w->view || !what) return;
     for (size_t i = 0; i < sizeof ok / sizeof ok[0]; i++)
         if (!strcmp(ok[i], what)) {
-            snprintf(js, sizeof js, "globalThis.__lordosMediaDo && __lordosMediaDo('%s')", ok[i]);
+            snprintf(js, sizeof js, "globalThis.__murrayosMediaDo && __murrayosMediaDo('%s')", ok[i]);
             webkit_web_view_evaluate_javascript(w->view, js, -1, SELECT_WORLD, NULL, NULL, NULL, NULL);
         }
 }
@@ -322,10 +322,10 @@ void webselect_media(Web *w, const char *what) {
 void webselect_init(Web *w) {
     WebKitUserContentManager *ucm = webkit_web_view_get_user_content_manager(w->view);
     if (!ucm) return;
-    if (webkit_user_content_manager_register_script_message_handler(ucm, "lordosCopy", SELECT_WORLD))
-        g_signal_connect(ucm, "script-message-received::lordosCopy", G_CALLBACK(on_copy_msg), w);
-    if (webkit_user_content_manager_register_script_message_handler(ucm, "lordosMenu", SELECT_WORLD))
-        g_signal_connect(ucm, "script-message-received::lordosMenu", G_CALLBACK(on_menu_msg), w);
+    if (webkit_user_content_manager_register_script_message_handler(ucm, "murrayosCopy", SELECT_WORLD))
+        g_signal_connect(ucm, "script-message-received::murrayosCopy", G_CALLBACK(on_copy_msg), w);
+    if (webkit_user_content_manager_register_script_message_handler(ucm, "murrayosMenu", SELECT_WORLD))
+        g_signal_connect(ucm, "script-message-received::murrayosMenu", G_CALLBACK(on_menu_msg), w);
     /* WebKit asks for its own menu (its spelling items) only on WPEPlatform; 2.48's WPE port, once asked, takes no
      * more mouse input, so there the default is always prevented */
     char *js = g_strdup_printf("var LORD_WK_MENU = %s;\n%s", web_menu_webkit_asks() ? "true" : "false", SELECT_JS);

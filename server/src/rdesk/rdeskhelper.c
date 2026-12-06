@@ -1,5 +1,5 @@
 /* rdeskhelper.c — lord-rdesk: one remote desktop connection. It runs in a scope of its own (firewall app
- * desktop:lordos-rdesk), connects, drops into the helper sandbox, and only ever draws into the shared picture. The
+ * desktop:murrayos-rdesk), connects, drops into the helper sandbox, and only ever draws into the shared picture. The
  * engine shows that picture; there is no window, toolkit or display connection here. */
 #include "proto.h"
 #include "rfb.h"

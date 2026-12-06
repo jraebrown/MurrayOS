@@ -1,5 +1,5 @@
 // capture_studio_scene_stubs.js — goes first in capture_studio_scene.mjs: the native calls the SDK modules make while
-// loading, before the scene's own. LordOS Studio is installed (lord.studio.status().available) with no preview source
+// loading, before the scene's own. MurrayOS Studio is installed (lord.studio.status().available) with no preview source
 // (the scene never opens a camera), and the sound system has one microphone and Noise Reduction loaded.
 const L = globalThis.lord;
 const calls = { preview: 0, setDefault: [] };
@@ -11,7 +11,7 @@ L.studio = {
 };
 const SOURCES = [
   { index: 1, name: 'alsa_input.usb-mic', description: 'USB Microphone', monitorOf: -1, default: true },
-  { index: 2, name: 'lordos_voice_isolation', description: 'LordOS Noise Reduction', monitorOf: -1 },
+  { index: 2, name: 'murrayos_voice_isolation', description: 'MurrayOS Noise Reduction', monitorOf: -1 },
 ];
 L.sound = {
   state: () => ({ connected: true, sinks: [], sources: SOURCES, inputs: [], outputs: [], defaultSource: 'alsa_input.usb-mic' }),

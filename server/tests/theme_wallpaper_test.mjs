@@ -1,8 +1,8 @@
 // theme_wallpaper_test.mjs — (0.8.9.6.3) each theme's own picture for someone who never chose one: theme.json
 // "wallpaper": { "id" } (sdk/thememeta.js), made a built-in id or cat:<id> (sdk/wallpapers.js themeWallpaperRef), and
 // the default of findWallpaper and wallpaperIdFor in the running theme (themeDefaultWallpaper); a person's own choice
-// always wins. Bundles the real sdk/wallpapers.js with esbuild over a stub '@lordos/runtime' and a stub lord. Also checks
-// that every official theme's theme.json names a picture LordOS has. Needs node_modules (esbuild).
+// always wins. Bundles the real sdk/wallpapers.js with esbuild over a stub '@murrayos/runtime' and a stub lord. Also checks
+// that every official theme's theme.json names a picture MurrayOS has. Needs node_modules (esbuild).
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,7 +37,7 @@ globalThis.__out = W;`;
 const stub = {
   name: 'runtime-stub',
   setup(b) {
-    b.onResolve({ filter: /^@lordos\/runtime$/ }, () => ({ path: 'runtime', namespace: 'stub' }));
+    b.onResolve({ filter: /^@murrayos\/runtime$/ }, () => ({ path: 'runtime', namespace: 'stub' }));
     b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export const setLayout = () => {};', loader: 'js' }));
   },
 };
@@ -56,38 +56,38 @@ function session(theme, meta, onDisk = []) {
 let W = session('classic', { wallpaper: { id: 'royal-waves' } });
 eq('a built-in picture by its id', W.themeWallpaperRef('royal-waves'), 'royal-waves');
 eq('a catalog picture as cat:<id>', W.themeWallpaperRef('anime-15-shooting-stars'), 'cat:anime-15-shooting-stars');
-eq('a picture LordOS doesn\'t have: none', W.themeWallpaperRef('no-such-picture'), null);
+eq('a picture MurrayOS doesn\'t have: none', W.themeWallpaperRef('no-such-picture'), null);
 eq('Classic: its own default', W.themeDefaultWallpaper(), 'royal-waves');
 eq('Classic, never chosen: Royal Waves', W.wallpaperIdFor({ wallpaper: null }, { id: 1, connector: 'DP-1' }), 'royal-waves');
-eq('Classic, never chosen: findWallpaper draws it', W.findWallpaper(W.lordosWallpapers, null)?.id, 'royal-waves');
+eq('Classic, never chosen: findWallpaper draws it', W.findWallpaper(W.murrayosWallpapers, null)?.id, 'royal-waves');
 eq('a chosen picture wins', W.wallpaperIdFor({ wallpaper: 'crystal-crown' }, { id: 1, connector: 'DP-1' }), 'crystal-crown');
 eq('a display\'s own picture wins', W.wallpaperIdFor({ wallpaper: null, wallpapers: { 'DP-1': 'lumo-celestial' } }, { id: 1, connector: 'DP-1' }), 'lumo-celestial');
 eq('a theme that passes its own default keeps it', W.wallpaperIdFor({ wallpaper: null }, { id: 1 }, 'cyberpunk-panorama'), 'cyberpunk-panorama');
 eq('a theme\'s entry', W.themeWallpaperFor({ wallpaperId: 'abstract-07-paper-hills' }), 'cat:abstract-07-paper-hills');
 
 W = session('default', {});
-eq('a theme without one: LordOS\'s default', W.themeDefaultWallpaper(), W.DEFAULT_WALLPAPER);
+eq('a theme without one: MurrayOS\'s default', W.themeDefaultWallpaper(), W.DEFAULT_WALLPAPER);
 
-// a catalog default (Luna's Paper hills): LordOS's default until the picture is on this computer, then the picture
+// a catalog default (Luna's Paper hills): MurrayOS's default until the picture is on this computer, then the picture
 W = session('luna', { wallpaper: { id: 'abstract-07-paper-hills' } });
 eq('Luna: cat:abstract-07-paper-hills', W.themeDefaultWallpaper(), 'cat:abstract-07-paper-hills');
-eq('Luna, not downloaded: LordOS\'s default shows', W.findWallpaper(W.lordosWallpapers, null)?.id, W.DEFAULT_WALLPAPER);
-const bundled = [...W.lordosWallpapers, { id: 'abstract-07-paper-hills', name: 'Paper hills', src: 'assets/paper-hills.jpg' }];
+eq('Luna, not downloaded: MurrayOS\'s default shows', W.findWallpaper(W.murrayosWallpapers, null)?.id, W.DEFAULT_WALLPAPER);
+const bundled = [...W.murrayosWallpapers, { id: 'abstract-07-paper-hills', name: 'Paper hills', src: 'assets/paper-hills.jpg' }];
 eq('Luna, not downloaded, with its bundled copy: the copy shows', W.findWallpaper(bundled, null)?.src, 'assets/paper-hills.jpg');
 eq('the same through wallpaperIdFor (as a theme draws it)', W.findWallpaper(bundled, W.wallpaperIdFor({ wallpaper: null }, { id: 1 }))?.src, 'assets/paper-hills.jpg');
 eq('a chosen picture never falls to the bundled copy', W.findWallpaper(bundled, 'crystal-crown')?.id, 'crystal-crown');
 const hills = W.stillItems.find((it) => it.id === 'abstract-07-paper-hills');
 W = session('luna', { wallpaper: { id: 'abstract-07-paper-hills' } }, hills.variants.map((v) => [`${v.sha256}.jpg`, v.size]));
-eq('Luna, downloaded: the picture shows', W.findWallpaper(W.lordosWallpapers, null)?.id, 'cat:abstract-07-paper-hills');
+eq('Luna, downloaded: the picture shows', W.findWallpaper(W.murrayosWallpapers, null)?.id, 'cat:abstract-07-paper-hills');
 eq('Luna, downloaded: the catalog file before the bundled copy', W.findWallpaper(bundled, null)?.id, 'cat:abstract-07-paper-hills');
-eq('Luna, downloaded, a chosen built-in still wins', W.findWallpaper(W.lordosWallpapers, 'crystal-crown')?.id, 'crystal-crown');
+eq('Luna, downloaded, a chosen built-in still wins', W.findWallpaper(W.murrayosWallpapers, 'crystal-crown')?.id, 'crystal-crown');
 
-// every official theme names a picture LordOS has (the pinned LordOS-themes-official commit)
+// every official theme names a picture MurrayOS has (the pinned MurrayOS-themes-official commit)
 const want = { default: 'lumo-celestial', classic: 'royal-waves', workspaces: 'cyberpunk-panorama', luna: 'abstract-07-paper-hills' };
 for (const [id, pic] of Object.entries(want)) {
   const m = cleanThemeMeta(JSON.parse(fs.readFileSync(path.join(root, 'themes', id, 'theme.json'), 'utf8')), id);
   eq(`themes/${id}: its own picture`, m.wallpaperId, pic);
-  eq(`themes/${id}: LordOS has it`, W.themeWallpaperRef(m.wallpaperId) !== null, true);
+  eq(`themes/${id}: MurrayOS has it`, W.themeWallpaperRef(m.wallpaperId) !== null, true);
 }
 
 console.log(bad ? `theme-wallpaper-test: ${bad} of ${n} failed` : `theme-wallpaper-test: ${n}/${n} ok`);

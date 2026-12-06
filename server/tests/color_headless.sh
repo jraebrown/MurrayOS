@@ -15,11 +15,11 @@ THEME=../themes/default/theme.bundle.js
 [ -x build/lord-server ] && [ -x build/color-client ] && [ -f "$THEME" ] || { echo "needs build/lord-server, build/color-client and $THEME"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lcm.XXXXXX") || exit 1
 trap 'kill $P 2>/dev/null; [ -n "$KEEP" ] || rm -rf "$D"' EXIT
-mkdir -p "$D/home/.config/lordos"
+mkdir -p "$D/home/.config/murrayos"
 chmod 700 "$D"
-printf '{"schema": 9, "desktopChosen": true, "language": "en"}\n' >"$D/home/.config/lordos/settings.json"
+printf '{"schema": 9, "desktopChosen": true, "language": "en"}\n' >"$D/home/.config/murrayos/settings.json"
 # the theme's screenshots go through the Screenshots app's "screen" permission
-printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n' >"$D/home/.config/lordos/permisos.json"
+printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n' >"$D/home/.config/murrayos/permisos.json"
 # outside the repository: a development build runs a theme there unchecked
 { cat "$THEME"; cat <<'EOF'
 ;(() => {
@@ -50,7 +50,7 @@ printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow",
 })();
 EOF
 } >"$D/theme.js"
-env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 \
     ./build/lord-server --headless 1280x800 --theme "$D/theme.js" --timeout 120 >"$D/server.log" 2>&1 &
 P=$!
@@ -60,9 +60,9 @@ while [ $i -lt 120 ] && [ -z "$S" ]; do
     S=$(ls "$D" 2>/dev/null | grep '^wayland-[0-9]*$' | head -1)
     i=$((i + 1))
 done
-[ -n "$S" ] || { echo "lord-server made no Wayland socket"; tail -20 "$D/home/.cache/lordos/compositor.log" 2>/dev/null; exit 1; }
+[ -n "$S" ] || { echo "lord-server made no Wayland socket"; tail -20 "$D/home/.cache/murrayos/compositor.log" 2>/dev/null; exit 1; }
 sleep 2                                     # the theme is up
-LOG="$D/home/.cache/lordos/shell.log"
+LOG="$D/home/.cache/murrayos/shell.log"
 R=0
 fail() { echo "FAIL $*"; R=1; }
 want() { [ -z "$COLOR_ONLY" ] || printf ',%s,' "$COLOR_ONLY" | grep -q ",$1,"; }
@@ -93,5 +93,5 @@ if want held; then
     c=$(echo "$hel" | sed -n 's/.*"converted":\([0-9-]*\).*/\1/p'); r=$(echo "$hel" | sed -n 's/.*"raw":\([0-9-]*\).*/\1/p')
     [ -n "$c" ] && [ "$c" -ge 18000 ] && [ "$r" -eq 0 ] || fail "held: a held commit shows $c pixels converted and $r as sent (it must keep its description)"
 fi
-kill -0 $P 2>/dev/null || { echo "lord-server is gone"; tail -20 "$D/home/.cache/lordos/compositor.log" 2>/dev/null; R=1; }
+kill -0 $P 2>/dev/null || { echo "lord-server is gone"; tail -20 "$D/home/.cache/murrayos/compositor.log" 2>/dev/null; R=1; }
 exit $R

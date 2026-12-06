@@ -9,7 +9,7 @@
 //
 // Pinned items are typed ids (sdk/dockmodel.js): "app:files", "lpk:<id>", "desktop:<desktop id>",
 // "web:<web app>", "flatpak:<Flatpak id>" and "shell:launcher". The methods also take a plain launcher id ("files", "desktop:firefox").
-// A web app's windows (lordos-web.<app>.<profile>, docs/WEBAPPS.md) group under its "web:<app>" item, whose
+// A web app's windows (murrayos-web.<app>.<profile>, docs/WEBAPPS.md) group under its "web:<app>" item, whose
 // menu opens its other profiles ("New window: Work").
 // The Trash is always last; Files, Settings and the launcher can't be removed but move like any
 // other app (docs/DOCK.md, "Rules").
@@ -23,7 +23,7 @@
 //   registerDockActivate('machines', (entry) => true when it handled the click, false for the usual)
 import { createElement as h } from 'react';
 import { useEffect } from 'react';
-import { addListener } from '@lordos/runtime';
+import { addListener } from '@murrayos/runtime';
 import { settings } from './settings.js';
 import { createStore, useStore } from './store.js';
 import { useWindows, wm, windowMenuTitle, windowAccent, appIdOf, getApp, windows, setDisplayAssignment, isLiveSystem, activeDesktop, onActiveDesktop } from './windows.js';
@@ -31,7 +31,7 @@ import { pickWindow } from './desktopmodel.js';
 import { desktopSuffix } from './desktops.js';
 import { cleanWindowLabel } from './windowlistmodel.js';
 import { windowProfile } from './browserprofiles.js';
-import { screen, onScreenChange, displayFor } from '@lordos/runtime';
+import { screen, onScreenChange, displayFor } from '@murrayos/runtime';
 import { useLauncherApps, launchApp, windowLinuxApp, shortAppName, windowAppName, LetterIcon, windowIcon } from './apps.js';
 import { t, locale } from './i18n.js';
 import { webAppOfWindow, webAppEntry, webRunning, launchWebApp, webBadges } from './webapps.js';
@@ -57,7 +57,7 @@ export function registerDockActivate(appId, fn) { activateProviders.set(appId, f
 
 // ---- ids ----
 
-// What an old untyped id is now: a package or a LordOS app (null if unknown).
+// What an old untyped id is now: a package or a MurrayOS app (null if unknown).
 const classify = (id) => { const a = getApp(id); return !a || a.builtin ? null : a.package ? 'lpk' : 'app'; };
 
 // A launcher app object or any id → its typed Dock id (null if it can't be pinned).
@@ -79,7 +79,7 @@ const launcherKey = (id) => {
   return OUTSIDE.includes(p.kind) ? `${p.kind}:${p.key}` : p.key;
 };
 
-// ---- pinned (in ~/.config/lordos/settings.json → dockPinned) ----
+// ---- pinned (in ~/.config/murrayos/settings.json → dockPinned) ----
 
 let themeDefaults = [FIRST, LAUNCHER];
 const dockOpened = new Map();         // running unpinned and pinned groups, in the order they opened
@@ -166,7 +166,7 @@ windows.subscribe(() => {
   if (next.join('\n') !== cur.join('\n')) settings.set({ dockRecentApps: next });
 });
 
-// Which launcher app a window belongs to: its LordOS app, or the Linux app from its .desktop.
+// Which launcher app a window belongs to: its MurrayOS app, or the Linux app from its .desktop.
 export function launcherIdOf(w) {
   // a guest's window (Machines' apps mode): one icon per app of that machine, never a launcher entry of this computer
   if (w.args?.guest) return `vm:${w.args.guest.mid || ''}:${w.args.guest.key || w.args.guest.app || w.id}`;
@@ -231,7 +231,7 @@ export function useDockEntries(defaults = [], opts = {}) {
     attention: ws.some((w) => w.attention && w.id !== focused),   // a window asked to come forward (xdg-activation)
     locked: isLocked(id), movable: isMovable(id),
     // a web app's unread count (SetBadge): the app's sum, or a profile's on its own icon ('' when none or turned off)
-    badge: dockBadge(badges, id, (app) => webPrefs(s, app), (app, p) => groups.has(`linux:lordos-web.${app}.${p}`)),
+    badge: dockBadge(badges, id, (app) => webPrefs(s, app), (app, p) => groups.has(`linux:murrayos-web.${app}.${p}`)),
   });
   const out = [];
   for (const id of pinned) {
@@ -308,7 +308,7 @@ export function quitFrontApp() {
 // Can the session hand args and «new window» to an isolated built-in app's process?
 const isolatedArgs = () => typeof lord !== 'undefined' && !!lord.broker && typeof lord.broker.openArgs === 'function';
 
-// The quick actions of a Dock item: a LordOS app's (manifest "dockActions" + registerDockActions),
+// The quick actions of a Dock item: a MurrayOS app's (manifest "dockActions" + registerDockActions),
 // or a Linux app's desktop actions (Actions= in its .desktop, run by lord.apps.launchAction).
 export function dockQuickActions(e) {
   const p = parseDockId(e.id);
@@ -352,7 +352,7 @@ export function appWindowItems(wins, name = '', top = wm.focused()) {
     const own = parseWindowAppId(w.args?.appId || '');
     const count = own && w.args?.web && webPrefs(settings.get(), own.app).badge ? badgeLabel(badgeTotal(webBadges.get(), own.app, own.profile)) : '';
     const hint = [count, w.minimized ? '–' : ''].filter(Boolean).join(' ');
-    // a browser window LordOS launched for a profile: that profile's name and colour (sdk/browserprofiles.js)
+    // a browser window MurrayOS launched for a profile: that profile's name and colour (sdk/browserprofiles.js)
     const prof = windowProfile(w, launcherIdOf(w));
     const title = cleanWindowLabel(windowMenuTitle(w)) || name;
     return { id: w.id, label: `${prof ? `${title} · ${prof.name}` : title}${desktopSuffix(w)}`, checked: w.id === top, dot: windowAccent(w) || prof?.color || null, hint, minimized: !!w.minimized,

@@ -20,9 +20,9 @@
 import {
   View, Text, Layer, useSettings, useWindows, wm, windowTitle, formatTime, formatDate, t as tr, settings, sharedTicker,
   useDockEntries, dockActivate, dockMenu, useStore, dockDrag, beginDockDrag, registerDockTarget, dockDragJustEnded,
-  useTrash, openTrash, refreshTrash, trashMenu, StatusItems, PrivacyIndicators, keyboard, useSound, defaultSink, LordOSLogo,
+  useTrash, openTrash, refreshTrash, trashMenu, StatusItems, PrivacyIndicators, keyboard, useSound, defaultSink, MurrayOSLogo,
   mainDisplay, toggleShowDesktop, menuBarPrefs, statusItems, useIndicators, wifiBars,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Menu } from './Menu.jsx';
 import { taskbarFit, iconFor } from '../taskbarfit.js';
@@ -228,7 +228,7 @@ export function Taskbar({ t, pos, align, area, start, onStart, onSearch, taskVie
     <View style={{ flexDirection: vert ? 'column' : 'row', alignItems: 'center', gap: 2, direction: 'ltr' }}>
       <BarButton t={t} vert={vert} active={start} refFn={startRef} onClick={() => { hideTip(); onStart(); }}
         onEnter={() => showTip(tr('shell.classic.start'), startRef.current)} onLeave={hideTip}>
-        <LordOSLogo size={26} />
+        <MurrayOSLogo size={26} />
       </BarButton>
       <BarButton t={t} vert={vert} refFn={searchRef} onClick={() => { hideTip(); onSearch(); }}
         onEnter={() => showTip(tr('shell.classic.search'), searchRef.current)} onLeave={hideTip}>

@@ -64,7 +64,7 @@ static XsSess *lru(XsStore *st, const char *owner) {
 XsSess *xs_new(XsStore *st, const char *id, const char *owner, long long now) {
     if (!xs_id_ok(id)) return NULL;
     int persist = xs_owner_ok(owner);
-    if (!persist) owner = "";           /* every app LordOS can't tell shares one owner's limit */
+    if (!persist) owner = "";           /* every app MurrayOS can't tell shares one owner's limit */
     int mine = 0;
     for (int i = 0; i < st->n; i++) if (!strcmp(st->s[i]->owner, owner)) mine++;
     if (mine >= XS_PER_OWNER) { XsSess *o = lru(st, owner); if (!o) return NULL; xs_drop(st, o); }
@@ -126,7 +126,7 @@ char *xs_dump(const XsStore *st, size_t *len) {
     for (int i = 0; i < st->n; i++) cap += 96 + XS_OWNER_MAX + (size_t)st->s[i]->ntop * (XS_NAME_MAX + 80);
     char *b = malloc(cap);
     if (!b) return NULL;
-    o += (size_t)snprintf(b + o, cap - o, "lordos-wl-sessions 1\n");
+    o += (size_t)snprintf(b + o, cap - o, "murrayos-wl-sessions 1\n");
     for (int i = 0; i < st->n; i++) {
         const XsSess *s = st->s[i];
         if (!s->persist) continue;
@@ -160,7 +160,7 @@ int xs_load(XsStore *st, const char *buf, size_t len) {
     text[len] = 0;
     if (strlen(text) != len) { free(text); return 0; }       /* a NUL inside: not ours */
     char *save = NULL, *line = strtok_r(text, "\n", &save);
-    if (!line || strcmp(line, "lordos-wl-sessions 1")) { free(text); return 0; }
+    if (!line || strcmp(line, "murrayos-wl-sessions 1")) { free(text); return 0; }
     XsSess *cur = NULL;
     while ((line = strtok_r(NULL, "\n", &save))) {
         if (line[0] == 'S' && line[1] == ' ') {

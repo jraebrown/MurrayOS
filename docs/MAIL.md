@@ -1,8 +1,8 @@
 # Mail, Calendar, Contacts and Reminders (M9)
 
-LordOS ships four native apps for personal information: **Mail** (a three-pane client in the
+MurrayOS ships four native apps for personal information: **Mail** (a three-pane client in the
 spirit of classic desktop mail clients), **Calendar**, **Contacts** and **Reminders**. They are
-ordinary LordOS apps (React on our engine, `apps/mail`, `apps/calendar`, `apps/contacts`,
+ordinary MurrayOS apps (React on our engine, `apps/mail`, `apps/calendar`, `apps/contacts`,
 `apps/reminders`). All the network protocols and every parser of data that comes from outside
 run in one sandboxed helper process, **`lord-maild`**.
 
@@ -18,7 +18,7 @@ run in one sandboxed helper process, **`lord-maild`**.
 | Compose: rich text (markdown marks + live preview), markdown, plain text; signatures; drafts on the server; send later | **done** |
 | Invitations (.ics in mail): Accept / Maybe / Decline, event added to Calendar, iTIP REPLY sent to the organizer | **done** (REPLY delivered to the organizer's mailbox) |
 | Calendar: day / week / month, several calendars with colors, local and CalDAV, recurrence, alarms | **done** |
-| Calendars & Contacts accounts from Calendar and Contacts (*Add Account…*): any CalDAV/CardDAV server, an iCloud preset (app-specific password), contacts on their own address, conflicts that keep your version (0.8.8.4, [#32](https://github.com/lordbasex/LordOS/issues/32)) | **done**, tested against Radicale 3.5 (VM 116); the iCloud preset not tried with a real account |
+| Calendars & Contacts accounts from Calendar and Contacts (*Add Account…*): any CalDAV/CardDAV server, an iCloud preset (app-specific password), contacts on their own address, conflicts that keep your version (0.8.8.4, [#32](https://github.com/jraebrown/MurrayOS/issues/32)) | **done**, tested against Radicale 3.5 (VM 116); the iCloud preset not tried with a real account |
 | Google calendars and contacts | **not available yet**: Google allows them only over OAuth with a registered client (see [Google calendars and contacts](#google-calendars-and-contacts-not-available-yet)) |
 | Reminders: lists, due dates, priorities, flags, Today / Scheduled / All / Flagged / Completed, VTODO over CalDAV | **done** |
 | Contacts: local and CardDAV, groups, photo, the usual vCard fields; Mail autocompletes from it | **done** |
@@ -56,14 +56,14 @@ run in one sandboxed helper process, **`lord-maild`**.
   `sandbox_apply_helper()` (`server/src/sec/sandbox.c`): Landlock (read-only `/usr`, the
   zoneinfo; write access only below the cache folder), seccomp without `socket`, `connect`,
   `bind`, `execve` or `fork` (threads only, TSYNC), no capabilities, cgroup scope
-  `lordos-maild.scope`. It dies with `lord-server` (`PR_SET_PDEATHSIG`) and is not dumpable.
+  `murrayos-maild.scope`. It dies with `lord-server` (`PR_SET_PDEATHSIG`) and is not dumpable.
 - **No socket of its own.** `lord-maild` cannot create sockets. To reach a server it sends
   `MR_CONNECT {host, port}`; `lord-server` (`mailc.c`) checks the endpoint against the accounts
   file and, if allowed, resolves it, connects (10 s timeout) on a thread of its own and passes the
   connected socket back (`MQ_SOCK`). (0.8.5) The socket itself is made and connected by Mail's connector
-  (`lord-server --net-connector mail`, in `lordos-net-mail.scope`), so Mail and the calendar sync
-  are their own app for the firewall and Monitor → Network ("Mail and calendars", `lordos:mail`;
-  `FIREWALL.md`, "LordOS components in their own scopes"); the endpoint check above is unchanged. The allowed endpoints are exactly: each account's IMAP and
+  (`lord-server --net-connector mail`, in `murrayos-net-mail.scope`), so Mail and the calendar sync
+  are their own app for the firewall and Monitor → Network ("Mail and calendars", `murrayos:mail`;
+  `FIREWALL.md`, "MurrayOS components in their own scopes"); the endpoint check above is unchanged. The allowed endpoints are exactly: each account's IMAP and
   SMTP `host:port`, each DAV URL's `host:port`, and — for CalDAV/CardDAV discovery redirects inside
   the same provider (for example `pNN-caldav.icloud.com`) — other hosts of the same domain on port 443.
   So a malicious message that takes over `lord-maild` still cannot talk to anything else.
@@ -92,11 +92,11 @@ keyring. If the keyring is locked or there is none (a session without a login pa
 the test VM's autologin), the account works for the session and Mail shows ⚠ next to it to type
 the password again.
 
-The accounts file `~/.config/lordos/mail/accounts.json` holds servers, user names, signatures and
+The accounts file `~/.config/murrayos/mail/accounts.json` holds servers, user names, signatures and
 **trusted certificate fingerprints**, never passwords (`saveConfig` refuses a `password` field).
 Because it decides which servers `lord-maild` may reach, `lord.fs` cannot write it
 (`fsops_protected`): only `lord.mail.saveConfig` can, after validating it. The cache
-`~/.local/share/lordos/mail` is protected the same way.
+`~/.local/share/murrayos/mail` is protected the same way.
 
 The file also keeps a little of Mail's view: each account's `collapsed` list names the folders
 whose subfolders are hidden in the sidebar (the disclosure triangles), and `folded: true` marks an
@@ -201,7 +201,7 @@ count, and the reading pane shows the whole conversation from every folder excep
 ### Local cache and offline search
 
 ```
-~/.local/share/lordos/mail/
+~/.local/share/murrayos/mail/
   <account>/folders              folder list
   <account>/f/<hash>/state       UIDVALIDITY UIDNEXT HIGHESTMODSEQ
   <account>/f/<hash>/index       one line per message (headers for the list, flags, preview)
@@ -248,7 +248,7 @@ their own colors are shown on their own light "paper" (also in dark mode), other
   lord-server re-validates every reply of lord-maild before JavaScript sees it (`mailc.c`), with a
   nesting limit that fits the HTML tree (`HTML_JSON_DEPTH`, twice `HTML_MAX_DEPTH` plus a few):
   deeply nested newsletter tables used to pass the parser's default 32 levels and the message
-  showed "bad-json" ([#18](https://github.com/lordbasex/LordOS/issues/18)). A reply too large for
+  showed "bad-json" ([#18](https://github.com/jraebrown/MurrayOS/issues/18)). A reply too large for
   the queue (16 MB) arrives as `too-big` ("This message is too large to show here") and never
   spoils the other events.
 
@@ -285,7 +285,7 @@ table (`sdk/mail.js`, `PROVIDERS`, in the spirit of Mozilla's ISPDB; nothing is 
 |---|---|---|---|
 | Gmail | imap.gmail.com:993 SSL | smtp.gmail.com:465 SSL | needs an **app password** (2-Step Verification on); server files sent mail; CalDAV needs OAuth |
 | Outlook.com / Hotmail / Live | outlook.office365.com:993 SSL | smtp-mail.outlook.com:587 STARTTLS | **Sign in with Microsoft** (since 0.8.9.6.3); an app password still works where the account allows one |
-| Microsoft 365 (work or school) | outlook.office365.com:993 SSL | smtp.office365.com:587 STARTTLS | *Sign in with Microsoft* from the sheet's "work or school account?" row, once the organization's administrator approved LordOS Mail |
+| Microsoft 365 (work or school) | outlook.office365.com:993 SSL | smtp.office365.com:587 STARTTLS | *Sign in with Microsoft* from the sheet's "work or school account?" row, once the organization's administrator approved MurrayOS Mail |
 | Yahoo | imap.mail.yahoo.com:993 SSL | smtp.mail.yahoo.com:465 SSL | app password |
 | iCloud | imap.mail.me.com:993 SSL | smtp.mail.me.com:587 STARTTLS | app-specific password; also offers iCloud calendars and contacts (caldav.icloud.com, contacts.icloud.com) |
 | anything else | imap.&lt;domain&gt;:993 | smtp.&lt;domain&gt;:465 | a guess; *Set the servers by hand* shows every field |
@@ -300,7 +300,7 @@ has a page (`sdk/mailguidemodel.js`, `apps/mail/Setup.jsx` `ProviderGuide`; the 
 
 | Provider | Steps | Pages opened |
 |---|---|---|
-| Gmail | 2-Step Verification on → App passwords → name it "LordOS Mail", Create → paste the 16 letters (spaces don't matter). Note: work or school accounts (Google Workspace) and Advanced Protection may have app passwords turned off by an administrator | `https://myaccount.google.com/signinoptions/two-step-verification`, `https://myaccount.google.com/apppasswords` |
+| Gmail | 2-Step Verification on → App passwords → name it "MurrayOS Mail", Create → paste the 16 letters (spaces don't matter). Note: work or school accounts (Google Workspace) and Advanced Protection may have app passwords turned off by an administrator | `https://myaccount.google.com/signinoptions/two-step-verification`, `https://myaccount.google.com/apppasswords` |
 | Yahoo | Account security → Generate app password → name it, paste it | `https://login.yahoo.com/account/security/app-passwords` |
 | iCloud | two-factor authentication on → account.apple.com → Sign-In and Security → App-Specific Passwords → paste it | `https://account.apple.com` |
 | Outlook.com | two-step verification on → app password page → paste it. Note: the provider is retiring password sign-in for IMAP, so it may not work | `https://account.live.com/proofs/AppPassword` |
@@ -322,13 +322,13 @@ is added with its URL; discovery follows `current-user-principal`, `calendar-hom
 
 ### Calendars and contacts accounts (0.8.8.4)
 
-Calendar and Contacts have **Add Account…** under their lists ([#32](https://github.com/lordbasex/LordOS/issues/32)).
+Calendar and Contacts have **Add Account…** under their lists ([#32](https://github.com/jraebrown/MurrayOS/issues/32)).
 It opens Mail's sheet in *CalDAV / CardDAV* mode (`openDavSetup()` in `sdk/mail.js`: the accounts
 file and the keyring item belong to Mail, so the isolated Calendar and Contacts processes get no new
 powers). The sheet has a **Service** choice, from `DAV_PRESETS` (provider names are data shown as
 `{name}`, like the mail providers; the catalogs carry no brand names):
 
-| Service | What you type | What LordOS stores |
+| Service | What you type | What MurrayOS stores |
 |---|---|---|
 | Other server | server URL, optional contacts URL, user name, password; Calendars and Contacts toggles | `url`, `carddav` (only when different), `cal`, `card` |
 | iCloud | the account's email and an **app-specific password** (two-factor authentication on; account page → Sign-In and Security → App-Specific Passwords) | `url: https://caldav.icloud.com/`, `carddav: https://contacts.icloud.com/` |
@@ -359,14 +359,14 @@ from there.
 ### Google calendars and contacts (not available yet)
 
 Google turned off password sign-in (and app passwords) for CalDAV and CardDAV: both accept only an
-OAuth 2.0 access token (`Authorization: Bearer …`) for an app registered in Google Cloud. LordOS has
+OAuth 2.0 access token (`Authorization: Bearer …`) for an app registered in Google Cloud. MurrayOS has
 no registered client, so the Google service in the sheet is a clear "not available yet" and no
 account can be created. No client, key or account was created for this work. What the maintainer
 must do to turn it on:
 
-1. **Google Cloud project** (console.cloud.google.com) owned by the LordOS project, with the
+1. **Google Cloud project** (console.cloud.google.com) owned by the MurrayOS project, with the
    **CalDAV API** and the **CardDAV API** enabled (APIs & Services → Library).
-2. **OAuth consent screen**: external, app name "LordOS", the lordos.org home page, privacy policy
+2. **OAuth consent screen**: external, app name "MurrayOS", the lordos.org home page, privacy policy
    and terms links, support and developer emails, and the scopes
    `https://www.googleapis.com/auth/calendar` and `https://www.googleapis.com/auth/carddav`
    (both "sensitive": Google's **app verification** is needed before more than 100 test users can
@@ -391,13 +391,13 @@ no VTODO), CardDAV `https://www.googleapis.com/.well-known/carddav`
 (Since 0.8.9.6.3; security design approved by the maintainer on 2026-11-29.) Outlook.com, Hotmail
 and Live accounts, and Microsoft 365 work or school accounts, sign in with Microsoft in the person's **own default
 browser** (RFC 8252), never in a web view of ours, and Mail never sees the password. The registered app is
-"LordOS Mail", a **public client** (no secret) with the client ID `c90dd6e7-89e0-4a7d-b87b-f9dd2cd7c157`, the
+"MurrayOS Mail", a **public client** (no secret) with the client ID `c90dd6e7-89e0-4a7d-b87b-f9dd2cd7c157`, the
 redirect URI `http://localhost`, and the delegated permissions `https://outlook.office.com/IMAP.AccessAsUser.All`,
 `https://outlook.office.com/SMTP.Send` and `offline_access`. It uses the **common** endpoints
 (`https://login.microsoftonline.com/common/oauth2/v2.0/authorize` and `/token`), so personal and work accounts take
-the same path. The publisher is not verified yet, so in most organizations **the administrator must approve LordOS
+the same path. The publisher is not verified yet, so in most organizations **the administrator must approve MurrayOS
 Mail** first (admin consent); until then Microsoft answers `AADSTS65001`/`consent_required` (or `90094`), and Mail says
-"Your organization's administrator must approve LordOS Mail".
+"Your organization's administrator must approve MurrayOS Mail".
 
 **The flow.**
 
@@ -475,7 +475,7 @@ sign-in's item; when a password account switches to the sign-in, it deletes Mail
 **Refresh and errors.** The access token is refreshed before it expires and, once, when IMAP or SMTP refuses it.
 `invalid_grant` (revoked, expired, a password change at Microsoft) drops the refresh token and the account shows
 **Sign in again** (the ⚠ next to it, and *Sign In Again…* in Accounts, which shows "Signed in with Microsoft as …").
-An admin-consent error says the organization's administrator must approve LordOS Mail. A fresh token that IMAP or
+An admin-consent error says the organization's administrator must approve MurrayOS Mail. A fresh token that IMAP or
 SMTP still refuses means the organization turned IMAP or SMTP AUTH off for that mailbox (common in Exchange Online):
 Mail says "Your organization has turned off IMAP/SMTP for this mailbox" and keeps the sign-in. A locked keyring at
 login waits for the unlock, as passwords do (issue #63), then lord-server reads the item again
@@ -533,7 +533,7 @@ reminders list, an address book); CalDAV/CardDAV accounts add the server's colle
   participation status, and an iTIP `REPLY` goes to the organizer (as a normal message, not kept
   in Sent). `REPLY` and `CANCEL` messages are shown as such.
 - **Reminders**: VTODO with due date (all-day or with time), priority (high 1, medium 5, low 9),
-  flag (`X-LORDOS-FLAGGED`), completion, subtasks (`RELATED-TO`); smart lists Today (due today or
+  flag (`X-MURRAYOS-FLAGGED`), completion, subtasks (`RELATED-TO`); smart lists Today (due today or
   overdue), Scheduled, All, Flagged, Completed.
 - **Contacts** (`vcard.c`): vCard 2.1/3.0/4.0 in (with quoted-printable and other charsets), 3.0
   out: name parts, nickname, organization and department, title, e-mails, phones, addresses, URLs,
@@ -560,7 +560,7 @@ Calendar is deactivated, nor a to-do's while Reminders is (Store → Installed; 
 `oauthReload(acct)` (no URL, token or code ever passes). Every request is a JSON object with an `op`; files are picked by the
 user and opened by `lord-server`.
 
-SDK (`@lordos/sdk`):
+SDK (`@murrayos/sdk`):
 
 - `sdk/mail.js`: `mailRequest(op, args, { files })`, `onMailEvent(fn)`, `mailConfig`,
   `mailAccounts.add/update/remove/setPassword/trustCertificate/signIn/cancelSignIn`, `mailStatus` (store, with
@@ -644,7 +644,7 @@ part of the run), the calendars on `dav.example.test:5233` and the contacts on
 ## Testing on the VM
 
 Local servers only, inside VM 123 (`docs/VM-SETUP.md`, step 24): Dovecot (IMAP, users
-`ana@lordos.test` and `beto@lordos.test`), Postfix (submission 587 STARTTLS and 465, delivery to
+`ana@murrayos.test` and `beto@murrayos.test`), Postfix (submission 587 STARTTLS and 465, delivery to
 Dovecot over LMTP, nothing relayed outside), Radicale (CalDAV/CardDAV with TLS), all behind a
 test CA added to the VM's CA store, and test data from scratch scripts. No real account was used.
 

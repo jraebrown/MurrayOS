@@ -12,7 +12,7 @@
 // wakes it (it does so on a real display; a viewer's video keeps a headless session awake). Slots make such frames
 // common, so a timer is kept pending while anything runs. It does nothing: firing is enough for the frame to follow,
 // and with the screen off, when no frame runs, it fires once and stops.
-import { View, Text, Image, MenuButton, addListener, useAppWindow, useStore, useTheme, useWindowHidden, settings, windows, wm, cleanerPalette, t as tr, formatBytes, typeScale, spacing } from '@lordos/sdk';
+import { View, Text, Image, MenuButton, addListener, useAppWindow, useStore, useTheme, useWindowHidden, settings, windows, wm, cleanerPalette, t as tr, formatBytes, typeScale, spacing } from '@murrayos/sdk';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 const Pal = createContext(null);

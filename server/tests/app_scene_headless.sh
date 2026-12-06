@@ -13,7 +13,7 @@
 # about_labels_scene (About's list: no label cut, at its own size and narrow; run it in es, de, ar and fi),
 # files_conflict_headless_scene (Files asks on a taken name: Merge, then Replace; the Trash holds the old ones, #263), and
 # theme_tour_scene (any theme in themes/<id>, a community one too, the way a reviewer looks at it: the desktop, two
-# windows, a sidebar app; lordos-theme-kit's tour; run it in ar too), and theme_shots_scene (0.8.9.6.3: a theme's README
+# windows, a sidebar app; murrayos-theme-kit's tour; run it in ar too), and theme_shots_scene (0.8.9.6.3: a theme's README
 # pictures, dark or light: its own wallpaper, Settings → Appearance and the Calculator; SCENE_SIZE=1920x1080).
 # settings_flatpak_folders_scene (0.8.9.6.3: the folders a Flatpak app may change: Files' Open with sheet, the app picker,
 # Settings → Flatpak's apps and an app's list; two fake installed apps, nothing run; run it in es and ar too).
@@ -32,7 +32,7 @@
 #   SCENE_TIMEOUT (seconds, default 170): how long the server runs, for a longer scene.
 #   SCENE_SIZE (WxH, default 1280x800): the headless screen's size.
 #   SCENE_GPU (default 0): LORD_GPU for the server.
-#   SCENE_COMMUNITY (an installed community style's folder, e.g. ~/.local/share/lordos/themes/celeste): copied into the
+#   SCENE_COMMUNITY (an installed community style's folder, e.g. ~/.local/share/murrayos/themes/celeste): copied into the
 #   private home and chosen (its crash count and watchdog stop cleared in the copy), run from the theme given.
 #   window_corners_scene (0.8.9.6.3, 2026-11-29: the Terminal and a Wayland window with its own frame, build/deco-client csd, through
 #   maximize and restore, rounded in both; its client.sh starts the client: a scene's client.sh runs once the Wayland socket is there).
@@ -61,7 +61,7 @@ cleanup() {
 }
 trap cleanup EXIT
 rm -rf "$ROOT/themes/zscene"
-mkdir -p "$ROOT/themes/zscene" "$D/home/.config/lordos"
+mkdir -p "$ROOT/themes/zscene" "$D/home/.config/murrayos"
 cp -r "$ROOT/themes/$THEME" "$T"
 [ -x "tests/$SCENE/setup.sh" ] && { "tests/$SCENE/setup.sh" "$D/home" || exit 1; }
 bundle() {
@@ -81,17 +81,17 @@ CHOSEN=
 # install leaves them) copied into the private home and chosen, so the scene runs it from the theme given above
 if [ -n "$SCENE_COMMUNITY" ]; then
     CID=$(basename "$SCENE_COMMUNITY")
-    mkdir -p "$D/home/.local/share/lordos/themes" && cp -r "$SCENE_COMMUNITY" "$D/home/.local/share/lordos/themes/$CID" || exit 1
+    mkdir -p "$D/home/.local/share/murrayos/themes" && cp -r "$SCENE_COMMUNITY" "$D/home/.local/share/murrayos/themes/$CID" || exit 1
     # (the copy only) a crash count or a watchdog stop of the person's own sessions doesn't keep it off this one
-    sed -i 's/"crashes":[0-9]*/"crashes":0/; s/"failed":"[^"]*"/"failed":""/' "$D/home/.local/share/lordos/themes/$CID/install.json"
+    sed -i 's/"crashes":[0-9]*/"crashes":0/; s/"failed":"[^"]*"/"failed":""/' "$D/home/.local/share/murrayos/themes/$CID/install.json"
     CHOSEN=", \"theme\": \"$CID\""
     cp "$ROOT/assets/theme-host.bundle.js" "$D/theme-host.bundle.js" || exit 1
 fi
-printf '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "%s", "mode": "%s"%s}\n' "$LANGID" "$MODE" "$CHOSEN" >"$D/home/.config/lordos/settings.json"
-printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n' >"$D/home/.config/lordos/permisos.json"
+printf '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "%s", "mode": "%s"%s}\n' "$LANGID" "$MODE" "$CHOSEN" >"$D/home/.config/murrayos/settings.json"
+printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n' >"$D/home/.config/murrayos/permisos.json"
 run() {
-    rm -f "$D/home/.cache/lordos/shell.log"
-    env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+    rm -f "$D/home/.cache/murrayos/shell.log"
+    env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
         XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU="${SCENE_GPU:-0}" LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 \
         ./build/lord-server --headless "${SCENE_SIZE:-1280x800}" --theme "$T/theme.bundle.js" --timeout "${SCENE_TIMEOUT:-170}" >"$D/server.log" 2>&1 &
     P=$!
@@ -102,11 +102,11 @@ run() {
         XDG_RUNTIME_DIR="$D" WAYLAND_DISPLAY=wayland-0 "tests/$SCENE/client.sh" "$D" >"$D/client.log" 2>&1 &
         C=$!
     fi
-    for i in $(seq 1 320); do grep -aq 'APP-SCENE done' "$D/home/.cache/lordos/shell.log" 2>/dev/null && break; sleep 0.5; done
+    for i in $(seq 1 320); do grep -aq 'APP-SCENE done' "$D/home/.cache/murrayos/shell.log" 2>/dev/null && break; sleep 0.5; done
     sleep 2
-    grep -ah 'APP-SCENE' "$D/home/.cache/lordos/shell.log" 2>/dev/null | sed 's/.*APP-SCENE/ /'
-    grep -ai 'TypeError\|ReferenceError\|exception' "$D/home/.cache/lordos/shell.log" "$D/server.log" 2>/dev/null | tail -8
-    cat "$D/home/.cache/lordos/shell.log" >>"$D/all.log" 2>/dev/null
+    grep -ah 'APP-SCENE' "$D/home/.cache/murrayos/shell.log" 2>/dev/null | sed 's/.*APP-SCENE/ /'
+    grep -ai 'TypeError\|ReferenceError\|exception' "$D/home/.cache/murrayos/shell.log" "$D/server.log" 2>/dev/null | tail -8
+    cat "$D/home/.cache/murrayos/shell.log" >>"$D/all.log" 2>/dev/null
     [ -n "$C" ] && kill "$C" 2>/dev/null
     kill "$P" 2>/dev/null; sleep 1; kill -9 "$P" 2>/dev/null; P=
     for k in $(seq 1 40); do [ -f "$D/home/shot-$k.png" ] && mv "$D/home/shot-$k.png" "$OUT/$SCENE-$THEME-$LANGID-$MODE-$2$k.png"; done

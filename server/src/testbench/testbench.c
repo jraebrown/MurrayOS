@@ -1,4 +1,4 @@
-/* testbench.c — lordos-testbench: LordOS's visual test bench (docs/PAPER-VALIDATION.md, "the visual test
+/* testbench.c — murrayos-testbench: MurrayOS's visual test bench (docs/PAPER-VALIDATION.md, "the visual test
  * bench"). A plain Wayland client, so it tests the compositor from the outside like any app, and runs on
  * any compositor for comparison. What it shows:
  *
@@ -12,20 +12,20 @@
  *     axis source;
  *   - the Wayland globals the compositor advertises, with their versions.
  *
- *   lordos-testbench                    interactive (F5 runs the protocol checklist again, Pause freezes
+ *   murrayos-testbench                    interactive (F5 runs the protocol checklist again, Pause freezes
  *                                       the picture: one still frame to compare or capture, Ctrl+L
  *                                       locks the pointer for 10 s)
- *   lordos-testbench --auto [seconds]   runs for a while (default 5 s), prints a JSON report and exits
- *   lordos-testbench --globals          opens no window: prints the advertised globals and their comparison with
- *                                       LordOS's protocol table (expected_globals.h) as JSON and exits
+ *   murrayos-testbench --auto [seconds]   runs for a while (default 5 s), prints a JSON report and exits
+ *   murrayos-testbench --globals          opens no window: prints the advertised globals and their comparison with
+ *                                       MurrayOS's protocol table (expected_globals.h) as JSON and exits
  *   --gl                                 also starts the 3D view (G does it interactively)
- *   lordos-testbench --toolkits [--json] [--only gtk4-wayland,...]
+ *   murrayos-testbench --toolkits [--json] [--only gtk4-wayland,...]
  *                                       opens no window itself: runs the toolkit harnesses (GTK 3/4, Qt 5/6, plain
- *                                       X11) in /usr/lib/lordos/toolkit-audit and scores each one (tkrun.c,
+ *                                       X11) in /usr/lib/murrayos/toolkit-audit and scores each one (tkrun.c,
  *                                       docs/TOOLKIT-AUDIT.md)
- *   lordos-testbench --toolkits --last  the saved result (~/.cache/lordos/toolkit-audit.json) in a few checked
- *                                       English lines, for lordos-issue
- *   lordos-testbench --frameworks [--only gtk4-wayland,...]
+ *   murrayos-testbench --toolkits --last  the saved result (~/.cache/murrayos/toolkit-audit.json) in a few checked
+ *                                       English lines, for murrayos-issue
+ *   murrayos-testbench --frameworks [--only gtk4-wayland,...]
  *                                       opens on the Frameworks screen (fwscreen.c; F from the test card): the toolkit
  *                                       audit in show mode, each harness's window beside this one and every check
  *                                       ticking here as it is decided; the result is saved as --toolkits saves it
@@ -81,8 +81,8 @@
 #define C_CROSS    TB_RGB(0, 230, 255)
 #define C_SYSTEM   TB_RGB(150, 110, 255)
 
-/* keys LordOS's compositor keeps for itself (wl.c, wl_key): Print Screen, the media keys and ❖ on its own
- * (its press never reaches an app; ❖ combinations are LordOS's shortcuts) */
+/* keys MurrayOS's compositor keeps for itself (wl.c, wl_key): Print Screen, the media keys and ❖ on its own
+ * (its press never reaches an app; ❖ combinations are MurrayOS's shortcuts) */
 static int system_key(int code) { return code == KEY_SYSRQ || code == KEY_LEFTMETA || code == KEY_RIGHTMETA; }
 
 /* ---- Wayland ---- */
@@ -167,7 +167,7 @@ static void fw_ev(void *ctx, const TkEvent *e) {
 
 static void *fw_run(void *arg) {
     (void)arg;
-    /* as `lordos-testbench --toolkits --show`: the same harness folder, python3, deadlines and environment */
+    /* as `murrayos-testbench --toolkits --show`: the same harness folder, python3, deadlines and environment */
     TkRunOpts o = { tk_harness_dir(), TK_PYTHON, TK_SHOW_KILL_MS, TK_PROBE_MS, 0, NULL, environ, 1, fw_ev, NULL, &fw_abort };
     TkReport rep;
     int saved = -1;
@@ -279,7 +279,7 @@ static void buf_free(Buf *b) {
 static int buf_make(Buf *b, int w, int h) {
     buf_free(b);
     size_t stride = (size_t)w * 4, size = stride * (size_t)h;
-    int fd = memfd_create("lordos-testbench", MFD_CLOEXEC);
+    int fd = memfd_create("murrayos-testbench", MFD_CLOEXEC);
     if (fd < 0 || ftruncate(fd, (off_t)size)) { if (fd >= 0) close(fd); return -1; }
     void *p = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     if (p == MAP_FAILED) { close(fd); return -1; }
@@ -329,7 +329,7 @@ static void draw_keyboard(Surf *s, int y0) {
     }
     char t[160];
     snprintf(t, sizeof t, "KEYBOARD  %d OF %d KEYS SEEN%s%s", nseen, map_total(), other_keys[0] ? "   OTHER: " : "", other_keys);
-    d_text(s, s->w - 12 - d_text_w("PURPLE: KEPT BY LORDOS (PRINT, SUPER ALONE, MEDIA KEYS)", 1), y0 + 10, 1, C_SYSTEM, "PURPLE: KEPT BY LORDOS (PRINT, SUPER ALONE, MEDIA KEYS)");
+    d_text(s, s->w - 12 - d_text_w("PURPLE: KEPT BY MURRAYOS (PRINT, SUPER ALONE, MEDIA KEYS)", 1), y0 + 10, 1, C_SYSTEM, "PURPLE: KEPT BY MURRAYOS (PRINT, SUPER ALONE, MEDIA KEYS)");
     d_text(s, 12, y0 + 10, 1, nseen == map_total() ? C_GOOD : C_HEAD, t);
 }
 
@@ -835,7 +835,7 @@ static void report(FILE *o) {
     BenchStats fs;
     bench_frames_stats(&ft, &fs);
     double hz = bench_refresh_hz(&pr) > 0 ? bench_refresh_hz(&pr) : out_refresh_mhz / 1000.0;
-    fprintf(o, "{\"tool\":\"lordos-testbench\",\"v\":1,\"at\":%lld,\"window\":[%d,%d],\"frames\":%lu,\"fps\":%.2f,\"frameMsAvg\":%.3f,\"frameMsMax\":%.3f,"
+    fprintf(o, "{\"tool\":\"murrayos-testbench\",\"v\":1,\"at\":%lld,\"window\":[%d,%d],\"frames\":%lu,\"fps\":%.2f,\"frameMsAvg\":%.3f,\"frameMsMax\":%.3f,"
                "\"frameMsP50\":%.3f,\"frameMsP99\":%.3f,\"missedBudget\":%d,"
                "\"noFreeBuffer\":%lu,\"presentation\":%s,\"presented\":%lu,\"discarded\":%lu,\"refreshHz\":%.3f,\"vblankSkips\":%lu,\"zeroCopy\":%lu,"
                "\"keyboard\":%s,\"pointer\":%s,\"repeat\":[%d,%d],\"globals\":",
@@ -864,16 +864,16 @@ static void report(FILE *o) {
     fprintf(o, "]}\n");
 }
 
-/* --globals: the registry and the table, nothing else (lordos-issue's "Wayland and X11" section) */
+/* --globals: the registry and the table, nothing else (murrayos-issue's "Wayland and X11" section) */
 static void globals_report(FILE *o) {
-    fprintf(o, "{\"tool\":\"lordos-testbench\",\"v\":1,\"mode\":\"globals\",\"at\":%lld,\"globals\":", (long long)time(NULL) * 1000);
+    fprintf(o, "{\"tool\":\"murrayos-testbench\",\"v\":1,\"mode\":\"globals\",\"at\":%lld,\"globals\":", (long long)time(NULL) * 1000);
     gt_json_globals(o, globals, nglobals);
     fprintf(o, ",\"table\":");
     gt_json(o, globals, nglobals);
     fprintf(o, "}\n");
 }
 
-/* The last report, for System Information's Checks: ~/.local/state/lordos/testbench.json (bench_save). */
+/* The last report, for System Information's Checks: ~/.local/state/murrayos/testbench.json (bench_save). */
 static void save_report(void) { bench_save("testbench", report); }
 
 int main(int argc, char **argv) {
@@ -889,7 +889,7 @@ int main(int argc, char **argv) {
             const char *only = argv[i][6] == '=' ? argv[i] + 7 : i + 1 < argc ? argv[++i] : "";
             char bad[64];
             int n = tk_parse_only(only, fw_which, bad, sizeof bad);
-            if (n <= 0) { fprintf(stderr, "lordos-testbench: --only: unknown combination %s\n", n < 0 ? bad : "(none)"); return 2; }
+            if (n <= 0) { fprintf(stderr, "murrayos-testbench: --only: unknown combination %s\n", n < 0 ? bad : "(none)"); return 2; }
             fw_n = n;
         }
         else if (!strcmp(argv[i], "--globals")) only_globals = 1;
@@ -898,14 +898,14 @@ int main(int argc, char **argv) {
             if (i + 1 < argc && atof(argv[i + 1]) > 0) auto_s = atof(argv[++i]);
             if (auto_s > 600) auto_s = 600;
         } else {
-            fprintf(stderr, "usage: lordos-testbench [--gl] [--auto [seconds]] | --frameworks [--only id,...] | --globals |\n"
+            fprintf(stderr, "usage: murrayos-testbench [--gl] [--auto [seconds]] | --frameworks [--only id,...] | --globals |\n"
                             "       --toolkits [--show] [--json] [--only id,...]\n");
             return 2;
         }
     }
     signal(SIGPIPE, SIG_IGN);           /* a clipboard reader that hangs up must not end the bench (toolkits do the same) */
     dpy = wl_display_connect(NULL);
-    if (!dpy) { fprintf(stderr, "lordos-testbench: no Wayland compositor (WAYLAND_DISPLAY)\n"); return 1; }
+    if (!dpy) { fprintf(stderr, "murrayos-testbench: no Wayland compositor (WAYLAND_DISPLAY)\n"); return 1; }
     xkb = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
     registry = wl_display_get_registry(dpy);
     wl_registry_add_listener(registry, &reg_listener, NULL);
@@ -917,7 +917,7 @@ int main(int argc, char **argv) {
         wl_display_disconnect(dpy);
         return err || ferror(stdout) ? 1 : 0;
     }
-    if (!comp || !shm || !wm) { fprintf(stderr, "lordos-testbench: the compositor lacks wl_compositor, wl_shm or xdg_wm_base\n"); return 1; }
+    if (!comp || !shm || !wm) { fprintf(stderr, "murrayos-testbench: the compositor lacks wl_compositor, wl_shm or xdg_wm_base\n"); return 1; }
     if (presentation) wp_presentation_add_listener(presentation, &pres_listener, NULL);
     surf = wl_compositor_create_surface(comp);
     xsurf = xdg_wm_base_get_xdg_surface(wm, surf);
@@ -925,7 +925,7 @@ int main(int argc, char **argv) {
     top = xdg_surface_get_toplevel(xsurf);
     xdg_toplevel_add_listener(top, &top_listener, NULL);
     xdg_toplevel_set_title(top, "Test Bench");
-    xdg_toplevel_set_app_id(top, "lordos-testbench");
+    xdg_toplevel_set_app_id(top, "murrayos-testbench");
     xdg_toplevel_set_min_size(top, 640, 480);
     /* the Frameworks screen asks for less room, so each harness's 600x400 window can open beside it (where the
      * compositor puts either is its own choice: a Wayland client can't place its window) */
@@ -949,7 +949,7 @@ int main(int argc, char **argv) {
         }
         if (auto_s > 0 && ft.frames && now_ms() - start > auto_s * 1000) break;
     }
-    if (wl_display_get_error(dpy) && !checks_done) fprintf(stderr, "lordos-testbench: the connection ended (error %d)\n", wl_display_get_error(dpy));
+    if (wl_display_get_error(dpy) && !checks_done) fprintf(stderr, "murrayos-testbench: the connection ended (error %d)\n", wl_display_get_error(dpy));
     fw_stop();
     if (auto_s > 0) report(stdout);
     if (ft.frames && ran) save_report();

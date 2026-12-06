@@ -1,17 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lordos.org/schemas/hwreport-1.schema.json",
-  "title": "LordOS hardware report, version 1",
+  "title": "MurrayOS hardware report, version 1",
   "description": "The report System Information shares on GitHub (docs/BENCHMARK.md, '0.8.7 — Community hardware reports'). It is an allow-list: every object closes its properties, so a field that isn't listed here can't be shared. It has no field for serials, UUIDs, MAC or IP addresses, host or user names, Wi-Fi network names, device names (the boot medium is a class: internal, usb, sd…) or home-folder paths. Used by apps/sysinfo/share.js (to pick the fields), tools/hwreport (the workflow's validator and the catalogue) and their tests. Only the subset of JSON Schema that tools/hwreport/jsonschema.mjs implements is used.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format", "version", "createdAt", "source", "lordos", "live", "system", "compatibility"],
+  "required": ["format", "version", "createdAt", "source", "murrayos", "live", "system", "compatibility"],
   "properties": {
-    "format": { "const": "lordos-hwreport" },
+    "format": { "const": "murrayos-hwreport" },
     "version": { "const": 1 },
     "createdAt": { "type": "string", "pattern": "^20[2-9][0-9]-[01][0-9]-[0-3][0-9]$" },
     "source": { "enum": ["community", "reference"] },
-    "lordos": { "$ref": "#/$defs/version" },
+    "murrayos": { "$ref": "#/$defs/version" },
     "live": { "type": "boolean" },
     "system": { "$ref": "#/$defs/system" },
     "compatibility": {
@@ -31,7 +31,7 @@
   },
   "$defs": {
     "toolkits": {
-      "description": "Optional (format 1 is kept): the last lordos-testbench --toolkits on this machine (docs/TOOLKIT-AUDIT.md), only when the person ticked 'Include framework compatibility'. Combination ids, statuses, versions, numbers and check ids; no free text but an optional detail of printable ASCII without '/'.",
+      "description": "Optional (format 1 is kept): the last murrayos-testbench --toolkits on this machine (docs/TOOLKIT-AUDIT.md), only when the person ticked 'Include framework compatibility'. Combination ids, statuses, versions, numbers and check ids; no free text but an optional detail of printable ASCII without '/'.",
       "type": "object", "additionalProperties": false, "required": ["v", "at", "combos"],
       "properties": {
         "v": { "const": 1 },
@@ -186,7 +186,7 @@
           "type": "object", "additionalProperties": false,
           "properties": {
             "os": { "$ref": "#/$defs/text" }, "osId": { "$ref": "#/$defs/word" }, "osVersion": { "$ref": "#/$defs/word" },
-            "kernel": { "$ref": "#/$defs/word" }, "lordos": { "$ref": "#/$defs/word" }, "lsm": { "$ref": "#/$defs/text" },
+            "kernel": { "$ref": "#/$defs/word" }, "murrayos": { "$ref": "#/$defs/word" }, "lsm": { "$ref": "#/$defs/text" },
             "landlockAbi": { "$ref": "#/$defs/optCount" }, "bpfLsm": { "type": "boolean" }, "cgroup2": { "type": "boolean" },
             "live": { "type": "boolean" },
             "bootMedium": { "enum": ["", "internal", "usb", "sd", "emmc", "optical", "network"] },
@@ -228,7 +228,7 @@
         "seconds": { "$ref": "#/$defs/num" },
         "status": { "enum": ["done", "stopped", "failed", "running", "cancelled"] },
         "stopReason": { "$ref": "#/$defs/word" },
-        "lordos": { "$ref": "#/$defs/word" }, "kernel": { "$ref": "#/$defs/word" }, "arch": { "$ref": "#/$defs/word" },
+        "murrayos": { "$ref": "#/$defs/word" }, "kernel": { "$ref": "#/$defs/word" }, "arch": { "$ref": "#/$defs/word" },
         "live": { "type": "boolean" }, "threads": { "$ref": "#/$defs/count" }, "cpus": { "$ref": "#/$defs/count" },
         "quiet": { "type": "object", "additionalProperties": false, "properties": {
           "quiet": { "type": "boolean" }, "busyPct": { "$ref": "#/$defs/num" }, "waitedS": { "$ref": "#/$defs/num" } } },

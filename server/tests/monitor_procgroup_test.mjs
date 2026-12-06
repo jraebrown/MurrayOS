@@ -1,12 +1,12 @@
 // monitor_procgroup_test.mjs — Monitor → Processes, the Grouped view and the steady list (apps/monitor/procgroupmodel.js):
-// how processes are grouped (a browser's zygotes, renderers and crash reporter; a Flatpak app's scope; a web app; LordOS;
+// how processes are grouped (a browser's zygotes, renderers and crash reporter; a Flatpak app's scope; a web app; MurrayOS;
 // the kernel; a terminal's trees; orphans of the same program; another user), the search, the sort, the held order
 // (no reordering while held, new ones at the end, exited ones greyed in place), the tooltip's summary, and Quit All's
 // snapshot (a reused PID is skipped). Run by tests/run_suites.sh (needs node).
 import {
   groupKeys, buildGroups, filterGroups, sortGroups, sortProcs, holdOrder, holdGroups, isPaused, groupSummary, snapshotOf, planStop,
   stillRunning, flattenRows, procKey, rowKeyOf, HOLD_MS, chainOf, chainCache, originOf, groupOriginOf, passesFilter, programChoices, exePath,
-  isLordOSPackage, lordosAppExe, LPK_APPS_ROOT,
+  isMurrayOSPackage, murrayosAppExe, LPK_APPS_ROOT,
 } from '../../apps/monitor/procgroupmodel.js';
 import { sealAt, sealPixels } from '../../apps/monitor/seal.js';
 import { statsStore, SECS, MINS } from '../../apps/monitor/procstatsmodel.js';
@@ -28,9 +28,9 @@ const list = [
   P(2, 0, 'kthreadd', { uid: 0, user: 'root', prot: 'kernel', exe: '' }),
   P(3, 2, 'kworker/0:1', { uid: 0, user: 'root', prot: 'kernel', exe: '' }),
   P(400, 1, 'lord-sessiond', { uid: 0, user: 'root', prot: 'system' }),
-  P(500, 400, 'lord-server', { app: 'lordos', self: true, prot: 'session', exe: '/usr/lib/lordos/lord-server', rss: 300 * MB, cpu: 0.05 }),
-  P(510, 500, 'lord-media', { exe: '/usr/lib/lordos/lord-media', prot: 'system' }),
-  P(520, 500, 'lord-fetch', { exe: '/usr/lib/lordos/lord-fetch' }),
+  P(500, 400, 'lord-server', { app: 'murrayos', self: true, prot: 'session', exe: '/usr/lib/murrayos/lord-server', rss: 300 * MB, cpu: 0.05 }),
+  P(510, 500, 'lord-media', { exe: '/usr/lib/murrayos/lord-media', prot: 'system' }),
+  P(520, 500, 'lord-fetch', { exe: '/usr/lib/murrayos/lord-fetch' }),
   // Chrome from the launcher: its scope; the main process, zygotes, renderers, the GPU process, the crash reporter (double-forked to PID 1)
   P(600, 400, 'chrome', { ...CHROME, rss: 400 * MB, pss: 300 * MB, cpu: 0.10, threads: 40 }),
   P(601, 600, 'chrome', { ...CHROME, cmd: 'chrome --type=zygote', rss: 50 * MB, threads: 2 }),
@@ -45,9 +45,9 @@ const list = [
   // a Flatpak app: bubblewrap and the app
   P(700, 400, 'bwrap', { app: 'flatpak:org.gimp.GIMP', appName: 'GNU Image Manipulation Program', rss: 2 * MB }),
   P(701, 700, 'gimp-2.10', { app: 'flatpak:org.gimp.GIMP', appName: 'GNU Image Manipulation Program', rss: 160 * MB, cpu: 0.01 }),
-  // a web app (lord-web and WebKit's processes, in app-lordos-lordos-web-<app>.scope)
-  P(800, 500, 'lord-web', { app: 'desktop:lordos-web-calendar', appName: 'Calendar web', rss: 60 * MB }),
-  P(801, 800, 'WebKitWebProces', { app: 'desktop:lordos-web-calendar', appName: 'Calendar web', rss: 140 * MB, cpu: 0.04 }),
+  // a web app (lord-web and WebKit's processes, in app-murrayos-murrayos-web-<app>.scope)
+  P(800, 500, 'lord-web', { app: 'desktop:murrayos-web-calendar', appName: 'Calendar web', rss: 60 * MB }),
+  P(801, 800, 'WebKitWebProces', { app: 'desktop:murrayos-web-calendar', appName: 'Calendar web', rss: 140 * MB, cpu: 0.04 }),
   // the Terminal: two shells (children of lord-server) with programs below them
   P(900, 500, 'bash', { rss: 4 * MB }),
   P(901, 900, 'make', { rss: 8 * MB, cpu: 0.2 }),
@@ -74,8 +74,8 @@ eq('Chrome: main, zygotes, renderers, GPU, cat and the double-forked crash repor
   [600, 601, 602, 603, 604, 605, 606, 607].map(keyOf), Array(8).fill(`app:${ME}:desktop:google-chrome`));
 eq('a Chrome app (its own scope) is its own group', keyOf(650), `app:${ME}:desktop:chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default`);
 eq('a Flatpak app: bubblewrap and the app together', [keyOf(700), keyOf(701)], [`app:${ME}:flatpak:org.gimp.GIMP`, `app:${ME}:flatpak:org.gimp.GIMP`]);
-eq('a web app: lord-web and WebKit together, not in LordOS', [keyOf(800), keyOf(801)], [`app:${ME}:desktop:lordos-web-calendar`, `app:${ME}:desktop:lordos-web-calendar`]);
-eq('LordOS: the session and its helpers, one per user', [500, 510, 520, 400].map(keyOf), [`lordos:${ME}`, `lordos:${ME}`, `lordos:${ME}`, 'lordos:0']);
+eq('a web app: lord-web and WebKit together, not in MurrayOS', [keyOf(800), keyOf(801)], [`app:${ME}:desktop:murrayos-web-calendar`, `app:${ME}:desktop:murrayos-web-calendar`]);
+eq('MurrayOS: the session and its helpers, one per user', [500, 510, 520, 400].map(keyOf), [`murrayos:${ME}`, `murrayos:${ME}`, `murrayos:${ME}`, 'murrayos:0']);
 eq('the kernel: one group', [2, 3].map(keyOf), ['kernel', 'kernel']);
 eq('the Terminal: each shell\'s tree below lord-server, both shells one program', [900, 901, 902, 910, 911].map(keyOf), Array(5).fill(`tree:${ME}:bash`));
 eq('orphans of the same program: one group', [keyOf(950), keyOf(951)], [`tree:${ME}:sleep`, `tree:${ME}:sleep`]);
@@ -91,13 +91,13 @@ eq('Chrome\'s memory: proportional where read, else resident', chrome.mem, (300 
 eq('Chrome\'s lead: the oldest process (the browser), with the app\'s name', [chrome.lead.pid, chrome.item.appName], [600, 'Google Chrome']);
 eq('a Flatpak group shows the app, never bubblewrap', G(`app:${ME}:flatpak:org.gimp.GIMP`).lead.pid, 701);
 eq('a tree\'s lead is its top process', G(`tree:${ME}:bash`).lead.pid, 900);
-eq('LordOS and the kernel are never ended as a group; apps and trees are',
-  [G(`lordos:${ME}`).stoppable, G('kernel').stoppable, chrome.stoppable, G(`tree:${ME}:bash`).stoppable], [false, false, true, true]);
+eq('MurrayOS and the kernel are never ended as a group; apps and trees are',
+  [G(`murrayos:${ME}`).stoppable, G('kernel').stoppable, chrome.stoppable, G(`tree:${ME}:bash`).stoppable], [false, false, true, true]);
 eq('a group is one user\'s', groups.every((g) => g.procs.every((p) => p.uid === g.uid)), true);
 eq('every process is in exactly one group', groups.reduce((s, g) => s + g.count, 0), list.length);
 
 // ---- search and filter ----
-const label = (g) => (g.kind === 'kernel' ? 'Kernel' : g.kind === 'lordos' ? 'LordOS' : g.item.appName || g.item.name);
+const label = (g) => (g.kind === 'kernel' ? 'Kernel' : g.kind === 'murrayos' ? 'MurrayOS' : g.item.appName || g.item.name);
 const mine = filterGroups(groups, { uid: ME, label });
 eq('Mine: only my groups', mine.every((g) => g.uid === ME), true);
 eq('All: everyone\'s', filterGroups(groups, { label }).length, groups.length);
@@ -162,18 +162,18 @@ eq('the snapshot: PID, start time, name, user', Object.keys(snap[0]), ['pid', 's
 const later = list.filter((p) => p.pid !== 605).map((p) => (p.pid === 603 ? { ...p, st: p.st + 777 } : p));
 const plan = planStop(snap, later);
 eq('Quit All later: a reused PID is skipped, an exited one too', [plan.send.length, plan.reused.map((s) => s.pid), plan.gone.map((s) => s.pid)], [6, [603], [605]]);
-eq('protected processes are never signalled', planStop(snapshotOf(G(`lordos:${ME}`).procs), list).prot.map((s) => s.pid), [500, 510]);
+eq('protected processes are never signalled', planStop(snapshotOf(G(`murrayos:${ME}`).procs), list).prot.map((s) => s.pid), [500, 510]);
 eq('still running after the signal: same PID and start time only', stillRunning(snap, later).map((s) => s.pid), [600, 601, 602, 604, 606, 607]);
 
 // ---- who started it ----
 const T = [
   P(1, 0, 'systemd', { uid: 0, prot: 'init' }),
   P(400, 1, 'lord-sessiond', { uid: 0, prot: 'system' }),
-  P(500, 400, 'lord-server', { app: 'lordos', self: true, prot: 'session' }),
-  P(900, 500, 'bash', { app: 'lordos:terminal' }),
-  P(901, 900, 'claude', { app: 'lordos:terminal' }),
-  P(902, 901, 'sh', { app: 'lordos:terminal' }),
-  P(903, 902, 'sleep', { app: 'lordos:terminal' }),
+  P(500, 400, 'lord-server', { app: 'murrayos', self: true, prot: 'session' }),
+  P(900, 500, 'bash', { app: 'murrayos:terminal' }),
+  P(901, 900, 'claude', { app: 'murrayos:terminal' }),
+  P(902, 901, 'sh', { app: 'murrayos:terminal' }),
+  P(903, 902, 'sleep', { app: 'murrayos:terminal' }),
   P(600, 400, 'chrome', { ...CHROME }),
   P(603, 600, 'chrome', { ...CHROME }),
   P(950, 1, 'sleep'),
@@ -181,7 +181,7 @@ const T = [
 const tp = new Map(T.map((p) => [p.pid, p]));
 eq('the Terminal\'s chain: from the session (named after the Terminal) down to the process', chainOf(tp.get(903), tp).map((l) => [l.name, l.self]),
   [['lord-server', true], ['bash', false], ['claude', false], ['sh', false], ['sleep', false]]);
-eq('the chain carries each link\'s identity and app', chainOf(tp.get(903), tp)[1], { pid: 900, st: tp.get(900).st, name: 'bash', app: 'lordos:terminal', self: false });
+eq('the chain carries each link\'s identity and app', chainOf(tp.get(903), tp)[1], { pid: 900, st: tp.get(900).st, name: 'bash', app: 'murrayos:terminal', self: false });
 eq('a launcher app: it stops below lord-sessiond', chainOf(tp.get(603), tp).map((l) => l.pid), [600, 603]);
 eq('an orphan: just itself (PID 1 is left out)', chainOf(tp.get(950), tp).map((l) => l.pid), [950]);
 eq('the session itself', chainOf(tp.get(500), tp).map((l) => l.pid), [500]);
@@ -195,8 +195,8 @@ tp2.set(901, { ...tp.get(901), st: tp.get(901).st + 1 });       // the PID now b
 eq('a link whose PID was reused: the chain is made again', chainFor(tp.get(903), tp2) === c1, false);
 
 // ---- origin badges ----
-const own = { '/usr/lib/lordos/lord-server': 'lordos', '/usr/lib/lordos/bin/lord-server': 'lordos', '/usr/local/bin/lord-server': '',
-  '/home/alex/.cache/lord-server': '', '/usr/lib/lordos-apps/org.example.notes/bin/companion': '', '/usr/lib/lordos/lord-web': 'lordos-web', '/opt/google/chrome/chrome': 'google-chrome-stable',
+const own = { '/usr/lib/murrayos/lord-server': 'murrayos', '/usr/lib/murrayos/bin/lord-server': 'murrayos', '/usr/local/bin/lord-server': '',
+  '/home/alex/.cache/lord-server': '', '/usr/lib/murrayos-apps/org.example.notes/bin/companion': '', '/usr/lib/murrayos/lord-web': 'murrayos-web', '/opt/google/chrome/chrome': 'google-chrome-stable',
   '/usr/bin/bash': 'bash', '/home/alex/bin/tool': '' };
 const facts = {
   owner: (exe) => own[exe], origin: (pkg) => ({ 'google-chrome-stable': 'Google LLC', bash: 'Debian' })[pkg] || null,
@@ -204,44 +204,44 @@ const facts = {
   webapp: (id) => (id === 'calendar' ? 'calendar.example.org' : null),
 };
 const O = (o) => (o ? [o.kind, o.pkg || o.id || o.exe || null, o.origin || o.site || o.name || o.signer?.signer || null, o.updated] : null);
-eq('LordOS itself: its executable belongs to the lordos package', O(originOf(P(1, 0, 'lord-server', { self: true, app: 'lordos', exe: '/usr/lib/lordos/lord-server' }), facts)),
-  ['system', 'lordos', null, false]);
-eq('one of LordOS\'s own lordos-* packages', O(originOf(P(1, 0, 'lord-web', { exe: '/usr/lib/lordos/lord-web' }), facts)), ['system', 'lordos-web', null, false]);
+eq('MurrayOS itself: its executable belongs to the murrayos package', O(originOf(P(1, 0, 'lord-server', { self: true, app: 'murrayos', exe: '/usr/lib/murrayos/lord-server' }), facts)),
+  ['system', 'murrayos', null, false]);
+eq('one of MurrayOS\'s own murrayos-* packages', O(originOf(P(1, 0, 'lord-web', { exe: '/usr/lib/murrayos/lord-web' }), facts)), ['system', 'murrayos-web', null, false]);
 eq('never by name: a lord-* program no package owns is unpackaged', O(originOf(P(1, 0, 'lord-server', { exe: '/home/alex/bin/tool' }), facts)),
   ['unpackaged', '/home/alex/bin/tool', null, false]);
-eq('a LordOS app (.lpk): its scope and the lordos package\'s lord-server, with its signer',
-  O(originOf(P(1, 0, 'lord-server', { app: 'lpk:org.example.notes', exe: '/usr/lib/lordos/bin/lord-server' }), facts)), ['lordos', 'org.example.notes', 'Example', false]);
-eq('a LordOS app updated on disk: still the app, with a restart notice',
-  O(originOf(P(1, 0, 'lord-server', { app: 'lpk:org.example.notes', exe: '/usr/lib/lordos/bin/lord-server (deleted)' }), facts)), ['lordos', 'org.example.notes', 'Example', true]);
-eq('a LordOS app\'s companion: its scope and a file of its own package folder',
-  O(originOf(P(1, 0, 'companion', { app: 'lpk:org.example.notes', exe: '/usr/lib/lordos-apps/org.example.notes/bin/companion' }), facts)), ['lordos', 'org.example.notes', 'Example', false]);
-// F10: a process of the same person can name its scope app-lordos-lpk-<id>; it gets no seal and no signer
+eq('a MurrayOS app (.lpk): its scope and the murrayos package\'s lord-server, with its signer',
+  O(originOf(P(1, 0, 'lord-server', { app: 'lpk:org.example.notes', exe: '/usr/lib/murrayos/bin/lord-server' }), facts)), ['murrayos', 'org.example.notes', 'Example', false]);
+eq('a MurrayOS app updated on disk: still the app, with a restart notice',
+  O(originOf(P(1, 0, 'lord-server', { app: 'lpk:org.example.notes', exe: '/usr/lib/murrayos/bin/lord-server (deleted)' }), facts)), ['murrayos', 'org.example.notes', 'Example', true]);
+eq('a MurrayOS app\'s companion: its scope and a file of its own package folder',
+  O(originOf(P(1, 0, 'companion', { app: 'lpk:org.example.notes', exe: '/usr/lib/murrayos-apps/org.example.notes/bin/companion' }), facts)), ['murrayos', 'org.example.notes', 'Example', false]);
+// F10: a process of the same person can name its scope app-murrayos-lpk-<id>; it gets no seal and no signer
 eq('F10: an app\'s scope name on a program in the home folder: unpackaged, no seal, no signer',
   O(originOf(P(1, 0, 'payload', { app: 'lpk:org.example.notes', exe: '/home/alex/bin/tool' }), facts)), ['unpackaged', '/home/alex/bin/tool', null, false]);
 eq('F10: an app\'s scope name on a Debian program: its package, not the app',
   O(originOf(P(1, 0, 'bash', { app: 'lpk:org.example.notes' }), facts)), ['deb', 'bash', 'Debian', false]);
-eq('F10: a program named lord-server that the lordos package doesn\'t own',
+eq('F10: a program named lord-server that the murrayos package doesn\'t own',
   [O(originOf(P(1, 0, 'lord-server', { app: 'lpk:org.example.notes', exe: '/home/alex/.cache/lord-server' }), facts)),
     O(originOf(P(1, 0, 'lord-server', { app: 'lpk:org.example.notes', exe: '/usr/local/bin/lord-server' }), facts))],
   [['unpackaged', '/home/alex/.cache/lord-server', null, false], ['unpackaged', '/usr/local/bin/lord-server', null, false]]);
 eq('F10: another app\'s package folder, or a way out of it, is not this app\'s companion',
-  [lordosAppExe('/usr/lib/lordos-apps/org.other.app/bin/x', 'org.example.notes', facts), lordosAppExe('/usr/lib/lordos-apps/org.example.notes/../../../../home/alex/x', 'org.example.notes', facts),
-    lordosAppExe('/usr/lib/lordos-apps/org.example.notes.evil/x', 'org.example.notes', facts), lordosAppExe('/usr/lib/lordos-apps/../x', '..', facts)],
+  [murrayosAppExe('/usr/lib/murrayos-apps/org.other.app/bin/x', 'org.example.notes', facts), murrayosAppExe('/usr/lib/murrayos-apps/org.example.notes/../../../../home/alex/x', 'org.example.notes', facts),
+    murrayosAppExe('/usr/lib/murrayos-apps/org.example.notes.evil/x', 'org.example.notes', facts), murrayosAppExe('/usr/lib/murrayos-apps/../x', '..', facts)],
   [false, false, false, false]);
 eq('F10: the app\'s executable without its owner known yet: no badge (as for any process)',
-  originOf(P(1, 0, 'lord-server', { app: 'lpk:org.example.notes', exe: '/usr/lib/lordos/bin/lord-server-unknown/lord-server' }), facts), null);
+  originOf(P(1, 0, 'lord-server', { app: 'lpk:org.example.notes', exe: '/usr/lib/murrayos/bin/lord-server-unknown/lord-server' }), facts), null);
 eq('F10: an unreadable executable in an app\'s scope: no badge', originOf(P(1, 0, 'x', { app: 'lpk:org.example.notes', exe: '' }), facts), null);
-eq('the .lpk package folder is pkgapp.h\'s', LPK_APPS_ROOT, '/usr/lib/lordos-apps/');
+eq('the .lpk package folder is pkgapp.h\'s', LPK_APPS_ROOT, '/usr/lib/murrayos-apps/');
 eq('a Flatpak app: its scope', O(originOf(P(1, 0, 'gimp', { app: 'flatpak:org.gimp.GIMP', exe: '/app/bin/gimp' }), facts)), ['flatpak', 'org.gimp.GIMP', null, false]);
-eq('a web app: its scope and site', O(originOf(P(1, 0, 'WebKitWebProces', { app: 'desktop:lordos-web-calendar' }), facts)), ['webapp', 'calendar', 'calendar.example.org', false]);
-eq('a machine: its scope and name', O(originOf(P(1, 0, 'qemu-system-x86', { app: 'desktop:lordos-vm-abc' }), facts)), ['machine', 'abc', 'Ubuntu', false]);
+eq('a web app: its scope and site', O(originOf(P(1, 0, 'WebKitWebProces', { app: 'desktop:murrayos-web-calendar' }), facts)), ['webapp', 'calendar', 'calendar.example.org', false]);
+eq('a machine: its scope and name', O(originOf(P(1, 0, 'qemu-system-x86', { app: 'desktop:murrayos-vm-abc' }), facts)), ['machine', 'abc', 'Ubuntu', false]);
 eq('a Debian package with its repository', O(originOf(P(1, 0, 'bash'), facts)), ['deb', 'bash', 'Debian', false]);
 eq('a third-party package with its repository', O(originOf(P(1, 0, 'chrome', { ...CHROME }), facts)), ['deb', 'google-chrome-stable', 'Google LLC', false]);
 eq('updated on disk: the answer for the file itself, and a restart notice', O(originOf(P(1, 0, 'chrome', { exe: '/opt/google/chrome/chrome (deleted)' }), facts)),
   ['deb', 'google-chrome-stable', 'Google LLC', true]);
 eq('not known yet, or an executable that can\'t be read: no badge', [originOf(P(1, 0, 'x', { exe: '/usr/bin/unknown' }), facts), originOf(P(1, 0, 'x', { exe: '' }), facts)], [null, null]);
 eq('the kernel: no badge', originOf(P(1, 0, 'kworker', { prot: 'kernel', exe: '' }), facts), null);
-eq('lordos packages: lordos and lordos-*, nothing else', ['lordos', 'lordos-web', 'lordosfake', 'notlordos', ''].map(isLordOSPackage), [true, true, false, false, false]);
+eq('murrayos packages: murrayos and murrayos-*, nothing else', ['murrayos', 'murrayos-web', 'murrayosfake', 'notmurrayos', ''].map(isMurrayOSPackage), [true, true, false, false, false]);
 eq('exe without " (deleted)"', [exePath('/a/b (deleted)'), exePath('/a/b'), exePath(null)], ['/a/b', '/a/b', '']);
 eq('a group\'s badge is its main process\'s', groupOriginOf(chrome, facts).kind, 'deb');
 

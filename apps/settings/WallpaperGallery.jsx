@@ -6,7 +6,7 @@
 // this display); and at the bottom the space the downloads take (Free up space never deletes one in use), the
 // thumbnails' size, the slideshow and the moving wallpapers' options.
 //
-// Every collection is here: LordOS's built-in pictures (assets/wallpapers/index.json), the catalog's still pictures
+// Every collection is here: MurrayOS's built-in pictures (assets/wallpapers/index.json), the catalog's still pictures
 // (Abstract, Epic, Anime: downloaded when chosen, saved as "cat:<id>", sdk/wallpapers.js), the moving wallpapers (a
 // compatible GPU only, sdk/motion.jsx) and your own pictures. The pure parts are sdk/wallpapergallery.js.
 import {
@@ -16,7 +16,7 @@ import {
   addWallpaperImage, removeWallpaperImage, userWallpaperName, MOTION_RATES, motionBusy, motionItems, motionThumb, motionPoster, motionDownloads, useCodecs,
   downloadMotion, removeMotion, setLoginMotion, variantFor as motionVariantFor, userVideoProblem, media, screenDisplays, errorText,
   stillItems, twinItems, stillThumb, stillStore, stillFiles, fetchCatalogFile, removeCatalogFile, formatBytes,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import {
   GALLERY_FILTERS, QUALITIES, stillOf, qualityOf, variantsToGet, qualityPlan, stillEntry, motionEntry, builtinEntry, mineEntry, filterItems,

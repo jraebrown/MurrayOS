@@ -348,7 +348,7 @@ static void wm(void) {
     xcb_map_window(X, w4);
     wait_for(c_map, ev_of(w4), 3000);
     int del = wait_for(c_delete, ev_of(w4), 4000);
-    check("icccm.wm_protocols", "delete_window", del, "WM_DELETE_WINDOW", "closing the window from LordOS sends WM_DELETE_WINDOW: %s", del ? "yes" : "no in 4 s");
+    check("icccm.wm_protocols", "delete_window", del, "WM_DELETE_WINDOW", "closing the window from MurrayOS sends WM_DELETE_WINDOW: %s", del ? "yes" : "no in 4 s");
     xcb_destroy_window(X, w4);
     /* Motif hints: no decorations (the driver checks the theme draws no frame) */
     xcb_window_t w5 = make_window("wlconf-x11-motif", 1, 0, 0, A_TYPE_NORMAL, 0, 0);

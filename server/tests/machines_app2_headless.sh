@@ -26,7 +26,7 @@ cleanup() {
 }
 trap cleanup EXIT
 rm -rf "$ROOT/themes/zmapp2"
-mkdir -p "$ROOT/themes/zmapp2" "$D/home/.config/lordos"
+mkdir -p "$ROOT/themes/zmapp2" "$D/home/.config/murrayos"
 cp -r "$ROOT/themes/$THEME" "$T"
 # the library's folders: app.json is the app's own (meta.js); machine.json isn't read (pre.js gives lord.vm.list)
 for m in "Ubuntu 24.04" "Base Debian" "Fedora"; do mkdir -p "$D/home/Machines/$m.lordvm"; done
@@ -38,16 +38,16 @@ python3 -I tests/machines_app2_scene/mkiso.py "$D/home/ubuntu-24.04.1-live-serve
   cat tests/machines_app2_scene/pre.js "$ROOT/themes/$THEME/theme.bundle.js" tests/machines_app2_scene/driver.js; } >"$T/theme.bundle.js"
 node tests/perf/manifest.mjs "$ROOT" "themes/zmapp2/$THEME/theme.bundle.js" || exit 1
 chmod 700 "$D"
-printf '{"schema": 9, "desktopChosen": true, "language": "%s", "mode": "%s"}\n' "$LANGID" "$MODE" >"$D/home/.config/lordos/settings.json"
-printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n' >"$D/home/.config/lordos/permisos.json"
-env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+printf '{"schema": 9, "desktopChosen": true, "language": "%s", "mode": "%s"}\n' "$LANGID" "$MODE" >"$D/home/.config/murrayos/settings.json"
+printf '{ "version": 1, "apps": { "screenshots": { "screen": { "state": "allow", "when": 1 } } } }\n' >"$D/home/.config/murrayos/permisos.json"
+env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 \
     ./build/lord-server --headless "$SIZE" --theme "$T/theme.bundle.js" --timeout 150 >"$D/server.log" 2>&1 &
 P=$!
-for i in $(seq 1 260); do grep -aq 'APP-SCENE done' "$D/home/.cache/lordos/shell.log" 2>/dev/null && break; sleep 0.5; done
+for i in $(seq 1 260); do grep -aq 'APP-SCENE done' "$D/home/.cache/murrayos/shell.log" 2>/dev/null && break; sleep 0.5; done
 sleep 2
-grep -ah 'APP-SCENE' "$D/home/.cache/lordos/shell.log" 2>/dev/null | sed 's/.*APP-SCENE/ /'
-grep -ai 'TypeError\|ReferenceError\|exception' "$D/home/.cache/lordos/shell.log" "$D/server.log" 2>/dev/null | tail -8
+grep -ah 'APP-SCENE' "$D/home/.cache/murrayos/shell.log" 2>/dev/null | sed 's/.*APP-SCENE/ /'
+grep -ai 'TypeError\|ReferenceError\|exception' "$D/home/.cache/murrayos/shell.log" "$D/server.log" 2>/dev/null | tail -8
 for k in 1 2 3 4 5 6 7 8 9 10; do [ -f "$D/home/shot-$k.png" ] && cp "$D/home/shot-$k.png" "$OUT/$THEME-$LANGID-$MODE-$k.png"; done
 ls "$OUT"/"$THEME-$LANGID-$MODE"-*.png 2>/dev/null
-! grep -aq 'APP-SCENE .* missing' "$D/home/.cache/lordos/shell.log" 2>/dev/null && grep -aq 'APP-SCENE done' "$D/home/.cache/lordos/shell.log" 2>/dev/null
+! grep -aq 'APP-SCENE .* missing' "$D/home/.cache/murrayos/shell.log" 2>/dev/null && grep -aq 'APP-SCENE done' "$D/home/.cache/murrayos/shell.log" 2>/dev/null

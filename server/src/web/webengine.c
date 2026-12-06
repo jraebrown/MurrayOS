@@ -1,6 +1,6 @@
 /* webengine.c — WebKit for one app and profile (see web.h).
  *
- *   - the profile's own WebKitNetworkSession: data/ and cache/ under ~/.local/share/lordos/web/<app>/<profile>/,
+ *   - the profile's own WebKitNetworkSession: data/ and cache/ under ~/.local/share/murrayos/web/<app>/<profile>/,
  *     cookies in cookies.sqlite there, no credential storage of WebKit's own;
  *   - WebKit's sandbox (bubblewrap, seccomp, xdg-dbus-proxy) is always on in 2.48: webmain.c refuses to start when the
  *     variable that turns it off is set;
@@ -12,7 +12,7 @@
  *   - permissions: answered from the registry, asking lord-server when it says "ask" (webbus.c);
  *   - downloads: only to the XDG Downloads folder, under a unique, cleaned name (webdl.c), with a notification;
  *   - the user agent is the profile's "Browser identity" (the registry's userAgent: Chrome on Linux, exactly
- *     as Chrome sends it, by default, Edge on Linux, Firefox on Linux, or LordOS's own WebKit string); webpage_user_agent maps the word, the page never names one).
+ *     as Chrome sends it, by default, Edge on Linux, Firefox on Linux, or MurrayOS's own WebKit string); webpage_user_agent maps the word, the page never names one).
  *     lord-server can change it while the app runs (SetUserAgent, webbus.c): the page then loads again, since a
  *     document keeps the navigator.userAgent it started with. WebKit's site-specific quirks are off on the app's own
  *     pages, because one of them hands some sites another system's user agent whatever the setting (a messaging web
@@ -33,7 +33,7 @@
 #include "weboffline.h"
 #include "../spellang.h"
 #include "webcall.h"
-#include "lord_version.h"           /* build/gen: LordOS's version, for the user agent */
+#include "lord_version.h"           /* build/gen: MurrayOS's version, for the user agent */
 
 #include <sys/utsname.h>
 #include <time.h>
@@ -309,7 +309,7 @@ static void on_audio(WebKitWebView *v, GParamSpec *ps, gpointer d) {
     Web *w = d;
     if (!webkit_web_view_is_playing_audio(v)) return;
     w->audio_ms = web_now_ms();
-    /* right after a notification sent with LordOS's sound: the page has its own; the next ones go without ours */
+    /* right after a notification sent with MurrayOS's sound: the page has its own; the next ones go without ours */
     if (!w->state.own_sound && webpage_sound_learns(w->app.notify_sound, w->note_ms, w->audio_ms)) {
         w->state.own_sound = 1;
         web_state_save(w);
@@ -490,12 +490,12 @@ static gboolean on_query(WebKitWebView *v, WebKitPermissionStateQuery *q, gpoint
 /* ---- notifications, the file chooser, the pointer, crashes ---- */
 
 static gboolean on_notification(WebKitWebView *v, WebKitNotification *n, gpointer d) { (void)v; webbus_notify(d, n); return TRUE; }
-/* a service worker's clients.focus() (LordOS's WebKit since +4.2: lordos-sw-notifications.patch). WebKit allows it only
+/* a service worker's clients.focus() (MurrayOS's WebKit since +4.2: murrayos-sw-notifications.patch). WebKit allows it only
  * while the worker handles a user gesture, a click on one of its notifications: the window comes forward as on a click
  * on a page's notification */
 static void on_sw_focus(WebKitWebView *v, gpointer d) { (void)v; web_show(d, NULL); }
 static gboolean on_file_chooser(WebKitWebView *v, WebKitFileChooserRequest *r, gpointer d) { (void)v; webbus_choose_files(d, r); return TRUE; }
-/* ---- editing: the shell's Edit menu and the page's context menu (LordOS's own menu, webmenu.c) ---- */
+/* ---- editing: the shell's Edit menu and the page's context menu (MurrayOS's own menu, webmenu.c) ---- */
 
 void web_edit(Web *w, int cmd) {
     const char *c = webedit_webkit(cmd);
@@ -513,7 +513,7 @@ void web_edit(Web *w, int cmd) {
 
 /* WebKit's own menu is never shown. With WPEPlatform (2.54) WebKit asks for one when the page leaves a right click in a
  * text field alone (webselect.c lets it, for its spelling suggestions): webmenu.c takes its spelling items for
- * LordOS's menu, which the page script's report shows */
+ * MurrayOS's menu, which the page script's report shows */
 static gboolean on_context_menu(WebKitWebView *v, WebKitContextMenu *m, WebKitHitTestResult *h, gpointer d) {
     (void)v; (void)h;
     web_menu_webkit(d, m);
@@ -566,7 +566,7 @@ static int downloads_dir(Web *w, char *out, size_t n) {
 
 static gboolean on_destination(WebKitDownload *dl, const char *suggested, gpointer d) {
     Web *w = d;
-    /* Save Image As… or Save Video As… (webmenu.c): the file the person chose in LordOS's save dialog, which asked
+    /* Save Image As… or Save Video As… (webmenu.c): the file the person chose in MurrayOS's save dialog, which asked
      * before replacing one that is there */
     const char *chosen = g_object_get_data(G_OBJECT(dl), WEBMENU_DEST_KEY);
     if (chosen) {
@@ -620,7 +620,7 @@ static WebKitWebView *on_create(WebKitWebView *v, WebKitNavigationAction *a, gpo
 
 /* What the person chose for the app's notifications, told to WebKit before the page loads: without it every new web
  * process starts at "default" (Notification.permission), so a page that checks it at load says notifications are off
- * until it asks again, even though LordOS allows them. "ask" stays unknown: the page asks and on_permission decides. */
+ * until it asks again, even though MurrayOS allows them. "ask" stays unknown: the page asks and on_permission decides. */
 static void notification_permissions(Web *w) {
     int p = w->app.perms[WEBREG_PERM_NOTIFICATIONS];
     if (p != WEBREG_ALLOW && p != WEBREG_DENY) return;
@@ -633,7 +633,7 @@ static void notification_permissions(Web *w) {
 }
 
 /* Spelling (docs/WEBAPPS.md, "Spelling"): WebKit's own checker in the page's text fields, with the dictionaries
- * LordOS's one model picks (spellang.h: the interface language's and English, only installed ones) */
+ * MurrayOS's one model picks (spellang.h: the interface language's and English, only installed ones) */
 static void spelling(Web *w) {
     char inst[64][SPELLANG_TAG_MAX], pick[SPELLANG_MAX][SPELLANG_TAG_MAX];
     const char *list[64];
@@ -675,8 +675,8 @@ int web_engine_start(Web *w) {
     g_signal_connect(w->view, "permission-request", G_CALLBACK(on_permission), w);
     g_signal_connect(w->view, "query-permission-state", G_CALLBACK(on_query), w);
     g_signal_connect(w->view, "show-notification", G_CALLBACK(on_notification), w);
-    if (g_signal_lookup("lordos-focus-from-service-worker", WEBKIT_TYPE_WEB_VIEW))
-        g_signal_connect(w->view, "lordos-focus-from-service-worker", G_CALLBACK(on_sw_focus), w);
+    if (g_signal_lookup("murrayos-focus-from-service-worker", WEBKIT_TYPE_WEB_VIEW))
+        g_signal_connect(w->view, "murrayos-focus-from-service-worker", G_CALLBACK(on_sw_focus), w);
     g_signal_connect(w->view, "run-file-chooser", G_CALLBACK(on_file_chooser), w);
     g_signal_connect(w->view, "context-menu", G_CALLBACK(on_context_menu), w);
     g_signal_connect(w->view, "mouse-target-changed", G_CALLBACK(on_target), w);

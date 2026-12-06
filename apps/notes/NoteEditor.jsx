@@ -7,7 +7,7 @@
 // window (store.js editBody); only the line being edited is wrapped again (a per-line cache); only the rows in sight
 // are drawn, each a memoized Row that redraws only when its text, place or style changes; the caret and the selection
 // are drawn over them.
-import { View, Text, ime, clipboard, takeTextFocus, releaseTextFocus, textFocusOwner, addListener, useTheme, useEditorSpell, EditorSquiggles, squiggleColorFor, spellHitAt } from '@lordos/sdk';
+import { View, Text, ime, clipboard, takeTextFocus, releaseTextFocus, textFocusOwner, addListener, useTheme, useEditorSpell, EditorSquiggles, squiggleColorFor, spellHitAt } from '@murrayos/sdk';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { makeMeasure, wrapText, rowAt, xIn, offsetAt, display } from './wrapmodel.js';
 

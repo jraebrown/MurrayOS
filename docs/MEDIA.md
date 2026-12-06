@@ -1,6 +1,6 @@
 # Media: Photos, Player, Screenshots, Camera and Recorder (M9)
 
-Five preinstalled native LordOS apps, plus a sandboxed helper, `lord-media`. It is the only LordOS
+Five preinstalled native MurrayOS apps, plus a sandboxed helper, `lord-media`. It is the only MurrayOS
 program that links FFmpeg, and only to decode and encode. The player, audio/video sync, the
 interface and compositing are our own.
 
@@ -117,8 +117,8 @@ Cameras, streams and TV channels for the desktop's **Video** widget and the Play
 - **Sandbox:** the helpers' one (`sandbox_apply_helper`) with `network = 1`: socket(2) only for AF_INET/AF_INET6,
   plus connect, bind (UDP: RTP ports, multicast) and sendmmsg/recvmmsg (glibc's resolver); never AF_UNIX, netlink or
   socketpair; no exec or fork; read-only the system's libraries and what name resolution and TLS read
-  (`/etc/resolv.conf`, `/etc/hosts`, `/etc/nsswitch.conf`, `/etc/ssl`…). It runs in `lordos-net-streams.scope`, the
-  firewall app **`lordos:streams`** ("Cameras & TV" in Monitor → Network). `build/sandbox-test helper-net`.
+  (`/etc/resolv.conf`, `/etc/hosts`, `/etc/nsswitch.conf`, `/etc/ssl`…). It runs in `murrayos-net-streams.scope`, the
+  firewall app **`murrayos:streams`** ("Cameras & TV" in Monitor → Network). `build/sandbox-test helper-net`.
 - **Never stuck:** every open and read is bounded (20 s to open, 6 s without data on a live stream; an
   `interrupt_callback` also ends a read when lord-server stops it). A live stream that ends was lost: the helper says
   `media.streamLost` and exits; the desktop shows Reconnecting and starts a new one after 1, 2, 4… 30 s
@@ -146,10 +146,10 @@ Cameras, streams and TV channels for the desktop's **Video** widget and the Play
   starts with a 1 s analysis, the first frame in about 4 s there; stopping VLC was noticed within a second). Not yet:
   ONVIF discovery; NDI (closed SDK: not possible).
 
-### LordOS Studio: `lord-studio` (since 0.8.9.5, phases 0 and 1)
+### MurrayOS Studio: `lord-studio` (since 0.8.9.5, phases 0 and 1)
 
 The camera's effects (docs/CAMERA-STUDIO-PLAN.md): background blur, a background picture and the mirror, for every
-LordOS app that picks the "LordOS Studio" camera in `lord.media.cameras()` (device `studio`; isolated apps through
+MurrayOS app that picks the "MurrayOS Studio" camera in `lord.media.cameras()` (device `studio`; isolated apps through
 `BOP_CAMERA`). Opening it starts **`lord-studio`**, lord-media's camera job built with `LM_STUDIO`
 (`server/src/media/studio/`): the same `MK_CAMERA` ring, photo, video and companion link, with each decoded picture
 passed through the pipeline first (`stcam.c` → `stfx.c`).
@@ -167,11 +167,11 @@ passed through the pipeline first (`stcam.c` → `stfx.c`).
 - **The popover**: `sdk/studio.jsx`, from the camera capture item's "Video effects" (`sdk/capturestatus.jsx`).
 - **Tests**: `build/studio-nn-test`, `build/studio-test`, `tests/studio_model_test.mjs` (`make test`),
   `build/studio-helper-test` (`make test-full`), `tests/studio_headless.sh` (screenshots, no camera opened).
-- **Phase 2, the loopback** (with the optional `lordos-studio-camera` package; docs/CAMERA-STUDIO-PLAN.md 11.2): one
+- **Phase 2, the loopback** (with the optional `murrayos-studio-camera` package; docs/CAMERA-STUDIO-PLAN.md 11.2): one
   more lord-studio per session with `loopback=1` (`stcam_hub`): fds = render node, model and `/dev/video50`; the idle
   card at 1 fps with no camera, the real camera only by `MM_STUDIO_CAM` while a reader streams (`MM_STUDIO_READERS`,
-  from v4l2loopback's client-usage event) or the popover previews it; YUYV out with `write()`. LordOS apps that choose
-  "LordOS Studio" then read the device through lord-media like any camera, so one lord-studio serves them all.
+  from v4l2loopback's client-usage event) or the popover previews it; YUYV out with `write()`. MurrayOS apps that choose
+  "MurrayOS Studio" then read the device through lord-media like any camera, so one lord-studio serves them all.
   `build/studio-hub-test` and `tests/studio_package_test.sh` (`make test`).
 
 ### The `lord-media` helper
@@ -200,7 +200,7 @@ passed through the pipeline first (`stcam.c` → `stfx.c`).
   - seccomp with TSYNC: no `socket`/`connect`/`bind`, no `exec`, `clone` only for threads, and
     `ioctl` only from the DRM/dma-buf (VA-API) or V4L2 (camera) classes when needed;
   - `no_new_privs`, no capabilities, `PR_SET_DUMPABLE=0`, no core dumps and the
-    `app-lordos-media.scope` cgroup with a memory cap.
+    `app-murrayos-media.scope` cgroup with a memory cap.
 
   `build/media-test sandbox` tests it from outside: opening `/etc/passwd` or `/home`, creating in
   `/tmp`, an AF_INET or AF_UNIX `socket`, `fork` and `exec`: all fail.
@@ -350,13 +350,13 @@ Screen, microphone and camera go through the system permissions (`sec/perms.c`, 
 | ❖⇧3 or Print Screen | Capture the whole screen |
 | ❖⇧4 | Capture an area (Space: a window; Esc cancels) |
 | ❖⇧5 | Screenshots toolbar (`apps/screenshots/toolbar.jsx`); if recording, stops the recording |
-| Media keys (play/pause, next, previous, stop) | LordOS's Player while it plays; otherwise the Linux player that plays, or the one active last (see "Linux players") |
+| Media keys (play/pause, next, previous, stop) | MurrayOS's Player while it plays; otherwise the Linux player that plays, or the one active last (see "Linux players") |
 | Player: Space, ← →, ⇧← ⇧→, ↑ ↓, F | Pause, ±5 s, ±30 s, volume, full screen |
 | Photos: ← →, + −, 0, 1, R, F, Space, ❖P | Previous/next, zoom, fit, 100 %, rotate, full screen, slideshow, print |
 | Recorder: R, Space | Record or stop, play |
 
 ❖⇧3/4/5 weren't used by anyone (see `FILES.md`, `NOTES.md`, `TERMINAL.md`). The compositor
-passes the media keys and Print Screen to LordOS even when a Wayland app has focus (`wl_key`).
+passes the media keys and Print Screen to MurrayOS even when a Wayland app has focus (`wl_key`).
 
 ### Linux players (MPRIS, 0.8.8.8)
 
@@ -375,7 +375,7 @@ them current. Only the name's current owner is listened to.
   remote and `data:` art is dropped, and the local picture is shown through lord-media's thumbnails like any other.
 - **Only the desktop.** `lord.mpris` (`list()`, `control(name, cmd, ms)`, `refresh()`, `server/src/ui/js_hw.c`)
   exists in the desktop's own context; isolated apps have no broker message for it.
-- **The media keys** go to LordOS's Player while it plays; otherwise to the Linux player that plays (the one that
+- **The media keys** go to MurrayOS's Player while it plays; otherwise to the Linux player that plays (the one that
   started last when several do); with nothing playing, to whichever was active last, so a paused track resumes
   (`sdk/mprismodel.js`, `server/tests/mpris_model_test.mjs`). Control Center's Now Playing lists up to three: the
   one the keys reach first, then the others. A click on a Linux player's bar seeks when it can.
@@ -395,7 +395,7 @@ unmodified, approved on 2026-11-10); `lord-server` never parses an SVG.
   `src` is an `.svg` file, or `svg:<px>:<rrggbb|->:<absolute path>` (`sdk/iconsrc.js`: the size it's
   shown at times 2, 16–256 px, and for a symbolic icon the color), goes to `server/src/media/svgicon.c`.
 - **What lord-server does.** It checks the path after `realpath` (`iconfind_svg_allowed`: a `.svg`
-  under `/usr/share`, `/usr/local/share`, `/opt`, the Flatpak exports, the user's icon folders or a web app's icon folders, `~/.cache/lordos/web/icons` and `~/.config/lordos/web/icons`),
+  under `/usr/share`, `/usr/local/share`, `/opt`, the Flatpak exports, the user's icon folders or a web app's icon folders, `~/.cache/murrayos/web/icons` and `~/.config/murrayos/web/icons`),
   opens it with `O_NOFOLLOW`, checks it's a regular file of at most 1 MB and sends the fd in a
   `MW_SVG` job to the foreground worker (`v[1]` = side, `v[2]` = `0xRRGGBB` or -1). No path or
   parameter text goes to the helper. In app mode (`--app`) nothing is asked for.
@@ -427,7 +427,7 @@ unmodified, approved on 2026-11-10); `lord-server` never parses an SVG.
 
 A browser's video call, a recorder or a chat app asks through `org.freedesktop.portal.ScreenCast`, which
 lord-server serves itself (`server/src/ui/portal.c`, no `xdg-desktop-portal`). The person picks a display or a
-window in LordOS's own chooser every time (no choice is remembered), and a pill in the screen-sharing indicator
+window in MurrayOS's own chooser every time (no choice is remembered), and a pill in the screen-sharing indicator
 shows the share with a Stop button. The pixels are painted again in capture mode, as Screenshots does, so protected
 windows such as Passwords are black. The frames go out through the sandboxed helper `lord-screencast`
 (`server/src/cast/lordscreencast.c`), the only binary that links `libpipewire-0.3`. Checked on VM 127 with a
@@ -444,7 +444,7 @@ browser's screen-sharing test page. The details are in `WAYLAND.md` ("Sharing a 
 | `control(id, 'play'\|'pause'\|'seek'\|'volume'\|'audioTrack'\|'subTrack'\|'loop', value)` | |
 | `view(id, { fit, zoom, cx, cy, rotate, mirror, background, brightness, contrast })` | How it's drawn in `<MediaView>` |
 | `image(app, path)` → id | Decoded photo (`ready` event) |
-| `thumb(path, side)` | Path in `~/.cache/lordos/thumbs` or `null` while it's being made (`thumb` event) |
+| `thumb(path, side)` | Path in `~/.cache/murrayos/thumbs` or `null` while it's being made (`thumb` event) |
 | `probe(path)`, `waveform(path, bars)`, `poster(path, side)` + `take(id)` | Jobs (`job` event); `poster` leaves RGBA pixels |
 | `edit(app, path, output, { rotate, brightness, contrast, cx, cy, cw, ch, refw, width, height, format, quality })` | Edited copy (Photos → Edit; `width` × `height` is the new size after the crop, both sides 1..8192 or neither) |
 | `transcode(app, path, output, { format: 'opus'\|'mp3'\|'wav', from, to })` | Export audio with trimming |
@@ -458,7 +458,7 @@ browser's screen-sharing test page. The details are in `WAYLAND.md` ("Sharing a 
 Events: `__lordMedia(id, type, data)`. Types: `info`, `pos`, `state`, `sub`, `stats`, `level`,
 `ready`, `error`, `closed`, `done`, `photo`, `video`, `job` and `thumb`.
 
-### `@lordos/sdk`
+### `@murrayos/sdk`
 
 - `media` (the above with promises and permissions), `usePlayer(id)` (the state survives the app
   being remounted), `nowPlaying`/`useNowPlaying`, `linuxPlayers`/`useLinuxPlayers` (the Linux players, read-only),
@@ -478,7 +478,7 @@ Events: `__lordMedia(id, type, data)`. Types: `info`, `pos`, `state`, `sub`, `st
 ## Files and Files (the app)
 
 - **Thumbnails:**
-  - they go in `~/.cache/lordos/thumbs/<sha256 of path, date, size and side>.png`;
+  - they go in `~/.cache/murrayos/thumbs/<sha256 of path, date, size and side>.png`;
   - the background worker makes them;
   - the ones that fail aren't requested again during the session;
   - Files uses them for videos, audio covers and the images stb doesn't read (WebP, HEIC, AVIF).
@@ -490,7 +490,7 @@ Events: `__lordMedia(id, type, data)`. Types: `info`, `pos`, `state`, `sub`, `st
   - recordings in `~/Music/Recordings`;
   - with xdg-user-dirs the user's folders are respected, and the subfolder's name follows the
     language (`Capturas`, `Cámara`, `Grabaciones` in Spanish).
-- **Music library:** saved in `~/.cache/lordos/music.json`, by path, size and date. Only the tags
+- **Music library:** saved in `~/.cache/murrayos/music.json`, by path, size and date. Only the tags
   of what changed are read again.
 
 ## Measurements (VM 119)
@@ -526,7 +526,7 @@ something changes), 0 dropped frames.
 
 **To measure VA-API on the AMD PC** (live ISO):
 1. `vainfo`: it must say radeonsi and list `H264`.
-2. Play a 1080p video and look in `/var/log/lordos/users/$USER/compositor.log` for the playback summary line
+2. Play a 1080p video and look in `/var/log/murrayos/users/$USER/compositor.log` for the playback summary line
    (`media: playback (…): …, VA-API, …`).
 3. With `python3 server/tests/media_cpu.py 30` (or `top`), compare against
    `LORD_MEDIA_HWACCEL=none`.
@@ -542,8 +542,8 @@ something changes), 0 dropped frames.
   - `play` measures frames, drops, A/V offset and CPU, with audio through `maudio.c` as in the
     session;
   - `sandbox` checks the sandbox.
-- **On VM 119**, with lord-server installed as in the `.deb` (`/usr/lib/lordos`,
-  `lordos.service`), the screenshots above were taken:
+- **On VM 119**, with lord-server installed as in the `.deb` (`/usr/lib/murrayos`,
+  `murrayos.service`), the screenshots above were taken:
   - all the apps;
   - permissions;
   - media keys (`sendkey audioplay`);
@@ -561,9 +561,9 @@ something changes), 0 dropped frames.
     HEIF and link-u (AVIF).
 - **Camera:** the VM has no webcam. It was emulated with `v4l2loopback` (`/dev/video10`, "Camara
   virtual (v4l2loopback)") fed by `ffmpeg` (`testsrc2` 1280×720 YUYV), as a
-  `lordos-test-camfeed` service.
+  `murrayos-test-camfeed` service.
 - **Microphone:** a `module-null-sink` + `module-remap-source` ("Micrófono virtual") with a clip in
-  a loop (`lordos-test-micfeed`).
+  a loop (`murrayos-test-micfeed`).
 
 ## Pending
 

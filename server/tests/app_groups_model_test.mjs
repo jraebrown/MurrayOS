@@ -1,5 +1,5 @@
 // app_groups_model_test.mjs — Classic's start menu by category (#210, sdk/appgroupsmodel.js): the group of a
-// LordOS app, a web app, a Linux and a Flatpak app (.desktop Categories, main ones first, then additional ones, else
+// MurrayOS app, a web app, a Linux and a Flatpak app (.desktop Categories, main ones first, then additional ones, else
 // Other), the groups with their counts sorted by their translated names with Other last, the remembered view, and
 // the keyboard on the categories list (↑/↓, Home/End, Enter, → opens and ← closes, mirrored right to left).
 //
@@ -18,7 +18,7 @@ const eq = (name, got, want) => {
 };
 
 // ---- one app's group ----
-eq('a LordOS app takes its manifest category', M.launcherGroup({ id: 'files', category: 'System' }), 'System');
+eq('a MurrayOS app takes its manifest category', M.launcherGroup({ id: 'files', category: 'System' }), 'System');
 eq('a web app is Internet (launcherItem gives Network)', M.launcherGroup({ id: 'web:x', kind: 'web', category: 'Network' }), 'Network');
 eq('a manifest category wins over .desktop Categories', M.launcherGroup({ category: 'Office', categories: 'Game;' }), 'Office');
 eq('an unknown manifest category falls to the .desktop list', M.launcherGroup({ category: 'Bogus', categories: 'Graphics;' }), 'Graphics');

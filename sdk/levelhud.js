@@ -9,7 +9,7 @@
 // segments. It stays LEVEL_HUD_MS after the last press, so a held key keeps it up, then fades out by
 // setting its node's opacity (no React render per frame); with Reduce motion it just goes.
 import { createElement as h } from 'react';
-import { View, mainDisplay } from '@lordos/runtime';
+import { View, mainDisplay } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { settings } from './settings.js';
 import { useTheme } from './theme.js';

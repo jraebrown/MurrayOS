@@ -5,14 +5,14 @@
 // mode's choice. Pure:
 // tested by server/tests/theme_catalog_model_test.mjs.
 import { compareNames } from './collate.js';
-import { lordosAtLeast } from './thememeta.js';
+import { murrayosAtLeast } from './thememeta.js';
 
 export const STYLE_FILTERS = ['all', 'official', 'community', 'installed'];
 // (0.8.9.6.3) the hero's Preview control: which picture the hero and the cards show. Only the pictures: the system's
 // mode is chosen in a style's settings, General tab (the Mode cards, modePatch).
 export const PREVIEW_VIEWS = ['dark', 'light'];
 export const FICHA_TABS = ['general', 'windows', 'own', 'about'];
-// the categories LordOS names in every language (assets/locales/*/settings.json appearance.category.<id>); any other
+// the categories MurrayOS names in every language (assets/locales/*/settings.json appearance.category.<id>); any other
 // catalog category is named by the catalog (the person's language, else English)
 export const KNOWN_CATEGORIES = ['familiar', 'productivity', 'minimal', 'retro', 'anime'];
 export const REVOKE_REASONS = ['security', 'broken', 'license', 'author-request'];
@@ -46,7 +46,7 @@ export function sortStyles(list) {
   return [...list].sort((a, b) => rank(a) - rank(b) || compareNames(a.name, b.name) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
-// The revoked entry that matches an installed copy (its archive's SHA-256; by id when LordOS didn't record one).
+// The revoked entry that matches an installed copy (its archive's SHA-256; by id when MurrayOS didn't record one).
 export function revokedEntry(catalog, id, zipSha) {
   const list = catalog && Array.isArray(catalog.revoked) ? catalog.revoked : [];
   return list.find((r) => r && r.id === id && (!zipSha || !SHA.test(zipSha) || r.sha256 === zipSha)) || null;
@@ -54,26 +54,26 @@ export function revokedEntry(catalog, id, zipSha) {
 
 // What a style's card and the hero offer, in this order of precedence:
 //   'inUse'      the style on screen
-//   'revoked'    an installed copy LordOS withdrew: turned off, Remove offered (lord-server refuses to start it)
-//   'blocked'    a catalog style that is revoked or needs a newer LordOS: no Install
+//   'revoked'    an installed copy MurrayOS withdrew: turned off, Remove offered (lord-server refuses to start it)
+//   'blocked'    a catalog style that is revoked or needs a newer MurrayOS: no Install
 //   'update'     installed from a file or the catalog, and the catalog lists a newer version
 //   'apply'      installed
 //   'install'    a community style of the catalog not installed here
-//   'unavailable' an official style this LordOS doesn't have (it comes with a newer release)
+//   'unavailable' an official style this MurrayOS doesn't have (it comes with a newer release)
 export function styleAction(e) {
   if (e.current) return 'inUse';
   if (e.installed && e.revoked) return 'revoked';
   if (e.installed && e.update) return 'update';
   if (e.installed) return 'apply';
   if (e.official) return 'unavailable';
-  if (e.revoked || e.needsLordOS || e.compatible === false) return 'blocked';
+  if (e.revoked || e.needsMurrayOS || e.compatible === false) return 'blocked';
   return 'install';
 }
 
 // One entry per style: the installed one (sdk/themegallery.js galleryEntry fields, and from lord.themes.list: user,
 // source, zipSha256, installedVersion, revoked) with the catalog's listing over it (categories, description, points,
 // shots, repo, zip, wallpaper), and every catalog style not installed. lang: the interface language.
-export function mergeStyles(installed, catalog, { lang = 'en', lordosVersion = '' } = {}) {
+export function mergeStyles(installed, catalog, { lang = 'en', murrayosVersion = '' } = {}) {
   const out = new Map();
   const listed = catalog && Array.isArray(catalog.themes) ? catalog.themes : [];
   for (const e of installed || []) {
@@ -98,12 +98,12 @@ export function mergeStyles(installed, catalog, { lang = 'en', lordosVersion = '
       out.set(c.id, { ...have, ...base, description: have.description || desc, revoked: have.revoked || rev ? { reason: (rev && rev.reason) || '' } : null,
         update: newer && !(have.revoked || rev) });
     } else {
-      const needs = c.minLordOS && lordosVersion && !lordosAtLeast(lordosVersion, c.minLordOS) ? c.minLordOS : '';
+      const needs = c.minMurrayOS && murrayosVersion && !murrayosAtLeast(murrayosVersion, c.minMurrayOS) ? c.minMurrayOS : '';
       const rev = revokedEntry(catalog, c.id, c.zip?.sha256);
       out.set(c.id, {
         id: c.id, name: String(c.name || c.id), description: desc, current: false, installed: false,
         official: c.official === true, community: c.official !== true, author: String(c.author || ''), organization: String(c.organization || ''),
-        email: '', license: String(c.license || ''), version: String(c.version || ''), minLordOS: String(c.minLordOS || ''), needsLordOS: needs,
+        email: '', license: String(c.license || ''), version: String(c.version || ''), minMurrayOS: String(c.minMurrayOS || ''), needsMurrayOS: needs,
         failed: false, failedWhy: '', options: [], sketch: sketchOf(c.sketch), user: false, trusted: true, caps: [], supports: null,
         wallpaperId: typeof c.wallpaper === 'string' ? c.wallpaper : '', ...base, revoked: rev ? { reason: rev.reason } : null, update: false,
       });
@@ -167,7 +167,7 @@ export function styleCounts(list, query = '', catName) {
   return Object.fromEntries(STYLE_FILTERS.map((f) => [f, shown.filter((e) => styleInFilter(e, f)).length]));
 }
 
-// The category's name: LordOS's translation for the known ones (tOptional), else the catalog's in the language, else
+// The category's name: MurrayOS's translation for the known ones (tOptional), else the catalog's in the language, else
 // English, else the id.
 export function categoryName(cat, lang, tOptional) {
   const id = cat && cat.id;
@@ -239,10 +239,10 @@ export function installErrorKey(r) {
   return INSTALL_ERRORS[r && r.error] || 'style.installFailed';
 }
 
-// The repository's short name for About ("LordOS-themes-official"), from the catalog's address or the flag.
+// The repository's short name for About ("MurrayOS-themes-official"), from the catalog's address or the flag.
 export function repoName(e) {
-  const m = /^https:\/\/github\.com\/lordbasex\/(LordOS-themes-(?:official|community))\//.exec(String(e?.repo || ''));
-  return m ? m[1] : e?.official ? 'LordOS-themes-official' : e?.community && e?.inCatalog ? 'LordOS-themes-community' : '';
+  const m = /^https:\/\/github\.com\/lordbasex\/(MurrayOS-themes-(?:official|community))\//.exec(String(e?.repo || ''));
+  return m ? m[1] : e?.official ? 'MurrayOS-themes-official' : e?.community && e?.inCatalog ? 'MurrayOS-themes-community' : '';
 }
 
 // Arrow keys over a grid of `count` cards, `cols` a row (right to left swaps left and right).

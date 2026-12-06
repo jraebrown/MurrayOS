@@ -5,7 +5,7 @@
 import {
   View, Text, Button, useTheme, useLocale, useFan, useStore, fanHistory, fanCase, fanControl, coolingVariant, CoolingArt,
   FanCurveChart, formatTemp, formatNumber, typeScale, wm, FAN_HISTORY,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useMemo, useState } from 'react';
 import { Card, Big, Stat, StatRow, useCardStyle } from './index.jsx';
 import { Chart } from './Chart.jsx';

@@ -2,7 +2,7 @@
 // startShell, so any app uses it without drawing anything of its own. The preview is the same
 // confined PDF reader (lord-doc): what you see is what is sent to CUPS.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, addListener, mainBox } from '@lordos/runtime';
+import { View, Text, addListener, mainBox } from '@murrayos/runtime';
 import { useStore } from './store.js';
 import { useTheme } from './theme.js';
 import { t, locale } from './i18n.js';

@@ -66,22 +66,22 @@ EOF
 run() {     # run <name> <env...>
     local name=$1; shift
     rm -rf "$D/home" "$D/run" "$D/fake"
-    mkdir -p "$D/home/Machines" "$D/home/.config/lordos" "$D/run" "$D/fake"
+    mkdir -p "$D/home/Machines" "$D/home/.config/murrayos" "$D/run" "$D/fake"
     chmod 700 "$D/run" "$D/home"
-    E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D/run HOME=$D/home LANG=C.UTF-8"
+    E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D/run HOME=$D/home LANG=C.UTF-8"
     M="$D/home/Machines/Pic.lordvm"
-    printf '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true}\n' >"$D/home/.config/lordos/settings.json"
+    printf '{"schema": 9, "desktopChosen": true, "language": "en", "welcomeShown": true}\n' >"$D/home/.config/murrayos/settings.json"
     ns $E ./build/lord-vm --create "$M" --name Pic --memory 1024 --vcpus 2 --network isolated --firmware bios --import "$IMG" >"$D/create.log" 2>&1 || { bad "$name: lord-vm --create: $(tail -3 "$D/create.log")"; return; }
     ns $E ./build/lord-vm --set "$M" --transfer off --agent off >/dev/null 2>&1
     cat "$D/theme/pre.js" "$THEME" >"$D/theme/theme.bundle.js"
     ns $E "$@" LORD_HEADLESS_DRAW=1 ./build/lord-server-test --headless 1600x900 --theme "$D/theme/theme.bundle.js" --timeout 600 --user "$(id -un)" --test-hooks >"$D/server.log" 2>&1 &
     P=$!
-    for i in $(seq 1 100); do [ -S "$D/run/lordos-machines.sock" ] && break; sleep 0.1; done
+    for i in $(seq 1 100); do [ -S "$D/run/murrayos-machines.sock" ] && break; sleep 0.1; done
     LS=$(pgrep -o -f -- "--theme $D/theme/theme.bundle.js")
     sleep 2
     # root's password as a systemd credential (the nocloud image's firstboot asks for one otherwise), so the machine is
     # started by lord-vm here and its window opened by the session
-    printf 'firstboot.locale=C.UTF-8\nfirstboot.keymap=us\nfirstboot.timezone=UTC\npasswd.plaintext-password.root=lordos-pic\n' >"$D/creds"; chmod 600 "$D/creds"
+    printf 'firstboot.locale=C.UTF-8\nfirstboot.keymap=us\nfirstboot.timezone=UTC\npasswd.plaintext-password.root=murrayos-pic\n' >"$D/creds"; chmod 600 "$D/creds"
     ns $E ./build/lord-vm --start "$M" --detach --credentials-file "$D/creds" >"$D/start.log" 2>&1 || { bad "$name: lord-vm --start: $(tail -3 "$D/start.log")"; stop_all; return; }
     sleep 1
     out=$(ns $E ./build/machines open Pic 2>&1) || { bad "$name: machines open: $out"; stop_all; return; }
@@ -112,7 +112,7 @@ def until(mark, t):
     return b
 c.send(b"\r"); until(b"login:", 10)
 c.send(b"root\r"); until(b"assword:", 15)
-c.send(b"lordos-pic\r"); until(b"#", 15)
+c.send(b"murrayos-pic\r"); until(b"#", 15)
 import base64
 script = b"""setterm --term linux --blank 0 --cursor off </dev/tty1 >/dev/tty1 2>&1
 clear >/dev/tty1
@@ -125,13 +125,13 @@ done
 """
 c.send(b"echo " + base64.b64encode(script) + b" | base64 -d >/tmp/l.sh; nohup sh /tmp/l.sh >/dev/null 2>&1 &\r")
 until(b"#", 5)
-' "$D/run/lordos-vm/$ID.sock" || { bad "$name: the serial console"; stop_all; return; }
+' "$D/run/murrayos-vm/$ID.sock" || { bad "$name: the serial console"; stop_all; return; }
     sleep 4
     local l0 t0 l1 t1 cpu
-    l0=$(grep -a "PICTEST" "$D/home/.cache/lordos/shell.log" | tail -1 | sed 's/.*PICTEST //')
+    l0=$(grep -a "PICTEST" "$D/home/.cache/murrayos/shell.log" | tail -1 | sed 's/.*PICTEST //')
     t0=$(awk '{print $14 + $15}' /proc/$LS/stat 2>/dev/null)
     sleep 10
-    l1=$(grep -a "PICTEST" "$D/home/.cache/lordos/shell.log" | tail -1 | sed 's/.*PICTEST //')
+    l1=$(grep -a "PICTEST" "$D/home/.cache/murrayos/shell.log" | tail -1 | sed 's/.*PICTEST //')
     t1=$(awk '{print $14 + $15}' /proc/$LS/stat 2>/dev/null)
     cpu=$(( (t1 - t0) * 1000 / $(getconf CLK_TCK) ))
     python3 -I - "$name" "$l0" "$l1" "$cpu" <<'EOF' || R=1
@@ -147,10 +147,10 @@ EOF
     ns python3 -I -c '
 import socket, sys
 s = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET); s.connect(sys.argv[1]); s.send(b"frame output"); print(s.recv(256).decode())
-' "$D/run/lordos-test-hooks.sock" >"$D/hook.txt" 2>&1
-    if [ -f "$D/run/lordos-test-frame-output.ppm" ]; then
-        [ -n "$OUT" ] && cp "$D/run/lordos-test-frame-output.ppm" "$OUT/$name.ppm"
-        python3 -I - "$D/run/lordos-test-frame-output.ppm" "$name" <<'EOF' || R=1
+' "$D/run/murrayos-test-hooks.sock" >"$D/hook.txt" 2>&1
+    if [ -f "$D/run/murrayos-test-frame-output.ppm" ]; then
+        [ -n "$OUT" ] && cp "$D/run/murrayos-test-frame-output.ppm" "$OUT/$name.ppm"
+        python3 -I - "$D/run/murrayos-test-frame-output.ppm" "$name" <<'EOF' || R=1
 import sys
 d = open(sys.argv[1], "rb").read()
 parts = d.split(b"\n", 3); w, h = map(int, parts[1].split()); px = parts[3]
@@ -165,7 +165,7 @@ print(("ok: " if light > 200 else "FAIL: ") + f"{sys.argv[2]}: the display shows
 sys.exit(0 if light > 200 else 1)
 EOF
     else bad "$name: no picture from the test hooks: $(cat "$D/hook.txt")"; fi
-    grep -a "UI renders" "$D/home/.cache/lordos/compositor.log" 2>/dev/null | tail -1 | sed 's/.*INFO  /  /'
+    grep -a "UI renders" "$D/home/.cache/murrayos/compositor.log" 2>/dev/null | tail -1 | sed 's/.*INFO  /  /'
     stop_all
 }
 

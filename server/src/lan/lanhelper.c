@@ -365,7 +365,7 @@ int main(void) {
     cache = calloc(1, sizeof *cache);
     if (!cache) return 3;
     SandboxHelperCfg cfg = {
-        .name = "lordos-lan",            /* cgroup scope lordos-lan.scope (lord-sessiond creates it) */
+        .name = "murrayos-lan",            /* cgroup scope murrayos-lan.scope (lord-sessiond creates it) */
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

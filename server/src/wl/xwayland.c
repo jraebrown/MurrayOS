@@ -14,13 +14,13 @@
  * fd 3 is the listening socket (Xwayland accepts that first connection and the next ones), fd 4 is
  * its Wayland connection (WAYLAND_SOCKET, a socketpair: lord-server knows which client is Xwayland)
  * and fd 5 is the window manager's connection (xwm.c). XTEST (synthetic input) is off: an X11 app
- * can't type into another one. Xwayland runs in its own scope (lordos-xwayland.scope) and its own
+ * can't type into another one. Xwayland runs in its own scope (murrayos-xwayland.scope) and its own
  * network namespace (no network at all), with no_new_privs, a minimal environment and its log in
  * xwayland.log of the user's log folder (lordlog.h). 10 s after the last X11 app closes, the window manager stops it
  * (xwl_idle); the socket stays in lord-server, so the next X11 app starts it again.
  *
  * HiDPI (xwscale.h): when it starts, X gets its pixel size for that run, the largest display's scale
- * unless Settings → Displays says X11 apps are scaled by LordOS (xwl_set_self_scaling). */
+ * unless Settings → Displays says X11 apps are scaled by MurrayOS (xwl_set_self_scaling). */
 #include "xwayland.h"
 #include "../nofile.h"
 #include "xwm.h"
@@ -66,7 +66,7 @@ static struct {
     struct wl_listener gone;
     time_t started, disabled_until;
     int quick_fails;
-    int self_scale;                     /* X11 apps scale themselves (sharp); 0: LordOS enlarges them */
+    int self_scale;                     /* X11 apps scale themselves (sharp); 0: MurrayOS enlarges them */
     char auth[PATH_MAX];                /* the cookie's file (Xwayland's -auth), "" without one */
     char rtdir[PATH_MAX];               /* the folder it is in */
     unsigned char cookie[XAUTH_COOKIE_LEN];
@@ -91,7 +91,7 @@ static int auth_write(void) {
     return 0;
 }
 
-/* The session's X cookie (xauth.h): a new one, its file, XAUTHORITY for the apps LordOS starts and
+/* The session's X cookie (xauth.h): a new one, its file, XAUTHORITY for the apps MurrayOS starts and
  * the file protected from lord.fs. On any failure, none: Xwayland starts as before 0.8.8.8 (no -auth). */
 static void auth_init(void) {
     XW.auth[0] = 0;
@@ -196,7 +196,7 @@ int xwl_init(void) {
         break;
     }
     if (XW.lfd < 0) { fprintf(stderr, "xwayland: no free X display\n"); return -1; }
-    setenv("DISPLAY", XW.display, 1);               /* inherited by the apps LordOS starts */
+    setenv("DISPLAY", XW.display, 1);               /* inherited by the apps MurrayOS starts */
     auth_init();
     /* Java (AWT/Swing) guesses frame insets for a reparenting window manager unless told: ours
      * doesn't reparent (the theme draws the frame), so without this its content is shifted and blank */
@@ -291,7 +291,7 @@ static void spawn(void) {
         if (XW.auth[0]) fprintf(stderr, "xwayland: the X cookie's file is gone and can't be written: started without it\n");
         argv[11] = NULL;
     }
-    int managed = getenv("LORDOS_SESSIOND") != NULL;
+    int managed = getenv("MURRAYOS_SESSIOND") != NULL;
     int pct = wlx_begin_scale(XW.self_scale);              /* before it binds the outputs */
     pid_t pid = fork();
     if (pid == 0) {
@@ -312,8 +312,8 @@ static void spawn(void) {
         nofile_restore();                                   /* the usual 1024, now that there is room under it (#251) */
         /* its own scope: never lord-server's (the firewall and the Monitor know it apart) */
         CgroupLimits lim = { 0, 0, 0 };
-        if (cgroup_enter("lordos-xwayland.scope", &lim) && managed) {
-            static const char m[] = "xwayland: could not enter lordos-xwayland.scope: not started\n";
+        if (cgroup_enter("murrayos-xwayland.scope", &lim) && managed) {
+            static const char m[] = "xwayland: could not enter murrayos-xwayland.scope: not started\n";
             if (write(2, m, sizeof m - 1) < 0) {}
             _exit(126);
         }

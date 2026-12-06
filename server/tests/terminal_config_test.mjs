@@ -2,7 +2,7 @@
 // of settings.json (every field kept, the section removed only once the file is written), a chosen file that isn't
 // there (the last good copy, read-only, nothing written), choosing a place (move or use what is there), and files
 // that are refused (not JSON, a newer schema). lord.termconf is a fake over a map of files; the C side has its own
-// test (tests/termconf_test.c). Bundles the real modules with esbuild over a stub '@lordos/sdk'.
+// test (tests/termconf_test.c). Bundles the real modules with esbuild over a stub '@murrayos/sdk'.
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,12 +18,12 @@ const entry = `
 import * as config from './apps/terminal/config.js';
 import { terminalSettings, saveTerminalSettings, profileMenu, profileGroups } from './apps/terminal/profiles.js';
 import { convertProfile } from './apps/terminal/iterm.js';
-import { settings } from '@lordos/sdk';
+import { settings } from '@murrayos/sdk';
 globalThis.__out = { ...config, terminalSettings, saveTerminalSettings, settings, profileMenu, profileGroups, convertProfile };`;
 const sdkStub = {
   name: 'sdk-stub',
   setup(b) {
-    b.onResolve({ filter: /^@lordos\/sdk$/ }, () => ({ path: 'sdk', namespace: 'stub' }));
+    b.onResolve({ filter: /^@murrayos\/sdk$/ }, () => ({ path: 'sdk', namespace: 'stub' }));
     b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
       contents: `export const t = (k) => k;
         export function createStore(v) { let s = v; return { get: () => s, set: (f) => { s = typeof f === 'function' ? f(s) : { ...s, ...f }; }, subscribe: () => () => {} }; }
@@ -35,7 +35,7 @@ const sdkStub = {
 const built = (await esbuild.build({ stdin: { contents: entry, resolveDir: root, loader: 'js' }, bundle: true, write: false, format: 'iife', plugins: [sdkStub], logLevel: 'silent' })).outputFiles[0].text;
 globalThis.setInterval = () => 0;      // the watcher: not in a test
 
-const DEF = '/home/u/.config/lordos/terminal.json';
+const DEF = '/home/u/.config/murrayos/terminal.json';
 // a fresh copy of the modules over a fake lord.termconf: files { path: text }, away: folders that aren't there
 function load(settingsJson, files = {}, away = []) {
   const fs = { ...files };
@@ -102,9 +102,9 @@ const eq = (what, got, want) => {
 
 // 4. the chosen file's folder is away: the last good copy, read-only, nothing written there or anywhere
 {
-  const chosen = '/home/u/Backups/LordOS-Terminal/terminal.json';
+  const chosen = '/home/u/Backups/MurrayOS-Terminal/terminal.json';
   const m = load({ terminalConfigPath: chosen }, { [DEF]: JSON.stringify({ schema: 1, profiles: [{ id: 'cached', name: 'From the cache' }] }) },
-    ['/home/u/Backups/LordOS-Terminal']);
+    ['/home/u/Backups/MurrayOS-Terminal']);
   eq('away: profiles from the cache', m.terminalSettings().profiles.map((p) => p.name), ['From the cache']);
   eq('away: read-only, with the reason', [m.termConfig.get().readOnly, m.termConfig.get().problem.code], [true, 'termconf.unavailable']);
   eq('away: a change is not saved', m.saveTerminalSettings({ hotkey: 'off' }), false);

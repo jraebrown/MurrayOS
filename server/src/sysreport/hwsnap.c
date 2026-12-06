@@ -78,7 +78,7 @@ static int check_device(const JVal *d, char *err, size_t errlen) {
     }
     if (!name || name->type != J_STR || !is_text(name->str, name->len, HWSNAP_NAME_MAX, 1)) { seterr(err, errlen, "bad name for %s", key->str); return -1; }
     if (!is_component(json_str(d, "component"))) { seterr(err, errlen, "bad component for %s", key->str); return -1; }
-    if (!is_version(json_str(d, "lordos"))) { seterr(err, errlen, "bad version for %s", key->str); return -1; }
+    if (!is_version(json_str(d, "murrayos"))) { seterr(err, errlen, "bad version for %s", key->str); return -1; }
     static const char *const counts[] = { "works", "limits", "no", "reports", "references" };
     for (size_t i = 0; i < sizeof counts / sizeof counts[0]; i++)
         if (!is_count(json_get(d, counts[i]))) { seterr(err, errlen, "bad count for %s", key->str); return -1; }
@@ -89,7 +89,7 @@ static int check_device(const JVal *d, char *err, size_t errlen) {
 }
 
 /* the optional "toolkits" field (format 1 kept; tools/hwreport/catalog.mjs toolkitSummary): per toolkit combination
- * and LordOS version, the reports that ran it, how many failed and their mean score. Checked as strictly as the
+ * and MurrayOS version, the reports that ran it, how many failed and their mean score. Checked as strictly as the
  * devices, so a field that is there is never trusted unchecked; JS shows nothing of it that isn't a known id. */
 static int is_combo(const char *s) {
     static const char *const ok[] = { "gtk3-wayland", "gtk3-x11", "gtk4-wayland", "gtk4-x11", "qt5-wayland", "qt5-xcb",
@@ -102,7 +102,7 @@ static int check_toolkits(const JVal *t, char *err, size_t errlen) {
     if (!t || t->type != J_ARR || t->len > HWSNAP_TOOLKITS_MAX) { seterr(err, errlen, "snapshot: bad toolkit list%s", NULL); return -1; }
     for (const JVal *e = t->kid; e; e = e->next) {
         const JVal *sc = json_get(e, "score");
-        if (e->type != J_OBJ || e->len != 5 || !is_combo(json_str(e, "id")) || !is_version(json_str(e, "lordos"))
+        if (e->type != J_OBJ || e->len != 5 || !is_combo(json_str(e, "id")) || !is_version(json_str(e, "murrayos"))
             || !is_count(json_get(e, "reports")) || !is_count(json_get(e, "fail")) || !sc || sc->type != J_NUM
             || sc->num < 0 || sc->num > 100 || json_num(e, "reports", 0) < 1 || json_num(e, "fail", 0) > json_num(e, "reports", 0)) {
             seterr(err, errlen, "snapshot: bad toolkit entry%s", NULL);

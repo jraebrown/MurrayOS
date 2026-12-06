@@ -1,8 +1,8 @@
 // flathub.js — Flathub's jobs and state, for the Store and Settings → Flatpak (docs/FLATPAK.md, phase 1 step 5). Everything goes through
 // lord.flatpak (server/src/ui/js_flatpak.c): the closed list of `flatpak --user` commands, one at a time, each in
-// lordos-net-flathub.scope; the catalog read by the sandboxed lord-appstream. Turning Flathub on installs the `flatpak`
+// murrayos-net-flathub.scope; the catalog read by the sandboxed lord-appstream. Turning Flathub on installs the `flatpak`
 // Debian package with the Store's own package job (debian.js, without Recommends), then adds the remote from the file
-// the lordos package ships and fetches the catalog. The pages are flathubpages.js; the plain logic sdk/flathubmodel.js.
+// the murrayos package ships and fetches the catalog. The pages are flathubpages.js; the plain logic sdk/flathubmodel.js.
 import { createStore } from './store.js';
 import { settings } from './settings.js';
 import { locale, t } from './i18n.js';
@@ -55,10 +55,10 @@ const lastWords = (lines) => {
   const l = (lines || []).filter((x) => x.trim());
   return (l.find((x) => /^error:/i.test(x.trim())) || l[l.length - 1] || '').trim().slice(0, 300);
 };
-// Flathub's downloads are the firewall component lordos:flathub. When one fails because of the Firewall, Flatpak only
+// Flathub's downloads are the firewall component murrayos:flathub. When one fails because of the Firewall, Flatpak only
 // says it found nothing ("No such ref …"), so the Store says what happened and where to change it: a block on the
 // whole component, or a connection a rule denied since the job started.
-const FW_APP = 'lordos:flathub';
+const FW_APP = 'murrayos:flathub';
 function firewallWords(since) {
   if (!firewall.available()) return null;
   if (firewall.appRule(FW_APP) === 'deny' || firewall.blocks(FW_APP, 'no-internet') || firewall.blocks(FW_APP, 'no-network')) {

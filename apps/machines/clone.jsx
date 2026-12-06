@@ -2,7 +2,7 @@
 // or Duplicate, an exact copy with the same identity (6.3). The sheet says how the disk is copied on this computer's
 // file system before anything happens: shared by reflink (btrfs, XFS), a frozen shared base with an overlay for each
 // machine (ext4), or a full copy. lord-vm does it with the machine off.
-import { View, Text, TextInput, Toggle, t as tr } from '@lordos/sdk';
+import { View, Text, TextInput, Toggle, t as tr } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { usePal, Btn, Sheet } from './ui.jsx';
 import { Sym } from './kit.jsx';

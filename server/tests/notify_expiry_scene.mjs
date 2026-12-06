@@ -26,7 +26,7 @@ dismissNotification(id2);
 check('notify-expiry: a banner the person closes is closed', reasons[reasons.length - 1] === 'closed', reasons.join());
 // the centre: a click on the notification itself runs its default action and it leaves the history
 let opened = 0;
-const id3 = notify({ app: 'lordos-web.whatsapp', title: 'Someone', body: 'hi', timeout: 1500, sound: false,
+const id3 = notify({ app: 'murrayos-web.whatsapp', title: 'Someone', body: 'hi', timeout: 1500, sound: false,
   defaultAction: { id: 'default', run: () => { opened++; } }, onClose: (why) => reasons.push(why) });
 await wait(1700);
 const h3 = notifyHistory.get().find((n) => n.id === id3);
@@ -34,7 +34,7 @@ check('notify-centre: the history keeps the default action', !!h3 && typeof h3.d
 check('notify-centre: a click runs it', openNotification(h3) === true && opened === 1);
 check('notify-centre: and it leaves the centre', !notifyHistory.get().some((n) => n.id === id3));
 // still on screen: the banner goes too, with the action's id as the reason (never 'closed', which a Linux app hears)
-const id4 = notify({ app: 'lordos-web.whatsapp', title: 'Again', sound: false, sticky: true,
+const id4 = notify({ app: 'murrayos-web.whatsapp', title: 'Again', sound: false, sticky: true,
   defaultAction: { id: 'default', run: () => { opened++; } }, onClose: (why) => reasons.push(why) });
 openNotification(notifyHistory.get().find((n) => n.id === id4));
 check('notify-centre: its banner goes as the action', !notifications.get().some((n) => n.id === id4) && reasons[reasons.length - 1] === 'default' && opened === 2, reasons.join());

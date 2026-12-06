@@ -1,6 +1,6 @@
-/* vmgvtwin.h — Intel's driver for a Windows machine's GVT-g vGPU (docs/MACHINES-GPU.md, Mode A; AGENTS.md "LordOS guest
+/* vmgvtwin.h — Intel's driver for a Windows machine's GVT-g vGPU (docs/MACHINES-GPU.md, Mode A; AGENTS.md "MurrayOS guest
  * tools for Windows"). lord-vm runs GVTWIN_PS once per run, as SYSTEM through qemu-guest-agent, when the machine has a
- * vGPU (machine.json "gpu") and the LordOS tools say "gvt" in their hello (w6 and later). The script's only variable
+ * vGPU (machine.json "gpu") and the MurrayOS tools say "gvt" in their hello (w6 and later). The script's only variable
  * parts are the constants below: nothing from the guest's person, from JS or from machine.json reaches it.
  *
  * Windows on a GVT-g vGPU needs Intel's 27.20.100.8681 (newer DCH drivers stop with code 43), Windows Update must not

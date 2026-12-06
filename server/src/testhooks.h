@@ -4,7 +4,7 @@
  * Compiled only into build/lord-server-test (the same sources with -DLORD_TEST_HOOKS, `make -C server
  * build/lord-server-test`): the installed lord-server has no `--test-hooks` flag, no socket and none of this code.
  * Even there, only with `--headless WxH --test-hooks` (refused otherwise, and on the login screen). It makes
- * one socket, $XDG_RUNTIME_DIR/lordos-test-hooks.sock (0600, SOCK_SEQPACKET, the same user only: SO_PEERCRED), and
+ * one socket, $XDG_RUNTIME_DIR/murrayos-test-hooks.sock (0600, SOCK_SEQPACKET, the same user only: SO_PEERCRED), and
  * takes one short text command per message:
  *
  *   ptr X Y             the pointer moves to (X, Y), logical pixels: the remote desktop's injection (main.c)
@@ -21,7 +21,7 @@
  *                       Xwayland runs
  *   lease plug|unplug   a fake card with a desktop display and a non-desktop one (a VR headset): drm-lease-v1's global,
  *                       its connectors and leases (memfds, never a real card) with the real permission prompt
- *   frame W [N]         one picture written as $XDG_RUNTIME_DIR/lordos-test-frame-W.ppm (binary PPM): W output, what the
+ *   frame W [N]         one picture written as $XDG_RUNTIME_DIR/murrayos-test-frame-W.ppm (binary PPM): W output, what the
  *                       headless display shows; screenshot, media_screenshot of the whole screen; mirror, what
  *                       media_composed hands the remote desktop, the screen-sharing API and the recording; portal, the
  *                       Screenshot portal's still of the screen (cast_still); window N, a window (node N) shared alone.

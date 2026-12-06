@@ -12,8 +12,8 @@
  *                                             screenshots/(dark|light).(png|jpg)
  *                 objects.githubusercontent.com, release-assets.githubusercontent.com   any printable path: where
  *                                             github.com redirects a release asset (signed, short-lived address)
- *           + 1 fd: a TCP socket lord-server connected (the Store's connector, lordos-net-store.scope, firewall app
- *             lordos:store) to that host's port 443
+ *           + 1 fd: a TCP socket lord-server connected (the Store's connector, murrayos-net-store.scope, firewall app
+ *             murrayos:store) to that host's port 443
  *   FR_THEMES   {"bytes":N} + 1 sealed memfd with the body, exactly as it came (lord-server checks the signature, the
  *               size and the SHA-256 before anything reads it)
  *   FR_REDIRECT {"location":"https://…"}: only for a github.com release asset; lord-server checks it with

@@ -1,7 +1,7 @@
 // The chooser of the free layout's magnet (../magnet.js): over the empty half of a display, the windows that can take
 // it, as a list of icons and titles. A click snaps the window there; Escape, a click outside the list, or the first
 // window leaving its half closes it.
-import { View, Text, addListener, useStore, windows, windowTitle, windowIcon, getApp, t as tr } from '@lordos/sdk';
+import { View, Text, addListener, useStore, windows, windowTitle, windowIcon, getApp, t as tr } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { assist, choose } from '../magnet.js';
 import { Surface } from './Surface.jsx';

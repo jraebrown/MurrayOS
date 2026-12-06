@@ -25,7 +25,7 @@
   "imager.verifiedImage": "La imatge coincideix amb el seu SHA-256 signat",
   "imager.written": "Escrit i verificat",
   "install.chownWarning": "Avís: no s’ha pogut canviar el propietari d’un fitxer",
-  "install.done": "LordOS s’ha instal·lat a {dev}",
+  "install.done": "MurrayOS s’ha instal·lat a {dev}",
   "install.homedirsWarning": "Avís: no s’han pogut crear les carpetes de l’usuari",
   "install.installingTo": "S’està instal·lant a {dev}",
   "install.rebooting": "S’està reiniciant",
@@ -36,14 +36,14 @@
     "one": "{count} paquet instal·lat per a «{lang}»",
     "other": "{count} paquets instal·lats per a «{lang}»"
   },
-  "lang.noDebianPackages": "No hi ha paquets de Debian per a «{lang}»: només la regió i els textos de LordOS",
+  "lang.noDebianPackages": "No hi ha paquets de Debian per a «{lang}»: només la regió i els textos de MurrayOS",
   "lang.package": "Paquet: {name}",
   "locale.generated": "Regió {name} instal·lada",
   "locale.systemSet": "Regió del sistema: {name}",
-  "net.alreadyLordos": "{name} ja el gestionava LordOS",
+  "net.alreadyMurrayos": "{name} ja el gestionava MurrayOS",
   "net.configured": "{name}: {method}",
   "net.down": "{name} desactivat",
-  "net.managed": "Ara LordOS gestiona {name}",
+  "net.managed": "Ara MurrayOS gestiona {name}",
   "net.otherSession": "La xarxa la gestiona una altra sessió",
   "net.restoreSystem": "La xarxa la gestiona el sistema",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "VPN importada",
   "vpn.saved": "Desat",
   "wg.ignoredLines": {
-    "one": "S’ha ignorat {count} línia (PostUp, PreDown, Table…): LordOS no executa ordres",
-    "other": "S’han ignorat {count} línies (PostUp, PreDown, Table…): LordOS no executa ordres"
+    "one": "S’ha ignorat {count} línia (PostUp, PreDown, Table…): MurrayOS no executa ordres",
+    "other": "S’han ignorat {count} línies (PostUp, PreDown, Table…): MurrayOS no executa ordres"
   },
   "wifi.connecting": "S’està connectant a {ssid}…",
   "wifi.disconnected": "Desconnectat",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "S’està restaurant la taula de particions",
   "install.free.rolledBack": "La taula de particions és com era",
   "install.free.rollbackFailed": "No s’ha pogut restaurar la taula de particions: n’hi ha una còpia a {path}. No reiniciïs: desa-la primer",
-  "install.manual.installing": "S’està instal·lant LordOS a {dev} amb les particions que has triat",
+  "install.manual.installing": "S’està instal·lant MurrayOS a {dev} amb les particions que has triat",
   "install.manual.tableKept": "La instal·lació s’ha aturat després d’eliminar particions: la taula nova es manté, perquè potser ja s’ha escrit en el seu espai. Les altres particions no s’han tocat",
   "install.creatingAccount": "S’està creant el compte {user}",
   "install.accountDone": "El compte és a punt",

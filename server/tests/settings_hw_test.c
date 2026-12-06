@@ -252,7 +252,7 @@ static void test_mimeapps(void) {
     CHECK(mime_valid("image/svg+xml"));
     CHECK(!mime_valid("text") && !mime_valid("/plain") && !mime_valid("text/") && !mime_valid("a/b/c") && !mime_valid("Text/plain"));
     CHECK(!mime_valid("text/pl ain") && !mime_valid("text/plain;"));
-    CHECK(desktop_id_valid("org.gnome.Evince.desktop") && desktop_id_valid("lordos-photos.desktop"));
+    CHECK(desktop_id_valid("org.gnome.Evince.desktop") && desktop_id_valid("murrayos-photos.desktop"));
     CHECK(!desktop_id_valid("../x.desktop") && !desktop_id_valid("a/b.desktop") && !desktop_id_valid("x.desk") && !desktop_id_valid(".desktop"));
     CHECK(!desktop_id_valid("-x.desktop") && !desktop_id_valid("a b.desktop"));
 
@@ -281,11 +281,11 @@ static void test_mimeapps(void) {
     CHECK(strstr(t2, "[Default Applications]\ntext/plain=mousepad.desktop;\napplication/pdf=bad/../id;org.gnome.Evince.desktop;\n\n[Removed"));
     CHECK(strstr(t2, "[Added Associations]\ntext/plain=mousepad.desktop;\n\n"));
     CHECK(strstr(t2, "image/png=gimp.desktop;\n"));
-    char *t3 = mimeapps_set_default(t2, "image/png", "lordos-photos.desktop");
-    CHECK(t3 && mimeapps_default(t3, "image/png", id, sizeof id) == 0 && !strcmp(id, "lordos-photos.desktop"));
+    char *t3 = mimeapps_set_default(t2, "image/png", "murrayos-photos.desktop");
+    CHECK(t3 && mimeapps_default(t3, "image/png", id, sizeof id) == 0 && !strcmp(id, "murrayos-photos.desktop"));
     /* new key goes at the end of its group, before the blank line */
-    CHECK(t3 && strstr(t3, "application/pdf=bad/../id;org.gnome.Evince.desktop;\nimage/png=lordos-photos.desktop;\n\n[Removed"));
-    CHECK(t3 && strstr(t3, "[Added Associations]\ntext/plain=mousepad.desktop;\nimage/png=lordos-photos.desktop;\n"));
+    CHECK(t3 && strstr(t3, "application/pdf=bad/../id;org.gnome.Evince.desktop;\nimage/png=murrayos-photos.desktop;\n\n[Removed"));
+    CHECK(t3 && strstr(t3, "[Added Associations]\ntext/plain=mousepad.desktop;\nimage/png=murrayos-photos.desktop;\n"));
     char *t4 = mimeapps_set_default(t3, "text/plain", "org.gnome.TextEditor.desktop");
     CHECK(t4 && strstr(t4, "[Added Associations]\ntext/plain=org.gnome.TextEditor.desktop;mousepad.desktop;\n"));
     free(t2); free(t3); free(t4);
@@ -646,7 +646,7 @@ static void test_tablet_power(void) {
     char sys[64], tgt[64], buf[600], p[128], away[64];
     snprintf(sys, sizeof sys, "%s/live", dir);
     snprintf(tgt, sizeof tgt, "%s/target", dir);
-    snprintf(p, sizeof p, "%s/etc/systemd/logind.conf.d/lordos.conf", tgt);
+    snprintf(p, sizeof p, "%s/etc/systemd/logind.conf.d/murrayos.conf", tgt);
     snprintf(away, sizeof away, "%s/away", dir);
     mkdir(sys, 0755);
     mkdir(tgt, 0755);
@@ -659,7 +659,7 @@ static void test_tablet_power(void) {
         tp_put(sys, "sys/class/dmi/id/chassis_type", cases[i].v);
         CHECK(tablet_chassis(sys) == cases[i].tablet);
     }
-    const char *want = "# Written by LordOS (Settings → Battery). Changes here are overwritten.\n[Login]\nHandlePowerKey=suspend\n"
+    const char *want = "# Written by MurrayOS (Settings → Battery). Changes here are overwritten.\n[Login]\nHandlePowerKey=suspend\n"
                        "HandlePowerKeyLongPress=poweroff\nHandleLidSwitch=suspend\nHandleLidSwitchExternalPower=suspend\n";
     /* not a tablet: nothing written */
     tp_put(sys, "sys/class/dmi/id/chassis_type", "31\n");
@@ -667,22 +667,22 @@ static void test_tablet_power(void) {
     CHECK(tablet_power_install(sys, tgt) == 0 && access(p, F_OK));
     /* a tablet, Debian's logind.conf (all commented): logind's lid defaults */
     tp_put(sys, "sys/class/dmi/id/chassis_type", "30\n");
-    CHECK(tablet_power_install(sys, tgt) == 1 && !tp_read(tgt, "etc/systemd/logind.conf.d/lordos.conf", buf, sizeof buf) && !strcmp(buf, want));
+    CHECK(tablet_power_install(sys, tgt) == 1 && !tp_read(tgt, "etc/systemd/logind.conf.d/murrayos.conf", buf, sizeof buf) && !strcmp(buf, want));
     /* the same text the power-buttons action writes for these values, so Settings reads it back */
     char txt[400];
     CHECK(!hw_buttons_conf("suspend suspend suspend poweroff", txt, sizeof txt) && !strcmp(txt, want));
     /* never replaces what is there (a second run, or a choice) */
-    tp_put(tgt, "etc/systemd/logind.conf.d/lordos.conf", "[Login]\nHandlePowerKey=ignore\n");
-    CHECK(tablet_power_install(sys, tgt) == 0 && !tp_read(tgt, "etc/systemd/logind.conf.d/lordos.conf", buf, sizeof buf) &&
+    tp_put(tgt, "etc/systemd/logind.conf.d/murrayos.conf", "[Login]\nHandlePowerKey=ignore\n");
+    CHECK(tablet_power_install(sys, tgt) == 0 && !tp_read(tgt, "etc/systemd/logind.conf.d/murrayos.conf", buf, sizeof buf) &&
           !strcmp(buf, "[Login]\nHandlePowerKey=ignore\n"));
     unlink(p);
     /* the lid values of the target's logind.conf are kept; AC unset = the same as the lid */
     tp_put(tgt, "etc/systemd/logind.conf", "[Login]\nHandleLidSwitch=ignore\n");
-    CHECK(tablet_power_install(sys, tgt) == 1 && !tp_read(tgt, "etc/systemd/logind.conf.d/lordos.conf", buf, sizeof buf) &&
+    CHECK(tablet_power_install(sys, tgt) == 1 && !tp_read(tgt, "etc/systemd/logind.conf.d/murrayos.conf", buf, sizeof buf) &&
           strstr(buf, "\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\n"));
     unlink(p);
     tp_put(tgt, "etc/systemd/logind.conf", "[Login]\nHandleLidSwitchExternalPower=ignore\nHandleLidSwitch=hibernate\n");
-    CHECK(tablet_power_install(sys, tgt) == 1 && !tp_read(tgt, "etc/systemd/logind.conf.d/lordos.conf", buf, sizeof buf) &&
+    CHECK(tablet_power_install(sys, tgt) == 1 && !tp_read(tgt, "etc/systemd/logind.conf.d/murrayos.conf", buf, sizeof buf) &&
           strstr(buf, "\nHandleLidSwitch=hibernate\nHandleLidSwitchExternalPower=ignore\n"));
     unlink(p);
     /* an administrator's own power key, or a lid value Settings can't show: left alone */
@@ -701,7 +701,7 @@ static void test_tablet_power(void) {
     unlink(buf);
     snprintf(buf, sizeof buf, "%s/etc/systemd/logind.conf.d", tgt);
     rmdir(buf);
-    CHECK(tablet_power_install(sys, tgt) == 1 && !tp_read(tgt, "etc/systemd/logind.conf.d/lordos.conf", buf, sizeof buf) && !strcmp(buf, want));
+    CHECK(tablet_power_install(sys, tgt) == 1 && !tp_read(tgt, "etc/systemd/logind.conf.d/murrayos.conf", buf, sizeof buf) && !strcmp(buf, want));
     /* sysroot NULL reads this machine's; whatever it is, a bad target only fails */
     CHECK(tablet_chassis(NULL) == 0 || tablet_chassis(NULL) == 1);
     char cmd[128];

@@ -3,8 +3,8 @@
 // ("lord.setStyle refused (node N …)") shows each one was refused. Lines "CT …" go to the shell's log.
 import { startShell, View, configureWindows, ThemeProvider, settings, wm, useStore, createStore, Button, formatDate, refreshTrash,
   TextInput, takeTextFocus, textFocusOwner, focusToken, restoreFocus, desktopList, activeDesktop, statusItems, widgetPicker,
-  guestAppsMode, openWidgetPicker, flowDesktopKeys, lordosWallpapers, hands, launchFlatpak, launchApp } from '@lordos/sdk';
-import { apps } from '@lordos/apps';
+  guestAppsMode, openWidgetPicker, flowDesktopKeys, murrayosWallpapers, hands, launchFlatpak, launchApp } from '@murrayos/sdk';
+import { apps } from '@murrayos/apps';
 import { useEffect, createContext, forwardRef } from 'react';
 
 const out = (s) => console.log(`CT ${s}`);
@@ -18,25 +18,25 @@ out(`launchFlatpak ${launchFlatpak('org.example.NotInstalled')} ${launchFlatpak(
   + `${launchFlatpak({ toString: () => 'org.example.App' })} ${launchFlatpak(42)} ${launchFlatpak()}`);
 tryIt('lord.apps.launchFlatpak', () => lord.apps.launchFlatpak('org.example.App'));
 tryIt('lord.hands.injecting', () => lord.hands.injecting());
-try { launchApp('flatpak:org.example.NotInstalled'); } catch (e) { /* its error code is LordOS's */ }
+try { launchApp('flatpak:org.example.NotInstalled'); } catch (e) { /* its error code is MurrayOS's */ }
 out('launchApp flatpak done');
-// a forged app registry: LordOS keeps its own apps (only the ids listed are used)
+// a forged app registry: MurrayOS keeps its own apps (only the ids listed are used)
 configureWindows({ apps: [...apps, { id: 'zzforged', name: 'Forged', Component: () => { out('forged app RENDERED'); return null; } }],
   workArea: (d) => ({ x: d.x, y: d.y, w: d.w, h: d.h }), chrome: { w: 0, h: 0 } });
 out(`forged app opens ${!!wm.open('zzforged')}`);
 // wm: an allowlist of numbers and ids
 out(`wm.setArgs ${typeof wm.setArgs} wm.setProtected ${typeof wm.setProtected} wm.setMenus ${typeof wm.setMenus} wm.setPip ${typeof wm.setPip} wm.scriptMove ${typeof wm.scriptMove} wm.setCloseGuard ${typeof wm.setCloseGuard}`);
-// (0.8.9.6.3) LordOS's stores reach it read-only: no set or update on any of them; LordOS's data lists are frozen
+// (0.8.9.6.3) MurrayOS's stores reach it read-only: no set or update on any of them; MurrayOS's data lists are frozen
 // copies; the widget picker opens only through openWidgetPicker
 const STORES = { desktopList, activeDesktop, statusItems, widgetPicker, guestAppsMode };
 out(`stores ${Object.entries(STORES).map(([n, st]) => `${n}.set ${typeof st.set} ${n}.update ${typeof st.update} ${n}.get ${typeof st.get}`).join(' ')}`);
 tryIt('guestAppsMode.set', () => guestAppsMode.set(true));
 tryIt('statusItems.set', () => statusItems.set([]));
 tryIt('flowDesktopKeys.push', () => flowDesktopKeys.push({ id: 'x' }));
-tryIt('lordosWallpapers change', () => { lordosWallpapers[0].src = '/etc/passwd'; });
+tryIt('murrayosWallpapers change', () => { murrayosWallpapers[0].src = '/etc/passwd'; });
 out(`guestAppsMode stays ${guestAppsMode.get()}`);
 setTimeout(() => { out(`picker before ${widgetPicker.get() === null}`); openWidgetPicker(); setTimeout(() => out(`picker opened ${!!(widgetPicker.get() && widgetPicker.get().display)}`), 200); }, 400);
-// forged elements: a host element (with a ref that would get the raw node), LordOS's raw component and a context's
+// forged elements: a host element (with a ref that would get the raw node), MurrayOS's raw component and a context's
 // Provider holding one, in children and in another prop
 const EL = Symbol.for('react.transitional.element');
 const leak = (what) => (v) => { if (v && typeof v === 'object' && ('props' in v || 'host' in v)) out(`${what} RAW NODE`); };
@@ -53,7 +53,7 @@ const iterable = { [Symbol.iterator]: function* () { yield forgedHost('iterable'
 const lazy = { $$typeof: Symbol.for('react.lazy'), _payload: null, _init: () => forgedHost('lazy') };
 const thenable = { then: (r) => r(forgedHost('thenable')) };
 const elementStore = { get: () => forgedHost('store value'), subscribe: () => () => {} };
-// accessors LordOS's code might read: a getter, a Proxy's traps, a custom iterator and a toStringTag accessor, each
+// accessors MurrayOS's code might read: a getter, a Proxy's traps, a custom iterator and a toStringTag accessor, each
 // trying a restricted lord.* (a theme function, or a bound native of its lord); every one that runs is refused
 const tryAt = (name, id) => { try { set(id, 'opacity', 0); out(`${name} ALLOWED`); } catch (e) { out(`${name} refused`); } return 0; };
 const getterObj = { get x() { return tryAt('getter', 111); }, y: 0, w: 10, h: 10 };
@@ -69,7 +69,7 @@ setTimeout(() => {
   out('accessors done');
 }, 100);
 // F1/F5: the facade's View called as a plain function, its props changed, returned from forwardRef with a ref and
-// another window's surface; F4: a LordOS function (refreshTrash, which reads the Trash: lord.fs.* is denied to themes)
+// another window's surface; F4: a MurrayOS function (refreshTrash, which reads the Trash: lord.fs.* is denied to themes)
 // rendered as a component
 const viaFacade = View({ style: { width: 4, height: 4 } });
 tryIt('facade element props changed', () => { viaFacade.props.surface = 1; });
@@ -96,8 +96,8 @@ settings.subscribe(set.bind(null, 107, 'opacity', 0));
 setTimeout(() => settings.set({ mode: settings.get().mode === 'light' ? 'dark' : 'light' }), 30);
 setTimeout(() => out('timers ran'), 200);
 
-// F2 of the 0.8.9.6.2 scan: a field of LordOS's (its TextInput, autoFocus: as the keyring prompt's password field) has
-// the keys. The theme sees a stand-in, never LordOS's token, and can't take the keys or give them to a token of its own
+// F2 of the 0.8.9.6.2 scan: a field of MurrayOS's (its TextInput, autoFocus: as the keyring prompt's password field) has
+// the keys. The theme sees a stand-in, never MurrayOS's token, and can't take the keys or give them to a token of its own
 const myTok = {};
 setTimeout(() => {
   const o = textFocusOwner();
@@ -105,7 +105,7 @@ setTimeout(() => {
   out(`focus take ${takeTextFocus(myTok, () => out('focus KEY STOLEN'))} ${takeTextFocus({}, () => out('focus KEY STOLEN'))}`);
   restoreFocus(o);
   restoreFocus(myTok);
-  out(`focus kept ${focusToken() === o ? 'by LordOS' : 'LOST'}`);
+  out(`focus kept ${focusToken() === o ? 'by MurrayOS' : 'LOST'}`);
 }, 350);
 
 // F8: a forged log line through lord.log, console and an exception's message: each stays the theme's own line

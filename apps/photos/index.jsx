@@ -1,7 +1,7 @@
 // Photos — image viewer and library (our own design, in the style of desktop viewers).
 //
 // The library is the XDG pictures folder, ~/Pictures by default (and its folders), and the cloud folders kept on this
-// computer (places.js), with thumbnails in ~/.cache/lordos/thumbs. The
+// computer (places.js), with thumbnails in ~/.cache/murrayos/thumbs. The
 // viewer decodes with lord-media (PNG, JPEG, animated GIF, WebP, BMP; HEIC/AVIF if FFmpeg can)
 // and C draws it: zoom, panning, rotation, full screen and slideshow. Edits (crop with aspect presets
 // and handles, a new size, rotation, brightness and contrast) are saved as a copy: the original is left
@@ -13,7 +13,7 @@ import {
   t as tr, errorText, media, useThumb, userDirs, fs, addListener, direction, print, ThemeProvider, ToolbarButton, ToolbarGroup, EmptyState, useStore, windows,
   Segmented, TextInput, Toggle, openMarkup, imageEdit as M, useCloud, useFilesDrop, FilesDropHint, dropCount,
   ContextMenu, ConfirmDialog, cloud, cloudModel, useNarrow, useSidebar, SidebarToggle, SidebarOverlay, SkinRegion, useSkinned, commandBar, pickCommand, listPane, pickItem,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import { keptPlaces, inPlaces } from './places.js';
 import { trashPlan, clickSelect, menuTargets, keepListed, afterRemove } from './trash.js';

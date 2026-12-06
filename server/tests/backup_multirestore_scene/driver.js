@@ -5,7 +5,7 @@
 // qa → r, clicks carpeta, Ctrl+clicks archivo-1.txt and archivo-2.txt, and presses "Restore Selected (3)". All three must
 // come back (the folder with its file) and the status must count 3 files. Lines start with "APP-SCENE" in the shell log.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

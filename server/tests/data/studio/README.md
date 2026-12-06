@@ -1,4 +1,4 @@
-# LordOS Studio's test frames (build/studio-nn-test, build/studio-test)
+# MurrayOS Studio's test frames (build/studio-nn-test, build/studio-test)
 
 Ten photographs from Wikimedia Commons, each released by its author under **CC0 1.0** (public domain dedication), as
 the file page says (checked 2026-11-22). Each was cropped to 16:9 and scaled with ffmpeg's area filter to 256×144
@@ -21,5 +21,5 @@ the file page says (checked 2026-11-22). Each was cropped to 16:9 and scaled wit
 `fNN-seg.ref` and `fNN-face.ref` are ONNX Runtime 1.21's outputs for those frames (one thread, on the dev machine),
 written by `tools/studio/ort-ref.c` from the ONNX graphs `tools/studio/tflite2lnn.mjs --onnx` makes: the segmenter's
 144×256 probabilities as little-endian u16 (value × 65535), BlazeFace's 896×16 regressors then 896 scores as
-little-endian float16. LordOS never links ONNX Runtime; it is only the reference, the way `tests/hb_compare.py` uses
+little-endian float16. MurrayOS never links ONNX Runtime; it is only the reference, the way `tests/hb_compare.py` uses
 HarfBuzz.

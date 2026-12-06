@@ -2,7 +2,7 @@
  * implementation", The app). Nothing in the argument names a program, a package or a path: only words checked here.
  *
  *   vm-enable  "amd64" | "arm64" | "amd64 arm64"   installs what Machines needs for those guest architectures and
- *              isn't there yet, through LordOS's package engine (pkg-install): QEMU's emulator for each, its
+ *              isn't there yet, through MurrayOS's package engine (pkg-install): QEMU's emulator for each, its
  *              UEFI firmware, the D-Bus display module, qemu-utils, passt                                   admin
  *   vm-kvm     ""                                    lets the session user use /dev/kvm: adds them to the kvm
  *              group (for the next sessions) and gives them read and write on /dev/kvm now with an access
@@ -11,13 +11,13 @@
  *   vm-image-list   "<id> <arch>[ <list name>]"     fetches the maker's SHA-256 list of a catalog entry
  *              (assets/machines/systems.json) and, when the maker signs it apart, its signature, checks the list's
  *              OpenPGP signature with the keys the entry pins (assets/machines/keys, from packaging/keys/machines)
- *              and keeps only the text that was signed, as /var/lib/lordos/machines/lists/<id>-<arch>.list; a list
+ *              and keeps only the text that was signed, as /var/lib/murrayos/machines/lists/<id>-<arch>.list; a list
  *              that isn't signed is refused (vm.listUnsigned), and one whose signature doesn't verify with those
  *              keys too (vm.listBadSignature). When the list's name changes per build it first fetches the release
  *              folder's listing (<id>-<arch>.index); then, given a name from that listing that matches the entry's
  *              pattern, that list. Answers the file's path                                                     anyone
  *   vm-image-get    "<id> <arch> <file> <sha256>"   downloads that image of the entry when the checked list above
- *              has exactly that line, into /var/lib/lordos/machines/images/<sha256>.iso, and keeps it only if its
+ *              has exactly that line, into /var/lib/murrayos/machines/images/<sha256>.iso, and keeps it only if its
  *              SHA-256 is that one. A cut or stopped download stays as <sha256>.iso.part and the next try continues
  *              it with a Range request (the hash is still over the whole file). Also writes <sha256>.json (what
  *              the image is). Answers the path. Progress: "progress download <done> <total>"                 anyone
@@ -40,7 +40,7 @@
  *   vm-net-bridge   "<machine id> <card> <mac>"     a bridged machine's network (6.5): a macvtap in bridge mode named
  *              after the machine ("lvm" + 12 hex digits of its id) on that physical wired card (not Wi-Fi, a bridge, a
  *              bond or anything virtual: refused with why), with that unicast MAC (never the card's own), the alias
- *              "lordos-vm <uid> <id>", up and with nothing else (no address, route or forwarding), and its
+ *              "murrayos-vm <uid> <id>", up and with nothing else (no address, route or forwarding), and its
  *              /dev/tap<index> given to the calling user, 0600. One that is already there for the same user and machine
  *              is used again (made again when its card or address changed and no process holds it); another's is
  *              refused (vm.bridgeBusy). Answers vm.bridgeReady name=<macvtap>                                   admin
@@ -48,14 +48,14 @@
  *              alias), never while a process holds its device (vm.bridgeInUse)                                anyone
  *   gpu-role        "<pci address> <unused|machines-shared|machines-dedicated|ai>"   a spare GPU's role (Settings → Graphics
  *              cards; AGENTS.md "Machines' graphics cards"): for an Intel iGPU GVT-g supports, machines-shared writes the
- *              fixed files /etc/modprobe.d/lordos-gpu.conf (options i915 enable_gvt=1 enable_guc=0) and
- *              /etc/modules-load.d/lordos-gpu.conf (kvmgt), adopting hand-written i915-gvt.conf / kvmgt.conf that say
+ *              fixed files /etc/modprobe.d/murrayos-gpu.conf (options i915 enable_gvt=1 enable_guc=0) and
+ *              /etc/modules-load.d/murrayos-gpu.conf (kvmgt), adopting hand-written i915-gvt.conf / kvmgt.conf that say
  *              exactly that (removed), and runs update-initramfs -u; unused removes them. The desktop's GPU is refused
  *              (gpu.desktop); machines-dedicated and ai aren't built yet (gpu.roleNotYet). Takes effect after a
  *              restart. Answers gpu.roleSet                                                                    admin
  *   vm-gvt-create   "<machine id> <mdev type>"     an Intel GVT-g vGPU for that machine: the type must be one the iGPU
  *              (not the desktop's) lists with an instance available; the mdev gets the machine's UUID, root notes the
- *              caller in /run/lordos/vm-gvt/<id>, and /dev/vfio/<group> is given to the caller 0600. One the same caller
+ *              caller in /run/murrayos/vm-gvt/<id>, and /dev/vfio/<group> is given to the caller 0600. One the same caller
  *              made is given again; anyone else's is refused (vm.gvtBusy). Answers vm.gvtReady name=<group>    anyone
  *   vm-gvt-remove   "<machine id>"                  removes that vGPU: only the caller's, never while a process holds
  *              its /dev/vfio/<group> (vm.gvtInUse)                                                             anyone
@@ -64,12 +64,12 @@
  *              once no vGPU is left                                                                            anyone
  *   vm-memlock      "<pid>"                         the locked-memory limit of the caller's QEMU of a machine with a vGPU
  *              (maintainer's decision 2026-11-21): a live /usr/bin/qemu-system-* of the caller whose parent is the
- *              installed /usr/lib/lordos/bin/lord-vm, whose -uuid and vfio-pci-nohotplug sysfsdev name a vGPU the caller
+ *              installed /usr/lib/murrayos/bin/lord-vm, whose -uuid and vfio-pci-nohotplug sysfsdev name a vGPU the caller
  *              made and which holds that vGPU's /dev/vfio/<group> open; one grant per vGPU (pid and start time noted,
  *              another refused while it lives); soft and hard RLIMIT_MEMLOCK of that one process = its -m + 512 MB,
  *              refused when every live grant together would pass the cap (vm.memlockCap need= cap=<free>). Nothing else
  *              in the session changes. Answers vm.memlockSet                                                   anyone
- *   gpu-memlock-cap "<MB|default>"                  "Memory machines may lock" (all together): writes /etc/lordos/gpu-memlock.conf
+ *   gpu-memlock-cap "<MB|default>"                  "Memory machines may lock" (all together): writes /etc/murrayos/gpu-memlock.conf
  *              (cap_mb=<MB>, 2048 to total - 2048) or removes it (default: total - max(4 GB, 25 %), down to a GB)
  *              Answers gpu.memlockSet                                                                          admin
  *   vm-usb-allow    "<machine id> <bus> <address> <vvvv>:<pppp>"   a host USB device for a running machine (6.6; AGENTS.md
@@ -83,7 +83,7 @@
  *              lord-server hands it to that machine's lord-vm and closes its own copy                         anyone
  * At the helper's start and end (vm_net_sweep, vm_gvt_sweep) the caller's macvtaps that no process holds are removed; a restart takes
  * them all (they are never written to disk).
- * The downloads run in lordos-net-machines.scope (firewall app lordos:machines), with the Store's downloader
+ * The downloads run in murrayos-net-machines.scope (firewall app murrayos:machines), with the Store's downloader
  * (pkg/http.c fetch_batch_in: a child as nobody, TLS by lord-tls).
  */
 #ifndef LORD_VM_ADMIN_H

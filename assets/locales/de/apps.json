@@ -1,5 +1,5 @@
 {
-  "about": "Über LordOS",
+  "about": "Über MurrayOS",
   "appabout": "Über die App",
   "backup": "Backups",
   "calculator": "Rechner",
@@ -15,8 +15,8 @@
   "fonts": "Schriften",
   "forcequit": "Sofort beenden",
   "help": "Hilfe",
-  "imager": "LordOS Imager",
-  "installer": "LordOS installieren",
+  "imager": "MurrayOS Imager",
+  "installer": "MurrayOS installieren",
   "logs": "Protokolle",
   "machines": "Maschinen",
   "mail": "Mail",
@@ -36,5 +36,5 @@
   "sysprobe": "Sandbox-Test",
   "terminal": "Terminal",
   "databases": "Datenbanken",
-  "studio": "LordOS Studio"
+  "studio": "MurrayOS Studio"
 }

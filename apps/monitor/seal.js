@@ -1,10 +1,10 @@
 // seal.js — Monitor → Processes' verified seal (docs/MONITOR.md, "Origin badges"): a round seal with eight rounded
-// scallops and a white check mark, our own drawing (no one's logo), as RGBA pixels for <Image pixels>. Blue is LordOS
-// itself (the executable belongs to the lordos package), pink a LordOS app. Drawn at the screen's scale with 4×4
+// scallops and a white check mark, our own drawing (no one's logo), as RGBA pixels for <Image pixels>. Blue is MurrayOS
+// itself (the executable belongs to the murrayos package), pink a MurrayOS app. Drawn at the screen's scale with 4×4
 // samples per pixel, once per size, scale and color.
 import { canvas, pack, parseColor } from './draw.js';
 
-export const SEAL_COLORS = { system: '#1d9bf0', lordos: '#ff2e93' };
+export const SEAL_COLORS = { system: '#1d9bf0', murrayos: '#ff2e93' };
 const cache = new Map();
 
 // distance from (px, py) to the segment (ax, ay)–(bx, by)

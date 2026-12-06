@@ -70,9 +70,9 @@ const char *sftp_mux_dir(void) {
         const char *rt = getenv("XDG_RUNTIME_DIR");
         if (!rt || rt[0] != '/' || strlen(rt) > 64) return NULL;
         char a[PATH_MAX];
-        snprintf(a, sizeof a, "%s/lordos-term", rt);
+        snprintf(a, sizeof a, "%s/murrayos-term", rt);
         mkdir(a, 0700);
-        snprintf(muxdir, sizeof muxdir, "%s/lordos-term/ssh", rt);
+        snprintf(muxdir, sizeof muxdir, "%s/murrayos-term/ssh", rt);
         mkdir(muxdir, 0700);
     }
     struct stat st;

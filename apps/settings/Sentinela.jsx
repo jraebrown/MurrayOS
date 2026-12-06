@@ -1,5 +1,5 @@
 // Settings → AI → Sentinela (docs/SENTINELA.md): the process guard. Off by default. When on: the local model it uses
-// (installed lordos-llm-* packages, or a button that downloads one with the engine, sdk/llmcatalog.js), the triggers
+// (installed murrayos-llm-* packages, or a button that downloads one with the engine, sdk/llmcatalog.js), the triggers
 // (the ready ones; the others "coming soon"), its limits, what it reads, the alerts with their facts and the closed
 // list of actions, and the programs marked "It's mine". The virtual machines' alerts (sdk/sentinelavm.js) have their own
 // actions: open the machine, show it in Monitor, pause or resume, shut down. (0.8.9.6) The blocklist: programs ended
@@ -9,7 +9,7 @@ import {
   LLM_MODELS, packagesForModel, TRIGGERS, ACTIONS, VM_ACTIONS, vmWhy, vmFactLines, factLines, presentAlert, sentinelaAlerts, sentinelaEngine, sentinelaPrefs, setSentinelaPrefs,
   refreshSentinelaEngine, runSentinelaAction, sentinelaOnBattery, clearSentinelaAlerts, sentinelaActionLabel, installLlm, removeLlm,
   ShieldGlyph, settings, fs, sentinelaBlocked, refreshBlocked, unblockProgram, errorText,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { Section, SettingRow, Note, tint } from './ui.jsx';
 

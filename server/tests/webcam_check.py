@@ -5,7 +5,7 @@
 
 Serves one page on 127.0.0.1 and loads it in build/webcalls-check (tests/webcalls_check.c: a WebKit view set up as
 lord-web sets one up, WebKit's sandbox on, the cameras' udev entries added to it as lord-web adds them), the permission
-answered yes as LordOS's prompt would. The page, inside WebKit's web process sandbox:
+answered yes as MurrayOS's prompt would. The page, inside WebKit's web process sandbox:
 
   list      getUserMedia({ video: true }) once, then enumerateDevices: every camera Linux has as a video4linux capture
             device is a videoinput (counted against /sys/class/video4linux; their names are compared, never printed)
@@ -14,7 +14,7 @@ answered yes as LordOS's prompt would. The page, inside WebKit's web process san
   indicator build/camuse-check watches the /dev/video* nodes as lord-server does (src/hw/camuse.c): while the page holds
             a camera the "camera-use" event lists a holder, and after it stops the list is empty again
 
---loopback: when LordOS Studio's virtual camera (v4l2loopback, card "LordOS Studio") exists and nobody has it open, a test
+--loopback: when MurrayOS Studio's virtual camera (v4l2loopback, card "MurrayOS Studio") exists and nobody has it open, a test
 pattern from ffmpeg is written to it for the length of the run, so it is a capture device, and it must be listed and give
 frames like the real one (at least one: see below). Without a camera: "skipped: needs a camera". Prints one line per check, exits 1 on the first
 failure."""
@@ -142,12 +142,12 @@ def held(dev):
 
 producer = None
 if LOOPBACK:
-    studio = [n for n in os.listdir("/sys/class/video4linux") if open("/sys/class/video4linux/%s/name" % n).read().strip() == "LordOS Studio"] \
+    studio = [n for n in os.listdir("/sys/class/video4linux") if open("/sys/class/video4linux/%s/name" % n).read().strip() == "MurrayOS Studio"] \
         if os.path.isdir("/sys/class/video4linux") else []
     if not studio:
-        print("skipped: --loopback needs LordOS Studio's virtual camera (v4l2loopback)")
+        print("skipped: --loopback needs MurrayOS Studio's virtual camera (v4l2loopback)")
     elif held("/dev/" + studio[0]):
-        print("skipped: --loopback: LordOS Studio's camera is in use; it is left alone")
+        print("skipped: --loopback: MurrayOS Studio's camera is in use; it is left alone")
     else:
         producer = subprocess.Popen(["ffmpeg", "-nostdin", "-loglevel", "error", "-re", "-f", "lavfi", "-i", "testsrc2=size=640x480:rate=30",
                                      "-t", "60", "-pix_fmt", "yuyv422", "-f", "v4l2", "/dev/" + studio[0]], stdout=subprocess.DEVNULL)
@@ -155,7 +155,7 @@ if LOOPBACK:
             if studio[0] in capture_cards():
                 break
             time.sleep(0.1)
-        ok("LordOS Studio's camera (/dev/%s) has a test pattern written to it for this run" % studio[0])
+        ok("MurrayOS Studio's camera (/dev/%s) has a test pattern written to it for this run" % studio[0])
 
 try:
     cards = capture_cards()
@@ -189,17 +189,17 @@ try:
     if sorted(set(got)) != want:
         fail("the page lists %d camera(s), Linux has %d capture device(s) (names differ)" % (len(got), len(want)))
     ok("enumerateDevices lists every capture device Linux has: %d camera(s)%s" %
-       (len(got), ", LordOS Studio's among them" if "LordOS Studio" in got else ""))
+       (len(got), ", MurrayOS Studio's among them" if "MurrayOS Studio" in got else ""))
     for i, c in enumerate(report["cams"]):
-        # LordOS Studio's camera fed by ffmpeg (--loopback): GStreamer's v4l2src stops after a few frames ("Failed to
+        # MurrayOS Studio's camera fed by ffmpeg (--loopback): GStreamer's v4l2src stops after a few frames ("Failed to
         # allocate a buffer", the same outside WebKit's sandbox is not checked here): what this checks for it is that
         # the web process lists it and its frames reach the page
-        least = 1 if c["label"] == "LordOS Studio" and producer else 5
+        least = 1 if c["label"] == "MurrayOS Studio" and producer else 5
         if c.get("error") or not c.get("id") or c.get("frames", 0) < least or not c.get("w") or not c.get("track"):
             sys.stderr.write(p.stderr[-3000:])
-            fail("camera %d%s: %r" % (i, " (LordOS Studio)" if c["label"] == "LordOS Studio" else "", {k: v for k, v in c.items() if k != "label"}))
+            fail("camera %d%s: %r" % (i, " (MurrayOS Studio)" if c["label"] == "MurrayOS Studio" else "", {k: v for k, v in c.items() if k != "label"}))
         ok("camera %d%s: opened by its deviceId inside the sandbox, %d frames at %dx%d" %
-           (i, " (LordOS Studio)" if c["label"] == "LordOS Studio" else "", c["frames"], c["w"], c["h"]))
+           (i, " (MurrayOS Studio)" if c["label"] == "MurrayOS Studio" else "", c["frames"], c["w"], c["h"]))
     during = [e for t, e in events if t0 <= t <= t1 and e.startswith("camera-use: ") and e != 'camera-use: {"apps":[]}']
     if not during:
         fail("the indicator's event never listed a holder while the page held a camera: %r" % events)

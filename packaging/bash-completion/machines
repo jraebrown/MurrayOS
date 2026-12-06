@@ -1,4 +1,4 @@
-# bash completion for machines and lordvm, the same program (LordOS's Machines from the terminal; server/src/cli/machines.c)
+# bash completion for machines and lordvm, the same program (MurrayOS's Machines from the terminal; server/src/cli/machines.c)
 # installed as /usr/share/bash-completion/completions/machines by tools/iso/mkdeb.sh
 _machines() {
     local cur prev cmd
@@ -41,7 +41,7 @@ _machines() {
                 --graphics) COMPREPLY=($(compgen -W $'2d\n3d' -- "$cur")) ;;
                 --gpu) COMPREPLY=($(compgen -W $'none\nintel-whole\nintel-shared' -- "$cur")) ;;
                 --display) COMPREPLY=($(compgen -W $'window\nnone' -- "$cur")) ;;
-                --pointer) COMPREPLY=($(compgen -W $'lordos\nguest' -- "$cur")) ;;
+                --pointer) COMPREPLY=($(compgen -W $'murrayos\nguest' -- "$cur")) ;;
                 --cpu-pin) COMPREPLY=($(compgen -W $'off\nauto\ndefault' -- "$cur")) ;;
                 --iso) COMPREPLY=($(compgen -f -- "$cur")) ;;
                 --clipboard-ask|--boot-menu|--sound|--microphone|--agent|--transfer|--perf-profile|--capture-fullscreen) COMPREPLY=($(compgen -W $'on\noff' -- "$cur")) ;;

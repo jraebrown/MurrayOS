@@ -10,7 +10,7 @@
 //   PDF for printing: makeTextPdf({ text, title, mono, paper }), makeImagePdf(path, { paper }) → { blob, size }
 //   blobs: saveBlob(blob, path), releaseBlob(blob)
 import { createElement as h, useEffect, useRef } from 'react';
-import { Image } from '@lordos/runtime';
+import { Image } from '@murrayos/runtime';
 import { settings } from './settings.js';
 import { tOptional } from './i18n.js';
 import { errorText } from './errors.js';

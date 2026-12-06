@@ -20,7 +20,7 @@ NCNN_FLAGS := -DCMAKE_BUILD_TYPE=Release -DNCNN_VULKAN=ON -DNCNN_SIMPLEVK=ON -DN
               -DNCNN_BUILD_TOOLS=OFF -DNCNN_BUILD_EXAMPLES=OFF -DNCNN_BUILD_BENCHMARK=OFF -DNCNN_BUILD_TESTS=OFF \
               -DNCNN_PYTHON=OFF -DNCNN_INSTALL_SDK=ON -DNCNN_PLATFORM_API=OFF -DNCNN_PIXEL_DRAWING=OFF \
               -DNCNN_RUNTIME_CPU=ON -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX=$(CURDIR)/build/ncnn-sdk
-build/ncnn-sdk/lib/libncnn.a: $(NCNN_DIR)/src/c_api.h $(NCNN_DIR)/.lordos-ncnn
+build/ncnn-sdk/lib/libncnn.a: $(NCNN_DIR)/src/c_api.h $(NCNN_DIR)/.murrayos-ncnn
 	@mkdir -p build/ncnn
 	cmake -S $(NCNN_DIR) -B build/ncnn $(NCNN_FLAGS) > build/ncnn.log 2>&1 || { tail -20 build/ncnn.log; exit 1; }
 	cmake --build build/ncnn --parallel $(shell nproc) >> build/ncnn.log 2>&1 || { tail -30 build/ncnn.log; exit 1; }

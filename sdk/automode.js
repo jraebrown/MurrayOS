@@ -2,7 +2,7 @@
 // zone (sdk/hardware.jsx sunTimes, from tzdata's coordinates, never the network), 19:00 to 07:00 without them.
 // settings.modeAuto (new key, no migration: absent is off) turns it on; it only sets settings.mode when the hour
 // crosses, so every theme follows it as it follows a mode chosen by hand. Choosing Dark or Light turns it off
-// (sdk/themecatalog.js modePatch). Started once by startShell, in LordOS's own code.
+// (sdk/themecatalog.js modePatch). Started once by startShell, in MurrayOS's own code.
 import { settings } from './settings.js';
 import { sunTimes } from './hardware.jsx';
 import { autoModeAt } from './themecatalog.js';

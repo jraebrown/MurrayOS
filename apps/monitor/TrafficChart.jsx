@@ -8,7 +8,7 @@
 //
 // buckets are bytes per second, oldest first; shift is how far the newest bucket has filled (the
 // strip slides smoothly between buckets). Drawn in pixels at the box's real width (draw.js).
-import { View, Text, Image, useTheme, useLocale, formatBytes } from '@lordos/sdk';
+import { View, Text, Image, useTheme, useLocale, formatBytes } from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { C, fmt } from './index.jsx';
 import { canvas, drawMirror, niceMax, parseColor } from './draw.js';

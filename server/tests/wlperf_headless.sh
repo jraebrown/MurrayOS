@@ -23,9 +23,9 @@ THEME=../themes/default/theme.bundle.js
 [ -x build/lord-server ] && [ -x build/wlperf-client ] && [ -f "$THEME" ] || { echo "needs build/lord-server, build/wlperf-client and $THEME"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/lwp.XXXXXX") || exit 1
 trap 'kill $P 2>/dev/null; [ -n "$KEEP" ] || rm -rf "$D"' EXIT
-mkdir -p "$D/home/.config/lordos"
+mkdir -p "$D/home/.config/murrayos"
 chmod 700 "$D"
-printf '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en"}\n' >"$D/home/.config/lordos/settings.json"
+printf '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en"}\n' >"$D/home/.config/murrayos/settings.json"
 # outside the repository: a development build runs a theme there unchecked
 { cat "$THEME"; printf ';globalThis.WLPERF_IDLE = %s;\n' "'${WLPERF_IDLE:-allow}'"; cat <<'EOF'
 ;(() => {
@@ -49,7 +49,7 @@ EOF
 # the frames check its rate (on the i9 with a load of about 24: 41-44 frame callbacks a second with it, 57 without), so
 # those two get a lord-server of their own with it and the others one without
 start() {
-    env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+    env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
         XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 LORD_HEADLESS_DRAW=1 LORD_PAINT_VERIFY=$1 \
         ./build/lord-server --headless 1280x800 --theme "$D/theme.js" --timeout 120 >>"$D/server.log" 2>&1 &
     P=$!
@@ -59,18 +59,18 @@ start() {
         S=$(ls "$D" 2>/dev/null | grep '^wayland-[0-9]*$' | head -1)
         i=$((i + 1))
     done
-    [ -n "$S" ] || { echo "lord-server made no Wayland socket"; tail -20 "$D/home/.cache/lordos/compositor.log" 2>/dev/null; exit 1; }
+    [ -n "$S" ] || { echo "lord-server made no Wayland socket"; tail -20 "$D/home/.cache/murrayos/compositor.log" 2>/dev/null; exit 1; }
     sleep 2                                 # the theme is up
 }
 # stop: the lord-server ends (a failure if it was already gone), its socket with it
 stop() {
-    kill -0 $P 2>/dev/null || { echo "lord-server is gone"; tail -20 "$D/home/.cache/lordos/compositor.log" 2>/dev/null; R=1; }
+    kill -0 $P 2>/dev/null || { echo "lord-server is gone"; tail -20 "$D/home/.cache/murrayos/compositor.log" 2>/dev/null; R=1; }
     kill $P 2>/dev/null
     wait $P 2>/dev/null
     rm -f "$D/$S" "$D/$S.lock"
 }
 start 0
-LOG="$D/home/.cache/lordos/shell.log"
+LOG="$D/home/.cache/murrayos/shell.log"
 R=0
 fail() { echo "FAIL $*"; R=1; }
 want() { [ -z "$WLPERF_ONLY" ] || printf ',%s,' "$WLPERF_ONLY" | grep -q ",$1,"; }
@@ -130,7 +130,7 @@ if want fixes; then
     out=$(XDG_RUNTIME_DIR="$D" WAYLAND_DISPLAY="$S" ./build/wlfixes-client) || fail "fixes: the client"
     echo "$out"
 fi
-pv() { grep -ah 'paint-verify' "$D/home/.cache/lordos/compositor.log" "$D/server.log" 2>/dev/null; }
+pv() { grep -ah 'paint-verify' "$D/home/.cache/murrayos/compositor.log" "$D/server.log" 2>/dev/null; }
 if { want subsurface || want damage; } && [ "${WLPERF_VERIFY:-1}" != 0 ]; then
     stop
     start "${WLPERF_VERIFY:-1}"
@@ -148,10 +148,10 @@ if want damage; then
     client damage 30 || fail "damage: the client"
     sleep 0.3
     # LORD_PAINT_VERIFY=1: every frame painted with only the damage is compared with a full repaint
-    v=$(grep -ah 'paint-verify' "$D/home/.cache/lordos/compositor.log" "$D/server.log" 2>/dev/null | wc -l)
-    bad=$(grep -ah 'paint-verify' "$D/home/.cache/lordos/compositor.log" "$D/server.log" 2>/dev/null | grep -vc ': 0 pixels differ')
+    v=$(grep -ah 'paint-verify' "$D/home/.cache/murrayos/compositor.log" "$D/server.log" 2>/dev/null | wc -l)
+    bad=$(grep -ah 'paint-verify' "$D/home/.cache/murrayos/compositor.log" "$D/server.log" 2>/dev/null | grep -vc ': 0 pixels differ')
     echo "damage: $v frames checked against a full repaint, $bad differ"
     [ "$v" -gt 0 ] && [ "$bad" -eq 0 ] || fail "damage: $bad of $v frames differ from a full repaint"
 fi
-kill -0 $P 2>/dev/null || { echo "lord-server is gone"; tail -20 "$D/home/.cache/lordos/compositor.log" 2>/dev/null; R=1; }
+kill -0 $P 2>/dev/null || { echo "lord-server is gone"; tail -20 "$D/home/.cache/murrayos/compositor.log" 2>/dev/null; R=1; }
 exit $R

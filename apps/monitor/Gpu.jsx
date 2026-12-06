@@ -5,7 +5,7 @@
 import {
   View, Text, Slider, Toggle, useTheme, useLocale, useStore, createStore, useAppWindow, useWindowHidden, monitor, formatBytes,
   formatNumber, typeScale, fanControl, scanVoices, voiceConf, VOICE_LANGS, appName, wm,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Card, Big, Stat, StatRow, useCardStyle, isolatedAppOf } from './index.jsx';
 import { Glyph } from './icons.jsx';
@@ -80,7 +80,7 @@ export function gpuLabel(tr, c) {
 }
 
 export function appLabel(tr, item) {
-  if (item.app === 'lordos' || item.self) return tr('monitor.lordos');
+  if (item.app === 'murrayos' || item.self) return tr('monitor.murrayos');
   const iso = isolatedAppOf(item);
   return iso ? appName(iso) : item.appName || item.name;
 }
@@ -242,7 +242,7 @@ export function OverviewGpu({ onOpen, style }) {
   );
 }
 
-// The Overview's line for LordOS's AI and the virtual machines (both come with the GPU sample).
+// The Overview's line for MurrayOS's AI and the virtual machines (both come with the GPU sample).
 export function OverviewAiVms({ style }) {
   const t = useTheme();
   const { t: tr } = useLocale();

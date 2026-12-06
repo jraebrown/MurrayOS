@@ -3,7 +3,7 @@
 // driver.js (same module instances of the SDK), with machines/probe.js first (the node tree by text, for clicks by
 // name). Writes themes/default/theme.vm-e2e.bundle.js and code-manifest.vm-e2e.json (git-ignored; never shipped), or with
 // --out FILE only that bundle, anywhere (the Machines harness, machines/mh.py: a development build loads a theme outside
-// the LordOS folder unchecked, so nothing in the tree is replaced).
+// the MurrayOS folder unchecked, so nothing in the tree is replaced).
 //   node tools/vm/e2e/build-e2e.mjs [--out FILE]
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
@@ -13,12 +13,12 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
-// the same virtual '@lordos/apps' module as tools/build-theme.mjs
+// the same virtual '@murrayos/apps' module as tools/build-theme.mjs
 const appsPlugin = {
-  name: 'lordos-apps',
+  name: 'murrayos-apps',
   setup(b) {
-    b.onResolve({ filter: /^@lordos\/apps$/ }, () => ({ path: 'apps', namespace: 'lordos-apps' }));
-    b.onLoad({ filter: /.*/, namespace: 'lordos-apps' }, () => {
+    b.onResolve({ filter: /^@murrayos\/apps$/ }, () => ({ path: 'apps', namespace: 'murrayos-apps' }));
+    b.onLoad({ filter: /.*/, namespace: 'murrayos-apps' }, () => {
       const dir = path.join(root, 'apps');
       const ids = fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, 'manifest.json'))).sort();
       const lines = ids.map((id, i) => {
@@ -53,11 +53,11 @@ const custom = oi > 0 && process.argv[oi + 1] ? path.resolve(process.argv[oi + 1
 const out = custom || path.join(root, 'themes/default/theme.vm-e2e.bundle.js');
 await build({
   entryPoints: ['e2e-entry'], outfile: out, bundle: true, format: 'iife', target: 'es2020', minify: true, jsx: 'automatic',
-  alias: { '@lordos/runtime': path.join(root, 'runtime', 'index.js'), '@lordos/sdk': path.join(root, 'sdk', 'index.js') },
+  alias: { '@murrayos/runtime': path.join(root, 'runtime', 'index.js'), '@murrayos/sdk': path.join(root, 'sdk', 'index.js') },
   plugins: [entry, appsPlugin], define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'warning',
 });
 // lord-server loads only code listed in code-manifest.json (docs/SIGNING.md): session.sh install puts this bundle in
-// place of themes/default/theme.bundle.js in /opt/lordos-e2e and this manifest (the same, with that one entry changed)
+// place of themes/default/theme.bundle.js in /opt/murrayos-e2e and this manifest (the same, with that one entry changed)
 // in place of code-manifest.json. The bench's copy is unsigned, like any development checkout.
 if (custom) { console.log(`e2e theme: ${(fs.statSync(out).size / 1024).toFixed(0)} KB in ${Date.now() - t0} ms -> ${out}`); process.exit(0); }
 const data = fs.readFileSync(out);

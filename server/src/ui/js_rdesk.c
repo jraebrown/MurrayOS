@@ -150,7 +150,7 @@ static JSValue f_open(JSContext *c, JSValueConst t, int argc, JSValueConst *argv
                 sigprocmask(SIG_SETMASK, &none, NULL);
                 /* the same limits for both protocols: libfreerdp is what needs them */
                 CgroupLimits lim = { .mem_high_mb = 256, .mem_max_mb = 512, .cpu_percent = 0 };
-                if (cgroup_enter("app-lordos-lordos-rdesk.scope", &lim) && getenv("LORDOS_SESSIOND")) _exit(126);
+                if (cgroup_enter("app-murrayos-murrayos-rdesk.scope", &lim) && getenv("MURRAYOS_SESSIOND")) _exit(126);
                 char *args[] = { "lord-rdesk", NULL };
                 execve(bin, args, environ);
                 _exit(127);

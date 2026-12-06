@@ -1,4 +1,4 @@
-/* studio_bg_admin_test.c — LordOS Studio's closed admin actions studio-bg-get and studio-bg-remove (E-S4;
+/* studio_bg_admin_test.c — MurrayOS Studio's closed admin actions studio-bg-get and studio-bg-remove (E-S4;
  * server/src/hw/studio_bg_admin.c) and their catalog lookup (studio_bg_find.c): what they accept as an argument, what
  * they accept from the catalog, and that a file whose size or hash isn't the catalog's is never kept. fetch_batch is
  * replaced by a fake that "downloads" fixed bytes; the catalog and the folder are under build/ (STUDIO_BG_CATALOG,

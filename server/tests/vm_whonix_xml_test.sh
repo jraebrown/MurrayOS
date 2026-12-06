@@ -20,7 +20,7 @@ mkdir -p "$D/home/Machines" "$D/run" "$D/fake"
 chmod 700 "$D/run" "$D/home"
 REALHOME=$(getent passwd "$(id -u)" | cut -d: -f6)
 RT=/run/user/$(id -u)
-E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D/run HOME=$D/home LANG=C.UTF-8"
+E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D/run HOME=$D/home LANG=C.UTF-8"
 NS="unshare -Urm sh -c 'mount --bind $D/fake $REALHOME && { [ -d $RT ] && mount -t tmpfs -o mode=700 tmpfs $RT || true; } && exec unshare --user --map-user=$(id -u) --map-group=$(id -g) \"\$0\" \"\$@\"'"
 ns() { eval "$NS" '"$@"'; }
 G="$D/home/Machines/Whonix.lordgroup"

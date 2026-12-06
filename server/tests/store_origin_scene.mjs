@@ -5,7 +5,7 @@
 // Installed page's filter chips show each filter with its count. (2026-11-23) "Settings" sits right under Installed, over
 // the categories, in the column and in the chips. Prints "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { FilterChips, OriginChips, OriginColumn } from '../../apps/store/origincol.js';
 import { MINE, SETTINGS } from '../../apps/store/installedmodel.js';
@@ -59,7 +59,7 @@ await flush();
 let chip = 'none', filt = 'none';
 rt.render(h(rt.View, null,
   h(OriginChips, { sub: null, cats: CATS, counts, onPick: (v) => { chip = v; } }),
-  h(FilterChips, { value: 'all', filters: [['all', 9], ['lordos', 3], ['debian', 2], ['flathub', 1], ['web', 2], ['off', 1]], onChange: (v) => { filt = v; } })));
+  h(FilterChips, { value: 'all', filters: [['all', 9], ['murrayos', 3], ['debian', 2], ['flathub', 1], ['web', 2], ['off', 1]], onChange: (v) => { filt = v; } })));
 await flush();
 const o2 = shown();
 const chips = o2.slice(o2.lastIndexOf('store.page.installed'));
@@ -69,12 +69,12 @@ const lastNode = (s) => [...texts].filter(([id, x]) => x === s && inTree(id)).ma
 await click(lastNode('store.page.installed'));
 check('the Installed chip hands MINE', chip === MINE, String(chip));
 const f = o2.slice(o2.lastIndexOf('store.off.filterAll'));
-check('filters: each with its label and count, in order', JSON.stringify(f) === JSON.stringify(['store.off.filterAll', '9', 'store.page.lordos', '3', 'store.src.debian', '2',
+check('filters: each with its label and count, in order', JSON.stringify(f) === JSON.stringify(['store.off.filterAll', '9', 'store.page.murrayos', '3', 'store.src.debian', '2',
   'store.page.flathub', '1', 'store.page.webapps', '2', 'store.off.filterOff', '1']), JSON.stringify(f));
 await click(lastNode('store.page.flathub'));
 check('a filter chip hands its key', filt === 'flathub', String(filt));
 
-// Apps LordOS while its list is short (lordosmodel.js CATS_AT): Installed, then All (the shop), no Categories heading
+// Apps MurrayOS while its list is short (murrayosmodel.js CATS_AT): Installed, then All (the shop), no Categories heading
 let lp = 'none';
 rt.render(h(OriginColumn, { sub: null, cats: [], counts: {}, total: 4, mine: 2, onPick: (v) => { lp = v; } }));
 await flush();

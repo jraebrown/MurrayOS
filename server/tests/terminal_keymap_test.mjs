@@ -2,7 +2,7 @@
 // imported onto the main keys (on a Latin American keyboard the "-" key typed "/"), "\n" in a text mapping is
 // a line feed as in iTerm2 (Claude Code takes it as a new line; the shell as Enter), and settings migration 2
 // drops the mappings that only repeat what a US keyboard types. Bundles the real modules with esbuild over a
-// stub '@lordos/sdk'. Needs node and the repository's node_modules (esbuild).
+// stub '@murrayos/sdk'. Needs node and the repository's node_modules (esbuild).
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +22,7 @@ globalThis.__out = { actionOf, itermCombo, itermKeyMap, mappingBytes, migrateSet
 const sdkStub = {
   name: 'sdk-stub',
   setup(b) {
-    b.onResolve({ filter: /^@lordos\/sdk$/ }, () => ({ path: 'sdk', namespace: 'stub' }));
+    b.onResolve({ filter: /^@murrayos\/sdk$/ }, () => ({ path: 'sdk', namespace: 'stub' }));
     b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
       contents: `export const t = (k) => k;
         export function createStore(v) { let s = v; return { get: () => s, set: (f) => { s = typeof f === 'function' ? f(s) : f; }, subscribe: () => () => {} }; }

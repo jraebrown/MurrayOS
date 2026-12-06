@@ -44,7 +44,7 @@ static const char *home(void) {
 static char cfg_dir[PATH_MAX];
 const char *webmgr_config_dir(void) {
     const char *h = home();
-    snprintf(cfg_dir, sizeof cfg_dir, "%s/.config/lordos/web", h ? h : "/nonexistent");
+    snprintf(cfg_dir, sizeof cfg_dir, "%s/.config/murrayos/web", h ? h : "/nonexistent");
     return cfg_dir;
 }
 
@@ -57,8 +57,8 @@ static int app_file(const char *app, char *out, size_t n) {
 int webmgr_data_dir(const char *app, const char *profile, char *out, size_t n) {
     const char *h = home();
     if (!h || !webreg_id_ok(app) || (profile && profile[0] && !webreg_id_ok(profile))) return -1;
-    int w = profile && profile[0] ? snprintf(out, n, "%s/.local/share/lordos/web/%s/%s", h, app, profile)
-                                  : snprintf(out, n, "%s/.local/share/lordos/web/%s", h, app);
+    int w = profile && profile[0] ? snprintf(out, n, "%s/.local/share/murrayos/web/%s/%s", h, app, profile)
+                                  : snprintf(out, n, "%s/.local/share/murrayos/web/%s", h, app);
     return w < 0 || (size_t)w >= n ? -1 : 0;
 }
 
@@ -139,8 +139,8 @@ static void env_build(Env *e, int s) {
         n++;
     }
     /* under lord-sessiond, lord-web is strict: no scope or no Landlock means it does not start (webmain.c) */
-    if (getenv("LORDOS_SESSIOND")) e->envp[n++] = "LORDOS_SESSIOND=1";
-    e->envp[n++] = "LORDOS_WEB=1";
+    if (getenv("MURRAYOS_SESSIOND")) e->envp[n++] = "MURRAYOS_SESSIOND=1";
+    e->envp[n++] = "MURRAYOS_WEB=1";
     /* the page's prefers-color-scheme: the desktop's light or dark mode, or the app's own Appearance (webscheme.h) */
     if (s == WEBSCHEME_DARK) e->envp[n++] = WEBSCHEME_ENV "=dark";
     else if (s == WEBSCHEME_LIGHT) e->envp[n++] = WEBSCHEME_ENV "=light";
@@ -362,7 +362,7 @@ void webmgr_each(void (*fn)(const WebApp *a, const char *text, size_t len, const
     free(a);
 }
 
-/* ---- the catalog (LordOS's own list, root-owned with the rest of its assets) ---- */
+/* ---- the catalog (MurrayOS's own list, root-owned with the rest of its assets) ---- */
 
 static int icon_file_ok(const char *s) {
     size_t n = s ? strlen(s) : 0;
@@ -502,11 +502,11 @@ static char *answer_json(const Probe *pr, const char *err) {
     return out;
 }
 
-/* the icon where the Store's sheet can show it before anything is installed: $XDG_RUNTIME_DIR/lordos-web-probe */
+/* the icon where the Store's sheet can show it before anything is installed: $XDG_RUNTIME_DIR/murrayos-web-probe */
 static void probe_icon_file(Probe *pr) {
     const char *rt = getenv("XDG_RUNTIME_DIR");
     char dir[PATH_MAX], path[PATH_MAX];
-    if (!rt || rt[0] != '/' || snprintf(dir, sizeof dir, "%s/lordos-web-probe", rt) >= (int)sizeof dir) return;
+    if (!rt || rt[0] != '/' || snprintf(dir, sizeof dir, "%s/murrayos-web-probe", rt) >= (int)sizeof dir) return;
     mkdir(dir, 0700);
     struct stat st;
     if (lstat(dir, &st) || !S_ISDIR(st.st_mode) || st.st_uid != getuid()) return;

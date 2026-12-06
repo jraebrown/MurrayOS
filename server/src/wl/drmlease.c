@@ -202,8 +202,8 @@ static uint32_t fake_lessee;
 static int fk_scan(void *u, DrmlConn *out, int max) {
     (void)u;
     int n = 0;
-    if (max > n) out[n++] = (DrmlConn){ .id = 41, .connected = 1, .non_desktop = 0, .name = "DP-1", .desc = "LordOS test display" };
-    if (fake_plugged && max > n) out[n++] = (DrmlConn){ .id = 42, .connected = 1, .non_desktop = 1, .name = "DP-2", .desc = "LordOS test headset" };
+    if (max > n) out[n++] = (DrmlConn){ .id = 41, .connected = 1, .non_desktop = 0, .name = "DP-1", .desc = "MurrayOS test display" };
+    if (fake_plugged && max > n) out[n++] = (DrmlConn){ .id = 42, .connected = 1, .non_desktop = 1, .name = "DP-2", .desc = "MurrayOS test headset" };
     return n;
 }
 static int fk_lease(void *u, const uint32_t *conns, int n, uint32_t avoid, uint32_t *lessee, uint32_t *crtcs) {
@@ -211,14 +211,14 @@ static int fk_lease(void *u, const uint32_t *conns, int n, uint32_t avoid, uint3
     if (n < 1 || n > DRML_PER_LEASE) return -1;
     *lessee = ++fake_lessee;
     *crtcs = 0;                         /* no head of the headless frame is ever reserved */
-    return memfd_create("lordos-test-lease", MFD_CLOEXEC);
+    return memfd_create("murrayos-test-lease", MFD_CLOEXEC);
 }
 static int fk_revoke(void *u, uint32_t lessee) { (void)u; (void)lessee; return 0; }
-static int fk_open(void) { return memfd_create("lordos-test-drm", MFD_CLOEXEC); }
+static int fk_open(void) { return memfd_create("murrayos-test-drm", MFD_CLOEXEC); }
 int drmlease_fake_card(int plugged) {
     if (!ldpy) return -1;
     if (fake_card < 0) {
-        fake_card = memfd_create("lordos-test-card", MFD_CLOEXEC);
+        fake_card = memfd_create("murrayos-test-card", MFD_CLOEXEC);
         if (fake_card < 0) return -1;
         ops.scan = fk_scan;
         ops.lease = fk_lease;

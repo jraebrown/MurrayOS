@@ -6,14 +6,14 @@
 
 #include <stddef.h>
 
-/* org.lordos.Writing1 on the session bus, served by lord-server (ui/writebus.c) */
-#define LUMO_BUS_NAME  "org.lordos.Writing1"
-#define LUMO_BUS_PATH  "/org/lordos/Writing1"
-#define LUMO_BUS_IFACE "org.lordos.Writing1"
-#define LUMO_ERR_OFF      "org.lordos.Writing1.Error.Off"        /* Writing is off (Settings → AI → Writing) */
-#define LUMO_ERR_NO_MODEL "org.lordos.Writing1.Error.NoModel"    /* no model installed */
-#define LUMO_ERR_NO_ENGINE "org.lordos.Writing1.Error.NoEngine"  /* the engine (llama.cpp) isn't installed */
-#define LUMO_ERR_BUSY     "org.lordos.Writing1.Error.Busy"       /* too many jobs queued */
+/* org.murrayos.Writing1 on the session bus, served by lord-server (ui/writebus.c) */
+#define LUMO_BUS_NAME  "org.murrayos.Writing1"
+#define LUMO_BUS_PATH  "/org/murrayos/Writing1"
+#define LUMO_BUS_IFACE "org.murrayos.Writing1"
+#define LUMO_ERR_OFF      "org.murrayos.Writing1.Error.Off"        /* Writing is off (Settings → AI → Writing) */
+#define LUMO_ERR_NO_MODEL "org.murrayos.Writing1.Error.NoModel"    /* no model installed */
+#define LUMO_ERR_NO_ENGINE "org.murrayos.Writing1.Error.NoEngine"  /* the engine (llama.cpp) isn't installed */
+#define LUMO_ERR_BUSY     "org.murrayos.Writing1.Error.Busy"       /* too many jobs queued */
 #define LUMO_ERR_DENIED   "org.freedesktop.DBus.Error.AccessDenied"
 #define LUMO_TEXT_MAX     16000                                  /* bytes of text a job takes (writing.h LLM_WRITE_MAX) */
 #define LUMO_CHARS_MAX    4000                                   /* characters, as the panel (writingmodel.js) */

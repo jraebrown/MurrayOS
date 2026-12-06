@@ -1,4 +1,4 @@
-// password_protect_scene.mjs — a scene of tests/textfield_menu_test.mjs (not run by itself): every password surface LordOS
+// password_protect_scene.mjs — a scene of tests/textfield_menu_test.mjs (not run by itself): every password surface MurrayOS
 // draws is a protected node (lord.setProp(id, 'protected', true)), which lord-server paints black in every capture of the
 // screen or an area, recordings, the remote desktop and shared screens, and refuses captured alone (engine-test's
 // test_capture_protected checks the C side). The maintainer's rule (2026-11-22): a password is never captured.
@@ -9,7 +9,7 @@
 // Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import './password_protect_scene_stub.js';
 import React, { useState } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { TextInput } from '../../sdk/components.jsx';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { KeyringPrompt, askKeyringUnlock } from '../../sdk/vault.js';

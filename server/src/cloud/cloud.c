@@ -1,15 +1,15 @@
 /* cloud.c — see cloud.h and docs/CLOUD.md. The accounts, the rclone daemon and the thread that drives both.
  *
- *   ~/.config/lordos/cloud/accounts.json   id, name, kind, created, paused, disabled (and why); the options (bandwidth,
+ *   ~/.config/murrayos/cloud/accounts.json   id, name, kind, created, paused, disabled (and why); the options (bandwidth,
  *                                          battery, space). An account turned off keeps its entry here, its section in
  *                                          rclone.conf and its keyring item: only rclone and the mount let go of it.
- *   ~/.config/lordos/cloud/rclone.conf     each account's type and non-secret options (0600, no secret in it)
- *   ~/.config/lordos/cloud/keep.json       Keep on This Computer, per account
- *   ~/.config/lordos/cloud/links.json      the links made from LordOS (rclone can't list them)
- *   ~/.cache/lordos/cloud/                 rclone's VFS cache (vfs/<id>/, vfsMeta/<id>/)
- *   cloud.log of the user's log folder     rclone's log (the Logs app shows it; lordlog.h: /var/log/lordos/users/<user>,
- *                                          or ~/.cache/lordos)
- *   $XDG_RUNTIME_DIR/lordos/cloud/rc.sock  the rc socket, in a 0700 folder
+ *   ~/.config/murrayos/cloud/rclone.conf     each account's type and non-secret options (0600, no secret in it)
+ *   ~/.config/murrayos/cloud/keep.json       Keep on This Computer, per account
+ *   ~/.config/murrayos/cloud/links.json      the links made from MurrayOS (rclone can't list them)
+ *   ~/.cache/murrayos/cloud/                 rclone's VFS cache (vfs/<id>/, vfsMeta/<id>/)
+ *   cloud.log of the user's log folder     rclone's log (the Logs app shows it; lordlog.h: /var/log/murrayos/users/<user>,
+ *                                          or ~/.cache/murrayos)
+ *   $XDG_RUNTIME_DIR/murrayos/cloud/rc.sock  the rc socket, in a 0700 folder
  *
  * The secrets of an account (token, password, key) are one keyring item, "cloud:<id>", a JSON object of rclone
  * options exactly as config/get gives them (passwords obscured by rclone). At each start of rclone they go to it
@@ -249,7 +249,7 @@ int cl_paused(const Acc *a) { return a->paused || opt.pause_all || (opt.pause_ba
 
 static int on_battery(void) { return cloud_power_on_battery("/sys/class/power_supply"); }
 
-/* ---- the files in ~/.config/lordos/cloud ---- */
+/* ---- the files in ~/.config/murrayos/cloud ---- */
 
 static void path_in(char *out, size_t n, const char *name) { cl_pf(out, n, "%s/%s", cl_cfg, name); }
 
@@ -291,7 +291,7 @@ static void save_accounts(void) {
 
     /* rclone.conf: types and non-secret options only */
     jb_init(&b);
-    jb_raw(&b, "# LordOS Cloud: each account's type and options. Its secrets are in the keyring, not here.\n");
+    jb_raw(&b, "# MurrayOS Cloud: each account's type and options. Its secrets are in the keyring, not here.\n");
     for (int i = 0; i < ACC_MAX; i++) {
         Acc *a = &cl_acc[i];
         if (!a->used) continue;
@@ -452,7 +452,7 @@ static void load_all(void) {
 /* ---- rc ---- */
 
 /* #183: rclone's log names no account (one rclone serves them all), so a call about an account that fails gets a line
- * of LordOS's own in cloud.log after rclone's: "<time> ERROR c1a2b3c4d: operations/list: <rclone's error>". The Logs
+ * of MurrayOS's own in cloud.log after rclone's: "<time> ERROR c1a2b3c4d: operations/list: <rclone's error>". The Logs
  * app shows the account's provider and name for that id, and folds rclone's own copy of the line into it
  * (sdk/logfile.js, cloudAccounts). Only the id is written: the file may end up attached to a report. */
 static void note_failure(int m, const char *body, const char *err) {
@@ -535,7 +535,7 @@ const char *cloud_log_name(void) { return LOG_NAME; }
 
 static const char *rclone_bin(void) {
 #ifdef CLOUD_TEST
-    const char *e = getenv("LORDOS_CLOUD_RCLONE");       /* test builds only */
+    const char *e = getenv("MURRAYOS_CLOUD_RCLONE");       /* test builds only */
     if (e && e[0] == '/') return e;
 #endif
     return CLOUD_RCLONE;
@@ -646,7 +646,7 @@ static int daemon_start(void) {
     if (!cloud_available()) { cpy(dmn.error, sizeof dmn.error, "cloud.unavailable"); return -1; }
     const char *xdg = getenv("XDG_RUNTIME_DIR");
     if (!xdg || xdg[0] != '/') { cpy(dmn.error, sizeof dmn.error, "cloud.noRuntimeDir"); return -1; }
-    cl_pf(rt_dir, sizeof rt_dir, "%s/lordos/cloud", xdg);
+    cl_pf(rt_dir, sizeof rt_dir, "%s/murrayos/cloud", xdg);
     mkdirs(rt_dir, 0700);
     struct stat st;
     if (lstat(rt_dir, &st) || !S_ISDIR(st.st_mode) || st.st_uid != getuid()) { cpy(dmn.error, sizeof dmn.error, "cloud.noRuntimeDir"); return -1; }
@@ -666,7 +666,7 @@ static int daemon_start(void) {
     int ll = cl_pf(line, sizeof line, "%s:%s\n", user, h);
     explicit_bzero(cd, sizeof *cd);
     free(cd);
-    int mfd = (int)syscall(SYS_memfd_create, "lordos-cloud-htpasswd", 1u /* MFD_CLOEXEC */);
+    int mfd = (int)syscall(SYS_memfd_create, "murrayos-cloud-htpasswd", 1u /* MFD_CLOEXEC */);
     if (mfd < 0 || write(mfd, line, (size_t)ll) != ll) { if (mfd >= 0) close(mfd); cpy(dmn.error, sizeof dmn.error, "cloud.startFailed"); return -1; }
     lseek(mfd, 0, SEEK_SET);
     cl_pf(up, sizeof up, "%s:%s", user, pass);
@@ -677,7 +677,7 @@ static int daemon_start(void) {
     cl_pf(cache, sizeof cache, "%s", cl_cache);
     mkdirs(cache, 0700);
     if (lordlog_dir_is_system()) cl_pf(log_path, sizeof log_path, "%s/" LOG_NAME, lordlog_dir());
-    else cl_pf(log_path, sizeof log_path, "%s/.cache/lordos/" LOG_NAME, cl_home);
+    else cl_pf(log_path, sizeof log_path, "%s/.cache/murrayos/" LOG_NAME, cl_home);
     lordlog_cap(log_path, LOG_MAX);                         /* the older part goes to cloud.log.old */
     char *argv[] = { "rclone", "rcd", "--rc-addr", addr, "--rc-htpasswd", "/proc/self/fd/3", "--config", "", "--cache-dir", cache,
                      "--log-file", log_path, "--log-level", "NOTICE", "--use-mmap", "--buffer-size", "16M", "--transfers", "4",
@@ -697,7 +697,7 @@ static int daemon_start(void) {
         syscall(SYS_close_range, 4, ~0u, 0);
         child_common();
         CgroupLimits lim = { .mem_high_mb = 512, .mem_max_mb = 0, .cpu_percent = 0 };
-        if (cgroup_enter("app-lordos-" CLOUD_SCOPE ".scope", &lim) && getenv("LORDOS_SESSIOND")) _exit(126);
+        if (cgroup_enter("app-murrayos-" CLOUD_SCOPE ".scope", &lim) && getenv("MURRAYOS_SESSIOND")) _exit(126);
         execve(bin, argv, env);
         _exit(127);
     }
@@ -849,7 +849,7 @@ static const CloudKind *kind_put(const char *kind, const char *type, const char 
 
 void cloud_set_assets(const char *dir) { cpy(cl_assets, sizeof cl_assets, dir); }
 
-/* assets/cloud/providers.json: the kinds tested on LordOS (docs/CLOUD.md 19); installed in /usr/lib/lordos/assets/cloud
+/* assets/cloud/providers.json: the kinds tested on MurrayOS (docs/CLOUD.md 19); installed in /usr/lib/murrayos/assets/cloud
  * since 0.8.9.1 (tools/iso/mkdeb.sh: 0.8.9's package left it out, #195) */
 static JDoc verified_doc(int *ok) {
     JDoc d = { 0 };
@@ -1036,7 +1036,7 @@ static char *question_json(const char *id, const char *state, const JVal *o) {
 }
 
 /* rclone's state machine of config/create, non-interactive. question NULL: every question answered here (the
- * default, or cloud_answer's); otherwise only LordOS's own ones, and the first other one goes back in *question (1).
+ * default, or cloud_answer's); otherwise only MurrayOS's own ones, and the first other one goes back in *question (1).
  * 0 done, -1 error (msg).
  * #87: an error after a drive was chosen (OneDrive's driveid_final can't open it) sends rclone back to an earlier state
  * (ConfigError's State); that state is run again, as rclone's own config does after showing the error, and the drive
@@ -1862,7 +1862,7 @@ static void job_answer(Job *j) {
     int waiting = a && a->pending_req;
     pthread_mutex_unlock(&cl_mu);
     if (!a || !waiting || !cl_running) { post_reply(j->req, err_json(!a ? "cloud.notFound" : !cl_running ? "cloud.notRunning" : "cloud.noQuestion")); return; }
-    if (!strcmp(j->a, "lordos-trust")) {
+    if (!strcmp(j->a, "murrayos-trust")) {
         /* a host key or a certificate the person was shown (cloud_trust.c) */
         int yes = j->b && (!strcmp(j->b, "trust") || !strcmp(j->b, "accept") || !strcmp(j->b, "yes") || !strcmp(j->b, "true"));
         pthread_mutex_lock(&cl_mu);
@@ -2235,10 +2235,10 @@ static pid_t spawn_authorize(const CloudKind *k, const char *cid, const char *cs
         dup2(null, 0); dup2(o[1], 1); dup2(e[1], 2);
         syscall(SYS_close_range, 3, ~0u, 0);
         child_common();
-        if (app_scope_enter(CLOUD_SCOPE) && getenv("LORDOS_SESSIOND")) _exit(126);
+        if (app_scope_enter(CLOUD_SCOPE) && getenv("MURRAYOS_SESSIOND")) _exit(126);
 #ifdef CLOUD_TEST
         /* test builds only: tests/cloud_signin_fake.sh's stand-in lives in the build tree, which the sandbox can't run */
-        if (!getenv("LORDOS_CLOUD_FAKE_AUTHORIZE"))
+        if (!getenv("MURRAYOS_CLOUD_FAKE_AUTHORIZE"))
 #endif
         sandbox_exec_child(1);              /* the system read-only, nothing written; the network for the redirect */
         execve(bin, argv, env);
@@ -3142,8 +3142,8 @@ int cloud_start(const char *home_dir, const CloudSecrets *sec) {
     secrets = sec;
     cpy(cl_home, sizeof cl_home, home_dir);
     cl_pf(cl_root, sizeof cl_root, "%s/Cloud", cl_home);
-    cl_pf(cl_cache, sizeof cl_cache, "%s/.cache/lordos/cloud", cl_home);
-    cl_pf(cl_cfg, sizeof cl_cfg, "%s/.config/lordos/cloud", cl_home);
+    cl_pf(cl_cache, sizeof cl_cache, "%s/.cache/murrayos/cloud", cl_home);
+    cl_pf(cl_cfg, sizeof cl_cfg, "%s/.config/murrayos/cloud", cl_home);
     mkdirs(cl_cfg, 0700);
     si.fo = si.fe = -1;
     load_all();
@@ -3376,7 +3376,7 @@ void cloud_cancel_signin(const char *id) {
 }
 
 char *cloud_add(const char *kind, const char *name, const char *fields, const char *account_id, int *req) {
-    /* an encrypted folder is made only through cloud_crypt_draft and cloud_add_crypt: its key from LordOS, a kit first, and
+    /* an encrypted folder is made only through cloud_crypt_draft and cloud_add_crypt: its key from MurrayOS, a kit first, and
      * never a new key over an existing folder's (which would make its files unreadable) */
     *req = 0;
     if (kind && !strcmp(kind, "crypt")) return err_json("cloud.badKind");
@@ -4335,7 +4335,7 @@ char *cloud_kit_delete(void) {
     struct stat st;
     char head[16] = "";
     if (fd < 0 || fstat(fd, &st) || !S_ISREG(st.st_mode) || st.st_dev != dev || st.st_ino != ino || st.st_size > CLOUD_KIT_MAX ||
-        pread(fd, head, 15, 0) != 15 || memcmp(head, "LordOS Cloud ", 13)) {
+        pread(fd, head, 15, 0) != 15 || memcmp(head, "MurrayOS Cloud ", 13)) {
         if (fd >= 0) close(fd);
         return err_json("cloud.kitGone");
     }

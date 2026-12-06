@@ -342,7 +342,7 @@ static void clip_secret_tick(void) {
     if (due == BCLIP_WIPE_TEXT) term_clipboard_wipe();      /* a picture came after it: it stays */
     if (due != BCLIP_CLEAR_ALL) return;
     term_set_clipboard("", 0);
-    term_clipboard_mark("lordos", 0);
+    term_clipboard_mark("murrayos", 0);
     bclip_cleared(clip_gen());
 }
 
@@ -418,7 +418,7 @@ static int data_path(const char *id, const char *rel, char *out, size_t n) {
     const char *home = getenv("HOME");
     if (!home || !rel || rel[0] == '/' || strstr(rel, "..")) return -1;
     char base[PATH_MAX], real[PATH_MAX];
-    if ((size_t)snprintf(base, sizeof base, "%s/.local/share/lordos/appdata/%s", home, id) >= sizeof base) return -1;
+    if ((size_t)snprintf(base, sizeof base, "%s/.local/share/murrayos/appdata/%s", home, id) >= sizeof base) return -1;
     if ((size_t)snprintf(out, n, "%s/%s", base, rel) >= n) return -1;
     /* el padre tiene que caer dentro de base (sin symlinks que escapen) */
     char tmp[PATH_MAX];
@@ -549,7 +549,7 @@ static void handle(AppConn *a, BrokerHdr *h, char *payload, int *fds, int nfds) 
         break;
     case BOP_FS_HOME: {
         char p[PATH_MAX];
-        snprintf(p, sizeof p, "%s/.local/share/lordos/appdata/%s", getenv("HOME"), a->id);
+        snprintf(p, sizeof p, "%s/.local/share/murrayos/appdata/%s", getenv("HOME"), a->id);
         send_reply(fd, h->reqid, BST_OK, p, (uint32_t)strlen(p));
         break;
     }

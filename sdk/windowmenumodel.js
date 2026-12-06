@@ -2,7 +2,7 @@
 // server/tests/window_menu_model_test.mjs). sdk/windowmenu.js turns it into the menu every theme shows.
 //
 // A Linux app (GTK, Qt, Electron, XWayland, Flatpak or .deb: every window of the Wayland server that isn't one of
-// LordOS's own) has its own menus. LordOS used to add its own row under the title bar for them (Edit with Speech,
+// MurrayOS's own) has its own menus. MurrayOS used to add its own row under the title bar for them (Edit with Speech,
 // Window, Help), so LibreOffice showed two rows of menus. In a theme that declares "windowMenu" (theme.json
 // "supports"), that row is gone for those apps, and what it offered moves to the window menu: the one menu of the
 // window's own, opened from the app's icon in the title bar, a right click on the title bar, Alt+Space, the theme's
@@ -12,16 +12,16 @@
 //   OPENERS                       the openers a theme may name in theme.json "windowMenu": { "opener": [...] }
 //   cleanWindowMenu(v)            theme.json "windowMenu", checked: { opener: [...], linuxMenuRow } or null
 //   themeWindowMenu(meta)         what the running theme does (a cleanThemeMeta result): { declared, openers, linuxMenuRow }
-//   ownMenusWindow(w)             a Linux app's window, with menus of its own (not a web app, an isolated LordOS app)
+//   ownMenusWindow(w)             a Linux app's window, with menus of its own (not a web app, an isolated MurrayOS app)
 //   cleanRowPrefs(v)              settings.linuxMenuRow, checked: { <app key>: true } (the apps that bring the row back)
-//   linuxRowShown(w, key, theme, prefs)  does LordOS's row show in this window
-//   linuxRowPatch(settings, key, on)     the settings patch for "Show LordOS's menu row in this app"
+//   linuxRowShown(w, key, theme, prefs)  does MurrayOS's row show in this window
+//   linuxRowPatch(settings, key, on)     the settings patch for "Show MurrayOS's menu row in this app"
 //   windowMenuModel(state)        the window menu's entries, in order (keys and separators)
 //   windowMenuRoute(theme, win)   who draws a window menu asked from the keyboard: the theme or the SDK
 //   windowMenuAnchor(frame, top, rtl)  where Alt+Space opens it: under the start of the title bar
 //   keyStep(frame, mode, key, fine, area, min)  one arrow key of the keyboard Move or Size (the window menu's)
 //
-// A theme that doesn't declare "windowMenu" keeps today's behaviour: LordOS's row stays, so no Linux app loses the
+// A theme that doesn't declare "windowMenu" keeps today's behaviour: MurrayOS's row stays, so no Linux app loses the
 // window's options. Alt+Space works in every theme (lord-server keeps it from the app, server/src/wl/keygrab.c).
 
 export const OPENERS = ['icon', 'titlebarRightClick', 'altSpace', 'button', 'menuBar'];
@@ -47,7 +47,7 @@ export function themeWindowMenu(meta) {
 }
 
 // A window of the Wayland server (linux#<surface>) that is an app with its own menus: not a web app (lord-web: its
-// page has no menus, LordOS's Edit menu is its only one) and not an isolated LordOS app (its menus are LordOS's).
+// page has no menus, MurrayOS's Edit menu is its only one) and not an isolated MurrayOS app (its menus are MurrayOS's).
 export function ownMenusWindow(w) {
   if (!w || !String(w.id || '').startsWith('linux#')) return false;
   const a = w.args || {};
@@ -66,7 +66,7 @@ export function cleanRowPrefs(v) {
 // key: the app the window belongs to (sdk/dock.js launcherIdOf: "desktop:…", "flatpak:…", "linux:<app id>");
 // theme: themeWindowMenu(); prefs: cleanRowPrefs(settings.linuxMenuRow)
 export function linuxRowShown(w, key, theme, prefs) {
-  if (!ownMenusWindow(w)) return true;                  // LordOS's own windows: their menus are the real ones
+  if (!ownMenusWindow(w)) return true;                  // MurrayOS's own windows: their menus are the real ones
   if (!theme || !theme.declared) return true;           // a theme that says nothing: the row as before
   if (theme.linuxMenuRow) return true;
   return !!(prefs && typeof key === 'string' && prefs[key] === true);
@@ -87,7 +87,7 @@ export function linuxRowPatch(settings, key, on) {
 //   tiling     Settings → Appearance → Window options → Show tiling options
 //   displays   the other displays (count); desktops: offer Move to Desktop
 //   extra      the theme's own entries (Workspaces: Move to activity, Pin) count, placed before Always on Top
-//   speech     reading aloud is on and LordOS's row (which had it) is hidden in this window
+//   speech     reading aloud is on and MurrayOS's row (which had it) is hidden in this window
 //   rowToggle  the window is a Linux app's in a theme that declares "windowMenu": the per-app checkbox shows
 //   close      a Close row (Flow's menu-bar menu has one too)
 // Entries: 'restore', 'move', 'size', 'minimize', 'maximize', 'tiling', 'display', 'desktop', 'extra', 'above',

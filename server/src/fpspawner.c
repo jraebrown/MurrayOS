@@ -152,7 +152,7 @@ static void child(const FpswMsg *m, const int *src, int inst, char **argv, char 
 typedef struct { pid_t pid; int pidfd; uint32_t seq; } Kid;
 
 void fpsw_main(int sock) {
-    prctl(PR_SET_NAME, "lordos-spawn");
+    prctl(PR_SET_NAME, "murrayos-spawn");
     prctl(PR_SET_DUMPABLE, 0);                     /* nothing in the view reads or traces it */
     /* no parent-death signal: it serves the app as long as anything of it runs (a launcher like VS Code's `code` leaves
      * at once and its Electron goes on asking); the view's PID 1 ends it once nothing else is left there

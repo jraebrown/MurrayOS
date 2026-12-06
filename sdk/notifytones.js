@@ -1,4 +1,4 @@
-// notifytones.js — which of LordOS's sounds a notification makes (Settings → Notifications → an app → Sound), as plain
+// notifytones.js — which of MurrayOS's sounds a notification makes (Settings → Notifications → an app → Sound), as plain
 // data for node (server/tests/notify_tones_test.mjs). The sounds are synthesized by lord-server (server/src/sound/snd.c,
 // lord.sound.play): "notify" is the default; "pop", "chime", "ping" and "drop" can be chosen per app.
 //

@@ -1,4 +1,4 @@
-/* snd.c — LordOS sound client.
+/* snd.c — MurrayOS sound client.
  *
  * Speaks the PulseAudio native protocol with pipewire-pulse (the part of PipeWire that
  * serves it at $XDG_RUNTIME_DIR/pulse/native): no libpulse or libpipewire. Keeps a copy of
@@ -376,7 +376,7 @@ static void send_client_name(void) {
     char pid[16];
     snprintf(pid, sizeof pid, "%d", (int)getpid());
     const char *kv[] = {
-        "application.name", "LordOS", "application.id", "org.lordos.Server",
+        "application.name", "MurrayOS", "application.id", "org.murrayos.Server",
         "application.icon_name", "audio-card", "application.process.id", pid,
         "application.process.binary", "lord-server",
     };
@@ -757,7 +757,7 @@ static void bstreams(Buf *b, const StreamList *l, int output) {
         const Stream *s = &l->s[i];
         /* our own streams (meter, system sounds) aren't shown: otherwise the microphone
          * meter would make it look like someone is recording */
-        if (!strcmp(s->appid, "org.lordos.Server")) continue;
+        if (!strcmp(s->appid, "org.murrayos.Server")) continue;
         bput(b, "%s{\"index\":%u,\"name\":", first ? "" : ",", s->index);
         first = 0;
         bstr(b, s->name);
@@ -1002,7 +1002,7 @@ int snd_meter(uint32_t source) {
     ts_bool(&t, 0);                                 /* variable_rate */
     ts_bool(&t, 0);                                 /* peak_detect: no, computed here */
     ts_bool(&t, 1);                                 /* adjust_latency */
-    const char *kv2[] = { "media.name", "LordOS: level meter", "application.id", "org.lordos.Server" };
+    const char *kv2[] = { "media.name", "MurrayOS: level meter", "application.id", "org.murrayos.Server" };
     ts_proplist(&t, kv2, 2);
     ts_u32(&t, PA_INVALID_INDEX);                   /* direct_on_input */
     ts_bool(&t, 0);                                 /* early_requests */
@@ -1047,7 +1047,7 @@ static int spec_want(uint32_t *source, uint32_t *direct) {
     } else if (S.spec_kind == SND_INPUT) {
         const Stream *st = NULL;
         for (int i = 0; i < S.inputs.n; i++) if (S.inputs.s[i].index == S.spec_index) st = &S.inputs.s[i];
-        if (!st || !strcmp(st->appid, "org.lordos.Server")) return 0;
+        if (!st || !strcmp(st->appid, "org.murrayos.Server")) return 0;
         const Dev *d = dev_by(&S.sinks, st->dev, "");
         if (!d || d->monitor == PA_INVALID_INDEX) return 0;
         *source = d->monitor;
@@ -1093,8 +1093,8 @@ static void spec_refresh(void) {
     ts_bool(&t, 0);                                 /* variable_rate */
     ts_bool(&t, 0);                                 /* peak_detect */
     ts_bool(&t, 1);                                 /* adjust_latency */
-    const char *hidden[] = { "media.name", "LordOS: sound wave", "application.id", "org.lordos.Server" };
-    const char *shown[] = { "media.name", "Sound wave", "application.name", "LordOS", "application.id", "org.lordos.SoundWave" };
+    const char *hidden[] = { "media.name", "MurrayOS: sound wave", "application.id", "org.murrayos.Server" };
+    const char *shown[] = { "media.name", "Sound wave", "application.name", "MurrayOS", "application.id", "org.murrayos.SoundWave" };
     if (mic) ts_proplist(&t, shown, 3); else ts_proplist(&t, hidden, 2);
     ts_u32(&t, direct);                             /* direct_on_input: only that app's stream */
     ts_bool(&t, 0);                                 /* early_requests */
@@ -1131,11 +1131,11 @@ const Spectrum *snd_spectrum_now(void) {
 
 /* ---- system sounds ---- */
 
-static const char *const sample_names[SAMPLES] = { "lordos-pop", "lordos-notify", "lordos-error", "lordos-chime", "lordos-ping", "lordos-drop",
-                                                    "lordos-startup", "lordos-trash" };
+static const char *const sample_names[SAMPLES] = { "murrayos-pop", "murrayos-notify", "murrayos-error", "murrayos-chime", "murrayos-ping", "murrayos-drop",
+                                                    "murrayos-startup", "murrayos-trash" };
 enum { SAMPLE_NOTIFY = 1, SAMPLE_ERROR = 2, SAMPLE_STARTUP = 6, SAMPLE_TRASH = 7 };
 
-/* A theme's sound scheme (snd_set_scheme): short tunes of plain notes, synthesized here like LordOS's own sounds, so a
+/* A theme's sound scheme (snd_set_scheme): short tunes of plain notes, synthesized here like MurrayOS's own sounds, so a
  * theme brings no audio file for lord-server to parse. `cur` is what synth() plays; `want` waits while the sample is
  * being uploaded (synth runs twice for one upload: once for its size, once for its data, and both must agree). */
 typedef struct { float f[SND_SCHEME_NOTES], ms[SND_SCHEME_NOTES]; int n; } Tune;
@@ -1221,7 +1221,7 @@ static int play_sample(int which) {
     ts_str(&t, NULL);                               /* the default output */
     ts_u32(&t, PA_VOLUME_NORM);
     ts_str(&t, sample_names[which]);
-    const char *kv[] = { "media.role", "event", "application.name", "LordOS", "application.id", "org.lordos.Server", "event.id", sample_names[which] };
+    const char *kv[] = { "media.role", "event", "application.name", "MurrayOS", "application.id", "org.murrayos.Server", "event.id", sample_names[which] };
     ts_proplist(&t, kv, 4);
     return cmd_send(&t, tag, R_ACK, PA_CMD_PLAY_SAMPLE, 0);
 }

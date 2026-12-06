@@ -85,9 +85,9 @@ static void test_save_config(void) {
     CHECK(mail_account_info("a", &ai) == 0 && !strcmp(ai.auth, "password"));
     mail_set_oauth_hooks(NULL, NULL, NULL);
     char p[600];
-    snprintf(p, sizeof p, "%s/.config/lordos/mail/accounts.json", home); unlink(p);
-    snprintf(p, sizeof p, "%s/.config/lordos/mail", home); rmdir(p);
-    snprintf(p, sizeof p, "%s/.config/lordos", home); rmdir(p);
+    snprintf(p, sizeof p, "%s/.config/murrayos/mail/accounts.json", home); unlink(p);
+    snprintf(p, sizeof p, "%s/.config/murrayos/mail", home); rmdir(p);
+    snprintf(p, sizeof p, "%s/.config/murrayos", home); rmdir(p);
     snprintf(p, sizeof p, "%s/.config", home); rmdir(p);
     rmdir(home);
 }

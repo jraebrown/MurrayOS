@@ -1,12 +1,12 @@
-// ai.js — the Store's Artificial Intelligence category (0.8.5): LordOS's curated list of AI apps
+// ai.js — the Store's Artificial Intelligence category (0.8.5): MurrayOS's curated list of AI apps
 // (apt/catalog.json, bundled at build time). An app whose maker has a signed APT repository
 // ("delivery": "direct") comes from that repository: the first install adds it, with the maker's key
 // whose fingerprint the catalog pins (pkg-source-add, server/src/pkg/sources_admin.c), over HTTPS. The
-// others come from LordOS's own signed repository (lordos.org/apt), built or copied by LordOS from
+// others come from MurrayOS's own signed repository (lordos.org/apt), built or copied by MurrayOS from
 // verified sources (docs/UPDATES.md, "Mirrored apps (catalog)"). Installing goes through the package
 // engine like any Debian package: the plan first, then pkg-install.
 import { createElement as h, useState } from 'react';
-import { View, Text, Image, Button, Toggle, LetterIcon, useTheme, useStore, useSystemInfo, admin, locale, formatBytes, typeScale, spacing, t } from '@lordos/sdk';
+import { View, Text, Image, Button, Toggle, LetterIcon, useTheme, useStore, useSystemInfo, admin, locale, formatBytes, typeScale, spacing, t } from '@murrayos/sdk';
 import catalog from '../../apt/catalog.json';
 import { debian } from './debian.js';
 import { Card, CardGrid, Featured, FeaturedSkeleton, Pill, Shelf, nameColor } from './ui.js';
@@ -65,7 +65,7 @@ function AddSource({ a, onDone }) {
       h(Button, { primary: true, label: busy ? t('store.ai.adding') : t('store.ai.addSource'), disabled: busy || !admin.available(), onClick: add })));
 }
 
-// A LordOS-built app that isn't in the package lists yet (they were fetched before the catalog had it):
+// A MurrayOS-built app that isn't in the package lists yet (they were fetched before the catalog had it):
 // fetching them again (pkg-update) brings it, instead of the package page's "not found".
 export function NotListed({ a, onDone }) {
   const th = useTheme();
@@ -88,7 +88,7 @@ export function NotListed({ a, onDone }) {
 }
 
 // (0.8.8.9) An app that needs 32-bit system libraries (Steam: "multiarch": ["i386"] in its source): before
-// anything else the page says LordOS will enable them, then enables i386 (pkg-foreign-arch, an admin action:
+// anything else the page says MurrayOS will enable them, then enables i386 (pkg-foreign-arch, an admin action:
 // dpkg --add-architecture i386 and nothing else), adds the maker's repository if it isn't there yet and fetches
 // the lists, which then carry the i386 libraries. Nothing is installed here: the usual package page follows,
 // with its plan.
@@ -180,9 +180,9 @@ const sectionOf = (a) => a.section || 'ai';
 export const catalogApps = (section) => (catalog.apps || []).filter((a) => sectionOf(a) !== 'addon' && (!section || sectionOf(a) === section));
 export const catalogApp = (pkg) => (catalog.apps || []).find((x) => x.package === pkg);
 
-// A catalog app's page: add its maker's repository first, fetch the lists when LordOS's own package
+// A catalog app's page: add its maker's repository first, fetch the lists when MurrayOS's own package
 // isn't in them yet, else the usual package page.
-// look: how Apps LordOS shows one of its own items (lordospages.js): its icon, name, summary and Open (debian.Details).
+// look: how Apps MurrayOS shows one of its own items (murrayospages.js): its icon, name, summary and Open (debian.Details).
 export function AiDetail({ pkg, look = null }) {
   useStore(locale);
   const [, setTick] = useState(0);
@@ -261,7 +261,7 @@ export function CatalogResults({ query, onOpen }) {
     h(CardGrid, null, ...apps.slice(0, 8).map((a) => h(AiCard, { key: a.id, a, here, onOpen }))));
 }
 
-// The banner LordOS publishes in its repository (apt/featured/featured.json and banner.png, signed with
+// The banner MurrayOS publishes in its repository (apt/featured/featured.json and banner.png, signed with
 // the indexes and verified by the package engine; lord.pkg.featured()), or null.
 function published() {
   try { return typeof lord.pkg.featured === 'function' ? lord.pkg.featured() : null; } catch (e) { return null; }

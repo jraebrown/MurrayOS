@@ -16,13 +16,13 @@ for t in qemu-img qemu-io xz tar python3 sha512sum unshare node; do command -v $
 [ -r /dev/kvm ] && [ -w /dev/kvm ] || { echo "skipped: needs /dev/kvm"; exit 77; }
 # the groups are Whonix's, amd64 only: lord-vm refuses them on another architecture (a Raspberry Pi 5)
 [ "$(uname -m)" = x86_64 ] || { echo "skipped: needs an x86-64 host (Whonix is amd64 only)"; exit 77; }
-[ -f /usr/lib/lordos/assets/machines/systems.json ] && [ -d /var/lib/lordos/machines/images ] || { echo "skipped: needs the installed catalog and image store to mount over"; exit 77; }
+[ -f /usr/lib/murrayos/assets/machines/systems.json ] && [ -d /var/lib/murrayos/machines/images ] || { echo "skipped: needs the installed catalog and image store to mount over"; exit 77; }
 unshare -Urm true 2>/dev/null || { echo "skipped: needs user and mount namespaces"; exit 77; }
 D=$(mktemp -d "${TMPDIR:-/var/tmp}/lgmh.XXXXXX") || exit 1
 chmod 700 "$D"
 L="$D/home/Machines"
 T="$ROOT/themes/zgman/default"
-mkdir -p "$L" "$D/images" "$D/fx" "$D/fake" "$D/home/.config/lordos"
+mkdir -p "$L" "$D/images" "$D/fx" "$D/fake" "$D/home/.config/murrayos"
 P=
 cleanup() {
     [ -n "$P" ] && { kill "$P" 2>/dev/null; sleep 1; kill -9 "$P" 2>/dev/null; }
@@ -31,7 +31,7 @@ cleanup() {
 }
 trap cleanup EXIT
 CAT=$(realpath ../assets/machines/systems.json)
-E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D HOME=$D/home LANG=C.UTF-8 LORDVM_TEST_CATALOG=$CAT LORDVM_TEST_IMAGES=$D/images"
+E="env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$D HOME=$D/home LANG=C.UTF-8 LORDVM_TEST_CATALOG=$CAT LORDVM_TEST_IMAGES=$D/images"
 REL=99.0.0.1
 for r in Gateway Workstation; do
     qemu-img create -q -f qcow2 "$D/fx/Whonix-$r-LXQt-$REL.Intel_AMD64.qcow2" 1G || exit 77
@@ -51,16 +51,16 @@ rm -rf "$ROOT/themes/zgman"; mkdir -p "$T"
 cp -r "$ROOT/themes/default/." "$T/"
 cat "$THEME" tests/machines_group_manage_scene.js >"$T/theme.bundle.js"
 node tests/perf/manifest.mjs "$ROOT" "themes/zgman/default/theme.bundle.js" || exit 1
-printf '{"schema": 9, "desktopChosen": true, "language": "en"}\n' >"$D/home/.config/lordos/settings.json"
+printf '{"schema": 9, "desktopChosen": true, "language": "en"}\n' >"$D/home/.config/murrayos/settings.json"
 REALHOME=$(getent passwd "$(id -u)" | cut -d: -f6)
 RT=/run/user/$(id -u)
-unshare -Urm sh -c "mount --bind '$D/fake' '$REALHOME' && { [ -d $RT ] && mount -t tmpfs -o mode=700 tmpfs $RT || true; } && mount --bind '$CAT' /usr/lib/lordos/assets/machines/systems.json && mount --bind '$D/images' /var/lib/lordos/machines/images && exec unshare --user --map-user=$(id -u) --map-group=$(id -g) \"\$0\" \"\$@\"" \
-    env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u LORDOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
+unshare -Urm sh -c "mount --bind '$D/fake' '$REALHOME' && { [ -d $RT ] && mount -t tmpfs -o mode=700 tmpfs $RT || true; } && mount --bind '$CAT' /usr/lib/murrayos/assets/machines/systems.json && mount --bind '$D/images' /var/lib/murrayos/machines/images && exec unshare --user --map-user=$(id -u) --map-group=$(id -g) \"\$0\" \"\$@\"" \
+    env -u WAYLAND_DISPLAY -u DISPLAY -u LORD_SESSIOND -u MURRAYOS_SESSIOND -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$D" HOME="$D/home" LORD_GPU=0 LANG=en_US.UTF-8 \
     ./build/lord-server --headless 1280x800 --theme "$T/theme.bundle.js" --timeout 240 >"$D/server.log" 2>&1 &
 P=$!
-for i in $(seq 1 400); do grep -aq 'GMAN done\|GMAN FAIL error' "$D/home/.cache/lordos/shell.log" 2>/dev/null && break; sleep 0.5; done
-out=$(grep -ah 'GMAN' "$D/home/.cache/lordos/shell.log" 2>/dev/null | sed 's/.*GMAN /  /')
+for i in $(seq 1 400); do grep -aq 'GMAN done\|GMAN FAIL error' "$D/home/.cache/murrayos/shell.log" 2>/dev/null && break; sleep 0.5; done
+out=$(grep -ah 'GMAN' "$D/home/.cache/murrayos/shell.log" 2>/dev/null | sed 's/.*GMAN /  /')
 echo "$out"
 if echo "$out" | grep -q 'done' && ! echo "$out" | grep -q FAIL; then echo "machines_group_manage_headless: ok"; exit 0; fi
 tail -20 "$D/server.log"

@@ -59,7 +59,7 @@ export function stackOrder(list, all = list) {
 // desktop miniatures.
 export const inPager = (w) => !w?.args?.skipPager;
 
-// What the theme keeps in its tree, in stacking order (stackOrder). A LordOS app minimized or on a hidden desktop
+// What the theme keeps in its tree, in stacking order (stackOrder). A MurrayOS app minimized or on a hidden desktop
 // stays mounted (and display: none, WindowShell), so it keeps its state, unsaved text included. A Linux
 // window has its state in its own process, and with no node it can't be reached or painted. In the
 // overview, the minimized windows of this desktop are shown too, and a window left out of the pager isn't drawn.
@@ -73,7 +73,7 @@ export function mountedOn(list, active, overview = false) {
 
 // In the overview a minimized surface window may have nothing to draw: an X11 window is iconic, and only
 // a Wayland app keeps its last buffer. So a placeholder goes behind the body: what the window does have
-// covers it, and otherwise it is seen. A LordOS app in the session has its body, and the clear parts of
+// covers it, and otherwise it is seen. A MurrayOS app in the session has its body, and the clear parts of
 // that body would show the placeholder through it.
 export const overviewPlaceholder = (w, inOverview) => !!inOverview && !!w.minimized && !!w.args?.surface;
 
@@ -94,7 +94,7 @@ export function keyboardSurface(list, active, shellBusy, surfaceOf) {
   return top ? surfaceOf(top.id) : 0;
 }
 
-// The same rule for a LordOS window (wm.hasKeyboard): true only for the front window of the showing desktop, and
+// The same rule for a MurrayOS window (wm.hasKeyboard): true only for the front window of the showing desktop, and
 // never while a shell surface takes the keyboard (search, the launcher, a sheet, a system prompt). Key listeners
 // (runtime addListener) are the whole session's, so a window that forwards keys elsewhere (Machines' guest) asks this
 // at each key, not a focus flag kept from its last render: a fullscreen window and the window under it were both
@@ -108,7 +108,7 @@ export function keyboardWindow(list, active, shellBusy) {
 // These come from the app, so a window on a hidden desktop doesn't get to change the desktop.
 export const acceptsAppRequest = (w, active) => !!w && onDesktop(w, active);
 
-// xdg-activation (server/src/wl/xdgact.c): a granted token means the person asked (LordOS launched it,
+// xdg-activation (server/src/wl/xdgact.c): a granted token means the person asked (MurrayOS launched it,
 // or the app in front handed it over), so the window comes forward, its desktop too. Any other request
 // never takes the focus: the window only asks for attention, unless it is already in front.
 export function activationOutcome(w, focusedId, granted) {
@@ -127,7 +127,7 @@ export function surfaceState(w, active) {
 // The Linux windows nothing of which is on screen though they are on the showing desktop: each wholly inside an
 // opaque window drawn over it (in stackOrder). lord-server then paces them once a second and tells them
 // "suspended" (wl_set_covered), so a web app behind another window stops drawing. frameOf(w) is the window's rect as
-// drawn (a maximized one fills its work area); opaqueOf(w) says it hides what is under it: a LordOS window whose app
+// drawn (a maximized one fills its work area); opaqueOf(w) says it hides what is under it: a MurrayOS window whose app
 // isn't transparent, or a web app's window. Any other Linux window may draw with transparency, so it never covers.
 // Nothing is covered in the overview, which shows every window.
 export function coveredIds(list, active, overview, frameOf, opaqueOf) {

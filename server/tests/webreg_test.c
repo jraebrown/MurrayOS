@@ -3,7 +3,7 @@
  * answers made safe, the icon check; and lord-server's side (src/web/webmgr.c) in a throwaway home against a
  * stand-in lord-web (a shell script): the probe protocol on fd 3, installing from a probe and from the catalog,
  * profiles, permissions, uninstalling with the data, and starting it (argv, environment, one process per app and
- * profile, whose process it is); and LordOS's own catalog (assets/webapps/catalog.json): every entry installs, with
+ * profile, whose process it is); and MurrayOS's own catalog (assets/webapps/catalog.json): every entry installs, with
  * its icon.
  *
  *   make -C server build/webreg-test        (also in `make test`) */
@@ -95,8 +95,8 @@ static void test_rules(void) {
     CHECK(!webreg_default_scope("https://a.example", sc, sizeof sc) && !strcmp(sc, "https://a.example/"), "default scope of an origin: %s", sc);
 
     char bn[160];
-    CHECK(!webreg_bus_name("my-chat", "work-2", bn, sizeof bn) && !strcmp(bn, "org.lordos.WebApp.app_my_chat.profile_work_2"), "the Show bus name: %s", bn);
-    CHECK(!webreg_bus_name("0chat", "p", bn, sizeof bn) && !strcmp(bn, "org.lordos.WebApp.app_0chat.profile_p"), "an id that starts with a digit: %s", bn);
+    CHECK(!webreg_bus_name("my-chat", "work-2", bn, sizeof bn) && !strcmp(bn, "org.murrayos.WebApp.app_my_chat.profile_work_2"), "the Show bus name: %s", bn);
+    CHECK(!webreg_bus_name("0chat", "p", bn, sizeof bn) && !strcmp(bn, "org.murrayos.WebApp.app_0chat.profile_p"), "an id that starts with a digit: %s", bn);
     CHECK(webreg_bus_name("a.b", "p", bn, sizeof bn) && webreg_bus_name("a", "P", bn, sizeof bn) && webreg_bus_name("a", "p", bn, 10), "bad ids, a short buffer");
     CHECK(webreg_perm_kind("camera") == WEBREG_PERM_CAMERA && webreg_perm_kind("contacts") < 0, "permission kinds");
     CHECK(webreg_perm_value("ask") == WEBREG_ASK && webreg_perm_value("once") < 0 && webreg_perm_value("Allow") < 0, "permission values");
@@ -384,18 +384,18 @@ static void test_launch_file(void) {
     char home[] = "/tmp/webreg-launch.XXXXXX";
     if (!mkdtemp(home)) { CHECK(0, "mkdtemp"); return; }
     char p[512], q[512];
-    snprintf(p, sizeof p, "%s/.config/lordos/web/apps", home);
+    snprintf(p, sizeof p, "%s/.config/murrayos/web/apps", home);
     char mk[600];
     snprintf(mk, sizeof mk, "mkdir -p '%s'", p);
     CHECK(!system(mk), "mkdir");
-    snprintf(p, sizeof p, "%s/.config/lordos/web/apps/chat.json", home);
+    snprintf(p, sizeof p, "%s/.config/murrayos/web/apps/chat.json", home);
     FILE *f = fopen(p, "w");
     if (f) { fputs(GOOD, f); fclose(f); }
     CHECK(!webreg_load(home, "chat", &a, err, sizeof err) && !strcmp(a.id, "chat"), "load: %s", err);
     CHECK(webreg_load(home, "mail", &a, err, sizeof err), "a missing file");
     CHECK(webreg_load(home, "../chat", &a, err, sizeof err), "a bad id never reaches the folder");
     /* the file of another app, under this app's name: refused at launch */
-    snprintf(q, sizeof q, "%s/.config/lordos/web/apps/mail.json", home);
+    snprintf(q, sizeof q, "%s/.config/murrayos/web/apps/mail.json", home);
     CHECK(!symlink(p, q), "symlink");
     CHECK(webreg_load(home, "mail", &a, err, sizeof err), "a link is not followed");
     unlink(q);
@@ -517,7 +517,7 @@ static void test_manager(void) {
     snprintf(p, sizeof p, "%s/lord-web", root);
     write_text(p, FAKE, 0755);
     webmgr_set_helper(p);
-    /* the catalog, as LordOS installs it */
+    /* the catalog, as MurrayOS installs it */
     snprintf(p, sizeof p, "%s/assets/webapps/icons", root);
     snprintf(q, sizeof q, "mkdir -p '%s'", p);
     CHECK(system(q) == 0, "assets folder");
@@ -595,7 +595,7 @@ static void test_manager(void) {
     WebApp a;
     CHECK(!webmgr_load("notes-online", &a) && !strcmp(a.start_url, "https://notes.example/app/") && a.source == WEBREG_SRC_URL &&
           !strcmp(a.icon, "icons/notes-online.png") && a.nprofiles == 1 && !strcmp(a.profiles[0].id, "personal"), "its registry file");
-    snprintf(p, sizeof p, "%s/.config/lordos/web/apps/notes-online.json", root);
+    snprintf(p, sizeof p, "%s/.config/murrayos/web/apps/notes-online.json", root);
     struct stat st;
     CHECK(!stat(p, &st) && (st.st_mode & 0777) == 0600, "written 0600");
     CHECK(webmgr_install(entry, strlen(entry), app, sizeof app) != NULL, "a probe is used once");
@@ -681,7 +681,7 @@ static void test_manager(void) {
     snprintf(p, sizeof p, "%s/env-chat-work", root);
     char *env = NULL;
     for (int i = 0; i < WAIT_TICKS && !(env = read_text(p)); i++) { struct timespec ts = { 0, 10 * 1000000 }; nanosleep(&ts, NULL); }
-    CHECK(env && strstr(env, "LORDOS_WEB=1") && strstr(env, "WAYLAND_DISPLAY=wayland-test") && strstr(env, "LANG=C.UTF-8") && !strstr(env, "SECRET_TOKEN"),
+    CHECK(env && strstr(env, "MURRAYOS_WEB=1") && strstr(env, "WAYLAND_DISPLAY=wayland-test") && strstr(env, "LANG=C.UTF-8") && !strstr(env, "SECRET_TOKEN"),
           "environment: %s", env ? env : "(none)");
     /* the theme has not told the desktop's mode yet: no scheme in the environment */
     CHECK(webmgr_scheme() == -1 && env && !strstr(env, WEBSCHEME_ENV "="), "no %s before the theme tells it: %s", WEBSCHEME_ENV, env ? env : "(none)");
@@ -689,13 +689,13 @@ static void test_manager(void) {
     /* under lord-sessiond the marker goes too (lord-web is strict then), whatever its value was; and the theme said dark */
     webmgr_set_scheme(WEBSCHEME_DARK);
     CHECK(webmgr_scheme() == WEBSCHEME_DARK, "the scheme kept: dark");
-    setenv("LORDOS_SESSIOND", "/some/value", 1);
+    setenv("MURRAYOS_SESSIOND", "/some/value", 1);
     CHECK(!webmgr_launch("chat", "personal", &raised) && raised == 0, "started under lord-sessiond");
-    unsetenv("LORDOS_SESSIOND");
+    unsetenv("MURRAYOS_SESSIOND");
     snprintf(p, sizeof p, "%s/env-chat-personal", root);
     env = NULL;
     for (int i = 0; i < WAIT_TICKS && !(env = read_text(p)); i++) { struct timespec ts = { 0, 10 * 1000000 }; nanosleep(&ts, NULL); }
-    CHECK(env && strstr(env, "LORDOS_SESSIOND=1\n") && !strstr(env, "/some/value"), "LORDOS_SESSIOND=1: %s", env ? env : "(none)");
+    CHECK(env && strstr(env, "MURRAYOS_SESSIOND=1\n") && !strstr(env, "/some/value"), "MURRAYOS_SESSIOND=1: %s", env ? env : "(none)");
     CHECK(env && strstr(env, "\n" WEBSCHEME_ENV "=dark\n"), "%s=dark after the theme said dark: %s", WEBSCHEME_ENV, env ? env : "(none)");
     free(env);
     /* light, then a value that is neither: the scheme is unknown again and leaves the environment */
@@ -766,17 +766,17 @@ static void test_manager(void) {
         CHECK(!webmgr_load("chat", &c), "loaded");
         int i = webreg_profile_index(&c, "agent");
         CHECK(i >= 0, "agent there");
-        c.profiles[i].user_agent = WEBREG_UA_LORDOS;
+        c.profiles[i].user_agent = WEBREG_UA_MURRAYOS;
         size_t tl = webreg_write(&c, text, sizeof text);
-        CHECK(tl && strstr(text, "\"userAgent\": \"lordos\"") && !webreg_write_file(rp, text, tl), "userAgent written");
-        CHECK(webmgr_user_agent_of("chat", "agent") == WEBREG_UA_LORDOS, "lordos read back");
-        /* an older LordOS's "experimental" (removed): the file still loads, the profile is Chrome on Linux, and
+        CHECK(tl && strstr(text, "\"userAgent\": \"murrayos\"") && !webreg_write_file(rp, text, tl), "userAgent written");
+        CHECK(webmgr_user_agent_of("chat", "agent") == WEBREG_UA_MURRAYOS, "murrayos read back");
+        /* an older MurrayOS's "experimental" (removed): the file still loads, the profile is Chrome on Linux, and
          * reading it doesn't rewrite it */
-        char *lp = strstr(text, "\"userAgent\": \"lordos\"");
-        CHECK(lp != NULL, "the lordos word in the text");
+        char *lp = strstr(text, "\"userAgent\": \"murrayos\"");
+        CHECK(lp != NULL, "the murrayos word in the text");
         char old[WEBREG_FILE_MAX + 16];
         if (lp) {
-            snprintf(old, sizeof old, "%.*s\"userAgent\": \"experimental\"%s", (int)(lp - text), text, lp + strlen("\"userAgent\": \"lordos\""));
+            snprintf(old, sizeof old, "%.*s\"userAgent\": \"experimental\"%s", (int)(lp - text), text, lp + strlen("\"userAgent\": \"murrayos\""));
             CHECK(!webreg_write_file(rp, old, strlen(old)), "an old file with experimental written");
         }
         WebApp o;
@@ -832,7 +832,7 @@ static void test_manager(void) {
         for (int i = 0; i < n; i++) if (!strcmp(r[i].profile, "work") || r[i].inspect) left = 1;
         CHECK(!left && n == 1 && !strcmp(r[0].profile, "personal") && kill(now, 0) != 0, "turning it off ended the window with the inspector, not the others");
     }
-    snprintf(p, sizeof p, "%s/.local/share/lordos/web/chat/work", root);
+    snprintf(p, sizeof p, "%s/.local/share/murrayos/web/chat/work", root);
     CHECK(!stat(p, &st) && S_ISDIR(st.st_mode) && (st.st_mode & 0777) == 0700, "its data folder, 0700");
     snprintf(q, sizeof q, "%s/cookies.sqlite", p);
     write_text(q, "x", 0600);
@@ -845,14 +845,14 @@ static void test_manager(void) {
     CHECK(webmgr_remove_profile("chat", "personal", 0) != NULL, "the last profile stays");
 
     /* uninstalling */
-    snprintf(p, sizeof p, "%s/.local/share/lordos/web/notes-online/personal", root);
+    snprintf(p, sizeof p, "%s/.local/share/murrayos/web/notes-online/personal", root);
     snprintf(q, sizeof q, "mkdir -p '%s' && touch '%s/data.db' && ln -s /etc '%s/link'", p, p, p);
     CHECK(system(q) == 0, "a profile with data");
     CHECK(!webmgr_uninstall("notes-online", 1), "uninstalled with its data");
     CHECK(webmgr_load("notes-online", &a) != NULL, "no registry file");
-    snprintf(p, sizeof p, "%s/.local/share/lordos/web/notes-online", root);
+    snprintf(p, sizeof p, "%s/.local/share/murrayos/web/notes-online", root);
     CHECK(stat(p, &st) != 0 && !stat("/etc/hostname", &st), "its data gone, nothing through the link");
-    snprintf(p, sizeof p, "%s/.config/lordos/web/icons/notes-online.png", root);
+    snprintf(p, sizeof p, "%s/.config/murrayos/web/icons/notes-online.png", root);
     CHECK(stat(p, &st) != 0, "its icon gone");
     CHECK(!webmgr_uninstall("chat", 0) && webmgr_uninstall("chat", 0) != NULL, "uninstalled once");
 
@@ -860,7 +860,7 @@ static void test_manager(void) {
     if (system(q)) printf("could not remove %s\n", root);
 }
 
-/* LordOS's catalog as shipped (../assets from server/): every entry passes the registry's rules and installs with its
+/* MurrayOS's catalog as shipped (../assets from server/): every entry passes the registry's rules and installs with its
  * icon (a real PNG of at most 1 MB), so the Store never offers an app lord-server would refuse. */
 static void test_repo_catalog(void) {
     char tmpl[] = "/tmp/webreg-catalog.XXXXXX", q[4096];

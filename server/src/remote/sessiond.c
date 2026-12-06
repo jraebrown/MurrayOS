@@ -1,11 +1,11 @@
-/* sessiond.c — lord-sessiond: the LordOS session manager (docs/SESSIONS.md).
+/* sessiond.c — lord-sessiond: the MurrayOS session manager (docs/SESSIONS.md).
  *
- * lordos.service starts it as root at boot, replacing the old autostart. It acts as
+ * murrayos.service starts it as root at boot, replacing the old autostart. It acts as
  * our own "display manager":
  *   - the monitor (monitor.c): lends the video card and the input to the session being shown
  *     (the session draws directly, with GPU if available);
  *   - the login screen: a lord-server --greeter (theme themes/greeter) running as the
- *     system user lordos-greeter; its requests (log in, restart, shut down) arrive here and
+ *     system user murrayos-greeter; its requests (log in, restart, shut down) arrive here and
  *     passwords are verified here, against /etc/shadow;
  *   - the sessions: one lord-server --headless per user, which stays alive in the background
  *     when another user is using the monitor (fast user switching) and looks the same from the
@@ -13,19 +13,19 @@
  *   - the LAN remote desktop (conn.c), only if enabled in Settings → Sharing:
  *     one child per connection that drops root as soon as it knows whose session it is.
  *
- *   /etc/lordos/session.conf         AUTOLOGIN=user (empty or missing line: login screen)
- *   /etc/lordos/remote/config        enabled=0|1, port=5673, allow=all|group, net=lan|list|any, insecure_dev=0,
+ *   /etc/murrayos/session.conf         AUTOLOGIN=user (empty or missing line: login screen)
+ *   /etc/murrayos/remote/config        enabled=0|1, port=5673, allow=all|group, net=lan|list|any, insecure_dev=0,
  *                                    stun=, turn=, turn_user=, turn_key=, turn_transport=udp|tcp|tls, turn_fp= (0644)
- *   /etc/lordos/remote/access        manual "allow <cidr>" / "block <cidr>" lists (root 0600, admin actions)
- *   /var/lib/lordos/remote/blocklist sources blocked after failed logins (root 0600, survives restarts)
- *   /var/lib/lordos/remote/requests  "unblock <cidr>" lines from the admin helper (read on SIGHUP)
- *   /etc/lordos/remote/cert.pem      self-signed certificate (created when remote is turned on)
- *   /etc/lordos/remote/key.pem       its key (0600)
- *   /etc/lordos/remote/fingerprint   SHA-256 fingerprint of the certificate (shown by Settings)
- *   /run/lordos/status.json          sessions, who is on the monitor and who is connected (Settings)
+ *   /etc/murrayos/remote/access        manual "allow <cidr>" / "block <cidr>" lists (root 0600, admin actions)
+ *   /var/lib/murrayos/remote/blocklist sources blocked after failed logins (root 0600, survives restarts)
+ *   /var/lib/murrayos/remote/requests  "unblock <cidr>" lines from the admin helper (read on SIGHUP)
+ *   /etc/murrayos/remote/cert.pem      self-signed certificate (created when remote is turned on)
+ *   /etc/murrayos/remote/key.pem       its key (0600)
+ *   /etc/murrayos/remote/fingerprint   SHA-256 fingerprint of the certificate (shown by Settings)
+ *   /run/murrayos/status.json          sessions, who is on the monitor and who is connected (Settings)
  *
  * SIGHUP rereads the configuration (turns remote on or off without touching the sessions).
- * It's the only LordOS program that links OpenSSL (TLS): lord-server doesn't. */
+ * It's the only MurrayOS program that links OpenSSL (TLS): lord-server doesn't. */
 #include "sessiond.h"
 #include "rtcwire.h"
 #include "../sec/cgroup.h"
@@ -92,8 +92,8 @@ static int path_ok(const char *p) { struct stat st; return stat(p, &st) == 0; }
 /* snprintf that, if it doesn't fit, leaves the destination empty (truncated paths are useless) */
 #define SP(dst, ...) do { int r_ = snprintf(dst, sizeof dst, __VA_ARGS__); if (r_ < 0 || (size_t)r_ >= sizeof dst) dst[0] = 0; } while (0)
 
-/* Paths of lord-server and of the data: next to this binary (installed: /usr/lib/lordos/bin,
- * data in /usr/lib/lordos; development: server/build, data at the repository root). */
+/* Paths of lord-server and of the data: next to this binary (installed: /usr/lib/murrayos/bin,
+ * data in /usr/lib/murrayos; development: server/build, data at the repository root). */
 static void find_paths(void) {
     char exe[PATH_MAX];
     ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
@@ -131,17 +131,17 @@ static char *read_root_file(const char *path, size_t max) {
     return t;
 }
 
-/* Text mode (docs/SESSIONS.md, "Text mode"): lordos.text=1 on the kernel's command line (the boot menu's "LordOS
- * (text mode)") or /etc/lordos/text-mode (Settings → Users & Login, the boot-text action; root's, else ignored). Then
- * lord-sessiond leaves the monitor alone: lordos-text-login.service puts a login prompt on tty1, and startlordos there
+/* Text mode (docs/SESSIONS.md, "Text mode"): murrayos.text=1 on the kernel's command line (the boot menu's "MurrayOS
+ * (text mode)") or /etc/murrayos/text-mode (Settings → Users & Login, the boot-text action; root's, else ignored). Then
+ * lord-sessiond leaves the monitor alone: murrayos-text-login.service puts a login prompt on tty1, and startmurrayos there
  * starts the desktop as startx does. The network, remote desktop and the rest go on as usual. */
 static int text_mode(void) {
     char cmd[2048] = "";
     FILE *f = fopen("/proc/cmdline", "r");
     if (f) { if (!fgets(cmd, sizeof cmd, f)) cmd[0] = 0; fclose(f); }
-    for (const char *p = cmd; (p = strstr(p, "lordos.text=1")) != NULL; p++)
+    for (const char *p = cmd; (p = strstr(p, "murrayos.text=1")) != NULL; p++)
         if ((p == cmd || p[-1] == ' ') && (p[13] == 0 || p[13] == ' ' || p[13] == '\n')) return 1;
-    char *t = read_root_file("/etc/lordos/text-mode", 4096);
+    char *t = read_root_file("/etc/murrayos/text-mode", 4096);
     if (t) { free(t); return 2; }
     return 0;
 }
@@ -188,7 +188,7 @@ static void load_config(void) {
 /* Self-signed P-256 certificate for 10 years (CN = host name). */
 static int ensure_cert(void) {
     if (path_ok(RD_CONF_DIR "/cert.pem") && path_ok(RD_CONF_DIR "/key.pem")) return 0;
-    mkdir("/etc/lordos", 0755);
+    mkdir("/etc/murrayos", 0755);
     mkdir(RD_CONF_DIR, 0755);
     EVP_PKEY *key = EVP_EC_gen("P-256");
     X509 *x = X509_new();
@@ -205,10 +205,10 @@ static int ensure_cert(void) {
     X509_gmtime_adj(X509_getm_notBefore(x), -3600);
     X509_gmtime_adj(X509_getm_notAfter(x), 10L * 365 * 24 * 3600);
     X509_set_pubkey(x, key);
-    char host[256] = "lordos";
+    char host[256] = "murrayos";
     gethostname(host, sizeof host - 1);
     X509_NAME *name = X509_get_subject_name(x);
-    X509_NAME_add_entry_by_txt(name, "O", MBSTRING_ASC, (const unsigned char *)"LordOS", -1, -1, 0);
+    X509_NAME_add_entry_by_txt(name, "O", MBSTRING_ASC, (const unsigned char *)"MurrayOS", -1, -1, 0);
     X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC, (const unsigned char *)host, -1, -1, 0);
     X509_set_issuer_name(x, name);
     char san[300];
@@ -402,7 +402,7 @@ static int is_admin(const struct passwd *pw) {
     return admin_membership_is_admin(&m, 0);
 }
 
-/* "#rrggbb" of the avatar (/var/lib/lordos/users/<u>.json), validated */
+/* "#rrggbb" of the avatar (/var/lib/murrayos/users/<u>.json), validated */
 static void avatar_color(const char *user, char out[8]) {
     out[0] = 0;
     char p[128], buf[512];
@@ -451,7 +451,7 @@ static int left_on_purpose;             /* the monitor was just taken from the s
 
 /* The last user whose session was shown on the monitor: the login screen preselects it. Kept in
  * SD_LAST_USER (root's, 0644) so it survives a reboot; only a valid user name is read back. */
-#define SD_LAST_USER "/var/lib/lordos/last-user"
+#define SD_LAST_USER "/var/lib/murrayos/last-user"
 static char last_user[33];
 
 static void load_last_user(void) {
@@ -470,7 +470,7 @@ static void load_last_user(void) {
 static void save_last_user(const char *user) {
     if (!sd_valid_username(user) || !strcmp(user, last_user)) return;
     snprintf(last_user, sizeof last_user, "%.32s", user);
-    mkdir("/var/lib/lordos", 0755);
+    mkdir("/var/lib/murrayos", 0755);
     unlink(SD_LAST_USER ".new");
     int fd = open(SD_LAST_USER ".new", O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0644);
     if (fd < 0) return;
@@ -483,7 +483,7 @@ static void save_last_user(const char *user) {
 /* The main display last chosen in the session shown on the monitor, by connector ("HDMI-A-1", "DP-2"):
  * the login screen opens there (sd_main_display), so a dark first connector doesn't leave it blind.
  * Kept in SD_MAIN_DISPLAY (root's, 0644); only [A-Za-z0-9-], up to 31 characters, is accepted or read back. */
-#define SD_MAIN_DISPLAY "/var/lib/lordos/main-display"
+#define SD_MAIN_DISPLAY "/var/lib/murrayos/main-display"
 
 static int valid_connector(const char *c) {
     size_t n = strlen(c);
@@ -511,7 +511,7 @@ static void save_main_display(const char *conn) {
     snprintf(env, sizeof env, "LORD_MAIN_DISPLAY=%s", conn);
     if (!strcmp(env, sd_main_display)) return;
     memcpy(sd_main_display, env, sizeof env);
-    mkdir("/var/lib/lordos", 0755);
+    mkdir("/var/lib/murrayos", 0755);
     unlink(SD_MAIN_DISPLAY ".new");
     int fd = open(SD_MAIN_DISPLAY ".new", O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0644);
     if (fd < 0) return;
@@ -530,7 +530,7 @@ static void greeter_reply_hello(void) {
     Str s = { 0 };
     sput(&s, "{\"t\":\"hello\",\"mode\":\"%s\",\"user\":\"%s\",\"last\":\"%s\",\"host\":\"", greeter_mode, greeter_user,
          last_user);
-    char host[128] = "lordos";
+    char host[128] = "murrayos";
     gethostname(host, sizeof host - 1);
     sput_esc(&s, host, 64);
     char layouts[96], variants[96], lang[48];
@@ -780,7 +780,7 @@ static void set_shown(char k, const char *user) {
 /* Boot splash hand-off (docs/SESSIONS.md, "Boot splash"). Until the first session frame of this boot
  * is on the monitor, the screen shows the boot splash (or the console): the session keeps it there
  * instead of a black first frame (RP_DISPLAY_KEEP) and says when its frame is up (RP_SHOWN). Then
- * SD_FIRST_FRAME is created and lordos-splash-quit.service ends Plymouth. Only before that first
+ * SD_FIRST_FRAME is created and murrayos-splash-quit.service ends Plymouth. Only before that first
  * frame: later the screen may hold another user's session, which must never stay visible. */
 static int splash_up(void) {
     struct stat st;
@@ -788,8 +788,8 @@ static int splash_up(void) {
 }
 
 /* Every boot's time to the first frame, kept across reboots to compare boots and versions:
- * /var/lib/lordos/boot-times.jsonl (root's, 0644), one JSON object a line, the last BOOT_TIMES_MAX.
- * Only values LordOS produces itself: no user or host names. About LordOS shows this boot's line
+ * /var/lib/murrayos/boot-times.jsonl (root's, 0644), one JSON object a line, the last BOOT_TIMES_MAX.
+ * Only values MurrayOS produces itself: no user or host names. About MurrayOS shows this boot's line
  * (js_sys.c, matched by bootId). */
 #define BOOT_TIMES SD_STATE_DIR "/boot-times.jsonl"
 #define BOOT_TIMES_MAX 200
@@ -844,7 +844,7 @@ static void first_frame(void) {
     clock_gettime(CLOCK_BOOTTIME, &bt);
     double secs = bt.tv_sec + bt.tv_nsec / 1e9;
     const char *what = !has_monitor ? "none" : shown == 'u' ? "session" : "login";   /* autologin, login screen, no monitor */
-    sd_log("first frame on the monitor %.3f s after the kernel started (LordOS %s%s%s, build %s, %s): the boot splash can go",
+    sd_log("first frame on the monitor %.3f s after the kernel started (MurrayOS %s%s%s, build %s, %s): the boot splash can go",
            secs, LORD_VERSION, LORD_CHANNEL[0] ? "-" : "", LORD_CHANNEL, LORD_BUILD, what);
     /* LordBench's boot time test: this boot's number, and another restart if any are left */
     BootTest b, after;
@@ -902,7 +902,7 @@ static void tell_no_display(void) {
     ioctl(t, KDSETMODE, KD_TEXT);
     static const char msg[] =
         "\033[2J\033[H\r\n"
-        "  LordOS could not show its desktop: no display device with kernel\r\n"
+        "  MurrayOS could not show its desktop: no display device with kernel\r\n"
         "  modesetting (KMS) was found.\r\n\r\n"
         "  In a virtual machine, choose another display device: VirtIO GPU,\r\n"
         "  standard VGA or SVGA. On a PC, check that the graphics card has a\r\n"
@@ -966,7 +966,7 @@ static void show_from(const char *buf, int fd) {
 /* #242: the login screen's scale, chosen by an administrator in Settings → Displays for one display (greeterscale.h).
  * The request comes only from the session being shown (from_shown); whose it is, and whether that user is an
  * administrator, is decided here as root from shown_user (the session lord-sessiond started), never from the message.
- * Kept in GSCALE_FILE (root's, 0644, in root's /var/lib/lordos); written at most once every 2 s; read back only
+ * Kept in GSCALE_FILE (root's, 0644, in root's /var/lib/murrayos); written at most once every 2 s; read back only
  * when it parses. Two administrators who disagree overwrite each other: the last one wins. */
 static void load_greeter_scale(void) {
     sd_main_scale[0] = 0;
@@ -985,11 +985,11 @@ static void load_greeter_scale(void) {
     if (!gscale_parse_file(buf, conn, sizeof conn, &pct)) snprintf(sd_main_scale, sizeof sd_main_scale, GSCALE_ENV "=%s:%d", conn, pct);
 }
 
-/* /var/lib/lordos itself: a directory of root's that no one else can write (mkdir'ed if missing) */
+/* /var/lib/murrayos itself: a directory of root's that no one else can write (mkdir'ed if missing) */
 static int lib_dir_ok(void) {
-    mkdir("/var/lib/lordos", 0755);
+    mkdir("/var/lib/murrayos", 0755);
     struct stat st;
-    return !lstat("/var/lib/lordos", &st) && S_ISDIR(st.st_mode) && st.st_uid == 0 && !(st.st_mode & 022);
+    return !lstat("/var/lib/murrayos", &st) && S_ISDIR(st.st_mode) && st.st_uid == 0 && !(st.st_mode & 022);
 }
 
 static void save_greeter_scale(const char *j) {
@@ -1007,7 +1007,7 @@ static void save_greeter_scale(const char *j) {
     char env[sizeof sd_main_scale] = "";
     if (pct) snprintf(env, sizeof env, GSCALE_ENV "=%s:%d", conn, pct);
     if (!strcmp(env, sd_main_scale)) return;
-    if (!lib_dir_ok()) { sd_log("login screen scale: /var/lib/lordos isn't root's, not saved"); return; }
+    if (!lib_dir_ok()) { sd_log("login screen scale: /var/lib/murrayos isn't root's, not saved"); return; }
     if (!pct) {
         if (unlink(GSCALE_FILE) && errno != ENOENT) return;
         sd_main_scale[0] = 0;
@@ -1139,7 +1139,7 @@ static void from_shown(int type, const char *j) {
     }
 }
 
-/* ---- text mode: startlordos asks for the login screen (docs/SESSIONS.md, "Text mode") ---- */
+/* ---- text mode: startmurrayos asks for the login screen (docs/SESSIONS.md, "Text mode") ---- */
 #define START_SOCK SD_RUN_DIR "/start.sock"
 static int text_now;                    /* in text mode, the monitor not taken yet */
 static int start_fd = -1;               /* START_SOCK, listening while text_now */
@@ -1152,7 +1152,7 @@ static void start_listen(void) {
     unlink(START_SOCK);
     mkdir(SD_RUN_DIR, 0755);
     if (bind(fd, (struct sockaddr *)&a, sizeof a) || chmod(START_SOCK, 0666) || listen(fd, 4)) {
-        sd_log("text mode: %s: %s; startlordos will run the desktop on its own", START_SOCK, strerror(errno));
+        sd_log("text mode: %s: %s; startmurrayos will run the desktop on its own", START_SOCK, strerror(errno));
         close(fd);
         unlink(START_SOCK);
         return;
@@ -1164,12 +1164,12 @@ static void start_stop(void) {
     start_fd = -1;
 }
 
-/* tty1's text login (lordos-text-login.service) stops before the console goes to graphics: its agetty, restarting,
+/* tty1's text login (murrayos-text-login.service) stops before the console goes to graphics: its agetty, restarting,
  * would reset tty1 to text under the login screen. Waited for (a second or two at most), once. */
 static void text_login_stop(void) {
     pid_t pid = fork();
     if (pid == 0) {
-        const char *const a[] = { "/usr/bin/systemctl", "stop", "lordos-text-login.service", NULL };
+        const char *const a[] = { "/usr/bin/systemctl", "stop", "murrayos-text-login.service", NULL };
         char *const env[] = { "PATH=/usr/sbin:/usr/bin:/sbin:/bin", NULL };
         execve(a[0], (char *const *)a, env);
         _exit(127);
@@ -1213,7 +1213,7 @@ static void start_request(void) {
         if (vt > 0 && pw && sd_user_allowed(pw, 0) && text_now) {
             sd_log("text mode: %s asked for the login screen from tty%d", pw->pw_name, vt);
             text_now = 0;
-            /* answered first: tty1's text login goes now, with whatever ran there (startlordos itself, typed on tty1) */
+            /* answered first: tty1's text login goes now, with whatever ran there (startmurrayos itself, typed on tty1) */
             if (write(c, "ok\n", 3) < 0) { /* the caller left */ }
             close(c);
             c = -1;
@@ -1379,7 +1379,7 @@ static int mask_bits(const RsAddr *m) {
     return m->v4 ? n + 96 : n;
 }
 
-/* Does this connection count as "over a LordOS VPN" for net=lan? Only on an interface LordOS's VPN
+/* Does this connection count as "over a MurrayOS VPN" for net=lan? Only on an interface MurrayOS's VPN
  * manager created (wg-, ovpn-, ips-, ppp-, oc-, fvpn- + name), to that interface's own address, and
  * from inside its subnet or its point-to-point peer (ipnet.c rs_vpn_accepts). A bare ppp0 (a PPPoE
  * uplink), tun0 or wg0 never counts. */
@@ -1495,7 +1495,7 @@ static void save_lockout(void) {
     char *t = malloc(RL_MAX * 128 + 256);
     if (!t) return;
     int n = rl_format(&copy, rd_now(), t, RL_MAX * 128 + 256);
-    mkdir("/var/lib/lordos", 0755);
+    mkdir("/var/lib/murrayos", 0755);
     mkdir(RL_FILE_DIR, 0700);
     struct stat st;
     if (n < 0 || lstat(RL_FILE_DIR, &st) || !S_ISDIR(st.st_mode) || st.st_uid != 0) { free(t); return; }
@@ -1581,7 +1581,7 @@ static void deliver_notices(void) {
 }
 
 /* ---- login screen processes ----
- * The login screen keeps no state of its own. lordos.service uses KillMode=process so that the
+ * The login screen keeps no state of its own. murrayos.service uses KillMode=process so that the
  * sessions survive a restart, which also left the greeter running after its lord-sessiond had
  * stopped (systemd: "remains running after unit stopped"): after a package upgrade it kept the
  * old binary, and one the new lord-sessiond couldn't reach stayed for good. Every process of the
@@ -1643,7 +1643,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--start-login") || !strcmp(argv[i], "--release-cgroups")) { /* handled below */ }
         else { fprintf(stderr, "usage: lord-sessiond [--no-monitor] | --start-login | --release-cgroups\n"); return 2; }
     }
-    /* lordos.service's ExecStartPre (GitHub #140, docs/SESSIONS.md "cgroups"): the controllers off in the service's
+    /* murrayos.service's ExecStartPre (GitHub #140, docs/SESSIONS.md "cgroups"): the controllers off in the service's
      * tree, so systemd 258 and later can start the new lord-sessiond in it while sessions live on. Always exit 0:
      * on an older systemd, or without delegation, the start goes on as before. */
     if (argc == 2 && !strcmp(argv[1], "--release-cgroups")) {
@@ -1651,7 +1651,7 @@ int main(int argc, char **argv) {
         if (cgroup_service_release()) fprintf(stderr, "lord-sessiond: the cgroup controllers stayed on (a restart may fail on systemd 258 or later)\n");
         return 0;
     }
-    /* startlordos (a user, on a text console): ask the running lord-sessiond for the login screen. Prints its answer:
+    /* startmurrayos (a user, on a text console): ask the running lord-sessiond for the login screen. Prints its answer:
      * ok, refused, no-display; exit 0 only for ok. */
     if (argc == 2 && !strcmp(argv[1], "--start-login")) {
         int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
@@ -1665,9 +1665,9 @@ int main(int argc, char **argv) {
         fputs(n > 0 ? buf : "refused\n", stdout);
         return !strncmp(buf, "ok", 2) ? 0 : 2;
     }
-    if (geteuid() != 0) { fprintf(stderr, "lord-sessiond: must run as root (lordos.service)\n"); return 1; }
+    if (geteuid() != 0) { fprintf(stderr, "lord-sessiond: must run as root (murrayos.service)\n"); return 1; }
     signal(SIGPIPE, SIG_IGN);
-    /* its lines also go, stamped, to /var/log/lordos/lord-sessiond.log (lordlog.h) */
+    /* its lines also go, stamped, to /var/log/murrayos/lord-sessiond.log (lordlog.h) */
     if (lordlog_system_start("lord-sessiond")) fprintf(stderr, "lord-sessiond: no " LORDLOG_ROOT "/lord-sessiond.log: the journal only\n");
     char prefix[64];
     snprintf(prefix, sizeof prefix, "lord-sessiond[%d]", (int)getpid());
@@ -1688,7 +1688,7 @@ int main(int argc, char **argv) {
     load_main_display();
     load_greeter_scale();
     stop_greeters("left over from before this start");
-    mkdir("/run/lordos", 0755);
+    mkdir("/run/murrayos", 0755);
     /* delegated cgroup (Delegate=yes): sessiond moves into the "supervisor" leaf and each session gets
      * its own subtree (cgroup_delegate_session in sess.c). Without delegation it works as before. */
     if (!cgroup_service_init()) {
@@ -1728,25 +1728,25 @@ int main(int argc, char **argv) {
         close(fd);
     }
 
-    /* session GPU: lordos.gpu=0 on the kernel command line (safe mode) or the service's LORD_GPU;
+    /* session GPU: murrayos.gpu=0 on the kernel command line (safe mode) or the service's LORD_GPU;
      * otherwise each session uses it while it's on the monitor */
     {
         char cmd[2048] = "";
         FILE *f = fopen("/proc/cmdline", "r");
         if (f) { if (!fgets(cmd, sizeof cmd, f)) cmd[0] = 0; fclose(f); }
         const char *g = getenv("LORD_GPU");
-        if (strstr(cmd, "lordos.gpu=0")) snprintf(sd_gpu_env, sizeof sd_gpu_env, "LORD_GPU=0");
+        if (strstr(cmd, "murrayos.gpu=0")) snprintf(sd_gpu_env, sizeof sd_gpu_env, "LORD_GPU=0");
         else if (g && (!strcmp(g, "0") || !strcmp(g, "1"))) snprintf(sd_gpu_env, sizeof sd_gpu_env, "LORD_GPU=%s", g);
         /* the GPU without its cursor plane, for a driver that draws that plane wrong (#57) */
         const char *swc = getenv("LORD_SW_CURSOR");
-        if (strstr(cmd, "lordos.swcursor=1") || (swc && !strcmp(swc, "1"))) snprintf(sd_cursor_env, sizeof sd_cursor_env, "LORD_SW_CURSOR=1");
+        if (strstr(cmd, "murrayos.swcursor=1") || (swc && !strcmp(swc, "1"))) snprintf(sd_cursor_env, sizeof sd_cursor_env, "LORD_SW_CURSOR=1");
         /* key latency trace for this boot (docs/TROUBLESHOOTING.md): only root can ask for it, from the
          * boot menu or the service; timings only, see keylag.h */
         const char *k = getenv("LORD_INPUT_DEBUG");
-        for (const char *p = cmd; (p = strstr(p, "lordos.inputdebug=1")) != NULL; p++)
+        for (const char *p = cmd; (p = strstr(p, "murrayos.inputdebug=1")) != NULL; p++)
             if ((p == cmd || p[-1] == ' ') && (p[19] == 0 || p[19] == ' ' || p[19] == '\n')) sd_input_debug = 1;
         if (k && !strcmp(k, "1")) sd_input_debug = 1;
-        if (sd_input_debug) sd_log("key latency trace on for user sessions (lordos.inputdebug=1)");
+        if (sd_input_debug) sd_log("key latency trace on for user sessions (murrayos.inputdebug=1)");
         /* GPU switches that are off by default, for a measurement: only root sets the service's environment,
          * and the login screen never gets them (docs/GPU.md) */
         static const char *const tune[SD_TUNE_N] = { "LORD_GPU_SCISSOR", "LORD_GPU_DRAG", "LORD_PIPELINE", "LORD_GPU_VERIFY" };
@@ -1764,7 +1764,7 @@ int main(int argc, char **argv) {
     /* the network belongs to the system: lord-netd brings it up before the greeter (netsup.c) */
     sd_netd_start();
     int text = no_monitor ? 0 : text_mode();
-    if (text) sd_log("text mode (%s): no login screen; log in on tty1 and type startlordos", text == 1 ? "lordos.text=1" : "/etc/lordos/text-mode");
+    if (text) sd_log("text mode (%s): no login screen; log in on tty1 and type startmurrayos", text == 1 ? "murrayos.text=1" : "/etc/murrayos/text-mode");
     if (text) { text_now = 1; start_listen(); }
     has_monitor = !no_monitor && !text && sd_mon_open() == 0;
     if (has_monitor) boot_monitor();

@@ -1,10 +1,10 @@
-# Web apps (0.8.8.8 in development, docs/WEBAPPS.md): lord-web, the LordOS Web Runtime, one process per installed web
+# Web apps (0.8.8.8 in development, docs/WEBAPPS.md): lord-web, the MurrayOS Web Runtime, one process per installed web
 # app and profile, and the only binary that links WPE WebKit (with GLib/GIO, GStreamer and libsoup through it). It is a
 # plain Wayland client (libwayland-client, xkbcommon, EGL for the dmabuf path) and a D-Bus client of the session (GIO).
-# It ships in the optional package lordos-web (tools/iso/mkdeb-web.sh). lord-server never links or loads WebKit.
+# It ships in the optional package murrayos-web (tools/iso/mkdeb-web.sh). lord-server never links or loads WebKit.
 #
 # Two backends for WebKit's view (src/web/webback.h), one of them built:
-#   platform  WPEPlatform (wpe-platform-2.0: WPE WebKit 2.50 and later built with it; LordOS's 2.54 backport)
+#   platform  WPEPlatform (wpe-platform-2.0: WPE WebKit 2.50 and later built with it; MurrayOS's 2.54 backport)
 #   legacy    libwpe + wpebackend-fdo (Debian 13's libwpewebkit-2.0 2.48, libwpe 1.16, wpebackend-fdo 1.16;
 #             libwayland-server only for wpebackend-fdo's own buffers)
 # platform when pkg-config finds it, else legacy; LORD_WEB_BACKEND=legacy|platform forces one (an error when its
@@ -115,7 +115,7 @@ build/lord-web: $(WEB_SRC) $(WEB_HDR) $(CLIENT_GEN) $(WEB_GEN) build/obj/ui/stb.
 	chmod g-w $@
 
 # lord-web's web process extension (src/web/webext.c): Chrome's Client Hints on the page's requests. WebKit loads it
-# from build/lord-web-ext/ next to lord-web (/usr/lib/lordos/bin/lord-web-ext/ once installed), never from elsewhere
+# from build/lord-web-ext/ next to lord-web (/usr/lib/murrayos/bin/lord-web-ext/ once installed), never from elsewhere
 ALL += build/lord-web-ext/lord-web-ext.so
 all: build/lord-web-ext/lord-web-ext.so
 test: build/lord-web-ext/lord-web-ext.so

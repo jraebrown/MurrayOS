@@ -1,6 +1,6 @@
-# Desktop parity: what KDE Plasma and GNOME have that LordOS still lacks
+# Desktop parity: what KDE Plasma and GNOME have that MurrayOS still lacks
 
-The plan to close the gaps found on 2026-11-10 by reading LordOS's code against KDE Plasma 6 (KWin, Qt) and GNOME 47/48
+The plan to close the gaps found on 2026-11-10 by reading MurrayOS's code against KDE Plasma 6 (KWin, Qt) and GNOME 47/48
 (Mutter, GTK4). It is ordered by how much a person notices the gap every day, and each phase lists what needs the
 maintainer's approval first (AGENTS.md: a new root action, helper, library or permission is reviewed before it is written).
 
@@ -41,8 +41,8 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ⛔ waiting for appro
 |---|---|---|---|
 | Wayland drag and drop (`wl_data_device.start_drag`, offers, actions, the drag icon) and the bridge from Files to Linux apps (`text/uri-list`) | drop a file on Chrome or Firefox, drag tabs out, drag attachments | L | ✅ Wayland side checked on VM 127 (Files → Chromium, GTK 4 copy and Shift-move); XDND for X11 apps: next row |
 | XDND bridge for Xwayland apps (`server/src/wl/xwm.c`) | the same for X apps (Chrome under Xwayland, older apps) | M | 🟨 built, to check on the VM (both ways; X files onto Files only from an unsandboxed owner, X-Resource pids) |
-| `text-input-v3` complete: preedit and commit from LordOS's input method (`server/src/ime.c`, `wl_textinput.c`) | Japanese, Chinese and Korean inside Linux apps | M | ✅ checked on VM 127 (GTK 4, Hangul) |
-| Screen sharing for apps: the xdg-desktop-portal ScreenCast interface in `server/src/ui/portal.c`, screen or window chosen in LordOS's own dialog with the consent and indicator of `remote/share.c`, frames to a PipeWire stream | share a screen or a window in Meet, Zoom, Teams, Discord, OBS | L | ✅ checked on VM 127 with a browser (2026-11-11): Window / Entire Screen offered, LordOS's chooser and indicator with Stop, 176 frames in 10 s at 1280x800, lord-screencast about 2 % CPU; ScreenCast version 4 (`ui/portal.c`, sessions in `cast/castsm.c`), the sandboxed `lord-screencast` (libpipewire-0.3, approved 2026-11-10) |
+| `text-input-v3` complete: preedit and commit from MurrayOS's input method (`server/src/ime.c`, `wl_textinput.c`) | Japanese, Chinese and Korean inside Linux apps | M | ✅ checked on VM 127 (GTK 4, Hangul) |
+| Screen sharing for apps: the xdg-desktop-portal ScreenCast interface in `server/src/ui/portal.c`, screen or window chosen in MurrayOS's own dialog with the consent and indicator of `remote/share.c`, frames to a PipeWire stream | share a screen or a window in Meet, Zoom, Teams, Discord, OBS | L | ✅ checked on VM 127 with a browser (2026-11-11): Window / Entire Screen offered, MurrayOS's chooser and indicator with Stop, 176 frames in 10 s at 1280x800, lord-screencast about 2 % CPU; ScreenCast version 4 (`ui/portal.c`, sessions in `cast/castsm.c`), the sandboxed `lord-screencast` (libpipewire-0.3, approved 2026-11-10) |
 | `keyboard-shortcuts-inhibit-v1`: an app may take ❖ and Alt+Tab while focused, after the person allows it once | VMs, remote desktops, games | S | ✅ checked on VM 127 (the prompt names the app by its verified identity): the `shortcuts` permission (`sec/perms.c`, `wl/kbinhibit.c`), ❖Esc gives them back; Machines' VM window too (`sdk/kbinhibit.js`) |
 
 ## Phase 3 — desktop services Linux apps expect
@@ -50,7 +50,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ⛔ waiting for appro
 | Item | Why | Size | Status |
 |---|---|---|---|
 | MPRIS client: Linux players (Spotify, browsers, mpv) in Now Playing, and the media keys reach them | music and video in the browser without global controls | S/M | ✅ checked on VM 127 (mpv) |
-| StatusNotifierItem host (`org.kde.StatusNotifierWatcher`, dbusmenu) shown with LordOS's status items | Nextcloud, Telegram, Discord, Steam, VPNs lose their icon | M | ✅ registers and shows; SVG-only icons (the Adwaita/hicolor symbolic ones) drawn by lord-media with nanosvg, recolored to the bar's text color: checked on VM 127 (the volume applet) |
+| StatusNotifierItem host (`org.kde.StatusNotifierWatcher`, dbusmenu) shown with MurrayOS's status items | Nextcloud, Telegram, Discord, Steam, VPNs lose their icon | M | ✅ registers and shows; SVG-only icons (the Adwaita/hicolor symbolic ones) drawn by lord-media with nanosvg, recolored to the bar's text color: checked on VM 127 (the volume applet) |
 | XDG autostart (`/etc/xdg/autostart`, `~/.config/autostart`) through a closed launcher, listed in Settings | sync clients, VPNs and messengers start with the session | M | ⛔ a new launch path |
 | Portals OpenURI and Inhibit; `org.freedesktop.ScreenSaver` Inhibit tied to `wl_idle_inhibited()` | links from Flatpaks; video players that keep the screen on | S | 🟨 built, to check on the VM |
 | Global shortcuts portal | push-to-talk, OBS | M | 🟨 built, to check on the VM |
@@ -73,9 +73,9 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ⛔ waiting for appro
 | Item | Why | Size | Status |
 |---|---|---|---|
 | Caret and selection drawn from the shaped text (bidi rectangles) and movement by grapheme clusters (`server/src/ui/bidi.c`, `textlayout.c`) | Arabic or Hebrew mixed with numbers; emoji split by the arrows | M | 🟨 built, to check on the VM: `lord.text.carets` and `lord.text.graphemes` (`caret.c`, `grapheme.c`), ← → move on screen (docs/LANGUAGES.md) |
-| Native primary selection (select copies, middle click pastes) over the compositor's | long-time Linux users | S | ✅ checked on VM 127 (Chromium → a LordOS field) |
+| Native primary selection (select copies, middle click pastes) over the compositor's | long-time Linux users | S | ✅ checked on VM 127 (Chromium → a MurrayOS field) |
 | Spell checking: hunspell in a sandboxed helper fed words over an fd; red underline and suggestions in the field's menu | Mail and Notes | M | ⛔ a new helper |
-| Screen reader: an accessibility tree from `server/src/ui` nodes exported over AT-SPI2; high contrast tokens; a font scale | blind and low-vision people can't use LordOS | L | ⛔ the D-Bus export |
+| Screen reader: an accessibility tree from `server/src/ui` nodes exported over AT-SPI2; high contrast tokens; a font scale | blind and low-vision people can't use MurrayOS | L | ⛔ the D-Bus export |
 | Show password (eye) and a Caps Lock warning in password fields | login, Wi-Fi, the vault | S | ✅ checked on VM 127 (Settings → Users) |
 
 ## Phase 6 — hardware that needs its own test bench
@@ -93,5 +93,5 @@ Status: ⬜ not started · 🟨 in progress · ✅ done · ⛔ waiting for appro
 ## Left out on purpose
 
 `wlr-layer-shell` (third-party panels), `data-control` (outside clipboard managers; GNOME doesn't offer it either),
-`foreign-toplevel` (third-party docks) and `session-lock` (LordOS locks the screen itself): each would let an outside
+`foreign-toplevel` (third-party docks) and `session-lock` (MurrayOS locks the screen itself): each would let an outside
 program draw over or read the session, against AGENTS.md's model.

@@ -1,5 +1,5 @@
-/* mcp.h — lordos-mcp's pure parts (cli/lordosmcp.c, docs/HANDS.md): the MCP tools' list, what a D-Bus error from
- * org.lordos.Hands1 tells the agent, a screenshot's pixels back to the desktop's logical points, base64, and the GIF a
+/* mcp.h — murrayos-mcp's pure parts (cli/murrayosmcp.c, docs/HANDS.md): the MCP tools' list, what a D-Bus error from
+ * org.murrayos.Hands1 tells the agent, a screenshot's pixels back to the desktop's logical points, base64, and the GIF a
  * recording is exported as. Tested by tests/hands_mcp_test.c. */
 #ifndef LORD_HANDS_MCP_H
 #define LORD_HANDS_MCP_H
@@ -47,11 +47,11 @@ int mcp_export_name_ok(const char *name);
 /* computer screenshot/zoom's save: the PNG's file name for what the agent gave ("login screen" or "login screen.png" →
  * "login screen.png"; the same rules as a recording's name, ending in .png). 0 ok, -1 not a bare name. */
 int mcp_shot_save_name(const char *save, char *out, size_t n);
-/* (a .gif recording or a .png screenshot) writes d as a NEW file name in <home>/Pictures/LordOS QA (each folder made if missing and opened O_DIRECTORY |
- * O_NOFOLLOW, the file O_CREAT | O_EXCL | O_NOFOLLOW, 0600): the only place lordos-mcp writes. 0 with its path in out,
+/* (a .gif recording or a .png screenshot) writes d as a NEW file name in <home>/Pictures/MurrayOS QA (each folder made if missing and opened O_DIRECTORY |
+ * O_NOFOLLOW, the file O_CREAT | O_EXCL | O_NOFOLLOW, 0600): the only place murrayos-mcp writes. 0 with its path in out,
  * -1 (errno) otherwise. */
 int mcp_write_export(const char *home, const char *name, const uint8_t *d, size_t n, char *out, size_t on);
-#define MCP_EXPORT_DIR "Pictures/LordOS QA"
+#define MCP_EXPORT_DIR "Pictures/MurrayOS QA"
 
 /* MCP's JSON text helpers: a string quoted for JSON (malloc'd) */
 char *mcp_quote(const char *s);

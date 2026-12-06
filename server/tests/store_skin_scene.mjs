@@ -3,7 +3,7 @@
 // go() opens only a page the Store lists and not one marked "soon", the search reaches the Store, and layouts off brings
 // the Store's own sidebar back. The stub lord has no catalogs: texts are their keys. Prints "ok <name>" or "FAIL …".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { AppWindowContext } from '../../sdk/components.jsx';
 import { registerAppSkins, APP_REGIONS, settings } from '../../sdk/index.js';
 import Store from '../../apps/store/index.jsx';

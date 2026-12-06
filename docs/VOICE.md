@@ -1,11 +1,11 @@
 # Voice: text to speech (since 0.8.8.6)
 
-LordOS reads text aloud on the computer, without the internet. Speech comes from **Pocket TTS** (Kyutai; code MIT,
+MurrayOS reads text aloud on the computer, without the internet. Speech comes from **Pocket TTS** (Kyutai; code MIT,
 model weights **CC-BY-4.0**: use, redistribution and commercial use allowed, crediting Kyutai), run by **audio.cpp**
 (Apache-2.0) and its **ggml**, on the CPU or the GPU (Vulkan).
 
 **No voice model is installed by default**: the person downloads the languages, qualities and voices they want from
-Settings → AI → Voice, as signed LordOS packages (below). Reading aloud from the desktop is on by default and can be
+Settings → AI → Voice, as signed MurrayOS packages (below). Reading aloud from the desktop is on by default and can be
 turned off there; without a model it says so.
 
 ## Phases
@@ -15,8 +15,8 @@ turned off there; without a model it says so.
 | 1 | `lord-tts` (the engine) and `say` (the command) | done |
 | 2 | Read the selection anywhere: Edit → Speech and the right-click menu, ❖Esc, the player, saving as a sound file | done |
 | 3 | Settings → AI → Voice: models (standard and HD) and 23 voices per language as signed packages, heard before downloading; Personal Voice (read six phrases or speak freely); Live Speech | done |
-| 4 | More languages: French, German, Italian and Dutch ([#215](https://github.com/lordbasex/LordOS/issues/215), approved on 2026-11-22) | since 0.8.9.6 |
-| 5 | LordOS's own voice | to do |
+| 4 | More languages: French, German, Italian and Dutch ([#215](https://github.com/jraebrown/MurrayOS/issues/215), approved on 2026-11-22) | since 0.8.9.6 |
+| 5 | MurrayOS's own voice | to do |
 
 ## `say`
 
@@ -24,19 +24,19 @@ turned off there; without a model it says so.
 say "Hola, ¿cómo estás?"          # the language's chosen voice (else its own: Lola, Rafael, Alba, Estelle, Juergen, Giovanni, Daan)
 say -l fr "Bonjour"                # es, en, pt, fr, de, it or nl; without -l, the text's own
 say -v juergen "Hola"              # an installed voice
-say -l es -v mi_voz "Hola"         # a voice to clone: ~/.local/share/lordos/voice/voices/mi_voz.wav
+say -l es -v mi_voz "Hola"         # a voice to clone: ~/.local/share/murrayos/voice/voices/mi_voz.wav
 echo texto | say                   # stdin; terminal colors and control characters are dropped
 say -f notas.txt -o notas.wav      # to a file
 say -b cpu "…"                     # auto (the GPU when there is one), cpu or gpu
 say -q hd "…"                      # auto (HD when installed), standard or hd; falls back to the other
 say --voices                       # every installed voice, by language and quality, and the voices to clone
-say --preview es lola              # a voice's recorded sample (lordos-voice-previews)
+say --preview es lola              # a voice's recorded sample (murrayos-voice-previews)
 ```
 
-Defaults: `~/.config/lordos/voice.json` (`voices` per language, `voice`, `language`, `backend`, `quality`), then
+Defaults: `~/.config/murrayos/voice.json` (`voices` per language, `voice`, `language`, `backend`, `quality`), then
 `$LANG`.
 
-- **Models**, root being `/usr/share/lordos/voice` (packages) or `~/.local/share/lordos/voice`: standard
+- **Models**, root being `/usr/share/murrayos/voice` (packages) or `~/.local/share/murrayos/voice`: standard
   `<root>/models/<lang>/standard.gguf`, HD `<root>/models/<lang>/hd/` (Kyutai's `model.safetensors`, `tokenizer.model`).
   Dutch's standard model is Kyutai's own 6-layer folder, `<root>/models/nl/standard/` (with its `embeddings/`):
   audio.cpp publishes no Dutch GGUF, and lord-tts reads that folder as it reads an HD one (language `dutch`).
@@ -46,7 +46,7 @@ Defaults: `~/.config/lordos/voice.json` (`voices` per language, `voice`, `langua
 - **Speed:** a sentence at a time; each one plays (PipeWire's `pw-cat`) while the next is synthesized. Measured on an
   i9-10900 with an RX 580: about 10 s of speech in 1.3 s on the GPU and 3 s on the CPU, 220 MB of memory.
 - `/usr/bin/say` is an alternative (`update-alternatives`), so another package's `say` can be installed too.
-- **Status note** (since 0.8.8.6): once the first sentence is made, `say` writes `~/.cache/lordos/say/<pid>` with
+- **Status note** (since 0.8.8.6): once the first sentence is made, `say` writes `~/.cache/murrayos/say/<pid>` with
   `lord-say 1 <vulkan|cpu> <hd|standard> <language> <speak|save>` and removes it when it ends (also on SIGINT and
   SIGTERM; notes of `say` processes that are gone are removed by the next one). Monitor → GPU reads it to say what the
   voice runs on (`docs/MONITOR.md`, "GPU"): lord-tts itself is sandboxed and not dumpable, so its `/proc` isn't
@@ -81,7 +81,7 @@ NVIDIA NeMo's text normalization), not their code.
 | `$10` (the user's region: below) | diez pesos in AR, MX, CL, CO, UY, DO, CU; diez dólares elsewhere or with no region | dez dólares (dez pesos in those countries) |
 | `US$ 10`, `U$S 10`, `USD 10`, `10 USD`, `R$ 10`, `£2` | diez dólares (always), …, diez reales, dos libras (feminine: veintiuna libras) | dez dólares (always), …, dez reais, duas libras |
 | `21 °C`, `1°C`, `90°` | veintiún grados Celsius, un grado Celsius, noventa grados | vinte e um graus Celsius, … |
-| `#LordOS`, `#5`, `# Título` | LordOS, número cinco, Título | LordOS, número cinco |
+| `#MurrayOS`, `#5`, `# Título` | MurrayOS, número cinco, Título | MurrayOS, número cinco |
 | `nº 5`, `n.º 5`, `@user`, `A & B`, `2+2 = 4` | número cinco, arroba user, A y B, dos más dos igual a cuatro | …, A e B, dois mais dois igual a quatro |
 | `10-20` (a rising range of up to 4 digits) | diez a veinte | dez a vinte |
 | `24/7` | veinticuatro barra siete | vinte e quatro barra sete |
@@ -98,7 +98,7 @@ group by group. Ambiguities, as decided: one `.` followed by exactly three digit
 "pesos" where the country's own peso is written `$` (Argentina, Mexico, Chile, Colombia, Uruguay, the Dominican
 Republic, Cuba), "dólares" (in both languages) anywhere else (Spain, the United States, Ecuador, El Salvador, Puerto Rico,
 Brazil, Portugal…) and when no region is known. `US$`, `U$S` and `USD` are always dollars and `R$` always reais. The
-region is the one in Settings → Language & Region (`"region"` in `~/.config/lordos/settings.json`, such as `es_AR`),
+region is the one in Settings → Language & Region (`"region"` in `~/.config/murrayos/settings.json`, such as `es_AR`),
 else `LC_MONETARY` or `LANG` in `~/.config/locale.conf`, else `say`'s own `LC_ALL`, `LC_MONETARY` or `LANG` (a
 terminal's), else the computer's `/etc/default/locale`; only a value with a country counts (`es.UTF-8`, which
 lord-server gives lord-say, doesn't). `-l` and `-v` don't change it. The region is a parameter of
@@ -108,7 +108,7 @@ Digits inside words are split off and read with the same rules, up to 4 digits a
 digit: `MP3` MP tres, `4K` cuatro K, `H264` H doscientos sesenta y cuatro, `COVID-19` COVID diecinueve, `1080p` mil
 ochenta p. `C#`, `F#` and `C++` stay. Addresses and e-mails (`https://…`, `www.…`, `name@host.tld`) keep their letters,
 lose the scheme, name their punctuation (punto/ponto, arroba, barra, guion/hífen, guion bajo/sublinhado, dos
-puntos/dois pontos) and read their digits one by one: `info@lordos.org` info arroba lordos punto org.
+puntos/dois pontos) and read their digits one by one: `info@lordos.org` info arroba murrayos punto org.
 
 Not covered: units (`5 km`, `10 GB` keep their abbreviation), fractions (`1/2` is "uno barra dos"), Roman numerals,
 numbers above 999 999 999 999, the feminine of a count before a feminine noun (`1 casa` is "un casa"; money in libras
@@ -122,7 +122,7 @@ Round trip, measured on 2026-11-15 on an i9-10900 with an RX 580: every installe
 and 22 standard each) said two sentences with the `say` of 0.8.8.9 and with this one, and whisper.cpp's `small` model
 transcribed each recording (whole, and again from a third and two thirds in, since it sometimes drops a sentence); an
 item counts when the transcript has the number, in digits or in words. Sentence 1 is "Tengo 88 años y nací en 1987.
-Compré 3 libros por 25 euros. #LordOS es genial." (4 items); sentence 2 is "La inflación fue del 3,5% y el libro
+Compré 3 libros por 25 euros. #MurrayOS es genial." (4 items); sentence 2 is "La inflación fue del 3,5% y el libro
 cuesta 25,50 €. La reunión es a las 14:30 y quedé en 2.º lugar. El 15/11/2026 hacía 21 °C." (8 items: 3,5, the
 percent, 25,50, 14:30, 2.º, 15 November, 2026, 21), each with its Portuguese translation (R$ for the price).
 
@@ -198,8 +198,8 @@ Every place with text has **Speech** (`sdk/voice.js`, `speechMenu`):
   nothing is selected (Text Editor, Notes). The right-click menu is the SDK's (`sdk/contextmenu.jsx`, with submenus).
 - **A Linux app** (Firefox, foot…) gets an **Edit** menu with Speech in the menu bar (Classic: in its window's
   menu strip), as its own menus aren't the desktop's (`useMenusWithSpeech`). Since 0.8.9.6.3, in a theme that declares
-  `windowMenu` (every official one), Speech is in the Linux app's window menu instead and LordOS adds no row of its own
-  (docs/WINDOWS.md, "The window menu"); the menu's "Show LordOS's menu row in this app" brings the Edit menu back. It reads the app's **primary selection**.
+  `windowMenu` (every official one), Speech is in the Linux app's window menu instead and MurrayOS adds no row of its own
+  (docs/WINDOWS.md, "The window menu"); the menu's "Show MurrayOS's menu row in this app" brings the Edit menu back. It reads the app's **primary selection**.
 - **A web app** (`lord-web`, in development) is such a Linux app: it makes the page's selection the primary selection
   (never a password field's), so Edit → Speech, ❖Esc and its right-click menu's Speech ▸ read it the same way
   (`docs/WEBAPPS.md`, "Editing"). With nothing selected there is nothing to read: the page's whole text is not read.
@@ -260,12 +260,12 @@ same gated conditions as the three before; audio.cpp's French, German and Italia
 `audio-cpp/audio.cpp-gguf` as the Spanish one (conversions of Kyutai's weights, CC-BY-4.0). The voices are the same 23
 recordings, so their licenses don't change.
 
-**Packages** (`tools/voice/mkdeb-voice.mjs`, `Architecture: all`, into `/usr/share/lordos/voice`), published in the
-signed APT repository, never fetched from Hugging Face by a LordOS system:
+**Packages** (`tools/voice/mkdeb-voice.mjs`, `Architecture: all`, into `/usr/share/murrayos/voice`), published in the
+signed APT repository, never fetched from Hugging Face by a MurrayOS system:
 
-- `lordos-voice-<lang>` and `lordos-voice-<lang>-hd`: the models;
-- `lordos-voice-<lang>-<voice>` and `…-hd`: one voice, depending on its model;
-- `lordos-voice-previews`: a recorded sample of every voice in every language (45 MB with the seven languages), so a voice is heard before it is
+- `murrayos-voice-<lang>` and `murrayos-voice-<lang>-hd`: the models;
+- `murrayos-voice-<lang>-<voice>` and `…-hd`: one voice, depending on its model;
+- `murrayos-voice-previews`: a recorded sample of every voice in every language (45 MB with the seven languages), so a voice is heard before it is
   downloaded (`say --preview`, `lord.voice.preview`).
 
 Building them, on the maintainer's machine: `tools/voice/fetch-voices.sh <dir>` (Kyutai's gated repository needs its
@@ -293,9 +293,9 @@ with a sheet each. Nothing was taken away.
 `apps/settings/AI.jsx`: Read aloud, ❖Esc, the player, Live Speech, Process with (Automatic / Processor / Graphics card)
 and Quality (Automatic: HD when installed / Standard / HD), then per language the two models (Download with a progress
 bar, Remove) and the voices: ▶ plays the recorded sample, Download, Try (reads the language's sample sentence), Use,
-Remove. `say` reads the choice from `~/.config/lordos/voice.json`: `{ "voices": { "es": "juergen" }, "quality",
+Remove. `say` reads the choice from `~/.config/murrayos/voice.json`: `{ "voices": { "es": "juergen" }, "quality",
 "backend" }`. Installing and removing go through `admin.run('pkg-install' | 'pkg-remove')` (an administrator), with
-only `lordos-voice-*` names (`sdk/voicemanager.js`).
+only `murrayos-voice-*` names (`sdk/voicemanager.js`).
 
 **Personal Voice** (`apps/settings/PersonalVoice.jsx`): the person's own voice, cloned by the model from a short
 recording, ready at once and usable in every language.
@@ -306,7 +306,7 @@ recording, ready at once and usable in every language.
 3. Three seconds of the room first: too noisy says so (the voice would copy the noise); a microphone that sends nothing
    says so too.
 4. The recordings (lord-media, the microphone permission) are trimmed of silence and joined into one 16-bit mono WAV of
-   at most 30 s (`sdk/voicerecmodel.js`), saved as `~/.local/share/lordos/voice/voices/<name>.wav` and chosen for the
+   at most 30 s (`sdk/voicerecmodel.js`), saved as `~/.local/share/murrayos/voice/voices/<name>.wav` and chosen for the
    language. It never leaves the computer. **Use a recording…** does the same from an audio file (WAV, MP3, M4A, OGG,
    Opus or FLAC; at least 3 s; the first 30 s, converted by lord-media).
 
@@ -315,12 +315,12 @@ phrases stay below to be said again (in memory only). Esc stops, then closes.
 
 ## lord-tts
 
-`lord-say` holds no speech code: it starts **lord-tts** (next to it in `/usr/lib/lordos/bin`) on a `SOCK_SEQPACKET`
+`lord-say` holds no speech code: it starts **lord-tts** (next to it in `/usr/lib/murrayos/bin`) on a `SOCK_SEQPACKET`
 channel at fd 3. lord-tts is lord-doc's helper loop (`server/src/doc/helper.c`) built with `LORD_HELPER_TTS` and only
-`src/doc/h_tts.c`; it is the **only** binary that links `libaudiocpp` and ggml, kept in `/usr/lib/lordos/lib/tts`
+`src/doc/h_tts.c`; it is the **only** binary that links `libaudiocpp` and ggml, kept in `/usr/lib/murrayos/lib/tts`
 (ggml loads its CPU kernels for the running processor, and Vulkan, from there).
 
-Protocol (`src/doc/proto.h`): `DQ_INIT_FD` with the models folder (role `ro`) and `~/.cache/lordos/voice` (role `rw`),
+Protocol (`src/doc/proto.h`): `DQ_INIT_FD` with the models folder (role `ro`) and `~/.cache/murrayos/voice` (role `rw`),
 `DQ_INIT_GO {"mode":"tts","gpu":bool}`, then `DQ_TTS {"slot","file","text","backend","threads","voice_id","seed","language"}`
 plus, optionally, the voice WAV's fd → `DR_BLOB`: a 16-bit mono WAV in a sealed memfd. The model is loaded by the
 first request and kept; another file, backend or language is refused. With `language` (only `spanish_24l`,
@@ -328,9 +328,9 @@ first request and kept; another file, backend or language is refused. With `lang
 Dutch standard model), `file` is a model's folder, read with `lib/tts/pocket_tts_dir.json`
 (audio.cpp's own description of the model, generated at build time to read that folder).
 
-**Its sandbox** (`sandbox_apply_helper`, scope `lordos-tts`), checked by `tests/tts_test.sh`:
+**Its sandbox** (`sandbox_apply_helper`, scope `murrayos-tts`), checked by `tests/tts_test.sh`:
 
-- reads `/usr` and its own library folder; reads the models folder it was given; writes only `~/.cache/lordos/voice`
+- reads `/usr` and its own library folder; reads the models folder it was given; writes only `~/.cache/murrayos/voice`
   (audio.cpp unpacks a model's tokenizer in `tmp/`, Mesa keeps compiled shaders in `gpu/`);
 - no network, no sockets, no fork, no exec; threads only; memory capped by its cgroup (4 GB);
 - **on the GPU only** (`gpu: true`): opens `/dev/dri/renderD*` (the render node), DRM ioctls only, lists `/dev/dri`
@@ -340,7 +340,7 @@ Dutch standard model), `file` is a model's folder, read with `lib/tts/pocket_tts
 
 ## Building
 
-`sh tools/tts/fetch-audiocpp.sh` puts audio.cpp at the commit LordOS was tested with in `third_party/audiocpp` (ignored
+`sh tools/tts/fetch-audiocpp.sh` puts audio.cpp at the commit MurrayOS was tested with in `third_party/audiocpp` (ignored
 by git; the image builders run it). `server/mk/tts.mk` builds its Pocket TTS family only, with
 `-DENGINE_ENABLE_CPU_ALL_VARIANTS=ON` (so one image serves every x86-64 processor) and Vulkan. It needs `cmake`,
 `glslc`, `libvulkan-dev` and `spirv-headers`; without them `make` skips lord-tts.
@@ -359,4 +359,4 @@ Not yet tested: the Raspberry Pi (aarch64: ggml's CPU variants and the Pi 5's Vu
 
 Pocket TTS © Kyutai, CC-BY-4.0 (https://huggingface.co/kyutai/pocket-tts), converted to GGUF by audio.cpp. Kyutai
 forbids cloning a voice without the person's explicit consent, impersonation and presenting generated speech as a real
-recording; LordOS shows that notice where voices are created.
+recording; MurrayOS shows that notice where voices are created.

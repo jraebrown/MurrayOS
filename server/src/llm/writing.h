@@ -20,7 +20,7 @@ enum { WR_FIX = 1, WR_IMPROVE, WR_SHORTER, WR_TRANSLATE };
 
 /* "fix", "improve", "shorter", "translate" → WR_*, else 0 */
 int wr_action(const char *name);
-/* A translation's target: a LordOS interface language ("es", "pt", "zh-Hans"…); its English name, or NULL. */
+/* A translation's target: a MurrayOS interface language ("es", "pt", "zh-Hans"…); its English name, or NULL. */
 const char *wr_language(const char *code);
 /* The request's JSON body (malloc'd) for an action, its target (translate only) and the text, with this nonce
  * (16 hex digits); NULL for a bad action, target or text (empty, too long, not UTF-8, a NUL). */

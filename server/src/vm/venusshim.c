@@ -1,4 +1,4 @@
-/* venusshim.c — lordos-venus-shim.so, preloaded into a venus machine's QEMU by lord-vm (docs/VIRTUALIZATION.md 6.10,
+/* venusshim.c — murrayos-venus-shim.so, preloaded into a venus machine's QEMU by lord-vm (docs/VIRTUALIZATION.md 6.10,
  * "venus"). Never loaded into anything else.
  *
  * Why: with venus, QEMU 10.0 asks virglrenderer for its render server, and virglrenderer forks and execs
@@ -8,7 +8,7 @@
  * cannot fork/exec/socketpair"). QEMU doesn't set that callback, so this library puts it in: it stands in for
  * virgl_renderer_init, copies QEMU's callbacks, adds get_server_fd, and calls the real one. lord-vm starts the render
  * server itself, in a jail of its own (vmsandbox.h vm_jail_venus), and passes QEMU its end of the connection as the
- * descriptor named by LORDOS_VENUS_FD. QEMU then never forks or execs: its jail is the same as any 3D machine's.
+ * descriptor named by MURRAYOS_VENUS_FD. QEMU then never forks or execs: its jail is the same as any 3D machine's.
  *
  * The descriptor is taken once, and only when it is a connected AF_UNIX SOCK_SEQPACKET socket; otherwise the callback
  * isn't added, virglrenderer falls back to forking, and QEMU's allowlist stops that (the machine reports it). */
@@ -40,9 +40,9 @@ struct cbs {
 static struct cbs mine;
 static int server_fd = -2;          /* -2: not read yet; -1: none (or already handed over) */
 
-/* LORDOS_VENUS_FD: a decimal descriptor number from 3 to 1023, a connected SOCK_SEQPACKET AF_UNIX socket */
+/* MURRAYOS_VENUS_FD: a decimal descriptor number from 3 to 1023, a connected SOCK_SEQPACKET AF_UNIX socket */
 static int take_fd(void) {
-    const char *v = getenv("LORDOS_VENUS_FD");
+    const char *v = getenv("MURRAYOS_VENUS_FD");
     if (!v || !*v || strlen(v) > 4) return -1;
     int n = 0;
     for (const char *p = v; *p; p++) {
@@ -78,7 +78,7 @@ __attribute__((visibility("default"))) int virgl_renderer_init(void *cookie, int
     int (*real)(void *, int, struct cbs *) = h ? (int (*)(void *, int, struct cbs *))dlsym(h, "virgl_renderer_init") : NULL;
     if (h) dlclose(h);          /* (only the reference RTLD_NOLOAD added) */
     if (!real || (void *)real == (void *)virgl_renderer_init) return -1;
-    if (server_fd == -2) { server_fd = take_fd(); unsetenv("LORDOS_VENUS_FD"); }
+    if (server_fd == -2) { server_fd = take_fd(); unsetenv("MURRAYOS_VENUS_FD"); }
     if (!cb || server_fd < 0 || cb->version < 1) return real(cookie, flags, cb);
     memset(&mine, 0, sizeof mine);
     size_t have = cb->version >= 4 ? sizeof mine : cb->version == 3 ? offsetof(struct cbs, get_egl_display)

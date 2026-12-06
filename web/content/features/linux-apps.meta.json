@@ -7,9 +7,9 @@
     "pt": "Seus apps Linux também"
   },
   "tagline": {
-    "en": "Debian's apps, GTK, Qt and the big browsers open as LordOS windows, with the same frame and dark mode.",
-    "es": "Las apps de Debian, GTK, Qt y los grandes navegadores se abren como ventanas de LordOS, con el mismo marco y el modo oscuro.",
-    "pt": "Os apps do Debian, GTK, Qt e os grandes navegadores abrem como janelas do LordOS, com a mesma moldura e o modo escuro."
+    "en": "Debian's apps, GTK, Qt and the big browsers open as MurrayOS windows, with the same frame and dark mode.",
+    "es": "Las apps de Debian, GTK, Qt y los grandes navegadores se abren como ventanas de MurrayOS, con el mismo marco y el modo oscuro.",
+    "pt": "Os apps do Debian, GTK, Qt e os grandes navegadores abrem como janelas do MurrayOS, com a mesma moldura e o modo escuro."
   },
   "lumo": {
     "pose": "celebrate",
@@ -23,9 +23,9 @@
     {
       "file": "docs/app-launcher-linux-apps.png",
       "caption": {
-        "en": "The app launcher with installed Linux apps next to the LordOS apps, each with its icon.",
-        "es": "El lanzador de apps con las apps de Linux instaladas junto a las de LordOS, cada una con su ícono.",
-        "pt": "O lançador de apps com os apps Linux instalados ao lado dos apps do LordOS, cada um com seu ícone."
+        "en": "The app launcher with installed Linux apps next to the MurrayOS apps, each with its icon.",
+        "es": "El lanzador de apps con las apps de Linux instaladas junto a las de MurrayOS, cada una con su ícono.",
+        "pt": "O lançador de apps com os apps Linux instalados ao lado dos apps do MurrayOS, cada um com seu ícone."
       }
     },
     {
@@ -39,9 +39,9 @@
     {
       "file": "docs/decorations-firefox-dark.png",
       "caption": {
-        "en": "A Linux browser with the LordOS window frame, in dark mode.",
-        "es": "Un navegador de Linux con el marco de ventana de LordOS, en modo oscuro.",
-        "pt": "Um navegador Linux com a moldura de janela do LordOS, no modo escuro."
+        "en": "A Linux browser with the MurrayOS window frame, in dark mode.",
+        "es": "Un navegador de Linux con el marco de ventana de MurrayOS, en modo oscuro.",
+        "pt": "Um navegador Linux com a moldura de janela do MurrayOS, no modo escuro."
       }
     },
     {
@@ -138,9 +138,9 @@
         {
           "id": "wl",
           "label": {
-            "en": "LordOS Wayland compositor",
-            "es": "Compositor Wayland de LordOS",
-            "pt": "Compositor Wayland do LordOS"
+            "en": "MurrayOS Wayland compositor",
+            "es": "Compositor Wayland de MurrayOS",
+            "pt": "Compositor Wayland do MurrayOS"
           },
           "sub": {
             "en": "Shows only its own surfaces, inside the theme's frame",

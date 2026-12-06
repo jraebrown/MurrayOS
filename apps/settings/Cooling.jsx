@@ -5,7 +5,7 @@
 import {
   View, Text, useTheme, useLocale, Segmented, Toggle, Button, admin, useFan, useStore, fanCase, fanControl, refreshFan,
   coolingVariant, CoolingArt, FanCurveChart, formatTemp, formatNumber, spacing, typeScale,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useState } from 'react';
 import { GroupBox, SettingRow, ValueRow, PopUp, Stack, Note, tint } from './ui.jsx';
 

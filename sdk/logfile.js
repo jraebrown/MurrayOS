@@ -1,4 +1,4 @@
-// logfile.js — reading LordOS's own log files for the Logs app (server/src/lordlog.h; docs/SYSTEM.md, "Log files").
+// logfile.js — reading MurrayOS's own log files for the Logs app (server/src/lordlog.h; docs/SYSTEM.md, "Log files").
 // Pure logic, no lord.*: node server/tests/logfile_test.mjs
 //
 //   parseLordLog(text, file) → [{ t, line, p, id, u, pid, uid, k, b, m }]   rows like the journal's (t in µs, p a syslog priority)
@@ -13,7 +13,7 @@
 //   exportLine(row, when, level, label) → a row of the exported file
 //   toggleGroup(collapsed, g) → the sidebar groups folded after a click on g's triangle (SOURCE_GROUPS, #199)
 //
-// A line written by LordOS is "2026-11-11T12:43:56.123-03:00 INFO  xwayland: message" (local time with its
+// A line written by MurrayOS is "2026-11-11T12:43:56.123-03:00 INFO  xwayland: message" (local time with its
 // offset, ERROR|WARN|INFO|DEBUG, the subsystem). rclone's own (cloud.log) is "2026/11/17 10:12:59 ERROR : message"
 // in local time; the lines that follow one without a stamp of their own are the rest of its message (an error
 // with a provider's JSON details). Anything else (a Linux app's own output, or a log from an older version) gets
@@ -32,7 +32,7 @@ function stampTime(m) {
   return (utc - off * 60000) * 1000;
 }
 
-// the old guess, for lines without a stamp; the Spanish words match lines written by older LordOS builds
+// the old guess, for lines without a stamp; the Spanish words match lines written by older MurrayOS builds
 function guessLevel(low) {
   return /\b(error|err|fail|failed|falla|fallo|abort|crash|segfault)\b/.test(low) ? 3
     : /\b(warning|warn|could not|cannot|aviso|sin |no se pudo)\b/.test(low) ? 4 : 6;
@@ -128,7 +128,7 @@ export function cloudAccounts(rows) {
   return drop.size ? out.filter((_, i) => !drop.has(i)) : out;
 }
 
-// #194: the time filter (15 minutes, an hour, a day) for LordOS's files; it only asked the journal before, so a file
+// #194: the time filter (15 minutes, an hour, a day) for MurrayOS's files; it only asked the journal before, so a file
 // showed everything under each choice. A row without a time of its own (the rest of a message, a Linux app's line) takes
 // the time of the row before it; rows before any time are kept, nothing says how old they are.
 export function inRange(rows, since) {

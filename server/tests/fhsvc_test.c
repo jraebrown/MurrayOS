@@ -1,5 +1,5 @@
 /* fhsvc_test.c — the Store's rankings in lord-server (src/fetch/fhsvc.c, E10), no network: each list at most once a
- * UTC day, a failure waits (15 min, doubled in a row, at most a day), the cache in ~/.cache/lordos/flathub read back
+ * UTC day, a failure waits (15 min, doubled in a row, at most a day), the cache in ~/.cache/murrayos/flathub read back
  * with every id checked again (a file with bad ids, too many ids, a link or garbage). lord-fetch is missing here on
  * purpose: every fetch fails at once, before any socket is made. */
 #include "../src/fetch/fhsvc.h"
@@ -78,7 +78,7 @@ int main(void) {
     if (!mkdtemp(home) || !mkdtemp(bin)) return 1;
     snprintf(cache, sizeof cache, "%s/.cache", home);
     mkdir(cache, 0700);
-    snprintf(cache, sizeof cache, "%s/.cache/lordos", home);
+    snprintf(cache, sizeof cache, "%s/.cache/murrayos", home);
     mkdir(cache, 0700);
     snprintf(cache, sizeof cache, "%s/" FHS_DIR, home);
     mkdir(cache, 0700);

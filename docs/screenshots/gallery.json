@@ -236,9 +236,9 @@
     "theme": "dark",
     "variant": "normal",
     "caption": {
-      "en": "About LordOS",
-      "es": "Acerca de LordOS",
-      "pt": "Sobre o LordOS"
+      "en": "About MurrayOS",
+      "es": "Acerca de MurrayOS",
+      "pt": "Sobre o MurrayOS"
     }
   },
   {
@@ -247,9 +247,9 @@
     "theme": "light",
     "variant": "normal",
     "caption": {
-      "en": "About LordOS",
-      "es": "Acerca de LordOS",
-      "pt": "Sobre o LordOS"
+      "en": "About MurrayOS",
+      "es": "Acerca de MurrayOS",
+      "pt": "Sobre o MurrayOS"
     }
   },
   {
@@ -258,9 +258,9 @@
     "theme": "light",
     "variant": "rtl",
     "caption": {
-      "en": "About LordOS",
-      "es": "Acerca de LordOS",
-      "pt": "Sobre o LordOS"
+      "en": "About MurrayOS",
+      "es": "Acerca de MurrayOS",
+      "pt": "Sobre o MurrayOS"
     }
   },
   {
@@ -1501,9 +1501,9 @@
     "theme": "dark",
     "variant": "normal",
     "caption": {
-      "en": "Installing LordOS",
-      "es": "Instalando LordOS",
-      "pt": "Instalando o LordOS"
+      "en": "Installing MurrayOS",
+      "es": "Instalando MurrayOS",
+      "pt": "Instalando o MurrayOS"
     }
   },
   {
@@ -1611,9 +1611,9 @@
     "theme": "dark",
     "variant": "normal",
     "caption": {
-      "en": "About LordOS on the live ISO",
-      "es": "Acerca de LordOS en el ISO live",
-      "pt": "Sobre o LordOS no ISO live"
+      "en": "About MurrayOS on the live ISO",
+      "es": "Acerca de MurrayOS en el ISO live",
+      "pt": "Sobre o MurrayOS no ISO live"
     }
   },
   {
@@ -2260,9 +2260,9 @@
     "theme": "dark",
     "variant": "normal",
     "caption": {
-      "en": "Early LordOS desktop",
-      "es": "Escritorio temprano de LordOS",
-      "pt": "Área de trabalho inicial do LordOS"
+      "en": "Early MurrayOS desktop",
+      "es": "Escritorio temprano de MurrayOS",
+      "pt": "Área de trabalho inicial do MurrayOS"
     }
   },
   {
@@ -2271,9 +2271,9 @@
     "theme": "light",
     "variant": "normal",
     "caption": {
-      "en": "Early LordOS desktop",
-      "es": "Escritorio temprano de LordOS",
-      "pt": "Área de trabalho inicial do LordOS"
+      "en": "Early MurrayOS desktop",
+      "es": "Escritorio temprano de MurrayOS",
+      "pt": "Área de trabalho inicial do MurrayOS"
     }
   },
   {
@@ -2887,9 +2887,9 @@
     "theme": "dark",
     "variant": "normal",
     "caption": {
-      "en": "About LordOS",
-      "es": "Acerca de LordOS",
-      "pt": "Sobre o LordOS"
+      "en": "About MurrayOS",
+      "es": "Acerca de MurrayOS",
+      "pt": "Sobre o MurrayOS"
     }
   },
   {
@@ -2898,9 +2898,9 @@
     "theme": "light",
     "variant": "normal",
     "caption": {
-      "en": "About LordOS",
-      "es": "Acerca de LordOS",
-      "pt": "Sobre o LordOS"
+      "en": "About MurrayOS",
+      "es": "Acerca de MurrayOS",
+      "pt": "Sobre o MurrayOS"
     }
   },
   {
@@ -2909,9 +2909,9 @@
     "theme": "dark",
     "variant": "rtl",
     "caption": {
-      "en": "About LordOS",
-      "es": "Acerca de LordOS",
-      "pt": "Sobre o LordOS"
+      "en": "About MurrayOS",
+      "es": "Acerca de MurrayOS",
+      "pt": "Sobre o MurrayOS"
     }
   },
   {
@@ -2920,9 +2920,9 @@
     "theme": "dark",
     "variant": "small",
     "caption": {
-      "en": "About LordOS",
-      "es": "Acerca de LordOS",
-      "pt": "Sobre o LordOS"
+      "en": "About MurrayOS",
+      "es": "Acerca de MurrayOS",
+      "pt": "Sobre o MurrayOS"
     }
   },
   {
@@ -3767,9 +3767,9 @@
     "theme": "dark",
     "variant": "normal",
     "caption": {
-      "en": "LordOS installer",
-      "es": "Instalador de LordOS",
-      "pt": "Instalador do LordOS"
+      "en": "MurrayOS installer",
+      "es": "Instalador de MurrayOS",
+      "pt": "Instalador do MurrayOS"
     }
   },
   {
@@ -3778,9 +3778,9 @@
     "theme": "light",
     "variant": "normal",
     "caption": {
-      "en": "LordOS installer",
-      "es": "Instalador de LordOS",
-      "pt": "Instalador do LordOS"
+      "en": "MurrayOS installer",
+      "es": "Instalador de MurrayOS",
+      "pt": "Instalador do MurrayOS"
     }
   },
   {
@@ -3789,9 +3789,9 @@
     "theme": "dark",
     "variant": "rtl",
     "caption": {
-      "en": "LordOS installer",
-      "es": "Instalador de LordOS",
-      "pt": "Instalador do LordOS"
+      "en": "MurrayOS installer",
+      "es": "Instalador de MurrayOS",
+      "pt": "Instalador do MurrayOS"
     }
   },
   {
@@ -3800,9 +3800,9 @@
     "theme": "dark",
     "variant": "small",
     "caption": {
-      "en": "LordOS installer",
-      "es": "Instalador de LordOS",
-      "pt": "Instalador do LordOS"
+      "en": "MurrayOS installer",
+      "es": "Instalador de MurrayOS",
+      "pt": "Instalador do MurrayOS"
     }
   },
   {
@@ -5643,47 +5643,47 @@
     }
   },
   {
-    "file": "docs/polish/store-lordos-after-dark.png",
+    "file": "docs/polish/store-murrayos-after-dark.png",
     "category": "apps",
     "theme": "dark",
     "variant": "normal",
     "caption": {
-      "en": "LordOS apps in the store",
-      "es": "Apps de LordOS en la tienda",
-      "pt": "Apps do LordOS na loja"
+      "en": "MurrayOS apps in the store",
+      "es": "Apps de MurrayOS en la tienda",
+      "pt": "Apps do MurrayOS na loja"
     }
   },
   {
-    "file": "docs/polish/store-lordos-after-light.png",
+    "file": "docs/polish/store-murrayos-after-light.png",
     "category": "apps",
     "theme": "light",
     "variant": "normal",
     "caption": {
-      "en": "LordOS apps in the store",
-      "es": "Apps de LordOS en la tienda",
-      "pt": "Apps do LordOS na loja"
+      "en": "MurrayOS apps in the store",
+      "es": "Apps de MurrayOS en la tienda",
+      "pt": "Apps do MurrayOS na loja"
     }
   },
   {
-    "file": "docs/polish/store-lordos-after-rtl.png",
+    "file": "docs/polish/store-murrayos-after-rtl.png",
     "category": "apps",
     "theme": "dark",
     "variant": "rtl",
     "caption": {
-      "en": "LordOS apps in the store",
-      "es": "Apps de LordOS en la tienda",
-      "pt": "Apps do LordOS na loja"
+      "en": "MurrayOS apps in the store",
+      "es": "Apps de MurrayOS en la tienda",
+      "pt": "Apps do MurrayOS na loja"
     }
   },
   {
-    "file": "docs/polish/store-lordos-after-small.png",
+    "file": "docs/polish/store-murrayos-after-small.png",
     "category": "apps",
     "theme": "dark",
     "variant": "small",
     "caption": {
-      "en": "LordOS apps in the store",
-      "es": "Apps de LordOS en la tienda",
-      "pt": "Apps do LordOS na loja"
+      "en": "MurrayOS apps in the store",
+      "es": "Apps de MurrayOS en la tienda",
+      "pt": "Apps do MurrayOS na loja"
     }
   },
   {
@@ -6044,9 +6044,9 @@
     "theme": "dark",
     "variant": "normal",
     "caption": {
-      "en": "About LordOS",
-      "es": "Acerca de LordOS",
-      "pt": "Sobre o LordOS"
+      "en": "About MurrayOS",
+      "es": "Acerca de MurrayOS",
+      "pt": "Sobre o MurrayOS"
     }
   },
   {
@@ -6561,9 +6561,9 @@
     "theme": "dark",
     "variant": "normal",
     "caption": {
-      "en": "About LordOS",
-      "es": "Acerca de LordOS",
-      "pt": "Sobre o LordOS"
+      "en": "About MurrayOS",
+      "es": "Acerca de MurrayOS",
+      "pt": "Sobre o MurrayOS"
     }
   },
   {
@@ -6583,9 +6583,9 @@
     "theme": "dark",
     "variant": "normal",
     "caption": {
-      "en": "The LordOS desktop",
-      "es": "El escritorio de LordOS",
-      "pt": "A área de trabalho do LordOS"
+      "en": "The MurrayOS desktop",
+      "es": "El escritorio de MurrayOS",
+      "pt": "A área de trabalho do MurrayOS"
     }
   },
   {
@@ -6594,9 +6594,9 @@
     "theme": "light",
     "variant": "normal",
     "caption": {
-      "en": "The LordOS desktop",
-      "es": "El escritorio de LordOS",
-      "pt": "A área de trabalho do LordOS"
+      "en": "The MurrayOS desktop",
+      "es": "El escritorio de MurrayOS",
+      "pt": "A área de trabalho do MurrayOS"
     }
   },
   {
@@ -7623,14 +7623,14 @@
     }
   },
   {
-    "file": "docs/lordos-fetch.png",
+    "file": "docs/murrayos-fetch.png",
     "category": "apps",
     "theme": "light",
     "variant": "normal",
     "caption": {
-      "en": "lordos-fetch in the Terminal: the crown and a summary of the computer",
-      "es": "lordos-fetch en la Terminal: la corona y un resumen del equipo",
-      "pt": "lordos-fetch no Terminal: a coroa e um resumo do computador"
+      "en": "murrayos-fetch in the Terminal: the crown and a summary of the computer",
+      "es": "murrayos-fetch en la Terminal: la corona y un resumen del equipo",
+      "pt": "murrayos-fetch no Terminal: a coroa e um resumo do computador"
     }
   },
   {

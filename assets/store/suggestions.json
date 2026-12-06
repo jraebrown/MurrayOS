@@ -38,7 +38,7 @@
     {
       "id": "studioCamera",
       "when": { "usbClass": ["0e"] },
-      "packages": ["lordos-studio-camera"],
+      "packages": ["murrayos-studio-camera"],
       "free": true,
       "notes": ["dkms", "secureBoot", "obs"],
       "icon": "camera"

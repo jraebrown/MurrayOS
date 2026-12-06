@@ -1,9 +1,9 @@
 /* themestore.h — the per-user folder of community themes (docs/THEMES-GUIDE.md, "Community themes"; AGENTS.md
  * "Community themes"). Pure C over a folder descriptor: no JavaScript, testable alone (build/themestore-test).
  *
- *   ~/.local/share/lordos/themes/            0700, on lord.fs's deny list (fsops.c)
+ *   ~/.local/share/murrayos/themes/            0700, on lord.fs's deny list (fsops.c)
  *     <id>/theme.json                        the manifest, as the theme compiler checked it
- *     <id>/theme.js                          the code LordOS built from the theme's source (lord-themec)
+ *     <id>/theme.js                          the code MurrayOS built from the theme's source (lord-themec)
  *     <id>/assets/…, <id>/locales/<lang>.json
  *     <id>/install.json                      written only by lord-server: theme.js's SHA-256, the author, the
  *                                            capabilities, the person's confirmation, a failure and the crash count
@@ -38,7 +38,7 @@ typedef struct {
     char version[32];
     char sha256[65];                    /* of theme.js */
     unsigned caps;
-    int trusted;                        /* the person confirmed "This theme isn't from LordOS…" */
+    int trusted;                        /* the person confirmed "This theme isn't from MurrayOS…" */
     int crashes;                        /* sessions that ended while it ran, in a row (reset after a healthy minute) */
     char failed[256];                   /* why the watchdog took it off (empty: not failed) */
     long long installed;                /* unix time */
@@ -86,7 +86,7 @@ char *ts_code_read(int root_fd, const TsRecord *r, size_t *len);
 int ts_remove(int root_fd, const char *id);
 
 /* the person's wallpaper file a community theme's own Image may show (js_theme.c src_ok; QA of 0.8.9.6.2, BUG-H):
- * <home>/.local/share/lordos/wallpapers/<16 hex>[.thumb].jpg or /var/lib/lordos/wallpapers/<64 hex>.jpg; 1 yes */
+ * <home>/.local/share/murrayos/wallpapers/<16 hex>[.thumb].jpg or /var/lib/murrayos/wallpapers/<64 hex>.jpg; 1 yes */
 int jst_wallpaper_file(const char *s, const char *home);
 
 #endif

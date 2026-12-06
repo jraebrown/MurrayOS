@@ -1,5 +1,5 @@
 // crashreport.js — the text "Copy details" puts on the clipboard when an app stops at its own window (AppBoundary in
-// components.jsx): enough for a GitHub issue (app, LordOS version, the error and where it happened), nothing personal.
+// components.jsx): enough for a GitHub issue (app, MurrayOS version, the error and where it happened), nothing personal.
 // Paths under a home folder are shortened to ~ so a report doesn't carry the user's name.
 
 const MAX_LINES = 12;
@@ -11,7 +11,7 @@ export function crashReport({ app = '', name = '', version = '', theme = '', err
   const msg = tidy(error?.message || (error == null ? '' : String(error))) || 'unknown error';
   const out = [
     `App: ${name ? `${name} (${app})` : app}`,
-    `LordOS: ${version || 'unknown'}`,
+    `MurrayOS: ${version || 'unknown'}`,
   ];
   if (theme) out.push(`Theme: ${theme}`);
   out.push(`Error: ${msg}`);

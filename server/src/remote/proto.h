@@ -1,7 +1,7 @@
 /* proto.h — local protocol between lord-server (the session), lord-sessiond (which lends it the
  * monitor) and the remote desktop network bridge.
  *
- * Session unix socket: $XDG_RUNTIME_DIR/lordos/remote.sock (lord-server creates it already as the
+ * Session unix socket: $XDG_RUNTIME_DIR/murrayos/remote.sock (lord-server creates it already as the
  * user, 0600; root can also get in). Each message: u32 length (of what follows, little endian),
  * u8 type and the data. See docs/REMOTE.md and docs/SESSIONS.md. */
 #ifndef LORD_REMOTE_PROTO_H

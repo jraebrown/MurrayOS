@@ -11,7 +11,7 @@ and the cursor shows the arrow for each direction.
 | ![move](windows-move.png) | ![gtk](windows-gtk-move.png) |
 | Moving a window: move cursor, the Dock stays on top | GTK Demo (own frame, CSD) moved from its bar: lord-server follows `xdg_toplevel.move` in C |
 | ![cursors](windows-resize-cursors.png) | ![app](windows-app-cursor.png) |
-| LordOS cursors (`server/src/cursor.c`) at 2x over light and dark backgrounds; the red dot is the hotspot | The I-beam in Chromium's address bar: it asks for it via `cursor-shape-v1` and LordOS draws it |
+| MurrayOS cursors (`server/src/cursor.c`) at 2x over light and dark backgrounds; the red dot is the hotspot | The I-beam in Chromium's address bar: it asks for it via `cursor-shape-v1` and MurrayOS draws it |
 
 The screenshots are from VM 118 on the CPU path (on the GPU path the cursor goes through the cursor
 plane and `screendump` doesn't show it).
@@ -232,7 +232,7 @@ wm.beginResize(id, edges)     // edges as in xdg_toplevel.resize: 1 top, 2 botto
 `<WindowShell>` is the window's node: the frame goes inside and around it there are 8 invisible
 zones. They are 6 px outside the frame and 3 px inside. The sides carry
 `ns-resize`/`ew-resize` and the corners (16 px) `nwse-resize`/`nesw-resize`. Both themes use it,
-also for Linux apps with their own frame (CSD): their resize edge is in the shadow, which LordOS
+also for Linux apps with their own frame (CSD): their resize edge is in the shadow, which MurrayOS
 crops.
 
 ```jsx
@@ -244,7 +244,7 @@ crops.
 
 ### Cursors (`server/src/cursor.c`)
 
-- **Own cursor set, drawn by LordOS.** They are vector shapes (polygons, capsules, rings with signed
+- **Own cursor set, drawn by MurrayOS.** They are vector shapes (polygons, capsules, rings with signed
   distance), rasterized with 4×4 samples per pixel at 1x (32 px) and 2x (64 px, on screens from
   2560×1440). Black fill, white outline and a soft shadow.
 - **No system theme is read.** Debian doesn't install Adwaita or DMZ on the ISO, so there's no new
@@ -278,7 +278,7 @@ reached 95–103 frames per second: virtio-gpu completes the flip before the ref
 ## Measurements (VM 118, 1280×800 at 75 Hz, 4 vCPU)
 
 Continuous 6 s drag in circles with a virtual tablet (uinput, 125 events/s). lord-server writes one
-line per drag to `/var/log/lordos/users/$USER/compositor.log`:
+line per drag to `/var/log/murrayos/users/$USER/compositor.log`:
 
 ```
 drag: 464 frames in 6011 ms = 77.2 FPS (464 moves); per frame: work 12.80 ms (max 36.83;
@@ -310,7 +310,7 @@ button held) writes the layer's counters and the same text in a `drag (scripted)
   - an occasional rebuild if something below changed.
 
 **How it was measured** (scratchpad scripts, one per VM):
-- `uinput-ventanas-118.py`: runs in the VM as root and creates the tablet «LordOS prueba tableta». It
+- `uinput-ventanas-118.py`: runs in the VM as root and creates the tablet «MurrayOS prueba tableta». It
   is driven through `/run/uinput-ventanas`.
 - The QMP mouse (`input-send-event`) is no good for measuring: QEMU's USB tablet has a 16-event queue
   and at 120 Hz it loses motions and even the "release".
@@ -427,7 +427,7 @@ window side in `sdk/windows.js`.
 
 ## Remembered places (0.8.7)
 
-Each app reopens where it was: size, position, maximized and display, per app, in `settings.windowPlaces` (`sdk/windowmemory.js`, the rules in `sdk/placemodel.js`, tests in `tests/place_model_test.mjs`). Flow and Classic share this, for LordOS apps and for Linux apps, whose position the compositor decides.
+Each app reopens where it was: size, position, maximized and display, per app, in `settings.windowPlaces` (`sdk/windowmemory.js`, the rules in `sdk/placemodel.js`, tests in `tests/place_model_test.mjs`). Flow and Classic share this, for MurrayOS apps and for Linux apps, whose position the compositor decides.
 
 - **Which display:** a place is kept relative to its display, and a display is known by its name from the EDID plus its connector, never by index. The same monitor on another port still matches, unless two identical monitors make that ambiguous. Monitors with the same name on the same connector can't be told apart.
 - **Display gone, or the place off screen:** the window goes to a visible area of a display that exists, sized to fit.
@@ -435,7 +435,7 @@ Each app reopens where it was: size, position, maximized and display, per app, i
 - **Snapped, keyboard-lifted:** the normal frame is saved, not the snapped or lifted one. Fullscreen and picture-in-picture save nothing.
 - **Fixed size:** a Linux window with equal minimum and maximum keeps the size it asks for, and only its position is remembered. A second window of an app opens 30 px along from the first.
 - Up to 200 apps are kept, oldest out first. Not on a live system.
-- **Never for the toolkit audit's windows** (`lordos-toolkit-audit*` app ids and X classes, any case; `sdk/shellxmodel.js` `remembersPlace`): they ask for 600x400 and check that they get it, so a size remembered from one run must not come back in the next (docs/TOOLKIT-AUDIT.md).
+- **Never for the toolkit audit's windows** (`murrayos-toolkit-audit*` app ids and X classes, any case; `sdk/shellxmodel.js` `remembersPlace`): they ask for 600x400 and check that they get it, so a size remembered from one run must not come back in the next (docs/TOOLKIT-AUDIT.md).
 
 ## The Window menu, the app menu and Force Quit (0.8.5)
 
@@ -462,9 +462,9 @@ Window and Help menus (its in-window menu strip, since it has no menu bar).
 
 ## The window menu: Linux apps, one menu bar (0.8.9.6.3)
 
-A Linux app (GTK/GNOME, Qt/KDE, Electron, XWayland, Flatpak or .deb: every window LordOS frames that isn't one of its
+A Linux app (GTK/GNOME, Qt/KDE, Electron, XWayland, Flatpak or .deb: every window MurrayOS frames that isn't one of its
 own, `ownMenusWindow` in `sdk/windowmenumodel.js`) has its own menus. Until 0.8.9.6.3 every theme with menus in its
-windows added LordOS's own row under its title bar (Edit with Speech, Window, Help), so LibreOffice showed two rows of
+windows added MurrayOS's own row under its title bar (Edit with Speech, Window, Help), so LibreOffice showed two rows of
 menus. In a theme that declares `windowMenu` (theme.json `supports`; every official theme, Celeste and Meridian) that
 row is gone for Linux apps, and what it offered is in one **window menu** (`systemMenuItems`, `sdk/windowmenu.js`):
 
@@ -472,7 +472,7 @@ row is gone for Linux apps, and what it offered is in one **window menu** (`syst
   Minimize, Maximize; Snap › (the zones and arrangements of the Window menu's Move & Resize, while Settings →
   Appearance → Window options shows tiling options); Move to another display › (with several); Move to Desktop ›
   (Workspaces: Move to another activity ›, Move to group ›, Snap window…, Pin to this activity, Tile or Float); Always
-  on Top; Speech › (a Linux app's selection, while reading aloud is on and the row is hidden); **Show LordOS's menu row
+  on Top; Speech › (a Linux app's selection, while reading aloud is on and the row is hidden); **Show MurrayOS's menu row
   in this app**; Close Alt+F4.
 - Flow (`flavor: 'mac'`): its menu bar shows the app's name and one **Window** menu, without Help: Minimize, Zoom,
   Move, Size, Tiling ›, Move to ‹display›, Move to Desktop ›, Always on Top, Speech ›, the row checkbox, Close Window.
@@ -481,7 +481,7 @@ row is gone for Linux apps, and what it offered is in one **window menu** (`syst
 edges, 24 px a press (4 with Shift), inside the work area and never under the app's minimum; Enter or a click keeps it
 and Escape puts it back (`startKeyMove`, `sdk/windowmenuui.jsx` `KeyMoveOverlay`, `keyStep`). The checkbox is
 remembered per app (`settings.linuxMenuRow`, by the app's launcher key, `linuxRowPatch`; a new key, no migration): an
-app that needs LordOS's row gets it back, and only that app.
+app that needs MurrayOS's row gets it back, and only that app.
 
 **Openers.** The app's icon in the title bar (Classic, Luna, Workspaces and Celeste; a Linux app's shows a small ▾, and a
 double click on Luna's closes the window), a right click on the title bar, Workspaces' ⋯ beside the window buttons (a
@@ -491,9 +491,9 @@ a client-side title bar's `xdg_toplevel.show_window_menu` (a GNOME header bar, C
 → `sdk/wayland.js` `'menu'` → `wm.showWindowMenu`), at the point it asks. Every opener sets `w.windowMenu` (`{ x, y,
 keys }`, `openWindowMenu`); the theme draws it with its own menu (Classic's, Workspaces' and Luna's open real
 submenus beside their row, `nested`), keyboard navigable (`sdk/menunav.js`), opened from the keyboard with its first
-row lit, and mirrored in right-to-left languages. A theme that doesn't declare `windowMenu` keeps LordOS's row as
+row lit, and mirrored in right-to-left languages. A theme that doesn't declare `windowMenu` keeps MurrayOS's row as
 before; Alt+Space on one of its framed windows opens the SDK's own menu (`WindowMenuFallback`, `windowMenuRoute`).
-LordOS's own apps (and web apps, whose only menus are LordOS's) keep their menus unchanged.
+MurrayOS's own apps (and web apps, whose only menus are MurrayOS's) keep their menus unchanged.
 
 Tests: `server/tests/window_menu_model_test.mjs` (the rule, the entries, the checkbox, the routing, the anchor, the
 keyboard Move and Size, each official theme.json and frame), `build/keygrab-test` (Alt+Space), and the headless scene
@@ -546,7 +546,7 @@ another window has the keyboard, toggles, `_NET_WM_STATE_BELOW`) and `docs/wayla
 ## Settings → Appearance → Window options (since 0.8.9.5)
 
 Three personal choices about every window, the same in all four themes because they live in the SDK (GitHub #151 and
-#219). Each default is how LordOS always behaved, so nothing changes for anyone who doesn't choose them. They are saved
+#219). Each default is how MurrayOS always behaved, so nothing changes for anyone who doesn't choose them. They are saved
 per user in `settings.json` (new keys with defaults, no migration) and apply at once to the open windows.
 
 ### Window buttons: Normal, Large, Extra large (`windowButtonSize`)
@@ -566,14 +566,14 @@ Desktop & Dock). Settings shows a small live preview of a title bar's buttons at
 ### Move and resize with: Off, ❖ + drag, Alt + drag (`windowDragModifier`, "Modifier drag")
 
 Off by default. With ❖ (or Alt) chosen and held, a left drag anywhere in a window moves it and a right (or middle) drag
-resizes it from the corner nearest the pointer, in LordOS's windows and in Linux apps, Wayland and X11 (Xwayland) alike.
+resizes it from the corner nearest the pointer, in MurrayOS's windows and in Linux apps, Wayland and X11 (Xwayland) alike.
 
 - **lord-server** (`main.c` `dispatch_pointer`): a press with the chosen modifier held alone (`grab_mod_held` in
   `ui/grab.c`; Shift may join, Ctrl never) is offered to the shell before `wl_pointer` sends it to the app, through
   `js_pointer_modgrab` → `__lordEvent('modgrab', node, x, y, button)`. Never while a client has the pointer locked or
   confined (a game), while the window with the keyboard holds the shortcuts (`zwp_keyboard_shortcuts_inhibitor_v1`
   active: a virtual machine, a remote desktop), over a fullscreen window or an app's popup, during a drag and drop
-  (`wl_moddrag_allowed` in `wl/wl.c`), or while LordOS's own pointer lock runs. ❖ and Alt are tracked from every
+  (`wl_moddrag_allowed` in `wl/wl.c`), or while MurrayOS's own pointer lock runs. ❖ and Alt are tracked from every
   keyboard and a release can be lost, so before a press becomes a drag the kernel is asked whether a keyboard really
   holds the modifier (`EVIOCGKEY`, `drag_mod_really_held`); what the remote desktop types is taken as it is. Once the
   shell took a press, every button stays the drag's until all are released: the app gets neither the press nor its
@@ -621,7 +621,7 @@ left for a later version.
   CPU when moving with a real graphics card.
 - The Dock's blur is recomputed when a window passes underneath.
 - The first frame of a drag builds the below part (about 35 ms).
-- `xdg_toplevel.resize` requested by a GTK app from its edge: the edge is in the shadow that LordOS
+- `xdg_toplevel.resize` requested by a GTK app from its edge: the edge is in the shadow that MurrayOS
   crops, so in practice it is resized with the theme's edges (tested with Chromium; GTK Demo was
   tested by moving it).
 - System cursor themes (Xcursor) and the cursor size in Settings.

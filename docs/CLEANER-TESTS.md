@@ -31,13 +31,13 @@ Checked by breaking the code on purpose on 2026-10-30, 823 checks each time: wit
 
 - **Project outputs** (`test_projects`): an idle project's `node_modules`, a Rust `target` and a Python `.venv` with `pyvenv.cfg` are offered; a recent or edited project, a `target` with no manifest, hidden and nested look-alikes and a `.venv` without its proof aren't. They can't be chosen by category; when the manifest is gone at plan or at execution nothing moves; a real run goes to the Trash whole and comes back. The rule table refuses a delete action or a rule that isn't explicit-only.
 - **Waking idle projects** (`test_project_wakes`): a project with a file written after the scan is skipped at plan.
-- **Bands and the kept map** (`test_map`): the safe and review bands on the map, saving and loading `~/.cache/lordos/cleaner-map.txt`, and hostile map files the parser refuses.
+- **Bands and the kept map** (`test_map`): the safe and review bands on the map, saving and loading `~/.cache/murrayos/cleaner-map.txt`, and hostile map files the parser refuses.
 
 There is still no case for what each rule finds during a scan (the live counts) or for the minimum time per scan step (CLEANER-ROADMAP.md, the two "Partly" rows). The 823 checks above are from the 2026-10-30 breakage run; on 2026-11-12 `build/clean-test` at main ran 1097 checks, 0 failed.
 
 ## `oldkernels_test.mjs` (in `run_suites.sh`)
 
-Which kernels are offered: the running one, the newest and one below stay; numbers compare as numbers; other flavours, meta packages and an unknown running kernel offer nothing. Plans that take the meta package, the running kernel, `lordos` or anything but a removal are refused.
+Which kernels are offered: the running one, the newest and one below stay; numbers compare as numbers; other flavours, meta packages and an unknown running kernel offer nothing. Plans that take the meta package, the running kernel, `murrayos` or anything but a removal are refused.
 
 ## `build/fsops-test`
 
@@ -110,7 +110,7 @@ The branch's `lord-server` with its own home and runtime folder, a throwaway the
 - The real `/tmp`, with other users' folders in it: the scan stayed complete and showed only the session user's file.
 - A list scrolled to its end shows its last row at the bottom of the box.
 - `lord.pkg`: three kernel names read; `oldKernels` offered nothing on a machine with two; a real plan for the older kernel passed `kernelPlanOk`, and one for the running kernel was refused by the engine and by the check.
-- The update word's rule with `lord.pkg.info` stubbed: `lordos` isn't a package on the VM, so its real state there is "not installed".
+- The update word's rule with `lord.pkg.info` stubbed: `murrayos` isn't a package on the VM, so its real state there is "not installed".
 
 The session has no admin helper, so nothing was removed: not an app, not a kernel. The Remove buttons, the system card and `OldKernels`' own card were not on screen. The panel by the clock wasn't opened: that theme has no such item.
 
@@ -125,7 +125,7 @@ The admin actions ran as root once, on 2026-10-30, in a real session of an insta
 | `clean-apt-cache` | removed `t1.deb` and `partial/t2.part`; kept `keep.txt`, the symbolic link `link.deb` and `lock` |
 | `clean-var-tmp` | removed only the old root file; kept a file open in a process, a hard-linked pair, a user's file, a new file and a folder |
 
-`/sys/fs/cgroup/system.slice/lordos.service/lordos-session-1000/lordos-cleaner.scope` appeared in both a live and an installed session.
+`/sys/fs/cgroup/system.slice/murrayos.service/murrayos-session-1000/murrayos-cleaner.scope` appeared in both a live and an installed session.
 
 Found in that run: **a scan finds nothing in a live session.** On the live system's overlay a regular file's device differs from its folder's (`1f`, `1e` here), and the walker (`lcmain.c`, `other_dev`) counts it as another mount, so "This scan found nothing". An installed system on ext4 isn't affected. **The system card is unreachable when a scan finds nothing**: `CleanupList` renders it only with rule rows. Both open.
 

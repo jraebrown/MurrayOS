@@ -1,5 +1,5 @@
 // driver.js — goes after the theme bundle in tests/app_scene_headless.sh theme_tour_scene (a test tool, never shipped).
-// The theme tour of lordos-theme-kit (its scenes/theme_tour/driver.js, approved for LordOS 2026-11-26): it shows any
+// The theme tour of murrayos-theme-kit (its scenes/theme_tour/driver.js, approved for MurrayOS 2026-11-26): it shows any
 // theme in themes/<id> (a community one too) the way a reviewer looks at it, and keeps a screenshot of each step:
 //   1 desktop          the empty desktop (bars, Dock, wallpaper)
 //   2 windows          Text Editor (in front: its menus) and Calculator: a focused and an unfocused frame
@@ -11,7 +11,7 @@
 // Lines start with "APP-SCENE" in the shell log: each step says "done" or "missing" (an app that didn't open, a
 // screenshot that wasn't saved), and "done" ends the tour. Same screenshot calls as the other scenes.
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const FULL = globalThis.THEME_TOUR_FULL === true;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

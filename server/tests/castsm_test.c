@@ -29,7 +29,7 @@ int main(void) {
     csm_path("/o", "session", ":1.42", "a/../b-c", 7, p, sizeof p);
     CHECK(!strcmp(p, "/o/session/1_42/abc"));
     csm_path("/o", "request", ":1.42", "", 7, p, sizeof p);
-    CHECK(!strcmp(p, "/o/request/1_42/lordos7"));
+    CHECK(!strcmp(p, "/o/request/1_42/murrayos7"));
 
     /* the whole way: create, select, start, pick, started */
     CsSess *s = made(&m, APP, "s1");
@@ -113,7 +113,7 @@ int main(void) {
     }
     CHECK(made_n == CSM_MAX);
 
-    /* who asked: a verified app by its restriction; one LordOS can't tell fails closed while a restricted app runs */
+    /* who asked: a verified app by its restriction; one MurrayOS can't tell fails closed while a restricted app runs */
     CHECK(csm_gate(1, 0, 0) == CSM_GATE_APP);
     CHECK(csm_gate(1, 0, 1) == CSM_GATE_APP);               /* another app's restriction isn't this one's */
     CHECK(csm_gate(1, 1, 0) == CSM_GATE_REFUSE);

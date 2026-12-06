@@ -5,7 +5,7 @@ tab show one list: the computer's battery, mice and keyboards, headphones and th
 
 ## Where each number comes from
 
-| Source | What | How it reaches LordOS |
+| Source | What | How it reaches MurrayOS |
 |---|---|---|
 | `/sys/class/power_supply`, scope System | the computer's battery | `lord.power.state()`, refreshed on power_supply uevents (`hw/power.c`) |
 | `/sys/class/power_supply`, scope Device | Logitech devices (`hidpp_battery_N`) and Bluetooth HID devices (`hid-<address>-battery`) | the same, with `level` (capacity_level) for a device that gives no percentage |
@@ -29,10 +29,10 @@ curve). A device with none of them keeps the kernel's level; no number is made u
 
 Its privileges (maintainer's approval 2026-11-17, battery reads only; AGENTS.md):
 
-- `packaging/udev/72-lordos-hidpp.rules` gives group `lordos-hidpp` the hidraw nodes of the `logitech-hidpp-device`
+- `packaging/udev/72-murrayos-hidpp.rules` gives group `murrayos-hidpp` the hidraw nodes of the `logitech-hidpp-device`
   driver only (one per device, behind a receiver or over Bluetooth), never a receiver's own node: pairing and
   unpairing go through the receiver, so they can't be reached.
-- The binary is `root:lordos-hidpp 2755`, set by postinst with `dpkg-statoverride`; no person is in the group.
+- The binary is `root:murrayos-hidpp 2755`, set by postinst with `dpkg-statoverride`; no person is in the group.
 - It takes no arguments and reads no environment. It opens the nodes (each checked against the device number in
   sysfs), drops the group for good, applies the helpers' sandbox (no network, no files, no ioctl) and only then
   talks to the devices: the root feature's lookup of the three battery features and their read functions, nothing

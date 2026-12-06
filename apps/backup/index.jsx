@@ -8,7 +8,7 @@ import {
   formatBytes, formatDate, formatTime, formatNumber, direction,
   Toolbar, ToolbarButton, ToolbarSpacer, MenuButton, SidebarItem, SectionTitle, EmptyState, GroupBox, FormRow, Hairline, spacing, typeScale,
   useSidebar, SidebarToggle, SidebarOverlay, cloudModel, FilePicker, NO_SELECTION, clickSelect, SkinRegion, useSkinned, commandBar, pickCommand,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { exclusionFor, addExclusion, restoreTarget, baseName, within, destPlace } from './model.js';
 
@@ -194,7 +194,7 @@ function Settings({ st }) {
   const expand = (p) => (p.startsWith('~') ? home + p.slice(1) : p);
   const short = (p) => (home && p.startsWith(home) ? `~${p.slice(home.length)}` : p);
   useEffect(() => { const id = setInterval(() => { try { setVols(fs.volumes()); } catch (e) { /* no disks */ } }, 5000); return () => clearInterval(id); }, []);
-  // the settings changed elsewhere (`lordos-backup dest|interval|exclude|battery`, which pushes a status): show them, so a
+  // the settings changed elsewhere (`murrayos-backup dest|interval|exclude|battery`, which pushes a status): show them, so a
   // later change here never puts the old ones back
   useEffect(() => {
     const c = backup.config();

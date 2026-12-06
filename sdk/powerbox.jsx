@@ -7,7 +7,7 @@
 // path) is called. In the app process: the SDK offers fs.openFile()/fs.saveFile().
 import { utf8Encode, utf8Decode } from './utf8.js';
 import { createElement as h } from 'react';
-import { View, Text, mainBox } from '@lordos/runtime';
+import { View, Text, mainBox } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { useLocale, appName } from './i18n.js';
 import { FilePicker } from './filepicker.jsx';

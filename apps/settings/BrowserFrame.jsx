@@ -1,8 +1,8 @@
 // Settings → Appearance → "Browsers: tabs in the title bar" (docs/WAYLAND.md, "The switch in
-// Settings"). On: Chromium, Brave and Firefox draw one bar with their tabs and LordOS's window buttons;
-// off: they use LordOS's frame. The SDK (sdk/browserframe.js) writes that one preference in the
+// Settings"). On: Chromium, Brave and Firefox draw one bar with their tabs and MurrayOS's window buttons;
+// off: they use MurrayOS's frame. The SDK (sdk/browserframe.js) writes that one preference in the
 // user's own browser profiles through lord.browserFrame.
-import { View, Button, Toggle, useLocale, useSettings, useStore, browserFrameResult, browserFrameNotes, browserFrameState, browserTabsInTitlebar, setBrowserTabsInTitlebar } from '@lordos/sdk';
+import { View, Button, Toggle, useLocale, useSettings, useStore, browserFrameResult, browserFrameNotes, browserFrameState, browserTabsInTitlebar, setBrowserTabsInTitlebar } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { Section, SettingRow, Note, Actions } from './ui.jsx';
 

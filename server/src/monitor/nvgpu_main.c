@@ -1,7 +1,7 @@
 /* lord-nvgpu — Monitor → GPU's NVIDIA numbers (docs/MONITOR.md, "NVIDIA"; AGENTS.md, lord-nvgpu; approved by the
  * maintainer on 2026-11-24).
  *
- * The only LordOS program that loads NVIDIA's NVML (libnvidia-ml.so.1), so lord-server never links or loads it and
+ * The only MurrayOS program that loads NVIDIA's NVML (libnvidia-ml.so.1), so lord-server never links or loads it and
  * never runs nvidia-smi. lord-server starts it only while Monitor → GPU or the Overview is on screen and a PCI device
  * of vendor 0x10de is bound to the `nvidia` driver. No arguments, an empty environment, fd 3 a SOCK_SEQPACKET socket
  * to lord-server, fds 0-2 /dev/null.
@@ -424,14 +424,14 @@ int main(int argc, char **argv) {
     dev_files();
     static const char *const ro[] = { "/proc/driver/nvidia", "/sys/bus/pci/devices", "/sys/devices", "/usr/lib/x86_64-linux-gnu",
                                       "/usr/lib/aarch64-linux-gnu", "/usr/lib64", NULL };
-    SandboxHelperCfg sc = { .name = "lordos-nvgpu", .ro_paths = ro, .extra_syscalls = NULL,
+    SandboxHelperCfg sc = { .name = "murrayos-nvgpu", .ro_paths = ro, .extra_syscalls = NULL,
                             .allow_ioctl_classes = SANDBOX_IOCTL_NVIDIA, .mem_max_mb = 256, .dev_files = devlist,
                             .trap_denied = 1 };
     sandbox_apply_helper(&sc);
 #ifdef NVGPU_TEST
     if (probe) {
         int s = socket(AF_UNIX, SOCK_STREAM, 0);
-        int w = open("/var/tmp/lordos-nvgpu-probe", O_WRONLY | O_CREAT | O_TRUNC, 0600);
+        int w = open("/var/tmp/murrayos-nvgpu-probe", O_WRONLY | O_CREAT | O_TRUNC, 0600);
         int rd = open("/etc/hostname", O_RDONLY);
         int io = ioctl(0, 0x5401 /* TCGETS */, NULL);
         char *const av[] = { "/bin/true", NULL };

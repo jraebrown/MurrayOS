@@ -1,4 +1,4 @@
-// tflite2lnn.mjs — converts LordOS Studio's two MediaPipe models (docs/CAMERA-STUDIO-PLAN.md 4.2) from TensorFlow
+// tflite2lnn.mjs — converts MurrayOS Studio's two MediaPipe models (docs/CAMERA-STUDIO-PLAN.md 4.2) from TensorFlow
 // Lite to our own flat weight file (.lnn) that lord-studio's inference code reads (server/src/media/studio/nn.c).
 //
 //   node tools/studio/tflite2lnn.mjs <model.tflite> <out.lnn> [--onnx <out.onnx>]
@@ -10,7 +10,7 @@
 //
 // --onnx also writes the same graph as an ONNX model, expressed with ONNX's own attributes (auto_pad SAME_UPPER for
 // TFLite's SAME, Resize with half_pixel, ConvTranspose…), so that ONNX Runtime computes reference outputs on the dev
-// machine with its own arithmetic (tools/studio/ort-ref.c). ONNX Runtime is never linked by LordOS.
+// machine with its own arithmetic (tools/studio/ort-ref.c). ONNX Runtime is never linked by MurrayOS.
 //
 // The .lnn format (little-endian, every record 4-byte aligned; nn.h mirrors it):
 //   header 64 bytes: "LNN1", u32 version (1), u32 tensors, u32 ops, u32 halfs (f16 values in the data), u32 input,

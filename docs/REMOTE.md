@@ -31,7 +31,7 @@ Apps have another door, with consent and an indicator ([SCREEN-SHARING.md](SCREE
 app shares, a sign-in here is told so and the page retries every 30 s; while a viewer is connected here, a share can't start. Nothing else
 about 5673 changed.
 Linux apps asking through the ScreenCast portal (0.8.8.8, [WAYLAND.md](WAYLAND.md), "Sharing a screen or a window") are a third
-path: the person picks a screen or a window in LordOS's chooser, it shows in the same indicator, and it doesn't hold this door shut.
+path: the person picks a screen or a window in MurrayOS's chooser, it shows in the same indicator, and it doesn't hold this door shut.
 
 **5673 and the lock.** Locking cuts every connected browser (the bridge acts on the lock message) and ends that user's cookies, but
 `remote.sock` itself goes on giving frames to root, and a new sign-in with the account's password isn't checked against the lock: it sees
@@ -43,7 +43,7 @@ the desktop while the monitor shows the login screen. A user switch doesn't cut 
   actions.
 - The URL built from the LAN IPv4 addresses and the certificate's SHA-256 fingerprint, to compare
   with the one the browser shows.
-- **Who can connect:** all users, or only the `lordos-remote` group (`remote-config`;
+- **Who can connect:** all users, or only the `murrayos-remote` group (`remote-config`;
   `remote-member` adds users to or removes them from the group).
 - **Who can connect** and **Blocked addresses**: see [Blocked and allowed
   addresses](#blocked-and-allowed-addresses).
@@ -52,7 +52,7 @@ the desktop while the monitor shows the login screen. A user switch doesn't cut 
 - **Connection:** STUN servers and a TURN relay reached over UDP, TCP or TLS (`remote-ice`); see
   [Video (WebRTC)](#video-webrtc). There is no switch: WebRTC is the only way the remote desktop works.
 
-The actions change `/etc/lordos/remote/config` (`enabled=`, `port=`, `allow=`) and send SIGHUP to
+The actions change `/etc/murrayos/remote/config` (`enabled=`, `port=`, `allow=`) and send SIGHUP to
 lord-sessiond. Turning remote off cuts the connections, but the sessions stay open, as with RDP.
 
 Without a screen, the same file is written by the Raspberry Pi image's `remote-desktop` switch file
@@ -82,7 +82,7 @@ takes the initials of the name being typed.
     the check began (unknown accounts spend the same `crypt` work on a dummy hash).
 - **Lockout:** 3 failed sign-ins block the address (see [Blocked and allowed
   addresses](#blocked-and-allowed-addresses)). The old growing per-address waits stay as well.
-- **Cookie** `__Host-lordos_remote`: 32 random bytes, `Secure; HttpOnly; SameSite=Strict; Path=/`,
+- **Cookie** `__Host-murrayos_remote`: 32 random bytes, `Secure; HttpOnly; SameSite=Strict; Path=/`,
   12 hours. Only its SHA-256 is kept, with a digest of the account's shadow hash: changing or
   locking the password ends it. Locking the screen ends every cookie of that user. Signing out is a
   `POST /logout` from the page.
@@ -104,7 +104,7 @@ takes the initials of the name being typed.
 - IPv6 addresses count per **/64** (a host has a whole /64 to hop through).
 - The answer to the third failure is the sign-in page with the "blocked" message; after that the
   address is closed right after `accept()`, before any TLS work.
-- Blocks are kept in `/var/lib/lordos/remote/blocklist` (root, 0600, folder 0700) and survive a
+- Blocks are kept in `/var/lib/murrayos/remote/blocklist` (root, 0600, folder 0700) and survive a
   restart of `lord-sessiond` or of the computer.
 - A successful sign-in clears that address's count. **Accounts are never locked** (anybody could
   lock you out); repeated failures for one user name, from any address, only slow it down: none for
@@ -116,11 +116,11 @@ takes the initials of the name being typed.
 
 ![The notification on the desktop](remote-desktop-block-notice.png)
 
-**Who can connect** (Settings → Sharing, `net=` in `/etc/lordos/remote/config`):
+**Who can connect** (Settings → Sharing, `net=` in `/etc/murrayos/remote/config`):
 
 - **Local network** (the default): private ranges (10/8, 172.16/12, 192.168/16, 100.64/10),
   loopback, link-local and IPv6 unique-local, plus connections over a VPN of this computer: only
-  on an interface LordOS's VPN manager created (`wg-`, `ovpn-`, `ips-`, `ppp-`, `oc-`, `fvpn-` +
+  on an interface MurrayOS's VPN manager created (`wg-`, `ovpn-`, `ips-`, `ppp-`, `oc-`, `fvpn-` +
   the VPN's name, `vpn_ifname` in `server/src/net/wg.c`), to that interface's own address, and
   from inside its subnet or its point-to-point peer (`rs_vpn_accepts`). A bare `ppp0` (often a
   PPPoE internet uplink), `tun0` or `wg0` never counts. Public addresses are closed.
@@ -136,7 +136,7 @@ takes the initials of the name being typed.
 - **Temporarily blocked:** the lockout's blocks with the time left, **Unblock** and **Block
   permanently** (moves it to the blocklist).
 
-The lists live in `/etc/lordos/remote/access` (root, 0600): `allow <cidr>` and `block <cidr>`, at
+The lists live in `/etc/murrayos/remote/access` (root, 0600): `allow <cidr>` and `block <cidr>`, at
 most 64 of each. Networks are IPv4 /8–/32 or IPv6 /16–/128; host bits are cleared. The same lists,
 the clients and the failed sign-ins are also in Monitor → Network ([MONITOR.md](MONITOR.md),
 "Remote desktop").
@@ -152,9 +152,9 @@ the clients and the failed sign-ins are also in Monitor → Network ([MONITOR.md
 |------------------------|---------------------|-----------------------------------------------------------------|
 | `remote-config`        | `net=lan\|list\|any` | the mode (with the existing `allow=`, `port=` lines)            |
 | `remote-block`         | `<cidr>`            | adds a manual block to `access`                                 |
-| `remote-unblock`       | `<cidr>`            | removes manual blocks inside it and appends `unblock <cidr>` to `/var/lib/lordos/remote/requests` (root 0600, `flock`); `lord-sessiond` lifts the lockout blocks inside it on SIGHUP |
+| `remote-unblock`       | `<cidr>`            | removes manual blocks inside it and appends `unblock <cidr>` to `/var/lib/murrayos/remote/requests` (root 0600, `flock`); `lord-sessiond` lifts the lockout blocks inside it on SIGHUP |
 | `remote-allow`         | `add\|del <cidr>`    | the allowlist                                                   |
-| `remote-failures`      | none                | read-only: the recent failed sign-ins as code lines (`remote.failure key= count= first= last= user=`), from `/run/lordos/remote-failures` (root 0600); for Monitor |
+| `remote-failures`      | none                | read-only: the recent failed sign-ins as code lines (`remote.failure key= count= first= last= user=`), from `/run/murrayos/remote-failures` (root 0600); for Monitor |
 
 Unblocking from Settings forgets that address's history (its next block is 15 minutes again).
 
@@ -345,7 +345,7 @@ than scanned out directly.
   Over TLS the relay's certificate must be valid for its name (or its IP address) under the system's
   certificate authorities, or match a pinned SHA-256 fingerprint (`turn_fp=`, for a relay with a
   certificate of its own); anything else is refused and logged ("self-signed certificate"). The
-  password is kept in `/etc/lordos/remote/turn.key` (root 0600), read by the connection's root process
+  password is kept in `/etc/murrayos/remote/turn.key` (root 0600), read by the connection's root process
   right before the bridge drops root and handed over in memory; after the relay's first answer only
   its MD5 key remains (a new peer of the same connection gets that key, never the password), and it
   is never logged, written to the config or sent to the browser (the browser is not given the relay).
@@ -362,7 +362,7 @@ the rate and connection limits, all before any parsing). Then:
    MESSAGE-INTEGRITY attribute (`rw_ice_route`), and takes the first 8 characters of the user name:
    the **route**. Our ICE user fragment is always `<route><4 random>`; the route is random per
    connection and only ever travels inside the authenticated TLS WebSocket.
-2. It connects to `/run/lordos/rtc/<route>` (a folder only root can enter, 0700) and hands over the
+2. It connects to `/run/murrayos/rtc/<route>` (a folder only root can enter, 0700) and hands over the
    TCP socket and the frame it read (`SCM_RIGHTS`); then it exits. An unknown route, a malformed
    frame or anything that isn't such a check: the connection is closed.
 3. That listening socket was created by the connection's root process before its bridge dropped
@@ -579,7 +579,7 @@ YouTube in Chromium inside the session, watched over the remote desktop:
    the monitor).
 3. **It forks the bridge, which drops root for good:** it unmaps `lord-sessiond`'s shared memory,
    closes every descriptor but the TLS socket, the session socket, a pipe to its parent and the
-   ICE-TCP handoff listener (`/run/lordos/rtc/<route>`, see [ICE over TCP](#ice-over-tcp)), clears
+   ICE-TCP handoff listener (`/run/murrayos/rtc/<route>`, see [ICE over TCP](#ice-over-tcp)), clears
    the environment, then `initgroups`, `setresgid`, `setresuid`, checks that the real, effective
    and saved ids are the user's and that it can't get root back, sets `no_new_privs`, not dumpable,
    and dies with its parent. TLS, compression and the bridge run as the user. The root parent keeps
@@ -588,7 +588,7 @@ YouTube in Chromium inside the session, watched over the remote desktop:
 
 OpenSSL (TLS) is only in `lord-sessiond`; `lord-server` doesn't link it. The certificate is
 self-signed P-256, with CN equal to the machine name and ten years of validity. It's in
-`/etc/lordos/remote/cert.pem` (`key.pem` 0600) and is created the first time remote is turned on.
+`/etc/murrayos/remote/cert.pem` (`key.pem` 0600) and is created the first time remote is turned on.
 
 ## Threats
 
@@ -626,7 +626,7 @@ listed after the table.
 | 3 | Medium | User enumeration by timing: an unknown or refused account returned before `crypt`, a wrong password after it. | Dummy hash with the same algorithm and cost; every failure answered 1.25 s after the check began. | 8–24 tries each: unknown 1254.2 ms, existing user with a wrong password 1254.1 ms, `root` 1254.6 ms, a system account 1254.8 ms (medians). |
 | 4 | Medium | No lockout (only growing waits, in a 64-entry table an attacker could cycle); no restriction on where connections came from. | Lockout per address (/64 for IPv6), 15 min → 1 h → 24 h, persistent; local network only by default; manual lists. | 3 wrong → blocked page, 4th refused before TLS; still blocked after restarting `lord-sessiond`; unblocked from Settings; "only these addresses" refused the Pi and served the listed Mac. |
 | 5 | Medium | A request without `Origin` passed the same-origin check; logout was a `GET` (any site could sign you out). | `Origin` required and equal to `https://` + `Host` on `/login`, `/logout`, `/ws`; `Sec-Fetch-Site` must agree; logout is a `POST`. | foreign `Origin`, `http://` origin, none, `cross-site`: 403; `GET /logout`: 405. |
-| 6 | Medium | Cookie: matched by substring (`xlordos_remote=` counted), no `__Host-` prefix (another service on the same host could plant one), kept in clear in shared memory, unaffected by a password change. | `__Host-lordos_remote`, exact parse, two of them refused, only SHA-256 stored, bound to the shadow hash, the old cookie dropped at sign-in. | forged, old name, duplicated: 403; after `chpasswd` and after logout: 303 to the sign-in page / 403 on `/ws`. |
+| 6 | Medium | Cookie: matched by substring (`xmurrayos_remote=` counted), no `__Host-` prefix (another service on the same host could plant one), kept in clear in shared memory, unaffected by a password change. | `__Host-murrayos_remote`, exact parse, two of them refused, only SHA-256 stored, bound to the shadow hash, the old cookie dropped at sign-in. | forged, old name, duplicated: 403; after `chpasswd` and after logout: 303 to the sign-in page / 403 on `/ws`. |
 | 7 | Medium | Locking the screen ended only the cookie of the browsers connected at that moment; a browser signed in earlier could come back to the session. | Lock ends every cookie of that user (the root process for a lock on the monitor, the bridge's root parent otherwise). | a second, unconnected cookie: 200 before the lock, refused after. |
 | 8 | Low | HTTP parser: last duplicate header won, `Content-Length` read with `atol`, `Transfer-Encoding` ignored, bare LF, folding, any method served pages, bytes after the body accepted. | `rs_parse_head`: strict request line, 40 headers, 8 KB head, duplicates refused, `Transfer-Encoding` → 501, 4 KB body, one request per connection, method per path. | 22 malformed requests answered 400/405/413/414/415/431/501 as expected. |
 | 9 | Low | Form parser: first duplicate won, `%00` cut the value, long values truncated silently, unknown fields ignored, no `Content-Type` check, 256-byte password limit. | `rs_parse_login`: exactly `user` and `pass`, strict `%XX`, user name rules, password 1–1024 bytes, no NUL; form type required; no query on `/login`. | 33-character name, 1025-byte password, `%00`: refused (and counted); duplicate/unknown field, `%zz`: 400; `text/plain`: 415. |
@@ -638,10 +638,10 @@ listed after the table.
 | 15 | Low | Log injection: `Origin`/`Host` logged raw (a bare LF forged a journal line); attempted names logged only when valid. | Everything logged is cleaned to printable ASCII; attempted names logged sanitized. | journal check. |
 | 16 | Info | The privilege drop didn't check saved ids or groups, kept the environment and every inherited descriptor, and the bridge outlived `lord-sessiond` (the parent-death signal is cleared by `setuid`). | See "Process and privileges". | `/proc` check above. |
 | 17 | Info | After a failure the user name went into the URL (`/?e=1&u=…`): a password typed into the user field ended up in the history. | The page keeps the name in `sessionStorage` and clears the address bar. | browser check. |
-| 18 | High | (Found in review of this branch.) "Local network" counted any interface named `ppp*`, `tun*` or `wg*` as a VPN, so a public address arriving over a PPPoE uplink (`ppp0`) or any tunnel passed the default. | Only LordOS's own VPN interface names (with the dash), only to that interface's address, and only from inside its subnet or its point-to-point peer. | unit tests: `ppp0` with a public peer refused; `wg-home` with an in-subnet peer accepted and a public one refused; `/0` subnets refused. |
+| 18 | High | (Found in review of this branch.) "Local network" counted any interface named `ppp*`, `tun*` or `wg*` as a VPN, so a public address arriving over a PPPoE uplink (`ppp0`) or any tunnel passed the default. | Only MurrayOS's own VPN interface names (with the dash), only to that interface's address, and only from inside its subnet or its point-to-point peer. | unit tests: `ppp0` with a public peer refused; `wg-home` with an in-subnet peer accepted and a public one refused; `/0` subnets refused. |
 
 **Greeter and lock.** A remote browser can't unlock the monitor: the monitor shows the login
-screen (a separate `lord-server` as `lordos-greeter`), and the session only reaches `lord-sessiond`
+screen (a separate `lord-server` as `murrayos-greeter`), and the session only reaches `lord-sessiond`
 through the seat connection, whose requests are lock, switch user and power. Signing in from the
 browser resumes the user's session in the background, never on the monitor. Locking the monitor
 ends the remote viewers and every remote cookie of that user; a browser must sign in again with the
@@ -714,7 +714,7 @@ standard OpenSSH server (`openssh-server`), not something of our own.
   `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`). Compare it with the one `ssh` shows the
   first time it connects.
 - **Who can log in:** all users with a password (the default), or **only administrators**
-  (`ssh-allow admins` writes `/etc/ssh/sshd_config.d/11-lordos-allow.conf` with
+  (`ssh-allow admins` writes `/etc/ssh/sshd_config.d/11-murrayos-allow.conf` with
   `AllowGroups sudo admin wheel`, checks it with `sshd -t` and reloads the server; `ssh-allow all`
   removes it). **Root never logs in.**
 - **Raspberry Pi:** the image's `ssh` switch file on the boot partition keeps working
@@ -726,7 +726,7 @@ standard OpenSSH server (`openssh-server`), not something of our own.
 
 ### Safe defaults
 
-The `lordos` package ships `/etc/ssh/sshd_config.d/10-lordos.conf`, read only once
+The `murrayos` package ships `/etc/ssh/sshd_config.d/10-murrayos.conf`, read only once
 `openssh-server` is installed. Debian's `sshd_config` includes that folder at the top and `sshd`
 keeps the first value it reads, so it wins over the rest:
 
@@ -754,9 +754,9 @@ by these actions: that stays in the package engine. `lord-server` only reads the
 
 ### Firewall
 
-Nothing to open. `lord-netperm`'s per-app rules apply to programs started from a LordOS session
+Nothing to open. `lord-netperm`'s per-app rules apply to programs started from a MurrayOS session
 (they live in its cgroup tree); `sshd` is a system service in `system.slice/ssh.service`, so the
-rules never block it, and LordOS adds no system-wide packet filter. If you run your own (nftables,
+rules never block it, and MurrayOS adds no system-wide packet filter. If you run your own (nftables,
 a router), allow TCP port 22 from the local network only. As with remote desktop, to use it from
 the internet, use a VPN instead of opening the port.
 
@@ -790,11 +790,11 @@ the internet, use a VPN instead of opening the port.
 | `server/src/remote/login.html`, `client.html` | pages (embedded in the binary)                      |
 | `server/src/remote/remote_admin.c`    | `remote-*` actions                                         |
 | `server/src/remote/ssh_admin.c`       | `ssh-*` actions (remote login)                             |
-| `tools/iso/rootfs/etc/ssh/sshd_config.d/10-lordos.conf` | sshd defaults shipped by the `lordos` package |
+| `tools/iso/rootfs/etc/ssh/sshd_config.d/10-murrayos.conf` | sshd defaults shipped by the `murrayos` package |
 | `apps/settings/Sharing.jsx`, `sdk/remote.js` | Settings → Sharing and the notice on the monitor    |
-| `/etc/lordos/remote/`                 | `config`, `access`, `cert.pem`, `key.pem`, `fingerprint`, `turn.key` (root 0600) |
-| `/var/lib/lordos/remote/`             | `blocklist`, `requests` (root only)                        |
-| `/run/lordos/rtc/`                    | one ICE-TCP handoff socket per connection, named by its route (root 0700) |
+| `/etc/murrayos/remote/`                 | `config`, `access`, `cert.pem`, `key.pem`, `fingerprint`, `turn.key` (root 0600) |
+| `/var/lib/murrayos/remote/`             | `blocklist`, `requests` (root only)                        |
+| `/run/murrayos/rtc/`                    | one ICE-TCP handoff socket per connection, named by its route (root 0700) |
 
 ## Screenshots
 
@@ -809,8 +809,8 @@ the internet, use a VPN instead of opening the port.
 ## Root over SSH (advanced, 0.8.5)
 
 Off by default. Settings → Sharing → **Advanced: root over SSH** offers three modes: **Off** (the shipped
-`10-lordos.conf` keeps `PermitRootLogin no`), **Keys only** (`PermitRootLogin prohibit-password`) and
-**Key or password** (`PermitRootLogin yes`), written as `/etc/ssh/sshd_config.d/05-lordos-root.conf`
+`10-murrayos.conf` keeps `PermitRootLogin no`), **Keys only** (`PermitRootLogin prohibit-password`) and
+**Key or password** (`PermitRootLogin yes`), written as `/etc/ssh/sshd_config.d/05-murrayos-root.conf`
 (sshd keeps the first value it reads, and 05 comes first), checked with `sshd -t` and reloaded. Root's
 allowed public keys are listed with their SHA-256 fingerprints; a key is pasted or imported from a `.pub`
 file and validated in C before it reaches `/root/.ssh/authorized_keys` (no options, a known key type, a

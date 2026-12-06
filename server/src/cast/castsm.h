@@ -3,7 +3,7 @@
  *
  *   CreateSession  → CREATED
  *   SelectSources  CREATED → SELECTED (once: what may be shared, one or several, the pointer)
- *   Start          SELECTED → CHOOSING: LordOS's own chooser is up; nothing is shared until the person picks
+ *   Start          SELECTED → CHOOSING: MurrayOS's own chooser is up; nothing is shared until the person picks
  *     picked       CHOOSING → STARTING (the helper makes the streams) → STARTED (the app gets them)
  *     Cancel       CHOOSING → SELECTED (the app hears response 1 and may Start again)
  *     no streams   STARTING → SELECTED (response 2)
@@ -42,7 +42,7 @@ typedef struct {
     int restored;                       /* this Start was answered from a token: no new one is given */
 } CsSess;
 
-/* Restore tokens (approved by the maintainer 2026-11-22): a token is given only to an app LordOS verified (its
+/* Restore tokens (approved by the maintainer 2026-11-22): a token is given only to an app MurrayOS verified (its
  * launcher's scope), only in memory (never written anywhere), for the very sources the person picked, valid
  * CSM_TOKEN_MS from when it was given and once: the same app's next session within that time starts on the same sources
  * without the chooser (Chromium asks twice for one share; OBS restarts its capture right after the choice). A session
@@ -68,7 +68,7 @@ int csm_token_drop(CastSm *m, const char *who);
 
 void csm_init(CastSm *m);
 /* OBJ/<what>/<sender without ':' and with '.' as '_'>/<token> — the form the spec gives, so the app can listen before
- * it calls. A token with other characters than [A-Za-z0-9_] is cut to those; with none left it is "lordos<id>". */
+ * it calls. A token with other characters than [A-Za-z0-9_] is cut to those; with none left it is "murrayos<id>". */
 void csm_path(const char *obj, const char *what, const char *sender, const char *token, int id, char *out, unsigned n);
 /* CreateSession: a new session for sender with the session's token. *out stays valid until csm_end. */
 int  csm_create(CastSm *m, const char *sender, const char *token, CsSess **out);
@@ -98,11 +98,11 @@ int  csm_gone(CastSm *m, const char *sender, int *ids, int max);
 CsSess *csm_choosing(CastSm *m);
 
 /* Before the chooser: who asked decides what happens (portal.c cast_ask), failing closed like sec/pwguard.c.
- *   identified          the sender is an app LordOS verified (its launcher's scope, appid_of_pid), never what the
+ *   identified          the sender is an app MurrayOS verified (its launcher's scope, appid_of_pid), never what the
  *                       process calls itself
  *   restricted          that app has the firewall's "no screen capture" (FW_R_NO_SCREEN)
  *   restricted_running  some app with "no screen capture" runs in this session
- * An app with the restriction is refused. A sender LordOS can't tell is refused while a restricted app runs (it may
+ * An app with the restriction is refused. A sender MurrayOS can't tell is refused while a restricted app runs (it may
  * be that app, out of its scope); otherwise it gets the chooser, which says it is an unknown program. */
 enum { CSM_GATE_REFUSE = 0, CSM_GATE_APP = 1, CSM_GATE_UNKNOWN = 2 };
 int csm_gate(int identified, int restricted, int restricted_running);

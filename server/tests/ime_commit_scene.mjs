@@ -6,7 +6,7 @@
 // scene does the same (a microtask turn between them). Both must land: 가 then Space is "가 ", never " " (ws170 QA
 // BUG-20). Prints "ok <name>" or "FAIL <name> <detail>".
 import React, { useState } from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { TextInput } from '../../sdk/components.jsx';
 
 const h = React.createElement;

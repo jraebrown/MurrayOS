@@ -1,6 +1,6 @@
 {
   "title": "Linux toolkits on this desktop",
-  "usage": "Usage: lordos-testbench --toolkits [--show] [--json] [--wait] [--only COMBINATION,...]",
+  "usage": "Usage: murrayos-testbench --toolkits [--show] [--json] [--wait] [--only COMBINATION,...]",
   "badOnly": "Unknown combination: {id}. Known: {list}",
   "running": "Testing {combo}...",
   "col.combo": "Combination",
@@ -10,7 +10,7 @@
   "none": "none",
   "status.notInstalled": "not installed",
   "status.noDisplay": "no display to test on",
-  "status.noHarness": "test program missing: reinstall the lordos package",
+  "status.noHarness": "test program missing: reinstall the murrayos package",
   "status.notRun": "not run",
   "fatal.timeout": "did not finish within 8 s",
   "fatal.crash": "crashed (signal {signal})",
@@ -25,8 +25,8 @@
   "noneRan": "No combination could run. A toolkit is tested only when its Python bindings are already installed (python3-gi, python3-pyqt5, python3-pyqt6).",
   "recommend": "{toolkit} apps work better on X11 here ({wayland} % on Wayland, {x11} % on X11): start them with {env}.",
   "matrix": "Wayland globals each toolkit bound (version; ! a protocol error; - not bound):",
-  "saved": "Saved for lordos-issue: {path}",
-  "notSaved": "The result could not be saved in ~/.cache/lordos.",
-  "root": "The toolkit audit does not run as root: run lordos-testbench --toolkits as yourself, in the LordOS Terminal.",
+  "saved": "Saved for murrayos-issue: {path}",
+  "notSaved": "The result could not be saved in ~/.cache/murrayos.",
+  "root": "The toolkit audit does not run as root: run murrayos-testbench --toolkits as yourself, in the MurrayOS Terminal.",
   "pressEnter": "Press Enter to close."
 }

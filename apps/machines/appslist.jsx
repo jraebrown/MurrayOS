@@ -3,7 +3,7 @@
 // to open. g is what useAppsMode publishes for the machine (appsmode.jsx guests). An app's row says "Opening…" while its
 // launch waits for a window (model.js launchPending), a window's row "Closing…" after × and a note when the guest didn't
 // close it (closeView).
-import { View, Text, Image, TextInput, LetterIcon, Spinner, windowPixelIcons, useStore, t as tr } from '@lordos/sdk';
+import { View, Text, Image, TextInput, LetterIcon, Spinner, windowPixelIcons, useStore, t as tr } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { runningWindows, appInitial, launchPending, closeView, LAUNCH_WAIT_MS, CLOSE_WAIT_MS } from './model.js';
 import { focusGuest, closeGuest, launchGuest } from './appsmode.jsx';

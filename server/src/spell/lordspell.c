@@ -1,6 +1,6 @@
 /* lordspell.c — lord-spell: the spell checker's sandboxed helper (docs/SPELLING.md; AGENTS.md "lord-spell").
  *
- * The only LordOS program that loads Hunspell: libhunspell-1.7.so.0, dlopen'd (RTLD_NOW | RTLD_LOCAL) from Debian's
+ * The only MurrayOS program that loads Hunspell: libhunspell-1.7.so.0, dlopen'd (RTLD_NOW | RTLD_LOCAL) from Debian's
  * fixed library folders only, after checking that the folder, its parents and the real file are root's and not group-
  * or other-writable. lord-server (spell/spellsvc.c) starts it from the fixed path next to itself, with no arguments and
  * an empty environment, and gives it:
@@ -290,7 +290,7 @@ int main(int argc, char **argv) {
     /* nothing but the channel from here on, and then the sandbox: no files, no network, no exec */
     syscall(SYS_close_range, 1, ~0u, 0);
     SandboxHelperCfg cfg = {
-        .name = "lordos-spell",
+        .name = "murrayos-spell",
         .ro_paths = NULL,
         .extra_syscalls = (int[]){ -1 },
         .allow_ioctl_classes = 0,

@@ -1,13 +1,13 @@
-// capture_studio_scene.mjs — a scene of tests/textfield_menu_test.mjs (not run by itself): LordOS Studio's ways in
+// capture_studio_scene.mjs — a scene of tests/textfield_menu_test.mjs (not run by itself): MurrayOS Studio's ways in
 // (docs/CAMERA-STUDIO-PLAN.md 9.1, 9.2). The capture item by the clock (sdk/capturestatus.jsx) while a Linux app uses
 // only the microphone shows a Mic Mode entry and no "Video effects"; opened, Mic Mode alone, with no camera preview
 // asked for, says which apps it reaches, and choosing Noise Reduction makes it the default microphone; while an app
-// uses the camera "Video effects" shows as before and opens the popover with its preview. The LordOS Studio app
-// (apps/studio) is in the launcher's list only where LordOS Studio is installed, and its window renders the effects,
-// Mic Mode and the way to the Store's LordOS Studio Camera. Prints "ok <name>" or "FAIL <name> <detail>".
+// uses the camera "Video effects" shows as before and opens the popover with its preview. The MurrayOS Studio app
+// (apps/studio) is in the launcher's list only where MurrayOS Studio is installed, and its window renders the effects,
+// Mic Mode and the way to the Store's MurrayOS Studio Camera. Prints "ok <name>" or "FAIL <name> <detail>".
 import './capture_studio_scene_stubs.js';
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { PrivacyIndicators } from '../../sdk/capturestatus.jsx';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { linuxCapture, brokerDevices } from '../../sdk/privacy.js';
@@ -37,7 +37,7 @@ const pill = () => [...styles].find(([id, s]) => s.width === 30 && s.height === 
 
 const app = { ...studioManifest, system: true, Component: StudioApp.default, Icon: StudioApp.Icon, available: StudioApp.available };
 configureWindows({ apps: [app] });
-check('the app is listed where LordOS Studio is installed', listApps().some((a) => a.id === 'studio'));
+check('the app is listed where MurrayOS Studio is installed', listApps().some((a) => a.id === 'studio'));
 
 enableShellLayers();
 rt.render(h(rt.View, null, h(PrivacyIndicators)));
@@ -58,9 +58,9 @@ check('Mic Mode opens in the same popover', shows(studioEn.micVoice) && shows(st
 check('it says which apps it reaches', shows(studioEn.micApps), shown());
 check('no camera preview for Mic Mode', calls.preview === 0, `preview asked ${calls.preview} times`);
 check('no camera rows in it', !shows(studioEn.portrait), shown());
-check('a link to the LordOS Studio app', shows(studioEn.openApp), shown());
+check('a link to the MurrayOS Studio app', shows(studioEn.openApp), shown());
 await click(textId(studioEn.micVoice));
-check('Noise Reduction becomes the default microphone', calls.setDefault.some(([k, n]) => k === 'source' && n === 'lordos_voice_isolation'),
+check('Noise Reduction becomes the default microphone', calls.setDefault.some(([k, n]) => k === 'source' && n === 'murrayos_voice_isolation'),
   JSON.stringify(calls.setDefault));
 await click(textId(studioEn.back) || parents.get(textId('‹')));
 check('Back returns to the panel', shows('google-chrome') && shows(studioEn.mic), shown());
@@ -90,7 +90,7 @@ await flush();
 check('the app opens: its effects', shows(studioEn.effects) && shows(studioEn.portrait) && shows(studioEn.faceLight) && shows(studioEn.filters), shown());
 check('the app: Mic Mode', shows(studioEn.mic) && shows(studioEn.micVoice), shown());
 check('the app: the camera it uses', shows('Test camera'), shown());
-check('the app: the Store link for LordOS Studio Camera', shows(studioEn.getCamera), shown());
+check('the app: the Store link for MurrayOS Studio Camera', shows(studioEn.getCamera), shown());
 check('the app: its preview, opened again after the popover closed it', calls.preview === 2, `preview asked ${calls.preview} times`);
 await click(textId(studioEn.portrait));
 check('the app: a row opens its page in place', shows(studioEn.blurAmount) && shows(studioEn.portraitHint), shown());
@@ -100,5 +100,5 @@ await flush();
 // not installed: kept out of the launcher
 lord.studio.status = () => ({ available: false });
 configureWindows({ apps: [app] });
-check('the app is not listed without LordOS Studio', !listApps().some((a) => a.id === 'studio'));
+check('the app is not listed without MurrayOS Studio', !listApps().some((a) => a.id === 'studio'));
 process.exit(0);

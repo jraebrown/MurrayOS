@@ -1,4 +1,4 @@
-# lord-bash.sh — LordOS Terminal shell integration for bash (the same escape sequences popular terminal emulators use).
+# lord-bash.sh — MurrayOS Terminal shell integration for bash (the same escape sequences popular terminal emulators use).
 #
 # La terminal lanza `bash --rcfile lord-bash.sh -i`. Este archivo primero carga lo mismo
 # que un shell de login (/etc/profile y ~/.bash_profile, ~/.bash_login o ~/.profile) y

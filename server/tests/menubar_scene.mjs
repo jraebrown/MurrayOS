@@ -4,7 +4,7 @@
 // Desktop & Dock → Menu Bar / Control Center on and off and reads what is drawn. Prints one line per check: "ok
 // <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { settings } from '../../sdk/settings.js';
 import { SoundOutputList } from '../../sdk/soundoutputs.js';

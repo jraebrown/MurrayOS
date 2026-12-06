@@ -1,31 +1,31 @@
 #!/bin/sh
-# build-kernel.sh — the LordOS Raspberry Pi kernel: Raspberry Pi's own kernel source and defconfig,
-# plus what LordOS needs that it lacks (Landlock, the BPF LSM and BTF) and, since revision 4, the
-# v4l2loopback module for LordOS Studio's camera (docs/CAMERA-STUDIO-PLAN.md 2.2, E-S3: built here out of
+# build-kernel.sh — the MurrayOS Raspberry Pi kernel: Raspberry Pi's own kernel source and defconfig,
+# plus what MurrayOS needs that it lacks (Landlock, the BPF LSM and BTF) and, since revision 4, the
+# v4l2loopback module for MurrayOS Studio's camera (docs/CAMERA-STUDIO-PLAN.md 2.2, E-S3: built here out of
 # tree from its pinned source, so the board needs no DKMS, compiler or headers). See docs/RASPBERRY.md,
-# "The LordOS kernel".
+# "The MurrayOS kernel".
 #
 # Usage (on an arm64 Debian 13, e.g. the Pi itself, about 75 min per flavour on a Pi 5; or cross on
 # an x86-64 Debian 13 with gcc-aarch64-linux-gnu; ~10 GB free in the work folder while one flavour
 # builds: BTF needs the DWARF debug info):
-#   tools/rpi/build-kernel.sh [work folder] [2712|v8|all]     # default /var/tmp/lordos-kernel 2712
+#   tools/rpi/build-kernel.sh [work folder] [2712|v8|all]     # default /var/tmp/murrayos-kernel 2712
 #
 # Result: <work>/out/linux-image-<release>_<version>_arm64.deb (+ linux-headers-…), where
-#   <release> = <upstream version>-lordos.<rev>-rpi-2712   (Pi 5: bcm2712_defconfig, 16K pages)
-#               <upstream version>-lordos.<rev>-rpi-v8     (Pi 4/400/CM4: bcm2711_defconfig, 4K pages)
-# <rev> is LORDOS_KREV, so each revision is its own kernel release (own /lib/modules, own vmlinuz):
+#   <release> = <upstream version>-murrayos.<rev>-rpi-2712   (Pi 5: bcm2712_defconfig, 16K pages)
+#               <upstream version>-murrayos.<rev>-rpi-v8     (Pi 4/400/CM4: bcm2711_defconfig, 4K pages)
+# <rev> is MURRAYOS_KREV, so each revision is its own kernel release (own /lib/modules, own vmlinuz):
 # the previous one stays installed and bootable next to it, as with Debian's ABI bumps. Revisions 1
-# and 2 (0.8.0 to 0.8.3) were "-lordos-rpi-<flavour>"; "-lordos.<rev>" sorts after that in sort -V
-# (the hook's "newest"), "-lordos<rev>" or "-<rev>-lordos" would sort before it.
+# and 2 (0.8.0 to 0.8.3) were "-murrayos-rpi-<flavour>"; "-murrayos.<rev>" sorts after that in sort -V
+# (the hook's "newest"), "-murrayos<rev>" or "-<rev>-murrayos" would sort before it.
 # The "-rpi-<flavour>" suffix is what raspi-firmware's kernel hook keys on (it copies the newest
 # vmlinuz-*-rpi-2712 to kernel_2712.img and the device trees to /boot/firmware), so the package
 # installs exactly like Raspberry Pi's own. tools/rpi/build-img.sh picks these .debs up from
-# $KERNEL_DEBS (default /var/tmp/lordos-kernel/out). <work>/out/SOURCE names the commit; for each flavour,
-# <work>/out/source/linux-lordos-rpi-<flavour>_<version>/ holds what LordOS publishes as the kernel's
+# $KERNEL_DEBS (default /var/tmp/murrayos-kernel/out). <work>/out/SOURCE names the commit; for each flavour,
+# <work>/out/source/linux-murrayos-rpi-<flavour>_<version>/ holds what MurrayOS publishes as the kernel's
 # corresponding source with the tree (the exact .config, this script, SOURCE): docs/RELEASING.md, "Source code".
 #
 # Variables: RPI_KERNEL_REPO (default the Raspberry Pi GitHub tree), RPI_KERNEL_BRANCH (rpi-6.18.y),
-# RPI_KERNEL_REF (a commit to pin; default the branch head), LORDOS_KREV (package revision: 4 adds
+# RPI_KERNEL_REF (a commit to pin; default the branch head), MURRAYOS_KREV (package revision: 4 adds
 # v4l2loopback; 3 since 0.8.4, sock_diag SOCK_DESTROY; 2 was 0.8.1's, the BPF LSM and BTF; 1 was 0.8.0's),
 # V4L2LOOPBACK_REPO and V4L2LOOPBACK_REF (default the umlaeute/v4l2loopback tag v0.15.0, the version Debian 13
 # ships as v4l2loopback-dkms; GPL-2.0, its commit goes into SOURCE with the kernel's),
@@ -33,12 +33,12 @@
 # libelf-dev libdw-dev dwarves (pahole, for BTF) cpio kmod rsync dpkg-dev debhelper git.
 set -eu
 
-WORK=${1:-/var/tmp/lordos-kernel}
+WORK=${1:-/var/tmp/murrayos-kernel}
 FLAVOURS=${2:-2712}
 REPO=${RPI_KERNEL_REPO:-https://github.com/raspberrypi/linux.git}
 BRANCH=${RPI_KERNEL_BRANCH:-rpi-6.18.y}
 REF=${RPI_KERNEL_REF:-}
-KREV=${LORDOS_KREV:-4}
+KREV=${MURRAYOS_KREV:-4}
 LB_REPO=${V4L2LOOPBACK_REPO:-https://github.com/umlaeute/v4l2loopback.git}
 LB_REF=${V4L2LOOPBACK_REF:-v0.15.0}
 LB="$WORK/v4l2loopback"
@@ -75,8 +75,8 @@ add_overlay_readme() {   # .deb, kernel release
     echo "   added overlays/README to $(basename "$1")"
 }
 
-# LordOS Studio's camera (E-S3): v4l2loopback built against this kernel and put in the image package under
-# /lib/modules/<release>/updates, so the lordos-studio-camera package's modprobe.d file finds it like Debian's
+# MurrayOS Studio's camera (E-S3): v4l2loopback built against this kernel and put in the image package under
+# /lib/modules/<release>/updates, so the murrayos-studio-camera package's modprobe.d file finds it like Debian's
 # DKMS module on a PC. The kernel's own modules_install strips it (and signs it when this kernel signs its modules).
 add_v4l2loopback() {   # .deb, kernel release, build folder
     make -s -C "$3" ARCH=arm64 $CROSS M="$LB" modules > "$OUT/v4l2loopback-$2.log" 2>&1 || { tail -20 "$OUT/v4l2loopback-$2.log"; exit 1; }
@@ -123,16 +123,16 @@ for FL in $FLAVOURS; do
         *) echo "build-kernel.sh: unknown flavour $FL (2712, v8 or all)" >&2; exit 1 ;;
     esac
     B="$WORK/build-$FL"
-    LV="-lordos.$KREV-rpi-$FL"
+    LV="-murrayos.$KREV-rpi-$FL"
     echo "== $FL: $DEFCONFIG -> $KV$LV"
     mkdir -p "$B"
     # shellcheck disable=SC2086
     make -s -C "$SRC" O="$B" ARCH=arm64 $CROSS "$DEFCONFIG"
     cp "$B/.config" "$B/config.defconfig"
-    # ---- the LordOS changes (documented in docs/RASPBERRY.md; keep them in sync) ----
+    # ---- the MurrayOS changes (documented in docs/RASPBERRY.md; keep them in sync) ----
     # Landlock: filesystem and TCP confinement of apps (.lpk) and helpers (lord-doc, lord-media,
     # lord-maild): server/src/sec/sandbox.c. Raspberry Pi's defconfig leaves it out. Yama: the
-    # lordos package's kernel.yama.ptrace_scope = 1 (as on a PC). The BPF LSM: see below.
+    # murrayos package's kernel.yama.ptrace_scope = 1 (as on a PC). The BPF LSM: see below.
     "$SRC/scripts/config" --file "$B/.config" \
         --enable SECURITY \
         --enable SECURITYFS \
@@ -144,7 +144,7 @@ for FL in $FLAVOURS; do
         --enable SECURITY_YAMA \
         --set-str LOCALVERSION "$LV" \
         --disable LOCALVERSION_AUTO
-    # already in the defconfig, required by LordOS; enforced so a future defconfig can't drop them:
+    # already in the defconfig, required by MurrayOS; enforced so a future defconfig can't drop them:
     # seccomp (sandbox.c), cgroup v2 + BPF (per-app limits, lord-netperm's cgroup/connect hooks)
     "$SRC/scripts/config" --file "$B/.config" \
         --enable SECCOMP --enable SECCOMP_FILTER \
@@ -174,7 +174,7 @@ for FL in $FLAVOURS; do
     for o in SECURITY_LANDLOCK SECURITY_YAMA SECCOMP_FILTER CGROUP_BPF BPF_SYSCALL BPF_LSM DEBUG_INFO_BTF INET_DIAG_DESTROY; do
         grep -q "^CONFIG_$o=y" "$B/.config" || { echo "build-kernel.sh: CONFIG_$o did not stick" >&2; exit 1; }
     done
-    # v4l2loopback (LordOS Studio) needs the V4L2 core, which Raspberry Pi's defconfig has for its cameras
+    # v4l2loopback (MurrayOS Studio) needs the V4L2 core, which Raspberry Pi's defconfig has for its cameras
     grep -Eq '^CONFIG_VIDEO_DEV=(y|m)' "$B/.config" || { echo "build-kernel.sh: no CONFIG_VIDEO_DEV for v4l2loopback" >&2; exit 1; }
     grep -q '^CONFIG_LSM="landlock' "$B/.config" || { echo "build-kernel.sh: CONFIG_LSM did not stick" >&2; exit 1; }
     # the diff against Raspberry Pi's defconfig, kept next to the packages
@@ -183,24 +183,24 @@ for FL in $FLAVOURS; do
     echo "   config diff: $(grep -c '^[<>]' "$OUT/config-$KV$LV.diff") lines ($OUT/config-$KV$LV.diff)"
 
     T0=$(date +%s)
-    rm -f "$WORK"/linux-*"$KV$LV"*.deb "$WORK"/linux-libc-dev_*.deb "$WORK"/linux-lordos-rpi-"$FL"_*
+    rm -f "$WORK"/linux-*"$KV$LV"*.deb "$WORK"/linux-libc-dev_*.deb "$WORK"/linux-murrayos-rpi-"$FL"_*
     # bindeb-pkg leaves the .debs in the parent of the build folder ($WORK)
     # shellcheck disable=SC2086
     # LOCALVERSION= (empty): without it setlocalversion appends "+" for a git tree that isn't at a
     # tag, giving "…-rpi-2712+", which raspi-firmware's hook doesn't recognize as a flavour
     # DEB_BUILD_PROFILES: no linux-image-*-dbg (the debug info is only there to make BTF)
-    DEB_BUILD_PROFILES="pkg.linux-lordos-rpi-$FL.nokerneldbg" \
+    DEB_BUILD_PROFILES="pkg.linux-murrayos-rpi-$FL.nokerneldbg" \
     make -C "$SRC" O="$B" ARCH=arm64 $CROSS -j"$JOBS" LOCALVERSION= \
-        KDEB_PKGVERSION="$KV-$KREV+lordos" KDEB_SOURCENAME="linux-lordos-rpi-$FL" \
-        KBUILD_BUILD_USER=lordos KBUILD_BUILD_HOST=lordos \
+        KDEB_PKGVERSION="$KV-$KREV+murrayos" KDEB_SOURCENAME="linux-murrayos-rpi-$FL" \
+        KBUILD_BUILD_USER=murrayos KBUILD_BUILD_HOST=murrayos \
         bindeb-pkg > "$OUT/build-$FL.log" 2>&1 || { tail -40 "$OUT/build-$FL.log"; exit 1; }
     T1=$(date +%s)
     for d in "$WORK/linux-image-$KV$LV"_*.deb "$WORK/linux-headers-$KV$LV"_*.deb; do
         [ -f "$d" ] && mv "$d" "$OUT/"
     done
-    rm -f "$WORK"/linux-libc-dev_*.deb "$WORK/linux-image-$KV$LV"-dbg_*.deb "$WORK"/linux-lordos-rpi-"$FL"_*
+    rm -f "$WORK"/linux-libc-dev_*.deb "$WORK/linux-image-$KV$LV"-dbg_*.deb "$WORK"/linux-murrayos-rpi-"$FL"_*
     # this revision's package only (out/ may still hold an older revision of the same kernel)
-    IMGDEB="$OUT/linux-image-$KV${LV}_$KV-${KREV}+lordos_arm64.deb"
+    IMGDEB="$OUT/linux-image-$KV${LV}_$KV-${KREV}+murrayos_arm64.deb"
     [ -f "$IMGDEB" ] || {
         echo "build-kernel.sh: no $(basename "$IMGDEB"); built: $(ls "$WORK"/*.deb "$OUT"/*.deb 2>/dev/null)" >&2; exit 1; }
     add_overlay_readme "$IMGDEB" "$KV$LV"
@@ -219,17 +219,17 @@ for FL in $FLAVOURS; do
 done
 (cd "$OUT" && sha256sum linux-*.deb > SHA256SUMS)
 # the SHA-256 of the tree as `git archive` writes it: GitHub's tarball of the commit, uncompressed, is
-# byte for byte this, so tools/release/apt-repo.sh can check the copy LordOS publishes is that commit
+# byte for byte this, so tools/release/apt-repo.sh can check the copy MurrayOS publishes is that commit
 TARSUM=$(git -C "$SRC" archive --format=tar --prefix="linux-$COMMIT/" "$COMMIT" | sha256sum | cut -d' ' -f1)
 LB_TARSUM=$(git -C "$LB" archive --format=tar --prefix="v4l2loopback-$LB_COMMIT/" "$LB_COMMIT" | sha256sum | cut -d' ' -f1)
 printf 'source=%s\nbranch=%s\ncommit=%s\nversion=%s\ntar_sha256=%s\nv4l2loopback_source=%s\nv4l2loopback_ref=%s\nv4l2loopback_commit=%s\nv4l2loopback_tar_sha256=%s\n' \
     "$REPO" "$BRANCH" "$COMMIT" "$KV" "$TARSUM" "$LB_REPO" "$LB_REF" "$LB_COMMIT" "$LB_TARSUM" > "$OUT/SOURCE"
-# the corresponding source LordOS publishes next to these packages (GPL-2.0, docs/SOURCE-OFFER.md):
+# the corresponding source MurrayOS publishes next to these packages (GPL-2.0, docs/SOURCE-OFFER.md):
 # per flavour, the folder to commit as tools/rpi/kernel/<source package>_<version>/ (the exact .config,
 # this script, SOURCE), and the rpi-mirror.list "tarball" line (docs/RELEASING.md, "Source code")
 for FL in $FLAVOURS; do
-    LV="-lordos.$KREV-rpi-$FL"
-    S="$OUT/source/linux-lordos-rpi-${FL}_$KV-$KREV+lordos"
+    LV="-murrayos.$KREV-rpi-$FL"
+    S="$OUT/source/linux-murrayos-rpi-${FL}_$KV-$KREV+murrayos"
     mkdir -p "$S"
     cp "$OUT/config-$KV$LV" "$S/"
     cp "$0" "$S/build-kernel.sh"

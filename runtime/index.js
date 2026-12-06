@@ -1,4 +1,4 @@
-// @lordos/runtime — React renderer for lord-server (same model as React Native):
+// @murrayos/runtime — React renderer for lord-server (same model as React Native):
 // the <View>, <Text> and <Image> components are native nodes drawn by the server in C.
 import Reconciler from 'react-reconciler';
 import { ConcurrentRoot, DefaultEventPriority, NoEventPriority } from 'react-reconciler/constants';
@@ -164,8 +164,8 @@ let updatePriority = NoEventPriority;
 // THEME_OWNED, as the value of the prop lordThemeOwned, marks the props of a node a community theme's View, Text or Image made: lord-server then lets the
 // theme restyle that node, and no other (lord.themeOwn, server/src/ui/js_theme.c). The host guard is called before
 // every host node is made, with React's fiber: the facade refuses a node the theme's own function rendered itself.
-// Neither exists for LordOS's own themes.
-export const THEME_OWNED = Symbol('lordos.themeOwned');
+// Neither exists for MurrayOS's own themes.
+export const THEME_OWNED = Symbol('murrayos.themeOwned');
 let hostGuard = null;
 export function setHostGuard(fn) { if (!hostGuard) hostGuard = fn; }
 let rootError = null;
@@ -173,7 +173,7 @@ export function setRootErrorHandler(fn) { if (!rootError) rootError = fn; }
 
 // react-reconciler 0.34 host interface (React 19), mutation mode like React Native.
 const host = {
-  rendererPackageName: '@lordos/runtime',
+  rendererPackageName: '@murrayos/runtime',
   rendererVersion: '0.8.4',
   supportsMutation: true,
   supportsPersistence: false,
@@ -184,7 +184,7 @@ const host = {
   cancelTimeout: (id) => clearTimeout(id),
   supportsMicrotasks: true,
   // under a community theme, React's render after a state update the theme made is queued untainted (lord.hostMicrotask,
-  // server/src/ui/js_theme.c): it is LordOS's code, and a tainted job would have its own nodes' commit refused
+  // server/src/ui/js_theme.c): it is MurrayOS's code, and a tainted job would have its own nodes' commit refused
   // (true only when it queued it: a test's stand-in lord answers nothing, and the render is queued as usual)
   scheduleMicrotask: (fn) => { if (!(typeof lord.hostMicrotask === 'function' && lord.hostMicrotask(fn) === true)) queueMicrotask(fn); },
 
@@ -271,7 +271,7 @@ const reconciler = Reconciler(host);
 // The search, the app launcher, shell sheets and system prompts (keyring, permissions, the file
 // chooser) live in the overlay, modal and system layers (sdk/layers.js), and Screenshots' area
 // selection in the capture layer. While any of them shows
-// something, the keyboard is LordOS's: no Linux app (Wayland or X11) gets the keys typed into it
+// something, the keyboard is MurrayOS's: no Linux app (Wayland or X11) gets the keys typed into it
 // (sdk/wayland.js asks the compositor; docs/PRIVACY.md).
 const KEYBOARD_LAYERS = new Set([40, 60, 100, 120]);   // overlay, modal, system, capture
 let keyboardBusy = false;

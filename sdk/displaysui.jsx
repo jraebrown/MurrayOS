@@ -10,7 +10,7 @@
 // The desktop is one logical space across displays: each badge is placed at its display's global
 // rectangle (lord.screen.displays, matched by connector; the list's own rectangle otherwise).
 import { createElement as h } from 'react';
-import { View, Text, screen as desk, displays as screenDisplays } from '@lordos/runtime';
+import { View, Text, screen as desk, displays as screenDisplays } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { displays } from './hardware.jsx';
 import { displayNumbers } from './displaylayout.js';

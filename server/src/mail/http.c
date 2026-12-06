@@ -106,7 +106,7 @@ int http_request(Conn *c, const char *method, const char *host, const char *path
     double end = now_ms() + (deadline_ms > 0 ? deadline_ms : 60000);
     /* the defaults only when the caller doesn't send its own: a header twice (lord-fetch's "User-Agent") is a 400
      * "Invalid Header" from some servers (GitHub's release-asset host, 0.8.9.6.3) */
-    const char *ua = http_has_header(extra, "User-Agent") ? "" : "User-Agent: LordOS-Mail/1.0\r\n";
+    const char *ua = http_has_header(extra, "User-Agent") ? "" : "User-Agent: MurrayOS-Mail/1.0\r\n";
     const char *ae = http_has_header(extra, "Accept-Encoding") ? "" : "Accept-Encoding: identity\r\n";
     if (conn_printf(c, "%s %s HTTP/1.1\r\nHost: %s\r\n%s%s%sContent-Length: %zu\r\n\r\n",
                     method, path, host, ua, ae, extra ? extra : "", body ? blen : 0)) return -1;

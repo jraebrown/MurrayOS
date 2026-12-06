@@ -22,9 +22,9 @@ static inline int fsf_hidden(FsfRect win, FsfRect fs, int whole) {
 
 /* 1 if the fullscreen window takes the keys instead of the window wanted (asked for by wl_set_focus, or holding
  * them at a key press in wl_key): never instead of itself; instead of a window hidden under it; and instead of no
- * window (a LordOS window or the desktop) only when that was chosen with the pointer on its display (one display:
+ * window (a MurrayOS window or the desktop) only when that was chosen with the pointer on its display (one display:
  * always, as before; another display: never, wherever the pointer goes afterwards). ptr_on_fs is where the pointer
- * was when "no window" was chosen (wl.c none_on_fs), not where it is at each key: a LordOS window chosen on another
+ * was when "no window" was chosen (wl.c none_on_fs), not where it is at each key: a MurrayOS window chosen on another
  * display lost the keys to the fullscreen window as soon as the pointer rested on the fullscreen display again
  * (BUG-30 of the ws170 QA). */
 static inline int fsf_take(int want_is_fs, int want_none, int want_hidden, int ptr_on_fs) {

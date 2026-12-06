@@ -1,23 +1,23 @@
 // themeapi.js — what a community theme's code gets (docs/THEMES-GUIDE.md, "Community themes"; AGENTS.md
-// "Community themes"). It runs only inside LordOS's theme host (runtime/theme-host.js), in LordOS's realm.
+// "Community themes"). It runs only inside MurrayOS's theme host (runtime/theme-host.js), in MurrayOS's realm.
 //
-// A community theme is source a person installed from a .zip. LordOS built it (lord-themec) and runs it in a second
+// A community theme is source a person installed from a .zip. MurrayOS built it (lord-themec) and runs it in a second
 // QuickJS realm with a restricted `lord` (server/src/ui/js_theme.c). Its imports resolve here:
 //   react        → a React of its own: hooks, memo, context… and createElement, which never makes a host node
-//   @lordos/sdk  → the allowlisted part of the SDK below, every component and callback wrapped
-//   @lordos/apps → the native apps (their windows draw themselves; the theme only places them)
-// What crosses from LordOS's realm into the theme's is sanitized: a node it gets (a ref, an event's target) is a frozen
+//   @murrayos/sdk  → the allowlisted part of the SDK below, every component and callback wrapped
+//   @murrayos/apps → the native apps (their windows draw themselves; the theme only places them)
+// What crosses from MurrayOS's realm into the theme's is sanitized: a node it gets (a ref, an event's target) is a frozen
 // handle { id, type }, never the runtime's instance (whose props and links reach every other node); an event is a plain
 // copy; stores are read-only views. The theme's own nodes are marked natively (lord.themeOwn): they are the only ones
 // its restricted lord.setStyle may touch. React's host guard (runtime/index.js setHostGuard) refuses a host node a
 // theme's function rendered itself, so an element it forges can't bring raw refs or handlers either.
 //
 // Security is not only here: lord-server refuses every native call this file's wrappers would make for the theme
-// beyond its policy (js_theme.c), and lockdown() below freezes LordOS's realm before the theme's first line runs.
+// beyond its policy (js_theme.c), and lockdown() below freezes MurrayOS's realm before the theme's first line runs.
 import * as React from 'react';
 import * as SDK from './index.js';
-import { apps as hostApps } from '@lordos/apps';
-import { addListener as rtAddListener, keyboardLayer, setHostGuard, setRootErrorHandler, onCommit, THEME_OWNED } from '@lordos/runtime';
+import { apps as hostApps } from '@murrayos/apps';
+import { addListener as rtAddListener, keyboardLayer, setHostGuard, setRootErrorHandler, onCommit, THEME_OWNED } from '@murrayos/runtime';
 import { LAYERS } from './layers.js';
 import { themeChild } from './themechildmodel.js';
 import { themeHearsKeys } from './themekeysmodel.js';
@@ -29,14 +29,14 @@ import { flatpakListed } from './apps.js';
 const { createElement: h } = React;
 
 // ---- what is the theme's code ----
-// lord.themeRealmFn: 2 the theme's own function, 1 anything that can't be told to be LordOS's code (a native of its
-// realm, a bound function, a proxy), 0 LordOS's. Everything the theme hands LordOS's code to call later (a callback, a
+// lord.themeRealmFn: 2 the theme's own function, 1 anything that can't be told to be MurrayOS's code (a native of its
+// realm, a bound function, a proxy), 0 MurrayOS's. Everything the theme hands MurrayOS's code to call later (a callback, a
 // timer, an effect, a component that isn't plainly its own) is called through lord.themeCall: tainted, so every native
 // it reaches is under the theme's policy even with no frame of the theme's on the stack (server/src/ui/js_theme.c).
 const realmOf = (f) => (typeof f === 'function' ? lord.themeRealmFn(f) : 0);
 const isThemeFn = (f) => realmOf(f) !== 0;
 const themeCall = (fn, ...a) => lord.themeCall(fn, ...a);
-// a callback of the theme's that throws (a refused native, a bug) is logged; LordOS's code that called it goes on
+// a callback of the theme's that throws (a refused native, a bug) is logged; MurrayOS's code that called it goes on
 const themeCallSafe = (fn, ...a) => {
   try { return themeCall(fn, ...a); } catch (e) { console.error(`community theme: ${e?.message || e}`); return undefined; }
 };
@@ -78,15 +78,15 @@ function eventToTheme(e) {
   return Object.freeze(o);
 }
 const looksLikeEvent = (v) => v !== null && typeof v === 'object' && ('target' in v || 'currentTarget' in v) && !Array.isArray(v);
-// LordOS's data as the theme sees it: plain objects and arrays as frozen copies (made once per object), so the theme
+// MurrayOS's data as the theme sees it: plain objects and arrays as frozen copies (made once per object), so the theme
 // can't change a window, a setting or a store's state in place (a window's `protected`, the theme setting); nodes as
 // handles; functions, elements and other objects as they are
 const snapshots = new WeakMap();
-// A function of LordOS's the theme gets (a menu item's onClick, a store's unsubscribe, an Icon): never the raw
+// A function of MurrayOS's the theme gets (a menu item's onClick, a store's unsubscribe, an Icon): never the raw
 // closure. The wrapper runs it through lord.themeCall, so whatever it does is under the theme's policy, however and
 // whenever the theme calls it (directly, from a promise reaction, rendered as a component).
 const mainFns = new WeakMap();
-const themeWrappers = new WeakSet();        // the facade's wrappers of theme code: never LordOS's own code (guardHost)
+const themeWrappers = new WeakSet();        // the facade's wrappers of theme code: never MurrayOS's own code (guardHost)
 function mainFnForTheme(fn) {
   if (facadeTypes.has(fn) || themeWrappers.has(fn)) return fn;
   let w = mainFns.get(fn);
@@ -97,7 +97,7 @@ function mainFnForTheme(fn) {
   }
   return w;
 }
-const originals = new WeakMap();      // a frozen copy → LordOS's object it was made from
+const originals = new WeakMap();      // a frozen copy → MurrayOS's object it was made from
 // host code never reads a theme-owned object directly: every read of what may hold one runs through lord.themeCall
 // (tainted: a getter, a Proxy's trap or a toStringTag accessor in it runs under the theme's policy)
 const snapshot = (v) => (v === null || typeof v !== 'object' ? v : lord.themeCall(snapshotRaw, v));
@@ -115,7 +115,7 @@ function snapshotOne(v, depth) {
   let c = snapshots.get(v);
   if (c) return c;
   c = arr ? v.map((x) => snapshotRaw(x, depth + 1)) : {};
-  // an icon component of LordOS's (an app's Icon in useLauncherApps or useDockEntries, a status item's Glyph): the theme
+  // an icon component of MurrayOS's (an app's Icon in useLauncherApps or useDockEntries, a status item's Glyph): the theme
   // renders it as one of the facade's, with sanitized props, as the SDK's exported components (exportValue). Only keys
   // named so: any other function (an app's Component, a menu item's onClick) still runs tainted when the theme calls it
   if (!arr) for (const k of Object.keys(v)) c[k] = typeof v[k] === 'function' && ICON_KEY.test(k) ? componentForTheme(v[k], k) : snapshotRaw(v[k], depth + 1);
@@ -138,7 +138,7 @@ function toTheme(v) {
   return snapshot(v);
 }
 
-// a callback of the theme's, called by LordOS's code: its arguments sanitized (one wrapper per function, so its
+// a callback of the theme's, called by MurrayOS's code: its arguments sanitized (one wrapper per function, so its
 // identity stays stable across renders)
 const callbacks = new WeakMap();
 function wrapCallback(fn) {
@@ -164,13 +164,13 @@ function wrapRef(r) {
   return w;
 }
 
-// Elements the theme hands LordOS's code, in children or in any other prop (an icon, a label, a render result):
+// Elements the theme hands MurrayOS's code, in children or in any other prop (an icon, a label, a render result):
 // a host element (a string type) is dropped wherever it hides; an element of a component that is neither the
-// facade's nor plainly the theme's own (a forged one, with LordOS's raw component or an object type such as a context
+// facade's nor plainly the theme's own (a forged one, with MurrayOS's raw component or an object type such as a context
 // Provider, memo, forwardRef or Suspense) is made again with sanitized props, so nothing reaches a host node unwrapped.
 const ELEMENT = Symbol.for('react.transitional.element');
 const isElement = (v) => v !== null && typeof v === 'object' && v.$$typeof === ELEMENT;
-// A node the theme hands LordOS (children, a label, a render result): an allowlist. Primitives stay; arrays and other
+// A node the theme hands MurrayOS (children, a label, a render result): an allowlist. Primitives stay; arrays and other
 // iterables become arrays (bounded); an element is kept when it is the facade's or plainly the theme's own component,
 // made again with sanitized props otherwise, and dropped when it is a host element; everything else (thenables, lazy
 // objects, contexts, portals, plain objects) is dropped. The host guard (guardHost) is the backstop behind it.
@@ -186,7 +186,7 @@ function cleanOne(c, depth, budget) {
   if (isElement(c)) {
     const ty = c.type;
     if (typeof ty === 'string') {
-      console.error('community theme: a host element was dropped (use View, Text and Image from @lordos/sdk)');
+      console.error('community theme: a host element was dropped (use View, Text and Image from @murrayos/sdk)');
       return null;
     }
     if (typeof ty === 'function' && (facadeTypes.has(ty) || realmOf(ty) === 2)) return c;
@@ -202,13 +202,13 @@ function cleanOne(c, depth, budget) {
 }
 const cleanChildren = (c) => cleanNode(c, 0);
 
-// Any other value crossing from the theme's realm into LordOS's code (a prop, an argument, what a callback or a store
+// Any other value crossing from the theme's realm into MurrayOS's code (a prop, an argument, what a callback or a store
 // returns): primitives stay; a function becomes a wrapper called through lord.themeCall; a handle becomes its node
 // again; a ref object stays live; an element or an iterable goes through cleanNode; a plain object or array is copied
 // key by key (bounded in depth and count); a date is copied; anything else is dropped.
 const VALUE_MAX = 20000;
 const sanitizeIn = (v) => (v === null || (typeof v !== 'object' && typeof v !== 'function') ? v : lord.themeCall(sanitizeRaw, v));
-// a theme value that throws while it is read (a refused native in its getter or trap) is dropped, never LordOS's error
+// a theme value that throws while it is read (a refused native in its getter or trap) is dropped, never MurrayOS's error
 function sanitizeRaw(v, depth = 0, budget = { n: 0 }) {
   try { return sanitizeOne(v, depth, budget); } catch (e) { return undefined; }
 }
@@ -225,7 +225,7 @@ function sanitizeOne(v, depth, budget) {
   if (time === time) return new Date(time);
   const proto = Object.getPrototypeOf(v);
   if (proto !== null && Object.getPrototypeOf(proto) !== null) return undefined;     // plain objects only (any realm's)
-  if (originals.has(v)) return originals.get(v);    // a frozen copy of LordOS's data, given back as it was
+  if (originals.has(v)) return originals.get(v);    // a frozen copy of MurrayOS's data, given back as it was
   const keys = Object.keys(v);
   if (keys.length === 1 && keys[0] === 'current') return refFromTheme(v);
   const o = {};
@@ -238,11 +238,11 @@ function sanitizeOne(v, depth, budget) {
 
 // props a theme never sets on a node (another app's terminal, window, video, pixels or a node's protection)
 const BLOCKED_PROPS = new Set(['session', 'surface', 'media', 'crop', 'pixels', 'wave', 'dangerouslySetInnerHTML']);
-// an image: the theme's own assets/ or LordOS's "asset:" pictures, never a path elsewhere
+// an image: the theme's own assets/ or MurrayOS's "asset:" pictures, never a path elsewhere
 // (QA of 0.8.9.6.2, BUG-H) and the person's wallpaper as findWallpaper gives it: their own picture's copy or a catalog
-// picture LordOS downloaded, by those exact file names, never another path
+// picture MurrayOS downloaded, by those exact file names, never another path
 const wallpaperFileOk = (s) => (!!SDK.USER_WALLPAPER_DIR && s.startsWith(`${SDK.USER_WALLPAPER_DIR}/`) &&
-  /^[0-9a-f]{16}(\.thumb)?\.jpg$/.test(s.slice(SDK.USER_WALLPAPER_DIR.length + 1))) || /^\/var\/lib\/lordos\/wallpapers\/[0-9a-f]{64}\.jpg$/.test(s);
+  /^[0-9a-f]{16}(\.thumb)?\.jpg$/.test(s.slice(SDK.USER_WALLPAPER_DIR.length + 1))) || /^\/var\/lib\/murrayos\/wallpapers\/[0-9a-f]{64}\.jpg$/.test(s);
 const srcOk = (s) => typeof s === 'string' && !s.includes('..') && !s.includes('\0') && (wallpaperFileOk(s) || (!s.startsWith('/') &&
   (/^assets\/[A-Za-z0-9_][A-Za-z0-9._/-]*$/.test(s) || /^asset:[A-Za-z0-9_][A-Za-z0-9._/-]*$/.test(s))));
 
@@ -295,13 +295,13 @@ function typeFor(type) {
 // React for the theme: createElement never makes a host node, and a component that isn't the theme's own or the
 // facade's (an app's) gets sanitized props
 function themeCreateElement(type, props, ...children) {
-  if (typeof type === 'string') throw new TypeError('a community theme draws with View, Text and Image from @lordos/sdk');
+  if (typeof type === 'string') throw new TypeError('a community theme draws with View, Text and Image from @murrayos/sdk');
   // a function child is a render prop (themechildmodel.js): the theme's own component or the facade's gets it as it is,
   // any other component wrapped like every other function prop
   const own = typeof type === 'function' && (facadeTypes.has(type) || realmOf(type) === 2);
   const kids = children.map((c) => themeChild(c, { own, clean: cleanChildren, wrap: wrapCallback }));
   if (own) return h(type, props, ...kids);
-  // LordOS's own components (an app's), untrusted functions, and object or symbol types (a context's Provider,
+  // MurrayOS's own components (an app's), untrusted functions, and object or symbol types (a context's Provider,
   // memo, forwardRef, Fragment, Suspense): sanitized props
   return h(typeof type === 'function' ? typeFor(type) : type, themeProps(props, false), ...kids);
 }
@@ -347,7 +347,7 @@ function readOnly(store, map = (x) => snapshot(x)) {
   }
   return v;
 }
-// a store the theme reads: one of LordOS's (a read-only view, or one the facade's createStore made) as it is; any
+// a store the theme reads: one of MurrayOS's (a read-only view, or one the facade's createStore made) as it is; any
 // other object is the theme's own, so its get and subscribe run through lord.themeCall (tainted), and the callback
 // React gives subscribe reaches the theme only as a fresh wrapper
 const sdkStores = new WeakSet();
@@ -421,8 +421,8 @@ function themeHoldKeyboard() {
   let on = true;
   return () => { if (on) { on = false; themeHolds--; release(); } };
 }
-// A key reaches the theme's own listeners only when nothing of LordOS's takes it: no keyboard layer is open (a system
-// prompt, LordOS's search, a sheet), no text field has the keyboard, and no LordOS window has the focus. Holding the
+// A key reaches the theme's own listeners only when nothing of MurrayOS's takes it: no keyboard layer is open (a system
+// prompt, MurrayOS's search, a sheet), no text field has the keyboard, and no MurrayOS window has the focus. Holding the
 // keyboard (its menu) only adds a Linux app's window in front, whose keys the hold keeps from the app anyway.
 function keysForTheme() {
   const id = SDK.wm.focused();
@@ -430,9 +430,9 @@ function keysForTheme() {
   return themeHearsKeys({ layerOpen: !!keyboardLayer(), textFocused: !!SDK.hasTextFocus?.(), focusedApp: id == null ? null : (w ? w.app : '?'), holds: themeHolds });
 }
 // The text focus a theme's menu takes (takeTextFocus, releaseTextFocus, textFocusOwner, focusToken, restoreFocus): the
-// facade's own (themefocusmodel.js; security scan 0.8.9.6.2, F2), never LordOS's helpers. Its tokens are the facade's,
-// LordOS's real tokens never reach the theme, and it has the keys only under the policy of its own key listeners
-// (keysForTheme, less the text focus it holds itself): no keyboard layer open, no dialog with the keyboard, no LordOS
+// facade's own (themefocusmodel.js; security scan 0.8.9.6.2, F2), never MurrayOS's helpers. Its tokens are the facade's,
+// MurrayOS's real tokens never reach the theme, and it has the keys only under the policy of its own key listeners
+// (keysForTheme, less the text focus it holds itself): no keyboard layer open, no dialog with the keyboard, no MurrayOS
 // window focused; checked when it takes them and again at each key. A pointerdown on an app window takes them back.
 function lordHoldsKeys() {
   const id = SDK.wm.focused();
@@ -532,7 +532,7 @@ function themeWm() {
   });
 }
 
-// ---- configureWindows: LordOS's apps (the ones the theme lists, by id), and only numbers and the theme's functions ----
+// ---- configureWindows: MurrayOS's apps (the ones the theme lists, by id), and only numbers and the theme's functions ----
 function themeConfigureWindows(raw = {}) {
   const o = sanitizeIn(raw) || {};
   const ids = Array.isArray(o.apps) ? new Set(o.apps.map((a) => (a && typeof a === 'object' ? a.id : a)).filter((x) => typeof x === 'string')) : null;
@@ -554,7 +554,7 @@ function themeConfigureWindows(raw = {}) {
 // across files, Trash emptying, the network's settings, theme switching.
 const COMPONENTS = ['View', 'Text', 'Image', 'ScrollView', 'TextInput', 'SearchField', 'Toggle', 'Slider', 'Segmented', 'Button',
   'AppHost', 'SeamCover', 'DesktopWidgets', 'WidgetDropTarget', 'WidgetPicker', 'MotionWallpaper', 'PowerDialog', 'ConfirmDialog',
-  'AppSwitcher', 'DesktopHud', 'LevelHud', 'OverviewBackdrop', 'OverviewChrome', 'StatusItems', 'PrivacyIndicators', 'LordOSLogo',
+  'AppSwitcher', 'DesktopHud', 'LevelHud', 'OverviewBackdrop', 'OverviewChrome', 'StatusItems', 'PrivacyIndicators', 'MurrayOSLogo',
   'MoonGlyph', 'SunGlyph', 'SignalGlyph'];
 const FUNCTIONS = ['t', 'tOptional', 'appName', 'formatDate', 'formatTime', 'formatNumber', 'formatBytes', 'weekdayName', 'monthName',
   'monthWeeks', 'weekStartFor', 'direction', 'textDirection', 'useLocale', 'useWindows', 'getApp', 'windowTitle',
@@ -572,7 +572,7 @@ const FUNCTIONS = ['t', 'tOptional', 'appName', 'formatDate', 'formatTime', 'for
   'openOverview', 'closeOverview', 'toggleOverview', 'toggleShowDesktop', 'snapZoneAt', 'startDeskWidgets', 'widgetPicker',
   'statusItems', 'useIndicators', 'useThumb', 'openCalendarApp', 'webHelpItems', 'menuAction', 'startView', 'guestAppsMode',
   'setBannerPlacement', 'useSystemInfo',
-  'useCpuUsage', 'memUsedKB', 'mediaFormatTime', 'lordosWallpapers', 'nightActive', 'dndActive', 'useThemeFont'];
+  'useCpuUsage', 'memUsedKB', 'mediaFormatTime', 'murrayosWallpapers', 'nightActive', 'dndActive', 'useThemeFont'];
 // read access to a system model, by the capability theme.json declares; undeclared, a neutral value
 const CAPABILITY = {
   wifi: ['wifiTile', 'wifiTileView', 'wifiBars'],
@@ -588,22 +588,22 @@ const NEUTRAL = { useBluetooth: () => null, useSound: () => ({ sinks: [], source
 
 function exportValue(name, v) {
   if (typeof v === 'function' && /^[A-Z]/.test(name)) { const W = wrapComponent(v, name); facadeTypes.add(W); return W; }
-  // a function that returns an icon component (windowIcon): the component is the facade's, as an Icon in LordOS's data
+  // a function that returns an icon component (windowIcon): the component is the facade's, as an Icon in MurrayOS's data
   if (typeof v === 'function' && /Icon$/.test(name)) {
     return (...a) => { const r = v(...a.map((x) => sanitizeIn(x))); return typeof r === 'function' ? componentForTheme(r, 'Icon') : toTheme(r); };
   }
   if (typeof v === 'function') return (...a) => toTheme(v(...a.map((x) => sanitizeIn(x))));
-  // (0.8.9.6.3) LordOS's data in the list (flowDesktopKeys, classicDesktopKeys, lordosWallpapers): a frozen copy, never
-  // LordOS's own array, which the theme could change for the rest of the session (Settings → Wallpaper reads
-  // lordosWallpapers). Plain data as snapshot makes it; a shortcut table keeps its functions as they were (frozenCopy:
+  // (0.8.9.6.3) MurrayOS's data in the list (flowDesktopKeys, classicDesktopKeys, murrayosWallpapers): a frozen copy, never
+  // MurrayOS's own array, which the theme could change for the rest of the session (Settings → Wallpaper reads
+  // murrayosWallpapers). Plain data as snapshot makes it; a shortcut table keeps its functions as they were (frozenCopy:
   // snapshot's wrappers of them made React's host guard take the theme off). A store goes through readOnly in makeThemeSdk
   if (v && typeof v === 'object' && !isStore(v)) return hasFunction(v) ? frozenCopy(v) : snapshot(v);
   return v;
 }
 const FLATPAK_ID = /^[A-Za-z_][A-Za-z0-9_-]*(\.[A-Za-z_][A-Za-z0-9_-]*)+$/;   // apps.c fpak_id_ok checks it again
 const isStore = (v) => !!v && typeof v === 'object' && typeof v.get === 'function' && typeof v.subscribe === 'function';
-// a shortcut table (flowDesktopKeys): plain arrays and objects copied and frozen, its functions LordOS's as before (the
-// shortcut dispatcher takes them back through sanitizeIn and runs them tainted); never LordOS's own array
+// a shortcut table (flowDesktopKeys): plain arrays and objects copied and frozen, its functions MurrayOS's as before (the
+// shortcut dispatcher takes them back through sanitizeIn and runs them tainted); never MurrayOS's own array
 const hasFunction = (v, d = 0) => d < 4 && (typeof v === 'function' || (!!v && typeof v === 'object' && Object.values(v).some((x) => hasFunction(x, d + 1))));
 function frozenCopy(v, d = 0) {
   if (v === null || typeof v !== 'object' || d > 4) return v;
@@ -618,17 +618,17 @@ export function makeThemeSdk({ id, caps }) {
   const sdk = {};
   for (const n of COMPONENTS) if (SDK[n] !== undefined) sdk[n] = exportValue(n, SDK[n]);
   for (const n of FUNCTIONS) if (SDK[n] !== undefined) sdk[n] = exportValue(n, SDK[n]);
-  // (0.8.9.6.3, approved by the maintainer on 2026-11-28) LordOS's own stores in that list (desktopList, activeDesktop,
+  // (0.8.9.6.3, approved by the maintainer on 2026-11-28) MurrayOS's own stores in that list (desktopList, activeDesktop,
   // statusItems, widgetPicker, guestAppsMode) reach the theme only as read-only views (get and subscribe, as every other
-  // store here): never the store itself, whose set changed LordOS's state from the theme's code (guestAppsMode.set(true),
+  // store here): never the store itself, whose set changed MurrayOS's state from the theme's code (guestAppsMode.set(true),
   // statusItems.set([...])). Read through readOnly, useStore sees one frozen copy per state (snapshot), so React never
   // re-renders forever either (minified error #185). The widget picker opens with openWidgetPicker below.
   for (const n of FUNCTIONS) if (isStore(SDK[n])) sdk[n] = readOnly(SDK[n]);
-  // (0.8.9.6.3, approved on 2026-11-28) the theme's "Add widget": one closed action, no arguments: LordOS's own picker
+  // (0.8.9.6.3, approved on 2026-11-28) the theme's "Add widget": one closed action, no arguments: MurrayOS's own picker
   // opens on the display under the pointer, as a theme's desktop menu opens it (widgetPicker.set({ display }))
   sdk.openWidgetPicker = () => { SDK.widgetPicker.set({ display: SDK.pointerDisplay() || SDK.mainDisplay() }); };
   // (0.8.9.6.3, approved by the maintainer on 2026-11-28; Meridian, #275) Hands, read-only: whether the input being
-  // handled now is an AI agent's (lord.hands.injecting), so a theme can leave an agent's click alone as LordOS's own
+  // handled now is an AI agent's (lord.hands.injecting), so a theme can leave an agent's click alone as MurrayOS's own
   // surfaces do. Nothing else of lord.hands (status, stop, grants, the turn) reaches a theme
   sdk.hands = Object.freeze({ injecting: () => { try { return lord.hands.injecting() === true; } catch (e) { return false; } } });
   // (0.8.9.6.3, approved on 2026-11-28) launchFlatpak(appId): at parity with launchPackage, an installed Flatpak app
@@ -653,7 +653,7 @@ export function makeThemeSdk({ id, caps }) {
   sdk.screen = Object.freeze({ get width() { return SDK.screen.width; }, get height() { return SDK.screen.height; },
     get displays() { return SDK.screen.displays.map((d) => ({ ...d })); }, get mirror() { return SDK.screen.mirror; } });
   sdk.screenDisplays = () => SDK.screenDisplays().map((d) => ({ ...d }));
-  // logging out: marked the theme's (its crash count stays, main.c), then done by LordOS's own code in a job of its own,
+  // logging out: marked the theme's (its crash count stays, main.c), then done by MurrayOS's own code in a job of its own,
   // so saving the session before it goes isn't under the theme's policy
   const quitForTheme = () => SDK.session.quit();
   // locking re-renders the shell (the lock screen replaces the desktop): done in a job of its own too, so the theme's
@@ -680,7 +680,7 @@ export function makeThemeSdk({ id, caps }) {
   sdk.dock = SDK.dock ? Object.freeze({ pin: (x, i) => SDK.dock.pin(sanitizeIn(x), i === undefined ? undefined : num(i)), move: (x, i) => SDK.dock.move(sanitizeIn(x), num(i)), unpin: (x) => SDK.dock.unpin(sanitizeIn(x)) }) : undefined;
   sdk.sound = has.has('sound') ? Object.freeze({ available: () => SDK.sound.available?.() }) : Object.freeze({ available: () => false });
   // a style pack (sdk/appskins.jsx): its data only, pointer colours, tunes, an installed font and icons as image files of
-  // its own; component icons and app skins are not a community theme's (they would draw inside LordOS's apps)
+  // its own; component icons and app skins are not a community theme's (they would draw inside MurrayOS's apps)
   sdk.registerStylePack = (raw) => {
     const p = sanitizeIn(raw) || {};
     const imgs = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'string'));
@@ -703,7 +703,7 @@ export function makeThemeSdk({ id, caps }) {
   if (has.has('notifications')) {
     sdk.notifyHistory = readOnly(SDK.notifyHistory, notesData);
     sdk.useNotifications = () => notesData(SDK.useNotifications());
-    sdk.clearNotifyHistory = () => {};          // read-only: the history is the person's (Settings, LordOS's own centre)
+    sdk.clearNotifyHistory = () => {};          // read-only: the history is the person's (Settings, MurrayOS's own centre)
   } else {
     sdk.notifyHistory = Object.freeze({ get: () => NO_NOTES, subscribe: () => () => {} });
     sdkStores.add(sdk.notifyHistory);
@@ -720,7 +720,7 @@ export function makeThemeSdk({ id, caps }) {
 function facadeComponent(C, name) { const W = wrapComponent(C, name); facadeTypes.add(W); return W; }
 
 // ---- the shell ----
-// startShell only keeps the theme's element: LordOS's code starts the shell (its services: alarms, mail, the network
+// startShell only keeps the theme's element: MurrayOS's code starts the shell (its services: alarms, mail, the network
 // item…) after the theme's code has run, from lord-server (js.c start_community → __lordThemeHost.run), never on the
 // theme's behalf, so none of that runs under the theme's policy.
 let pending = null;
@@ -741,22 +741,22 @@ export function runThemeShell() {
 // renders View, Text and Image from the SDK, never a host element itself)
 const readRender = (t) => (typeof t.render === 'function' ? t.render : t.type);
 function guardHost(type, props, fiber) {
-  // the backstop: every host node's element was made by LordOS's own React with this type (runtime/react-made.cjs
+  // the backstop: every host node's element was made by MurrayOS's own React with this type (runtime/react-made.cjs
   // keeps a private record and freezes the props)
-  if (!React.lordMadeProps || !React.lordMadeProps(props, type)) throw new TypeError('a community theme draws with View, Text and Image from @lordos/sdk');
+  if (!React.lordMadeProps || !React.lordMadeProps(props, type)) throw new TypeError('a community theme draws with View, Text and Image from @murrayos/sdk');
   for (let f = fiber && fiber.return; f; f = f.return) {
     const t = f.type;
     const fn = typeof t === 'function' ? t : t && typeof t === 'object' ? lord.themeCall(readRender, t) : null;
     if (typeof fn === 'function') {
-      if (isThemeFn(fn) || themeWrappers.has(fn)) throw new TypeError('a community theme draws with View, Text and Image from @lordos/sdk');
+      if (isThemeFn(fn) || themeWrappers.has(fn)) throw new TypeError('a community theme draws with View, Text and Image from @murrayos/sdk');
       return;
     }
   }
 }
 
-// ---- lockdown: LordOS's realm before the theme's first line runs ----
+// ---- lockdown: MurrayOS's realm before the theme's first line runs ----
 // No code from text (eval and every Function constructor throw), and every built-in frozen, so nothing the theme can
-// reach through a prototype changes how LordOS's code behaves.
+// reach through a prototype changes how MurrayOS's code behaves.
 function freezeDeep(o, seen) {
   if (o === null || (typeof o !== 'object' && typeof o !== 'function') || seen.has(o)) return;
   seen.add(o);
@@ -795,7 +795,7 @@ export function lockdown() {
   freezeDeep(refuse, seen);
 }
 
-// the globals the theme's realm gets: its own wrappers, never LordOS's objects (which it could change)
+// the globals the theme's realm gets: its own wrappers, never MurrayOS's objects (which it could change)
 export function themeGlobals() {
   const log = (k) => (...a) => console[k](...a.map((x) => (typeof x === 'string' ? x : (() => { try { return JSON.stringify(x); } catch (e) { return String(x); } })())));
   const timer = (f) => (fn, ms, ...a) => f(typeof fn === 'function' ? () => themeCallSafe(fn, ...a) : () => {}, ms);
@@ -810,12 +810,12 @@ export function themeGlobals() {
 
 export function prepareThemeHost(id, caps) {
   setHostGuard(guardHost);
-  captureCornerAlways();               // the privacy pill is LordOS's, above the theme, whatever the theme draws
+  captureCornerAlways();               // the privacy pill is MurrayOS's, above the theme, whatever the theme draws
   const sdk = makeThemeSdk({ id, caps: Array.isArray(caps) ? caps : [] });
   // the theme's tree dying (React's uncaught error) takes it off (the watchdog, main.c)
   setRootErrorHandler((e) => { try { lord.themes.fail(String(e?.message || e).slice(0, 200)); } catch (x) { /* none */ } });
   return {
-    // the apps as copies: the theme passes them to configureWindows, and can't change LordOS's records
+    // the apps as copies: the theme passes them to configureWindows, and can't change MurrayOS's records
     sdk: Object.freeze({ react: themeReact(), sdk, apps: Object.freeze(hostApps.map((a) => Object.freeze({ ...a }))) }),
     globals: themeGlobals(),
   };

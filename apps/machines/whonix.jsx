@@ -6,7 +6,7 @@
 //     list), then lord.vm.groupCreate (lord-vm --group-create: lord-vmunpack, the bases, the two members, group.json),
 //     then the group starts (the gateway first).
 // resolveGroup finds the newest verified release, never older than the catalog's floor (the admin helper checks again).
-import { View, Text, TextInput, Toggle, ScrollView, admin, fs, openUrl, t as tr } from '@lordos/sdk';
+import { View, Text, TextInput, Toggle, ScrollView, admin, fs, openUrl, t as tr } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { entryOf, releaseNames, newestRelease, listingNames, newest, pickImage, progressOf, resumedOf, groupMachines } from './catalog.js';
 import { usePal, Btn, Bar, gb, bytes } from './ui.jsx';

@@ -25,7 +25,7 @@
   "imager.verifiedImage": "Образът съвпада с подписания си SHA-256",
   "imager.written": "Записано и проверено",
   "install.chownWarning": "Внимание: собственикът на файл не можа да бъде променен",
-  "install.done": "LordOS е инсталирана на {dev}",
+  "install.done": "MurrayOS е инсталирана на {dev}",
   "install.homedirsWarning": "Внимание: папките на потребителя не можаха да бъдат създадени",
   "install.installingTo": "Инсталиране на {dev}",
   "install.rebooting": "Рестартиране",
@@ -36,14 +36,14 @@
     "one": "{count} пакет е инсталиран за „{lang}“",
     "other": "{count} пакета са инсталирани за „{lang}“"
   },
-  "lang.noDebianPackages": "Няма пакети на Debian за „{lang}“: само регионът и текстовете на LordOS",
+  "lang.noDebianPackages": "Няма пакети на Debian за „{lang}“: само регионът и текстовете на MurrayOS",
   "lang.package": "Пакет: {name}",
   "locale.generated": "Регионът {name} е инсталиран",
   "locale.systemSet": "Системен регион: {name}",
-  "net.alreadyLordos": "{name} вече се управляваше от LordOS",
+  "net.alreadyMurrayos": "{name} вече се управляваше от MurrayOS",
   "net.configured": "{name}: {method}",
   "net.down": "{name} е изключен",
-  "net.managed": "{name} вече се управлява от LordOS",
+  "net.managed": "{name} вече се управлява от MurrayOS",
   "net.otherSession": "Мрежата се управлява от друга сесия",
   "net.restoreSystem": "Мрежата се управлява от системата",
   "net.restored": {
@@ -139,8 +139,8 @@
   "vpn.imported": "VPN е импортирана",
   "vpn.saved": "Запазено",
   "wg.ignoredLines": {
-    "one": "{count} ред е пренебрегнат (PostUp, PreDown, Table…): LordOS не изпълнява команди",
-    "other": "{count} реда са пренебрегнати (PostUp, PreDown, Table…): LordOS не изпълнява команди"
+    "one": "{count} ред е пренебрегнат (PostUp, PreDown, Table…): MurrayOS не изпълнява команди",
+    "other": "{count} реда са пренебрегнати (PostUp, PreDown, Table…): MurrayOS не изпълнява команди"
   },
   "wifi.connecting": "Свързване с {ssid}…",
   "wifi.disconnected": "Изключено",
@@ -150,7 +150,7 @@
   "install.free.rollingBack": "Възстановяване на таблицата на дяловете",
   "install.free.rolledBack": "Таблицата на дяловете е както преди",
   "install.free.rollbackFailed": "Таблицата на дяловете не можа да бъде възстановена: има копие в {path}. Не рестартирайте: първо го запазете",
-  "install.manual.installing": "Инсталиране на LordOS на {dev} с избраните от вас дялове",
+  "install.manual.installing": "Инсталиране на MurrayOS на {dev} с избраните от вас дялове",
   "install.manual.tableKept": "Инсталирането спря, след като бяха изтрити дялове: новата таблица остава, тъй като в мястото им може вече да е записано. Другите дялове не са засегнати",
   "install.creatingAccount": "Създаване на акаунта {user}",
   "install.accountDone": "Акаунтът е готов",

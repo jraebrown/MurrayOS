@@ -6,7 +6,7 @@
 // be chosen (GitHub #262). Prints "ok <name>" or "FAIL <name> <detail>".
 import './battery_settings_scene_stubs.js';
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { cloudState } from '../../sdk/cloud.js';
 import Backup from '../../apps/backup/index.jsx';

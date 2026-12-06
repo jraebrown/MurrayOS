@@ -1,4 +1,4 @@
-/* studio_test.c — LordOS Studio's frame pipeline on fixed frames (docs/CAMERA-STUDIO-PLAN.md 3.2, 4.3; phase 1).
+/* studio_test.c — MurrayOS Studio's frame pipeline on fixed frames (docs/CAMERA-STUDIO-PLAN.md 3.2, 4.3; phase 1).
  *
  *   build/studio-test          the CPU path always; the GPU path too when a render node opens (both must agree)
  *   build/studio-test time     also the time of each step at 1280×720 (median of 60 frames), for the plan's 3.3;

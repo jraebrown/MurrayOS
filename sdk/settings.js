@@ -1,4 +1,4 @@
-// settings.js — user settings, stored in ~/.config/lordos/settings.json.
+// settings.js — user settings, stored in ~/.config/murrayos/settings.json.
 import { useRef, useSyncExternalStore } from 'react';
 import { createStore, useStore } from './store.js';
 import { markExistingUser } from './firststartmodel.js';
@@ -51,7 +51,7 @@ const DEFAULTS = {
   editor: null,               // 0.8.8.8 (#113), Text Editor: { recent } File → Open Recent (apps/editor/recent.js); new key, no migration
   machinesView: null,         // 0.8.8.7, Machines' library: { view, sort, show } (apps/machines/model.js libView)
   machinesSeen: null,         // after 0.8.9.5, what that library showed last: { count, shown } (model.js libSeen): its first frame's placeholders
-  machinesDefaults: null,     // 0.8.9, Machines' defaults: { profile, bridge, logos, toolsAuto } (apps/machines/store.js defaultsOf; logos: the official-logos switch, off unless the person turns it on; toolsAuto: the LordOS tools in machines updated by themselves, on unless false)
+  machinesDefaults: null,     // 0.8.9, Machines' defaults: { profile, bridge, logos, toolsAuto } (apps/machines/store.js defaultsOf; logos: the official-logos switch, off unless the person turns it on; toolsAuto: the MurrayOS tools in machines updated by themselves, on unless false)
   files: null,                // 0.8.7, Files → Settings (apps/files/prefs.js)
   pickerView: null,           // 0.8.8.3, the system file dialog's List / Thumbnails: { files, images } (sdk/filepickermodel.js viewFor)
   sessionSaved: null,         // { clean, windows } what was open; written by sessionrestore.jsx only
@@ -61,10 +61,10 @@ const DEFAULTS = {
   windowButtonSize: 'normal', // (#151, #219) Settings → Appearance → Window options: 'normal' | 'large' | 'xlarge', the bar and its buttons (windowbuttons.js); new key, no migration
   windowDragModifier: 'off',  // (#219) Settings → Appearance → Window options: 'off' | 'super' | 'alt', the key held to move or resize a window from anywhere in it (moddragmodel.js); new key, no migration
   windowMenuTiling: true,     // (#151) Settings → Appearance → Window options: the Window menu's tiling layouts (windowmenu.js); new key, no migration
-  linuxMenuRow: {},           // 0.8.9.6.3, the window menu's "Show LordOS's menu row in this app": { <app key>: true } for the Linux apps
-                              // that keep LordOS's row in a theme that declares "windowMenu" (windowmenumodel.js); new key, no migration
+  linuxMenuRow: {},           // 0.8.9.6.3, the window menu's "Show MurrayOS's menu row in this app": { <app key>: true } for the Linux apps
+                              // that keep MurrayOS's row in a theme that declares "windowMenu" (windowmenumodel.js); new key, no migration
   windowSnap: true,           // 0.8.8.10 (#182), Settings → Desktop & Dock → Windows: dragging a window to an edge snaps it (snap.js snapAllowed); new key, no migration
-  x11Scaling: 'self',         // 0.8.8.8, Settings → Displays → X11 apps: 'self' (they scale themselves, sharp) | 'lordos' (wayland.js)
+  x11Scaling: 'self',         // 0.8.8.8, Settings → Displays → X11 apps: 'self' (they scale themselves, sharp) | 'murrayos' (wayland.js)
   appsOff: [],                // 0.8.8.8, Store → Installed → Deactivate: built-in apps turned off (appsoff.js, appsoffmodel.js)
   webAppPrefs: {},            // 0.8.8.8, Settings → Web apps: per app { badge, dockPerProfile } (webappsmodel.js webPrefs); new key, no migration
   guestLauncherKept: null,    // 0.8.9.6.2, the launcher's guest apps of machines that are off (sdk/guestappsmodel.js keptGuestItems; apps/machines/guestlaunch.js): kept so the shell asks Machines nothing at login; null: never read, read once; new key, no migration
@@ -83,7 +83,7 @@ const DEFAULTS = {
 // Per-user settings migrations (docs/UPDATES.md, "Migrations"): when an update changes the shape or
 // meaning of a setting, it appends [schema, (settings) => newSettings] here. Each runs once per user,
 // in order, when the session loads the file; "schema" records the last one applied. The system-wide
-// migrations (as root) are the lordos package's (packaging/migrations).
+// migrations (as root) are the murrayos package's (packaging/migrations).
 export const SETTINGS_SCHEMA = 10;
 // A Terminal key mapping that sends what a US keyboard's key types anyway (keys.js names keys by their
 // US position): on a US keyboard it does nothing, on any other it types the wrong character. The iTerm2
@@ -127,7 +127,7 @@ const MIGRATIONS = [
     // same (their default); only Workspaces, new in 0.8.9, shows its own. Any other picture stays.
     return s.wallpaper === 'lumo-celestial' ? { ...s, wallpaper: null } : s;
   }],
-  [6, markExistingUser],  // 0.8.9: someone who already used LordOS never sees the first-start desktop chooser (firststartmodel.js)
+  [6, markExistingUser],  // 0.8.9: someone who already used MurrayOS never sees the first-start desktop chooser (firststartmodel.js)
   [7, (s) => {            // 0.8.9: the default accent became the theme's (null), so Workspaces can have its own (rosa,
     // which goes with Cyberpunk City HD). Azul was every user's default and was saved with the rest of the settings,
     // like the wallpaper in migration 5: Flow and Classic show it all the same; any other accent stays.
@@ -140,7 +140,7 @@ const MIGRATIONS = [
   }],
   [9, withWidgetCities],  // 0.8.9.1 (#193): each weather widget keeps its own city (opts.city); the one it showed, the
                           // shared settings.weather.city, becomes its own, so choosing one on another widget never moves it
-  [10, (s) => moveRetiredTheme(s, userThemeInstalled)], // 0.8.9.6.3: Celeste left LordOS (a community theme now): its
+  [10, (s) => moveRetiredTheme(s, userThemeInstalled)], // 0.8.9.6.3: Celeste left MurrayOS (a community theme now): its
                           // users get Flow, everything else kept, and one notification (themesmovedmodel.js,
                           // themeswitch.jsx noticeMovedTheme); not someone who installed the community Celeste already
 ];

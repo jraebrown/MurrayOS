@@ -1,5 +1,5 @@
 name: New desktop style
-description: Share a desktop style (theme) you made for LordOS, for review.
+description: Share a desktop style (theme) you made for MurrayOS, for review.
 title: "New desktop style: "
 labels: ["desktop-style", "community"]
 body:
@@ -7,8 +7,8 @@ body:
     attributes:
       value: |
         Thanks for sharing a desktop style. The easiest way to fill this in is the Claude Code plugin
-        [lordos-theme-kit](https://github.com/lordbasex/lordos-theme-kit): `/lordos-theme publish` writes every section.
-        Community styles run only on development builds of LordOS for now. Don't include personal data.
+        [murrayos-theme-kit](https://github.com/lordbasex/lordos-theme-kit): `/murrayos-theme publish` writes every section.
+        Community styles run only on development builds of MurrayOS for now. Don't include personal data.
   - type: input
     id: name
     attributes:
@@ -27,8 +27,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Version, licence and LordOS version
-      placeholder: 1.0.0 · MIT · made for LordOS 0.8.9.6.2
+      label: Version, licence and MurrayOS version
+      placeholder: 1.0.0 · MIT · made for MurrayOS 0.8.9.6.2
     validations:
       required: true
   - type: textarea
@@ -56,14 +56,14 @@ body:
       label: Provenance
       description: |
         What inspired it (with links), what you studied, what you wrote new, and any reused code or art with its
-        licence. LordOS takes ideas, never GPL code; a port says "inspired by <project>" and has a name of its own.
+        licence. MurrayOS takes ideas, never GPL code; a port says "inspired by <project>" and has a name of its own.
     validations:
       required: true
   - type: textarea
     id: check
     attributes:
       label: Check report
-      description: The output of `/lordos-theme check` (or `node scripts/check.mjs <folder>` from lordos-theme-kit).
+      description: The output of `/murrayos-theme check` (or `node scripts/check.mjs <folder>` from murrayos-theme-kit).
       render: text
     validations:
       required: true
@@ -72,7 +72,7 @@ body:
     attributes:
       label: Tested
       options:
-        - label: LordOS apps and Linux apps, with and without their own frame; the window menu from a right click
+        - label: MurrayOS apps and Linux apps, with and without their own frame; the window menu from a right click
         - label: Every app's menus reachable; menus never under the Dock or off screen
         - label: Light and dark, every accent, transparency on and off, reduce motion
         - label: Right to left (Arabic)

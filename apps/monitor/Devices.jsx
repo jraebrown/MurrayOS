@@ -5,7 +5,7 @@
 import {
   View, Text, useTheme, useLocale, useDevices, deviceName, deviceValue, deviceVia, deviceFraction, deviceTone,
   formatNumber, wm,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useState } from 'react';
 import { Card, Stat, StatRow, useCardStyle } from './index.jsx';
 import { Chart } from './Chart.jsx';

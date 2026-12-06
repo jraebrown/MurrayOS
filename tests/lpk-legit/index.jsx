@@ -4,7 +4,7 @@
 // It also tests, inside the sandbox: several windows («New window» in its menu and in the Dock),
 // the camera through lord-media's read-only frame ring, and saving a photo/video through the
 // system's save dialog (powerbox). See docs/PRIVACY.md.
-import { View, Text, Button, MediaView, useTheme, useLocale, useAppWindow, requestPermission, markDeviceUse, onPermissionRevoked, openFile, wm, micStart, micStop, micLevel, media, usePlayer } from '@lordos/sdk';
+import { View, Text, Button, MediaView, useTheme, useLocale, useAppWindow, requestPermission, markDeviceUse, onPermissionRevoked, openFile, wm, micStart, micStop, micLevel, media, usePlayer } from '@murrayos/sdk';
 import { useState, useEffect } from 'react';
 
 export function Icon({ size: s }) {

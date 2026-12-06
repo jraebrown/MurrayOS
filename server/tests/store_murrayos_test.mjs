@@ -1,0 +1,121 @@
+// store_murrayos_test.mjs — Store → Apps MurrayOS, MurrayOS's own store (apps/store/murrayosmodel.js): the catalog file
+// (assets/store/murrayos-apps.json) as the shop reads it, what a hand-edited entry may not do, which items are installed,
+// the cards' action, the second column's categories (none while the list is short), the search, the Installed rows'
+// ids; and that every entry of the shipped file has its two texts in every language.
+//
+//   node tests/store_murrayos_test.mjs        (from server/; run_suites.sh runs it when node exists)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(here, '../..');
+const M = await import(path.join(root, 'apps/store/murrayosmodel.js'));
+const DATA = JSON.parse(fs.readFileSync(path.join(root, 'assets/store/murrayos-apps.json'), 'utf8'));
+
+let n = 0, bad = 0;
+const eq = (name, got, want) => {
+  n++;
+  const g = JSON.stringify(got), w = JSON.stringify(want);
+  if (g !== w) { bad++; console.log(`✗ ${name}: want ${w}, got ${g}`); }
+};
+
+// the shipped list
+const items = M.nativeItems(DATA);
+eq('every shipped entry is read', items.length, DATA.apps.length);
+eq('in the file\'s order', items.map((a) => a.id), ['machines', 'databases', 'studioCamera', 'diskFormats', 'webRuntime', 'voices', 'aiImage']);
+const byId = (id) => items.find((a) => a.id === id);
+// (0.8.9.6.3) the optional apps first: their packages, their own icons, Open opens the app (docs/PACKAGES.md "Optional MurrayOS apps")
+eq('Machines: murrayos-machines, its own icon, Open opens Machines', [byId('machines').kind, byId('machines').package, byId('machines').icon, byId('machines').open],
+  ['deb', 'murrayos-machines', 'app:machines', { app: 'machines', args: null }]);
+eq('Databases: murrayos-databases, its own icon, Open opens Databases', [byId('databases').kind, byId('databases').package, byId('databases').icon, byId('databases').open],
+  ['deb', 'murrayos-databases', 'app:databases', { app: 'databases', args: null }]);
+eq('installed when their package is', [byId('machines').installed, byId('databases').installed], ['package', 'package']);
+// each optional app's manifest names this card and its package (sdk/optionalappsmodel.js optionalOf)
+for (const id of ['machines', 'databases']) {
+  const mf = JSON.parse(fs.readFileSync(path.join(root, 'apps', id, 'manifest.json'), 'utf8'));
+  eq(`apps/${id}/manifest.json "optional" is this card`, mf.optional, { package: byId(id).package, store: id });
+}
+eq('Studio Camera: its package, Open shows the MurrayOS Studio app', [byId('studioCamera').kind, byId('studioCamera').package, byId('studioCamera').open], ['deb', 'murrayos-studio-camera', { app: 'studio', args: null }]);
+eq('Disk Formats keeps its catalog page (licenses first)', [byId('diskFormats').kind, byId('diskFormats').package], ['catalog', 'murrayos-disk-formats']);
+eq('the Web Runtime opens the Web apps section', byId('webRuntime').open, { page: 'src:web' });
+eq('the voices: Settings → AI, installed when a model is there', [byId('voices').kind, byId('voices').package, byId('voices').installed, byId('voices').open],
+  ['settings', null, 'voices', { app: 'settings', args: { section: 'ai' } }]);
+eq('the AI image tools: Settings → AI → Image, installed when a Real-ESRGAN model is there', [byId('aiImage').kind, byId('aiImage').package, byId('aiImage').installed, byId('aiImage').open],
+  ['settings', null, 'upscale', { app: 'settings', args: { section: 'ai', page: 'img' } }]);
+// a Disk Formats entry must still be in the catalog, with the drivers' page
+const catalog = JSON.parse(fs.readFileSync(path.join(root, 'apt/catalog.json'), 'utf8'));
+eq('every catalog entry is in apt/catalog.json', items.filter((a) => a.kind === 'catalog').every((a) => catalog.apps.some((c) => c.package === a.package)), true);
+
+// what a hand-edited file may not do
+const odd = M.nativeItems({ apps: [
+  { id: 'ok', kind: 'deb', package: 'murrayos-x' },
+  { id: 'ok', kind: 'deb', package: 'murrayos-y' },                    // the same id again
+  { id: 'bad kind', kind: 'deb', package: 'murrayos-z' },             // not an id the texts can use
+  { id: 'script', kind: 'exec', package: 'murrayos-z' },              // not a kind
+  { id: 'noPkg', kind: 'deb' },
+  { id: 'evilPkg', kind: 'deb', package: 'murrayos-x; rm -rf /' },
+  { id: 'setNoApp', kind: 'settings' },
+  { id: 'setOk', kind: 'settings', open: { app: 'settings', args: { section: 'ai' } } },
+  { id: 'badOpen', kind: 'deb', package: 'murrayos-q', open: { app: '../../bin/sh' } },
+  { id: 'pageOpen', kind: 'deb', package: 'murrayos-r', open: { page: 'src:web' } },
+  null, 'x',
+] });
+eq('only the well-formed entries', odd.map((a) => a.id), ['ok', 'setOk', 'badOpen', 'pageOpen']);
+eq('a bad open target is dropped, not the entry', odd[2].open, null);
+eq('no data, no items', [M.nativeItems(null), M.nativeItems({}), M.nativeItems({ apps: 'x' })], [[], [], []]);
+
+// installed
+const probe = { pkg: (p) => p === 'murrayos-studio-camera' || p === 'murrayos-databases', voices: () => true, upscale: () => true };
+eq('installed: a package, the voices, the image models', M.installedItems(items, probe).map((a) => a.id), ['databases', 'studioCamera', 'voices', 'aiImage']);
+eq('a new system: Machines and Databases are offered, not installed', ['machines', 'databases'].map((id) => M.isInstalled(byId(id), { pkg: () => false })), [false, false]);
+eq('nothing without the index', M.installedItems(items, { pkg: () => false, voices: () => false, upscale: () => false }), []);
+eq('an old probe without upscale: not installed', M.isInstalled(byId('aiImage'), { pkg: () => true, voices: () => true }), false);
+eq('no probe, nothing', M.isInstalled(byId('studioCamera'), null), false);
+
+// the card's action
+eq('actions', [M.actionOf(byId('machines'), false), M.actionOf(byId('machines'), true), M.actionOf({ open: null }, true)], ['get', 'open', 'view']);
+
+// the second column
+const five = items.filter((a) => a.id !== 'machines' && a.id !== 'databases');
+eq('five entries: no categories', M.nativeCats(five), { cats: [], counts: {} });
+eq('the shipped seven: each category once, in order, with counts', M.nativeCats(items),
+  { cats: ['system', 'development', 'media', 'voice'], counts: { system: 3, development: 1, media: 2, voice: 1 } });
+eq('a category keeps its entries', M.inCategory(items, 'system').map((a) => a.id), ['machines', 'diskFormats', 'webRuntime']);
+eq('no category keeps all', M.inCategory(items, null).length, items.length);
+
+// the search, in the person's language
+const text = (k) => ({ 'store.native.studioCamera.name': 'MurrayOS Studio Camera', 'store.native.studioCamera.summary': 'La cámara en todas las apps',
+  'store.native.voices.name': 'Voces de MurrayOS' }[k] || '');
+eq('by name', M.searchNative(items, 'studio', text).map((a) => a.id), ['studioCamera']);
+eq('accents and case ignored', M.searchNative(items, 'CAMARA', text).map((a) => a.id), ['studioCamera']);
+eq('by package', M.searchNative(items, 'murrayos-web', text).map((a) => a.id), ['webRuntime']);
+eq('every word', M.searchNative(items, 'voces murrayos', text).map((a) => a.id), ['voices']);
+eq('an empty query keeps all', M.searchNative(items, '  ', text).length, items.length);
+
+// the Installed rows
+eq('row ids', [M.rowId(byId('studioCamera')), M.fromRowId('native:studioCamera'), M.fromRowId('files'), M.fromRowId(null)], ['native:studioCamera', 'studioCamera', null, null]);
+eq('the row kind', M.NATIVE_KIND, 'native');
+
+// the texts of every shipped entry, in every language
+const locales = path.join(root, 'assets/locales');
+const missing = [];
+for (const l of fs.readdirSync(locales)) {
+  const f = path.join(locales, l, 'store.json');
+  if (!fs.existsSync(f)) continue;
+  const cat = JSON.parse(fs.readFileSync(f, 'utf8'));
+  for (const a of items) for (const k of [M.nameKey(a), M.summaryKey(a)]) if (!cat[k.replace(/^store\./, '')]) missing.push(`${l}:${k}`);
+}
+eq('every entry has its name and summary in every language', missing, []);
+// the second column's titles: each shipped category in every language (store.native.cat.<category>)
+const noCat = [];
+for (const l of fs.readdirSync(locales)) {
+  const f = path.join(locales, l, 'store.json');
+  if (!fs.existsSync(f)) continue;
+  const cat = JSON.parse(fs.readFileSync(f, 'utf8'));
+  for (const c of M.nativeCats(items).cats) if (!cat[`native.cat.${c}`]) noCat.push(`${l}:native.cat.${c}`);
+}
+eq('every category has its title in every language', noCat, []);
+
+console.log(`store-murrayos-test: ${n} checks, ${bad} failures`);
+process.exit(bad ? 1 : 0);

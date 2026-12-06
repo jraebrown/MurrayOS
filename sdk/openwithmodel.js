@@ -5,7 +5,7 @@
 // tools open files ("Windows 11 Pro (…)"); later LordBridge or a Wine runner, through the same shape:
 //   { id, label, icon?, accepts(file), suggests?(file), available?(), needsStart?(), open(file) }
 // or a hint, which opens nothing: { id, hint(file) } → why no provider opens this file yet, and what to do ("No machine
-// can open it yet: update the LordOS tools…"), '' when it has nothing to say. Files shows it, disabled, under Open with.
+// can open it yet: update the MurrayOS tools…"), '' when it has nothing to say. Files shows it, disabled, under Open with.
 // file is Files' entry ({ name, path, dir, … }). accepts: it can open this file (listed in Open with); suggests: it is
 // the natural handler when no app here opens the file (a program for another system); available: it can be used now
 // at all (a machine that still exists); needsStart: using it starts something first (an off machine), so a double

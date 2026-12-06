@@ -1,8 +1,8 @@
 // Logs — a log viewer (see docs/SYSTEM.md, «Logs»).
 //
 // Sources (sidebar):
-//   - LordOS: the session's logs (compositor, shell, Xwayland, Cloud; each previous session's too), each app's
-//     and each web app's, in the user's log folder (/var/log/lordos/users/<user>, or ~/.cache/lordos without
+//   - MurrayOS: the session's logs (compositor, shell, Xwayland, Cloud; each previous session's too), each app's
+//     and each web app's, in the user's log folder (/var/log/murrayos/users/<user>, or ~/.cache/murrayos without
 //     lord-sessiond; server/src/lordlog.h), read through lord.logs; lines parsed by sdk/logfile.js;
 //   - My logs: the user's journal (user-<uid>.journal), read by lord-server as the user with our
 //     own reader (server/src/logs/journal.c);
@@ -19,7 +19,7 @@ import {
   levelMatch, LEVEL_MAX, cloudAccounts, inRange, rowText, exportLine, toggleGroup, useCloud, cloudModel,
   Toolbar, ToolbarButton, ToolbarSpacer, SearchField, EmptyState, Hairline, spacing, typeScale, useAppWindow,
   useSidebar, SidebarToggle, SidebarOverlay, SkinRegion, useSkinned, listPane, pickItem, commandBar, pickCommand,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const ROW = 22;
@@ -175,8 +175,8 @@ export default function Registros() {
   const t = useTheme();
   const { t: tr } = useLocale();
   const { args } = useAppWindow() || {};
-  // opened on one LordOS log (Settings → Cloud → Show Log: { file: 'cloud.log' })
-  const [src, setSrc] = useState(() => (/^((apps|web)\/)?[A-Za-z0-9._+-]+\.log$/.test(args?.file || '') ? { kind: 'lordos', file: args.file } : { kind: 'user' }));        // { kind: 'user'|'system'|'kernel'|'lordos', file }
+  // opened on one MurrayOS log (Settings → Cloud → Show Log: { file: 'cloud.log' })
+  const [src, setSrc] = useState(() => (/^((apps|web)\/)?[A-Za-z0-9._+-]+\.log$/.test(args?.file || '') ? { kind: 'murrayos', file: args.file } : { kind: 'user' }));        // { kind: 'user'|'system'|'kernel'|'murrayos', file }
   const [items, setItems] = useState([]);
   const [level, setLevel] = useState('all');
   const [range, setRange] = useState('hour');
@@ -203,7 +203,7 @@ export default function Registros() {
   const colProc = tight ? 100 : COL_PROC;
   const newest = useRef(0);
 
-  const isJournal = src.kind !== 'lordos';
+  const isJournal = src.kind !== 'murrayos';
   const procValid = !proc || logs.validMatch(proc);
 
   const buildQuery = (since) => {
@@ -224,7 +224,7 @@ export default function Registros() {
     return logs.system(q).then(only);         // administrators, through the helper
   };
 
-  // one of LordOS's files, parsed and filtered; cloud.log's rows get their account (#183); the time range too (#194)
+  // one of MurrayOS's files, parsed and filtered; cloud.log's rows get their account (#183); the time range too (#194)
   const readFile = () => {
     let rows = parseLordLog(src.file ? logs.tail(src.file, 512 * 1024) || '' : '', src.file || '');
     if (/^cloud\.log(\.prev|\.old)?$/.test(src.file || '')) rows = cloudAccounts(rows);
@@ -346,9 +346,9 @@ export default function Registros() {
       ...(folded ? [] : rows),
     ];
   };
-  const fileRow = (f) => side('lordos', isPrevious(f.name) ? tr('logs.previous', { name: fileLabel(f.name) })
+  const fileRow = (f) => side('murrayos', isPrevious(f.name) ? tr('logs.previous', { name: fileLabel(f.name) })
     : isOlder(f.name) ? tr('logs.older', { name: fileLabel(f.name) }) : fileLabel(f.name), '≡', { file: f.name });
-  const fileOn = (list) => src.kind === 'lordos' && list.some((f) => f.name === src.file);
+  const fileOn = (list) => src.kind === 'murrayos' && list.some((f) => f.name === src.file);
   const session = files.filter((f) => fileGroup(f.name) === 'session');
 
   const sourceList = (
@@ -359,8 +359,8 @@ export default function Registros() {
           side('user', tr('logs.src.user'), '☺'),
           side('system', tr('logs.src.system'), '▣'),
           side('kernel', tr('logs.src.kernel'), '◐'),
-        ], src.kind !== 'lordos')}
-        {group('session', tr('logs.section.lordos'), files.length ? session.map(fileRow)
+        ], src.kind !== 'murrayos')}
+        {group('session', tr('logs.section.murrayos'), files.length ? session.map(fileRow)
           : [<Text key="none" style={{ fontSize: typeScale.caption, color: t.textDim, paddingHorizontal: 10, textAlign: 'start' }}>{tr('logs.noFiles')}</Text>], fileOn(session))}
         {['apps', 'web', 'old'].map((g) => {
           const list = files.filter((f) => fileGroup(f.name) === g);
@@ -368,14 +368,14 @@ export default function Registros() {
         })}
       </ScrollView>
       <Text style={{ fontSize: typeScale.caption, color: t.textDim, lineHeight: 1.4, paddingHorizontal: spacing.m, paddingTop: spacing.s, paddingBottom: spacing.m, textAlign: 'start' }}>
-        {src.kind === 'user' ? tr('logs.hint.user') : src.kind === 'lordos' ? tr('logs.hint.lordos', { dir: logDir.replace(fs.home(), '~') }) : sources.system ? tr('logs.hint.systemDirect') : tr('logs.hint.systemAdmin')}
+        {src.kind === 'user' ? tr('logs.hint.user') : src.kind === 'murrayos' ? tr('logs.hint.murrayos', { dir: logDir.replace(fs.home(), '~') }) : sources.system ? tr('logs.hint.systemDirect') : tr('logs.hint.systemAdmin')}
       </Text>
       <Hairline edge="end" />
     </View>
   );
 
   // (0.8.9.6.2) app skins (docs/THEMES-GUIDE.md, "App skins → the shared shapes"): the sources as a list pane (journal,
-  // LordOS's own files, apps, web, older) and Live and Export as a command bar; the reading, the filters and the export's
+  // MurrayOS's own files, apps, web, older) and Live and Export as a command bar; the reading, the filters and the export's
   // file dialog stay Logs'
   const skinned = useSkinned('logs');
   const sk = skinned ? (() => {
@@ -383,11 +383,11 @@ export default function Registros() {
     const pane = listPane({ title: tr('logs.section.journal'), items: [
       ...['user', 'system', 'kernel'].map((k) => ({ key: `j:${k}`, label: tr(`logs.src.${k}`), selected: src.kind === k, group: tr('logs.section.journal') })),
       ...['session', 'apps', 'web', 'old'].flatMap((g) => files.filter((f) => fileGroup(f.name) === g).map((f) => ({ key: `f:${f.name}`, label: fileLabelOf(f),
-        selected: src.kind === 'lordos' && src.file === f.name, group: tr(`logs.section.${g === 'session' ? 'lordos' : g}`) }))),
+        selected: src.kind === 'murrayos' && src.file === f.name, group: tr(`logs.section.${g === 'session' ? 'murrayos' : g}`) }))),
     ] });
     const cbar = commandBar({ commands: [{ id: 'live', label: tr('logs.live'), active: live }, { id: 'export', label: tr('logs.export') }] });
     return {
-      sidebar: { app: 'logs', ...pane, actions: { select: (key) => { const k = pickItem(pane, key); if (!k) return; setSrc(k.startsWith('j:') ? { kind: k.slice(2) } : { kind: 'lordos', file: k.slice(2) }); } } },
+      sidebar: { app: 'logs', ...pane, actions: { select: (key) => { const k = pickItem(pane, key); if (!k) return; setSrc(k.startsWith('j:') ? { kind: k.slice(2) } : { kind: 'murrayos', file: k.slice(2) }); } } },
       toolbar: { app: 'logs', ...cbar, actions: { command: (id) => { const c = pickCommand(cbar, id); if (c === 'live') setLive(!live); else if (c === 'export') exportView(); } } },
     };
   })() : null;

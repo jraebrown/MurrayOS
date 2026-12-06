@@ -7,7 +7,7 @@
 // above and to the left of the main one at 200 % (the main one is then away from the space's origin).
 // Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { enableShellLayers } from '../../sdk/layers.js';
 import { AppWindowContext } from '../../sdk/components.jsx';
 import { windows, configureWindows } from '../../sdk/windows.js';

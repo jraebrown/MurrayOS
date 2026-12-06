@@ -5,7 +5,7 @@
 // something is picked, Share sends what was picked, Cancel sends nothing, a request closed by the app takes the chooser
 // away, and every picture is closed with it. Prints one line per check: "ok <name>" or "FAIL <name> <detail>".
 import React from 'react';
-import * as rt from '@lordos/runtime';
+import * as rt from '@murrayos/runtime';
 import { ScreenCastPrompt, ShotOverlay, castEvent, castRuns, castNames, shotTaken } from '../../sdk/screencast.jsx';
 import { enableShellLayers } from '../../sdk/layers.js';
 

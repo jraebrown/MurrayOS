@@ -11,7 +11,7 @@
 // still does only that); with Shift or Ctrl (⌘) it is kept, and a click without a drag clears it as a plain click
 // would. The selection changes at most once per frame, and only when the set of items under the rectangle changes, so
 // a drag across a big folder repaints only the cards and rows that change (and the rectangle's own small node).
-import { View, createStore, useStore, addListener, useTheme } from '@lordos/sdk';
+import { View, createStore, useStore, addListener, useTheme } from '@murrayos/sdk';
 import { useEffect, useMemo, useRef } from 'react';
 import { DRAG_MIN, rectOf, hitPaths, modeOf, combine, sameSet, autoscrollStep, frameGate } from './marquee.js';
 

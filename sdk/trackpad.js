@@ -6,7 +6,7 @@
 // switch windows (the one behind comes to the front) and up/down do nothing. The themes give left and
 // right to sdk/desktops.js desktopSwipe, which switches desktops and with only one falls back to that.
 import { useEffect } from 'react';
-import { addListener } from '@lordos/runtime';
+import { addListener } from '@murrayos/runtime';
 import { createStore, useStore } from './store.js';
 import { settings } from './settings.js';
 import { windows, activeDesktop } from './windows.js';

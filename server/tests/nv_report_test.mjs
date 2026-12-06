@@ -65,7 +65,7 @@ const text = nvReportText({
   version: '0.8.9.6.1-beta', kernel: '6.12.118+deb13-amd64', arch: 'x86_64',
 }, who);
 for (const line of [
-  'LordOS: 0.8.9.6.1-beta',
+  'MurrayOS: 0.8.9.6.1-beta',
   'Kernel: 6.12.118+deb13-amd64 (x86_64)',
   'GPU: 0000:01:00.0 [10de:2684] AD102 [GeForce RTX 4090] (class 030000), driver: nvidia',
   'NVIDIA driver (/sys/module/nvidia/version): 550.54.14',
@@ -73,7 +73,7 @@ for (const line of [
   'Sandbox refusals: 5',
   'Refused syscalls (numbers for the arch above): 41, 16',
   'Refused ioctl requests: 0xc0104629 (type 0x46, nr 0x29), 0x00005401 (type 0x54, nr 0x01)',
-  'Please open an issue and paste this report: https://github.com/lordbasex/LordOS/issues/new?template=gpu-report.yml',
+  'Please open an issue and paste this report: https://github.com/jraebrown/MurrayOS/issues/new?template=gpu-report.yml',
 ]) yes(`report has: ${line}`, text.split('\n').includes(line));
 yes('killed', nvReportText({ diag: diag('killed', { detail: 31 }) }).includes('Helper state: killed (signal 31 SIGSYS) - killed by the sandbox (SIGSYS)'));
 yes('symbol', nvReportText({ diag: diag('symbol', { detail: 1 }) }).includes('Helper state: symbol (nvmlInit_v2)'));
@@ -93,9 +93,9 @@ const evil = nvReportText({
 }, who);
 for (const leak of ['secretuser', 'secrethost', '/home/', '4242', '.cache']) eq(`no ${leak}`, evil.includes(leak), false);
 yes('hostile card listed without its fields', evil.includes('GPU: ? [10de:?], driver: none'));
-yes('version dropped', evil.includes('LordOS: unknown'));
+yes('version dropped', evil.includes('MurrayOS: unknown'));
 yes('kernel dropped', evil.includes('Kernel: unknown\n'));
-eq('only expected lines', evil.split('\n').every((l) => l === '' || /^(LordOS|Kernel|GPU|NVIDIA driver|Helper state|Sandbox refusals|Refused syscalls|Refused ioctl|Please open)/.test(l)), true);
+eq('only expected lines', evil.split('\n').every((l) => l === '' || /^(MurrayOS|Kernel|GPU|NVIDIA driver|Helper state|Sandbox refusals|Refused syscalls|Refused ioctl|Please open)/.test(l)), true);
 // ASCII-only (no control characters but the newlines)
 eq('printable', /^[\x20-\x7e\n]*$/.test(text) && /^[\x20-\x7e\n]*$/.test(evil), true);
 

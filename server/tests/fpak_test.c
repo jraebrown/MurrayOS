@@ -87,17 +87,17 @@ int main(void) {
     int n = fpak_argv(&r, argv, buf, sizeof buf);
     CHECK(n > 5 && !strcmp(argv[0], "/usr/bin/flatpak") && !strcmp(argv[1], "run") && !strcmp(argv[n - 1], "org.gnome.Calculator"));
     CHECK(has(argv, "--arch=x86_64") && has(argv, "--branch=stable") && has(argv, "--nosocket=session-bus"));
-    CHECK(has(argv, "--no-documents-portal"));        /* LordOS's view has no /run/user/<uid>/doc */
+    CHECK(has(argv, "--no-documents-portal"));        /* MurrayOS's view has no /run/user/<uid>/doc */
     CHECK(has(argv, "--no-talk-name=org.freedesktop.Flatpak") && has(argv, "--no-talk-name=org.freedesktop.systemd1"));
     CHECK(has(argv, "--no-talk-name=org.freedesktop.secrets") && has(argv, "--talk-name=org.freedesktop.Notifications"));
-    CHECK(has(argv, "--nofilesystem=~/.config/lordos") && has(argv, "--nofilesystem=~/.config/autostart"));
+    CHECK(has(argv, "--nofilesystem=~/.config/murrayos") && has(argv, "--nofilesystem=~/.config/autostart"));
     CHECK(!has(argv, "--unshare=network") && !has(argv, "--nosocket=x11"));
     /* restrictions */
     r.restricted = FW_R_NO_NETWORK | FW_R_NO_USB | FW_R_NO_BLUETOOTH | FW_R_NO_FILES;
     n = fpak_argv(&r, argv, buf, sizeof buf);
     CHECK(has(argv, "--unshare=network") && has(argv, "--nodevice=usb") && has(argv, "--disallow=bluetooth"));
     CHECK(has(argv, "--nofilesystem=home") && has(argv, "--nofilesystem=host") && has(argv, "--nosocket=x11"));
-    /* LordOS's options come before the id: nothing after it but the opened path */
+    /* MurrayOS's options come before the id: nothing after it but the opened path */
     r.restricted = 0;
     r.opened = "/home/a/Documents/x.txt";
     n = fpak_argv(&r, argv, buf, sizeof buf);
@@ -155,7 +155,7 @@ int main(void) {
     /* "Open with" through a lent copy (fplent.h): only a copy in the app's own lent folder, after the id, no --filesystem */
     {
         char lent[1024], other[1024];
-        snprintf(lent, sizeof lent, "%s/.var/app/org.gnome.Calculator/lordos-lent/0123456789abcdef0123456789abcdef/a b.odt", root);
+        snprintf(lent, sizeof lent, "%s/.var/app/org.gnome.Calculator/murrayos-lent/0123456789abcdef0123456789abcdef/a b.odt", root);
         r.lent = lent;
         n = fpak_argv(&r, argv, buf, sizeof buf);
         CHECK(n > 2 && !strcmp(argv[n - 1], lent) && !strcmp(argv[n - 2], "org.gnome.Calculator"));
@@ -165,11 +165,11 @@ int main(void) {
         r.opened = "/home/a/x";                                   /* never both */
         CHECK(fpak_argv(&r, argv, buf, sizeof buf) < 0);
         r.opened = NULL;
-        static const char *const bad[] = { "%s/.var/app/org.other.App/lordos-lent/0123456789abcdef0123456789abcdef/x",
-                                           "%s/.var/app/org.gnome.Calculator/lordos-lent/0123456789abcdef/x",
-                                           "%s/.var/app/org.gnome.Calculator/lordos-lent/0123456789abcdef0123456789abcdef/a/b",
-                                           "%s/.var/app/org.gnome.Calculator/lordos-lent/0123456789abcdef0123456789abcdef/..",
-                                           "%s/.var/app/org.gnome.Calculator/lordos-lent/0123456789abcdef0123456789abcdef/",
+        static const char *const bad[] = { "%s/.var/app/org.other.App/murrayos-lent/0123456789abcdef0123456789abcdef/x",
+                                           "%s/.var/app/org.gnome.Calculator/murrayos-lent/0123456789abcdef/x",
+                                           "%s/.var/app/org.gnome.Calculator/murrayos-lent/0123456789abcdef0123456789abcdef/a/b",
+                                           "%s/.var/app/org.gnome.Calculator/murrayos-lent/0123456789abcdef0123456789abcdef/..",
+                                           "%s/.var/app/org.gnome.Calculator/murrayos-lent/0123456789abcdef0123456789abcdef/",
                                            "%s/.var/app/org.gnome.Calculator/0123456789abcdef0123456789abcdef/x", "/etc/passwd", NULL };
         for (int i = 0; bad[i]; i++) {
             snprintf(other, sizeof other, bad[i], root);
@@ -186,7 +186,7 @@ int main(void) {
     r.branch = "stable";
     CHECK(fpak_argv(&r, argv, buf, 64) < 0);                      /* no room: refused, never cut short */
 
-    /* every wildcard covering a never-granted or LordOS-served name is cleared too (Claude Security F2) */
+    /* every wildcard covering a never-granted or MurrayOS-served name is cleared too (Claude Security F2) */
     CHECK(!has(argv, "--no-talk-name=org.*") && has(argv, "--no-talk-name=org.freedesktop.*") &&
           has(argv, "--no-talk-name=org.freedesktop.secrets.*") && has(argv, "--no-talk-name=org.freedesktop.systemd1.*") &&
           has(argv, "--no-talk-name=org.kde.StatusNotifierWatcher.*") && has(argv, "--no-talk-name=org.freedesktop.portal.*"));
@@ -194,7 +194,7 @@ int main(void) {
     /* org.freedesktop.portal.Flatpak is talked to (lord-server serves it, E9), never owned */
     CHECK(has(argv, "--talk-name=org.freedesktop.portal.Flatpak") && !has(argv, "--no-talk-name=org.freedesktop.portal.Flatpak"));
 
-    /* a Spawn (E9): what the app asks for first, LordOS's options after it, the app's arguments after the id */
+    /* a Spawn (E9): what the app asks for first, MurrayOS's options after it, the app's arguments after the id */
     {
         static char *sargv[FPAK_SPAWN_ARGV_MAX], sbuf[65536];
         const char *args[] = { "/usr/libexec/glycin-loaders/2+/glycin-svg", "--dbus-fd", "3", "--filesystem=host", NULL };
@@ -207,7 +207,7 @@ int main(void) {
         int id_at = idx(sargv, "org.gnome.Calculator");
         CHECK(id_at > 0 && idx(sargv, "--filesystem=host") > id_at && !strcmp(sargv[m - 1], "--filesystem=host"));
         CHECK(idx(sargv, "--dbus-fd") == id_at + 1);
-        /* LordOS's restrictions and never-granted options come after what the app asked for */
+        /* MurrayOS's restrictions and never-granted options come after what the app asked for */
         CHECK(idx(sargv, "--unshare=network") > idx(sargv, "--sandbox") && idx(sargv, "--nosocket=session-bus") > idx(sargv, "--command=/usr/libexec/glycin-loaders/2+/glycin-svg"));
         sp.flags = FPAK_SPAWN_SANDBOX;
         sp.sandbox_flags = FPAK_SANDBOX_SHARE_DISPLAY | FPAK_SANDBOX_SHARE_GPU | FPAK_SANDBOX_ALLOW_DBUS;

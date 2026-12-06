@@ -5,7 +5,7 @@
 //
 // The skin only draws and asks: everything it does is a call to model.actions, and Files does it with its own checks
 // (read-only folders, lord.fs's protected folders, confirmations, the Trash). It reads nothing from the disk itself.
-import { View, Text, ScrollView, TextInput, addListener, useTheme, useThemeFont, PackIcon, formatBytes, formatDate, formatTime, direction, t as tr } from '@lordos/sdk';
+import { View, Text, ScrollView, TextInput, addListener, useTheme, useThemeFont, PackIcon, formatBytes, formatDate, formatTime, direction, t as tr } from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { RoundArrow, Folder } from '../glyphs.jsx';
 

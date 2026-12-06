@@ -1,4 +1,4 @@
-/* x11wire.h — the small part of the X11 wire protocol that LordOS's X window manager (xwm.c)
+/* x11wire.h — the small part of the X11 wire protocol that MurrayOS's X window manager (xwm.c)
  * speaks with Xwayland. Our own code, no libxcb/libX11 (dependency policy, docs/ARCHITECTURE.md):
  * request encoding, packet framing, the connection setup reply and the ICCCM/EWMH properties the
  * window manager reads. Pure functions with no I/O, tested by tests/xwm_test.c. */
@@ -170,7 +170,7 @@ int x11_xres_pids(const uint8_t *r, size_t n, uint32_t *base, uint32_t *pid, int
  * apps, has a helper window on a second connection) is still that app. 0 if n < 0 (too many clients), either has
  * no pid known, or a pid is out of range. */
 int x11_same_process(uint32_t a, uint32_t b, const uint32_t *base, const uint32_t *pid, int n, uint32_t id_mask);
-/* Whether an X drag of files may reach LordOS (Files copies them): the selection owner's client has a pid
+/* Whether an X drag of files may reach MurrayOS (Files copies them): the selection owner's client has a pid
  * the server knows, and no client of the display is sandboxed (sandboxed(pid) != 0; it is called for every pid):
  * on one X display any client can stand in for another's selection, so one sandboxed client is enough to
  * refuse. The X server's own client (resource base 0: Xwayland, in its own user namespace) is not one of them.
@@ -179,7 +179,7 @@ int x11_xdnd_trusted(uint32_t owner, const uint32_t *base, const uint32_t *pid, 
                      int (*sandboxed)(int pid));
 
 /* An X app's drag's owner as X-Resource tells it: the window that owns XdndSelection, its client's pid (0: none
- * known) and whether its files may reach LordOS (x11_xdnd_trusted). */
+ * known) and whether its files may reach MurrayOS (x11_xdnd_trusted). */
 typedef struct { uint32_t win, pid; int trusted; } XdndOwner;
 void x11_xdnd_owner(XdndOwner *o, uint32_t win, const uint32_t *base, const uint32_t *pid, int n, uint32_t id_mask,
                     int (*sandboxed)(int pid));

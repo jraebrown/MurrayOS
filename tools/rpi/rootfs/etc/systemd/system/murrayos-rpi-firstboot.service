@@ -1,0 +1,16 @@
+[Unit]
+Description=MurrayOS on Raspberry Pi: first boot (grow the partition, user) and setup mode
+Documentation=file:///usr/share/doc/murrayos/README.md
+DefaultDependencies=no
+After=local-fs.target systemd-remount-fs.service
+Before=murrayos.service systemd-user-sessions.service
+ConditionPathExists=/usr/lib/murrayos/rpi/firstboot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/murrayos/rpi/firstboot
+RemainAfterExit=yes
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

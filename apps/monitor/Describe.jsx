@@ -1,8 +1,8 @@
 // Describe.jsx — Get Info's "Description" (docs/MONITOR.md, "Descriptions") and "Investigate with Lumo"
 // (docs/SENTINELA.md, "Investigate"), between the command line and the tabs.
 //
-// The description comes from sdk/describe.js (describeProgram): what LordOS knows of well-known programs and its own,
-// a LordOS app's manifest, a .desktop or Flatpak app's Comment, the program's manual page, a service's Description=, or
+// The description comes from sdk/describe.js (describeProgram): what MurrayOS knows of well-known programs and its own,
+// a MurrayOS app's manifest, a .desktop or Flatpak app's Comment, the program's manual page, a service's Description=, or
 // its package's description (in the person's language when Debian's translation is installed). English when nothing
 // else exists, with "Translate with Lumo" while Sentinela is on (kept per language). Nothing known: "Unknown" and, with
 // Sentinela on and a local model installed, "Investigate with Lumo": on that click only, the local model reads the facts
@@ -12,7 +12,7 @@
 import {
   View, Text, Button, typeScale, spacing, useTheme, useLocale, useStore, useLauncherApps, monitor, describeProgram, saveLumoTranslation,
   translationKey, lumoReady, investigateProcess, translateWithLumo, runInvestigateAction, sentinelaPrefs, settings, wm, errorText,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { useEffect, useState } from 'react';
 import { exePath } from './procgroupmodel.js';
 
@@ -25,8 +25,8 @@ export function startedOf(d, p) {
   if (/^cron\.service$/.test(unit) || /\/cron\.service\//.test(cg)) return 'cron';
   if (/autostart/.test(unit)) return 'autostart';
   if (/\.service$/.test(unit) && !/^(user@|session-)/.test(unit)) return `unit:${unit}`;
-  if (p?.app === 'lordos:terminal') return 'terminal';
-  if (p?.app && p.app !== 'lordos') return 'app';
+  if (p?.app === 'murrayos:terminal') return 'terminal';
+  if (p?.app && p.app !== 'murrayos') return 'app';
   return 'session';
 }
 // the unit whose Description= may say what it is: a service of the system's or the user's

@@ -9,7 +9,7 @@ int tf_exchange(Conn *c, int what, const char *host, const char *path, size_t ma
     if (what == TF_CATALOG) { host = TF_HOST; path = TF_CATALOG_PATH; if (!max || max > TF_CATALOG_MAX) max = TF_CATALOG_MAX; }
     else if (what == TF_SIG) { host = TF_HOST; path = TF_SIG_PATH; if (!max || max > TF_SIG_MAX) max = TF_SIG_MAX; }
     else if (what != TF_ASSET || !tf_asset_ok(host, path) || !max || max > TF_ASSET_MAX) { snprintf(err, errlen, "bad-request"); return -1; }
-    int rc = http_request(c, "GET", host, path, "Accept: */*\r\nUser-Agent: LordOS\r\n", NULL, 0, max, TF_TIMEOUT_MS, r);
+    int rc = http_request(c, "GET", host, path, "Accept: */*\r\nUser-Agent: MurrayOS\r\n", NULL, 0, max, TF_TIMEOUT_MS, r);
     if (rc == -2) { snprintf(err, errlen, "big"); http_resp_free(r); return -1; }
     if (rc) { snprintf(err, errlen, "http"); http_resp_free(r); return -1; }
     if (r->status == 301 || r->status == 302 || r->status == 303 || r->status == 307 || r->status == 308) {

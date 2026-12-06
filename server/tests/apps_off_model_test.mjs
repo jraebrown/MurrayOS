@@ -1,4 +1,4 @@
-// apps_off_model_test.mjs — deactivated LordOS apps (sdk/appsoffmodel.js; Store → Installed, docs/PACKAGES.md):
+// apps_off_model_test.mjs — deactivated MurrayOS apps (sdk/appsoffmodel.js; Store → Installed, docs/PACKAGES.md):
 // the core and deactivatable lists against apps/, the appsOff setting, the launcher/Dock/search filter, the
 // default-app fallback, Files' "Open With", Machines' running VMs, lord-maild's pauses and the PIM alarms.
 //
@@ -53,26 +53,26 @@ eq('isOff', [isOff(['mail'], 'mail'), isOff(['mail'], 'photos'), isOff(['files']
 
 // ---- launcher, Dock and search (useLauncherApps → launchable) ----
 const apps = [
-  { id: 'files', kind: 'lordos' }, { id: 'mail', kind: 'lordos' }, { id: 'photos', kind: 'lordos' },
+  { id: 'files', kind: 'murrayos' }, { id: 'mail', kind: 'murrayos' }, { id: 'photos', kind: 'murrayos' },
   { id: 'desktop:mail', kind: 'linux' }, { id: 'mail', kind: 'package' }, { id: 'web:mail', kind: 'web' },
 ];
 eq('nothing off: the same list', launchable(apps, []) === apps, true);
 eq('a deactivated built-in app is left out', launchable(apps, ['mail']).map((a) => `${a.kind}:${a.id}`),
-  ['lordos:files', 'lordos:photos', 'linux:desktop:mail', 'package:mail', 'web:web:mail']);
-eq('only LordOS apps are filtered; a core id in the list changes nothing', launchable(apps, ['files']).length, apps.length);
-eq('search sees the same list (several off)', launchable(apps, ['mail', 'photos']).filter((a) => a.kind === 'lordos').map((a) => a.id), ['files']);
+  ['murrayos:files', 'murrayos:photos', 'linux:desktop:mail', 'package:mail', 'web:web:mail']);
+eq('only MurrayOS apps are filtered; a core id in the list changes nothing', launchable(apps, ['files']).length, apps.length);
+eq('search sees the same list (several off)', launchable(apps, ['mail', 'photos']).filter((a) => a.kind === 'murrayos').map((a) => a.id), ['files']);
 
 // ---- default apps (Settings → Default Apps, Files' double click) ----
-eq('nativeOfDesktop', [nativeOfDesktop('lordos-pdf.desktop'), nativeOfDesktop('org.gnome.Evince.desktop'), nativeOfDesktop(null), nativeOfDesktop('lordos-../x.desktop')],
+eq('nativeOfDesktop', [nativeOfDesktop('murrayos-pdf.desktop'), nativeOfDesktop('org.gnome.Evince.desktop'), nativeOfDesktop(null), nativeOfDesktop('murrayos-../x.desktop')],
   ['pdf', null, null, null]);
-eq('a default that is on is used', usableDefault('lordos-pdf.desktop', []), 'lordos-pdf.desktop');
-eq('a deactivated default is not', usableDefault('lordos-pdf.desktop', ['pdf']), null);
+eq('a default that is on is used', usableDefault('murrayos-pdf.desktop', []), 'murrayos-pdf.desktop');
+eq('a deactivated default is not', usableDefault('murrayos-pdf.desktop', ['pdf']), null);
 eq('a Linux default is never touched', usableDefault('org.gnome.Evince.desktop', ['pdf']), 'org.gnome.Evince.desktop');
 eq('no default', usableDefault('', ['pdf']), null);
-eq('falls back to another capable app', pickDefault(['lordos-photos.desktop', 'org.gnome.Loupe.desktop'], ['photos']), 'org.gnome.Loupe.desktop');
-eq('the user choice first when on', pickDefault(['lordos-photos.desktop', 'org.gnome.Loupe.desktop'], []), 'lordos-photos.desktop');
-eq('only deactivated apps: none (Files offers to activate)', pickDefault(['lordos-pdf.desktop', null, ''], ['pdf']), null);
-eq('a core default stays even if listed', pickDefault(['lordos-editor.desktop'], ['editor']), 'lordos-editor.desktop');
+eq('falls back to another capable app', pickDefault(['murrayos-photos.desktop', 'org.gnome.Loupe.desktop'], ['photos']), 'org.gnome.Loupe.desktop');
+eq('the user choice first when on', pickDefault(['murrayos-photos.desktop', 'org.gnome.Loupe.desktop'], []), 'murrayos-photos.desktop');
+eq('only deactivated apps: none (Files offers to activate)', pickDefault(['murrayos-pdf.desktop', null, ''], ['pdf']), null);
+eq('a core default stays even if listed', pickDefault(['murrayos-editor.desktop'], ['editor']), 'murrayos-editor.desktop');
 
 // ---- Files: "Open With" ----
 const openers = [{ id: 'photos' }, { id: 'editor' }, { id: 'desktop:org.gnome.Loupe' }];

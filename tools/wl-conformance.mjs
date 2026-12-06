@@ -19,7 +19,7 @@
 //            ICCCM, EWMH, selections (INCR both ways), plus patterns in xwm.c and the unit tests;
 //   clients  real programs that are installed (weston-simple-*, foot, vkcube, GTK and Qt demos, ...), each pass or
 //            fail with the globals it bound (reported, not scored);
-//   toolkits the toolkit audit (docs/TOOLKIT-AUDIT.md): build/lordos-testbench --toolkits --json with this tree's
+//   toolkits the toolkit audit (docs/TOOLKIT-AUDIT.md): build/murrayos-testbench --toolkits --json with this tree's
 //            harnesses (tools/toolkit-audit) against the same server, scored as the installed command scores them
 //            (GTK 3/4, Qt 5/6, plain X11; a row whose bindings aren't installed says so). Its own section: it
 //            changes none of the globals' scores.
@@ -376,12 +376,12 @@ async function startServer() {
   if (!fs.existsSync(bin) || !fs.existsSync(theme)) throw new Error(`needs ${path.relative(ROOT, bin)} and ${path.relative(ROOT, theme)} (make -C server build/lord-server-test; npm run build)`);
   const D = fs.mkdtempSync(path.join(os.tmpdir(), 'lwconf.'));
   fs.chmodSync(D, 0o700);
-  fs.mkdirSync(path.join(D, 'home', '.config', 'lordos'), { recursive: true });
+  fs.mkdirSync(path.join(D, 'home', '.config', 'murrayos'), { recursive: true });
   // the welcome seen too: the Help window opening mid-run took the keyboard from the toolkit harnesses
-  fs.writeFileSync(path.join(D, 'home', '.config', 'lordos', 'settings.json'), '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en"}\n');
+  fs.writeFileSync(path.join(D, 'home', '.config', 'murrayos', 'settings.json'), '{"schema": 9, "desktopChosen": true, "welcomeShown": true, "language": "en"}\n');
   fs.writeFileSync(path.join(D, 'theme.js'), fs.readFileSync(theme, 'utf8') + THEME_HOOK);
   const env = { ...process.env, XDG_RUNTIME_DIR: D, HOME: path.join(D, 'home'), LORD_GPU: '0', LANG: 'en_US.UTF-8', LORD_HEADLESS_DRAW: '1' };
-  for (const k of ['WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'DISPLAY', 'XAUTHORITY', 'LORD_SESSIOND', 'LORDOS_SESSIOND', 'DBUS_SESSION_BUS_ADDRESS']) delete env[k];
+  for (const k of ['WAYLAND_DISPLAY', 'WAYLAND_SOCKET', 'DISPLAY', 'XAUTHORITY', 'LORD_SESSIOND', 'MURRAYOS_SESSIOND', 'DBUS_SESSION_BUS_ADDRESS']) delete env[k];
   // a private session bus, as a session has: lord-server serves the portal on it, and the toolkit harnesses' theme
   // check compares the toolkit with it (without one it failed for nothing; docs/TOOLKIT-AUDIT.md). Skipped without
   // dbus-daemon.
@@ -401,7 +401,7 @@ async function startServer() {
   for (let i = 0; i < 120 && !sock; i++) { await sleep(250); sock = fs.readdirSync(D).find((n) => /^wayland-\d+$/.test(n)) || ''; }
   if (!sock) { try { process.kill(-P.pid, 'SIGTERM'); } catch {} if (bus) try { process.kill(-bus.pid, 'SIGTERM'); } catch {} throw new Error(`lord-server made no Wayland socket (log: ${D}/server.log)`); }
   await sleep(2500);                               // the theme is up
-  const logs = () => ['server.log', 'home/.cache/lordos/shell.log', 'home/.cache/lordos/compositor.log'].map((f) => { try { return fs.readFileSync(path.join(D, f), 'utf8'); } catch { return ''; } }).join('\n');
+  const logs = () => ['server.log', 'home/.cache/murrayos/shell.log', 'home/.cache/murrayos/compositor.log'].map((f) => { try { return fs.readFileSync(path.join(D, f), 'utf8'); } catch { return ''; } }).join('\n');
   const display = () => { const m = logs().match(/xwayland: DISPLAY=(:\d+)/); return m ? m[1] : ''; };
   const clientEnv = { ...env, WAYLAND_DISPLAY: sock };
   // SIGTERM, then SIGKILL after 3 s: a lord-server stuck in a loop ignores SIGTERM (its group: Xwayland too)
@@ -455,7 +455,7 @@ function themeFlowChecks(ev) {
     `the attached window follows the pointer: the shell was told ${on ? JSON.stringify(on) : 'nothing'} (offset 20, 10)`);
   add('xdg_toplevel_drag_manager_v1', 'tldrag.ends_reaches_theme', td.some((d) => d && d.on === false), 'xdg_toplevel_drag_v1.attach', `when the drag ends the shell is told it no longer follows (${JSON.stringify(td)})`);
   const lp = ev.filter((e) => e.type === 'leasePrompt').map((e) => e.d);
-  add('wp_drm_lease_device_v1', 'lease.prompt', lp.length === 2 && lp.every((d) => /^program:\//.test(d.app || '') && /LordOS test headset/.test(d.headset || '')), 'wp_drm_lease_request_v1.submit',
+  add('wp_drm_lease_device_v1', 'lease.prompt', lp.length === 2 && lp.every((d) => /^program:\//.test(d.app || '') && /MurrayOS test headset/.test(d.headset || '')), 'wp_drm_lease_request_v1.submit',
     `the system's "vr" prompt, keyed by the program lord-server checked, naming the headset: ${lp.length} prompt(s) (${lp.map((d) => `${d.answer}: ${d.headset}`).join('; ')}); none after "don't allow" was saved`);
   return out;
 }
@@ -726,14 +726,14 @@ function hintWhere(hint, src) {
 }
 
 // The toolkit audit against this server: the installed command's code and scoring, this tree's harnesses. A private
-// cache folder, so the developer's own ~/.cache/lordos/toolkit-audit.json is untouched.
+// cache folder, so the developer's own ~/.cache/murrayos/toolkit-audit.json is untouched.
 function toolkitsSection(S) {
-  const bin = path.join(BUILD, 'lordos-testbench');
-  if (!fs.existsSync(bin)) sh('make', ['-C', SERVER, 'build/lordos-testbench']);
-  if (!fs.existsSync(bin)) return { run: 'not run: build/lordos-testbench doesn\'t build' };
+  const bin = path.join(BUILD, 'murrayos-testbench');
+  if (!fs.existsSync(bin)) sh('make', ['-C', SERVER, 'build/murrayos-testbench']);
+  if (!fs.existsSync(bin)) return { run: 'not run: build/murrayos-testbench doesn\'t build' };
   const env = {
     PATH: process.env.PATH, HOME: path.join(S.D, 'home'), XDG_RUNTIME_DIR: S.D, XDG_CACHE_HOME: path.join(S.D, 'tk-cache'),
-    WAYLAND_DISPLAY: S.sock, LANG: 'C.UTF-8', LORDOS_TOOLKIT_AUDIT_DIR: path.join(ROOT, 'tools', 'toolkit-audit'),
+    WAYLAND_DISPLAY: S.sock, LANG: 'C.UTF-8', MURRAYOS_TOOLKIT_AUDIT_DIR: path.join(ROOT, 'tools', 'toolkit-audit'),
   };
   if (S.env.DBUS_SESSION_BUS_ADDRESS) env.DBUS_SESSION_BUS_ADDRESS = S.env.DBUS_SESSION_BUS_ADDRESS;
   const disp = S.display();
@@ -743,8 +743,8 @@ function toolkitsSection(S) {
   const line = (r.stdout || '').trim().split('\n').pop() || '';
   let j = null;
   try { j = JSON.parse(line); } catch {}
-  if (!j || j.tool !== 'lordos-testbench' || j.mode !== 'toolkits' || !Array.isArray(j.combos)) {
-    return { run: `not run: lordos-testbench --toolkits gave no result (${r.signal || r.status})` };
+  if (!j || j.tool !== 'murrayos-testbench' || j.mode !== 'toolkits' || !Array.isArray(j.combos)) {
+    return { run: `not run: murrayos-testbench --toolkits gave no result (${r.signal || r.status})` };
   }
   return { run: disp ? 'ran' : 'ran (no X display: the X11 rows are no-display)', score: j.score, ran: j.ran, weights: j.weights, combos: j.combos, matrix: j.matrix };
 }
@@ -900,7 +900,7 @@ function printReport(r) {
     for (const c of r.clients) console.log(`  ${pad(c.client, 30)} ${pad(c.result, 5)} ${c.msg}${c.bound?.length ? ` — bound ${c.bound.length} globals` : ''}`);
   }
   if (r.toolkits) {
-    console.log(`\nToolkits (lordos-testbench --toolkits; ${r.toolkits.run})`);
+    console.log(`\nToolkits (murrayos-testbench --toolkits; ${r.toolkits.run})`);
     for (const c of r.toolkits.combos || []) {
       const fails = (c.checks || []).filter((k) => k.result === 'fail').map((k) => k.id);
       const what = c.status === 'ran' ? `${(c.score ?? 0).toFixed(1)} %` : c.status === 'fatal' ? `0.0 % (${c.fatal})` : c.status;

@@ -5,7 +5,7 @@
 // style installed, whose General and Windows tabs show only what its theme.json "supports" lists. Screenshots of each;
 // run it in Flow and Classic, and in Arabic for right to left. Lines start with "APP-SCENE".
 (function () {
-  const sdk = globalThis.__lordos.require('@lordos/sdk');
+  const sdk = globalThis.__murrayos.require('@murrayos/sdk');
   const P = globalThis.__appScene;
   const log = (s) => lord.log(`APP-SCENE ${s}`);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -69,7 +69,7 @@
     const anime = textId(t('appearance.category.anime'));
     if (anime) { hover(anime); await sleep(500); }
     await shot('category-hover');
-    // a category's grid: Minimal (Celeste needs LordOS 0.8.9.6.3, so a development build of 0.8.9.6.2 shows it blocked;
+    // a category's grid: Minimal (Celeste needs MurrayOS 0.8.9.6.3, so a development build of 0.8.9.6.2 shows it blocked;
     // Meridian can be installed)
     if (anime) { ev('move', anime, 0, 0); await sleep(300); }
     const minimal = textId(t('appearance.category.minimal'));
@@ -107,7 +107,7 @@
     step('the page: its own options (not installed yet)', has(t('appearance.ownNotInstalled', { name: 'Meridian' })));
     const about = textId(t('appearance.tab.about'));
     if (about) { click(about); await sleep(900); }
-    step('the page: About with the repository and isolated', has(t('appearance.about.repo')) && has('LordOS-themes-community') && has(t('appearance.about.isolated')));
+    step('the page: About with the repository and isolated', has(t('appearance.about.repo')) && has('MurrayOS-themes-community') && has(t('appearance.about.isolated')));
     await shot('ficha-about');
     // installed: its theme.json "supports" (transparency, windowButtonSide, windowMenuTiling, browserTabs)
     // (the page re-reads the list when it renders: back to the hero, then Style Settings again)

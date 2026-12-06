@@ -1,22 +1,22 @@
-# Translating LordOS
+# Translating MurrayOS
 
-LordOS is translated by people who speak the language. This guide shows how to add a new language, starting from
+MurrayOS is translated by people who speak the language. This guide shows how to add a new language, starting from
 the English files, and how to send it as a pull request. You don't need to write code: every text is in plain JSON
 files.
 
 **A language ships complete.** That is the project's rule (maintainer's business rule, 2026-11-15): a new language is
 released only when every key is translated (`node tools/i18n-check.mjs` shows `N/N keys`), and every text that is
-added or changed in English goes to every language in the same release or pre-release. All 35 languages LordOS has
+added or changed in English goes to every language in the same release or pre-release. All 35 languages MurrayOS has
 today (English, Spanish, Portuguese, French, Italian, Lithuanian and the 29 new in 0.8.8.9) are
 complete, 12,486 keys each. A language can be built in several pull requests, marked partial while it is under way
 (step 2), but it is not released until it is whole.
 
-The languages LordOS ships, and how new ones are chosen, are on [lordos.org/language](https://lordos.org/language/).
+The languages MurrayOS ships, and how new ones are chosen, are on [lordos.org/language](https://lordos.org/language/).
 If you'd rather ask for a language than translate it, use the
-[language request form](https://github.com/lordbasex/LordOS/issues/new?template=language-request.yml).
+[language request form](https://github.com/jraebrown/MurrayOS/issues/new?template=language-request.yml).
 The technical reference (plural rules, formats, right to left, fonts, input methods) is
 [docs/LANGUAGES.md](LANGUAGES.md). The lordos.org website itself is in English, Spanish and Portuguese today; this
-guide is about the LordOS interface.
+guide is about the MurrayOS interface.
 
 ## How the texts are organised
 
@@ -61,7 +61,7 @@ copy the English namespaces you are going to translate into it.
 - `plural` is one of the rules below. `region` is the glibc locale most of its speakers use (`de_DE`, `pt_BR`).
 - `direction` is `"rtl"` for languages written right to left (Arabic, Hebrew, Persian, Urdu…): the whole interface
   is mirrored for them.
-- `"partial": true` says the language translates only part of LordOS while you work (see step 2). Remove it when
+- `"partial": true` says the language translates only part of MurrayOS while you work (see step 2). Remove it when
   every key is translated: a language is released only without it.
 
 `format.json` starts as a copy of `en/format.json`. Translate the month and day names (`months`, `monthsShort`,
@@ -72,13 +72,13 @@ these for one country (`pt_PT`, `en_GB`). Use the forms your language's grammar 
 writes «2026 m. lapkričio 8 d., sekmadienis».
 
 `node tools/i18n-pack.mjs new de "Deutsch" German one-other de_DE` writes the same `meta` with every English text as
-one file, `lordos-lang-de.json`, which some translators find handy as a reference; the pull request itself carries the
+one file, `murrayos-lang-de.json`, which some translators find handy as a reference; the pull request itself carries the
 folder, one file per namespace.
 
 ## 2. Translate the core first, then everything else
 
-A new language starts **partial**: it translates the core of LordOS first, the parts everyone sees in the first
-minutes, and while you work the rest shows in English, so you can try it on LordOS early. Then it goes on until
+A new language starts **partial**: it translates the core of MurrayOS first, the parts everyone sees in the first
+minutes, and while you work the rest shows in English, so you can try it on MurrayOS early. Then it goes on until
 every key is translated: only then is it released. The core set is listed in `tools/i18n-core.json` (1,052 of
 about 12,400 English keys):
 
@@ -88,7 +88,7 @@ about 12,400 English keys):
 | `shell.json` | the desktop: menu bar, Dock, launcher, Control Center, notifications | whole file |
 | `files.json` | Files | whole file |
 | `installer.json` | the installer | whole file |
-| `about.json`, `appabout.json` | About LordOS, About an app | whole files |
+| `about.json`, `appabout.json` | About MurrayOS, About an app | whole files |
 | `apps.json` | the app names | whole file |
 | `powerbox.json` | the open and save dialogs | whole file |
 | `forcequit.json`, `calculator.json` | Force Quit, Calculator's name | whole files |
@@ -102,7 +102,7 @@ complete.
 
 ## 3. Placeholders, plurals and style
 
-**Placeholders** in braces are filled in by LordOS and must stay exactly as they are, though you may move them
+**Placeholders** in braces are filled in by MurrayOS and must stay exactly as they are, though you may move them
 inside the sentence:
 
 ```json
@@ -142,13 +142,13 @@ tests) and we add them.
   language. Keep texts about as short as the English ones: buttons and menus have little room.
 - Be consistent: once you choose a word for Trash, Dock, Files, Settings, Store or Cloud, use it everywhere. The terms
   in `apps.json` and `shell.json` are the glossary for the rest of your translation.
-- **Never translated:** LordOS, Lumo, Flow, Classic and LordBench.
-- No third-party brand or product names (other systems, their apps or features): LordOS uses its own generic names
+- **Never translated:** MurrayOS, Lumo, Flow, Classic and LordBench.
+- No third-party brand or product names (other systems, their apps or features): MurrayOS uses its own generic names
   (Search, Apps, Night Light, Quick Preview…). `tools/brand-check.mjs`, run by `i18n-check`, fails on them.
 - Use the typographic punctuation of your language (« », „ “, 「」). Dates and numbers come from `format.json`, not
   from the texts.
 - Right-to-left languages: write the text naturally; the interface mirrors itself, and English names or numbers
-  inside an Arabic, Persian or Urdu sentence are laid out by LordOS's bidi engine.
+  inside an Arabic, Persian or Urdu sentence are laid out by MurrayOS's bidi engine.
 
 ## 4. Check it
 
@@ -163,20 +163,20 @@ For a partial language it prints its coverage (of the whole catalog and of the c
 complete or started, instead of failing on missing keys. It fails on keys that English doesn't have, on placeholders
 that differ from English and on plural objects with the wrong forms. It must pass before the pull request is merged.
 
-To see your translation on LordOS itself, make a pack and add it in Settings:
+To see your translation on MurrayOS itself, make a pack and add it in Settings:
 
 ```sh
-node tools/i18n-pack.mjs export de      # writes lordos-lang-de.json from assets/locales/de
+node tools/i18n-pack.mjs export de      # writes murrayos-lang-de.json from assets/locales/de
 ```
 
-Copy `lordos-lang-de.json` to the Downloads folder on LordOS and use **Settings → Language & Region → Add**. It is
-installed for your user only (`~/.local/share/lordos/locales/`), without root, and you can then pick it in the list of
+Copy `murrayos-lang-de.json` to the Downloads folder on MurrayOS and use **Settings → Language & Region → Add**. It is
+installed for your user only (`~/.local/share/murrayos/locales/`), without root, and you can then pick it in the list of
 preferred languages. Screenshots
 of what you checked are welcome in the pull request, especially for scripts and right-to-left languages.
 
 ## 5. Open the pull request
 
-1. Fork [github.com/lordbasex/LordOS](https://github.com/lordbasex/LordOS) and create a branch, for example
+1. Fork [github.com/jraebrown/MurrayOS](https://github.com/jraebrown/MurrayOS) and create a branch, for example
    `i18n/de`.
 2. Commit only the files under `assets/locales/<code>/`, signed off as every contribution
    ([Developer Certificate of Origin](https://developercertificate.org/)):
@@ -208,6 +208,6 @@ The 26 languages added on 2026-11-12 were completed quickly (2026-11-15), and so
 (added and completed on 2026-11-15); none of them has had a review by native speakers yet, and the same holds for
 French. Native speakers are invited to confirm that a language reads well, or to report texts
 that are wrong or unnatural, through the
-[Translation review](https://github.com/lordbasex/LordOS/issues/new?template=translation-review.yml) issue form
+[Translation review](https://github.com/jraebrown/MurrayOS/issues/new?template=translation-review.yml) issue form
 (label `translation-review`), or to fix them directly with a pull request as above. A confirmation is as useful as a
 correction: it is how a language stops being "not reviewed" in the paper and on the site.

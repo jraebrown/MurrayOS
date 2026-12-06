@@ -10,7 +10,7 @@ import {
   spacing, typeScale, registerDockActions, hasTouchpad, errorText, wm, Segmented, osk,
   restoreMode, setRestoreMode, restoreBrowsers, setRestoreBrowsers, preferredLanguages, setPreferredLanguages, LANGUAGE_NAMES, Overlay, ToolbarButton, regionOf, localeOf, regionLabel, compareNames,
   useSidebar, SidebarToggle, SidebarOverlay, battery, deviceList, SkinRegion, useSkin, useSkinned,
-} from '@lordos/sdk';
+} from '@murrayos/sdk';
 import { settingsViewModel } from './skinmodel.js';
 import { useEffect, useRef, useState } from 'react';
 import { SoundSettings } from './Sound.jsx';
@@ -192,7 +192,7 @@ function LanguageRegion() {
   );
 }
 
-// Preferred languages (docs/LANGUAGES.md): the first one is LordOS's language (its apps too; the
+// Preferred languages (docs/LANGUAGES.md): the first one is MurrayOS's language (its apps too; the
 // login screen keeps its own); when a text isn't translated the next ones are used, in order, then English. A row is
 // selected by clicking it; + adds a language (it becomes the first), − removes the selected one,
 // ↑ ↓ move it. Without a saved list: the current language, then English, Spanish and Portuguese.
@@ -256,7 +256,7 @@ function PreferredLanguages({ langs, onPrimary }) {
 }
 
 // The + popover: a search field, the languages ready to use (bundled or installed packs not in the
-// list yet) and the ones LordOS isn't translated into, which can't be added: picking one says so and
+// list yet) and the ones MurrayOS isn't translated into, which can't be added: picking one says so and
 // how to ask for it.
 function AddLanguage({ langs, have, onAdd }) {
   const t = useTheme();
@@ -296,7 +296,7 @@ function AddLanguage({ langs, have, onAdd }) {
   );
 }
 
-// LordOS language pack (built by tools/i18n-pack.mjs): lordos-lang-<id>.json in Downloads. The folders are listed off
+// MurrayOS language pack (built by tools/i18n-pack.mjs): murrayos-lang-<id>.json in Downloads. The folders are listed off
 // the main thread, once per visit (they were listed on every render of the page, with every file in them).
 const PACK_DIRS = ['Descargas', 'Downloads', '.'];
 function PackImport({ onDone }) {
@@ -306,7 +306,7 @@ function PackImport({ onDone }) {
     let live = true;
     const home = fs.home();
     Promise.all(PACK_DIRS.map((d) => fs.listAsync(d === '.' ? home : `${home}/${d}`).then((list) => list
-      .filter((e) => /^lordos-lang-[\w-]+\.json$/.test(e.name)).map((e) => (d === '.' ? e.name : `${d}/${e.name}`)), () => [])))
+      .filter((e) => /^murrayos-lang-[\w-]+\.json$/.test(e.name)).map((e) => (d === '.' ? e.name : `${d}/${e.name}`)), () => [])))
       .then((lists) => { if (live) setFound(lists.flat()); });
     return () => { live = false; };
   }, []);
@@ -322,7 +322,7 @@ function PackImport({ onDone }) {
     } catch (e) { onDone(`${p}: ${e.message}`); }
   };
   return (
-    <SettingRow label={tr('settings.pack.lordos')} hint={found.join(' · ')}>
+    <SettingRow label={tr('settings.pack.murrayos')} hint={found.join(' · ')}>
       {found.map((p) => <Button small key={p} label={tr('settings.pack.add', { file: p.split('/').pop() })} onClick={() => install(p)} />)}
     </SettingRow>
   );

@@ -1,5 +1,5 @@
 /* meminfo.h — the memory "in use" from /proc/meminfo, counted the same way by Monitor, About, Settings and
- * lordos-sysreport.
+ * murrayos-sysreport.
  *
  * In use = MemTotal − MemFree − (Buffers + Cached + SReclaimable − Shmem): what programs and the kernel hold
  * and can't give back, the way htop counts it. The cache (files read, reclaimable kernel caches) is apart;

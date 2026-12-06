@@ -1,6 +1,6 @@
 /* appclient.c — «modo app»: `lord-server --app <id>` corre una app .lpk instalada como su propio
  * proceso, aislado (server/src/sec/sandbox.c), y se dibuja como un CLIENTE Wayland del compositor
- * de LordOS. El tema le pone su marco (pide decoración del servidor, como las apps Qt), aparece
+ * de MurrayOS. El tema le pone su marco (pide decoración del servidor, como las apps Qt), aparece
  * en el Dock y se ve por el escritorio remoto, igual que cualquier app.
  *
  * Reusa el motor de interfaz propio (ui/: nodos, layout, pintado, texto) y QuickJS (js.c), igual
@@ -208,7 +208,7 @@ static void buf_free(Buf *b) {
 static int make_buffer(Buf *b, int w, int h) {
     buf_free(b);
     size_t stride = (size_t)w * 4, size = stride * h;
-    int fd = memfd_create("lordos-app", MFD_CLOEXEC);
+    int fd = memfd_create("murrayos-app", MFD_CLOEXEC);
     if (fd < 0 || ftruncate(fd, (off_t)size)) { if (fd >= 0) close(fd); return -1; }
     b->px = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     if (b->px == MAP_FAILED) { b->px = NULL; close(fd); return -1; }
@@ -617,7 +617,7 @@ int app_main(const char *id, const char *theme_bundle, const char *fonts) {
     /* carpeta de datos de la app (la única que puede escribir) */
     const char *home = getenv("HOME");
     char data[PATH_MAX], parent[PATH_MAX - 48];
-    snprintf(parent, sizeof parent, "%s/.local/share/lordos/appdata", home ? home : "/nonexistent");
+    snprintf(parent, sizeof parent, "%s/.local/share/murrayos/appdata", home ? home : "/nonexistent");
     mkdir(parent, 0700);
     snprintf(data, sizeof data, "%s/%.40s", parent, id);
     mkdir(data, 0700);
@@ -630,7 +630,7 @@ int app_main(const char *id, const char *theme_bundle, const char *fonts) {
         snprintf(hd, sizeof hd, "%s", theme_bundle);
         char *sl = strrchr(hd, '/');
         if (sl) *sl = 0; else snprintf(hd, sizeof hd, ".");
-        snprintf(lg, sizeof lg, "%s/.local/share/lordos/locales", home ? home : "/nonexistent");
+        snprintf(lg, sizeof lg, "%s/.local/share/murrayos/locales", home ? home : "/nonexistent");
         const char *pro[] = { fonts, hd, "/usr/share/fonts", lg, NULL };
         SandboxConfig psb = { .id = id, .pkg_dir = dir, .data_dir = data, .runtime_dir = getenv("XDG_RUNTIME_DIR"), .ro_extra = pro, .network = 0 };
         int hpid = -1, hfd = probe_helper_start(data, &hpid);   /* single-threaded, nothing loaded yet */
@@ -666,7 +666,7 @@ int app_main(const char *id, const char *theme_bundle, const char *fonts) {
     char *slash = strrchr(hostdir, '/');
     if (slash) *slash = 0; else snprintf(hostdir, sizeof hostdir, ".");
     char langs[PATH_MAX];                    /* paquetes de idioma del usuario (árabe, francés…): solo lectura */
-    snprintf(langs, sizeof langs, "%s/.local/share/lordos/locales", home ? home : "/nonexistent");
+    snprintf(langs, sizeof langs, "%s/.local/share/murrayos/locales", home ? home : "/nonexistent");
     const char *ro[] = { fonts, hostdir, "/usr/share/fonts", langs, NULL };   /* + fuentes del sistema (emoji, respaldo por escritura) */
     SandboxConfig sb = { .id = id, .pkg_dir = dir, .data_dir = data, .runtime_dir = getenv("XDG_RUNTIME_DIR"), .ro_extra = ro, .network = net };
     /* the local time zone is read now (libc keeps it): /etc/localtime and the zone files are

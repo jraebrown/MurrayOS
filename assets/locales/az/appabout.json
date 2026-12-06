@@ -1,9 +1,9 @@
 {
   "isolated": "Təcrid olunmuş şəkildə, öz prosesində işləyir",
   "linux": "Linux tətbiqi",
-  "lordos": "LordOS tətbiqi",
+  "murrayos": "MurrayOS tətbiqi",
   "package": "Quraşdırılmış tətbiq (.lpk)",
-  "system": "Sistem tətbiqi — LordOS-un bir hissəsi, onunla birlikdə təsdiqlənir",
+  "system": "Sistem tətbiqi — MurrayOS-un bir hissəsi, onunla birlikdə təsdiqlənir",
   "title": "{app} haqqında",
   "version": "Versiya {v}"
 }

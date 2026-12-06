@@ -1,6 +1,6 @@
 /* webbadge.h — the unread counts web apps put on their Dock icon (docs/WEBAPPS.md, "Unread count on the Dock"):
  *
- *   org.lordos.WebApps1.SetBadge(s app, s profile, u count)   on /org/lordos/WebApps1, no answer needed
+ *   org.murrayos.WebApps1.SetBadge(s app, s profile, u count)   on /org/murrayos/WebApps1, no answer needed
  *
  * Only the lord-web process lord-server started for that app and profile counts, the same check as Ask: the bus says
  * the caller's pid (GetConnectionUnixProcessID), never the caller, and webmgr_owner says whose lord-web it is. A bus
