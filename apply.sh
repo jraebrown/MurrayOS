@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+export LC_ALL=C
+
+BRAND="MurrayOS"
+REPO_RAW="https://raw.githubusercontent.com/jraebrown/MurrayOS/murrayos/tools/boot/plymouth/murrayos"
+USER_HOME=$(eval echo "~${SUDO_USER:-$USER}")
+LOCAL_PLY="$USER_HOME/murrayos-assets/plymouth"
+PLY_DIR="/usr/share/plymouth/themes/lordos"
+BK_DIR="/var/backups/murrayos-live-$(date +%Y%m%d-%H%M%S)"
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo "error: run with sudo"
+  exit 1
+fi
+mkdir -p "$BK_DIR"
+
+backup() {
+  local f=$1
+  [ -e "$f" ] || return 0
+  mkdir -p "$BK_DIR$(dirname "$f")"
+  cp -a --no-dereference "$f" "$BK_DIR$f"
+}
+
+is_png() {
+  [ -f "$1" ] && [ "$(head -c 8 "$1" | od -An -tx1 | tr -d ' \n')" = "89504e470d0a1a0a" ]
+}
+
+echo "== 1. System identity & login banner"
+if [ -f /etc/os-release ]; then
+  backup /etc/os-release
+  perl -i -pe 's/^PRETTY_NAME=.*/PRETTY_NAME="'"$BRAND"'"/' /etc/os-release
+fi
+if [ -f /etc/issue ]; then
+  backup /etc/issue
+  perl -i -pe 's/Debian GNU\/Linux|LordOS/'"$BRAND"'/g' /etc/issue
+fi
+
+echo "== 2. GRUB titles & safe quiet splash (preserves nouveau.modeset=0)"
+mkdir -p /etc/default/grub.d
+backup /etc/default/grub.d/99-murrayos.cfg
+cat <<GRUBCFG > /etc/default/grub.d/99-murrayos.cfg
+# MurrayOS cosmetic rebrand + quiet graphical boot
+GRUB_DISTRIBUTOR="$BRAND"
+GRUB_CMDLINE_LINUX_DEFAULT="\$GRUB_CMDLINE_LINUX_DEFAULT quiet splash loglevel=3 systemd.show_status=auto"
+GRUBCFG
+
+if [ -f /etc/grub.d/11_lordos_text ]; then
+  backup /etc/grub.d/11_lordos_text
+  perl -i -pe "s/(menuentry ')[^']+( \(text mode\)')/\${1}${BRAND}\${2}/" /etc/grub.d/11_lordos_text
+fi
+
+echo "== 3. Plymouth metadata & wordmark PNGs"
+if [ -f "$PLY_DIR/lordos.plymouth" ]; then
+  backup "$PLY_DIR/lordos.plymouth"
+  perl -i -pe 's/LordOS/'"$BRAND"'/g if /^(?:Name|Description)=/' "$PLY_DIR/lordos.plymouth"
+fi
+
+TMP_PLY=$(mktemp -d)
+trap 'rm -rf "$TMP_PLY"' EXIT
+
+for img in wordmark.png wordmark@2x.png; do
+  if [ -f "$LOCAL_PLY/$img" ] && is_png "$LOCAL_PLY/$img"; then
+    src="$LOCAL_PLY/$img"
+  else
+    echo "  downloading $img from GitHub..."
+    curl -fsSL "$REPO_RAW/$img" -o "$TMP_PLY/$img"
+    if ! is_png "$TMP_PLY/$img"; then
+      echo "error: downloaded $img is not a valid PNG"
+      exit 1
+    fi
+    src="$TMP_PLY/$img"
+  fi
+  backup "$PLY_DIR/$img"
+  install -m 644 "$src" "$PLY_DIR/$img"
+  echo "  installed $PLY_DIR/$img"
+done
+
+echo "== 4. GTK theme display labels"
+for theme in /usr/share/themes/LordOS/index.theme /usr/share/themes/LordOS-dark/index.theme; do
+  if [ -f "$theme" ]; then
+    backup "$theme"
+    perl -i -pe 's/LordOS/'"$BRAND"'/g if /^(?:Name|Comment)=/' "$theme"
+  fi
+done
+
+echo "== 5. Uncompiled UI text (locales & help)"
+if [ -d /usr/lib/lordos/assets/locales ]; then
+  while IFS= read -r -d '' f; do
+    backup "$f"
+    BRAND="$BRAND" perl -i -ne '
+      if (/^(\s*"(?:[^"\\]|\\.)*"\s*:\s*)(.*)$/s) {
+        my ($k,$v) = ($1, $2);
+        if ($k =~ /espHasLordOS/) { print$_; next; }
+        $v =~ s/(?<![A-Za-z0-9_\/.~])LordOS(?![A-Za-z0-9_\/]|-[A-Za-z0-9]|\.[a-z])/$ENV{BRAND}/g;
+        print $k,$v;
+      } else { print $_; }
+    ' "$f"
+  done < <(find /usr/lib/lordos/assets/locales -type f -name '*.json' -exec grep -lZ 'LordOS' {} + 2>/dev/null || true)
+fi
+
+if [ -d /usr/lib/lordos/assets/help ]; then
+  while IFS= read -r -d '' f; do
+    backup "$f"
+    BRAND="$BRAND" perl -i -ne '
+      our $fence;
+      if (/^\s*(?:```|~~~)/) { $fence = !$fence; print $_; next; }
+      if ($fence) { print $_; next; }
+      my @p = split /(`[^`\n]*`)/, $_, -1;
+      for my $i (0 .. $#p) {
+        $p[$i] =~ s/(?<![A-Za-z0-9_\/.~])LordOS(?![A-Za-z0-9_\/]|-[A-Za-z0-9]|\.[a-z])/$ENV{BRAND}/g unless $p[$i] =~ /^`/;
+      }
+      print join("", @p);
+    ' "$f"
+  done < <(find /usr/lib/lordos/assets/help -type f -name '*.md' -exec grep -lZ 'LordOS' {} + 2>/dev/null || true)
+fi
+
+echo "== 6. Rebuilding GRUB & initramfs"
+command -v plymouth-set-default-theme >/dev/null 2>&1 && plymouth-set-default-theme lordos
+update-grub
+update-initramfs -u
+
+echo "== 7. Installing murrayos-update helper"
+cat <<'HELPER' > /usr/local/bin/murrayos-update
+#!/usr/bin/env bash
+set -euo pipefail
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+curl -fsSL "[https://murrayos.jraebrown.com?t=$(date](https://murrayos.jraebrown.com?t=$(date) +%s)" -o "$tmp"
+sudo bash "$tmp"
+HELPER
+chmod +x /usr/local/bin/murrayos-update
+
+echo "== 8. Installing APT post-invoke rebrand hook"
+cat <<'HOOK' > /usr/local/bin/murrayos-apt-hook
+#!/usr/bin/env bash
+needs_rebrand=0
+if ! grep -q 'PRETTY_NAME="MurrayOS"' /etc/os-release 2>/dev/null; then
+  needs_rebrand=1
+fi
+if [ -f /usr/share/plymouth/themes/lordos/lordos.plymouth ] && ! grep -q 'MurrayOS' /usr/share/plymouth/themes/lordos/lordos.plymouth 2>/dev/null; then
+  needs_rebrand=1
+fi
+if [ "$needs_rebrand" -eq 1 ] && [ -x /usr/local/bin/murrayos-update ]; then
+  echo "MurrayOS branding was overwritten by an update. Re-applying..."
+  /usr/local/bin/murrayos-update
+fi
+exit 0
+HOOK
+chmod +x /usr/local/bin/murrayos-apt-hook
+
+cat <<'APTCONF' > /etc/apt/apt.conf.d/99-murrayos-rebrand
+DPkg::Post-Invoke { "/usr/local/bin/murrayos-apt-hook"; };
+APTCONF
+
+echo "== Done! Backups saved in: $BK_DIR"
