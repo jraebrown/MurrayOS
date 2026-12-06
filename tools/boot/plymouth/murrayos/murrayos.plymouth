@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=MurrayOS
+Description=The MurrayOS crown on navy with a calm progress bar
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/murrayos
+ScriptFile=/usr/share/plymouth/themes/murrayos/murrayos.script

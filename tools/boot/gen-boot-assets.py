@@ -7,7 +7,7 @@ bar, the glow and the menu pieces are drawn here as small SVGs. Needs rsvg-conve
 
     python3 tools/boot/gen-boot-assets.py
 
-Writes tools/boot/plymouth/lordos/*.png (1x and @2x) and tools/iso/grub/lordos/*.png. The GRUB
+Writes tools/boot/plymouth/murrayos/*.png (1x and @2x) and tools/iso/grub/murrayos/*.png. The GRUB
 fonts (*.pf2) are made with grub-mkfont, see docs/ISO.md, "Boot splash and boot menu".
 See docs/brand/README.md, "Boot splash".
 """
@@ -18,12 +18,12 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PLY = os.path.join(ROOT, "tools/boot/plymouth/lordos")
-GRUB = os.path.join(ROOT, "tools/iso/grub/lordos")
+PLY = os.path.join(ROOT, "tools/boot/plymouth/murrayos")
+GRUB = os.path.join(ROOT, "tools/iso/grub/murrayos")
 CROWN = os.path.join(ROOT, "assets/brand/crown.svg")
 LOGO = os.path.join(ROOT, "assets/brand/logo-horizontal-dark.svg")
 
-# brand colours (docs/LORDOS-BRAND.md)
+# brand colours (docs/MURRAYOS-BRAND.md)
 BG_TOP, BG_BOTTOM = "#12122A", "#0B0B1C"
 VIOLET, LILAC = "#6E4BFF", "#B46CFF"
 
@@ -74,8 +74,9 @@ def wordmark_svg():
     paths = "".join(re.findall(r"<path [^>]*/>", tail))
     if not paths:
         sys.exit("gen-boot-assets: wordmark paths not found in " + LOGO)
-    # the text spans x 247..800, y 72..186 in the 812x240 lockup
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="244 66 562 126" width="562" height="126">'
+    # the text spans x 248..968, y 70.5..217 in the 991x240 lockup (the "y" descends below the baseline);
+    # the crop is 745.5 x 157.5 units and is drawn 15 px high per scale step, the same 12/126 px per unit as before
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="244 66 745.5 157.5" width="745.5" height="157.5">'
             + paths + "</svg>")
 
 
@@ -104,7 +105,7 @@ def plymouth(scale):
                f'<linearGradient id="l"><stop offset="0" stop-color="{LILAC}"/>'
                f'<stop offset="1" stop-color="{VIOLET}"/></linearGradient>'), p("fill"))
     # the wordmark under the bar (white; the script sets its opacity)
-    render(wordmark_svg(), p("wordmark"), h=12 * s)
+    render(wordmark_svg(), p("wordmark"), h=15 * s)
     # the password field (encrypted disks) and its dots
     ew, eh = 280 * s, 40 * s
     render(svg(ew, eh, f'<rect x="{s/2}" y="{s/2}" width="{ew-s}" height="{eh-s}" rx="{12*s}" '
@@ -174,7 +175,7 @@ def uri(path):
 
 
 def preview(out, progress=0.6, password=False, W=1920, H=1080):
-    """A static picture of the splash, laid out exactly like lordos.script does at 1x."""
+    """A static picture of the splash, laid out exactly like murrayos.script does at 1x."""
     img = lambda n: os.path.join(PLY, n + ".png")
     def place(name, x, y, opacity=1.0, w=None):
         iw, ih = png_size(img(name))
