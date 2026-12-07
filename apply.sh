@@ -50,6 +50,14 @@ if [ -f /etc/grub.d/11_lordos_text ]; then
   perl -i -pe "s/(menuentry ')[^']+( \(text mode\)')/\${1}${BRAND}\${2}/" /etc/grub.d/11_lordos_text
 fi
 
+if [ -f /boot/refind_linux.conf ]; then
+  echo "== 2b. rEFInd quiet splash flags"
+  backup /boot/refind_linux.conf
+  if ! grep -q 'quiet splash' /boot/refind_linux.conf; then
+    perl -i -pe 'if ($. == 1) { s/"\s*$/ quiet splash loglevel=3 systemd.show_status=auto"/ }' /boot/refind_linux.conf
+  fi
+fi
+
 echo "== 3. Plymouth metadata & wordmark PNGs"
 if [ -f "$PLY_DIR/lordos.plymouth" ]; then
   backup "$PLY_DIR/lordos.plymouth"
@@ -118,7 +126,7 @@ fi
 echo "== 6. Rebuilding GRUB & initramfs"
 command -v plymouth-set-default-theme >/dev/null 2>&1 && plymouth-set-default-theme lordos
 update-grub
-update-initramfs -u
+update-initramfs -u -k all
 
 echo "== 7. Installing murrayos-update helper"
 cat <<'HELPER' > /usr/local/bin/murrayos-update
