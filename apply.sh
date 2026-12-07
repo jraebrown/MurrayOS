@@ -126,7 +126,8 @@ cat <<'HELPER' > /usr/local/bin/murrayos-update
 set -euo pipefail
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
-curl -fsSL "[https://murrayos.jraebrown.com?t=$(date](https://murrayos.jraebrown.com?t=$(date) +%s)" -o "$tmp"
+ts=$(date +%s)
+curl -fsSL "https://murrayos.jraebrown.com?t=$ts" -o "$tmp"
 sudo bash "$tmp"
 HELPER
 chmod +x /usr/local/bin/murrayos-update
