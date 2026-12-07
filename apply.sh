@@ -162,4 +162,61 @@ cat <<'APTCONF' > /etc/apt/apt.conf.d/99-murrayos-rebrand
 DPkg::Post-Invoke { "/usr/local/bin/murrayos-apt-hook"; };
 APTCONF
 
+
+if [ -f /usr/share/gnome-shell/gnome-shell-theme.gresource ]; then
+  echo "== GDM3 MurrayOS logo & deep purple theme"
+  mkdir -p /usr/local/share/murrayos
+  curl -fsSL "https://raw.githubusercontent.com/jraebrown/MurrayOS/murrayos/docs/brand/png/logo-horizontal-dark-400.png" -o /usr/local/share/murrayos/gdm-logo.png
+  chmod 644 /usr/local/share/murrayos/gdm-logo.png
+
+  if [ -f /etc/gdm3/greeter.dconf-defaults ]; then
+    backup /etc/gdm3/greeter.dconf-defaults
+    perl -i -pe "s|^#?\s*logo=.*|logo='/usr/local/share/murrayos/gdm-logo.png'|" /etc/gdm3/greeter.dconf-defaults
+    if ! grep -q "gdm-logo.png" /etc/gdm3/greeter.dconf-defaults; then
+      printf "\n[org/gnome/login-screen]\nlogo='/usr/local/share/murrayos/gdm-logo.png'\n" >> /etc/gdm3/greeter.dconf-defaults
+    fi
+    dconf update 2>/dev/null || true
+  fi
+
+  GST=/usr/share/gnome-shell/gnome-shell-theme.gresource
+  if command -v glib-compile-resources >/dev/null 2>&1 && ! grep -q "MurrayOS deep purple GDM background" "$GST" 2>/dev/null; then
+    cp -n "$GST" "${GST}.orig"
+    TMP_GDM=$(mktemp -d)
+    for r in $(gresource list "$GST"); do
+      rel="${r#/org/gnome/shell/theme/}"
+      mkdir -p "$TMP_GDM/$(dirname "$rel")"
+      gresource extract "$GST" "$r" > "$TMP_GDM/$rel"
+    done
+    for css in "$TMP_GDM"/*.css; do
+      [ -f "$css" ] || continue
+      cat >> "$css" <<'GDMCSS'
+
+/* MurrayOS deep purple GDM background */
+#lockDialogGroup {
+  background-color: #160b24 !important;
+  background-gradient-direction: vertical !important;
+  background-gradient-start: #26133d !important;
+  background-gradient-end: #10071c !important;
+}
+.login-dialog {
+  background-color: transparent !important;
+}
+GDMCSS
+    done
+    {
+      echo '<?xml version="1.0" encoding="UTF-8"?>'
+      echo '<gresources>'
+      echo '  <gresource prefix="/org/gnome/shell/theme">'
+      for r in $(gresource list "$GST"); do
+        echo "    <file>${r#/org/gnome/shell/theme/}</file>"
+      done
+      echo '  </gresource>'
+      echo '</gresources>'
+    } > "$TMP_GDM/gnome-shell-theme.gresource.xml"
+    glib-compile-resources --sourcedir="$TMP_GDM" --target="$TMP_GDM/gnome-shell-theme.gresource" "$TMP_GDM/gnome-shell-theme.gresource.xml"
+    cp "$TMP_GDM/gnome-shell-theme.gresource" "$GST"
+    rm -rf "$TMP_GDM"
+  fi
+fi
+
 echo "== Done! Backups saved in: $BK_DIR"
