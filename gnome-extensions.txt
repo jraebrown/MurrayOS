@@ -1,0 +1,8 @@
+live-lockscreen@nick-redwill
+unblank@sun.wxg@gmail.com
+extension-list@tu.berry
+appindicatorsupport@rgcjonas.gmail.com
+dash2dock-lite@icedman.github.com
+blur-my-shell@aunetx
+vertical-workspaces@G-dH.github.com
+tilingshell@ferrarodomenico.com

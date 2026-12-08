@@ -219,4 +219,65 @@ GDMCSS
   fi
 fi
 
+
+echo "== MurrayOS performance, zram, boot & Chrome optimizations"
+
+# 1. Mask/disable slow or redundant boot services
+systemctl mask NetworkManager-wait-online.service iio-sensor-proxy.service 2>/dev/null || true
+systemctl disable --now blueman-mechanism.service 2>/dev/null || true
+if systemctl list-unit-files docker.socket >/dev/null 2>&1; then
+  systemctl disable docker.service containerd.service 2>/dev/null || true
+  systemctl enable docker.socket 2>/dev/null || true
+fi
+
+# 2. Drop obsolete parallel-port printer modules
+if [ -f /etc/default/cups ]; then
+  sed -i 's/^LOAD_LP_MODULE=yes/LOAD_LP_MODULE=no/' /etc/default/cups || true
+fi
+rm -f /etc/modules-load.d/cups-filters.conf
+
+# 3. Shorten rEFInd boot menu timeout to 3s
+if [ -f /boot/efi/EFI/refind/refind.conf ]; then
+  sed -i 's/^timeout .*/timeout 3/' /boot/efi/EFI/refind/refind.conf || true
+fi
+
+# 4. Configure zram (50% RAM, zstd, priority 100) and sysctl tuning
+cat > /etc/systemd/zram-generator.conf <<'ZRAM'
+[zram0]
+zram-size = ram / 2
+compression-algorithm = zstd
+swap-priority = 100
+ZRAM
+
+cat > /etc/sysctl.d/99-swappiness.conf <<'SYSCTL'
+vm.swappiness=60
+vm.page-cluster=0
+SYSCTL
+sysctl -p /etc/sysctl.d/99-swappiness.conf >/dev/null 2>&1 || true
+
+# 5. Per-user GNOME/Chrome optimizations (safe when run as root or via APT hook)
+for u_home in /home/*; do
+  [ -d "$u_home" ] || continue
+  u_name=$(basename "$u_home")
+  id "$u_name" >/dev/null 2>&1 || continue
+
+  # Mute leftover Mint/Warpinator autostart apps in GNOME
+  mkdir -p "$u_home/.config/autostart"
+  for app in mintreport mintupdate mintwelcome warpinator-autostart; do
+    if [ -f "/etc/xdg/autostart/${app}.desktop" ] && [ ! -f "$u_home/.config/autostart/${app}.desktop" ]; then
+      cp "/etc/xdg/autostart/${app}.desktop" "$u_home/.config/autostart/"
+      echo "Hidden=true" >> "$u_home/.config/autostart/${app}.desktop"
+    fi
+  done
+  chown -R "$u_name:$u_name" "$u_home/.config/autostart"
+
+  # Chrome Wayland + GL + RAM-backed disk cache (.desktop override)
+  if [ -f /usr/share/applications/google-chrome.desktop ]; then
+    mkdir -p "$u_home/.local/share/applications"
+    cp /usr/share/applications/google-chrome.desktop "$u_home/.local/share/applications/google-chrome.desktop"
+    sed -i 's|Exec=/usr/bin/google-chrome-stable|Exec=/usr/bin/google-chrome-stable --ozone-platform-hint=auto --use-gl=angle --use-angle=gl --disk-cache-dir=/dev/shm/chrome-cache --disk-cache-size=536870912|g' "$u_home/.local/share/applications/google-chrome.desktop"
+    chown -R "$u_name:$u_name" "$u_home/.local/share/applications"
+  fi
+done
+
 echo "== Done! Backups saved in: $BK_DIR"
