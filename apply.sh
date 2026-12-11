@@ -58,32 +58,47 @@ if [ -f /boot/refind_linux.conf ]; then
   fi
 fi
 
-echo "== 3. Plymouth metadata & wordmark PNGs"
-if [ -f "$PLY_DIR/lordos.plymouth" ]; then
-  backup "$PLY_DIR/lordos.plymouth"
-  perl -i -pe 's/LordOS/'"$BRAND"'/g if /^(?:Name|Description)=/' "$PLY_DIR/lordos.plymouth"
-fi
-
-if [ -d "$PLY_DIR" ]; then
+echo "== 3. Plymouth theme & wordmarks"
+MURRAY_PLY_DIR="/usr/share/plymouth/themes/murrayos"
 TMP_PLY=$(mktemp -d)
 trap 'rm -rf "$TMP_PLY"' EXIT
 
-for img in wordmark.png wordmark@2x.png; do
-  if [ -f "$LOCAL_PLY/$img" ] && is_png "$LOCAL_PLY/$img"; then
-    src="$LOCAL_PLY/$img"
-  else
-    echo "  downloading $img from GitHub..."
-    curl -fsSL "$REPO_RAW/$img" -o "$TMP_PLY/$img"
-    if ! is_png "$TMP_PLY/$img"; then
-      echo "error: downloaded $img is not a valid PNG"
+if [ -d "$PLY_DIR" ]; then
+  if [ -f "$PLY_DIR/lordos.plymouth" ]; then
+    backup "$PLY_DIR/lordos.plymouth"
+    perl -i -pe 's/LordOS/'"$BRAND"'/g if /^(?:Name|Description)=/' "$PLY_DIR/lordos.plymouth"
+  fi
+  for img in wordmark.png wordmark@2x.png; do
+    if [ -f "$LOCAL_PLY/$img" ] && is_png "$LOCAL_PLY/$img"; then
+      src="$LOCAL_PLY/$img"
+    else
+      echo "  downloading $img from GitHub..."
+      curl -fsSL "$REPO_RAW/$img" -o "$TMP_PLY/$img"
+      if ! is_png "$TMP_PLY/$img"; then
+        echo "error: downloaded $img is not a valid PNG"
+        exit 1
+      fi
+      src="$TMP_PLY/$img"
+    fi
+    backup "$PLY_DIR/$img"
+    install -m 644 "$src" "$PLY_DIR/$img"
+    echo "  installed $PLY_DIR/$img"
+  done
+else
+  echo "  installing standalone MurrayOS Plymouth theme to $MURRAY_PLY_DIR..."
+  mkdir -p "$MURRAY_PLY_DIR"
+  for f in "bullet.png" "bullet@2x.png" "cap-end.png" "cap-end@2x.png" "cap-start.png" "cap-start@2x.png" "crown.png" "crown@2x.png" "entry.png" "entry@2x.png" "fill.png" "fill@2x.png" "glow.png" "glow@2x.png" "lock.png" "lock@2x.png" "murrayos.plymouth" "murrayos.script" "track.png" "track@2x.png" "wordmark.png" "wordmark@2x.png"; do
+    echo "  downloading $f..."
+    curl -fsSL "$REPO_RAW/$f" -o "$TMP_PLY/$f"
+    if [ "${f##*.}" = "png" ] && ! is_png "$TMP_PLY/$f"; then
+      echo "error: downloaded $f is not a valid PNG"
       exit 1
     fi
-    src="$TMP_PLY/$img"
+    install -m 644 "$TMP_PLY/$f" "$MURRAY_PLY_DIR/$f"
+  done
+  if [ -f "$MURRAY_PLY_DIR/murrayos.plymouth" ]; then
+    perl -i -pe "s|^ImageDir=.*|ImageDir=$MURRAY_PLY_DIR|; s|^ScriptFile=.*|ScriptFile=$MURRAY_PLY_DIR/murrayos.script|" "$MURRAY_PLY_DIR/murrayos.plymouth"
   fi
-  backup "$PLY_DIR/$img"
-  install -m 644 "$src" "$PLY_DIR/$img"
-  echo "  installed $PLY_DIR/$img"
-done
 fi
 
 echo "== 4. GTK theme display labels"
@@ -126,7 +141,13 @@ if [ -d /usr/lib/lordos/assets/help ]; then
 fi
 
 echo "== 6. Rebuilding GRUB & initramfs"
-if command -v plymouth-set-default-theme >/dev/null 2>&1 && [ -d "$PLY_DIR" ]; then plymouth-set-default-theme lordos; fi
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  if [ -d "$PLY_DIR" ]; then
+    plymouth-set-default-theme lordos
+  elif [ -f "/usr/share/plymouth/themes/murrayos/murrayos.plymouth" ]; then
+    plymouth-set-default-theme murrayos
+  fi
+fi
 command -v update-grub >/dev/null 2>&1 && update-grub
 update-initramfs -u -k all
 
