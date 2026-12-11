@@ -33,7 +33,7 @@ if [ -f /etc/os-release ]; then
 fi
 if [ -f /etc/issue ]; then
   backup /etc/issue
-  perl -i -pe 's/Debian GNU\/Linux|LordOS/'"$BRAND"'/g' /etc/issue
+  perl -i -pe 's/Debian GNU\/Linux|LordOS|PikaOS/'"$BRAND"'/g' /etc/issue
 fi
 
 echo "== 2. GRUB titles & safe quiet splash (preserves nouveau.modeset=0)"
@@ -64,6 +64,7 @@ if [ -f "$PLY_DIR/lordos.plymouth" ]; then
   perl -i -pe 's/LordOS/'"$BRAND"'/g if /^(?:Name|Description)=/' "$PLY_DIR/lordos.plymouth"
 fi
 
+if [ -d "$PLY_DIR" ]; then
 TMP_PLY=$(mktemp -d)
 trap 'rm -rf "$TMP_PLY"' EXIT
 
@@ -83,6 +84,7 @@ for img in wordmark.png wordmark@2x.png; do
   install -m 644 "$src" "$PLY_DIR/$img"
   echo "  installed $PLY_DIR/$img"
 done
+fi
 
 echo "== 4. GTK theme display labels"
 for theme in /usr/share/themes/LordOS/index.theme /usr/share/themes/LordOS-dark/index.theme; do
@@ -124,8 +126,8 @@ if [ -d /usr/lib/lordos/assets/help ]; then
 fi
 
 echo "== 6. Rebuilding GRUB & initramfs"
-command -v plymouth-set-default-theme >/dev/null 2>&1 && plymouth-set-default-theme lordos
-update-grub
+if command -v plymouth-set-default-theme >/dev/null 2>&1 && [ -d "$PLY_DIR" ]; then plymouth-set-default-theme lordos; fi
+command -v update-grub >/dev/null 2>&1 && update-grub
 update-initramfs -u -k all
 
 echo "== 7. Installing murrayos-update helper"
